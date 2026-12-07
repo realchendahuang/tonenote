@@ -80,7 +80,7 @@ function ChatMessageDemo({ locale }: { locale: Locale }) {
         <span className="font-mono text-[11px] text-[var(--tone-ink-muted)]">
           session · tokens-audit
         </span>
-        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5">
+        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
           <button
             type="button"
             onClick={() => setStreaming(false)}
@@ -105,7 +105,7 @@ function ChatMessageDemo({ locale }: { locale: Locale }) {
           </button>
         </div>
       </div>
-      <div className="space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+      <div className="space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
         <ToneChatMessage
           role="user"
           timestamp="14:02"
@@ -141,7 +141,7 @@ function ReasoningPanelDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-md space-y-3">
       <div className="flex justify-center">
-        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5">
+        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
           <button
             type="button"
             onClick={() => setStatus("thinking")}
@@ -346,7 +346,7 @@ function ModelSwitcherDemo({ locale }: { locale: Locale }) {
   const selected = models.find((m) => m.value === model) ?? models[0];
 
   return (
-    <div className="w-full max-w-md space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+    <div className="w-full max-w-md space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <ToneModelSwitcher
           models={models}
@@ -488,7 +488,7 @@ function ArtifactCanvasDemo({ locale }: { locale: Locale }) {
           { id: "o3", label: "ToneBadge (SLO)", level: 2, meta: "L8" },
         ],
         preview: (
-          <div className="space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+          <div className="space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="text-xs text-[var(--tone-ink-muted)]">Edge P95 · Tokyo</div>
@@ -668,7 +668,7 @@ function ToolCallCardDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-xl space-y-3">
       <div className="flex justify-center">
-        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5">
+        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
           {tabs.map((tab) => {
             const active = kind === tab.id;
             return (
@@ -985,7 +985,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <PromptComposerDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-2 text-left">
+      <div className="w-44 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left">
         <div className="text-[10px] text-[var(--tone-ink-faint)]">Ask anything...</div>
         <div className="mt-2 flex items-center justify-between">
           <span className="rounded bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 font-mono text-[9px]">
@@ -1037,7 +1037,7 @@ export function Example() {
         <div className="ml-auto w-28 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] px-2 py-1 text-right font-medium text-[var(--tone-ink)]">
           Audit contrast
         </div>
-        <div className="w-36 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-1 text-left text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)]">
+        <div className="w-36 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-1 text-left text-[var(--tone-ink-secondary)]">
           15.4:1 · WCAG AAA
         </div>
       </div>
@@ -1085,7 +1085,7 @@ export function Example() {
       </React.Suspense>
     ),
     renderThumbnail: () => (
-      <div className="w-44 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left font-mono text-[10px] shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left font-mono text-[10px]">
         <div className="font-semibold text-[var(--tone-ink)]">### Summary</div>
         <div className="text-[var(--tone-ink-secondary)]">- registry.json</div>
         <div className="text-[var(--tone-accent-ink)]">
@@ -1253,7 +1253,7 @@ export function Example() {
       </React.Suspense>
     ),
     renderThumbnail: () => (
-      <div className="w-44 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left font-mono text-[10px] shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left font-mono text-[10px]">
         <div className="rounded bg-[var(--tone-danger-soft)] px-1.5 py-0.5 text-[var(--tone-danger-ink)] line-through">
           radius: 4px
         </div>
@@ -1299,7 +1299,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <ApprovalCardDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-2 text-left text-[10px]">
+      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[10px]">
         <div className="font-medium text-[var(--tone-ink)]">Run migration</div>
         <div className="mt-2 flex justify-end gap-1">
           <span className="rounded border border-[var(--tone-border)] px-1.5 py-0.5 text-[9px]">
@@ -1581,7 +1581,7 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[10px] shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[10px]">
         <div className="flex items-center gap-1.5 font-mono">
           <span className="rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[var(--tone-ink)]">
             [1] base-ui.com
@@ -1707,7 +1707,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <ModelSwitcherDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left">
         <div className="flex items-center justify-between text-[10px] font-medium text-[var(--tone-ink)]">
           <span>Tone 4.5 Pro</span>
           <span className="font-mono text-[9px] text-[var(--tone-ink-faint)]">200K ▾</span>
@@ -1781,15 +1781,16 @@ export function Example() {
       },
       {
         name: "surface",
-        type: '"paper" | "glass"',
-        defaultValue: '"paper"',
-        descriptionZh: "外层容器材质（纸面或液态玻璃）。",
-        descriptionEn: "Container surface material.",
+        type: '"glass" | "paper"',
+        defaultValue: '"glass"',
+        descriptionZh: "外层容器材质（默认液态玻璃，可选无障碍实色回退）。",
+        descriptionEn:
+          "Container surface material (Liquid Glass by default, optional solid fallback).",
       },
     ],
     renderDemo: (locale) => <ArtifactCanvasDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-left shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-left">
         <div className="flex items-center justify-between border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-1 font-mono text-[9px]">
           <span className="font-medium text-[var(--tone-ink)]">v2 · TSX</span>
           <span className="text-[var(--tone-ink-faint)]">Prev | Code | Diff</span>
@@ -1873,7 +1874,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <ChatThreadDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[9px] shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[9px]">
         <div className="ml-auto w-28 truncate rounded bg-[var(--tone-bg-recessed)] px-1.5 py-1 text-[var(--tone-ink)]">
           Optimize pagination
         </div>
@@ -1957,7 +1958,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <ToolCallCardDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-left font-mono text-[9px] shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-left font-mono text-[9px]">
         <div className="flex items-center justify-between border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-2 py-1">
           <span className="text-[var(--tone-success-ink)]">✓ postgres_query</span>
           <span className="text-[var(--tone-ink-faint)]">84ms</span>
@@ -2032,7 +2033,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <ContextTrayDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left">
         <div className="flex items-center justify-between font-mono text-[9px]">
           <span className="font-medium text-[var(--tone-ink)]">Context</span>
           <span className="text-[var(--tone-ink-muted)]">99.6k / 128k</span>
@@ -2111,7 +2112,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <AgentGraphDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 font-mono text-[8px] shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 font-mono text-[8px]">
         <div className="flex items-center justify-between gap-1">
           <span className="rounded border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-success-ink)]">
             plan

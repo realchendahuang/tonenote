@@ -31,7 +31,7 @@ function ShortcutRecorderDemo({ locale }: { locale: Locale }) {
   const [inspectorKey, setInspectorKey] = React.useState("mod+shift+i");
 
   return (
-    <div className="w-full max-w-md space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+    <div className="w-full max-w-md space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="text-xs font-medium text-[var(--tone-ink)]">
@@ -428,7 +428,7 @@ function NotificationCenterDemo({ locale }: { locale: Locale }) {
 
   return (
     <div className="w-full max-w-md space-y-2.5">
-      <div className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-3 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-3">
         <div>
           <div className="text-xs font-semibold text-[var(--tone-ink)]">
             {isZh ? "Tone 工作台顶栏" : "Tone Workspace Header"}
@@ -948,7 +948,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <ShortcutRecorderDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex w-44 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex w-44 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2">
         <span className="text-[10px] text-[var(--tone-ink-muted)]">Palette</span>
         <span className="inline-flex items-center gap-1 font-mono text-[9px]">
           <kbd className="rounded border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1 py-0.5 text-[var(--tone-ink)]">
@@ -1029,7 +1029,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <PropertyInspectorDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[9px] shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[9px]">
         <div className="font-semibold text-[var(--tone-ink)]">edge-gateway</div>
         <div className="flex justify-between">
           <span className="text-[var(--tone-ink-faint)]">Status</span>
@@ -1102,7 +1102,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <MasterDetailDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="grid h-12 w-44 grid-cols-5 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[8px] shadow-[var(--tone-shadow-xs)]">
+      <div className="grid h-12 w-44 grid-cols-5 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[8px]">
         <div className="col-span-2 space-y-1 border-r border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-1.5">
           <div className="rounded bg-[var(--tone-bg-selected)] px-1 py-0.5 font-mono text-[var(--tone-ink)]">
             TN-412
@@ -1170,7 +1170,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <NotificationCenterDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex w-44 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex w-44 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2">
         <div className="text-left">
           <div className="text-[10px] font-medium text-[var(--tone-ink)]">Notifications</div>
           <div className="text-[8px] text-[var(--tone-ink-faint)]">All · Unread · Mentions</div>
@@ -1232,7 +1232,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <ActivityFeedDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[9px] shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[9px]">
         <div className="flex justify-between text-[var(--tone-ink)]">
           <span className="font-medium">Lin Wei</span>
           <span className="font-mono text-[var(--tone-ink-faint)]">14:26</span>
@@ -1316,7 +1316,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <KanbanBoardDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="grid w-44 grid-cols-3 gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1.5 shadow-[var(--tone-shadow-xs)]">
+      <div className="grid w-44 grid-cols-3 gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1.5">
         {[2, 2, 1].map((count, colIdx) => (
           <div key={colIdx} className="space-y-1 rounded bg-[var(--tone-bg-subtle)] p-1">
             <div className="h-1 w-6 rounded-full bg-[var(--tone-border-strong)]" />
@@ -1393,7 +1393,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <PermissionMatrixDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 font-mono text-[8px] shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 font-mono text-[8px]">
         <div className="grid grid-cols-4 pb-1 text-[var(--tone-ink-faint)]">
           <span>Scope</span>
           <span className="text-center">Own</span>
@@ -1468,7 +1468,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <ApiKeyListDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left font-mono text-[9px] shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left font-mono text-[9px]">
         <div className="flex items-center justify-between">
           <span className="font-medium text-[var(--tone-ink)]">Edge CI</span>
           <span className="text-[var(--tone-success-ink)]">● active</span>
@@ -1541,7 +1541,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <PricingTableDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="grid w-44 grid-cols-3 gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1.5 text-center font-mono text-[8px] shadow-[var(--tone-shadow-xs)]">
+      <div className="grid w-44 grid-cols-3 gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1.5 text-center font-mono text-[8px]">
         <div className="rounded border border-[var(--tone-border-subtle)] py-1.5 text-[var(--tone-ink-muted)]">
           $0
         </div>

@@ -157,6 +157,7 @@ const VALID_SHOWCASE_SCENES = new Set([
   "issues",
   "docs",
   "mobile",
+  "spatial",
 ]);
 
 function resolveShowcaseScene(raw?: string): string | undefined {

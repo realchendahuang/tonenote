@@ -5,6 +5,7 @@ import { ChevronDown } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { ToneGlassSurfaceContext } from "../glass";
+import { ToneLiquidLayer } from "../glass-liquid";
 import { TONE_ICON_STROKE } from "../icons";
 import { useToneBasePortal } from "../portal";
 
@@ -41,7 +42,6 @@ export function ToneNavigationMenu({
   ariaLabel = "Main navigation",
   className = "",
 }: ToneNavigationMenuProps) {
-  const insideGlass = React.useContext(ToneGlassSurfaceContext);
   const portal = useToneBasePortal();
 
   return (
@@ -112,7 +112,7 @@ export function ToneNavigationMenu({
                               <span className="flex items-center gap-1.5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
                                 <span className="truncate">{link.title}</span>
                                 {link.badge && (
-                                  <span className="rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
+                                  <span className="rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
                                     {link.badge}
                                   </span>
                                 )}
@@ -137,6 +137,7 @@ export function ToneNavigationMenu({
         <BaseNavigationMenu.Portal container={portal.container}>
           <div
             data-tone-portal-layer="true"
+            data-tone-glass-skip=""
             {...portal.attrs}
             className={portal.className || undefined}
             style={{
@@ -149,22 +150,27 @@ export function ToneNavigationMenu({
               align="start"
               sideOffset={10}
               collisionPadding={12}
+              data-tone-glass-skip=""
               style={{ zIndex: "var(--tone-z-popover, 60)" }}
             >
               <BaseNavigationMenu.Popup
-                data-tone-surface={insideGlass ? "solid" : undefined}
-                data-tone-glass-surface={!insideGlass ? "true" : undefined}
+                data-tone-glass-skip=""
+                data-tone-glass-host=""
+                data-tone-glass-shadow="css"
+                data-tone-glass-preset="dialog"
+                data-tone-glass-surface="true"
                 style={{ fontFamily: "var(--tone-font-sans)" }}
-                className="tone-chrome-glass tone-popup-motion tone-nav-popup relative overflow-visible rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] outline-none"
+                className="tone-glass-floating tone-popup-motion tone-nav-popup relative overflow-visible rounded-[24px] border text-[var(--tone-ink)] outline-none"
               >
-                <BaseNavigationMenu.Arrow className="flex transition-[left,transform] duration-200 ease-[var(--tone-ease-out)] data-[side=bottom]:top-[-5px] data-[side=top]:bottom-[-5px] data-[side=top]:rotate-180">
+                <ToneLiquidLayer preset="dialog" />
+                <BaseNavigationMenu.Arrow className="relative z-10 flex transition-[left,transform] duration-200 ease-[var(--tone-ease-out)] data-[side=bottom]:top-[-5px] data-[side=top]:bottom-[-5px] data-[side=top]:rotate-180">
                   <span
                     aria-hidden="true"
-                    className="block h-2.5 w-2.5 rotate-45 rounded-[1.5px] border-t border-l border-[var(--tone-glass-border,var(--tone-border))] bg-[var(--tone-glass-bg-elevated,var(--tone-bg-popover))] backdrop-blur-[12px]"
+                    className="block h-2.5 w-2.5 rotate-45 rounded-[1.5px] border-t border-l border-[var(--tone-border)] bg-[var(--tone-bg-surface)]"
                   />
                 </BaseNavigationMenu.Arrow>
                 <ToneGlassSurfaceContext.Provider value={true}>
-                  <BaseNavigationMenu.Viewport className="relative overflow-hidden rounded-[inherit]" />
+                  <BaseNavigationMenu.Viewport className="relative z-10 overflow-hidden rounded-[inherit]" />
                 </ToneGlassSurfaceContext.Provider>
               </BaseNavigationMenu.Popup>
             </BaseNavigationMenu.Positioner>

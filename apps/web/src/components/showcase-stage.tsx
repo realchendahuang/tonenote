@@ -15,6 +15,7 @@ import {
   Monitor,
   Moon,
   ShieldCheck,
+  SlidersHorizontal,
   Smartphone,
   Sparkles,
   Sun,
@@ -39,7 +40,8 @@ export type ShowcaseSceneId =
   | "auth-and-settings"
   | "issues"
   | "docs"
-  | "mobile";
+  | "mobile"
+  | "spatial";
 
 export type RegistryShowcaseSceneId =
   | "landing"
@@ -107,6 +109,13 @@ export const SHOWCASE_SCENES: readonly ShowcaseSceneMeta[] = [
     urlPath: "mobile.tone.ui",
     title: { zh: "手机端", en: "Mobile" },
   },
+  {
+    id: "spatial",
+    kind: "local",
+    file: "showcases/spatial-control-showcase.tsx",
+    urlPath: "spatial.tone.ui",
+    title: { zh: "空间智控", en: "Spatial Control" },
+  },
 ];
 
 export const SHOWCASE_SCENE_ICONS: Record<
@@ -120,30 +129,27 @@ export const SHOWCASE_SCENE_ICONS: Record<
   issues: ListChecks,
   docs: BookOpen,
   mobile: Smartphone,
+  spatial: SlidersHorizontal,
 };
 
 const LOCAL_SCENE_COMPONENTS: Record<
-  "issues" | "docs" | "mobile",
+  "issues" | "docs" | "mobile" | "spatial",
   React.LazyExoticComponent<React.ComponentType<{ locale?: Locale; mode?: ColorMode }>>
 > = {
   issues: React.lazy(() => import("@/components/showcases/issues-showcase")),
   docs: React.lazy(() => import("@/components/showcases/docs-showcase")),
   mobile: React.lazy(() => import("@/components/showcases/mobile-showcase")),
+  spatial: React.lazy(() => import("@/components/showcases/spatial-control-showcase")),
 };
 
 const LOCAL_SCENE_RAW_LOADERS: Record<
-  "issues" | "docs" | "mobile",
+  "issues" | "docs" | "mobile" | "spatial",
   () => Promise<{ default: string }>
 > = {
   issues: () => import("@/components/showcases/issues-showcase.tsx?raw"),
   docs: () => import("@/components/showcases/docs-showcase.tsx?raw"),
   mobile: () => import("@/components/showcases/mobile-showcase.tsx?raw"),
-};
-
-const STAGE_MAT_STYLE: React.CSSProperties = {
-  backgroundImage:
-    "radial-gradient(color-mix(in srgb, var(--tone-ink) 9%, transparent) 1px, transparent 1px)",
-  backgroundSize: "16px 16px",
+  spatial: () => import("@/components/showcases/spatial-control-showcase.tsx?raw"),
 };
 
 export function isShowcaseSceneId(value?: string): value is ShowcaseSceneId {
@@ -176,7 +182,7 @@ function LocalSceneHost({
   contained,
   className = "",
 }: {
-  scene: "issues" | "docs" | "mobile";
+  scene: "issues" | "docs" | "mobile" | "spatial";
   mode: ColorMode;
   locale: Locale;
   cjkEnabled: boolean;
@@ -194,7 +200,7 @@ function LocalSceneHost({
       className={[
         mode === "dark" ? "dark" : "",
         cjkEnabled ? "tn-prose-cjk" : "",
-        "relative flex min-h-full w-full flex-col overflow-x-clip bg-[var(--tone-bg)] text-[var(--tone-ink)]",
+        "tone-liquid-canvas-local relative flex min-h-full w-full flex-col overflow-x-clip text-[var(--tone-ink)]",
         className,
       ]
         .filter(Boolean)
@@ -388,7 +394,7 @@ export function ShowcaseStage({
         data-tone-mode={mode === "dark" ? "dark" : "light"}
         className={[
           mode === "dark" ? "dark" : "",
-          "fixed inset-0 z-50 overflow-y-auto bg-[var(--tone-bg)] text-[var(--tone-ink)]",
+          "tone-liquid-canvas fixed inset-0 z-50 overflow-y-auto text-[var(--tone-ink)]",
         ].join(" ")}
       >
         {viewport === "desktop" ? (
@@ -441,10 +447,10 @@ export function ShowcaseStage({
 
   return (
     <section aria-label={isZh ? "示例预览" : "Example stage"} className="space-y-3">
-      {/* Ultra-Slim Unified Stage Bar: Maximum Viewport Height Reserved for Live Showcase */}
-      <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
-        {/* Row 1: Compact Back Link + Full-Width 7-Scene Navigation (Recessed Track + Elevated Active Pill) */}
-        <div className="flex items-center gap-1.5 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-recessed)]/70 px-2 py-1.5">
+      {/* Quiet Architectural Stage Bar */}
+      <div className="overflow-hidden rounded-[20px] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)]">
+        {/* Row 1: Compact Back Link + Full-Width Scene Navigation */}
+        <div className="flex items-center gap-1.5 border-b border-[var(--tone-rail,var(--tone-border-subtle))] bg-[var(--tone-bg-subtle)] px-2 py-1.5">
           {onBackToIndex ? (
             <>
               <button
@@ -477,10 +483,10 @@ export function ShowcaseStage({
                   aria-selected={active}
                   onClick={() => onSelectScene(item.id)}
                   className={[
-                    "tone-focus tone-pressable inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                    "tone-focus tone-pressable inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-pill)] px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
                     active
-                      ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                      : "border-transparent text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                      ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                      : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
                   ].join(" ")}
                 >
                   <Icon className="h-3.5 w-3.5 shrink-0 opacity-80" />
@@ -491,21 +497,21 @@ export function ShowcaseStage({
           </div>
         </div>
 
-        {/* Row 2: Slim Secondary Controls (Preview/Source + Viewport · Theme + CJK + Route + AI + Fullscreen) */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-2 py-1.5">
+        {/* Row 2: Slim Secondary Controls */}
+        <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5">
           <div className="flex items-center gap-1.5">
             {/* Preview / Source */}
             <div
               role="group"
               aria-label={isZh ? "视图切换" : "View mode"}
-              className="inline-flex items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5"
+              className="inline-flex items-center rounded-full bg-[var(--tone-bg-subtle)] p-0.5"
             >
               <button
                 type="button"
                 onClick={() => setActiveTab("preview")}
                 aria-pressed={activeTab === "preview"}
                 className={[
-                  "tone-focus inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                  "tone-focus inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
                   activeTab === "preview"
                     ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                     : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -519,7 +525,7 @@ export function ShowcaseStage({
                 onClick={() => setActiveTab("source")}
                 aria-pressed={activeTab === "source"}
                 className={[
-                  "tone-focus inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                  "tone-focus inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
                   activeTab === "source"
                     ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                     : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -535,7 +541,7 @@ export function ShowcaseStage({
               <div
                 role="group"
                 aria-label={isZh ? "视口尺寸" : "Viewport size"}
-                className="hidden items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5 sm:inline-flex"
+                className="hidden items-center rounded-full bg-[var(--tone-bg-subtle)] p-0.5 sm:inline-flex"
               >
                 {(
                   [
@@ -556,7 +562,7 @@ export function ShowcaseStage({
                     aria-pressed={viewport === id}
                     title={label}
                     className={[
-                      "tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors duration-[var(--tone-dur-micro)]",
+                      "tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full transition-colors duration-[var(--tone-dur-micro)]",
                       viewport === id
                         ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                         : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -576,7 +582,7 @@ export function ShowcaseStage({
               onClick={() => setMode((prev) => (prev === "dark" ? "light" : "dark"))}
               aria-label={isZh ? "切换舞台明暗" : "Toggle stage color mode"}
               title={mode === "dark" ? (isZh ? "切换亮色" : "Light") : isZh ? "切换暗色" : "Dark"}
-              className="tone-surface tone-focus tone-pressable inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus tone-pressable inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)]"
             >
               {mode === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
             </button>
@@ -589,10 +595,10 @@ export function ShowcaseStage({
               aria-label={isZh ? "CJK 混排" : "CJK typography"}
               title={isZh ? "CJK 混排" : "CJK typography"}
               className={[
-                "tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] border px-2 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                "tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
                 cjkEnabled
-                  ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
-                  : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                  ? "border-[var(--tone-accent)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]"
+                  : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
               ].join(" ")}
             >
               <Languages className="h-3.5 w-3.5" />
@@ -606,7 +612,7 @@ export function ShowcaseStage({
                 onClick={() => onOpenSceneRoute(scene)}
                 aria-label={isZh ? "独立页打开" : "Open scene page"}
                 title={isZh ? "独立页打开" : "Open scene page"}
-                className="tone-surface tone-focus tone-pressable inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-focus tone-pressable inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)]"
               >
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </button>
@@ -618,9 +624,9 @@ export function ShowcaseStage({
               onClick={() => openDeliveryFor("tone", deliveryScene)}
               aria-label={isZh ? "给 AI 用" : "For AI"}
               title={isZh ? "给 AI 用" : "For AI"}
-              className="tone-surface tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2.5 text-xs font-medium text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-xs font-medium text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)]"
             >
-              <Sparkles className="h-3.5 w-3.5" />
+              <Sparkles className="h-3.5 w-3.5 text-[var(--tone-accent)]" />
               <span className="hidden md:inline">{isZh ? "给 AI 用" : "For AI"}</span>
             </button>
 
@@ -631,7 +637,7 @@ export function ShowcaseStage({
                 onClick={() => onFullscreenChange(!fullscreen)}
                 aria-label={isZh ? "全屏" : "Fullscreen"}
                 title={isZh ? "全屏" : "Fullscreen"}
-                className="tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-2.5 text-xs font-medium text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)] transition-colors hover:bg-[var(--tone-primary-hover)]"
+                className="tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-pill)] bg-[var(--tone-primary)] px-2.5 text-xs font-medium text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)] transition-colors hover:bg-[var(--tone-primary-hover)]"
               >
                 {fullscreen ? (
                   <Minimize2 className="h-3.5 w-3.5" />
@@ -645,20 +651,20 @@ export function ShowcaseStage({
         </div>
       </div>
 
-      {/* Stage Canvas (Clean Tight Framing — 85%+ Height Given Directly to the Showcase) */}
+      {/* Stage Canvas (Luminous Spatial Framing — 85%+ Height Given Directly to the Showcase) */}
       {activeTab === "preview" ? (
         <div
           data-tone-mode={mode === "dark" ? "dark" : "light"}
           className={[
             mode === "dark" ? "dark" : "",
-            "overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] shadow-[var(--tone-shadow-sm)]",
+            "overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-glass-nested-recessed-bg)] shadow-[var(--tone-shadow-sm)]",
           ].join(" ")}
         >
           {viewport === "desktop" ? (
-            <div style={STAGE_MAT_STYLE} className="p-1.5 sm:p-2">
-              <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-card)] shadow-[var(--tone-shadow-md)]">
-                {/* Slim Browser Chrome Bar */}
-                <div className="flex h-8 items-center justify-between gap-3 border-b border-[var(--tone-border)] bg-[var(--tone-bg-sidebar)] px-3">
+            <div className="tone-stage-canvas p-1.5 sm:p-2">
+              <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-glass-nested-recessed-bg)] shadow-[var(--tone-shadow-md)]">
+                {/* Slim Neutral Browser Chrome Bar */}
+                <div className="flex h-8 items-center justify-between gap-3 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3">
                   <div className="flex items-center gap-1.5" aria-hidden="true">
                     <span className="h-2 w-2 rounded-full bg-[var(--tone-border-strong)]" />
                     <span className="h-2 w-2 rounded-full bg-[var(--tone-border-strong)]" />
@@ -667,7 +673,7 @@ export function ShowcaseStage({
 
                   <div
                     style={{ fontFamily: "var(--tone-font-mono)" }}
-                    className="flex h-5 max-w-[240px] flex-1 items-center justify-center truncate rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg)] px-2 text-[10.5px] text-[var(--tone-ink-muted)]"
+                    className="flex h-5 max-w-[240px] flex-1 items-center justify-center truncate rounded-full border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] px-2.5 text-[10.5px] text-[var(--tone-ink-muted)]"
                   >
                     {activeMeta.urlPath}
                   </div>
@@ -712,7 +718,7 @@ export function ShowcaseStage({
           data-tone-mode={mode === "dark" ? "dark" : "light"}
           className={[
             mode === "dark" ? "dark" : "",
-            "overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]",
+            "overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-glass-nested-recessed-bg)]",
           ].join(" ")}
         >
           {sourceLoading ? (

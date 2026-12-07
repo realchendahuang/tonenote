@@ -4,6 +4,7 @@ import { PreviewCard as BasePreviewCard } from "@base-ui/react/preview-card";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { ToneGlassSurfaceContext } from "../glass";
+import { ToneLiquidLayer } from "../glass-liquid";
 import { useToneBasePortal } from "../portal";
 
 /**
@@ -32,7 +33,6 @@ export function ToneHoverCard({
   onOpenChange?: (open: boolean) => void;
   className?: string;
 }) {
-  const insideGlass = React.useContext(ToneGlassSurfaceContext);
   const portal = useToneBasePortal();
   const triggerEl = React.isValidElement(trigger) ? trigger : null;
 
@@ -54,6 +54,7 @@ export function ToneHoverCard({
         <BasePreviewCard.Portal container={portal.container}>
           <div
             data-tone-portal-layer="true"
+            data-tone-glass-skip=""
             {...portal.attrs}
             className={portal.className || undefined}
             style={{
@@ -66,20 +67,27 @@ export function ToneHoverCard({
               align={align}
               sideOffset={sideOffset}
               collisionPadding={8}
+              data-tone-glass-skip=""
               style={{ zIndex: "var(--tone-z-popover, 60)" }}
             >
               <BasePreviewCard.Popup
-                data-tone-surface={insideGlass ? "solid" : undefined}
-                data-tone-glass-surface={!insideGlass ? "true" : undefined}
+                data-tone-glass-skip=""
+                data-tone-glass-host=""
+                data-tone-glass-shadow="css"
+                data-tone-glass-preset="dialog"
+                data-tone-glass-surface="true"
                 style={{ fontFamily: "var(--tone-font-sans)" }}
                 className={toneCn(
-                  "tone-chrome-glass tone-popup-motion w-64 rounded-[var(--tone-radius-xl)] border p-3.5 text-[var(--tone-ink)] outline-none",
+                  "tone-glass-floating tone-popup-motion relative w-64 overflow-visible rounded-[24px] border p-4 text-[var(--tone-ink)] outline-none",
                   className
                 )}
               >
-                <ToneGlassSurfaceContext.Provider value={true}>
-                  {children}
-                </ToneGlassSurfaceContext.Provider>
+                <ToneLiquidLayer preset="dialog" />
+                <div className="relative z-10">
+                  <ToneGlassSurfaceContext.Provider value={true}>
+                    {children}
+                  </ToneGlassSurfaceContext.Provider>
+                </div>
               </BasePreviewCard.Popup>
             </BasePreviewCard.Positioner>
           </div>

@@ -2,20 +2,35 @@
 
 import * as React from "react";
 import { toneCn } from "../cn";
+import { ToneGlassTierContext } from "../glass";
+import { ToneLiquidLayer } from "../glass-liquid";
 
-export type ToneCardVariant = "default" | "subtle" | "outline" | "glass";
+export type ToneCardVariant = "default" | "subtle" | "outline" | "glass" | "soft";
+export type ToneCardRadius = "xl" | "2xl" | "3xl";
 
 export interface ToneCardProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: ToneCardVariant;
+  /** Concentric outer radius step (defaults to sculptural `24px`, or `28px` on `variant="glass"`). */
+  radius?: ToneCardRadius;
   elevated?: boolean;
   interactive?: boolean;
+  /** Repaint WebGL2 backdrop every frame when animated content moves behind `variant="glass"`. */
+  live?: boolean;
+  /** Optional CSS selector for bounded backdrop sampling behind `variant="glass"`. */
+  backdrop?: string;
+  /** Optional React ref for bounded backdrop container behind `variant="glass"`. */
+  backdropRef?: React.RefObject<HTMLElement | null>;
 }
 
 export const ToneCard = React.forwardRef<HTMLDivElement, ToneCardProps>(function ToneCard(
   {
     variant = "default",
+    radius,
     elevated = false,
     interactive = false,
+    live = false,
+    backdrop,
+    backdropRef,
     className = "",
     children,
     style,
@@ -23,37 +38,79 @@ export const ToneCard = React.forwardRef<HTMLDivElement, ToneCardProps>(function
   },
   ref
 ) {
-  const variantClass =
-    variant === "glass"
-      ? "tone-glass border border-[var(--tone-glass-border)] shadow-[var(--tone-glass-shadow)]"
-      : variant === "subtle"
-        ? "border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]"
-        : variant === "outline"
-          ? "border border-[var(--tone-border-strong)] bg-transparent"
-          : elevated
-            ? "border border-[var(--tone-border)] bg-[var(--tone-bg-elevated)] shadow-[var(--tone-specular-top),var(--tone-shadow-md)]"
-            : "border border-[var(--tone-border)] bg-[var(--tone-bg-card)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]";
+  const isGlass = variant === "glass";
+  const variantClass = isGlass
+    ? "tone-glass-vessel relative overflow-visible border"
+    : variant === "soft" || variant === "subtle"
+      ? "border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]"
+      : variant === "outline"
+        ? "border border-[var(--tone-border-strong)] bg-transparent"
+        : elevated
+          ? "border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-md)]"
+          : "border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]";
+
+  const radiusVar =
+    radius === "3xl"
+      ? "var(--tone-radius-3xl)"
+      : radius === "2xl"
+        ? "var(--tone-radius-2xl)"
+        : radius === "xl"
+          ? "var(--tone-radius-xl)"
+          : isGlass
+            ? "28px"
+            : "24px";
+
+  const radiusClass =
+    radius === "3xl"
+      ? "rounded-[var(--tone-radius-3xl)]"
+      : radius === "2xl"
+        ? "rounded-[var(--tone-radius-2xl)]"
+        : radius === "xl"
+          ? "rounded-[var(--tone-radius-xl)]"
+          : isGlass
+            ? "rounded-[28px]"
+            : "rounded-[24px]";
+
+  const content = isGlass ? (
+    <ToneGlassTierContext.Provider value="vessel">
+      <ToneLiquidLayer
+        preset="card"
+        live={live}
+        backdrop={backdrop}
+        backdropRef={backdropRef}
+        allowNested={true}
+      />
+      {children}
+    </ToneGlassTierContext.Provider>
+  ) : (
+    children
+  );
 
   return (
     <div
       ref={ref}
+      data-tone-glass-host={isGlass ? "" : undefined}
+      data-tone-glass-shadow={isGlass ? "css" : undefined}
+      data-tone-glass-preset={isGlass ? "card" : undefined}
+      data-tone-glass-tier={isGlass ? "vessel" : undefined}
       style={
         {
-          "--tone-parent-radius": "var(--tone-radius-xl)",
-          "--tone-parent-pad": "4px",
-          "--tone-radius-concentric": "max(calc(var(--tone-radius-xl) - 4px), 2px)",
+          "--tone-parent-radius": radiusVar,
+          "--tone-parent-pad": radius === "3xl" || isGlass ? "6px" : "4px",
+          "--tone-radius-concentric": `max(calc(${radiusVar} - ${radius === "3xl" || isGlass ? "6px" : "4px"}), 2px)`,
           ...style,
         } as React.CSSProperties
       }
       className={toneCn(
-        "min-w-0 rounded-[var(--tone-radius-xl)] text-[var(--tone-ink)]",
+        "min-w-0 text-[var(--tone-ink)]",
+        radiusClass,
         variantClass,
         interactive && "tone-hover-card cursor-pointer",
         className
       )}
       {...props}
     >
-      {children}
+      {content}
     </div>
   );
 });
@@ -181,4 +238,5 @@ export const CardAction = ToneCardAction;
 export const CardContent = ToneCardContent;
 export const CardFooter = ToneCardFooter;
 export type CardVariant = ToneCardVariant;
+export type CardRadius = ToneCardRadius;
 export type CardProps = ToneCardProps;

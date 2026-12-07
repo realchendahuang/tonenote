@@ -259,8 +259,8 @@ export function StreamMarkdownHeavyDemo({ locale }: { locale: Locale }) {
   };
 
   return (
-    <div className="w-full max-w-lg overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
-      <div className="flex items-center justify-between border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-2">
+    <div className="w-full max-w-lg overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
+      <div className="flex items-center justify-between border border-b border-[var(--tone-border)] border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-2">
         <span className="flex items-center gap-2 font-mono text-[11px] text-[var(--tone-ink-muted)]">
           <span
             className={[
@@ -300,7 +300,7 @@ export function InlineReviewHeavyDemo({ locale }: { locale: Locale }) {
 
   return (
     <div className="w-full max-w-lg space-y-3">
-      <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+      <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
         <div className="mb-3 flex items-center justify-between text-xs">
           <span className="font-mono text-[var(--tone-ink-muted)]">client-pool.ts:42</span>
           <ToneBadge

@@ -22,10 +22,10 @@ import {
   ToneAvatarGroup,
   ToneBadge,
   ToneButton,
-  ToneGlass,
   ToneIcon,
   ToneInput,
   ToneKbd,
+  ToneLiquidSurface,
   ToneTransitionPanel,
   formatToneNumber,
   isImeComposing,
@@ -1789,6 +1789,7 @@ export function ToneSlashMenu({
                       role="option"
                       aria-selected={isActive}
                       disabled={item.disabled}
+                      data-tone-glass-item=""
                       onMouseEnter={() => setActiveIndex(flatIdx)}
                       onClick={() => triggerSelect(item)}
                       className={toneCn(
@@ -1873,13 +1874,13 @@ export function ToneSlashMenu({
 
   if (surface === "glass") {
     return (
-      <ToneGlass
-        variant="elevated"
-        rounded="xl"
-        className={toneCn("w-full max-w-[380px] overflow-hidden", className)}
+      <ToneLiquidSurface
+        preset="dialog"
+        data-tone-glass-skip=""
+        className={toneCn("w-full max-w-[380px] rounded-[24px]", className)}
       >
-        {body}
-      </ToneGlass>
+        <div className="overflow-hidden rounded-[24px]">{body}</div>
+      </ToneLiquidSurface>
     );
   }
 

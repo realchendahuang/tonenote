@@ -204,19 +204,19 @@ function AnnotationThreadDemo({ locale }: { locale: Locale }) {
     {
       id: "t-1",
       quote: isZh
-        ? "常规浮层默认采用纯 CSS 中性光学玻璃，零 RGB 彩边色散。"
-        : "Floating chrome defaults to neutral CSS Liquid Glass with zero RGB dispersion.",
+        ? "按钮、滑块、开关与弹窗使用真实 WebGL2 物理光学渲染，页面面板保持克制素面。"
+        : "Buttons, sliders, switches & dialogs render in physical WebGL2 glass over plain architectural panels.",
       status: "open",
       suggestion: isZh
-        ? "常规浮层默认采用纯 CSS 中性光学玻璃（dispersionPx=0），可选开启边缘折射。"
-        : "Floating chrome defaults to neutral CSS Liquid Glass (dispersionPx=0), with opt-in refraction.",
+        ? '控件与浮层默认使用 WebGL2 物理液态玻璃（静止 0-rAF），并保留 data-tone-surface="solid" 无障碍实色降级。'
+        : 'Controls and overlays use physical WebGL2 Liquid Glass (Idle 0-rAF) with data-tone-surface="solid" accessibility fallback.',
       comments: [
         {
           id: "c-1",
           author: isZh ? "林栖" : "Lin Qi",
           body: isZh
-            ? "建议把可选折射渐进增强也写进第一句，避免开发者误以为删掉了折射能力。"
-            : "Mention opt-in refraction upfront so readers know progressive refraction is still supported.",
+            ? '建议点明「控件用玻璃，面板用素面」与 data-tone-surface="solid" 无障碍降级口径，表述更清晰。'
+            : "Calling out glass-on-controls + solid accessibility fallback makes the spec complete.",
           timestamp: "10:18",
         },
         {
@@ -293,7 +293,7 @@ function DocumentHeaderDemo({ locale }: { locale: Locale }) {
   }, [isZh]);
 
   return (
-    <div className="w-full rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-shadow-xs)]">
+    <div className="w-full rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5">
       <ToneDocumentHeader
         eyebrow={isZh ? "架构设计文档 · SPEC-12" : "Architecture Spec · SPEC-12"}
         icon={<BookOpen className="h-4 w-4" />}
@@ -335,8 +335,8 @@ function BookmarkCardDemo({ locale }: { locale: Locale }) {
         domain="tonenote.chendahuang.com"
         description={
           isZh
-            ? "14 阶 Zinc 中性灰、Geist + Tone CJK 混排基准、中性液态玻璃与 4 档 Clarity 标定表。"
-            : "14-step Zinc ladder, Geist + Tone CJK baselines, neutral Liquid Glass & 4 clarity stops."
+            ? "WebGL2 物理液态玻璃引擎、建筑级中性画布、Geist + Tone CJK 排印与完整无障碍降级。"
+            : "4-tier Liquid Glass architecture, spatial canvas, Geist + Tone CJK baselines & 4 optical clarity stops."
         }
         meta={isZh ? "规格文档 · MIT" : "Specification · MIT"}
         onClick={() => setClicked("DESIGN.md")}
@@ -498,7 +498,7 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="w-44 divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 font-mono text-[10px] shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 font-mono text-[10px]">
         <div className="flex items-center justify-between py-1">
           <span className="text-[var(--tone-ink-faint)]">01</span>
           <span className="font-medium text-[var(--tone-ink)]">Tokens</span>
@@ -614,7 +614,7 @@ export function Example() {
       );
     },
     renderThumbnail: () => (
-      <div className="flex h-16 w-44 gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1.5 text-[10px] shadow-[var(--tone-shadow-xs)]">
+      <div className="flex h-16 w-44 gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1.5 text-[10px]">
         <div className="w-16 space-y-1 text-left">
           <div className="rounded bg-[var(--tone-bg-selected)] px-1.5 py-0.5 font-medium text-[var(--tone-ink)]">
             01 Tokens
@@ -672,7 +672,7 @@ export function Example() {
     renderDemo: (locale) => <DirectoryBarDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="flex items-center gap-1 rounded-[var(--tone-radius-full)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-1 text-[10px]">
-        <span className="rounded-full bg-[var(--tone-bg-surface)] px-2.5 py-0.5 font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]">
+        <span className="rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 font-medium text-[var(--tone-ink)]">
           All 174
         </span>
         <span className="px-2 py-0.5 text-[var(--tone-ink-muted)]">UI</span>
@@ -742,7 +742,7 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-left shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-left">
         <div className="relative flex h-12 w-full items-center justify-center overflow-hidden border-b border-[var(--tone-border-subtle)]">
           <ArchitecturalOpticalBackdrop className="h-full w-full" />
           <ToneGlass
@@ -905,8 +905,8 @@ export function Example() {
         name: "surface",
         type: '"glass" | "solid"',
         defaultValue: '"glass"',
-        descriptionZh: "液态玻璃浮层或实色纸面卡片。",
-        descriptionEn: "Floating Liquid Glass or solid card surface.",
+        descriptionZh: "默认 WebGL2 径向磨砂玻璃浮层，支持无障碍实色降级。",
+        descriptionEn: "T4 floating Liquid Glass by default, with accessible solid fallback.",
       },
       {
         name: "showPreview",
@@ -924,7 +924,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <SlashMenuDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 space-y-1 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[10px] shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 space-y-1 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[10px]">
         <div className="rounded bg-[var(--tone-bg-recessed)] px-2 py-0.5 font-mono text-[9px] text-[var(--tone-ink-muted)]">
           / code...
         </div>
@@ -955,10 +955,10 @@ export function Example() {
       threads={[
         {
           id: "t-1",
-          quote: "Floating chrome defaults to neutral CSS Liquid Glass.",
+          quote: "Floating chrome defaults to 4-tier refractive Liquid Glass.",
           status: "open",
-          suggestion: "Floating chrome defaults to neutral Liquid Glass (dispersionPx=0).",
-          comments: [{ id: "c-1", author: "Lin", body: "Add default dispersion note.", timestamp: "10:18" }],
+          suggestion: "Floating chrome defaults to 4-tier Liquid Glass with Snell prism rim.",
+          comments: [{ id: "c-1", author: "Lin", body: "Add Snell prism rim note.", timestamp: "10:18" }],
         },
       ]}
     />
@@ -992,9 +992,9 @@ export function Example() {
     ],
     renderDemo: (locale) => <AnnotationThreadDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[9.5px] shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[9.5px]">
         <div className="border-l-2 border-[var(--tone-accent)] pl-2 text-[var(--tone-ink-muted)]">
-          “Neutral Liquid Glass...”
+          “WebGL2 Liquid Glass...”
         </div>
         <div className="flex items-center gap-1.5 text-[var(--tone-ink)]">
           <MessageSquare className="h-3 w-3 text-[var(--tone-accent-ink)]" />
@@ -1053,7 +1053,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <DocumentHeaderDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
         <div className="flex items-center justify-between text-[9px]">
           <span className="font-mono text-[var(--tone-ink-faint)]">SPEC-12</span>
           <span className="rounded-full bg-[var(--tone-success-soft)] px-1.5 py-0.5 text-[8.5px] font-medium text-[var(--tone-success-ink)]">
@@ -1080,7 +1080,7 @@ export function Example() {
     <ToneBookmarkCard
       title="Tone UI Single-Standard Spec (DESIGN.md)"
       url="https://tonenote.chendahuang.com/packs/tone/DESIGN.md"
-      description="14-step Zinc ladder, Geist + CJK baselines & neutral Liquid Glass."
+      description="Spatial Ambient Canvas, Geist + CJK baselines & 4-tier Liquid Glass."
       meta="Specification · MIT"
     />
   );
@@ -1114,7 +1114,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <BookmarkCardDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex w-44 items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left shadow-[var(--tone-shadow-xs)]">
+      <div className="flex w-44 items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
         <div className="min-w-0">
           <div className="truncate text-[10px] font-semibold text-[var(--tone-ink)]">DESIGN.md</div>
           <div className="truncate font-mono text-[8.5px] text-[var(--tone-ink-faint)]">
@@ -1141,8 +1141,8 @@ export function Example() {
     <ToneEditorialSection
       index="01"
       eyebrow="Material Law"
-      title="Paper for content, Glass for chrome"
-      description="Separate reading surfaces from floating controls with 1px hairlines."
+      title="Glass on the controls, plain panels"
+      description="Real WebGL2 optical glass for controls & overlays; razor-clean neutral panels for page layout."
       spacing="compact"
     >
       <div>Section body content</div>
@@ -1181,15 +1181,15 @@ export function Example() {
     renderDemo: (locale) => {
       const isZh = locale === "zh";
       return (
-        <div className="w-full rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-5 shadow-[var(--tone-shadow-xs)]">
+        <div className="w-full rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-5">
           <ToneEditorialSection
             index="01"
-            eyebrow={isZh ? "材质二元律" : "Material Law"}
-            title={isZh ? "内容归纸面，操控归玻璃" : "Paper for content, Glass for chrome"}
+            eyebrow={isZh ? "光学法则" : "Optical Law"}
+            title={isZh ? "控件用玻璃，面板用素面" : "Glass on controls, plain panels"}
             description={
               isZh
-                ? "左轨承载编号与导语，右侧自然排布业务卡片或文档正文。"
-                : "Left rail anchors ordinal index & summary while main column holds content."
+                ? "左轨承载编号与导语，右侧在克制建筑面板上让物理 WebGL2 玻璃控件成为焦点。"
+                : "Left rail anchors ordinal index & summary while main column lets WebGL2 glass controls stand out."
             }
             spacing="compact"
             bordered={false}
@@ -1198,18 +1198,22 @@ export function Example() {
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3.5 text-xs">
                 <div className="font-semibold text-[var(--tone-ink)]">
-                  {isZh ? "实色纸面" : "Solid Paper"}
+                  {isZh ? "T1–T2 基底与容器" : "T1–T2 Substrate & Vessel"}
                 </div>
                 <p className="mt-1 text-[var(--tone-ink-muted)]">
-                  {isZh ? "高对比阅读与数据录入" : "High-contrast reading & forms"}
+                  {isZh
+                    ? "高可读通透承托与表单内容区"
+                    : "Legible translucent layout & content containers"}
                 </p>
               </div>
-              <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3.5 text-xs">
+              <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5 text-xs">
                 <div className="font-semibold text-[var(--tone-ink)]">
-                  {isZh ? "中性液态玻璃" : "Neutral Liquid Glass"}
+                  {isZh ? "T3–T4 透镜与浮空" : "T3–T4 Lens & Floating"}
                 </div>
                 <p className="mt-1 text-[var(--tone-ink-muted)]">
-                  {isZh ? "仅限浮空顶栏、浮岛与弹层" : "Floating chrome & overlays only"}
+                  {isZh
+                    ? "实时折射控件、悬浮坞与弹层"
+                    : "Refractive controls, docks & floating chrome"}
                 </p>
               </div>
             </div>
@@ -1218,7 +1222,7 @@ export function Example() {
       );
     },
     renderThumbnail: () => (
-      <div className="grid w-44 grid-cols-12 gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left shadow-[var(--tone-shadow-xs)]">
+      <div className="grid w-44 grid-cols-12 gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
         <div className="col-span-4 space-y-1">
           <div className="font-mono text-[9px] text-[var(--tone-accent-ink)]">01</div>
           <div className="h-1.5 w-8 rounded bg-[var(--tone-ink)]/60" />
@@ -1283,7 +1287,7 @@ export function Example() {
     renderDemo: (locale) => {
       const isZh = locale === "zh";
       return (
-        <div className="w-full rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-shadow-xs)]">
+        <div className="w-full rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5">
           <ToneDirectoryHeader
             eyebrow={isZh ? "开源资产目录" : "Open Registry"}
             title={isZh ? "Tone UI 组件体系" : "Tone UI Catalog"}
@@ -1311,7 +1315,7 @@ export function Example() {
       );
     },
     renderThumbnail: () => (
-      <div className="w-44 space-y-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 space-y-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
         <div className="text-[11px] font-semibold text-[var(--tone-ink)]">Catalog</div>
         <div className="grid grid-cols-3 gap-1 font-mono text-[9px]">
           <div className="rounded bg-[var(--tone-bg-subtle)] p-1 font-semibold">79</div>
@@ -1404,7 +1408,7 @@ export function Example() {
       </React.Suspense>
     ),
     renderThumbnail: () => (
-      <div className="flex h-20 w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[9px] shadow-[var(--tone-shadow-xs)]">
+      <div className="flex h-20 w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[9px]">
         <div className="w-16 space-y-1 border-r border-[var(--tone-border)] bg-[var(--tone-bg-sidebar)] p-1.5 text-left">
           <div className="rounded bg-[var(--tone-bg-selected)] px-1.5 py-0.5 font-medium text-[var(--tone-ink)]">
             Profile
@@ -1452,7 +1456,7 @@ export function Example() {
       </React.Suspense>
     ),
     renderThumbnail: () => (
-      <div className="flex h-20 w-44 flex-col justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[10px] shadow-[var(--tone-shadow-xs)]">
+      <div className="flex h-20 w-44 flex-col justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[10px]">
         <div className="space-y-0.5">
           <div className="font-medium text-[var(--tone-accent-ink)]">✦ AI Agent · Diff</div>
           <div className="font-mono text-[9px] text-[var(--tone-ink-muted)]">+3 hunks reviewed</div>
@@ -1498,7 +1502,7 @@ export function Example() {
       </React.Suspense>
     ),
     renderThumbnail: () => (
-      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 font-mono text-[9px] shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 font-mono text-[9px]">
         <div className="grid grid-cols-3 gap-1">
           <div className="rounded bg-[var(--tone-bg-subtle)] p-1 font-semibold text-[var(--tone-ink)]">
             128k
@@ -1556,7 +1560,7 @@ export function Example() {
       </React.Suspense>
     ),
     renderThumbnail: () => (
-      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[10px] shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[10px]">
         <div className="flex items-center gap-1.5 font-semibold text-[var(--tone-ink)]">
           <Layers className="h-3 w-3 text-[var(--tone-accent)]" />
           <span>Tone Portal</span>
@@ -1609,7 +1613,7 @@ export function Example() {
       </React.Suspense>
     ),
     renderThumbnail: () => (
-      <div className="grid h-20 w-44 grid-cols-12 gap-1.5 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[9px] shadow-[var(--tone-shadow-xs)]">
+      <div className="grid h-20 w-44 grid-cols-12 gap-1.5 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[9px]">
         <div className="col-span-6 flex flex-col justify-between rounded bg-[var(--tone-bg-subtle)] p-1.5">
           <div className="font-semibold text-[var(--tone-accent-ink)]">Agent DAG</div>
           <div className="font-mono text-[8px] text-[var(--tone-ink-muted)]">Thread · 2/3</div>
@@ -1662,7 +1666,7 @@ export function Example() {
       </React.Suspense>
     ),
     renderThumbnail: () => (
-      <div className="grid h-20 w-44 grid-cols-3 gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left font-mono text-[8px] shadow-[var(--tone-shadow-xs)]">
+      <div className="grid h-20 w-44 grid-cols-3 gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left font-mono text-[8px]">
         <div className="space-y-1 rounded bg-[var(--tone-bg-subtle)] p-1">
           <div className="text-[var(--tone-ink-faint)]">Todo</div>
           <div className="h-3 rounded bg-[var(--tone-bg-surface)]" />
@@ -1720,7 +1724,7 @@ export function Example() {
       </React.Suspense>
     ),
     renderThumbnail: () => (
-      <div className="flex h-20 w-44 flex-col justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[9px] shadow-[var(--tone-shadow-xs)]">
+      <div className="flex h-20 w-44 flex-col justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[9px]">
         <div className="flex items-center justify-between font-semibold text-[var(--tone-ink)]">
           <span>Billing & RBAC</span>
           <span className="font-mono text-[8.5px] text-[var(--tone-accent-ink)]">Pro</span>
@@ -1752,8 +1756,8 @@ export function Example() {
         name: "surface",
         type: '"glass" | "solid"',
         defaultValue: '"glass"',
-        descriptionZh: "液态玻璃或实色纸面向导卡片。",
-        descriptionEn: "Liquid Glass or solid paper surface.",
+        descriptionZh: "默认 WebGL2 径向磨砂玻璃浮层，支持无障碍实色降级。",
+        descriptionEn: "T4 floating Liquid Glass by default, with accessible solid fallback.",
       },
       {
         name: "onComplete",
@@ -1774,7 +1778,7 @@ export function Example() {
       </React.Suspense>
     ),
     renderThumbnail: () => (
-      <div className="flex h-20 w-44 flex-col justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[9px] shadow-[var(--tone-shadow-xs)]">
+      <div className="flex h-20 w-44 flex-col justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[9px]">
         <div className="flex items-center gap-1.5">
           <span className="h-1.5 flex-1 rounded-full bg-[var(--tone-primary)]" />
           <span className="h-1.5 flex-1 rounded-full bg-[var(--tone-accent)]" />
@@ -1821,7 +1825,7 @@ export function Example() {
       </React.Suspense>
     ),
     renderThumbnail: () => (
-      <div className="grid h-20 w-44 grid-cols-12 gap-1 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1.5 text-left text-[8.5px] shadow-[var(--tone-shadow-xs)]">
+      <div className="grid h-20 w-44 grid-cols-12 gap-1 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1.5 text-left text-[8.5px]">
         <div className="col-span-3 space-y-1 rounded bg-[var(--tone-bg-sidebar)] p-1">
           <FileText className="h-2.5 w-2.5 text-[var(--tone-ink-muted)]" />
           <div className="h-1 rounded bg-[var(--tone-border-strong)]" />

@@ -4,6 +4,7 @@ import ts from "typescript";
 
 export type ToneModularSliceName =
   | "glass"
+  | "glass-liquid"
   | "avatar"
   | "empty-state"
   | "icons"
@@ -73,7 +74,10 @@ const PRIMITIVES_CORE_PREFIX: ReadonlyArray<BundleModuleEntry> = [
   { file: "cn.ts" },
   { file: "format.ts" },
   { file: "motion-tokens.ts" },
+  { file: "liquid-snapshot.ts", stripExports: true },
+  { file: "liquid-engine.ts", stripExports: true },
   { file: "glass.tsx" },
+  { file: "glass-liquid.tsx" },
   { file: "icons.tsx" },
   { file: "avatar.tsx" },
   { file: "empty-state.tsx" },
@@ -104,6 +108,8 @@ const PRIMITIVES_UI_PRIORITY_ORDER: ReadonlyArray<string> = [
   "radio-group",
   "switch",
   "slider",
+  "arc-slider",
+  "preset-tile",
   "toggle",
   "toggle-group",
   "toolbar",
@@ -181,6 +187,10 @@ function isPrimitiveSubmoduleImport(specifier: string): boolean {
     specifier === "./format" ||
     specifier === "./motion-tokens" ||
     specifier === "./glass" ||
+    specifier === "./glass-liquid" ||
+    specifier === "./liquid-engine" ||
+    specifier === "./liquid-snapshot" ||
+    specifier === "./liquid-sweep" ||
     specifier === "./icons" ||
     specifier === "./avatar" ||
     specifier === "./empty-state" ||
@@ -246,8 +256,16 @@ function resolvePrimitivesModuleEntries(modulesDir: string): BundleModuleEntry[]
     visit(name);
   }
 
+  const corePrefix: BundleModuleEntry[] = [];
+  for (const entry of PRIMITIVES_CORE_PREFIX) {
+    corePrefix.push(entry);
+    if (entry.file === "liquid-engine.ts" && existsSync(join(modulesDir, "liquid-sweep.ts"))) {
+      corePrefix.push({ file: "liquid-sweep.ts", stripExports: true });
+    }
+  }
+
   return [
-    ...PRIMITIVES_CORE_PREFIX,
+    ...corePrefix,
     ...orderedUiNames.map((name) => ({ file: `ui/${name}.tsx` })),
     ...PRIMITIVES_CORE_SUFFIX,
   ];
@@ -470,6 +488,11 @@ function bundleToneModules(options: BundleOptions): string {
   const includedStems = new Set(
     options.entries.map((entry) => entry.file.replace(/\.(?:tsx?|mts|cts)$/, ""))
   );
+  const strippedStems = new Set(
+    options.entries
+      .filter((entry) => Boolean(entry.stripExports))
+      .map((entry) => entry.file.replace(/\.(?:tsx?|mts|cts)$/, ""))
+  );
   const importBuckets = new Map<string, ModuleImportBucket>();
 
   for (const extra of options.extraImports ?? []) {
@@ -551,33 +574,66 @@ function bundleToneModules(options: BundleOptions): string {
       );
     } else {
       body = source.slice(lastHeaderEnd);
-      if (options.rewriteImport) {
-        const exportReps: Array<{ start: number; end: number; text: string }> = [];
-        for (const stmt of bodyStatements) {
-          if (
-            ts.isExportDeclaration(stmt) &&
-            stmt.moduleSpecifier &&
-            ts.isStringLiteral(stmt.moduleSpecifier)
-          ) {
-            const rewritten = options.rewriteImport(stmt.moduleSpecifier.text);
-            if (typeof rewritten === "string") {
-              exportReps.push({
-                start: stmt.moduleSpecifier.getStart(sf) - lastHeaderEnd,
-                end: stmt.moduleSpecifier.getEnd() - lastHeaderEnd,
-                text: JSON.stringify(rewritten),
+      const bodyEdits: Array<{ start: number; end: number; text: string }> = [];
+      for (const stmt of bodyStatements) {
+        if (
+          ts.isExportDeclaration(stmt) &&
+          stmt.moduleSpecifier &&
+          ts.isStringLiteral(stmt.moduleSpecifier)
+        ) {
+          const rawSpec = stmt.moduleSpecifier.text;
+          const custom = options.rewriteImport?.(rawSpec);
+          if (typeof custom === "string") {
+            bodyEdits.push({
+              start: stmt.moduleSpecifier.getStart(sf) - lastHeaderEnd,
+              end: stmt.moduleSpecifier.getEnd() - lastHeaderEnd,
+              text: JSON.stringify(custom),
+            });
+          } else {
+            const localStem = resolveLocalModuleStem(entry.file, rawSpec);
+            if (
+              localStem &&
+              strippedStems.has(localStem) &&
+              stmt.exportClause &&
+              ts.isNamedExports(stmt.exportClause)
+            ) {
+              const prefix = stmt.isTypeOnly ? "export type" : "export";
+              bodyEdits.push({
+                start: stmt.getStart(sf) - lastHeaderEnd,
+                end: stmt.getEnd() - lastHeaderEnd,
+                text: `${prefix} ${stmt.exportClause.getText(sf)};`,
+              });
+            } else if (custom === null || (localStem && includedStems.has(localStem))) {
+              bodyEdits.push({
+                start: stmt.getStart(sf) - lastHeaderEnd,
+                end: stmt.getEnd() - lastHeaderEnd,
+                text: "",
               });
             }
           }
+          continue;
         }
-        exportReps.sort((a, b) => b.start - a.start);
-        for (const rep of exportReps) {
-          if (rep.start >= 0 && rep.end <= body.length) {
-            body = body.slice(0, rep.start) + rep.text + body.slice(rep.end);
+        if (entry.stripExports && ts.canHaveModifiers(stmt)) {
+          const exportMod = ts
+            .getModifiers(stmt)
+            ?.find((m) => m.kind === ts.SyntaxKind.ExportKeyword);
+          if (exportMod) {
+            const relStart = exportMod.getStart(sf) - lastHeaderEnd;
+            let relEnd = exportMod.getEnd() - lastHeaderEnd;
+            if (relStart >= 0 && relEnd <= body.length) {
+              if (body[relEnd] === " " || body[relEnd] === "\t") {
+                relEnd += 1;
+              }
+              bodyEdits.push({ start: relStart, end: relEnd, text: "" });
+            }
           }
         }
       }
-      if (entry.stripExports) {
-        body = stripExportKeywords(body, lastHeaderEnd, bodyStatements, sf);
+      bodyEdits.sort((a, b) => b.start - a.start);
+      for (const rep of bodyEdits) {
+        if (rep.start >= 0 && rep.end <= body.length) {
+          body = body.slice(0, rep.start) + rep.text + body.slice(rep.end);
+        }
       }
     }
     const trimmed = body.trim();
@@ -663,6 +719,10 @@ function buildPrimitiveSymbolToRegistryItemMap(modulesDir: string): Map<string, 
   registerFile("format.ts", "format");
   registerFile("motion-tokens.ts", "motion");
   registerFile("glass.tsx", "glass");
+  registerFile("liquid-snapshot.ts", "glass");
+  registerFile("liquid-engine.ts", "glass");
+  registerFile("liquid-sweep.ts", "glass");
+  registerFile("glass-liquid.tsx", "glass");
   registerFile("icons.tsx", "icons");
   registerFile("avatar.tsx", "avatar");
   registerFile("empty-state.tsx", "empty-state");
@@ -691,6 +751,7 @@ function collectSliceAtomicDependencies(
 
   const knownSlices = new Set<string>([
     "glass",
+    "glass-liquid",
     "avatar",
     "empty-state",
     "icons",
@@ -730,6 +791,14 @@ function collectSliceAtomicDependencies(
       atomicItems.add("format");
     } else if (spec === "./motion-tokens") {
       atomicItems.add("motion");
+    } else if (
+      spec === "./glass" ||
+      spec === "./glass-liquid" ||
+      spec === "./liquid-engine" ||
+      spec === "./liquid-snapshot" ||
+      spec === "./liquid-sweep"
+    ) {
+      atomicItems.add("glass");
     } else if (spec.startsWith("./ui/")) {
       const uiName = spec.slice(5).replace(/\.(?:tsx?|mts|cts)$/, "");
       atomicItems.add(uiName);
@@ -768,10 +837,37 @@ export function buildToneModularSlicesFromModules(
   const baseUrl = `${canonicalOrigin}/r/tone`;
   const symbolMap = buildPrimitiveSymbolToRegistryItemMap(modulesDir);
 
+  const glassEntries: BundleModuleEntry[] = [
+    { file: "cn.ts", stripExports: true },
+    { file: "liquid-snapshot.ts", stripExports: true },
+    { file: "liquid-engine.ts", stripExports: true },
+  ];
+  if (existsSync(join(modulesDir, "liquid-sweep.ts"))) {
+    glassEntries.push({ file: "liquid-sweep.ts", stripExports: true });
+  }
+  glassEntries.push({ file: "glass.tsx" }, { file: "glass-liquid.tsx" });
+
   const glassContent = bundleToneModules({
     modulesDir,
-    entries: [{ file: "cn.ts", stripExports: true }, { file: "glass.tsx" }],
+    entries: glassEntries,
+    rewriteImport(specifier) {
+      if (
+        specifier === "./cn" ||
+        specifier === "./liquid-snapshot" ||
+        specifier === "./liquid-engine" ||
+        specifier === "./liquid-sweep" ||
+        specifier === "./glass" ||
+        specifier === "./glass-liquid"
+      ) {
+        return null;
+      }
+      return undefined;
+    },
   });
+  const glassDependencies = collectExternalPackageDeps(glassContent, "glass.tsx");
+
+  const glassLiquidContent =
+    '"use client";\n\n// Compatibility re-export: Tone UI unifies CSS + WebGL2 Liquid Glass inside ./glass.\nexport * from "./glass";\n';
 
   const avatarContent = bundleToneModules({
     modulesDir,
@@ -951,17 +1047,30 @@ function useToneLocale(locale?: ToneLocale): ToneLocale {
 
   return {
     glass: {
-      title: "Tone UI Liquid Glass, Progressive Blur & Scroll Header",
+      title: "Tone UI Physical WebGL2 Liquid Glass Optical Engine",
       description:
-        "Lightweight standalone Apple Liquid Glass & progressive edge blur primitives (ToneGlass, ToneGlassPill, ToneProgressiveBlur, ToneScrollHeader, useToneGlassGlint, useToneLiquidRefraction) with neutral default optics and opt-in refraction.",
+        "Unified cross-browser singleton WebGL2 Liquid Glass engine (Idle 0-rAF, subtle cursorLight, MIRROR edge color reflection, press GLOW, rubber-band PULL, opt-in COHESION, underdamped liquid springs, 0.12 optical dispersion) with calibrated presets (clear 0-blur bevels, card 3px radial bend, dialog 10px frostMix 0.89, tinted, pill), full-screen optical sweep & page gather waves (toneSweepPage, toneGatherPage, toneLeanPage, tonePullPage), ToneLiquidPopup, domed WebGL2 ToneLiquidCheckbox / useToneLiquidCap, ToneSlideToConfirm (incl. 384x96 monochrome fill=false hero), ToneLiquidActionButton, ToneLiquidSlider, ToneLiquidSwitch, ToneLiquidLens, and ToneGlass.",
       layer: "L2",
       type: "registry:ui",
       path: "components/tone/glass.tsx",
       target: "src/components/tone/glass.tsx",
-      dependencies: [],
+      dependencies: glassDependencies,
       registryDependencies: [`${baseUrl}/base.json`],
       atomicRegistryDependencies: [`${baseUrl}/base.json`],
       content: glassContent,
+    },
+    "glass-liquid": {
+      title: "Tone UI Liquid Glass Compatibility Re-Export",
+      description:
+        "Lightweight compatibility re-export pointing to the unified Tone UI Liquid Glass foundation (glass.json), keeping legacy glass-liquid.json installs seamless without duplicating the WebGL2 engine.",
+      layer: "L2",
+      type: "registry:ui",
+      path: "components/tone/glass-liquid.tsx",
+      target: "src/components/tone/glass-liquid.tsx",
+      dependencies: [],
+      registryDependencies: [`${baseUrl}/base.json`, `${baseUrl}/glass.json`],
+      atomicRegistryDependencies: [`${baseUrl}/base.json`, `${baseUrl}/glass.json`],
+      content: glassLiquidContent,
     },
     avatar: {
       title: "Tone UI Architectural SVG Avatar",
@@ -1205,12 +1314,12 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   button: {
     title: "Tone UI Button",
     description:
-      "Monochrome inverted primary, secondary, outline, ghost, destructive, link, and Liquid Glass button (ToneButton / Button).",
+      "Physical WebGL2 Liquid Glass button (ToneButton / Button): clear 0-blur refractive glass (glass/outline/secondary), glossy tinted WebGL2 pills (primary/destructive), and clean ghost/link actions with cursorLight, press GLOW, and rubber-band PULL.",
   },
   "button-group": {
     title: "Tone UI Button Group",
     description:
-      "Joined horizontal or vertical button group (ToneButtonGroup / ButtonGroup) with fused radii and collapsed hairline borders.",
+      "Unified single-body WebGL2 Liquid Glass button group (ToneButtonGroup / ButtonGroup) with continuous refractive capsule shell, crisp internal hairline dividers, and translucent active selection.",
   },
   calendar: {
     title: "Tone UI Calendar",
@@ -1225,7 +1334,7 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   card: {
     title: "Tone UI Card",
     description:
-      "Opaque neutral surface card family (ToneCard / Card, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter) with concentric radius host support.",
+      'Razor-clean architectural neutral panel card by default plus real WebGL2 radial frosted Liquid Glass variant="glass" (3px blur, live color edge bend, zero harsh light hairline) with concentric radius host support (ToneCard / Card).',
   },
   carousel: {
     title: "Tone UI Carousel",
@@ -1235,7 +1344,7 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   checkbox: {
     title: "Tone UI Checkbox",
     description:
-      "Accessible Base UI checkbox primitive (ToneCheckbox / Checkbox) with controlled/uncontrolled and indeterminate state support.",
+      "Accessible Base UI checkbox primitive (ToneCheckbox / Checkbox) topped with a domed 0-frost WebGL2 crystal glass cap and spring-drawn checkmark with controlled/uncontrolled and indeterminate state support.",
   },
   "checkbox-group": {
     title: "Tone UI Checkbox Group",
@@ -1265,7 +1374,7 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   "command-dialog": {
     title: "Tone UI Command Dialog",
     description:
-      "Keyboard-first ⌘K command palette dialog (ToneCommandDialog / CommandDialog) with grouped search and Liquid Glass chrome.",
+      "Keyboard-first ⌘K command palette dialog (ToneCommandDialog / CommandDialog) powered by WebGL2 dialog Liquid Glass (30px sculptural radius, data-tone-glass-skip self-snapshot guard) with grouped search.",
   },
   "confirm-dialog": {
     title: "Tone UI Confirm Dialog",
@@ -1295,7 +1404,7 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   dialog: {
     title: "Tone UI Dialog",
     description:
-      "Accessible Base UI modal dialog (ToneDialog / Dialog) with alertdialog semantics, Liquid Glass chrome, and scoped dark-mode portal sync.",
+      "Sculptural 38px-radius Base UI modal dialog (ToneDialog / Dialog, ToneDialogAction) powered by WebGL2 dialog Liquid Glass (10px blur, frostMix 0.89, 0.3px hairline, data-tone-glass-skip self-snapshot guard, Cmd+. dismissal, linear() spring entrance) with borderless iOS 26 interior spacing and glass-illuminating action pills.",
   },
   drawer: {
     title: "Tone UI Drawer",
@@ -1330,7 +1439,7 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   input: {
     title: "Tone UI Input",
     description:
-      "Text input primitive (ToneInput / Input) with auto-measured trailing adornments, clear button, password toggle, and validation state.",
+      'Sculptural pill text input primitive (ToneInput / Input) with crisp neutral default plus opt-in surface="glass" 0-blur WebGL2 refraction over grids, auto-measured trailing adornments, clear button, password toggle, and validation shake.',
   },
   "input-group": {
     title: "Tone UI Input Group",
@@ -1340,7 +1449,7 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   "inline-edit": {
     title: "Tone UI Inline Edit",
     description:
-      "Click-to-edit inline text primitive (ToneInlineEdit / InlineEdit) with zero-jitter paper rest state, IME composition safety, Enter/Escape handling, and single/multiline modes.",
+      "Click-to-edit inline text primitive (ToneInlineEdit / InlineEdit) with clean neutral architectural rest state, IME composition safety, Enter/Escape handling, and single/multiline modes.",
   },
   kbd: {
     title: "Tone UI Kbd",
@@ -1434,12 +1543,12 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   "segmented-control": {
     title: "Tone UI Segmented Control",
     description:
-      "Spring-sliding segmented radio control (ToneSegmentedControl / SegmentedControl) with monochrome inverted active pill.",
+      "Sculptural pill segmented radio control (ToneSegmentedControl / SegmentedControl) with crisp white resting pill melting into a travelling 0-frost magnifying WebGL2 glass lens while switching tabs.",
   },
   select: {
     title: "Tone UI Select",
     description:
-      "Accessible Base UI select control (ToneSelect / Select) with controlled/uncontrolled API, Liquid Glass popup, and mobile sheet support.",
+      "Accessible Base UI select control (ToneSelect / Select) with clear 0-blur WebGL2 glass trigger, spring-morphed ToneLiquidPopup menu with data-tone-glass-skip/item illumination, and mobile sheet fallback.",
   },
   separator: {
     title: "Tone UI Separator",
@@ -1457,7 +1566,17 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   slider: {
     title: "Tone UI Slider",
     description:
-      "Accessible Base UI range slider (ToneSlider / Slider) with optional live tabular value readout and marks.",
+      "Accessible Base UI range slider (ToneSlider / Slider) on a 12px Apple-calibrated soft neutral & sky-blue track with pure luminous white rest pill that swells 1.86x into a 0-frost magnifying WebGL2 water-droplet lens (PRESS_LEAD bevel refraction, zero pointer focus ring) while held.",
+  },
+  "arc-slider": {
+    title: "Tone UI Arc Slider",
+    description:
+      "Tactile curved arc slider (ToneArcSlider / ArcSlider) with radial precision ticks, pointer drag, full WAI-ARIA keyboard control, and monochrome/accent/warm tones.",
+  },
+  "preset-tile": {
+    title: "Tone UI Preset Tile",
+    description:
+      "Tactile squircle preset tile and keyboard-roving tile grid (TonePresetTile / TonePresetTileGroup) for scenes, modes, and hardware quick controls.",
   },
   spinner: {
     title: "Tone UI Spinner",
@@ -1482,7 +1601,7 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   switch: {
     title: "Tone UI Switch",
     description:
-      "Accessible Base UI toggle switch (ToneSwitch / Switch) with controlled/uncontrolled API, haptics, and opt-in micro-acoustic cues.",
+      "Accessible Base UI toggle switch (ToneSwitch / Switch) on a 64x28px soft neutral & sky-blue track with drag + flick velocity switching and pure white resting pill that melts into a 1.55x 0-frost magnifying WebGL2 crystal droplet.",
   },
   table: {
     title: "Tone UI Table",
@@ -1522,7 +1641,7 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   toaster: {
     title: "Tone UI Toaster",
     description:
-      "Promise-aware toast notification engine (ToneToaster / Toaster, toneToast, useToneToast) with pause-on-hover and Liquid Glass surface.",
+      "Promise-aware toast notification engine (ToneToaster / Toaster, toneToast, useToneToast) with WebGL2 dialog Liquid Glass, subtle page arrival ripple (toneGatherPage), progressive edge blur expansion, and blur-dissolve dismiss.",
   },
   toggle: {
     title: "Tone UI Toggle",
@@ -1578,6 +1697,17 @@ function normalizeExternalPackageName(specifier: string): string | null {
     return parts.length >= 2 ? `${parts[0]}/${parts[1]}` : specifier;
   }
   return specifier.split("/")[0] ?? specifier;
+}
+
+function collectExternalPackageDeps(source: string, fileName = "slice.tsx"): string[] {
+  const sf = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const deps = new Set<string>();
+  for (const stmt of sf.statements) {
+    if (!ts.isImportDeclaration(stmt) || !ts.isStringLiteral(stmt.moduleSpecifier)) continue;
+    const pkg = normalizeExternalPackageName(stmt.moduleSpecifier.text);
+    if (pkg) deps.add(pkg);
+  }
+  return [...deps].sort((a, b) => a.localeCompare(b));
 }
 
 function formatComponentTitle(name: string): string {
@@ -1695,7 +1825,13 @@ export function buildToneUiComponentItems(
       } else if (spec === "../motion-tokens") {
         rewritten = "@/lib/tone-motion";
         regDeps.add(`${baseUrl}/motion.json`);
-      } else if (spec === "../glass") {
+      } else if (
+        spec === "../glass" ||
+        spec === "../glass-liquid" ||
+        spec === "../liquid-engine" ||
+        spec === "../liquid-snapshot" ||
+        spec === "../liquid-sweep"
+      ) {
         rewritten = "@/components/tone/glass";
         regDeps.add(`${baseUrl}/glass.json`);
       } else if (spec === "../icons") {

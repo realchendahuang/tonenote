@@ -5,7 +5,6 @@ import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
-import { ToneGlassSurfaceContext } from "../glass";
 import { TONE_ICON_STROKE } from "../icons";
 import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import {
@@ -144,7 +143,6 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
   const isZh = locale === "zh";
   const reduced = useReducedMotion();
   const isMobile = useToneIsMobile();
-  const insideGlass = React.useContext(ToneGlassSurfaceContext);
   const tocId = React.useId();
 
   const [scannedItems, setScannedItems] = React.useState<ToneTocItem[]>([]);
@@ -320,7 +318,7 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
               >
                 <span className="truncate">{item.title}</span>
                 {item.badge && (
-                  <span className="shrink-0 rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-faint)]">
+                  <span className="shrink-0 rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-faint)]">
                     {item.badge}
                   </span>
                 )}
@@ -350,9 +348,8 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
             setMobileOpen(true);
           }}
           aria-expanded={mobileOpen}
-          data-tone-surface={insideGlass ? "solid" : undefined}
-          data-tone-glass-surface={!insideGlass ? "true" : undefined}
-          className="tone-chrome-glass-elevated tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-pill)] border px-3.5 py-2 text-left text-[length:var(--tone-text-sm)] text-[var(--tone-ink)]"
+          data-tone-glass-surface="true"
+          className="tone-glass-floating tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-pill)] border px-3.5 py-2 text-left text-[length:var(--tone-text-sm)] text-[var(--tone-ink)]"
         >
           <span className="flex min-w-0 items-center gap-2">
             <List
@@ -400,13 +397,12 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
     <nav
       ref={ref}
       aria-label={resolvedTitle ?? (isZh ? "页内目录" : "Table of contents")}
-      data-tone-surface={variant === "floating" && insideGlass ? "solid" : undefined}
-      data-tone-glass-surface={variant === "floating" && !insideGlass ? "true" : undefined}
+      data-tone-glass-surface={variant === "floating" ? "true" : undefined}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
         "min-w-0 text-[var(--tone-ink)]",
         variant === "floating" &&
-          "tone-chrome-glass rounded-[var(--tone-radius-xl)] border p-3.5",
+          "rounded-[20px] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5",
         className
       )}
       {...rest}

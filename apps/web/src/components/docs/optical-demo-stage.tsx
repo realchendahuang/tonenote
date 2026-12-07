@@ -361,27 +361,16 @@ export function ArchitecturalOpticalBackdrop({
       aria-hidden="true"
       style={{
         backgroundImage: dark
-          ? "linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)"
-          : "linear-gradient(to right, color-mix(in srgb, var(--tone-ink) 7%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--tone-ink) 7%, transparent) 1px, transparent 1px)",
-        backgroundSize: "18px 18px",
+          ? "linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px)"
+          : "linear-gradient(to right, rgba(0,0,0,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,0.08) 1px, transparent 1px)",
+        backgroundSize: "32px 32px",
       }}
-      className={["overflow-hidden", dark ? "bg-[#09090b]" : "bg-[var(--tone-bg)]", className].join(
-        " "
-      )}
+      className={["overflow-hidden", dark ? "bg-[#121315]" : "bg-[#ececee]", className].join(" ")}
     >
-      {/* Calibrated optical light band */}
-      <div
-        style={{
-          background: dark
-            ? "radial-gradient(ellipse 70% 60% at 24% 28%, rgba(11,127,255,0.28), transparent 68%), radial-gradient(ellipse 55% 55% at 82% 76%, rgba(255,255,255,0.09), transparent 72%)"
-            : "radial-gradient(ellipse 68% 60% at 22% 24%, rgba(11,127,255,0.13), transparent 68%), radial-gradient(ellipse 50% 50% at 84% 78%, rgba(9,9,11,0.08), transparent 72%)",
-        }}
-        className="absolute inset-0"
-      />
       {/* Subtle geometric backdrop markings */}
       <div className="absolute inset-x-3 top-2.5 flex items-center justify-between font-mono text-[8px] tracking-[0.1em] uppercase">
-        <span className={dark ? "text-white/35" : "text-[var(--tone-ink-faint)]"}>TONE UI</span>
-        <span className={dark ? "text-sky-400/75" : "text-[var(--tone-accent)]"}>PREVIEW</span>
+        <span className={dark ? "text-white/45" : "text-[var(--tone-ink-muted)]"}>TONE UI</span>
+        <span className={dark ? "text-sky-300/85" : "text-[var(--tone-accent-ink)]"}>OPTICS</span>
       </div>
       <div className="absolute inset-x-3 bottom-2.5 flex items-end justify-between">
         <div className="flex items-end gap-1">
@@ -394,8 +383,8 @@ export function ArchitecturalOpticalBackdrop({
                 idx === 3
                   ? "bg-[var(--tone-accent)]"
                   : dark
-                    ? "bg-white/25"
-                    : "bg-[var(--tone-ink)]/20",
+                    ? "bg-white/30"
+                    : "bg-[var(--tone-ink)]/22",
               ].join(" ")}
             />
           ))}
@@ -403,7 +392,7 @@ export function ArchitecturalOpticalBackdrop({
         <span
           className={[
             "font-mono text-[13px] leading-none font-semibold tracking-tight",
-            dark ? "text-white/22" : "text-[var(--tone-ink)]/14",
+            dark ? "text-white/28" : "text-[var(--tone-ink)]/18",
           ].join(" ")}
         >
           GLASS
@@ -437,7 +426,7 @@ export function AppleGlassSlider({
   return (
     <div
       className={[
-        "flex items-center gap-2.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 shadow-[var(--tone-shadow-xs)]",
+        "flex items-center gap-2.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)] px-3 py-2",
         disabled ? "opacity-45" : "",
       ].join(" ")}
     >
@@ -609,11 +598,11 @@ export function OpticalDemoStage({
     <div ref={stageRef} className={["w-full max-w-xl min-w-0 space-y-3", className].join(" ")}>
       {showControls ? (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-recessed)] p-0.5">
+          <div className="inline-flex items-center gap-0.5 rounded-full bg-[var(--tone-bg-subtle)] p-0.5">
             {(
               [
-                { id: "architectural", zh: "浅色背景", en: "Light" },
-                { id: "obsidian", zh: "深色背景", en: "Dark" },
+                { id: "architectural", zh: "浅色舞台", en: "Light Stage" },
+                { id: "obsidian", zh: "深色舞台", en: "Dark Stage" },
               ] as const
             ).map((opt) => (
               <button
@@ -621,7 +610,7 @@ export function OpticalDemoStage({
                 type="button"
                 onClick={() => setPlaneMode(opt.id)}
                 className={[
-                  "tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] px-2.5 py-1 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                  "tone-focus cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                   planeMode === opt.id
                     ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                     : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -633,7 +622,7 @@ export function OpticalDemoStage({
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-recessed)] p-0.5">
+            <div className="inline-flex items-center gap-0.5 rounded-full bg-[var(--tone-bg-subtle)] p-0.5">
               {TONE_GLASS_CLARITY_STOPS.map((stop) => {
                 const active = optics.clarity === stop.id;
                 return (
@@ -642,7 +631,7 @@ export function OpticalDemoStage({
                     type="button"
                     onClick={() => setFrost(stop.frost)}
                     className={[
-                      "tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] px-2 py-0.5 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                      "tone-focus cursor-pointer rounded-full px-2 py-0.5 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                       active
                         ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                         : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -657,7 +646,7 @@ export function OpticalDemoStage({
               <button
                 type="button"
                 onClick={triggerScrollDemo}
-                className="tone-focus inline-flex h-6 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 text-[11px] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-focus inline-flex h-6 cursor-pointer items-center gap-1 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[11px] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)]"
               >
                 <ArrowDownUp className="h-3 w-3" />
                 <span>{isZh ? "滚动预览" : "Scroll"}</span>
@@ -671,29 +660,18 @@ export function OpticalDemoStage({
         data-tone-mode={isObsidian ? "dark" : undefined}
         style={{
           backgroundImage: isObsidian
-            ? "linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)"
-            : "linear-gradient(to right, var(--tone-border-subtle) 1px, transparent 1px), linear-gradient(to bottom, var(--tone-border-subtle) 1px, transparent 1px)",
-          backgroundSize: "24px 24px",
+            ? "linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px)"
+            : "linear-gradient(to right, rgba(0,0,0,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,0.08) 1px, transparent 1px)",
+          backgroundSize: "40px 40px",
         }}
         className={[
-          "relative w-full overflow-hidden rounded-[20px] border shadow-[var(--tone-shadow-xs)]",
+          "relative w-full overflow-hidden rounded-[20px] border",
           isObsidian
-            ? "border-white/12 bg-[#09090b] text-white"
-            : "border-[var(--tone-border)] bg-[var(--tone-bg)] text-[var(--tone-ink)]",
+            ? "border-white/12 bg-[#121315] text-white"
+            : "border-[var(--tone-rail,var(--tone-border))] bg-[#ececee] text-[var(--tone-ink)]",
           heightClass,
         ].join(" ")}
       >
-        {/* Subtle calibrated ambient field */}
-        <div
-          aria-hidden="true"
-          style={{
-            background: isObsidian
-              ? "radial-gradient(ellipse 68% 55% at 22% 18%, rgba(11,127,255,0.22), transparent 68%), radial-gradient(ellipse 52% 48% at 86% 84%, rgba(255,255,255,0.07), transparent 72%)"
-              : "radial-gradient(ellipse 64% 52% at 20% 16%, rgba(11,127,255,0.09), transparent 66%)",
-          }}
-          className="pointer-events-none absolute inset-0"
-        />
-
         {renderOverlay(renderState)}
 
         <div

@@ -23,6 +23,7 @@ export interface NativeTokenModel {
     | "lg"
     | "xl"
     | "xxl"
+    | "xxxl"
     | "pill"
     | "parentDefault"
     | "parentPad"
@@ -30,6 +31,10 @@ export interface NativeTokenModel {
     number
   >;
   blurEdge: Record<"sm" | "md" | "lg", number>;
+  glassTiers: Record<
+    "substrate" | "vessel" | "lens" | "floating",
+    { blur: number; saturate: number }
+  >;
   keyboardInset: number;
   spacing: Record<
     | "space0_5"
@@ -81,7 +86,7 @@ export interface NativeTokenModel {
   >;
   leading: Record<"none" | "tight" | "snug" | "normal" | "relaxed", number>;
   tracking: Record<"tighter" | "tight" | "normal" | "wide", number>;
-  weight: Record<"regular" | "medium" | "semibold" | "bold", number>;
+  weight: Record<"light" | "regular" | "medium" | "semibold" | "bold", number>;
   icons: Record<"xs" | "sm" | "md" | "lg" | "xl" | "stroke", number>;
   opacityDisabled: number;
   motionMs: Record<
@@ -336,56 +341,98 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "bg",
     cssVars: ["--tone-bg", "--dh-bg", "--background"],
-    fallbackLight: "#ffffff",
-    fallbackDark: "#09090b",
+    fallbackLight: "#fbfbfc",
+    fallbackDark: "#08090a",
+  },
+  {
+    key: "canvasBase",
+    cssVars: ["--tone-canvas-base", "--tone-bg"],
+    fallbackLight: "#fbfbfc",
+    fallbackDark: "#08090a",
+  },
+  {
+    key: "stage",
+    cssVars: ["--tone-bg-stage", "--tone-bg-recessed"],
+    fallbackLight: "#ececee",
+    fallbackDark: "#121315",
   },
   {
     key: "surface",
     cssVars: ["--tone-bg-surface", "--tone-bg-card", "--dh-bg-surface", "--card"],
     fallbackLight: "#ffffff",
-    fallbackDark: "#111113",
+    fallbackDark: "#0d0e10",
   },
   {
     key: "card",
     cssVars: ["--tone-bg-card", "--dh-bg-card", "--card"],
     fallbackLight: "#ffffff",
-    fallbackDark: "#111113",
+    fallbackDark: "#0d0e10",
   },
   {
     key: "sidebar",
     cssVars: ["--tone-bg-sidebar", "--dh-bg-sidebar", "--sidebar"],
-    fallbackLight: "#ffffff",
-    fallbackDark: "#09090b",
+    fallbackLight: "#fbfbfc",
+    fallbackDark: "#08090a",
   },
   {
     key: "subtle",
     cssVars: ["--tone-bg-subtle", "--tone-bg-recessed", "--dh-bg-subtle"],
-    fallbackLight: "#fafafa",
-    fallbackDark: "#141416",
+    fallbackLight: "#f3f3f5",
+    fallbackDark: "#131416",
   },
   {
     key: "muted",
     cssVars: ["--tone-bg-muted", "--dh-bg-muted", "--muted"],
-    fallbackLight: "#f4f4f5",
-    fallbackDark: "#27272a",
+    fallbackLight: "rgba(10, 20, 40, 0.055)",
+    fallbackDark: "rgba(255, 255, 255, 0.07)",
   },
   {
     key: "elevated",
     cssVars: ["--tone-bg-elevated", "--tone-bg-popover", "--dh-bg-elevated", "--popover"],
     fallbackLight: "#ffffff",
-    fallbackDark: "#18181b",
+    fallbackDark: "#17181c",
   },
   {
     key: "popover",
     cssVars: ["--tone-bg-popover", "--dh-bg-popover", "--popover"],
     fallbackLight: "#ffffff",
-    fallbackDark: "#18181b",
+    fallbackDark: "#141519",
   },
   {
     key: "bgHover",
     cssVars: ["--tone-bg-hover", "--dh-bg-hover"],
-    fallbackLight: "rgba(9, 9, 11, 0.04)",
-    fallbackDark: "rgba(255, 255, 255, 0.055)",
+    fallbackLight: "rgba(10, 20, 40, 0.045)",
+    fallbackDark: "rgba(255, 255, 255, 0.065)",
+  },
+  {
+    key: "switchTrack",
+    cssVars: ["--tone-switch-track"],
+    fallbackLight: "#c6c5c9",
+    fallbackDark: "#34353b",
+  },
+  {
+    key: "controlAccent",
+    cssVars: ["--tone-control-accent", "--tone-accent"],
+    fallbackLight: "#3291ff",
+    fallbackDark: "#3291ff",
+  },
+  {
+    key: "rail",
+    cssVars: ["--tone-rail", "--tone-border"],
+    fallbackLight: "rgba(10, 20, 40, 0.075)",
+    fallbackDark: "rgba(220, 230, 255, 0.08)",
+  },
+  {
+    key: "rivet",
+    cssVars: ["--tone-rivet", "--tone-border-strong"],
+    fallbackLight: "rgba(10, 20, 40, 0.18)",
+    fallbackDark: "rgba(220, 230, 255, 0.22)",
+  },
+  {
+    key: "opticalGridLine",
+    cssVars: ["--tone-optical-grid-line", "--tone-grid-line"],
+    fallbackLight: "rgba(0, 0, 0, 0.1)",
+    fallbackDark: "rgba(255, 255, 255, 0.1)",
   },
   {
     key: "ink",
@@ -474,31 +521,31 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "border",
     cssVars: ["--tone-border", "--dh-border", "--border"],
-    fallbackLight: "#e4e4e7",
+    fallbackLight: "rgba(10, 20, 40, 0.085)",
     fallbackDark: "rgba(255, 255, 255, 0.1)",
   },
   {
     key: "borderSubtle",
     cssVars: ["--tone-border-subtle", "--dh-border-subtle"],
-    fallbackLight: "#f4f4f5",
+    fallbackLight: "rgba(10, 20, 40, 0.055)",
     fallbackDark: "rgba(255, 255, 255, 0.065)",
   },
   {
     key: "borderStrong",
     cssVars: ["--tone-border-strong", "--dh-border-strong", "--input"],
-    fallbackLight: "#d4d4d8",
-    fallbackDark: "rgba(255, 255, 255, 0.18)",
+    fallbackLight: "rgba(10, 20, 40, 0.145)",
+    fallbackDark: "rgba(255, 255, 255, 0.2)",
   },
   {
     key: "borderHover",
     cssVars: ["--tone-border-hover", "--dh-border-hover"],
-    fallbackLight: "#a1a1aa",
-    fallbackDark: "rgba(255, 255, 255, 0.24)",
+    fallbackLight: "rgba(10, 20, 40, 0.22)",
+    fallbackDark: "rgba(255, 255, 255, 0.28)",
   },
   {
     key: "ring",
     cssVars: ["--tone-ring", "--dh-ring", "--ring"],
-    fallbackLight: "rgba(11, 127, 255, 0.28)",
+    fallbackLight: "rgba(50, 145, 255, 0.32)",
     fallbackDark: "rgba(64, 153, 255, 0.35)",
   },
   {
@@ -624,32 +671,104 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "glassBg",
     cssVars: ["--tone-glass-bg", "--dh-glass-bg"],
-    fallbackLight: "rgba(255, 255, 255, 0.66)",
-    fallbackDark: "rgba(24, 24, 27, 0.56)",
+    fallbackLight: "rgba(255, 255, 255, 0.72)",
+    fallbackDark: "rgba(24, 25, 28, 0.66)",
   },
   {
     key: "glassBgClear",
     cssVars: ["--tone-glass-bg-clear", "--dh-glass-bg-clear"],
-    fallbackLight: "rgba(255, 255, 255, 0.34)",
-    fallbackDark: "rgba(255, 255, 255, 0.07)",
+    fallbackLight: "rgba(255, 255, 255, 0.32)",
+    fallbackDark: "rgba(24, 25, 28, 0.34)",
   },
   {
     key: "glassBgElevated",
     cssVars: ["--tone-glass-bg-elevated", "--dh-glass-bg-elevated"],
     fallbackLight: "rgba(255, 255, 255, 0.84)",
-    fallbackDark: "rgba(24, 24, 27, 0.76)",
+    fallbackDark: "rgba(28, 29, 34, 0.78)",
   },
   {
     key: "glassBorder",
     cssVars: ["--tone-glass-border", "--dh-glass-border"],
-    fallbackLight: "rgba(9, 9, 11, 0.08)",
+    fallbackLight: "rgba(10, 20, 40, 0.08)",
     fallbackDark: "rgba(255, 255, 255, 0.14)",
   },
   {
     key: "glassSpecular",
     cssVars: ["--tone-glass-specular", "--dh-glass-specular"],
-    fallbackLight: "rgba(255, 255, 255, 0.96)",
-    fallbackDark: "rgba(255, 255, 255, 0.52)",
+    fallbackLight: "rgba(255, 255, 255, 0.92)",
+    fallbackDark: "rgba(255, 255, 255, 0.42)",
+  },
+  {
+    key: "glassCaustic",
+    cssVars: ["--tone-glass-caustic"],
+    fallbackLight: "rgba(255, 250, 240, 0.4)",
+    fallbackDark: "rgba(255, 255, 255, 0.1)",
+  },
+  {
+    key: "glassSubstrateBg",
+    cssVars: ["--tone-glass-substrate-bg", "--tone-glass-bg-elevated"],
+    fallbackLight: "rgba(255, 255, 255, 0.86)",
+    fallbackDark: "rgba(13, 14, 16, 0.86)",
+  },
+  {
+    key: "glassSubstrateBorder",
+    cssVars: ["--tone-glass-substrate-border", "--tone-rail", "--tone-glass-border"],
+    fallbackLight: "rgba(10, 20, 40, 0.075)",
+    fallbackDark: "rgba(220, 230, 255, 0.08)",
+  },
+  {
+    key: "glassVesselBg",
+    cssVars: ["--tone-glass-vessel-bg", "--tone-glass-bg"],
+    fallbackLight: "rgba(255, 255, 255, 0.82)",
+    fallbackDark: "rgba(40, 40, 42, 0.64)",
+  },
+  {
+    key: "glassVesselBorder",
+    cssVars: ["--tone-glass-vessel-border"],
+    fallbackLight: "rgba(0, 0, 0, 0)",
+    fallbackDark: "rgba(255, 255, 255, 0.22)",
+  },
+  {
+    key: "glassLensBg",
+    cssVars: ["--tone-glass-lens-bg", "--tone-glass-bg-clear"],
+    fallbackLight: "rgba(255, 255, 255, 0.58)",
+    fallbackDark: "rgba(28, 29, 34, 0.56)",
+  },
+  {
+    key: "glassLensBorder",
+    cssVars: ["--tone-glass-lens-border", "--tone-glass-border"],
+    fallbackLight: "rgba(10, 20, 40, 0.085)",
+    fallbackDark: "rgba(255, 255, 255, 0.16)",
+  },
+  {
+    key: "glassFloatingBg",
+    cssVars: ["--tone-glass-floating-bg", "--tone-glass-bg"],
+    fallbackLight: "rgba(255, 255, 255, 0.78)",
+    fallbackDark: "rgba(14, 15, 18, 0.78)",
+  },
+  {
+    key: "glassFloatingBorder",
+    cssVars: ["--tone-glass-floating-border", "--tone-glass-border"],
+    fallbackLight: "rgba(0, 0, 0, 0.08)",
+    fallbackDark: "rgba(255, 255, 255, 0.2)",
+  },
+  {
+    key: "glassNestedBg",
+    cssVars: ["--tone-glass-nested-bg", "--tone-glass-bg-elevated"],
+    fallbackLight: "rgba(255, 255, 255, 0.76)",
+    fallbackDark: "rgba(255, 255, 255, 0.08)",
+  },
+  {
+    key: "glassNestedRecessedBg",
+    cssVars: ["--tone-glass-nested-recessed-bg", "--tone-bg-recessed"],
+    fallbackLight: "rgba(0, 0, 0, 0.055)",
+    fallbackDark: "rgba(255, 255, 255, 0.075)",
+  },
+  {
+    key: "glassNestedBorder",
+    cssVars: ["--tone-glass-nested-border", "--tone-glass-border"],
+    fallbackLight: "rgba(10, 20, 40, 0.085)",
+    fallbackDark: "rgba(255, 255, 255, 0.14)",
   },
   {
     key: "gridLine",
@@ -794,7 +913,10 @@ function pickNativeColor(
   for (const varName of cssVars) {
     const val = map.get(varName);
     if (!val) continue;
-    const resolved = resolveCssVarValue(val, map);
+    const resolved = resolveCssVarValue(val, map).trim();
+    if (resolved.toLowerCase() === "transparent") {
+      return { parsed: { r: 0, g: 0, b: 0, a: 0 }, raw: "transparent" };
+    }
     const parsed = parseColor(resolved);
     if (parsed) {
       return { parsed, raw: normalizeColorOutput(resolved) };
@@ -864,16 +986,49 @@ export function extractNativeTokenModel(
     lg: pickPx("radius-lg", 10),
     xl: pickPx("radius-xl", 12),
     xxl: pickPx("radius-2xl", 16),
+    xxxl: pickPx("radius-3xl", 24),
     pill: pickPx("radius-pill", 9999),
     parentDefault,
     parentPad,
     concentric: pickPx("radius-concentric", Math.max(parentDefault - parentPad, 2)),
   };
 
+  const pickPercentFactor = (suffix: string, fallback: number) => {
+    const raw = pickNativeVar(lightMap, `--tone-${suffix}`);
+    if (!raw) return fallback;
+    const resolved = resolveCssVarValue(raw, lightMap).trim();
+    const pct = resolved.match(/^([\d.]+)%$/);
+    if (pct) {
+      const n = parseFloat(pct[1]);
+      return Number.isNaN(n) ? fallback : Math.round((n / 100) * 1000) / 1000;
+    }
+    const num = parseFloat(resolved);
+    return Number.isNaN(num) ? fallback : num;
+  };
+
   const blurEdge = {
     sm: pickPx("blur-edge-sm", 8),
     md: pickPx("blur-edge-md", 16),
     lg: pickPx("blur-edge-lg", 28),
+  };
+
+  const glassTiers = {
+    substrate: {
+      blur: pickPx("glass-substrate-blur", 14),
+      saturate: pickPercentFactor("glass-substrate-saturate", 1.4),
+    },
+    vessel: {
+      blur: pickPx("glass-vessel-blur", 8),
+      saturate: pickPercentFactor("glass-vessel-saturate", 1.5),
+    },
+    lens: {
+      blur: pickPx("glass-lens-blur", 6),
+      saturate: pickPercentFactor("glass-lens-saturate", 1.55),
+    },
+    floating: {
+      blur: pickPx("glass-floating-blur", 16),
+      saturate: pickPercentFactor("glass-floating-saturate", 1.5),
+    },
   };
 
   const keyboardInset = pickPx("keyboard-inset", 0);
@@ -949,6 +1104,7 @@ export function extractNativeTokenModel(
   };
 
   const weight = {
+    light: pickNum("weight-light", 300),
     regular: pickNum("weight-regular", 400),
     medium: pickNum("weight-medium", 500),
     semibold: pickNum("weight-semibold", 600),
@@ -980,6 +1136,7 @@ export function extractNativeTokenModel(
     colors,
     radii,
     blurEdge,
+    glassTiers,
     keyboardInset,
     spacing,
     zIndex,

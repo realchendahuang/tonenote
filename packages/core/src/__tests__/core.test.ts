@@ -875,9 +875,69 @@ describe("@tonenote/core system pack engine", () => {
     expect(tone.tokensCss).toContain('[data-tone-glass-radius="pill"]');
     expect(tone.tokensCss).toContain("corner-shape: round;");
     expect(tone.tokensCss).toContain("corner-shape: inherit;");
+    expect(tone.tokensCss).toContain("--tone-glass-press-glow:");
+    expect(tone.tokensCss).toContain("--tone-glass-edge-outer:");
+    expect(tone.tokensCss).toContain("--tone-glass-swap-dur:");
+    expect(tone.tokensCss).toContain('[data-tone-glass-host][data-tone-glass-ready="true"]');
+    expect(tone.tokensCss).toContain("[data-tone-glass-swap-char]");
     expect(tone.tokensCss).not.toContain("210, 218, 232");
     expect(tone.tokensCss).not.toContain("222, 228, 239");
     expect(tone.tokensCss).not.toContain("26, 28, 34");
+    expect(tone.tokensCss).not.toContain("--tone-canvas-orb-a");
+    expect(tone.tokensCss).not.toContain("--tone-canvas-mesh");
+    expect(tone.tokensCss).not.toContain("--tone-glass-prism-top");
+    expect(tone.tokensCss).toContain("--tone-bg-stage: #ececee;");
+    expect(tone.tokensCss).toContain("--tone-bg-stage: #121315;");
+    expect(tone.tokensCss).toContain("--tone-switch-track: #c6c5c9;");
+    expect(tone.tokensCss).toContain("--tone-switch-track: #34353b;");
+    expect(tone.tokensCss).toContain("--tone-control-accent: #3291ff;");
+    expect(tone.tokensCss).toContain(".tone-stage");
+    expect(tone.tokensCss).toContain(".tone-optical-grid");
+    expect(tone.tokensCss).toContain("--tone-ease-dialog-spring:");
+    expect(tone.tokensCss).toContain(".tone-dialog-motion");
+    expect(tone.tokensCss).toContain(".tone-edge-blur-top");
+
+    // Verify unified CSS + WebGL2 glass.json + lightweight compatibility re-export glass-liquid.json
+    const toneRegDir = resolve(process.cwd(), "apps/web/public/_r/tone");
+    const glassSlice = JSON.parse(readFileSync(join(toneRegDir, "glass.json"), "utf-8")) as {
+      dependencies: string[];
+      files: Array<{ content: string }>;
+    };
+    expect(glassSlice.dependencies).toContain("@base-ui/react");
+    const glassCode = glassSlice.files[0]?.content ?? "";
+    expect(glassCode).toContain("export function ToneGlassSwap");
+    expect(glassCode).toContain("export function ToneGlassReveal");
+    expect(glassCode).toContain("decoupleField");
+    expect(glassCode).toContain("webgl2");
+    expect(glassCode).toContain("ToneGlassSurfaceContext");
+    expect(glassCode).toContain("prefers-reduced-transparency");
+    expect(glassCode).toContain("export function ToneLiquidLayer");
+    expect(glassCode).toContain("export function ToneLiquidPopup");
+    expect(glassCode).toContain("export function ToneLiquidLens");
+    expect(glassCode).toContain("export function ToneLiquidCheckbox");
+    expect(glassCode).toContain("export function useToneLiquidCap");
+    expect(glassCode).toContain("export function ToneLiquidSegmentedControl");
+    expect(glassCode).toContain("export function ToneLiquidActionButton");
+    expect(glassCode).toContain("export function ToneSlideToConfirm");
+    expect(glassCode).toContain("export function ToneLiquidSlider");
+    expect(glassCode).toContain("export function ToneLiquidSwitch");
+    expect(glassCode).toContain("toneSweepPage");
+    expect(glassCode).toContain("toneGatherPage");
+    expect(glassCode).toContain("tonePullPage");
+
+    const liquidSlice = JSON.parse(
+      readFileSync(join(toneRegDir, "glass-liquid.json"), "utf-8")
+    ) as {
+      dependencies: string[];
+      registryDependencies: string[];
+      files: Array<{ content: string }>;
+    };
+    expect(liquidSlice.dependencies).toEqual([]);
+    expect(liquidSlice.registryDependencies).toContain(
+      "https://tonenote.chendahuang.com/r/tone/glass.json"
+    );
+    const liquidCode = liquidSlice.files[0]?.content ?? "";
+    expect(liquidCode).toContain('export * from "./glass"');
 
     // Zero undefined CSS custom properties inside tone tokens.css
     const declaredToneVars = new Set(
@@ -919,7 +979,7 @@ describe("@tonenote/core system pack engine", () => {
     expect(focusShadow.$type).toBe("shadow");
     expect(focusShadow.$value).toMatchObject({
       spread: { value: 3, unit: "px" },
-      color: { hex: "#0b7fff", alpha: 0.28 },
+      color: { hex: "#3291ff", alpha: 0.32 },
     });
     expect(focusShadow.$extensions?.["com.tonenote.modes"]).toMatchObject({
       dark: { color: { hex: "#4099ff", alpha: 0.35 } },
@@ -958,6 +1018,23 @@ describe("@tonenote/core system pack engine", () => {
 
     const twBridge = buildToneTailwindBridgeCss(tone.tokensCss);
     expect(twBridge).toContain("--color-tone-grid-line: var(--tone-grid-line);");
+    expect(twBridge).toContain("--color-tone-canvas-base: var(--tone-canvas-base);");
+    expect(twBridge).toContain("--color-tone-stage: var(--tone-bg-stage);");
+    expect(twBridge).toContain("--color-tone-switch-track: var(--tone-switch-track);");
+    expect(twBridge).toContain("--color-tone-control-accent: var(--tone-control-accent);");
+    expect(twBridge).toContain("--color-tone-rail: var(--tone-rail);");
+    expect(twBridge).toContain("--color-tone-optical-grid-line: var(--tone-optical-grid-line);");
+    expect(twBridge).toContain("--color-tone-glass-substrate-bg: var(--tone-glass-substrate-bg);");
+    expect(twBridge).toContain("--color-tone-glass-vessel-bg: var(--tone-glass-vessel-bg);");
+    expect(twBridge).toContain("--color-tone-glass-lens-bg: var(--tone-glass-lens-bg);");
+    expect(twBridge).toContain("--color-tone-glass-floating-bg: var(--tone-glass-floating-bg);");
+    expect(twBridge).not.toContain("--color-tone-canvas-orb-a");
+    expect(twBridge).not.toContain("--color-tone-glass-prism-top");
+    expect(twBridge).toContain("--shadow-tone-glass-card: var(--tone-glass-card-shadow);");
+    expect(twBridge).toContain("--shadow-tone-glass-dialog: var(--tone-glass-dialog-shadow);");
+    expect(twBridge).toContain("--shadow-tone-glass-floating: var(--tone-glass-floating-shadow);");
+    expect(twBridge).toContain("--blur-tone-glass-substrate: var(--tone-glass-substrate-blur);");
+    expect(twBridge).toContain("--blur-tone-glass-lens: var(--tone-glass-lens-blur);");
     expect(twBridge).toContain("--radius-tone-concentric: var(--tone-radius-concentric);");
     expect(twBridge).toContain("--shadow-tone-bevel-primary: var(--tone-bevel-primary);");
     expect(twBridge).toContain("--shadow-tone-bevel-pressed: var(--tone-bevel-pressed);");
@@ -981,6 +1058,9 @@ describe("@tonenote/core system pack engine", () => {
     expect(swift).toContain("public enum Spacing");
     expect(swift).toContain("public enum Typography");
     expect(swift).toContain("public static let bg: Color = adaptive(");
+    expect(swift).toContain("public static let stage: Color = adaptive(");
+    expect(swift).toContain("public static let switchTrack: Color = adaptive(");
+    expect(swift).toContain("public static let controlAccent: Color = adaptive(");
     expect(swift).toContain("public static let bgHover: Color = adaptive(");
     expect(swift).toContain("public static let borderHover: Color = adaptive(");
     expect(swift).toContain("public static let successSoft: Color = adaptive(");
@@ -988,7 +1068,9 @@ describe("@tonenote/core system pack engine", () => {
     expect(swift).toContain("public static let dangerSoft: Color = adaptive(");
     expect(swift).toContain("public static let infoSoft: Color = adaptive(");
     expect(swift).toContain("public static let aiSoft: Color = adaptive(");
-    expect(swift).toContain("Light: #ffffff · Dark: #09090b");
+    expect(swift).toContain("Light: #fbfbfc · Dark: #08090a");
+    expect(swift).toContain("Light: #ececee · Dark: #121315");
+    expect(swift).toContain("Light: #c6c5c9 · Dark: #34353b");
     expect(swift).toContain("Light: #0b7fff · Dark: #4099ff");
     expect(swift).toContain("Light: #dc2626 · Dark: #dc2626");
     expect(swift).toContain("public static let md: CGFloat = 8");
@@ -1003,7 +1085,21 @@ describe("@tonenote/core system pack engine", () => {
     expect(swift).toContain("public static let body: Font = .system(.body, design: .default)");
     expect(swift).toContain("public static func scaledFont(");
     expect(swift).toContain("public static func customScaled(");
+    expect(swift).toContain("public enum Canvas");
     expect(swift).toContain("public enum Glass");
+    expect(swift).toContain("public enum ToneLiquidPreset");
+    expect(swift).toContain("public enum ToneGlassTier");
+    expect(swift).toContain("public struct ToneLiquidCanvasBackground: View");
+    expect(swift).toContain("public struct ToneStageBackground: View");
+    expect(swift).toContain("public static let dialogCornerRadius: CGFloat = 38");
+    expect(swift).toContain("public static let blurSubstrate: CGFloat = 14");
+    expect(swift).toContain("public static let blurVessel: CGFloat = 8");
+    expect(swift).toContain("public static let blurLens: CGFloat = 6");
+    expect(swift).toContain("public static let blurFloating: CGFloat = 16");
+    expect(swift).not.toContain("prismTop");
+    expect(swift).not.toContain("orbA");
+    expect(swift).toContain("preset: ToneLiquidPreset");
+    expect(swift).toContain("tier: ToneGlassTier");
     expect(swift).toContain(
       "public struct ToneGlassSurfaceModifier<S: InsettableShape>: ViewModifier"
     );
@@ -1029,8 +1125,13 @@ describe("@tonenote/core system pack engine", () => {
     expect(compose).toContain("object DarkColors");
     expect(compose).toContain("val ToneLightColorScheme = lightColorScheme(");
     expect(compose).toContain("val ToneDarkColorScheme = darkColorScheme(");
-    expect(compose).toContain("val bg = Color(0xFFFFFFFF)");
-    expect(compose).toContain("val bg = Color(0xFF09090B)");
+    expect(compose).toContain("val bg = Color(0xFFFBFBFC)");
+    expect(compose).toContain("val bg = Color(0xFF08090A)");
+    expect(compose).toContain("val stage = Color(0xFFECECEE)");
+    expect(compose).toContain("val stage = Color(0xFF121315)");
+    expect(compose).toContain("val switchTrack = Color(0xFFC6C5C9)");
+    expect(compose).toContain("val switchTrack = Color(0xFF34353B)");
+    expect(compose).toContain("val controlAccent = Color(0xFF3291FF)");
     expect(compose).toContain("val accent = Color(0xFF0B7FFF)");
     expect(compose).toContain("val accent = Color(0xFF4099FF)");
     expect(compose).toContain("val dangerSolid = Color(0xFFDC2626)");
@@ -1049,8 +1150,20 @@ describe("@tonenote/core system pack engine", () => {
     expect(compose).toContain("val containerEditorial = 1440.dp");
     expect(compose).toContain("val sectionPy = 64.dp");
     expect(compose).toContain("val sectionPyLg = 88.dp");
+    expect(compose).toContain("object Canvas");
     expect(compose).toContain("object Glass");
     expect(compose).toContain("enum class ToneGlassStyle");
+    expect(compose).toContain("enum class ToneLiquidPreset");
+    expect(compose).toContain("enum class ToneGlassTier");
+    expect(compose).toContain("fun Modifier.toneLiquidCanvas(");
+    expect(compose).toContain("fun Modifier.toneStageSurface(");
+    expect(compose).toContain("val dialogCornerRadius = 38.dp");
+    expect(compose).toContain("val blurSubstrate = 14.dp");
+    expect(compose).toContain("val blurLens = 6.dp");
+    expect(compose).not.toContain("lightPrismTop");
+    expect(compose).not.toContain("lightOrbA");
+    expect(compose).toContain("preset: ToneLiquidPreset,");
+    expect(compose).toContain("tier: ToneGlassTier,");
     expect(compose).toContain("fun toneGlassBorderBrush(");
     expect(compose).toContain("fun Modifier.toneGlassSurface(");
     expect(compose).toContain("data class ToneExtendedColors(");
@@ -1072,7 +1185,11 @@ describe("@tonenote/core system pack engine", () => {
     const wxss = exportMiniProgram(tone.tokensCss, meta);
     expect(wxss.length).toBeGreaterThan(1000);
     expect(wxss).toContain("page {");
-    expect(wxss).toContain("--tone-bg: #ffffff;");
+    expect(wxss).toContain("--tone-bg: #fbfbfc;");
+    expect(wxss).toContain("--tone-canvas-base: #fbfbfc;");
+    expect(wxss).toContain("--tone-bg-stage: #ececee;");
+    expect(wxss).toContain("--tone-switch-track: #c6c5c9;");
+    expect(wxss).toContain("--tone-control-accent: #3291ff;");
     expect(wxss).toContain("--tone-primary: #09090b;");
     expect(wxss).toContain("--tone-accent: #0b7fff;");
     expect(wxss).toContain("--tone-text-2xs: 10px;");
@@ -1082,9 +1199,15 @@ describe("@tonenote/core system pack engine", () => {
     expect(wxss).toContain("--tone-container-editorial: 1440px;");
     expect(wxss).toContain("--tone-glass-bg:");
     expect(wxss).toContain("@media (prefers-color-scheme: dark)");
-    expect(wxss).toContain("--tone-bg: #09090b;");
+    expect(wxss).toContain("--tone-bg: #08090a;");
+    expect(wxss).toContain("--tone-canvas-base: #08090a;");
+    expect(wxss).toContain("--tone-bg-stage: #121315;");
+    expect(wxss).toContain("--tone-switch-track: #34353b;");
     expect(wxss).toContain("--tone-primary: #fafafa;");
     expect(wxss).toContain("--tone-danger-solid: #dc2626;");
+    expect(wxss).not.toContain("--tone-canvas-orb-a");
+    expect(wxss).not.toContain("--tone-canvas-mesh");
+    expect(wxss).not.toContain("--tone-glass-prism-top");
     const toneDarkBlock = wxss.match(/\.tone-dark \{([\s\S]*?)\n\}/)?.[1] ?? "";
     expect(toneDarkBlock).toContain("background-color: var(--tone-bg);");
     expect(toneDarkBlock).toContain("color: var(--tone-ink);");
@@ -1093,9 +1216,16 @@ describe("@tonenote/core system pack engine", () => {
     expect(wxss).toContain(".tone-touch-target::after");
     expect(wxss).toContain(".tone-scroll-header");
     expect(wxss).toContain('.tone-scroll-header[data-scrolled="true"]');
+    expect(wxss).toContain(".tone-liquid-canvas");
+    expect(wxss).toContain(".tone-stage");
+    expect(wxss).toContain(".tone-optical-grid");
     expect(wxss).toContain(".tone-glass");
     expect(wxss).toContain(".tone-glass-clear");
     expect(wxss).toContain(".tone-glass-elevated");
+    expect(wxss).toContain(".tone-glass-substrate");
+    expect(wxss).toContain(".tone-glass-vessel");
+    expect(wxss).toContain(".tone-glass-lens");
+    expect(wxss).toContain(".tone-glass-floating");
     const wxssSupportsBlock =
       wxss.match(
         /@supports \(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\) \{([\s\S]*)\n\}/
@@ -1113,6 +1243,8 @@ describe("@tonenote/core system pack engine", () => {
     expect(wxss).toContain(".tone-precision-grid");
     expect(wxss).toContain(".tone-progressive-blur-top");
     expect(wxss).toContain(".tone-progressive-blur-bottom");
+    expect(wxss).toContain(".tone-edge-blur-top");
+    expect(wxss).toContain(".tone-edge-blur-bottom");
   });
 
   it("generates lightweight modular tone shadcn v3 registry sub-packages alongside all/base/primitives/extensions", () => {
@@ -1125,7 +1257,8 @@ describe("@tonenote/core system pack engine", () => {
     const itemNames = registry.items.map((i) => i.name);
 
     const expectedModules: Record<string, { exportName: string; maxBytes: number }> = {
-      glass: { exportName: "export function ToneProgressiveBlur", maxBytes: 56_000 },
+      glass: { exportName: "export function ToneLiquidLayer", maxBytes: 450_000 },
+      "glass-liquid": { exportName: 'export * from "./glass"', maxBytes: 4_000 },
       avatar: { exportName: "export function ToneAvatar", maxBytes: 30_000 },
       "empty-state": { exportName: "export function ToneEmptyIllustration", maxBytes: 32_000 },
       icons: { exportName: "export const TONE_ANIMATED_ICONS", maxBytes: 56_000 },

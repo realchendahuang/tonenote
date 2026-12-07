@@ -4,7 +4,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { formatToneNumber } from "../format";
 import { useReducedMotion } from "../portal";
-import { ToneCard } from "./card";
+import { ToneCard, type ToneCardVariant } from "./card";
 import { ToneRollingNumber } from "./rolling-number";
 import { ToneSkeleton } from "./skeleton";
 
@@ -45,6 +45,14 @@ export interface ToneKpiCardProps {
   onClick?: () => void;
   /** Optional navigation drill-down link (renders the card as an accessible anchor). */
   href?: string;
+  /** Visual emphasis: `"default"` dashboard card or `"hero"` architectural light-weight telemetry readout. */
+  appearance?: "default" | "hero";
+  /** Optional card surface variant (pass `"glass"` for WebGL2 radial Liquid Glass over backdrops). */
+  variant?: ToneCardVariant;
+  /** Repaint WebGL2 backdrop continuously when `variant="glass"` sits over moving visuals. */
+  live?: boolean;
+  /** Optional bounded backdrop container ref for `variant="glass"`. */
+  backdropRef?: React.RefObject<HTMLElement | null>;
   animateNumber?: boolean;
   loading?: boolean;
   className?: string;
@@ -67,6 +75,10 @@ export function ToneKpiCard({
   footer,
   onClick,
   href,
+  appearance = "default",
+  variant = "default",
+  live = false,
+  backdropRef,
   animateNumber = true,
   loading = false,
   className = "",
@@ -193,7 +205,14 @@ export function ToneKpiCard({
         className="tone-tabular mt-2 flex items-end justify-between gap-3"
       >
         <div className="min-w-0">
-          <span className="block text-[length:var(--tone-text-2xl)] leading-none font-bold tracking-[-0.025em] text-[var(--tone-ink)]">
+          <span
+            className={toneCn(
+              "block leading-none text-[var(--tone-ink)]",
+              appearance === "hero"
+                ? "tone-telemetry-num text-[clamp(2.25rem,1.9rem+1.4vw,3.25rem)]"
+                : "text-[length:var(--tone-text-2xl)] font-bold tracking-[-0.025em]"
+            )}
+          >
             {animateNumber ? (
               <ToneRollingNumber value={value} prefix={prefix} suffix={suffix} decimals={decimals} />
             ) : (
@@ -280,7 +299,7 @@ export function ToneKpiCard({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-label={target?.label ?? `${label} progress`}
-            className="h-1 w-full overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)]"
+            className="h-1 w-full overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-switch-track)]"
           >
             <div
               style={{
@@ -321,7 +340,7 @@ export function ToneKpiCard({
         href={href}
         onClick={onClick}
         className={toneCn(
-          "group/kpi tone-focus tone-hover-card block min-w-0 cursor-pointer rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-card)] p-[var(--tone-card-p)] text-[var(--tone-ink)] no-underline shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]",
+          "group/kpi tone-focus tone-hover-card block min-w-0 cursor-pointer rounded-[24px] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-[var(--tone-card-p)] text-[var(--tone-ink)] no-underline",
           className
         )}
       >
@@ -333,6 +352,9 @@ export function ToneKpiCard({
   if (onClick) {
     return (
       <ToneCard
+        variant={variant}
+        live={live}
+        backdropRef={backdropRef}
         interactive
         role="button"
         tabIndex={0}
@@ -346,7 +368,14 @@ export function ToneKpiCard({
   }
 
   return (
-    <ToneCard className={toneCn("p-[var(--tone-card-p)]", className)}>{innerContent}</ToneCard>
+    <ToneCard
+      variant={variant}
+      live={live}
+      backdropRef={backdropRef}
+      className={toneCn("p-[var(--tone-card-p)]", className)}
+    >
+      {innerContent}
+    </ToneCard>
   );
 }
 

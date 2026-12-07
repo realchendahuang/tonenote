@@ -403,7 +403,7 @@ function TimePickerPanelBody({
                   "tone-tabular tone-focus rounded-[var(--tone-radius-pill)] border px-2.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium transition-colors duration-[var(--tone-dur-instant)]",
                   active
                     ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                    : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                    : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
                   disabledPreset ? "cursor-not-allowed opacity-40" : "cursor-pointer"
                 )}
               >
@@ -414,7 +414,7 @@ function TimePickerPanelBody({
         </div>
       )}
 
-      <div className="flex divide-x divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
+      <div className="flex divide-x divide-[var(--tone-border)] overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
         <TimePickerWheelColumn
           label={isZh ? "时" : "Hr"}
           options={hourOptions}
@@ -595,7 +595,7 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
         variant="outline"
         size="md"
         className={toneCn(
-          "w-full justify-between gap-2 bg-[var(--tone-bg-input)] font-normal",
+          "w-full justify-between gap-2 font-normal",
           hasError && "border-[var(--tone-danger)]",
           className
         )}
@@ -825,7 +825,7 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
         variant="outline"
         size="md"
         className={toneCn(
-          "w-full justify-between gap-2 bg-[var(--tone-bg-input)] font-normal",
+          "w-full justify-between gap-2 font-normal",
           hasError && "border-[var(--tone-danger)]",
           className
         )}
@@ -910,7 +910,7 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
         <div
           role="tablist"
           aria-label={isZh ? "切换日期或时间" : "Switch date or time"}
-          className="grid grid-cols-2 gap-1 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-muted)] p-1"
+          className="grid grid-cols-2 gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-1"
         >
           <button
             type="button"

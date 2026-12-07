@@ -227,13 +227,12 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
                 data-filled={char ? "true" : undefined}
                 style={{ fontFamily: "var(--tone-font-mono)" }}
                 className={toneCn(
-                  "tone-tabular relative flex h-[var(--tone-control-h-lg)] w-[var(--tone-control-h-md)] items-center justify-center rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] text-[length:var(--tone-text-base)] font-semibold text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)]",
+                  "tone-tabular relative flex h-[var(--tone-control-h-lg)] w-[var(--tone-control-h-md)] items-center justify-center rounded-[var(--tone-radius-md)] border text-[length:var(--tone-text-base)] font-semibold text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)]",
                   hasError
-                    ? "border-[var(--tone-danger)]"
+                    ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
                     : isActiveSlot || isSelectedRange
-                      ? "border-[var(--tone-accent)] shadow-[var(--tone-shadow-focus)]"
-                      : "border-[var(--tone-border-control)]",
-                  isSelectedRange && "bg-[var(--tone-bg-selected)]",
+                      ? "border-[var(--tone-accent)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-focus)]"
+                      : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)]",
                   effectiveDisabled && "opacity-45"
                 )}
               >

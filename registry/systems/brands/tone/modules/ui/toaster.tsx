@@ -3,8 +3,9 @@
 import { Loader2, X } from "lucide-react";
 import * as React from "react";
 import { triggerToneSound } from "../format";
+import { ToneLiquidLayer, toneGatherPage } from "../glass-liquid";
 import { TONE_ICON_STROKE } from "../icons";
-import { TonePortal, useIsomorphicLayoutEffect, useToneLocale } from "../portal";
+import { TonePortal, useIsomorphicLayoutEffect, useReducedMotion, useToneLocale } from "../portal";
 
 export type ToneToastPosition =
   | "bottom-right"
@@ -379,6 +380,13 @@ function ToneToastRow({
     "--tone-toast-index": index,
     "--tone-toast-offset": `${offset}px`,
     zIndex: 40 - index,
+    ...(item.removing
+      ? {
+          opacity: 0,
+          filter: "blur(6px)",
+          transition: "opacity 180ms ease-out, filter 180ms ease-out, transform 180ms ease-out",
+        }
+      : {}),
     ...(isTop
       ? {
           top: 0,
@@ -393,6 +401,7 @@ function ToneToastRow({
     <div
       ref={ref}
       role="status"
+      data-tone-glass-skip=""
       data-mounted={item.mounted ? "true" : "false"}
       data-expanded={expanded ? "true" : "false"}
       data-visible={visible ? "true" : "false"}
@@ -428,68 +437,79 @@ function ToneToastRow({
         }
       }}
       onPointerCancel={resetDrag}
-      className="tone-toast touch-pan-y select-none rounded-[var(--tone-radius-xl)] border px-3.5 py-2.5 text-[var(--tone-ink)]"
+      className="tone-toast touch-pan-y overflow-visible select-none"
     >
       <div
-        className={`flex justify-between gap-2.5 transition-opacity duration-[var(--tone-dur-micro)] ${
-          hasDescription ? "items-start" : "items-center"
-        } ${!expanded && index > 0 ? "opacity-0" : "opacity-100"}`}
+        data-tone-glass-skip=""
+        data-tone-glass-host=""
+        data-tone-glass-shadow="css"
+        data-tone-glass-preset="dialog"
+        data-tone-glass-surface="true"
+        className="tone-glass-floating relative overflow-visible rounded-[22px] border px-3.5 py-2.5 text-[var(--tone-ink)]"
       >
-        <div className={`flex min-w-0 gap-2 ${hasDescription ? "items-start" : "items-center"}`}>
-          {item.loading ? (
-            <Loader2
-              size={13}
-              strokeWidth={TONE_ICON_STROKE}
-              absoluteStrokeWidth
-              aria-hidden="true"
-              className={`tone-spinner shrink-0 text-[var(--tone-ink-muted)] ${hasDescription ? "mt-0.5" : ""}`}
-            />
-          ) : item.icon ? (
-            <span
-              aria-hidden="true"
-              className={`flex shrink-0 items-center justify-center text-[var(--tone-ink-secondary)] ${hasDescription ? "mt-0.5" : ""}`}
-            >
-              {item.icon}
-            </span>
-          ) : (
-            <span
-              aria-hidden="true"
-              style={{ backgroundColor: toneDot }}
-              className={`h-2 w-2 shrink-0 rounded-full ${hasDescription ? "mt-1.5" : ""}`}
-            />
-          )}
-          <div className="min-w-0 flex-1">
-            <div className="truncate text-[length:var(--tone-text-caption)] font-medium">
-              {item.title}
-            </div>
-            {item.description && (
-              <div className="mt-0.5 line-clamp-2 text-[length:var(--tone-text-xs)] leading-snug text-[var(--tone-ink-muted)]">
-                {item.description}
-              </div>
+        <ToneLiquidLayer preset="dialog" slack={{ x: 24, y: 40 }} />
+        <div
+          className={`relative z-10 flex justify-between gap-2.5 transition-opacity duration-[var(--tone-dur-micro)] ${
+            hasDescription ? "items-start" : "items-center"
+          } ${!expanded && index > 0 ? "opacity-0" : "opacity-100"}`}
+        >
+          <div className={`flex min-w-0 gap-2 ${hasDescription ? "items-start" : "items-center"}`}>
+            {item.loading ? (
+              <Loader2
+                size={13}
+                strokeWidth={TONE_ICON_STROKE}
+                absoluteStrokeWidth
+                aria-hidden="true"
+                className={`tone-spinner shrink-0 text-[var(--tone-ink-muted)] ${hasDescription ? "mt-0.5" : ""}`}
+              />
+            ) : item.icon ? (
+              <span
+                aria-hidden="true"
+                className={`flex shrink-0 items-center justify-center text-[var(--tone-ink-secondary)] ${hasDescription ? "mt-0.5" : ""}`}
+              >
+                {item.icon}
+              </span>
+            ) : (
+              <span
+                aria-hidden="true"
+                style={{ backgroundColor: toneDot }}
+                className={`h-2 w-2 shrink-0 rounded-full ${hasDescription ? "mt-1.5" : ""}`}
+              />
             )}
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-[length:var(--tone-text-caption)] font-medium">
+                {item.title}
+              </div>
+              {item.description && (
+                <div className="mt-0.5 line-clamp-2 text-[length:var(--tone-text-xs)] leading-snug text-[var(--tone-ink-muted)]">
+                  {item.description}
+                </div>
+              )}
+            </div>
           </div>
-        </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          {item.action && (
+          <div className="flex shrink-0 items-center gap-1.5">
+            {item.action && (
+              <button
+                type="button"
+                data-tone-glass-item=""
+                onClick={() => {
+                  item.action?.onClick();
+                  onDismiss(item.id);
+                }}
+                className="tone-pressable tone-focus cursor-pointer rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] transition-colors hover:bg-[var(--tone-bg-hover)]"
+              >
+                {item.action.label}
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => {
-                item.action?.onClick();
-                onDismiss(item.id);
-              }}
-              className="tone-pressable tone-focus cursor-pointer rounded-[var(--tone-radius-xs)] bg-[var(--tone-secondary)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-secondary-hover)]"
+              aria-label={isZh ? "关闭通知" : "Dismiss toast"}
+              onClick={() => onDismiss(item.id)}
+              className="tone-focus tone-touch-target cursor-pointer rounded-full p-0.5 text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
-              {item.action.label}
+              <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
             </button>
-          )}
-          <button
-            type="button"
-            aria-label={isZh ? "关闭通知" : "Dismiss toast"}
-            onClick={() => onDismiss(item.id)}
-            className="tone-focus tone-touch-target cursor-pointer rounded p-0.5 text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-          >
-            <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-          </button>
+          </div>
         </div>
       </div>
     </div>
@@ -525,6 +545,40 @@ export function ToneToaster({
   );
   const [expanded, setExpanded] = React.useState(false);
   const [heights, setHeights] = React.useState<Record<string, number>>({});
+  const reduced = useReducedMotion();
+  const stackWrapRef = React.useRef<HTMLDivElement | null>(null);
+  const lastRippledIdRef = React.useRef<string | null>(null);
+  const lastRippleAtRef = React.useRef<number>(0);
+
+  const isTop = position.startsWith("top-");
+  const isLeft = position.endsWith("-left");
+  const newestToastId = toasts[0]?.id ?? null;
+
+  React.useEffect(() => {
+    if (!newestToastId || position === "inline" || reduced) return;
+    if (newestToastId === lastRippledIdRef.current) return;
+    const now = performance.now();
+    lastRippledIdRef.current = newestToastId;
+    if (now - lastRippleAtRef.current < 420) return;
+    lastRippleAtRef.current = now;
+    const anchor = stackWrapRef.current;
+    const cancel = toneGatherPage({
+      point:
+        anchor ??
+        (isTop
+          ? { x: window.innerWidth / 2, y: 56 }
+          : { x: window.innerWidth - 180, y: window.innerHeight - 110 }),
+      strength: 0.42,
+      duration: 720,
+      ripple: true,
+      rippleSplit: 2.2,
+      haze: 12,
+      keep: anchor ?? undefined,
+    });
+    return () => {
+      cancel();
+    };
+  }, [newestToastId, position, reduced, isTop]);
 
   React.useEffect(() => {
     if (position !== "inline") return;
@@ -569,11 +623,10 @@ export function ToneToaster({
     store.resumeAll();
   };
 
-  const isTop = position.startsWith("top-");
-  const isLeft = position.endsWith("-left");
-
   const stackEl = (
     <div
+      ref={stackWrapRef}
+      data-tone-glass-skip=""
       onMouseEnter={handleEnter}
       onMouseLeave={handleLeave}
       onFocus={handleEnter}
@@ -583,9 +636,25 @@ export function ToneToaster({
         }
       }}
       className={
-        position === "inline" ? "tone-toast-stack h-16 w-full max-w-sm" : "tone-toast-stack h-14 w-full"
+        position === "inline" ? "tone-toast-stack isolate h-16 w-full max-w-sm" : "tone-toast-stack isolate h-14 w-full"
       }
     >
+      {expanded && toasts.length > 1 && position !== "inline" && (
+        <div
+          aria-hidden="true"
+          data-tone-glass-skip=""
+          className={
+            isTop
+              ? "tone-edge-blur-top pointer-events-none fixed inset-x-0 top-0 -z-10 h-28"
+              : "tone-edge-blur-bottom pointer-events-none fixed inset-x-0 bottom-0 -z-10 h-28"
+          }
+        >
+          <div className="tone-edge-blur-slice" />
+          <div className="tone-edge-blur-slice" />
+          <div className="tone-edge-blur-slice" />
+          <div className="tone-edge-blur-slice" />
+        </div>
+      )}
       {toasts.map((item, idx) => (
         <ToneToastRow
           key={item.id}

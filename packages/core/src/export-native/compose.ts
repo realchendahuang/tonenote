@@ -65,7 +65,7 @@ export function exportCompose(css: string, meta?: NativeTokenExportMeta): string
   const blurClear = parsePxOrCalc(
     pickNativeVar(model.lightVars, "--tone-glass-blur-clear"),
     model.lightVars,
-    6
+    4
   );
 
   return `// ============================================================================
@@ -130,6 +130,7 @@ ${darkLines.join("\n")}
         val lg = ${model.radii.lg}.dp
         val xl = ${model.radii.xl}.dp
         val xxl = ${model.radii.xxl}.dp
+        val xxxl = ${model.radii.xxxl}.dp
         val pill = ${model.radii.pill}.dp
         val parentDefault = ${model.radii.parentDefault}.dp
         val parentPaddingDefault = ${model.radii.parentPad}.dp
@@ -214,6 +215,7 @@ ${darkLines.join("\n")}
         val trackingTight = (${model.tracking.tight}).em
         val trackingNormal = (${model.tracking.normal}).em
         val trackingWide = (${model.tracking.wide}).em
+        val weightLight = FontWeight.Light
         val weightRegular = FontWeight.Normal
         val weightMedium = FontWeight.Medium
         val weightSemiBold = FontWeight.SemiBold
@@ -229,24 +231,66 @@ ${darkLines.join("\n")}
         const val durSpringMs = ${model.motionMs.durSpring}
     }
 
+    object Canvas {
+        val lightGround = LightColors.bg
+        val lightBase = LightColors.canvasBase
+        val lightStage = LightColors.stage
+        val lightRail = LightColors.rail
+        val lightOpticalGridLine = LightColors.opticalGridLine
+        val lightSwitchTrack = LightColors.switchTrack
+        val lightControlAccent = LightColors.controlAccent
+        val darkGround = DarkColors.bg
+        val darkBase = DarkColors.canvasBase
+        val darkStage = DarkColors.stage
+        val darkRail = DarkColors.rail
+        val darkOpticalGridLine = DarkColors.opticalGridLine
+        val darkSwitchTrack = DarkColors.switchTrack
+        val darkControlAccent = DarkColors.controlAccent
+        val opticalGridSize = 40.dp
+    }
+
     object Glass {
         val blurClear = ${blurClear}.dp
         val blurRegular = ${blurRegular}.dp
         val blurFrosted = 24.dp
         val blurTinted = 34.dp
+        val blurCard = 3.dp
+        val blurDialog = 10.25.dp
+        val blurPill = 6.dp
+        val dialogCornerRadius = 38.dp
+        val blurSubstrate = ${model.glassTiers.substrate.blur}.dp
+        val blurVessel = ${model.glassTiers.vessel.blur}.dp
+        val blurLens = ${model.glassTiers.lens.blur}.dp
+        val blurFloating = ${model.glassTiers.floating.blur}.dp
+        const val saturateSubstrate = ${model.glassTiers.substrate.saturate}f
+        const val saturateVessel = ${model.glassTiers.vessel.saturate}f
+        const val saturateLens = ${model.glassTiers.lens.saturate}f
+        const val saturateFloating = ${model.glassTiers.floating.saturate}f
         val blurEdgeSm = ${model.blurEdge.sm}.dp
         val blurEdgeMd = ${model.blurEdge.md}.dp
         val blurEdgeLg = ${model.blurEdge.lg}.dp
+        val lightSubstrate = LightColors.glassSubstrateBg
+        val lightVessel = LightColors.glassVesselBg
+        val lightLens = LightColors.glassLensBg
+        val lightFloating = LightColors.glassFloatingBg
+        val lightNested = LightColors.glassNestedBg
         val lightRegular = LightColors.glassBg
         val lightClear = LightColors.glassBgClear
         val lightElevated = LightColors.glassBgElevated
         val lightBorder = LightColors.glassBorder
         val lightSpecular = LightColors.glassSpecular
+        val lightCaustic = LightColors.glassCaustic
+        val darkSubstrate = DarkColors.glassSubstrateBg
+        val darkVessel = DarkColors.glassVesselBg
+        val darkLens = DarkColors.glassLensBg
+        val darkFloating = DarkColors.glassFloatingBg
+        val darkNested = DarkColors.glassNestedBg
         val darkRegular = DarkColors.glassBg
         val darkClear = DarkColors.glassBgClear
         val darkElevated = DarkColors.glassBgElevated
         val darkBorder = DarkColors.glassBorder
         val darkSpecular = DarkColors.glassSpecular
+        val darkCaustic = DarkColors.glassCaustic
     }
 
     object Craft {
@@ -309,6 +353,20 @@ enum class ToneGlassStyle {
 }
 
 /**
+ * Unified 4-tier full-system Liquid Glass hierarchy aligned 1:1 with Web \`.tone-glass-{substrate,vessel,lens,floating}\`.
+ */
+enum class ToneGlassTier(
+    val blurRadius: Dp,
+    val saturation: Float,
+    val glassStyle: ToneGlassStyle,
+) {
+    Substrate(ToneTokens.Glass.blurSubstrate, ToneTokens.Glass.saturateSubstrate, ToneGlassStyle.Elevated),
+    Vessel(ToneTokens.Glass.blurVessel, ToneTokens.Glass.saturateVessel, ToneGlassStyle.Regular),
+    Lens(ToneTokens.Glass.blurLens, ToneTokens.Glass.saturateLens, ToneGlassStyle.Clear),
+    Floating(ToneTokens.Glass.blurFloating, ToneTokens.Glass.saturateFloating, ToneGlassStyle.Regular),
+}
+
+/**
  * 4-tier Liquid Glass clarity stops aligned 1:1 with Web \`TONE_GLASS_CLARITY_STOPS\`.
  */
 enum class ToneGlassClarity(
@@ -324,23 +382,55 @@ enum class ToneGlassClarity(
     Tinted(100, ToneTokens.Glass.blurTinted, 38.dp, 0.86f, ToneGlassStyle.Elevated),
 }
 
+/**
+ * Calibrated physical Liquid Glass presets aligned 1:1 with Web \`ToneLiquidLayer preset="..."\`.
+ */
+enum class ToneLiquidPreset(
+    val blurRadius: Dp,
+    val glassStyle: ToneGlassStyle,
+    val defaultCornerRadius: Dp,
+) {
+    Clear(0.dp, ToneGlassStyle.Clear, ToneTokens.Radius.pill),
+    Tinted(0.dp, ToneGlassStyle.Regular, ToneTokens.Radius.pill),
+    Card(ToneTokens.Glass.blurCard, ToneGlassStyle.Elevated, ToneTokens.Radius.xxl),
+    Dialog(ToneTokens.Glass.blurDialog, ToneGlassStyle.Elevated, ToneTokens.Glass.dialogCornerRadius),
+    Pill(ToneTokens.Glass.blurPill, ToneGlassStyle.Regular, ToneTokens.Radius.pill),
+}
+
 fun toneGlassBorderBrush(darkTheme: Boolean): Brush {
     val highlight = if (darkTheme) ToneTokens.Glass.darkSpecular else ToneTokens.Glass.lightSpecular
     val edge = if (darkTheme) ToneTokens.Glass.darkBorder else ToneTokens.Glass.lightBorder
     return Brush.linearGradient(
-        colors = listOf(highlight, edge, highlight.copy(alpha = 0.32f)),
+        colors = listOf(highlight, edge, highlight.copy(alpha = 0.28f)),
     )
 }
 
 /**
- * Applies Tone UI floating Liquid Glass chrome on Jetpack Compose.
+ * Applies Tone UI Monochrome Architectural Studio ground matching Web \`.tone-liquid-canvas\` (zero gradient fog).
+ */
+fun Modifier.toneLiquidCanvas(darkTheme: Boolean = false): Modifier {
+    val ground = if (darkTheme) ToneTokens.Canvas.darkGround else ToneTokens.Canvas.lightGround
+    return this.background(color = ground)
+}
+
+/**
+ * Applies Tone UI Quiet Neutral Showcase Stage surface matching Web \`.tone-stage\` (#ECECEE Light / #121315 Dark).
+ */
+fun Modifier.toneStageSurface(
+    darkTheme: Boolean = false,
+    shape: Shape = RoundedCornerShape(ToneTokens.Radius.xxl),
+): Modifier {
+    val stage = if (darkTheme) ToneTokens.Canvas.darkStage else ToneTokens.Canvas.lightStage
+    return this.clip(shape).background(color = stage, shape = shape)
+}
+
+/**
+ * Applies Tone UI full-system Liquid Glass on Jetpack Compose across all surface tiers.
  *
  * - Honors [reduceTransparency] by degrading to opaque \`popover\` + \`borderStrong\` (matching Web
  *   \`prefers-reduced-transparency\` and SwiftUI \`accessibilityReduceTransparency\`).
- * - Android Compose \`Modifier.blur()\` / \`RenderEffect.createBlurEffect()\` blurs the *target node's*
- *   own content rather than live pixels behind it. For true real-time backdrop glass on Android 12+
- *   (API 31+), pair this modifier with \`dev.chrisbanes.haze:haze\` (\`hazeChild\`) using [blurRadius],
- *   or apply [toneGlassBackdropBlur] to the dedicated background content layer beneath the floating bar.
+ * - For true real-time backdrop glass on Android 12+ (API 31+), pair with \`dev.chrisbanes.haze:haze\`
+ *   (\`hazeChild\`) using \`tier.blurRadius\` or apply [toneGlassBackdropBlur] to the underlying canvas layer.
  */
 fun Modifier.toneGlassSurface(
     style: ToneGlassStyle = ToneGlassStyle.Regular,
@@ -364,6 +454,77 @@ fun Modifier.toneGlassSurface(
             if (darkTheme) ToneTokens.Glass.darkElevated else ToneTokens.Glass.lightElevated
         ToneGlassStyle.Regular ->
             if (darkTheme) ToneTokens.Glass.darkRegular else ToneTokens.Glass.lightRegular
+    }
+    return this
+        .clip(shape)
+        .background(color = fill, shape = shape)
+        .border(width = 1.dp, brush = toneGlassBorderBrush(darkTheme), shape = shape)
+}
+
+/**
+ * Applies one of the 5 calibrated physical Liquid Glass presets (Clear / Tinted / Card / Dialog / Pill).
+ */
+fun Modifier.toneGlassSurface(
+    preset: ToneLiquidPreset,
+    shape: Shape = RoundedCornerShape(preset.defaultCornerRadius),
+    darkTheme: Boolean = false,
+    reduceTransparency: Boolean = false,
+): Modifier {
+    if (reduceTransparency) {
+        val solidFill = if (darkTheme) ToneTokens.DarkColors.popover else ToneTokens.LightColors.popover
+        val solidBorder =
+            if (darkTheme) ToneTokens.DarkColors.borderStrong else ToneTokens.LightColors.borderStrong
+        return this
+            .clip(shape)
+            .background(color = solidFill, shape = shape)
+            .border(width = 1.dp, color = solidBorder, shape = shape)
+    }
+    val fill = when (preset) {
+        ToneLiquidPreset.Clear ->
+            if (darkTheme) ToneTokens.Glass.darkClear else ToneTokens.Glass.lightClear
+        ToneLiquidPreset.Tinted ->
+            (if (darkTheme) ToneTokens.DarkColors.controlAccent else ToneTokens.LightColors.controlAccent)
+                .copy(alpha = 0.24f)
+        ToneLiquidPreset.Card ->
+            if (darkTheme) ToneTokens.Glass.darkVessel else ToneTokens.Glass.lightVessel
+        ToneLiquidPreset.Dialog ->
+            if (darkTheme) ToneTokens.Glass.darkFloating else ToneTokens.Glass.lightFloating
+        ToneLiquidPreset.Pill ->
+            if (darkTheme) ToneTokens.Glass.darkRegular else ToneTokens.Glass.lightRegular
+    }
+    return this
+        .clip(shape)
+        .background(color = fill, shape = shape)
+        .border(width = 1.dp, brush = toneGlassBorderBrush(darkTheme), shape = shape)
+}
+
+/**
+ * Applies one of the 4 semantic Tone UI Liquid Glass tiers (Substrate / Vessel / Lens / Floating).
+ */
+fun Modifier.toneGlassSurface(
+    tier: ToneGlassTier,
+    shape: Shape = RoundedCornerShape(ToneTokens.Radius.xxl),
+    darkTheme: Boolean = false,
+    reduceTransparency: Boolean = false,
+): Modifier {
+    if (reduceTransparency) {
+        val solidFill = if (darkTheme) ToneTokens.DarkColors.popover else ToneTokens.LightColors.popover
+        val solidBorder =
+            if (darkTheme) ToneTokens.DarkColors.borderStrong else ToneTokens.LightColors.borderStrong
+        return this
+            .clip(shape)
+            .background(color = solidFill, shape = shape)
+            .border(width = 1.dp, color = solidBorder, shape = shape)
+    }
+    val fill = when (tier) {
+        ToneGlassTier.Substrate ->
+            if (darkTheme) ToneTokens.Glass.darkSubstrate else ToneTokens.Glass.lightSubstrate
+        ToneGlassTier.Vessel ->
+            if (darkTheme) ToneTokens.Glass.darkVessel else ToneTokens.Glass.lightVessel
+        ToneGlassTier.Lens ->
+            if (darkTheme) ToneTokens.Glass.darkLens else ToneTokens.Glass.lightLens
+        ToneGlassTier.Floating ->
+            if (darkTheme) ToneTokens.Glass.darkFloating else ToneTokens.Glass.lightFloating
     }
     return this
         .clip(shape)

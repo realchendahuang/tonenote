@@ -600,10 +600,10 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
   return (
     <div
       ref={hostRef}
-      className="max-w-full min-w-0 overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]"
+      className="max-w-full min-w-0 overflow-hidden rounded-[20px] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)]"
     >
       {/* Top Action Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]/55 px-4 py-3 sm:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-rail,var(--tone-border-subtle))] bg-[var(--tone-bg-subtle)] px-4 py-3 sm:px-5">
         <span className="text-xs font-medium text-[var(--tone-ink-secondary)]">
           {isZh ? "实时预览与导出" : "Live Preview & Export"}
         </span>
@@ -616,7 +616,7 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
               "tone-focus inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
               appliedGlobal
                 ? "border-[var(--tone-accent)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]"
-                : "border-[var(--tone-border)] bg-[var(--tone-bg)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
+                : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
             ].join(" ")}
           >
             <Globe className="h-3.5 w-3.5" />
@@ -634,7 +634,7 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
           <button
             type="button"
             onClick={handleCopyCss}
-            className="tone-focus inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg)] px-2.5 text-xs font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+            className="tone-focus inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-xs font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
           >
             {cssCopied ? (
               <>
@@ -652,7 +652,7 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
           <button
             type="button"
             onClick={handleReset}
-            className="tone-focus inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg)] px-2.5 text-xs font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+            className="tone-focus inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-xs font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>{isZh ? "重置" : "Reset"}</span>
@@ -679,10 +679,10 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
                     type="button"
                     onClick={() => setAccent(key)}
                     className={[
-                      "tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-pill)] border px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                      "tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
                       active
-                        ? "border-[var(--tone-ink)] bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
-                        : "border-[var(--tone-border)] bg-[var(--tone-bg)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                        ? "border-[var(--tone-accent)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]"
+                        : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
                     ].join(" ")}
                   >
                     <span
@@ -701,17 +701,17 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
             <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
               {isZh ? "字号" : "Font Size"}
             </span>
-            <div className="grid grid-cols-4 gap-1 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-recessed)] p-1">
+            <div className="grid grid-cols-4 gap-1 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-1">
               {(Object.keys(FONT_SIZE_PRESETS) as ToneFontSizeKnob[]).map((sz) => (
                 <button
                   key={sz}
                   type="button"
                   onClick={() => setFontSize(sz)}
                   className={[
-                    "tone-focus h-7 cursor-pointer rounded-[var(--tone-radius-md)] border px-1 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                    "tone-focus h-7 cursor-pointer rounded-[var(--tone-radius-md)] px-1 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
                     fontSize === sz
-                      ? "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                      : "border-transparent text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                      ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
                   ].join(" ")}
                 >
                   {isZh ? FONT_SIZE_PRESETS[sz].labelZh : FONT_SIZE_PRESETS[sz].labelEn}
@@ -725,17 +725,17 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
             <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
               {isZh ? "密度" : "Density"}
             </span>
-            <div className="grid grid-cols-3 gap-1 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-recessed)] p-1">
+            <div className="grid grid-cols-3 gap-1 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-1">
               {(Object.keys(DENSITY_PRESETS) as ToneDensityKnob[]).map((d) => (
                 <button
                   key={d}
                   type="button"
                   onClick={() => setDensity(d)}
                   className={[
-                    "tone-focus h-7 cursor-pointer rounded-[var(--tone-radius-md)] border px-1 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                    "tone-focus h-7 cursor-pointer rounded-[var(--tone-radius-md)] px-1 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
                     density === d
-                      ? "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                      : "border-transparent text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                      ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
                   ].join(" ")}
                 >
                   {isZh ? DENSITY_PRESETS[d].labelZh : DENSITY_PRESETS[d].labelEn}
@@ -749,17 +749,17 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
             <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
               {isZh ? "动效" : "Motion"}
             </span>
-            <div className="grid grid-cols-3 gap-1 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-recessed)] p-1">
+            <div className="grid grid-cols-3 gap-1 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-1">
               {(Object.keys(MOTION_PRESETS) as ToneMotionKnob[]).map((m) => (
                 <button
                   key={m}
                   type="button"
                   onClick={() => setMotionPreset(m)}
                   className={[
-                    "tone-focus h-7 cursor-pointer rounded-[var(--tone-radius-md)] border text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                    "tone-focus h-7 cursor-pointer rounded-[var(--tone-radius-md)] text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
                     motionPreset === m
-                      ? "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                      : "border-transparent text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                      ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
                   ].join(" ")}
                 >
                   {isZh ? MOTION_PRESETS[m].labelZh : MOTION_PRESETS[m].labelEn}
@@ -773,7 +773,7 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
             <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
               {isZh ? "材质" : "Surface"}
             </span>
-            <div className="grid grid-cols-1 gap-1.5 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-recessed)] p-1 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-1.5 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-1 sm:grid-cols-2">
               {(Object.keys(SURFACE_PRESETS) as ToneSurfaceKnob[]).map((s) => {
                 const active = surface === s;
                 return (
@@ -782,10 +782,10 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
                     type="button"
                     onClick={() => setSurface(s)}
                     className={[
-                      "tone-focus flex cursor-pointer flex-col items-start rounded-[var(--tone-radius-md)] border px-2.5 py-2 text-left transition-colors duration-[var(--tone-dur-micro)]",
+                      "tone-focus flex cursor-pointer flex-col items-start rounded-[var(--tone-radius-md)] px-2.5 py-2 text-left transition-colors duration-[var(--tone-dur-micro)]",
                       active
-                        ? "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                        : "border-transparent text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                        ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                        : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
                     ].join(" ")}
                   >
                     <span className="text-xs font-medium">
@@ -808,17 +808,18 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
           data-tone-density={density !== "default" ? density : undefined}
           data-tone-surface={isGlassSurface ? undefined : "solid"}
           data-tone-motion={motionPreset !== "fluid" ? motionPreset : undefined}
-          className="flex max-w-full min-w-0 flex-col justify-between gap-4 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg)] p-4 sm:p-5 lg:col-span-7"
+          className={[
+            "flex max-w-full min-w-0 flex-col justify-between gap-4 rounded-[16px] border border-[var(--tone-rail,var(--tone-border))] p-4 sm:p-5 lg:col-span-7",
+            isGlassSurface ? "tone-stage-canvas" : "bg-[var(--tone-bg)]",
+          ].join(" ")}
         >
-          {/* Floating Liquid Glass Chrome vs Solid Paper Fallback Strip */}
+          {/* Floating Refractive Liquid Glass Chrome Strip */}
           <div className="relative h-[88px] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)]">
             <ArchitecturalOpticalBackdrop dark={isDark} />
             <div className="relative z-10 flex h-full items-center justify-center px-3.5">
               <ToneGlass
                 frost={24}
                 tone={isDark ? "dark" : "light"}
-                refraction={false}
-                dispersion={0}
                 rounded="pill"
                 interactive
                 bezelWidth={14}

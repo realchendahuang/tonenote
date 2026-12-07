@@ -26,6 +26,7 @@ import {
   ToneGlass,
   ToneGlassSurfaceContext,
   ToneKbd,
+  ToneLiquidLayer,
   ToneSheet,
   ToneTooltip,
   triggerToneHaptic,
@@ -39,6 +40,24 @@ import {
  *    ToneSwipeRow, TonePullRefresh, ToneDesktopTitlebar, ToneFloatingDock
  * ========================================================================== */
 
+/** Independent 4-slice progressive edge blur layer (`z-index: -1`) that feathers
+ *  scrolling text behind floating chrome without setting `backdrop-filter` on
+ *  sticky/fixed ancestors (preventing fixed-descendant containing-block traps). */
+function ToneEdgeBlurLayer({ edge }: { edge: "top" | "bottom" }) {
+  return (
+    <div
+      aria-hidden="true"
+      data-tone-glass-skip=""
+      className={edge === "top" ? "tone-edge-blur-top" : "tone-edge-blur-bottom"}
+    >
+      <span className="tone-edge-blur-slice" />
+      <span className="tone-edge-blur-slice" />
+      <span className="tone-edge-blur-slice" />
+      <span className="tone-edge-blur-slice" />
+    </div>
+  );
+}
+
 /* --- 5.1 ToneMobileHeader --- */
 
 export interface ToneMobileHeaderProps {
@@ -48,8 +67,12 @@ export interface ToneMobileHeaderProps {
   right?: React.ReactNode;
   /** Renders a touch-friendly back button when `left` is omitted */
   onBack?: () => void;
+  /** Makes the header title interactive (e.g. room/workspace switcher in pill or bar headers) */
+  onTitleClick?: () => void;
   backLabel?: string;
   align?: "center" | "left";
+  /** Chrome layout: full-width architectural header bar (default) or detached floating glass pills */
+  variant?: "bar" | "pills";
   sticky?: boolean;
   bordered?: boolean;
   safeTop?: boolean;
@@ -66,8 +89,10 @@ export function ToneMobileHeader({
   left,
   right,
   onBack,
+  onTitleClick,
   backLabel,
   align,
+  variant = "bar",
   sticky = true,
   bordered = true,
   safeTop = false,
@@ -77,10 +102,146 @@ export function ToneMobileHeader({
   locale,
   className = "",
 }: ToneMobileHeaderProps) {
+  const reduced = useReducedMotion();
   const contextLocale = useToneLocale();
   const isZh = (locale ?? contextLocale) === "zh";
   const resolvedBackLabel = backLabel ?? (isZh ? "返回" : "Back");
   const insideGlass = React.useContext(ToneGlassSurfaceContext);
+
+  if (variant === "pills") {
+    const pillLeftNode =
+      left ??
+      (onBack ? (
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label={resolvedBackLabel}
+          data-tone-glass-host=""
+          data-tone-glass-tier="floating"
+          data-tone-glass-preset="pill"
+          data-tone-glass-surface="true"
+          data-tone-glass-skip=""
+          className="tone-focus tone-tap-highlight-none tone-pressable relative inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-visible rounded-full text-[var(--tone-ink)]"
+        >
+          <ToneLiquidLayer
+            preset="pill"
+            tone={glassTone}
+            frost={frost}
+            swell={!reduced}
+            cursorLight={!reduced}
+            allowNested
+          />
+          <span className="relative z-10 inline-flex items-center justify-center">
+            <ChevronLeft size={16} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+          </span>
+        </button>
+      ) : null);
+
+    const pillAlign = align ?? (pillLeftNode ? "center" : "left");
+
+    const titlePillInner = (
+      <>
+        <ToneLiquidLayer
+          preset="pill"
+          tone={glassTone}
+          frost={frost}
+          swell={Boolean(onTitleClick) && !reduced}
+          cursorLight={Boolean(onTitleClick) && !reduced}
+          allowNested
+        />
+        <span className="relative z-10 flex min-w-0 items-center gap-1.5">
+          <span
+            style={{ fontSize: "var(--tone-text-sm)" }}
+            className="truncate font-medium tracking-[-0.01em] text-[var(--tone-ink)]"
+          >
+            {title}
+          </span>
+          {subtitle && (
+            <span
+              style={{ fontSize: "var(--tone-text-xs)" }}
+              className="truncate text-[var(--tone-ink-muted)]"
+            >
+              {subtitle}
+            </span>
+          )}
+        </span>
+      </>
+    );
+
+    const titlePillClass = [
+      "relative inline-flex h-8 min-w-0 max-w-full items-center overflow-visible rounded-full px-3 text-[var(--tone-ink)]",
+      onTitleClick ? "tone-focus tone-tap-highlight-none tone-pressable cursor-pointer" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    const titlePill = onTitleClick ? (
+      <button
+        type="button"
+        onClick={onTitleClick}
+        data-tone-glass-host=""
+        data-tone-glass-tier="floating"
+        data-tone-glass-preset="pill"
+        data-tone-glass-surface="true"
+        data-tone-glass-skip=""
+        className={titlePillClass}
+      >
+        {titlePillInner}
+      </button>
+    ) : (
+      <div
+        data-tone-glass-host=""
+        data-tone-glass-tier="floating"
+        data-tone-glass-preset="pill"
+        data-tone-glass-surface="true"
+        data-tone-glass-skip=""
+        className={titlePillClass}
+      >
+        {titlePillInner}
+      </div>
+    );
+
+    return (
+      <header
+        data-tone-mobile-header-variant="pills"
+        data-tone-glass-skip=""
+        style={{
+          minHeight: "var(--tone-mobile-header-h)",
+          color: "var(--tone-ink)",
+        }}
+        className={[
+          "isolate z-[var(--tone-z-header)] flex w-full items-center justify-between gap-2 px-3 py-2",
+          sticky ? "sticky top-0" : "relative",
+          safeTop ? "tone-pt-safe" : "",
+          className,
+        ]
+          .filter(Boolean)
+          .join(" ")}
+      >
+        {sticky && !insideGlass && <ToneEdgeBlurLayer edge="top" />}
+        {pillAlign === "center" ? (
+          <>
+            <div className="flex min-w-[32px] shrink-0 items-center justify-start">
+              {pillLeftNode}
+            </div>
+            <div className="flex min-w-0 flex-1 items-center justify-center">{titlePill}</div>
+            <div className="flex min-w-[32px] shrink-0 items-center justify-end gap-1.5">
+              {right}
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="flex min-w-0 flex-1 items-center gap-1.5">
+              {pillLeftNode}
+              {titlePill}
+            </div>
+            {right && <div className="flex shrink-0 items-center justify-end gap-1.5">{right}</div>}
+          </>
+        )}
+      </header>
+    );
+  }
+
   const leftNode =
     left ??
     (onBack ? (
@@ -96,47 +257,58 @@ export function ToneMobileHeader({
 
   const effectiveAlign = align ?? (leftNode ? "center" : "left");
 
+  const renderTitleBlock = (centered: boolean) => {
+    const body = (
+      <>
+        <div
+          style={{ fontSize: "var(--tone-text-base)" }}
+          className={[
+            "truncate font-semibold text-[var(--tone-ink)]",
+            centered ? "tracking-[-0.01em]" : "tracking-[-0.015em]",
+          ].join(" ")}
+        >
+          {title}
+        </div>
+        {subtitle && (
+          <div
+            style={{ fontSize: "var(--tone-text-xs)" }}
+            className="truncate text-[var(--tone-ink-muted)]"
+          >
+            {subtitle}
+          </div>
+        )}
+      </>
+    );
+
+    if (onTitleClick) {
+      return (
+        <button
+          type="button"
+          onClick={onTitleClick}
+          className={[
+            "tone-focus tone-tap-highlight-none tone-pressable max-w-full cursor-pointer rounded-[var(--tone-radius-md)] px-1.5 py-0.5 hover:bg-[var(--tone-bg-hover)]",
+            centered ? "mx-auto block text-center" : "block text-left",
+          ].join(" ")}
+        >
+          {body}
+        </button>
+      );
+    }
+
+    return body;
+  };
+
   const headerContent =
     effectiveAlign === "center" ? (
       <>
         <div className="flex min-w-[44px] shrink-0 items-center justify-start">{leftNode}</div>
-        <div className="min-w-0 flex-1 text-center">
-          <div
-            style={{ fontSize: "var(--tone-text-base)" }}
-            className="truncate font-semibold tracking-[-0.01em] text-[var(--tone-ink)]"
-          >
-            {title}
-          </div>
-          {subtitle && (
-            <div
-              style={{ fontSize: "var(--tone-text-xs)" }}
-              className="truncate text-[var(--tone-ink-muted)]"
-            >
-              {subtitle}
-            </div>
-          )}
-        </div>
+        <div className="min-w-0 flex-1 text-center">{renderTitleBlock(true)}</div>
         <div className="flex min-w-[44px] shrink-0 items-center justify-end gap-1">{right}</div>
       </>
     ) : (
       <>
         {leftNode && <div className="flex shrink-0 items-center">{leftNode}</div>}
-        <div className="min-w-0 flex-1">
-          <div
-            style={{ fontSize: "var(--tone-text-base)" }}
-            className="truncate font-semibold tracking-[-0.015em] text-[var(--tone-ink)]"
-          >
-            {title}
-          </div>
-          {subtitle && (
-            <div
-              style={{ fontSize: "var(--tone-text-xs)" }}
-              className="truncate text-[var(--tone-ink-muted)]"
-            >
-              {subtitle}
-            </div>
-          )}
-        </div>
+        <div className="min-w-0 flex-1">{renderTitleBlock(false)}</div>
         {right && <div className="flex shrink-0 items-center justify-end gap-1">{right}</div>}
       </>
     );
@@ -145,11 +317,13 @@ export function ToneMobileHeader({
     return (
       <ToneGlass
         as="header"
+        preset="pill"
         variant="elevated"
         rounded="md"
         frost={frost}
         tone={glassTone}
         data-tone-glass-edge="bar"
+        data-tone-glass-skip=""
         style={{
           minHeight: "var(--tone-mobile-header-h)",
           color: "var(--tone-ink)",
@@ -175,21 +349,23 @@ export function ToneMobileHeader({
       data-tone-surface={insideGlass ? "solid" : undefined}
       data-tone-glass-surface={!insideGlass ? "true" : undefined}
       data-tone-glass-edge="bar"
+      data-tone-glass-skip=""
       style={{
         minHeight: "var(--tone-mobile-header-h)",
         color: "var(--tone-ink)",
       }}
       className={[
-        "z-[var(--tone-z-header)] flex w-full items-center gap-2 px-3",
-        "tone-chrome-glass-bar",
+        "isolate z-[var(--tone-z-header)] flex w-full items-center gap-2 px-3",
+        insideGlass ? "bg-[var(--tone-bg-surface)]" : "",
         sticky ? "sticky top-0" : "relative",
-        bordered ? "border-b" : "",
+        bordered ? "border-b border-[var(--tone-rail)]" : "",
         safeTop ? "tone-pt-safe" : "",
         className,
       ]
         .filter(Boolean)
         .join(" ")}
     >
+      {!insideGlass && <ToneEdgeBlurLayer edge="top" />}
       <ToneGlassSurfaceContext.Provider value={true}>
         {headerContent}
       </ToneGlassSurfaceContext.Provider>
@@ -290,34 +466,42 @@ export function ToneBottomTabBar({
     return (
       <LayoutGroup id={barId}>
         <div
+          data-tone-glass-skip=""
           className={[
             positionClass,
-            "pointer-events-none flex w-full justify-center px-3 pt-1.5 pb-[max(10px,var(--tone-safe-bottom))]",
+            "pointer-events-none isolate flex w-full justify-center px-3 pt-1.5 pb-[max(10px,var(--tone-safe-bottom))]",
             className,
           ].join(" ")}
         >
-          <ToneGlass
-            as="nav"
-            variant="elevated"
-            rounded="pill"
-            interactive={!reduced}
-            frost={frost}
-            tone={glassTone}
+          {position !== "static" && !insideGlass && <ToneEdgeBlurLayer edge="bottom" />}
+          <nav
+            data-tone-glass-host=""
+            data-tone-glass-tier="floating"
+            data-tone-glass-preset="pill"
+            data-tone-glass-surface="true"
+            data-tone-glass-skip=""
             aria-label={resolvedAriaLabel}
             style={{
               minHeight: "var(--tone-mobile-tabbar-h)",
               color: "var(--tone-ink)",
             }}
-            className="pointer-events-auto w-full max-w-[380px] p-1.5"
+            className="tone-glass-floating pointer-events-auto relative w-full max-w-[380px] overflow-visible rounded-[var(--tone-radius-pill)] border p-1.5"
           >
-            <div
-              role="tablist"
-              onKeyDown={handleTabListKeyDown}
-              style={{
-                gridTemplateColumns: `repeat(${Math.max(1, items.length)}, minmax(0, 1fr))`,
-              }}
-              className="grid items-stretch gap-1"
-            >
+            <ToneLiquidLayer
+              preset="pill"
+              tone={glassTone}
+              frost={frost !== undefined ? frost / 100 : undefined}
+              cursorLight={!reduced}
+            />
+            <ToneGlassSurfaceContext.Provider value={true}>
+              <div
+                role="tablist"
+                onKeyDown={handleTabListKeyDown}
+                style={{
+                  gridTemplateColumns: `repeat(${Math.max(1, items.length)}, minmax(0, 1fr))`,
+                }}
+                className="relative z-10 grid items-stretch gap-1"
+              >
               {items.map((item, idx) => {
                 const active = item.id === activeId;
                 const isFocusable = active || (!hasActiveTab && idx === firstEnabledIdx);
@@ -332,6 +516,7 @@ export function ToneBottomTabBar({
                     aria-selected={active}
                     tabIndex={item.disabled ? -1 : isFocusable ? 0 : -1}
                     disabled={item.disabled}
+                    data-tone-glass-item=""
                     onClick={() => selectTab(item.id)}
                     className="tone-focus tone-tap-highlight-none relative flex min-h-[44px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[var(--tone-radius-pill)] px-1 py-1 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
                     style={{
@@ -378,8 +563,9 @@ export function ToneBottomTabBar({
                   </button>
                 );
               })}
-            </div>
-          </ToneGlass>
+              </div>
+            </ToneGlassSurfaceContext.Provider>
+          </nav>
         </div>
       </LayoutGroup>
     );
@@ -406,6 +592,7 @@ export function ToneBottomTabBar({
             aria-selected={active}
             tabIndex={item.disabled ? -1 : isFocusable ? 0 : -1}
             disabled={item.disabled}
+            data-tone-glass-item=""
             onClick={() => selectTab(item.id)}
             className="tone-focus tone-tap-highlight-none relative flex min-h-[44px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[var(--tone-radius-lg)] px-1 py-1 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
             style={{
@@ -460,11 +647,13 @@ export function ToneBottomTabBar({
       <LayoutGroup id={barId}>
         <ToneGlass
           as="nav"
+          preset="pill"
           variant="elevated"
           rounded="md"
           frost={frost}
           tone={glassTone}
           data-tone-glass-edge="bar"
+          data-tone-glass-skip=""
           aria-label={resolvedAriaLabel}
           style={{
             minHeight: "var(--tone-mobile-tabbar-h)",
@@ -490,16 +679,21 @@ export function ToneBottomTabBar({
         data-tone-surface={insideGlass ? "solid" : undefined}
         data-tone-glass-surface={!insideGlass ? "true" : undefined}
         data-tone-glass-edge="bar"
+        data-tone-glass-skip=""
         style={{
           minHeight: "var(--tone-mobile-tabbar-h)",
           color: "var(--tone-ink)",
         }}
         className={[
           positionClass,
-          "tone-chrome-glass-bar w-full border-t px-1.5 pt-1.5 pb-[max(6px,var(--tone-safe-bottom))]",
+          insideGlass ? "bg-[var(--tone-bg-surface)]" : "",
+          "isolate w-full border-t border-[var(--tone-rail)] px-1.5 pt-1.5 pb-[max(6px,var(--tone-safe-bottom))]",
           className,
-        ].join(" ")}
+        ]
+          .filter(Boolean)
+          .join(" ")}
       >
+        {!insideGlass && <ToneEdgeBlurLayer edge="bottom" />}
         <ToneGlassSurfaceContext.Provider value={true}>
           {barTabList}
         </ToneGlassSurfaceContext.Provider>
@@ -557,13 +751,14 @@ export function ToneActionSheet({
       contained={contained}
       className={className}
     >
-      <div className="space-y-2.5">
-        <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
+      <div data-tone-glass-skip="" className="space-y-2.5">
+        <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[24px] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
           {actions.map((action) => (
             <button
               key={action.id}
               type="button"
               disabled={action.disabled}
+              data-tone-glass-item=""
               onClick={() => {
                 if (action.disabled) return;
                 if (action.destructive) triggerToneHaptic("warning");
@@ -1261,7 +1456,7 @@ export function ToneDesktopTitlebar({
             type="button"
             onClick={onSearchClick}
             style={{ fontSize: "var(--tone-text-xs)", ...DESKTOP_NO_DRAG_STYLE }}
-            className="tone-focus tone-pressable flex h-[26px] w-full max-w-[300px] min-w-[120px] flex-1 cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 text-[var(--tone-ink-muted)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+            className="tone-focus tone-pressable flex h-[26px] w-full max-w-[300px] min-w-[120px] flex-1 cursor-pointer items-center justify-between gap-2 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 text-[var(--tone-ink-muted)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
           >
             <span className="inline-flex min-w-0 items-center gap-1.5">
               <Search
@@ -1426,23 +1621,32 @@ export function ToneFloatingDock({
   return (
     <LayoutGroup id={dockId}>
       <div
+        data-tone-glass-skip=""
         className={`relative z-[var(--tone-z-dock)] inline-flex max-w-full flex-wrap items-center gap-2 ${className}`}
       >
-        <ToneGlass
-          as="nav"
-          variant={variant}
-          rounded="pill"
-          interactive
-          frost={frost}
-          tone={glassTone}
+        <nav
+          data-tone-glass-host=""
+          data-tone-glass-tier="floating"
+          data-tone-glass-preset={variant === "clear" ? "clear" : "pill"}
+          data-tone-glass-surface="true"
+          data-tone-glass-skip=""
           aria-label={resolvedAriaLabel}
-          className="inline-flex max-w-full items-center gap-1 p-1.5"
+          className="tone-glass-floating relative inline-flex max-w-full items-center gap-1 overflow-visible rounded-[var(--tone-radius-pill)] border p-1.5"
         >
-          <div
-            role="tablist"
-            onKeyDown={handleTabListKeyDown}
-            className="flex items-center gap-0.5"
-          >
+          <ToneLiquidLayer
+            preset={variant === "clear" ? "clear" : "pill"}
+            tone={glassTone}
+            frost={frost !== undefined ? frost / 100 : undefined}
+            swell={false}
+            pull={false}
+            cursorLight={!reduced}
+          />
+          <ToneGlassSurfaceContext.Provider value={true}>
+            <div
+              role="tablist"
+              onKeyDown={handleTabListKeyDown}
+              className="relative z-10 flex items-center gap-0.5"
+            >
             {items.map((item, idx) => {
               const active = item.id === activeId;
               const isFocusable = active || (!hasActiveTab && idx === firstEnabledIdx);
@@ -1458,6 +1662,7 @@ export function ToneFloatingDock({
                   aria-label={!showLabels ? item.label : undefined}
                   tabIndex={item.disabled ? -1 : isFocusable ? 0 : -1}
                   disabled={item.disabled}
+                  data-tone-glass-item=""
                   onClick={() => selectItem(item.id)}
                   className="tone-focus tone-tap-highlight-none relative inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-pill)] px-3 py-1.5 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
                   style={{
@@ -1513,8 +1718,9 @@ export function ToneFloatingDock({
               }
               return tabButton;
             })}
-          </div>
-        </ToneGlass>
+            </div>
+          </ToneGlassSurfaceContext.Provider>
+        </nav>
 
         {/* Separate Morphing Search Capsule (iOS 26 Detached Liquid Pill Pattern) */}
         {searchable && (
@@ -1523,14 +1729,24 @@ export function ToneFloatingDock({
             transition={reduced ? { duration: 0.1 } : TONE_SPRING_TACTILE}
             className="inline-flex"
           >
-            <ToneGlass
-              variant={variant}
-              rounded="pill"
-              interactive
-              frost={frost}
-              tone={glassTone}
-              className="inline-flex h-[50px] items-center p-1.5"
+            <div
+              data-tone-glass-host=""
+              data-tone-glass-tier="floating"
+              data-tone-glass-preset={variant === "clear" ? "clear" : "pill"}
+              data-tone-glass-surface="true"
+              data-tone-glass-skip=""
+              className="tone-glass-floating relative inline-flex h-[50px] items-center overflow-visible rounded-[var(--tone-radius-pill)] border p-1.5"
             >
+              <ToneLiquidLayer
+                preset={variant === "clear" ? "clear" : "pill"}
+                tone={glassTone}
+                frost={frost !== undefined ? frost / 100 : undefined}
+                swell={!reduced && !searchOpen}
+                pull={!reduced && !searchOpen}
+                cursorLight={!reduced}
+              />
+              <ToneGlassSurfaceContext.Provider value={true}>
+                <div className="relative z-10 flex items-center">
               <AnimatePresence mode="wait" initial={false}>
                 {searchOpen ? (
                   <motion.div
@@ -1564,6 +1780,7 @@ export function ToneFloatingDock({
                     />
                     <button
                       type="button"
+                      data-tone-glass-item=""
                       aria-label={resolvedCloseSearchLabel}
                       onClick={() => {
                         setQuery("");
@@ -1578,6 +1795,7 @@ export function ToneFloatingDock({
                   <motion.button
                     key="dock-search-btn"
                     type="button"
+                    data-tone-glass-item=""
                     aria-label={resolvedSearchPlaceholder}
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
@@ -1590,7 +1808,9 @@ export function ToneFloatingDock({
                   </motion.button>
                 )}
               </AnimatePresence>
-            </ToneGlass>
+                </div>
+              </ToneGlassSurfaceContext.Provider>
+            </div>
           </motion.div>
         )}
 

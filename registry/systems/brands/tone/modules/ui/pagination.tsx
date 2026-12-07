@@ -155,7 +155,7 @@ export function TonePagination({
                   className={toneCn(
                     "tone-pressable tone-focus tone-tabular inline-flex h-[var(--tone-control-h-sm)] min-w-[var(--tone-control-h-sm)] cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border px-2 text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                     active
-                      ? "border-[var(--tone-border-hover)] bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                      ? "border-[var(--tone-border-hover)] bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)]"
                       : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   )}
                 >

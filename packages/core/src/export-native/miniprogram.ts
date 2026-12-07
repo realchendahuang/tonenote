@@ -45,10 +45,17 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
   // Ensure canonical core vars & mobile safe-area vars always exist even on minimal CSS inputs
   const requiredLightFallbacks: ReadonlyArray<readonly [string, string]> = [
     ["--tone-bg", model.colors.bg.lightRaw],
+    ["--tone-canvas-base", model.colors.canvasBase.lightRaw],
+    ["--tone-bg-stage", model.colors.stage.lightRaw],
     ["--tone-bg-surface", model.colors.surface.lightRaw],
     ["--tone-bg-card", model.colors.card.lightRaw],
     ["--tone-bg-muted", model.colors.muted.lightRaw],
     ["--tone-bg-popover", model.colors.popover.lightRaw],
+    ["--tone-switch-track", model.colors.switchTrack.lightRaw],
+    ["--tone-control-accent", model.colors.controlAccent.lightRaw],
+    ["--tone-rail", model.colors.rail.lightRaw],
+    ["--tone-rivet", model.colors.rivet.lightRaw],
+    ["--tone-optical-grid-line", model.colors.opticalGridLine.lightRaw],
     ["--tone-ink", model.colors.ink.lightRaw],
     ["--tone-ink-muted", model.colors.inkMuted.lightRaw],
     ["--tone-primary", model.colors.primary.lightRaw],
@@ -83,21 +90,63 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
     ["--tone-glass-border", model.colors.glassBorder.lightRaw],
     ["--tone-glass-specular", model.colors.glassSpecular.lightRaw],
     ["--tone-glass-specular-mid", "rgba(255, 255, 255, 0.22)"],
-    ["--tone-glass-specular-bottom", "rgba(255, 255, 255, 0.64)"],
+    ["--tone-glass-specular-bottom", "rgba(255, 255, 255, 0.62)"],
+    ["--tone-glass-caustic", model.colors.glassCaustic.lightRaw],
+    [
+      "--tone-glass-card-shadow",
+      "0 16.5px 36px rgba(0, 0, 0, 0.08), 0 26.4px 55.9px rgba(0, 0, 0, 0.08)",
+    ],
+    [
+      "--tone-glass-dialog-shadow",
+      "0 20px 48px rgba(0, 0, 0, 0.105), 0 3px 10px rgba(0, 0, 0, 0.045)",
+    ],
+    ["--tone-glass-substrate-bg", model.colors.glassSubstrateBg.lightRaw],
+    ["--tone-glass-substrate-fill", "none"],
+    ["--tone-glass-substrate-blur", `${model.glassTiers.substrate.blur}px`],
+    [
+      "--tone-glass-substrate-saturate",
+      `${Math.round(model.glassTiers.substrate.saturate * 100)}%`,
+    ],
+    ["--tone-glass-substrate-border", model.colors.glassSubstrateBorder.lightRaw],
+    ["--tone-glass-substrate-shadow", "0 2px 10px -4px rgba(0, 0, 0, 0.05)"],
+    ["--tone-glass-vessel-bg", model.colors.glassVesselBg.lightRaw],
+    ["--tone-glass-vessel-fill", "none"],
+    ["--tone-glass-vessel-blur", `${model.glassTiers.vessel.blur}px`],
+    ["--tone-glass-vessel-saturate", `${Math.round(model.glassTiers.vessel.saturate * 100)}%`],
+    ["--tone-glass-vessel-border", model.colors.glassVesselBorder.lightRaw],
+    ["--tone-glass-vessel-shadow", "var(--tone-glass-card-shadow)"],
+    ["--tone-glass-lens-bg", model.colors.glassLensBg.lightRaw],
+    ["--tone-glass-lens-fill", "var(--tone-glass-fill-clear)"],
+    ["--tone-glass-lens-blur", `${model.glassTiers.lens.blur}px`],
+    ["--tone-glass-lens-saturate", `${Math.round(model.glassTiers.lens.saturate * 100)}%`],
+    ["--tone-glass-lens-border", model.colors.glassLensBorder.lightRaw],
+    [
+      "--tone-glass-lens-shadow",
+      "0 6px 18px -5px rgba(0, 0, 0, 0.095), 0 1.5px 3.5px rgba(0, 0, 0, 0.05), inset 0 1px 1px rgba(255, 255, 255, 0.94), inset 0 -1px 1.5px rgba(0, 0, 0, 0.045)",
+    ],
+    ["--tone-glass-floating-bg", model.colors.glassFloatingBg.lightRaw],
+    ["--tone-glass-floating-fill", "var(--tone-glass-fill)"],
+    ["--tone-glass-floating-blur", `${model.glassTiers.floating.blur}px`],
+    ["--tone-glass-floating-saturate", `${Math.round(model.glassTiers.floating.saturate * 100)}%`],
+    ["--tone-glass-floating-border", model.colors.glassFloatingBorder.lightRaw],
+    ["--tone-glass-floating-shadow", "var(--tone-glass-dialog-shadow)"],
+    ["--tone-glass-nested-bg", model.colors.glassNestedBg.lightRaw],
+    ["--tone-glass-nested-recessed-bg", model.colors.glassNestedRecessedBg.lightRaw],
+    ["--tone-glass-nested-border", model.colors.glassNestedBorder.lightRaw],
     [
       "--tone-glass-blur",
       `${parsePxOrCalc(pickNativeVar(model.lightVars, "--tone-glass-blur"), model.lightVars, 14)}px`,
     ],
     [
       "--tone-glass-blur-clear",
-      `${parsePxOrCalc(pickNativeVar(model.lightVars, "--tone-glass-blur-clear"), model.lightVars, 6)}px`,
+      `${parsePxOrCalc(pickNativeVar(model.lightVars, "--tone-glass-blur-clear"), model.lightVars, 4)}px`,
     ],
-    ["--tone-glass-saturate", pickNativeVar(model.lightVars, "--tone-glass-saturate") ?? "195%"],
+    ["--tone-glass-saturate", pickNativeVar(model.lightVars, "--tone-glass-saturate") ?? "150%"],
     [
       "--tone-glass-brightness",
-      pickNativeVar(model.lightVars, "--tone-glass-brightness") ?? "1.03",
+      pickNativeVar(model.lightVars, "--tone-glass-brightness") ?? "1.02",
     ],
-    ["--tone-glass-contrast", pickNativeVar(model.lightVars, "--tone-glass-contrast") ?? "1.02"],
+    ["--tone-glass-contrast", pickNativeVar(model.lightVars, "--tone-glass-contrast") ?? "1.01"],
     [
       "--tone-glass-shadow",
       pickNativeVar(model.lightVars, "--tone-glass-shadow") ??
@@ -113,6 +162,8 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
     ["--tone-radius-lg", `${model.radii.lg}px`],
     ["--tone-radius-xl", `${model.radii.xl}px`],
     ["--tone-radius-2xl", `${model.radii.xxl}px`],
+    ["--tone-radius-3xl", `${model.radii.xxxl}px`],
+    ["--tone-weight-light", `${model.weight.light}`],
     ["--tone-text-xs", `${model.fontSizes.sizeXs}px`],
     ["--tone-text-sm", `${model.fontSizes.sizeSm}px`],
     ["--tone-text-base", `${model.fontSizes.sizeBase}px`],
@@ -213,10 +264,17 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
 
   const requiredDarkFallbacks: ReadonlyArray<readonly [string, string]> = [
     ["--tone-bg", model.colors.bg.darkRaw],
+    ["--tone-canvas-base", model.colors.canvasBase.darkRaw],
+    ["--tone-bg-stage", model.colors.stage.darkRaw],
     ["--tone-bg-surface", model.colors.surface.darkRaw],
     ["--tone-bg-card", model.colors.card.darkRaw],
     ["--tone-bg-muted", model.colors.muted.darkRaw],
     ["--tone-bg-popover", model.colors.popover.darkRaw],
+    ["--tone-switch-track", model.colors.switchTrack.darkRaw],
+    ["--tone-control-accent", model.colors.controlAccent.darkRaw],
+    ["--tone-rail", model.colors.rail.darkRaw],
+    ["--tone-rivet", model.colors.rivet.darkRaw],
+    ["--tone-optical-grid-line", model.colors.opticalGridLine.darkRaw],
     ["--tone-ink", model.colors.ink.darkRaw],
     ["--tone-ink-muted", model.colors.inkMuted.darkRaw],
     ["--tone-primary", model.colors.primary.darkRaw],
@@ -248,9 +306,33 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
     ],
     ["--tone-glass-border", model.colors.glassBorder.darkRaw],
     ["--tone-glass-specular", model.colors.glassSpecular.darkRaw],
-    ["--tone-glass-specular-mid", "rgba(255, 255, 255, 0.16)"],
-    ["--tone-glass-specular-bottom", "rgba(255, 255, 255, 0.26)"],
-    ["--tone-glass-brightness", "1.08"],
+    ["--tone-glass-specular-mid", "rgba(255, 255, 255, 0.08)"],
+    ["--tone-glass-specular-bottom", "rgba(255, 255, 255, 0.2)"],
+    ["--tone-glass-caustic", model.colors.glassCaustic.darkRaw],
+    [
+      "--tone-glass-card-shadow",
+      "0 16.5px 36px rgba(0, 0, 0, 0.24), 0 26.4px 55.9px rgba(0, 0, 0, 0.16)",
+    ],
+    [
+      "--tone-glass-dialog-shadow",
+      "0 20px 48px rgba(0, 0, 0, 0.34), 0 4px 12px rgba(0, 0, 0, 0.18)",
+    ],
+    ["--tone-glass-substrate-bg", model.colors.glassSubstrateBg.darkRaw],
+    ["--tone-glass-substrate-fill", "none"],
+    ["--tone-glass-substrate-border", model.colors.glassSubstrateBorder.darkRaw],
+    ["--tone-glass-vessel-bg", model.colors.glassVesselBg.darkRaw],
+    ["--tone-glass-vessel-fill", "none"],
+    ["--tone-glass-vessel-border", model.colors.glassVesselBorder.darkRaw],
+    ["--tone-glass-lens-bg", model.colors.glassLensBg.darkRaw],
+    ["--tone-glass-lens-fill", "var(--tone-glass-fill-clear)"],
+    ["--tone-glass-lens-border", model.colors.glassLensBorder.darkRaw],
+    ["--tone-glass-floating-bg", model.colors.glassFloatingBg.darkRaw],
+    ["--tone-glass-floating-fill", "var(--tone-glass-fill)"],
+    ["--tone-glass-floating-border", model.colors.glassFloatingBorder.darkRaw],
+    ["--tone-glass-nested-bg", model.colors.glassNestedBg.darkRaw],
+    ["--tone-glass-nested-recessed-bg", model.colors.glassNestedRecessedBg.darkRaw],
+    ["--tone-glass-nested-border", model.colors.glassNestedBorder.darkRaw],
+    ["--tone-glass-brightness", "1.04"],
     ["--tone-glass-contrast", "1.02"],
     ["--tone-ink-disabled", model.colors.inkDisabled.darkRaw],
     ["--tone-bg-disabled", model.colors.bgDisabled.darkRaw],
@@ -307,8 +389,46 @@ ${darkClassLines.join("\n")}
   color: var(--tone-ink);
 }
 
-/* Core Mini Program Surface & Safe-Area Utilities */
+/* Monochrome Architectural Studio Canvas, Stage & Core Mini Program Surface Utilities */
+.tone-liquid-canvas,
+.tone-liquid-canvas-local {
+  background-color: var(--tone-bg);
+  background-image: none;
+  color: var(--tone-ink);
+}
+
+.tone-stage {
+  position: relative;
+  background-color: var(--tone-bg-stage);
+  color: var(--tone-ink);
+  border-radius: var(--tone-radius-2xl);
+}
+
+.tone-optical-grid {
+  --tone-optical-grid-size: 40px;
+  pointer-events: none;
+  background-image:
+    linear-gradient(
+      to right,
+      var(--tone-optical-grid-line) 0px,
+      var(--tone-optical-grid-line) 1px,
+      transparent 1px,
+      transparent var(--tone-optical-grid-size)
+    ),
+    linear-gradient(
+      to bottom,
+      var(--tone-optical-grid-line) 0px,
+      var(--tone-optical-grid-line) 1px,
+      transparent 1px,
+      transparent var(--tone-optical-grid-size)
+    );
+  background-size: var(--tone-optical-grid-size) var(--tone-optical-grid-size);
+  background-position: center center;
+}
+
 .tone-card {
+  position: relative;
+  isolation: isolate;
   background-color: var(--tone-bg-card);
   color: var(--tone-ink);
   border: 1px solid var(--tone-border);
@@ -377,18 +497,22 @@ ${darkClassLines.join("\n")}
 
 /* Progressive Edge Blur (Clean Canvas-Fade Fallback + Backdrop Mask Upgrade) */
 .tone-progressive-blur-top,
-.tone-progressive-blur-bottom {
+.tone-progressive-blur-bottom,
+.tone-edge-blur-top,
+.tone-edge-blur-bottom {
   --tone-blur-edge: var(--tone-blur-edge-md);
   pointer-events: none;
   user-select: none;
   isolation: isolate;
 }
 
-.tone-progressive-blur-top {
+.tone-progressive-blur-top,
+.tone-edge-blur-top {
   background-image: linear-gradient(to bottom, var(--tone-bg) 0%, transparent 100%);
 }
 
-.tone-progressive-blur-bottom {
+.tone-progressive-blur-bottom,
+.tone-edge-blur-bottom {
   background-image: linear-gradient(to top, var(--tone-bg) 0%, transparent 100%);
 }
 
@@ -517,10 +641,14 @@ ${darkClassLines.join("\n")}
   box-shadow: none;
 }
 
-/* Liquid Glass Floating Chrome Utilities (Floating Nav/Modals Only, Graceful Opaque Fallback) */
+/* Full-System 4-Tier Liquid Glass Utilities (Substrate / Vessel / Lens / Floating + Graceful Opaque Fallback) */
 .tone-glass,
 .tone-glass-clear,
-.tone-glass-elevated {
+.tone-glass-elevated,
+.tone-glass-substrate,
+.tone-glass-vessel,
+.tone-glass-lens,
+.tone-glass-floating {
   position: relative;
   isolation: isolate;
   background-color: var(--tone-bg-popover);
@@ -530,6 +658,58 @@ ${darkClassLines.join("\n")}
 }
 
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .tone-glass-substrate {
+    background-color: var(--tone-glass-substrate-bg);
+    background-image: var(--tone-glass-substrate-fill);
+    border-color: var(--tone-glass-substrate-border);
+    box-shadow: var(--tone-glass-substrate-shadow);
+    -webkit-backdrop-filter: blur(var(--tone-glass-substrate-blur))
+      saturate(var(--tone-glass-substrate-saturate)) brightness(var(--tone-glass-brightness))
+      contrast(var(--tone-glass-contrast));
+    backdrop-filter: blur(var(--tone-glass-substrate-blur))
+      saturate(var(--tone-glass-substrate-saturate)) brightness(var(--tone-glass-brightness))
+      contrast(var(--tone-glass-contrast));
+  }
+
+  .tone-glass-vessel {
+    background-color: var(--tone-glass-vessel-bg);
+    background-image: var(--tone-glass-vessel-fill);
+    border-color: var(--tone-glass-vessel-border);
+    box-shadow: var(--tone-glass-vessel-shadow);
+    -webkit-backdrop-filter: blur(var(--tone-glass-vessel-blur))
+      saturate(var(--tone-glass-vessel-saturate)) brightness(var(--tone-glass-brightness))
+      contrast(var(--tone-glass-contrast));
+    backdrop-filter: blur(var(--tone-glass-vessel-blur))
+      saturate(var(--tone-glass-vessel-saturate)) brightness(var(--tone-glass-brightness))
+      contrast(var(--tone-glass-contrast));
+  }
+
+  .tone-glass-lens {
+    background-color: var(--tone-glass-lens-bg);
+    background-image: var(--tone-glass-lens-fill);
+    border-color: var(--tone-glass-lens-border);
+    box-shadow: var(--tone-glass-lens-shadow);
+    -webkit-backdrop-filter: blur(var(--tone-glass-lens-blur))
+      saturate(var(--tone-glass-lens-saturate)) brightness(var(--tone-glass-brightness))
+      contrast(var(--tone-glass-contrast));
+    backdrop-filter: blur(var(--tone-glass-lens-blur))
+      saturate(var(--tone-glass-lens-saturate)) brightness(var(--tone-glass-brightness))
+      contrast(var(--tone-glass-contrast));
+  }
+
+  .tone-glass-floating {
+    background-color: var(--tone-glass-floating-bg);
+    background-image: var(--tone-glass-floating-fill);
+    border-color: var(--tone-glass-floating-border);
+    box-shadow: var(--tone-glass-floating-shadow);
+    -webkit-backdrop-filter: blur(var(--tone-glass-floating-blur))
+      saturate(var(--tone-glass-floating-saturate)) brightness(var(--tone-glass-brightness))
+      contrast(var(--tone-glass-contrast));
+    backdrop-filter: blur(var(--tone-glass-floating-blur))
+      saturate(var(--tone-glass-floating-saturate)) brightness(var(--tone-glass-brightness))
+      contrast(var(--tone-glass-contrast));
+  }
+
   .tone-glass {
     background-color: var(--tone-glass-bg);
     background-image: var(--tone-glass-fill);
@@ -568,13 +748,17 @@ ${darkClassLines.join("\n")}
     background-image: none;
     border-bottom-color: var(--tone-glass-bar-border);
     box-shadow: var(--tone-glass-bar-shadow);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(210%);
+    backdrop-filter: blur(24px) saturate(210%);
   }
 
   .tone-glass::before,
   .tone-glass-clear::before,
-  .tone-glass-elevated::before {
+  .tone-glass-elevated::before,
+  .tone-glass-substrate::before,
+  .tone-glass-vessel::before,
+  .tone-glass-lens::before,
+  .tone-glass-floating::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -585,9 +769,8 @@ ${darkClassLines.join("\n")}
     background: linear-gradient(
       135deg,
       var(--tone-glass-specular) 0%,
-      var(--tone-glass-specular-mid) 28%,
-      transparent 56%,
-      var(--tone-glass-specular-mid) 80%,
+      var(--tone-glass-specular-mid) 36%,
+      transparent 58%,
       var(--tone-glass-specular-bottom) 100%
     );
     -webkit-mask:
@@ -625,9 +808,18 @@ ${darkClassLines.join("\n")}
 .tone-surface-solid.tone-glass,
 .tone-surface-solid.tone-glass-clear,
 .tone-surface-solid.tone-glass-elevated,
+.tone-surface-solid.tone-glass-substrate,
+.tone-surface-solid.tone-glass-vessel,
+.tone-surface-solid.tone-glass-lens,
+.tone-surface-solid.tone-glass-floating,
 .tone-surface-solid .tone-glass,
 .tone-surface-solid .tone-glass-clear,
-.tone-surface-solid .tone-glass-elevated {
+.tone-surface-solid .tone-glass-elevated,
+.tone-surface-solid .tone-glass-substrate,
+.tone-surface-solid .tone-glass-vessel,
+.tone-surface-solid .tone-glass-lens,
+.tone-surface-solid .tone-glass-floating,
+.tone-surface-solid .tone-card {
   background-color: var(--tone-bg-popover);
   background-image: none;
   border-color: var(--tone-border-strong);
@@ -638,9 +830,17 @@ ${darkClassLines.join("\n")}
 .tone-surface-solid.tone-glass::before,
 .tone-surface-solid.tone-glass-clear::before,
 .tone-surface-solid.tone-glass-elevated::before,
+.tone-surface-solid.tone-glass-substrate::before,
+.tone-surface-solid.tone-glass-vessel::before,
+.tone-surface-solid.tone-glass-lens::before,
+.tone-surface-solid.tone-glass-floating::before,
 .tone-surface-solid .tone-glass::before,
 .tone-surface-solid .tone-glass-clear::before,
-.tone-surface-solid .tone-glass-elevated::before {
+.tone-surface-solid .tone-glass-elevated::before,
+.tone-surface-solid .tone-glass-substrate::before,
+.tone-surface-solid .tone-glass-vessel::before,
+.tone-surface-solid .tone-glass-lens::before,
+.tone-surface-solid .tone-glass-floating::before {
   display: none;
 }
 
@@ -650,6 +850,10 @@ ${darkClassLines.join("\n")}
   .tone-glass,
   .tone-glass-clear,
   .tone-glass-elevated,
+  .tone-glass-substrate,
+  .tone-glass-vessel,
+  .tone-glass-lens,
+  .tone-glass-floating,
   .tone-scroll-header[data-scrolled="true"] {
     background-color: var(--tone-bg-popover);
     background-image: none;
@@ -668,7 +872,11 @@ ${darkClassLines.join("\n")}
 
   .tone-glass::before,
   .tone-glass-clear::before,
-  .tone-glass-elevated::before {
+  .tone-glass-elevated::before,
+  .tone-glass-substrate::before,
+  .tone-glass-vessel::before,
+  .tone-glass-lens::before,
+  .tone-glass-floating::before {
     display: none;
   }
 }
@@ -680,9 +888,19 @@ ${darkClassLines.join("\n")}
     color: #000000;
   }
 
+  .tone-liquid-canvas,
+  .tone-liquid-canvas-local {
+    background-color: #ffffff;
+    background-image: none;
+  }
+
   .tone-glass,
   .tone-glass-clear,
   .tone-glass-elevated,
+  .tone-glass-substrate,
+  .tone-glass-vessel,
+  .tone-glass-lens,
+  .tone-glass-floating,
   .tone-card {
     background-color: #ffffff;
     background-image: none;

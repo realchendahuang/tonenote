@@ -35,12 +35,6 @@ export interface HudInspectLink {
   search: { view: "detail"; scene: SystemSceneId; mode: ColorMode };
 }
 
-const DOT_MATRIX_STYLE: React.CSSProperties = {
-  backgroundImage:
-    "radial-gradient(color-mix(in srgb, var(--tone-ink) 10%, transparent) 1px, transparent 1px)",
-  backgroundSize: "16px 16px",
-};
-
 export function ViewportDeviceFrame({
   viewport,
   mode,
@@ -66,13 +60,12 @@ export function ViewportDeviceFrame({
     <div
       data-tone-mode={mode === "dark" ? "dark" : "light"}
       style={{
-        backgroundColor: "var(--tone-bg-recessed)",
         color: "var(--tone-ink)",
         fontFamily: "var(--tone-font-sans)",
-        ...DOT_MATRIX_STYLE,
       }}
       className={[
-        "flex w-full flex-col items-center justify-center px-4 transition-colors duration-[var(--tone-dur-control)]",
+        mode === "dark" ? "dark" : "",
+        "tone-stage-canvas flex w-full flex-col items-center justify-center px-4 transition-colors duration-[var(--tone-dur-control)]",
         embedded ? "py-6 sm:py-8" : "min-h-dvh pt-8 pb-24",
       ].join(" ")}
     >
@@ -235,7 +228,7 @@ export function PreviewFloatingHud<TScene extends string = SystemSceneId>({
           aria-label={copy.actions.showHud}
           title={copy.actions.showHud}
           style={{ fontFamily: "var(--tone-font-sans)", ...pillOptics.backdropStyle }}
-          className="tone-glass-btn tone-glass-interactive tone-pressable tone-focus fixed right-4 bottom-[max(1rem,var(--tone-safe-bottom))] z-[999] inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-pill)] px-3 text-[12px] font-medium text-[var(--tone-ink)]"
+          className="tone-glass-floating tone-glass-interactive tone-pressable tone-focus fixed right-4 bottom-[max(1rem,var(--tone-safe-bottom))] z-[999] inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-pill)] px-3 text-[12px] font-medium text-[var(--tone-ink)]"
         >
           {pillOptics.filterNode}
           <span className="relative z-10">{systemName}</span>
@@ -253,7 +246,7 @@ export function PreviewFloatingHud<TScene extends string = SystemSceneId>({
         onPointerMove={barGlint.onPointerMove}
         onPointerLeave={barGlint.onPointerLeave}
         style={{ fontFamily: "var(--tone-font-sans)", ...barOptics.backdropStyle }}
-        className="tone-chrome-glass tone-floating-bar tone-glass-interactive fixed inset-x-3 bottom-[max(0.75rem,var(--tone-safe-bottom))] z-[999] mx-auto max-w-[calc(100vw-24px)] px-2.5 py-1.5 text-[12px] text-[var(--tone-ink)] sm:bottom-[max(1rem,var(--tone-safe-bottom))] sm:w-fit"
+        className="tone-glass-floating tone-floating-bar tone-glass-interactive fixed inset-x-3 bottom-[max(0.75rem,var(--tone-safe-bottom))] z-[999] mx-auto max-w-[calc(100vw-24px)] px-2.5 py-1.5 text-[12px] text-[var(--tone-ink)] sm:bottom-[max(1rem,var(--tone-safe-bottom))] sm:w-fit"
       >
         {barOptics.filterNode}
         <div className="tone-no-scrollbar relative z-10 flex flex-nowrap items-center gap-1 overflow-x-auto">

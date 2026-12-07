@@ -130,7 +130,7 @@ function RollingNumberDemo({ locale }: { locale: Locale }) {
   const [delta, setDelta] = React.useState(12.4);
 
   return (
-    <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+    <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-medium text-[var(--tone-ink-muted)]">
           {isZh ? "月度经常性收入 (MRR)" : "Monthly Recurring Revenue"}
@@ -144,7 +144,7 @@ function RollingNumberDemo({ locale }: { locale: Locale }) {
       </div>
       <div className="mt-4 flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-3">
         <span className="font-mono text-[11px] text-[var(--tone-ink-muted)]">USD · live</span>
-        <div className="inline-flex items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5">
+        <div className="inline-flex items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
           <button
             type="button"
             onClick={() => {
@@ -161,7 +161,7 @@ function RollingNumberDemo({ locale }: { locale: Locale }) {
               setVal((v) => v + 2480);
               setDelta(14.6);
             }}
-            className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] px-2 py-1 font-mono text-xs font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+            className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-1 font-mono text-xs font-medium text-[var(--tone-ink)]"
           >
             +2,480
           </button>
@@ -180,7 +180,7 @@ function BarChartDemo({ locale }: { locale: Locale }) {
         <span className="text-xs font-medium text-[var(--tone-ink-muted)]">
           {isZh ? "季度请求分布" : "Quarterly Throughput"}
         </span>
-        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5">
+        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
           {(["vertical", "horizontal"] as const).map((dir) => {
             const active = orientation === dir;
             return (
@@ -229,7 +229,7 @@ function LineAreaChartDemo({ locale }: { locale: Locale }) {
         <span className="text-xs font-medium text-[var(--tone-ink-muted)]">
           {isZh ? "近 7 日边缘请求与缓存命中" : "7-Day Requests & Cache Hits"}
         </span>
-        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5">
+        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
           <button
             type="button"
             onClick={() => setSmooth(true)}
@@ -285,7 +285,7 @@ function ComboChartDemo({ locale }: { locale: Locale }) {
           {isZh ? "月度请求量与转化率双轴对比" : "Monthly Volume vs Conversion Rate"}
         </span>
         <div className="flex items-center gap-2">
-          <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5">
+          <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
             {(["smooth", "linear", "step"] as const).map((mode) => (
               <button
                 key={mode}
@@ -493,7 +493,7 @@ function RadialGaugeDemo({ locale }: { locale: Locale }) {
   return (
     <div className="flex w-full max-w-md flex-col items-center gap-4">
       <div className="flex flex-wrap items-center justify-center gap-2">
-        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5">
+        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
           {(["semi", "full"] as const).map((v) => (
             <button
               key={v}
@@ -795,7 +795,7 @@ export function Example() {
         },
       ];
       return (
-        <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+        <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
           <div className="flex items-center justify-between gap-2 pb-3">
             <span className="text-xs font-semibold text-[var(--tone-ink)]">
               {isZh ? "活跃协作者" : "Active Reviewers"}
@@ -832,7 +832,7 @@ export function Example() {
       );
     },
     renderThumbnail: () => (
-      <div className="flex w-44 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex w-44 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2">
         <div className="flex items-center gap-2">
           <ToneAvatar name="Lin Wei" size="sm" status="online" />
           <div className="text-left">
@@ -1267,7 +1267,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <RollingNumberDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-left shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-left">
         <div className="flex items-center justify-between text-[10px] text-[var(--tone-ink-muted)]">
           <span>MRR</span>
           <span className="font-mono text-[var(--tone-success-ink)]">+12.4%</span>
@@ -1454,7 +1454,7 @@ export function Example() {
     renderDemo: (locale) => {
       const isZh = locale === "zh";
       return (
-        <div className="w-full max-w-lg rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-shadow-xs)]">
+        <div className="w-full max-w-lg rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5">
           <ToneProse size="sm" className="w-full">
             <h3>{isZh ? "让界面文字好读、耐看" : "Readable typography out of the box"}</h3>
             <p>
@@ -1485,7 +1485,7 @@ export function Example() {
       );
     },
     renderThumbnail: () => (
-      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
         <div className="text-[11px] font-semibold text-[var(--tone-ink)]">Aa Typography</div>
         <div className="text-[10px] leading-snug text-[var(--tone-ink-muted)]">
           14px Geist + CJK baseline · 1.65 rhythm.
@@ -1528,7 +1528,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <LineAreaChartDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2 shadow-[var(--tone-shadow-xs)]">
+      <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2">
         <ToneSparkline
           data={[42, 56, 51, 68, 74, 62, 85]}
           variant="area"
@@ -1578,7 +1578,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <BarChartDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2 shadow-[var(--tone-shadow-xs)]">
+      <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2">
         <ToneSparkline data={[34, 56, 48, 72, 64, 88]} variant="bars" width={128} height={40} />
       </div>
     ),
@@ -1707,7 +1707,7 @@ export function Example() {
         },
       ];
       return (
-        <div className="w-full max-w-md divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 shadow-[var(--tone-shadow-xs)]">
+        <div className="w-full max-w-md divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4">
           {rows.map((row) => (
             <div key={row.id} className="flex items-center justify-between gap-4 py-3">
               <div className="min-w-0">
@@ -1730,7 +1730,7 @@ export function Example() {
       );
     },
     renderThumbnail: () => (
-      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2 shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2">
         <div className="mb-1 flex items-center justify-between font-mono text-[10px]">
           <span className="text-[var(--tone-ink-muted)]">RPS</span>
           <span className="font-semibold text-[var(--tone-ink)]">14.8k</span>
@@ -1788,7 +1788,7 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 shadow-[var(--tone-shadow-xs)]">
+      <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2">
         <div className="mb-1.5 flex items-center justify-between font-mono text-[9px] text-[var(--tone-ink-muted)]">
           <span>Activity</span>
           <span>84d</span>
@@ -1926,7 +1926,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <ComboChartDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2">
         <svg viewBox="0 0 140 44" className="h-11 w-full" aria-hidden="true">
           {[16, 22, 26, 30, 36].map((h, i) => (
             <rect
@@ -2013,7 +2013,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <MatrixHeatmapDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2">
         <div className="grid grid-cols-5 gap-1">
           {[0.2, 0.45, 0.75, 0.9, 0.35, 0.6, 0.85, 0.3, 0.5, 0.95].map((op, i) => (
             <span
@@ -2077,7 +2077,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <FunnelChartDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2">
         {[100, 64, 38, 22].map((w, i) => (
           <div key={i} className="flex items-center gap-1.5">
             <span
@@ -2220,7 +2220,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <ChartCardDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left">
         <div className="flex items-center justify-between text-[9px]">
           <span className="font-semibold text-[var(--tone-ink)]">489k</span>
           <span className="font-mono text-[var(--tone-ink-faint)]">Chart | Table</span>
@@ -2290,7 +2290,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <ChartSyncProviderDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="grid w-44 grid-cols-2 gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 shadow-[var(--tone-shadow-xs)]">
+      <div className="grid w-44 grid-cols-2 gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2">
         <div className="relative border-r border-dashed border-[var(--tone-accent)] pr-1">
           <ToneSparkline data={[14, 22, 29, 25]} variant="area" width={66} height={28} />
         </div>

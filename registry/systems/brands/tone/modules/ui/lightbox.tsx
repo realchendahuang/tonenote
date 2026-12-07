@@ -15,6 +15,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
 import { ToneGlassSurfaceContext } from "../glass";
+import { ToneLiquidLayer } from "../glass-liquid";
 import { TONE_ICON_STROKE } from "../icons";
 import { TONE_EASE_OUT, TONE_REDUCED_TRANSITION, TONE_SPRING_FLUID } from "../motion-tokens";
 import {
@@ -232,7 +233,7 @@ export function ToneLightbox({
             >
               <div className="flex min-w-0 items-center gap-2.5">
                 {hasMultiple && (
-                  <span className="tone-chrome-glass tone-tabular rounded-[var(--tone-radius-pill)] border px-2.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]">
+                  <span className="tone-glass-floating tone-tabular rounded-[var(--tone-radius-pill)] border px-2.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]">
                     {safeIdx + 1} / {items.length}
                   </span>
                 )}
@@ -256,8 +257,10 @@ export function ToneLightbox({
                 type="button"
                 onClick={onClose}
                 aria-label={isZh ? "关闭预览" : "Close lightbox"}
-                className="tone-glass-btn tone-focus inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border text-[var(--tone-ink)]"
+                data-tone-glass-host=""
+                className="tone-glass-lens tone-glass-btn tone-glass-interactive tone-focus relative inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-visible rounded-full border text-[var(--tone-ink)]"
               >
+                <ToneLiquidLayer preset="clear" allowNested={true} />
                 <X size={16} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </button>
             </div>
@@ -274,17 +277,21 @@ export function ToneLightbox({
               className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden px-4 py-2 sm:px-14"
             >
               {canPrev && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    goTo(safeIdx - 1);
-                  }}
-                  aria-label={isZh ? "上一张" : "Previous image"}
-                  className="tone-glass-btn tone-focus absolute left-3 z-20 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border text-[var(--tone-ink)] sm:left-5"
-                >
-                  <ChevronLeft size={18} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                </button>
+                <div className="absolute left-3 z-20 sm:left-5">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      goTo(safeIdx - 1);
+                    }}
+                    aria-label={isZh ? "上一张" : "Previous image"}
+                    data-tone-glass-host=""
+                    className="tone-glass-lens tone-glass-btn tone-glass-interactive tone-focus relative inline-flex h-10 w-10 cursor-pointer items-center justify-center overflow-visible rounded-full border text-[var(--tone-ink)]"
+                  >
+                    <ToneLiquidLayer preset="clear" allowNested={true} />
+                    <ChevronLeft size={18} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  </button>
+                </div>
               )}
 
               <motion.img
@@ -343,17 +350,21 @@ export function ToneLightbox({
               />
 
               {canNext && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    goTo(safeIdx + 1);
-                  }}
-                  aria-label={isZh ? "下一张" : "Next image"}
-                  className="tone-glass-btn tone-focus absolute right-3 z-20 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border text-[var(--tone-ink)] sm:right-5"
-                >
-                  <ChevronRight size={18} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                </button>
+                <div className="absolute right-3 z-20 sm:right-5">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      goTo(safeIdx + 1);
+                    }}
+                    aria-label={isZh ? "下一张" : "Next image"}
+                    data-tone-glass-host=""
+                    className="tone-glass-lens tone-glass-btn tone-glass-interactive tone-focus relative inline-flex h-10 w-10 cursor-pointer items-center justify-center overflow-visible rounded-full border text-[var(--tone-ink)]"
+                  >
+                    <ToneLiquidLayer preset="clear" allowNested={true} />
+                    <ChevronRight size={18} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  </button>
+                </div>
               )}
             </div>
 
@@ -366,9 +377,11 @@ export function ToneLightbox({
                 <div
                   role="toolbar"
                   aria-label={isZh ? "图片控制栏" : "Image controls"}
+                  data-tone-glass-host=""
                   data-tone-glass-surface="true"
-                  className="tone-chrome-glass-elevated inline-flex items-center gap-0.5 rounded-[var(--tone-radius-pill)] border px-2 py-1 text-[var(--tone-ink)]"
+                  className="tone-glass-floating relative inline-flex items-center gap-0.5 overflow-visible rounded-full border px-2 py-1 text-[var(--tone-ink)]"
                 >
+                  <ToneLiquidLayer preset="pill" allowNested={true} />
                   {hasMultiple && (
                     <>
                       <button
@@ -648,7 +661,7 @@ export const ToneImageCompare = React.forwardRef<HTMLDivElement, ToneImageCompar
           ...style,
         }}
         className={toneCn(
-          "relative w-full touch-none overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] select-none",
+          "relative w-full touch-none overflow-hidden rounded-[24px] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] select-none",
           isVertical ? "cursor-ns-resize" : "cursor-ew-resize",
           className
         )}
@@ -675,7 +688,7 @@ export const ToneImageCompare = React.forwardRef<HTMLDivElement, ToneImageCompar
         {beforeLabel && (
           <span
             aria-hidden="true"
-            className="tone-chrome-glass pointer-events-none absolute top-3 left-3 rounded-[var(--tone-radius-pill)] border px-2.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]"
+            className="tone-glass-floating pointer-events-none absolute top-3 left-3 rounded-[var(--tone-radius-pill)] border px-2.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]"
           >
             {beforeLabel}
           </span>
@@ -683,7 +696,7 @@ export const ToneImageCompare = React.forwardRef<HTMLDivElement, ToneImageCompar
         {afterLabel && (
           <span
             aria-hidden="true"
-            className="tone-chrome-glass pointer-events-none absolute top-3 right-3 rounded-[var(--tone-radius-pill)] border px-2.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]"
+            className="tone-glass-floating pointer-events-none absolute top-3 right-3 rounded-[var(--tone-radius-pill)] border px-2.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]"
           >
             {afterLabel}
           </span>
@@ -720,7 +733,7 @@ export const ToneImageCompare = React.forwardRef<HTMLDivElement, ToneImageCompar
           <span
             aria-hidden="true"
             className={toneCn(
-              "tone-chrome-glass-elevated absolute inline-flex h-8 w-8 items-center justify-center rounded-full border text-[var(--tone-ink)] transition-transform duration-[var(--tone-dur-micro)]",
+              "tone-glass-floating absolute inline-flex h-8 w-8 items-center justify-center rounded-full border text-[var(--tone-ink)] transition-transform duration-[var(--tone-dur-micro)]",
               dragging && "scale-110"
             )}
           >

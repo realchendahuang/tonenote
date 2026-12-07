@@ -569,7 +569,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
         }
         style={{ fontFamily: "var(--tone-font-sans)" }}
         className={toneCn(
-          "tone-pressable tone-focus inline-flex h-[var(--tone-control-h-md)] w-full min-w-[168px] items-center justify-between gap-2.5 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] px-2.5 text-left shadow-[var(--tone-shadow-xs)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)]",
+          "tone-pressable tone-focus inline-flex h-[var(--tone-control-h-md)] w-full min-w-[168px] items-center justify-between gap-2.5 rounded-full border bg-[var(--tone-bg-surface)] px-3 text-left transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)]",
           hasError
             ? "border-[var(--tone-danger)]"
             : "border-[var(--tone-border-control)] hover:border-[var(--tone-border-hover)]",
@@ -773,7 +773,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
               type="button"
               onClick={() => void handleEyeDropper()}
               aria-label={isZh ? "屏幕吸管取色" : "Pick color from screen"}
-              className="tone-pressable tone-focus inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-pressable tone-focus inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               <Pipette size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
             </button>
@@ -785,7 +785,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
           <div
             role="tablist"
             aria-label={isZh ? "颜色格式" : "Color format"}
-            className="grid grid-cols-3 gap-0.5 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-muted)] p-0.5"
+            className="grid grid-cols-3 gap-0.5 rounded-full bg-[var(--tone-bg-subtle)] p-0.5"
           >
             {(["hex", "rgb", "oklch"] as const).map((fmt) => {
               const active = activeFormat === fmt;
@@ -800,7 +800,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                   className={toneCn(
                     "tone-focus h-6 cursor-pointer rounded-[var(--tone-radius-xs)] text-[length:var(--tone-text-2xs)] font-semibold uppercase transition-colors",
                     active
-                      ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                      ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                       : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
                   )}
                 >
@@ -827,14 +827,14 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                 }
               }}
               style={{ fontFamily: "var(--tone-font-mono)" }}
-              className="tone-tabular h-8 min-w-0 flex-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] px-2 text-[length:var(--tone-text-xs)] text-[var(--tone-ink)] outline-none transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] focus:border-[var(--tone-accent)] focus:shadow-[var(--tone-shadow-focus)]"
+              className="tone-tabular h-8 min-w-0 flex-1 rounded-full border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3 text-[length:var(--tone-text-xs)] text-[var(--tone-ink)] outline-none transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] focus:border-[var(--tone-accent)] focus:shadow-[var(--tone-shadow-focus)]"
             />
             {showCopy && (
               <button
                 type="button"
                 onClick={() => void handleCopy()}
                 aria-label={copied ? (isZh ? "已复制" : "Copied") : isZh ? "复制色值" : "Copy color"}
-                className="tone-pressable tone-focus inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-pressable tone-focus inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
                 {copied ? (
                   <Check size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />

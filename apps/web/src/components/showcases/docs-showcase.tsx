@@ -415,16 +415,15 @@ function DocsShowcaseInner({ locale }: { locale: Locale }) {
   return (
     <div
       style={{
-        backgroundColor: "var(--tone-bg)",
         color: "var(--tone-ink)",
         fontFamily: "var(--tone-font-sans)",
         fontSize: "var(--tone-text-base)",
       }}
-      className="@container flex min-h-full w-full overflow-x-clip antialiased"
+      className="@container flex min-h-full w-full overflow-x-clip bg-[var(--tone-bg)] antialiased"
     >
-      {/* Left Docs Tree Sidebar */}
+      {/* Left Docs Tree Sidebar — Architectural Neutral */}
       {sidebarOpen && (
-        <aside className="hidden w-[236px] shrink-0 flex-col gap-3 border-r border-[var(--tone-border)] bg-[var(--tone-bg-sidebar)] p-3 @3xl:flex">
+        <aside className="hidden w-[236px] shrink-0 flex-col gap-3 border-r border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 @3xl:flex">
           <div className="flex items-center justify-between px-1 py-0.5">
             <div className="flex items-center gap-2">
               <ToneMark className="h-5 w-5" />
@@ -457,7 +456,7 @@ function DocsShowcaseInner({ locale }: { locale: Locale }) {
             />
           </div>
 
-          <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2 text-[11px] text-[var(--tone-ink-muted)]">
+          <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-2.5 py-2 text-[11px] text-[var(--tone-ink-muted)]">
             <span className="inline-flex items-center gap-1.5">
               <BookOpen size={12} />
               <span>{isZh ? "划选正文可批注或 AI 改写" : "Select text to comment or polish"}</span>
@@ -468,7 +467,7 @@ function DocsShowcaseInner({ locale }: { locale: Locale }) {
 
       {/* Main Editor & Outline Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Scroll-Aware Liquid Glass Top Bar */}
+        {/* Clean Sticky Top Bar */}
         <ToneScrollHeader className="z-20 px-4 py-2.5 @3xl:px-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2">
@@ -490,7 +489,7 @@ function DocsShowcaseInner({ locale }: { locale: Locale }) {
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="hidden items-center gap-1 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--tone-ink-muted)] @3xl:inline-flex">
+              <span className="hidden items-center gap-1 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--tone-ink-secondary)] @3xl:inline-flex">
                 <Users size={11} />
                 <span>{isZh ? "3 位协作者" : "3 editors"}</span>
               </span>
@@ -520,7 +519,7 @@ function DocsShowcaseInner({ locale }: { locale: Locale }) {
         </ToneScrollHeader>
 
         {/* Mobile Quick Doc Switcher (< @3xl) */}
-        <div className="tone-no-scrollbar flex items-center gap-1.5 overflow-x-auto border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-sidebar)] px-4 py-2 @3xl:hidden">
+        <div className="tone-no-scrollbar flex items-center gap-1.5 overflow-x-auto border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] px-4 py-2 @3xl:hidden">
           {DOC_PAGES.map((doc) => {
             const active = doc.id === activeDoc.id;
             return (
@@ -529,9 +528,9 @@ function DocsShowcaseInner({ locale }: { locale: Locale }) {
                 type="button"
                 onClick={() => setActiveDocId(doc.id)}
                 className={[
-                  "shrink-0 cursor-pointer rounded-[var(--tone-radius-md)] px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors",
+                  "shrink-0 cursor-pointer rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors",
                   active
-                    ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                    ? "bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
                     : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
                 ].join(" ")}
               >
@@ -541,10 +540,10 @@ function DocsShowcaseInner({ locale }: { locale: Locale }) {
           })}
         </div>
 
-        {/* Content Grid: Center Rich Spec + Right Interactive Outline & Comments */}
+        {/* Content Grid: Center Clean Reading Surface + Right Outline & Comments Rail */}
         <div className="grid flex-1 grid-cols-1 @5xl:grid-cols-[minmax(0,1fr)_240px]">
-          <article className="min-w-0 px-5 py-5 @3xl:px-8 @3xl:py-6">
-            <div className="mx-auto max-w-[66ch] space-y-5">
+          <article className="min-w-0 px-4 py-4 @3xl:px-6 @3xl:py-5">
+            <div className="mx-auto max-w-[68ch] space-y-5 rounded-[20px] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 @3xl:p-7">
               <header className="space-y-2 border-b border-[var(--tone-border)] pb-4">
                 <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--tone-ink-faint)]">
                   <span className="inline-flex items-center gap-1">
@@ -701,7 +700,7 @@ function DocsShowcaseInner({ locale }: { locale: Locale }) {
           </article>
 
           {/* Right Interactive Outline & Comments Rail */}
-          <aside className="hidden flex-col gap-5 border-l border-[var(--tone-border)] bg-[var(--tone-bg-sidebar)] p-4 @5xl:flex">
+          <aside className="hidden flex-col gap-5 border-l border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 @5xl:flex">
             <div className="space-y-2">
               <div className="text-[11px] font-semibold tracking-wider text-[var(--tone-ink-faint)] uppercase">
                 {isZh ? "大纲" : "On this page"}
@@ -748,7 +747,7 @@ function DocsShowcaseInner({ locale }: { locale: Locale }) {
                   {docComments.map((c) => (
                     <div
                       key={c.id}
-                      className="space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-xs"
+                      className="space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-2.5 text-xs"
                     >
                       <div className="flex items-center justify-between text-[11px] text-[var(--tone-ink-faint)]">
                         <span className="font-medium text-[var(--tone-ink)]">{c.author}</span>

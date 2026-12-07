@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { toneCn } from "../cn";
+import { ToneLiquidLayer } from "../glass-liquid";
 
 export type ToneBadgeTone =
   | "neutral"
@@ -17,7 +18,7 @@ export type ToneBadgeTone =
   | "destructive"
   | "ai";
 
-export type ToneBadgeVariant = "pill" | "plain" | "soft" | "outline" | "solid";
+export type ToneBadgeVariant = "pill" | "plain" | "soft" | "outline" | "solid" | "glass";
 
 export interface ToneBadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   tone?: ToneBadgeTone;
@@ -39,7 +40,7 @@ const BADGE_CLASS_MAP: Record<
   default: {
     soft: "border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]",
     solid: "border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]",
-    outline: "border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink)]",
+    outline: "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]",
     dot: "bg-[var(--tone-ink-on-primary)]",
     solidDot: "bg-[var(--tone-ink-on-primary)]",
     outlineDot: "bg-[var(--tone-ink-muted)]",
@@ -47,23 +48,23 @@ const BADGE_CLASS_MAP: Record<
   neutral: {
     soft: "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]",
     solid: "border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]",
-    outline: "border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink-secondary)]",
+    outline: "border-[var(--tone-border)] bg-transparent text-[var(--tone-ink-secondary)]",
     dot: "bg-[var(--tone-ink-muted)]",
     solidDot: "bg-[var(--tone-ink-on-primary)]",
     outlineDot: "bg-[var(--tone-ink-muted)]",
   },
   secondary: {
-    soft: "border-transparent bg-[var(--tone-secondary)] text-[var(--tone-ink-secondary)]",
+    soft: "border-transparent bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]",
     solid: "border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]",
-    outline: "border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink-secondary)]",
+    outline: "border-[var(--tone-border)] bg-transparent text-[var(--tone-ink-secondary)]",
     dot: "bg-[var(--tone-ink-muted)]",
     solidDot: "bg-[var(--tone-ink-on-primary)]",
     outlineDot: "bg-[var(--tone-ink-muted)]",
   },
   outline: {
-    soft: "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]",
+    soft: "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]",
     solid: "border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]",
-    outline: "border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink)]",
+    outline: "border-[var(--tone-border)] bg-transparent text-[var(--tone-ink)]",
     dot: "bg-[var(--tone-ink-muted)]",
     solidDot: "bg-[var(--tone-ink-on-primary)]",
     outlineDot: "bg-[var(--tone-ink-muted)]",
@@ -166,6 +167,28 @@ export const ToneBadge = React.forwardRef<HTMLSpanElement, ToneBadgeProps>(funct
             aria-hidden="true"
             className={toneCn("h-1.5 w-1.5 shrink-0 rounded-full", pal.dot)}
           />
+        )}
+        {children}
+      </span>
+    );
+  }
+
+  if (variant === "glass") {
+    return (
+      <span
+        ref={ref}
+        data-tone-glass-host=""
+        data-tone-glass-tier="lens"
+        style={{ fontFamily: "var(--tone-font-sans)", ...style }}
+        className={toneCn(
+          "tone-glass-lens tone-tabular relative inline-flex items-center gap-1.5 overflow-visible rounded-full border px-3 py-1 text-[length:var(--tone-text-xs)] leading-4 font-medium whitespace-nowrap text-[var(--tone-ink)]",
+          className
+        )}
+        {...rest}
+      >
+        <ToneLiquidLayer preset="clear" swell={false} pull={false} allowNested={true} />
+        {dot && (
+          <span aria-hidden="true" className={toneCn("h-1.5 w-1.5 shrink-0 rounded-full", pal.dot)} />
         )}
         {children}
       </span>

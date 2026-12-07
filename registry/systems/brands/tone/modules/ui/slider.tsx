@@ -3,6 +3,19 @@
 import { Slider as BaseSlider } from "@base-ui/react/slider";
 import * as React from "react";
 import { toneCn } from "../cn";
+import {
+  TONE_LIQUID_SLIDER_SPEC,
+  TONE_LIQUID_SPRINGS,
+  getToneLiquidEngine,
+  isToneLiquidOpticsRestricted,
+  stepToneSpring,
+  toneLiquidClamp,
+  toneLiquidLerp,
+  toneLiquidSurfaceColorOf,
+  type ToneLiquidRgb,
+  type ToneLiquidSpring,
+  type ToneLiquidView,
+} from "../glass-liquid";
 import { useToneFieldContext, useToneFormError } from "./field";
 
 export type ToneSliderValue = number | [number, number];
@@ -16,6 +29,18 @@ export interface ToneSliderProps<T extends ToneSliderValue = number> {
   max?: number;
   step?: number;
   marks?: ReadonlyArray<number | { value: number; label?: string }>;
+  /** Slider axis orientation (default `"horizontal"`). */
+  orientation?: "horizontal" | "vertical";
+  /** Visual housing: `"default"` bare track or `"capsule"` tactile floating pill instrument. */
+  variant?: "default" | "capsule";
+  /** Physical-quantity continuous spectrum gradient on track (`"kelvin"`, `"daylight"`, or CSS gradient). */
+  trackGradient?: "none" | "kelvin" | "daylight" | (string & {});
+  /** Icon rendered at the low (`min`) end of the capsule (left horizontally, bottom vertically). */
+  startIcon?: React.ReactNode;
+  /** Icon rendered at the high (`max`) end of the capsule (right horizontally, top vertically). */
+  endIcon?: React.ReactNode;
+  /** Track length in vertical orientation (px or CSS length, default `168`). */
+  length?: number | string;
   tone?: "primary" | "accent";
   label?: string;
   formatValue?: (v: number) => string;
@@ -31,6 +56,98 @@ export interface ToneSliderProps<T extends ToneSliderValue = number> {
   className?: string;
 }
 
+function resolveSliderGradient(
+  trackGradient: ToneSliderProps["trackGradient"],
+  isVertical: boolean
+): string | undefined {
+  if (!trackGradient || trackGradient === "none") return undefined;
+  const dir = isVertical ? "180deg" : "90deg";
+  if (trackGradient === "kelvin") {
+    return isVertical
+      ? `linear-gradient(${dir}, var(--tone-spectrum-cool) 0%, var(--tone-spectrum-mid) 48%, var(--tone-spectrum-warm) 100%)`
+      : `linear-gradient(${dir}, var(--tone-spectrum-warm) 0%, var(--tone-spectrum-mid) 50%, var(--tone-spectrum-cool) 100%)`;
+  }
+  if (trackGradient === "daylight") {
+    return isVertical
+      ? `linear-gradient(${dir}, var(--tone-spectrum-warm) 0%, var(--tone-spectrum-mid) 100%)`
+      : `linear-gradient(${dir}, var(--tone-spectrum-mid) 0%, var(--tone-spectrum-warm) 100%)`;
+  }
+  return trackGradient;
+}
+
+function sliderRgbCss(c: ToneLiquidRgb): string {
+  return `rgb(${Math.round(c[0] * 255)}, ${Math.round(c[1] * 255)}, ${Math.round(c[2] * 255)})`;
+}
+
+function paintSliderCanvasTrack(
+  back: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  isVertical: boolean,
+  p0: number,
+  p1: number,
+  isRange: boolean,
+  trackCol: string,
+  fillCol: string,
+  trackGradient: ToneSliderProps["trackGradient"]
+) {
+  const th = 12;
+  if (isVertical) {
+    const tx = (w - th) / 2;
+    back.beginPath();
+    back.roundRect(tx, 0, th, h, th / 2);
+    if (trackGradient === "kelvin" || trackGradient === "daylight") {
+      const grad = back.createLinearGradient(0, 0, 0, h);
+      if (trackGradient === "kelvin") {
+        grad.addColorStop(0, "#7dd3fc");
+        grad.addColorStop(0.5, "#f8fafc");
+        grad.addColorStop(1, "#fbbf24");
+      } else {
+        grad.addColorStop(0, "#fbbf24");
+        grad.addColorStop(1, "#f8fafc");
+      }
+      back.fillStyle = grad;
+      back.fill();
+      return;
+    }
+    back.fillStyle = trackCol;
+    back.fill();
+    const yBottom = h * (1 - (isRange ? p0 : 0));
+    const yTop = h * (1 - (isRange ? p1 : p0));
+    back.beginPath();
+    back.roundRect(tx, yTop, th, Math.max(th, yBottom - yTop), th / 2);
+    back.fillStyle = fillCol;
+    back.fill();
+    return;
+  }
+
+  const ty = (h - th) / 2;
+  back.beginPath();
+  back.roundRect(0, ty, w, th, th / 2);
+  if (trackGradient === "kelvin" || trackGradient === "daylight") {
+    const grad = back.createLinearGradient(0, 0, w, 0);
+    if (trackGradient === "kelvin") {
+      grad.addColorStop(0, "#fbbf24");
+      grad.addColorStop(0.5, "#f8fafc");
+      grad.addColorStop(1, "#7dd3fc");
+    } else {
+      grad.addColorStop(0, "#f8fafc");
+      grad.addColorStop(1, "#fbbf24");
+    }
+    back.fillStyle = grad;
+    back.fill();
+    return;
+  }
+  back.fillStyle = trackCol;
+  back.fill();
+  const xStart = isRange ? p0 * w : 0;
+  const xEnd = (isRange ? p1 : p0) * w;
+  back.beginPath();
+  back.roundRect(xStart, ty, Math.max(th, xEnd - xStart), th, th / 2);
+  back.fillStyle = fillCol;
+  back.fill();
+}
+
 function ToneSliderInner<T extends ToneSliderValue = number>(
   {
     value: controlledValue,
@@ -40,11 +157,17 @@ function ToneSliderInner<T extends ToneSliderValue = number>(
     max = 100,
     step = 1,
     marks,
-    tone = "primary",
+    orientation = "horizontal",
+    variant = "default",
+    trackGradient = "none",
+    startIcon,
+    endIcon,
+    length = 168,
+    tone = "accent",
     label,
     formatValue,
     showValue = true,
-    showDragTooltip = true,
+    showDragTooltip = false,
     disabled: disabledProp,
     id: idProp,
     name,
@@ -68,6 +191,7 @@ function ToneSliderInner<T extends ToneSliderValue = number>(
   const hasError = Boolean(fieldCtx?.invalid) || Boolean(!fieldCtx && formError);
 
   const [dragging, setDragging] = React.useState(false);
+  const [pointerFocused, setPointerFocused] = React.useState(false);
   const [activeThumbIdx, setActiveThumbIdx] = React.useState<number | null>(null);
   const [uncontrolledValue, setUncontrolledValue] = React.useState<ToneSliderValue>(
     () => (defaultValue !== undefined ? defaultValue : min)
@@ -98,26 +222,305 @@ function ToneSliderInner<T extends ToneSliderValue = number>(
   const p0 = isRange ? toPct(rangePair[0]) : toPct(currentValue as number);
   const p1 = isRange ? toPct(rangePair[1]) : p0;
   const mergeRangeBubbles = isRange && Math.abs(p1 - p0) < 16;
+  const isVertical = orientation === "vertical";
+  const isCapsule = variant === "capsule";
+  const resolvedGradient = resolveSliderGradient(trackGradient, isVertical);
+  const trackLengthStyle = typeof length === "number" ? `${length}px` : length;
 
-  return (
-    <div className={toneCn("w-full min-w-0 space-y-2", className)}>
-      {(label || showValue) && (
-        <div className="flex items-center justify-between gap-2 text-[length:var(--tone-text-sm)]">
-          {label ? (
-            <label id={labelId} htmlFor={id} className="font-medium text-[var(--tone-ink)]">
-              {label}
-            </label>
-          ) : (
-            <span />
-          )}
-          {showValue && (
-            <span className="tone-tabular font-semibold text-[var(--tone-ink)]">
-              {isRange ? `${fmt(rangePair[0])} – ${fmt(rangePair[1])}` : fmt(currentValue as number)}
-            </span>
-          )}
-        </div>
+  // Unified singleton WebGL2 expanding crystal lens thumb (supports single & dual-thumb, horizontal & vertical)
+  const controlWrapRef = React.useRef<HTMLDivElement | null>(null);
+  const canvas0Ref = React.useRef<HTMLCanvasElement | null>(null);
+  const canvas1Ref = React.useRef<HTMLCanvasElement | null>(null);
+  const stateRef = React.useRef({
+    p0: p0 / 100,
+    p1: p1 / 100,
+    dragging,
+    activeThumbIdx,
+    isRange,
+    isVertical,
+    isCapsule,
+    tone,
+    trackGradient,
+  });
+  stateRef.current = {
+    p0: p0 / 100,
+    p1: p1 / 100,
+    dragging,
+    activeThumbIdx,
+    isRange,
+    isVertical,
+    isCapsule,
+    tone,
+    trackGradient,
+  };
+
+  React.useEffect(() => {
+    if (!dragging) return;
+    const stop = () => {
+      setDragging(false);
+      setActiveThumbIdx(null);
+    };
+    window.addEventListener("pointerup", stop, { passive: true });
+    window.addEventListener("pointercancel", stop, { passive: true });
+    return () => {
+      window.removeEventListener("pointerup", stop);
+      window.removeEventListener("pointercancel", stop);
+    };
+  }, [dragging]);
+
+  React.useEffect(() => {
+    const wrap = controlWrapRef.current;
+    const c0 = canvas0Ref.current;
+    const ctx0 = c0?.getContext("2d");
+    if (!wrap || !c0 || !ctx0 || effectiveDisabled || isToneLiquidOpticsRestricted()) return;
+    if (wrap.closest('[data-tone-surface="solid"], [data-tone-surface="crisp"]')) return;
+    const engine = getToneLiquidEngine();
+    if (!engine) return;
+
+    const createThumbView = (thumbIndex: 0 | 1, canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) => {
+      const initP = thumbIndex === 0 ? stateRef.current.p0 : stateRef.current.p1;
+      const posSpring: ToneLiquidSpring = { x: initP, v: 0 };
+      const liftSpring: ToneLiquidSpring = { x: 0, v: 0 };
+      let ready = false;
+      let surface: ToneLiquidRgb = [0.925, 0.925, 0.933];
+      let fillCol = "#3291ff";
+      let trackCol = "#c6c5c9";
+      let restThumb: ToneLiquidRgb = [1, 1, 1];
+      let isDarkTheme = false;
+      let w = 0;
+      let h = 0;
+
+      const readLook = () => {
+        w = wrap.offsetWidth;
+        h = wrap.offsetHeight;
+        const s = engine.resolveColor(toneLiquidSurfaceColorOf(wrap.parentElement));
+        surface = [s[0], s[1], s[2]];
+        isDarkTheme = 0.2126 * surface[0] + 0.7152 * surface[1] + 0.0722 * surface[2] < 0.45;
+        trackCol = isDarkTheme ? "#34353b" : "#c6c5c9";
+        restThumb = isDarkTheme ? [0.915, 0.922, 0.937] : [1, 1, 1];
+        fillCol =
+          stateRef.current.tone === "accent"
+            ? "#3291ff"
+            : isDarkTheme
+              ? "#fafafa"
+              : "#09090b";
+      };
+
+      const view: ToneLiquidView = {
+        canvas,
+        ctx,
+        dirty: true,
+        visible: true,
+        step: (dt, still) => {
+          const st = stateRef.current;
+          const tp = thumbIndex === 0 ? st.p0 : st.p1;
+          const isThisDragging =
+            st.dragging && (!st.isRange || st.activeThumbIdx === thumbIndex || st.activeThumbIdx === null);
+          const tl = isThisDragging ? 1 : 0;
+          if (still) {
+            posSpring.x = tp;
+            liftSpring.x = tl;
+            posSpring.v = liftSpring.v = 0;
+            return false;
+          }
+          const a = stepToneSpring(
+            posSpring,
+            tp,
+            isThisDragging ? TONE_LIQUID_SPRINGS.drag : TONE_LIQUID_SPRINGS.slide,
+            dt
+          );
+          const b = stepToneSpring(liftSpring, tl, TONE_LIQUID_SPRINGS.press, dt);
+          return a || b;
+        },
+        lens: (refresh) => {
+          if (refresh || w < 2 || h < 2) readLook();
+          if (w < 2 || h < 2) return null;
+          const st = stateRef.current;
+          const t = toneLiquidClamp(liftSpring.x);
+          const p = toneLiquidClamp(posSpring.x);
+          const frost = 1 - t;
+          const clear = toneLiquidClamp(1 - frost);
+          const trackH = TONE_LIQUID_SLIDER_SPEC.trackHeightMd;
+          const unit = trackH / TONE_LIQUID_SLIDER_SPEC.trackDesignH;
+          const padX = 56;
+          const padY = 34;
+          const rect = wrap.getBoundingClientRect();
+          const signedStretch = toneLiquidClamp(posSpring.v * 0.065, -0.22, 0.22) * t;
+          const absStretch = Math.abs(signedStretch);
+          const pressLeadPx = TONE_LIQUID_SLIDER_SPEC.pressLeadDesign * unit * t;
+          const strength = Math.max(clear, 1e-4);
+          const targetShadow = 0.038 * (1 - clear) + 0.12 * toneLiquidLerp(0.55, 1, t) * clear;
+          const frostEdgeColor: ToneLiquidRgb = isDarkTheme
+            ? [0.82, 0.835, 0.865]
+            : [0.914, 0.922, 0.937];
+
+          let thumbW: number;
+          let thumbH: number;
+          let cxLocal: number;
+          let cyLocal: number;
+          if (st.isVertical) {
+            const restW = st.isCapsule ? 22 : TONE_LIQUID_SLIDER_SPEC.restDesignH * unit;
+            const restH = st.isCapsule ? 40 : TONE_LIQUID_SLIDER_SPEC.restDesignW * unit;
+            const lensW = TONE_LIQUID_SLIDER_SPEC.lensDesignH * unit;
+            const lensH = TONE_LIQUID_SLIDER_SPEC.lensDesignW * unit;
+            thumbW = toneLiquidLerp(restW, lensW, t) * (1 - absStretch * 0.42);
+            thumbH = toneLiquidLerp(restH, lensH, t) * (1 + absStretch);
+            const inset = (restH / 2) * (1 - 0.44 * t);
+            const fillEndY = h - (inset + p * Math.max(1, h - 2 * inset));
+            cxLocal = w / 2;
+            cyLocal = toneLiquidClamp(fillEndY + pressLeadPx * 0.5, thumbH * 0.34, h - thumbH * 0.34);
+          } else {
+            const restW = TONE_LIQUID_SLIDER_SPEC.restDesignW * unit;
+            const restH = TONE_LIQUID_SLIDER_SPEC.restDesignH * unit;
+            const lensW = TONE_LIQUID_SLIDER_SPEC.lensDesignW * unit;
+            const lensH = TONE_LIQUID_SLIDER_SPEC.lensDesignH * unit;
+            thumbW = toneLiquidLerp(restW, lensW, t) * (1 + absStretch);
+            thumbH = toneLiquidLerp(restH, lensH, t) * (1 - absStretch * 0.42);
+            const inset = (restW / 2) * (1 - 0.44 * t);
+            const fillEndX = inset + p * Math.max(1, w - 2 * inset);
+            cxLocal = toneLiquidClamp(fillEndX - pressLeadPx, thumbW * 0.34, w - thumbW * 0.34);
+            cyLocal = h / 2;
+          }
+
+          return {
+            left: -padX,
+            top: -padY,
+            width: w + padX * 2,
+            height: h + padY * 2,
+            unit,
+            cx: padX + cxLocal,
+            cy: padY + cyLocal,
+            hx: thumbW / 2,
+            hy: thumbH / 2,
+            radius: Math.min(thumbW, thumbH) / 2,
+            bodyX: 0,
+            frostEdgeColor,
+            bevel: toneLiquidLerp(40, TONE_LIQUID_SLIDER_SPEC.bevel, t),
+            shadow: targetShadow / strength,
+            shadowSoftness: 32,
+            shadowOffset: 16,
+            strength,
+            color: restThumb,
+            surface,
+            edgeClear: 0,
+            rimShine: 0,
+            cursorLight: true,
+            pointerLight: true,
+            refraction: {
+              part: true,
+              paint: (back) => {
+                back.save();
+                back.translate(padX, padY);
+                back.fillStyle = sliderRgbCss(surface);
+                back.fillRect(-padX, -padY, w + padX * 2, h + padY * 2);
+                paintSliderCanvasTrack(
+                  back,
+                  w,
+                  h,
+                  st.isVertical,
+                  st.p0,
+                  st.p1,
+                  st.isRange,
+                  trackCol,
+                  fillCol,
+                  st.trackGradient
+                );
+                back.restore();
+              },
+              refract: toneLiquidLerp(0, TONE_LIQUID_SLIDER_SPEC.refract, t),
+              magnify: TONE_LIQUID_SLIDER_SPEC.magnify,
+              dispersion: TONE_LIQUID_SLIDER_SPEC.dispersion * clear,
+              blurCenter: toneLiquidLerp(0.35, 0.2, t),
+              blurEdge: 1.9,
+              shiftX: st.isVertical ? 0 : signedStretch * TONE_LIQUID_SLIDER_SPEC.shiftXFactor,
+              frost,
+            },
+            screenX: rect.left + cxLocal,
+            screenY: rect.top + cyLocal,
+          };
+        },
+        drawn: () => {
+          if (ready) return;
+          ready = true;
+          wrap.dataset.toneSliderReady = "true";
+        },
+        lost: () => {
+          ready = false;
+          delete wrap.dataset.toneSliderReady;
+        },
+      };
+      return view;
+    };
+
+    const views: ToneLiquidView[] = [createThumbView(0, c0, ctx0)];
+    if (isRange) {
+      const c1 = canvas1Ref.current;
+      const ctx1 = c1?.getContext("2d");
+      if (c1 && ctx1) {
+        views.push(createThumbView(1, c1, ctx1));
+      }
+    }
+
+    const wakeDirty = () => {
+      for (const v of views) v.dirty = true;
+      engine.wake();
+    };
+    const ro = new ResizeObserver(wakeDirty);
+    ro.observe(wrap);
+    for (const v of views) engine.add(v);
+    return () => {
+      for (const v of views) engine.remove(v);
+      ro.disconnect();
+      delete wrap.dataset.toneSliderReady;
+    };
+  }, [effectiveDisabled, isRange, isVertical, isCapsule, tone, trackGradient]);
+
+  React.useEffect(() => {
+    getToneLiquidEngine()?.wake();
+  }, [p0, p1, dragging, activeThumbIdx]);
+
+  const dragBubbleCls =
+    "tone-glass-floating tone-tabular absolute rounded-[var(--tone-radius-pill)] border px-2 py-0.5 text-[length:var(--tone-text-xs)] font-semibold whitespace-nowrap text-[var(--tone-ink)]";
+
+  const sliderRoot = (
+    <div
+      ref={controlWrapRef}
+      style={isVertical ? { height: trackLengthStyle } : undefined}
+      className={toneCn(
+        "relative flex items-center justify-center overflow-visible",
+        isVertical ? "w-9" : "h-9 w-full"
+      )}
+    >
+      <canvas
+        ref={canvas0Ref}
+        data-tone-glass-skip=""
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          zIndex: 15,
+          maxWidth: "none",
+          pointerEvents: "none",
+          width: 0,
+          height: 0,
+        }}
+      />
+      {isRange && (
+        <canvas
+          ref={canvas1Ref}
+          data-tone-glass-skip=""
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            zIndex: 16,
+            maxWidth: "none",
+            pointerEvents: "none",
+            width: 0,
+            height: 0,
+          }}
+        />
       )}
       <BaseSlider.Root
+        orientation={orientation}
         value={isRange ? rangePair : (currentValue as number)}
         min={min}
         max={max}
@@ -140,11 +543,14 @@ function ToneSliderInner<T extends ToneSliderValue = number>(
             }
           }
         }}
-        className="w-full"
+        className={isVertical ? "flex h-full flex-col items-center" : "w-full"}
       >
         <BaseSlider.Control
           onPointerDown={() => {
-            if (!effectiveDisabled) setDragging(true);
+            if (!effectiveDisabled) {
+              setPointerFocused(true);
+              setDragging(true);
+            }
           }}
           onPointerUp={() => {
             setDragging(false);
@@ -154,35 +560,55 @@ function ToneSliderInner<T extends ToneSliderValue = number>(
             setDragging(false);
             setActiveThumbIdx(null);
           }}
+          onKeyDown={() => setPointerFocused(false)}
+          onBlur={() => setPointerFocused(false)}
+          style={isVertical ? { height: "100%" } : undefined}
           className={toneCn(
-            "tone-slider-input relative flex h-5 w-full touch-none items-center select-none",
+            "tone-slider-input group/slider relative flex touch-none items-center justify-center select-none",
+            isVertical ? "w-11 flex-col py-1" : "h-12 w-full",
             effectiveDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
           )}
         >
           {showDragTooltip && dragging && !effectiveDisabled && (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 -top-7 z-20"
+              className={toneCn(
+                "pointer-events-none absolute z-20",
+                isVertical ? "inset-y-0 -left-3" : "inset-x-0 -top-8"
+              )}
             >
               {isRange ? (
                 mergeRangeBubbles ? (
                   <span
-                    style={{ left: `${(p0 + p1) / 2}%` }}
-                    className="tone-tabular absolute -translate-x-1/2 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-2 py-0.5 text-[length:var(--tone-text-xs)] font-medium whitespace-nowrap text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-sm)]"
+                    style={
+                      isVertical
+                        ? { bottom: `${(p0 + p1) / 2}%` }
+                        : { left: `${(p0 + p1) / 2}%` }
+                    }
+                    className={toneCn(
+                      dragBubbleCls,
+                      isVertical ? "right-0 translate-y-1/2" : "-translate-x-1/2"
+                    )}
                   >
                     {fmt(rangePair[0])} – {fmt(rangePair[1])}
                   </span>
                 ) : (
                   <>
                     <span
-                      style={{ left: `${p0}%` }}
-                      className="tone-tabular absolute -translate-x-1/2 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium whitespace-nowrap text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-sm)]"
+                      style={isVertical ? { bottom: `${p0}%` } : { left: `${p0}%` }}
+                      className={toneCn(
+                        dragBubbleCls,
+                        isVertical ? "right-0 translate-y-1/2" : "-translate-x-1/2"
+                      )}
                     >
                       {fmt(rangePair[0])}
                     </span>
                     <span
-                      style={{ left: `${p1}%` }}
-                      className="tone-tabular absolute -translate-x-1/2 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium whitespace-nowrap text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-sm)]"
+                      style={isVertical ? { bottom: `${p1}%` } : { left: `${p1}%` }}
+                      className={toneCn(
+                        dragBubbleCls,
+                        isVertical ? "right-0 translate-y-1/2" : "-translate-x-1/2"
+                      )}
                     >
                       {fmt(rangePair[1])}
                     </span>
@@ -190,8 +616,11 @@ function ToneSliderInner<T extends ToneSliderValue = number>(
                 )
               ) : (
                 <span
-                  style={{ left: `${p0}%` }}
-                  className="tone-tabular absolute -translate-x-1/2 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium whitespace-nowrap text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-sm)]"
+                  style={isVertical ? { bottom: `${p0}%` } : { left: `${p0}%` }}
+                  className={toneCn(
+                    dragBubbleCls,
+                    isVertical ? "right-0 translate-y-1/2" : "-translate-x-1/2"
+                  )}
                 >
                   {fmt(currentValue as number)}
                 </span>
@@ -200,17 +629,27 @@ function ToneSliderInner<T extends ToneSliderValue = number>(
           )}
 
           <BaseSlider.Track
+            style={resolvedGradient ? { backgroundImage: resolvedGradient } : undefined}
             className={toneCn(
-              "relative h-1.5 w-full overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)] shadow-[inset_0_1px_1px_rgba(9,9,11,0.06)]",
+              "relative overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-switch-track)] transition-shadow",
+              !dragging &&
+                !pointerFocused &&
+                "group-has-[:focus-visible]/slider:ring-2 group-has-[:focus-visible]/slider:ring-[var(--tone-control-accent,#3291ff)] group-has-[:focus-visible]/slider:ring-offset-2",
+              isVertical ? "h-full w-3" : "h-3 w-full",
               hasError && "ring-1 ring-[var(--tone-danger)]"
             )}
           >
-            <BaseSlider.Indicator
-              className={toneCn(
-                "h-full rounded-[var(--tone-radius-pill)]",
-                tone === "accent" ? "bg-[var(--tone-accent)]" : "bg-[var(--tone-primary)]"
-              )}
-            />
+            {!resolvedGradient && (
+              <BaseSlider.Indicator
+                className={toneCn(
+                  "rounded-[var(--tone-radius-pill)]",
+                  isVertical ? "w-full" : "h-full",
+                  tone === "accent"
+                    ? "bg-[var(--tone-control-accent,#3291ff)]"
+                    : "bg-[var(--tone-primary)]"
+                )}
+              />
+            )}
           </BaseSlider.Track>
 
           {isRange ? (
@@ -223,13 +662,22 @@ function ToneSliderInner<T extends ToneSliderValue = number>(
                 aria-describedby={describedBy}
                 aria-labelledby={ariaLabelledbyProp ?? (label ? labelId : undefined)}
                 data-dragging={dragging && (activeThumbIdx === 0 || activeThumbIdx === null) ? "true" : undefined}
+                data-orientation={orientation}
                 data-tone={tone}
-                onPointerDown={() => setActiveThumbIdx(0)}
+                onPointerDown={() => {
+                  setPointerFocused(true);
+                  setActiveThumbIdx(0);
+                }}
+                onKeyDown={() => setPointerFocused(false)}
                 onBlur={() => {
+                  setPointerFocused(false);
                   setDragging(false);
                   setActiveThumbIdx(null);
                 }}
-                className="tone-slider-thumb tone-focus h-[18px] w-[18px] origin-center rounded-full outline-none"
+                className={toneCn(
+                  "tone-slider-thumb origin-center rounded-full outline-none [&_input]:outline-none [[data-tone-slider-ready='true']_&]:opacity-0",
+                  isVertical && isCapsule ? "h-5 w-4" : "h-[18px] w-[18px]"
+                )}
               />
               <BaseSlider.Thumb
                 index={1}
@@ -237,13 +685,22 @@ function ToneSliderInner<T extends ToneSliderValue = number>(
                 aria-describedby={describedBy}
                 aria-labelledby={ariaLabelledbyProp ?? (label ? labelId : undefined)}
                 data-dragging={dragging && (activeThumbIdx === 1 || activeThumbIdx === null) ? "true" : undefined}
+                data-orientation={orientation}
                 data-tone={tone}
-                onPointerDown={() => setActiveThumbIdx(1)}
+                onPointerDown={() => {
+                  setPointerFocused(true);
+                  setActiveThumbIdx(1);
+                }}
+                onKeyDown={() => setPointerFocused(false)}
                 onBlur={() => {
+                  setPointerFocused(false);
                   setDragging(false);
                   setActiveThumbIdx(null);
                 }}
-                className="tone-slider-thumb tone-focus h-[18px] w-[18px] origin-center rounded-full outline-none"
+                className={toneCn(
+                  "tone-slider-thumb origin-center rounded-full outline-none [&_input]:outline-none [[data-tone-slider-ready='true']_&]:opacity-0",
+                  isVertical && isCapsule ? "h-5 w-4" : "h-[18px] w-[18px]"
+                )}
               />
             </>
           ) : (
@@ -254,14 +711,131 @@ function ToneSliderInner<T extends ToneSliderValue = number>(
               aria-describedby={describedBy}
               aria-labelledby={ariaLabelledbyProp ?? (label ? labelId : undefined)}
               data-dragging={dragging ? "true" : undefined}
+              data-orientation={orientation}
               data-tone={tone}
-              onBlur={() => setDragging(false)}
-              className="tone-slider-thumb tone-focus h-[18px] w-[18px] origin-center rounded-full outline-none"
+              onPointerDown={() => setPointerFocused(true)}
+              onKeyDown={() => setPointerFocused(false)}
+              onBlur={() => {
+                setPointerFocused(false);
+                setDragging(false);
+              }}
+              className={toneCn(
+                "tone-slider-thumb origin-center rounded-full outline-none [&_input]:outline-none [[data-tone-slider-ready='true']_&]:opacity-0",
+                isVertical && isCapsule ? "h-5 w-4" : "h-[18px] w-[18px]"
+              )}
             />
           )}
         </BaseSlider.Control>
       </BaseSlider.Root>
-      {normalizedMarks.length > 0 && (
+    </div>
+  );
+
+  if (isCapsule) {
+    return (
+      <div
+        className={toneCn(
+          isVertical ? "inline-flex flex-col items-center gap-2" : "w-full min-w-0 space-y-2",
+          className
+        )}
+      >
+        {(label || (showValue && !isVertical)) && (
+          <div
+            className={toneCn(
+              "flex items-center gap-2 text-[length:var(--tone-text-sm)]",
+              isVertical ? "justify-center" : "justify-between"
+            )}
+          >
+            {label ? (
+              <label id={labelId} htmlFor={id} className="font-medium text-[var(--tone-ink)]">
+                {label}
+              </label>
+            ) : (
+              <span />
+            )}
+            {showValue && !isVertical && (
+              <span className="tone-tabular font-semibold text-[var(--tone-ink)]">
+                {isRange
+                  ? `${fmt(rangePair[0])} – ${fmt(rangePair[1])}`
+                  : fmt(currentValue as number)}
+              </span>
+            )}
+          </div>
+        )}
+        <div
+          className={toneCn(
+            "inline-flex items-center justify-center overflow-visible rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-black/[0.045] dark:bg-white/[0.06]",
+            isVertical ? "flex-col gap-2.5 px-2.5 py-3" : "w-full gap-3 px-3.5 py-2"
+          )}
+        >
+          {isVertical ? (
+            <>
+              {endIcon && (
+                <span aria-hidden="true" className="shrink-0 text-[var(--tone-ink-muted)]">
+                  {endIcon}
+                </span>
+              )}
+              {sliderRoot}
+              {startIcon && (
+                <span aria-hidden="true" className="shrink-0 text-[var(--tone-ink-muted)]">
+                  {startIcon}
+                </span>
+              )}
+            </>
+          ) : (
+            <>
+              {startIcon && (
+                <span aria-hidden="true" className="shrink-0 text-[var(--tone-ink-muted)]">
+                  {startIcon}
+                </span>
+              )}
+              <div className="min-w-0 flex-1">{sliderRoot}</div>
+              {endIcon && (
+                <span aria-hidden="true" className="shrink-0 text-[var(--tone-ink-muted)]">
+                  {endIcon}
+                </span>
+              )}
+            </>
+          )}
+        </div>
+        {showValue && isVertical && (
+          <span className="tone-tabular text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
+            {isRange ? `${fmt(rangePair[0])} – ${fmt(rangePair[1])}` : fmt(currentValue as number)}
+          </span>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={toneCn(
+        isVertical ? "inline-flex flex-col items-center gap-2" : "w-full min-w-0 space-y-2",
+        className
+      )}
+    >
+      {(label || showValue) && (
+        <div
+          className={toneCn(
+            "flex items-center gap-2 text-[length:var(--tone-text-sm)]",
+            isVertical ? "justify-center" : "justify-between"
+          )}
+        >
+          {label ? (
+            <label id={labelId} htmlFor={id} className="font-medium text-[var(--tone-ink)]">
+              {label}
+            </label>
+          ) : (
+            <span />
+          )}
+          {showValue && (
+            <span className="tone-tabular font-semibold text-[var(--tone-ink)]">
+              {isRange ? `${fmt(rangePair[0])} – ${fmt(rangePair[1])}` : fmt(currentValue as number)}
+            </span>
+          )}
+        </div>
+      )}
+      {sliderRoot}
+      {!isVertical && normalizedMarks.length > 0 && (
         <div
           aria-hidden="true"
           className={toneCn("relative w-full select-none", hasMarkLabels ? "h-5" : "h-2")}

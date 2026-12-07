@@ -4,6 +4,7 @@ import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { ToneGlassSurfaceContext } from "../glass";
+import { ToneLiquidPopup } from "../glass-liquid";
 import { triggerToneHaptic, useToneBasePortal, useToneIsMobile, useToneLocale } from "../portal";
 import {
   renderToneBaseMenuItems,
@@ -34,7 +35,6 @@ export function ToneContextMenu({
   locale?: "zh" | "en";
   className?: string;
 }) {
-  const insideGlass = React.useContext(ToneGlassSurfaceContext);
   const portal = useToneBasePortal();
   const isMobile = useToneIsMobile();
   const locale = useToneLocale(localeProp);
@@ -99,6 +99,7 @@ export function ToneContextMenu({
       <BaseContextMenu.Portal container={portal.container}>
         <div
           data-tone-portal-layer="true"
+          data-tone-glass-skip=""
           {...portal.attrs}
           className={portal.className || undefined}
           style={{
@@ -108,17 +109,24 @@ export function ToneContextMenu({
         >
           <BaseContextMenu.Positioner
             collisionPadding={8}
+            data-tone-glass-skip=""
             style={{ zIndex: "var(--tone-z-popover, 60)" }}
           >
             <BaseContextMenu.Popup
-              data-tone-surface={insideGlass ? "solid" : undefined}
-              data-tone-glass-surface={!insideGlass ? "true" : undefined}
+              data-tone-glass-skip=""
+              data-tone-glass-host=""
+              data-tone-glass-shadow="css"
+              data-tone-glass-preset="dialog"
+              data-tone-glass-surface="true"
               style={{ fontFamily: "var(--tone-font-sans)" }}
-              className="tone-chrome-glass tone-popup-motion min-w-[184px] rounded-[var(--tone-radius-lg)] border p-1 outline-none"
+              className="tone-glass-floating tone-popup-motion relative min-w-[192px] overflow-visible rounded-[22px] border p-1.5 outline-none"
             >
-              <ToneGlassSurfaceContext.Provider value={true}>
-                {renderToneBaseMenuItems(items, portal, insideGlass)}
-              </ToneGlassSurfaceContext.Provider>
+              <ToneLiquidPopup mode="stretch" />
+              <div className="relative z-10">
+                <ToneGlassSurfaceContext.Provider value={true}>
+                  {renderToneBaseMenuItems(items, portal)}
+                </ToneGlassSurfaceContext.Provider>
+              </div>
             </BaseContextMenu.Popup>
           </BaseContextMenu.Positioner>
         </div>

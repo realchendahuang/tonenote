@@ -1,13 +1,15 @@
 "use client";
 
 import { AlertCircle, Eye, EyeOff, X } from "lucide-react";
+import { motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { mergeRefs, useIsomorphicLayoutEffect, useToneLocale } from "../portal";
+import { ToneLiquidLayer } from "../glass-liquid";
+import { mergeRefs, useIsomorphicLayoutEffect, useReducedMotion, useToneLocale } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
 
 export type ToneInputSize = "sm" | "md" | "lg";
-export type ToneInputSurface = "default" | "subtle" | "ghost";
+export type ToneInputSurface = "default" | "subtle" | "ghost" | "glass";
 
 export interface ToneInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size"> {
   size?: ToneInputSize;
@@ -54,6 +56,7 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
 ) {
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
+  const reduced = useReducedMotion();
   const fieldCtx = useToneFieldContext();
   const resolvedName = rest.name ?? fieldCtx?.name;
   const formError = useToneFormError(resolvedName);
@@ -147,13 +150,52 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
             ? "pr-14"
             : "pr-9";
 
+  const prevErrorRef = React.useRef(hasError);
+  const [shakeTick, setShakeTick] = React.useState(0);
+  React.useEffect(() => {
+    if (hasError && !prevErrorRef.current) {
+      setShakeTick((n) => n + 1);
+    }
+    prevErrorRef.current = hasError;
+  }, [hasError]);
+
+  const isGlassSurface = surface === "glass";
+  const useGlassClearDrop = isGlassSurface && clearable && !togglePassword && !resolvedTrailing;
+  const effectiveTrailingSlotCount = useGlassClearDrop ? 0 : trailingSlotCount;
+  const dropSizeClass =
+    size === "sm"
+      ? "h-[var(--tone-control-h-sm)] w-[var(--tone-control-h-sm)]"
+      : size === "lg"
+        ? "h-[var(--tone-control-h-lg)] w-[var(--tone-control-h-lg)]"
+        : "h-[var(--tone-control-h-md)] w-[var(--tone-control-h-md)]";
+
   return (
     <div data-tone-input-root="" className={toneCn("w-full min-w-0 space-y-1", wrapperClassName)}>
-      <div className="relative flex h-full items-center">
+      <motion.div
+        key={shakeTick > 0 ? `shake-${shakeTick}` : undefined}
+        animate={shakeTick > 0 && !reduced ? { x: [0, -5, 5, -3.5, 3.5, 0] } : undefined}
+        transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+        data-tone-glass-host={isGlassSurface ? "" : undefined}
+        className={toneCn(
+          "relative flex h-full items-center",
+          isGlassSurface &&
+            "tone-glass-lens overflow-visible rounded-full border transition-colors duration-[var(--tone-dur-micro)]",
+          isGlassSurface && hasError && "border-[var(--tone-danger)]",
+          useGlassClearDrop && canClear && "pr-11"
+        )}
+      >
+        {isGlassSurface && (
+          <ToneLiquidLayer
+            preset="clear"
+            droplet={useGlassClearDrop ? (canClear ? "apart" : "merged") : "none"}
+            disabled={effectiveDisabled}
+            allowNested={true}
+          />
+        )}
         {resolvedLeading && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute left-2.5 inline-flex items-center text-[var(--tone-ink-faint)]"
+            className="pointer-events-none absolute left-3.5 z-10 inline-flex items-center text-[var(--tone-ink-faint)]"
           >
             {resolvedLeading}
           </span>
@@ -174,44 +216,65 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
           aria-describedby={describedBy}
           style={{
             fontFamily: "var(--tone-font-sans)",
-            ...(measuredTrailingPx !== null ? { paddingRight: `${measuredTrailingPx}px` } : {}),
+            ...(measuredTrailingPx !== null && effectiveTrailingSlotCount > 0
+              ? { paddingRight: `${measuredTrailingPx}px` }
+              : {}),
             ...style,
           }}
           className={toneCn(
-            "tone-focus w-full min-w-0 border text-[16px] text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)]",
+            "tone-focus relative z-10 w-full min-w-0 rounded-full border text-[16px] text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)]",
             "placeholder:text-[var(--tone-ink-faint)] disabled:cursor-not-allowed disabled:opacity-50",
             size === "sm"
-              ? "h-[var(--tone-control-h-sm)] rounded-[var(--tone-radius-sm)] sm:text-[length:var(--tone-text-sm)]"
+              ? "h-[var(--tone-control-h-sm)] sm:text-[length:var(--tone-text-sm)]"
               : size === "lg"
-                ? "h-[var(--tone-control-h-lg)] rounded-[var(--tone-radius-md)] sm:text-[length:var(--tone-text-base)]"
-                : "h-[var(--tone-control-h-md)] rounded-[var(--tone-radius-md)] sm:text-[length:var(--tone-text-caption)]",
-            surface === "ghost"
-              ? hasError
-                ? "border-[var(--tone-danger)] bg-transparent shadow-none"
-                : "border-transparent bg-transparent shadow-none hover:bg-[var(--tone-bg-hover)] focus:border-[var(--tone-accent)] focus:bg-[var(--tone-bg-input)]"
-              : surface === "subtle"
+                ? "h-[var(--tone-control-h-lg)] sm:text-[length:var(--tone-text-base)]"
+                : "h-[var(--tone-control-h-md)] sm:text-[length:var(--tone-text-caption)]",
+            isGlassSurface
+              ? "border-transparent bg-transparent shadow-none"
+              : surface === "ghost"
                 ? hasError
-                  ? "border-[var(--tone-danger)] bg-[var(--tone-bg-subtle)]"
-                  : "border-transparent bg-[var(--tone-bg-subtle)] hover:bg-[var(--tone-bg-hover)] focus:border-[var(--tone-accent)] focus:bg-[var(--tone-bg-input)]"
-                : hasError
-                  ? "border-[var(--tone-danger)] bg-[var(--tone-bg-input)] shadow-[var(--tone-shadow-xs)]"
-                  : "border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)]",
-            resolvedLeading ? "pl-8" : "px-3",
-            fallbackPaddingRightClass,
+                  ? "border-[var(--tone-danger)] bg-transparent shadow-none"
+                  : "border-transparent bg-transparent shadow-none hover:bg-[var(--tone-bg-hover)] focus:border-[var(--tone-control-accent,#3291ff)] focus:bg-[var(--tone-bg-surface)]"
+                : surface === "subtle"
+                  ? hasError
+                    ? "border-[var(--tone-danger)] bg-[var(--tone-bg-subtle)]"
+                    : "border-transparent bg-[var(--tone-bg-subtle)] hover:border-[var(--tone-border)] focus:border-[var(--tone-control-accent,#3291ff)] focus:bg-[var(--tone-bg-surface)]"
+                  : hasError
+                    ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
+                    : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] hover:border-[var(--tone-border-hover)] focus:border-[var(--tone-control-accent,#3291ff)]",
+            resolvedLeading ? "pl-9" : "px-4",
+            effectiveTrailingSlotCount > 0 ? fallbackPaddingRightClass : "",
             className
           )}
         />
-        {trailingSlotCount > 0 && (
+        {useGlassClearDrop && (
+          <button
+            type="button"
+            data-tone-glass-drop=""
+            tabIndex={canClear ? 0 : -1}
+            aria-hidden={!canClear}
+            onClick={handleClear}
+            aria-label={isZh ? "清除" : "Clear"}
+            className={toneCn(
+              "tone-focus absolute top-0 right-0 z-10 inline-flex cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-muted)] transition-opacity duration-200 hover:text-[var(--tone-ink)]",
+              dropSizeClass,
+              canClear ? "opacity-100" : "pointer-events-none opacity-0"
+            )}
+          >
+            <X size={14} strokeWidth={1.6} absoluteStrokeWidth />
+          </button>
+        )}
+        {effectiveTrailingSlotCount > 0 && (
           <span
             ref={trailingRef}
-            className="absolute right-2 inline-flex shrink-0 items-center gap-1.5"
+            className="absolute right-2.5 z-10 inline-flex shrink-0 items-center gap-1.5"
           >
             {canClear && (
               <button
                 type="button"
                 onClick={handleClear}
                 aria-label={isZh ? "清除" : "Clear"}
-                className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
                 <X size={13} strokeWidth={1.5} absoluteStrokeWidth />
               </button>
@@ -229,7 +292,7 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
                       ? "显示密码"
                       : "Show password"
                 }
-                className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
                 {showPwd ? (
                   <EyeOff size={13} strokeWidth={1.5} absoluteStrokeWidth />
@@ -241,7 +304,7 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
             {resolvedTrailing}
           </span>
         )}
-      </div>
+      </motion.div>
       {errorMessage && (
         <p
           id={errorId}

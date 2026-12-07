@@ -35,17 +35,16 @@ import {
   ToneCopyButton,
   ToneFontSizeControl,
   type ToneFontSizeStep,
-  ToneGlass,
   ToneHoverHighlight,
   ToneIconTrash,
   ToneInput,
+  ToneLiquidSurface,
   ToneLocaleProvider,
   ToneMark,
   ToneMotionRoot,
   ToneOtpInput,
   ToneProgress,
   ToneRadioGroup,
-  ToneSceneReveal,
   ToneScrollHeader,
   ToneSegmentedControl,
   ToneSelect,
@@ -359,8 +358,17 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
         {pageView === "auth" ? (
           /* Split-Screen Flagship Auth View — Restrained Obsidian Contours + Cool-White Optical Specular Beam */
           <div className="grid min-h-[540px] grid-cols-1 @4xl:grid-cols-12">
-            {/* Left Architectural Obsidian Canvas (Zero Orange/Magenta/Green Clip-Art) */}
-            <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-[var(--tone-border)] bg-[#090a0d] p-8 text-[#fafafa] @4xl:col-span-5 @4xl:flex @5xl:p-9">
+            {/* Left Architectural Obsidian Optical Grid Canvas */}
+            <aside
+              data-tone-mode="dark"
+              data-theme="dark"
+              data-tone-liquid-stage=""
+              className="dark relative hidden flex-col justify-between overflow-hidden border-r border-[var(--tone-rail)] bg-[var(--tone-bg)] p-8 text-[var(--tone-ink)] @4xl:col-span-5 @4xl:flex @5xl:p-9"
+            >
+              <div
+                aria-hidden="true"
+                className="tone-optical-grid pointer-events-none absolute inset-0"
+              />
               <svg
                 viewBox="0 0 420 560"
                 fill="none"
@@ -369,34 +377,21 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                 aria-hidden="true"
               >
                 <defs>
-                  <linearGradient id="tn-auth-base" x1="0" y1="0" x2="0.4" y2="1">
-                    <stop offset="0%" stopColor="#090a0d" />
-                    <stop offset="55%" stopColor="#111319" />
-                    <stop offset="100%" stopColor="#090a0d" />
-                  </linearGradient>
                   <linearGradient id="tn-auth-column" x1="0" y1="0" x2="1" y2="0.8">
-                    <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
-                    <stop offset="50%" stopColor="#ffffff" stopOpacity="0.1" />
-                    <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+                    <stop offset="0%" stopColor="var(--tone-ink)" stopOpacity="0" />
+                    <stop offset="50%" stopColor="var(--tone-ink)" stopOpacity="0.09" />
+                    <stop offset="100%" stopColor="var(--tone-ink)" stopOpacity="0" />
                   </linearGradient>
-                  <radialGradient id="tn-auth-accent" cx="72%" cy="62%" r="48%">
-                    <stop offset="0%" stopColor="#0b7fff" stopOpacity="0.22" />
-                    <stop offset="100%" stopColor="#090a0d" stopOpacity="0" />
-                  </radialGradient>
                 </defs>
-                <rect width="420" height="560" fill="url(#tn-auth-base)" />
-                <rect width="420" height="560" fill="url(#tn-auth-accent)" />
-                {/* Refined architectural elevation contours & cold specular beam */}
+                {/* Crisp architectural elevation contours */}
                 <polygon points="40,560 250,0 350,0 140,560" fill="url(#tn-auth-column)" />
-                <g stroke="#ffffff" strokeOpacity="0.09" strokeWidth="1">
+                <g stroke="var(--tone-ink)" strokeOpacity="0.1" strokeWidth="1">
                   <circle cx="310" cy="360" r="96" />
                   <circle cx="310" cy="360" r="168" strokeOpacity="0.06" />
                   <circle cx="310" cy="360" r="244" strokeOpacity="0.04" />
-                  <line x1="0" y1="140" x2="420" y2="140" strokeOpacity="0.05" />
-                  <line x1="0" y1="360" x2="420" y2="360" strokeOpacity="0.06" />
-                  <line x1="250" y1="0" x2="40" y2="560" strokeOpacity="0.16" />
+                  <line x1="250" y1="0" x2="40" y2="560" strokeOpacity="0.14" />
                 </g>
-                <circle cx="310" cy="360" r="3" fill="#3b9eff" />
+                <circle cx="310" cy="360" r="3" fill="var(--tone-control-accent)" />
               </svg>
 
               <div className="relative z-10 flex items-center gap-2.5">
@@ -406,51 +401,49 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
 
               <div className="relative z-10 space-y-5">
                 <div className="space-y-2">
-                  <h2 className="text-2xl leading-tight font-semibold tracking-[-0.03em] text-white">
+                  <h2 className="text-2xl leading-tight font-semibold tracking-[-0.03em] text-[var(--tone-ink)]">
                     {isZh ? "无密码硬件级工程访问" : "Hardware-backed passwordless access"}
                   </h2>
-                  <p className="text-xs leading-relaxed text-white/65">
+                  <p className="text-xs leading-relaxed text-[var(--tone-ink-muted)]">
                     {isZh
                       ? "默认通行密钥与一次性动态码验证，所有工作区凭证与会话受实时审计保护。"
                       : "WebAuthn passkeys and one-time codes by default, backed by live session auditing."}
                   </p>
                 </div>
 
-                {/* Pure Cool-Silver / Obsidian Interactive Liquid Glass Card */}
-                <ToneGlass
-                  interactive
-                  frost={20}
+                {/* Sculptural WebGL2 Frosted Radial Glass Card */}
+                <ToneLiquidSurface
+                  preset="card"
                   tone="dark"
-                  rounded="xl"
-                  className="space-y-3 p-4"
+                  className="space-y-3 rounded-[24px] p-4"
                 >
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-white">
+                    <span className="font-medium text-[var(--tone-ink)]">
                       {isZh ? "安全与会话状态" : "Security Posture"}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#93c5fd]">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#3b9eff]" />
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--tone-accent-ink)]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--tone-control-accent)]" />
                       WebAuthn
                     </span>
                   </div>
-                  <div className="grid grid-cols-3 gap-2 border-t border-white/12 pt-3 font-mono text-[11px]">
+                  <div className="grid grid-cols-3 gap-2 border-t border-[var(--tone-border)] pt-3 font-mono text-[11px]">
                     <div>
-                      <div className="text-white/55">MFA</div>
-                      <div className="mt-0.5 font-semibold text-white">Passkey</div>
+                      <div className="text-[var(--tone-ink-faint)]">MFA</div>
+                      <div className="mt-0.5 font-semibold text-[var(--tone-ink)]">Passkey</div>
                     </div>
                     <div>
-                      <div className="text-white/55">Verify</div>
-                      <div className="tone-tabular mt-0.5 font-semibold text-white">18ms</div>
+                      <div className="text-[var(--tone-ink-faint)]">Verify</div>
+                      <div className="tone-tabular mt-0.5 font-semibold text-[var(--tone-ink)]">18ms</div>
                     </div>
                     <div>
-                      <div className="text-white/55">Sessions</div>
-                      <div className="tone-tabular mt-0.5 font-semibold text-white">4 Active</div>
+                      <div className="text-[var(--tone-ink-faint)]">Sessions</div>
+                      <div className="tone-tabular mt-0.5 font-semibold text-[var(--tone-ink)]">4 Active</div>
                     </div>
                   </div>
-                </ToneGlass>
+                </ToneLiquidSurface>
               </div>
 
-              <div className="relative z-10 flex items-center justify-between font-mono text-[11px] text-white/50">
+              <div className="relative z-10 flex items-center justify-between font-mono text-[11px] text-[var(--tone-ink-faint)]">
                 <span>FIDO2 · SOC2</span>
                 <span>TLS 1.3</span>
               </div>
@@ -604,8 +597,8 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
         ) : (
           /* Full-Featured Workspace Settings Studio */
           <div className="grid min-h-[640px] grid-cols-1 @3xl:grid-cols-[224px_minmax(0,1fr)]">
-            {/* Recessed Sidebar Navigation */}
-            <aside className="flex flex-col justify-between gap-4 border-b border-[var(--tone-border)] bg-[var(--tone-bg-sidebar)] p-4 @3xl:border-r @3xl:border-b-0">
+            {/* Architectural Neutral Sidebar Navigation */}
+            <aside className="flex flex-col justify-between gap-4 border-b border-[var(--tone-rail)] bg-[var(--tone-bg-subtle)] p-4 @3xl:border-r @3xl:border-b-0">
               <div className="space-y-4">
                 <div className="flex items-center justify-between px-1">
                   <div className="flex items-center gap-2">
@@ -1140,9 +1133,9 @@ export default function ToneAuthAndSettingsExample({ locale = "zh" }: { locale?:
         <ToneMotionRoot>
           <ToneTooltipProvider>
             <ToneToaster position="bottom-right">
-              <ToneSceneReveal className="min-h-full">
+              <div className="min-h-full">
                 <AuthAndSettingsInner locale={locale} />
-              </ToneSceneReveal>
+              </div>
             </ToneToaster>
           </ToneTooltipProvider>
         </ToneMotionRoot>

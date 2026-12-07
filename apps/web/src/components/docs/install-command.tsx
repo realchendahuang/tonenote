@@ -96,14 +96,14 @@ export function InstallCommand({
   return (
     <div
       className={[
-        "overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]",
+        "overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)]",
         className,
       ]
         .filter(Boolean)
         .join(" ")}
     >
       {!compact ? (
-        <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-3 py-1.5">
+        <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-rail,var(--tone-border-subtle))] bg-[var(--tone-bg-subtle)] px-3 py-1.5">
           <div className="flex items-center gap-1">
             <Terminal className="mr-1.5 h-3.5 w-3.5 text-[var(--tone-ink-faint)]" />
             {MANAGERS.map((item) => {
@@ -117,7 +117,7 @@ export function InstallCommand({
                   className={[
                     "tone-focus cursor-pointer rounded-[var(--tone-radius-xs)] px-2 py-0.5 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                     active
-                      ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)] shadow-[inset_0_0_0_1px_var(--tone-border)]"
+                      ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                       : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
                   ].join(" ")}
                 >
@@ -159,7 +159,7 @@ export function InstallCommand({
             type="button"
             onClick={handleCopy}
             aria-label={locale === "zh" ? "复制命令" : "Copy command"}
-            className="tone-focus inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+            className="tone-focus inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)]"
           >
             {copied ? (
               <Check className="h-3.5 w-3.5 text-[var(--tone-success)]" />

@@ -153,10 +153,10 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                 className={toneCn(
                   "tone-pressable tone-focus tone-touch-target inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors duration-[var(--tone-dur-micro)]",
                   checked
-                    ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                    ? "border-[var(--tone-control-accent,var(--tone-accent))] bg-[var(--tone-control-accent,var(--tone-accent))] text-white"
                     : hasError
-                      ? "border-[var(--tone-danger)] bg-[var(--tone-bg-input)]"
-                      : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-input)] hover:border-[var(--tone-border-hover)]",
+                      ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
+                      : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] hover:border-[var(--tone-border-hover)]",
                   itemDisabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                 )}
               >
@@ -187,7 +187,7 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                     hasError
                       ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
                       : checked
-                        ? "border-[var(--tone-primary)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]"
+                        ? "border-[var(--tone-primary)] bg-[var(--tone-bg-selected)]"
                         : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] hover:border-[var(--tone-border-hover)]",
                     itemDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
                   )}

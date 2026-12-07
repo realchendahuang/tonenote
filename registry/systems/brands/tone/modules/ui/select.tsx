@@ -4,7 +4,8 @@ import { Select as BaseSelect } from "@base-ui/react/select";
 import { AlertCircle, Check, ChevronDown } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { ToneGlassSurfaceContext } from "../glass";
+import { ToneGlassSurfaceContext, useToneGlassContext } from "../glass";
+import { ToneLiquidLayer, ToneLiquidPopup } from "../glass-liquid";
 import { mergeRefs, useToneBasePortal, useToneIsMobile, useToneLocale } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
 import { ToneSheet } from "./sheet";
@@ -81,7 +82,6 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
   const inheritedError = fieldCtx ? null : formError;
   const resolvedPlaceholder = placeholder ?? (isZh ? "请选择..." : "Select...");
   const resolvedAriaLabel = ariaLabel ?? (isZh ? "选择选项" : "Select option");
-  const insideGlass = React.useContext(ToneGlassSurfaceContext);
 
   const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue);
   const isControlled = controlledValue !== undefined;
@@ -138,9 +138,12 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
     return Array.from(map.entries());
   }, [options]);
 
+  const glassCtx = useToneGlassContext();
+  const useGlassTrigger = surface === "default";
+  const isFloatingTrigger = useGlassTrigger && glassCtx.isInsideFloating;
   const sheetTitle = mobileTitle ?? ariaLabel ?? resolvedPlaceholder;
   const triggerClassName = toneCn(
-    "tone-focus flex w-full items-center justify-between gap-2 border px-3 transition-colors",
+    "tone-focus relative flex w-full items-center justify-between gap-2 overflow-visible border px-4 transition-colors",
     surface === "ghost"
       ? hasError
         ? "border-[var(--tone-danger)] bg-transparent shadow-none"
@@ -148,20 +151,31 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
       : surface === "subtle"
         ? hasError
           ? "border-[var(--tone-danger)] bg-[var(--tone-bg-subtle)]"
-          : "border-transparent bg-[var(--tone-bg-subtle)] hover:bg-[var(--tone-bg-hover)]"
-        : hasError
-          ? "border-[var(--tone-danger)] bg-[var(--tone-bg-input)] shadow-[var(--tone-shadow-xs)]"
-          : "border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)]",
+          : "border-transparent bg-[var(--tone-bg-subtle)] hover:border-[var(--tone-border)]"
+        : isFloatingTrigger
+          ? hasError
+            ? "border-[var(--tone-danger)] bg-[var(--tone-bg-subtle)]"
+            : "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] hover:bg-[var(--tone-bg-hover)]"
+          : hasError
+            ? "tone-glass-lens border-[var(--tone-danger)]"
+            : "tone-glass-lens tone-glass-interactive",
     size === "sm"
-      ? "h-[var(--tone-control-h-sm)] rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-sm)]"
+      ? "h-[var(--tone-control-h-sm)] rounded-full text-[length:var(--tone-text-sm)]"
       : size === "lg"
-        ? "h-[var(--tone-control-h-lg)] rounded-[var(--tone-radius-md)] text-[length:var(--tone-text-base)]"
-        : "h-[var(--tone-control-h-md)] rounded-[var(--tone-radius-md)] text-[length:var(--tone-text-caption)]",
+        ? "h-[var(--tone-control-h-lg)] rounded-full text-[length:var(--tone-text-base)]"
+        : "h-[var(--tone-control-h-md)] rounded-full text-[length:var(--tone-text-caption)]",
     effectiveDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
   );
 
   const triggerInner = (
     <>
+      {useGlassTrigger && (
+        <ToneLiquidLayer
+          preset={isFloatingTrigger ? "tinted" : "clear"}
+          disabled={effectiveDisabled}
+          allowNested={true}
+        />
+      )}
       <span
         className={toneCn(
           "flex min-w-0 items-center gap-2 truncate",
@@ -210,6 +224,8 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
             aria-invalid={hasError ? true : ariaInvalidProp}
             aria-required={effectiveRequired || ariaRequiredProp || undefined}
             disabled={effectiveDisabled}
+            data-tone-glass-host={useGlassTrigger ? "" : undefined}
+            data-tone-glass-tier={useGlassTrigger ? "lens" : undefined}
             onClick={() => {
               if (!effectiveDisabled) setOpen((v) => !v);
             }}
@@ -293,6 +309,8 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
             <BaseSelect.Trigger
               ref={mergeRefs(triggerRef, forwardedRef)}
               id={effectiveId}
+              data-tone-glass-host={useGlassTrigger ? "" : undefined}
+              data-tone-glass-tier={useGlassTrigger ? "lens" : undefined}
               aria-label={ariaLabelledbyProp && !ariaLabel ? undefined : resolvedAriaLabel}
               aria-labelledby={ariaLabelledbyProp}
               aria-describedby={describedBy}
@@ -306,6 +324,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
             <BaseSelect.Portal container={portal.container}>
               <div
                 data-tone-portal-layer="true"
+                data-tone-glass-skip=""
                 {...portal.attrs}
                 className={portal.className || undefined}
                 style={{
@@ -319,59 +338,67 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
                   sideOffset={6}
                   alignItemWithTrigger={false}
                   collisionPadding={8}
+                  data-tone-glass-skip=""
                   style={{ zIndex: "var(--tone-z-popover, 60)" }}
                 >
                   <BaseSelect.Popup
                     id={listboxId}
-                    data-tone-surface={insideGlass ? "solid" : undefined}
-                    data-tone-glass-surface={!insideGlass ? "true" : undefined}
+                    data-tone-glass-skip=""
+                    data-tone-glass-host=""
+                    data-tone-glass-shadow="css"
+                    data-tone-glass-preset="dialog"
+                    data-tone-glass-surface="true"
                     style={{
                       fontFamily: "var(--tone-font-sans)",
-                      minWidth: "var(--anchor-width, 160px)",
+                      minWidth: "var(--anchor-width, 168px)",
                     }}
-                    className="tone-chrome-glass tone-scrollbar tone-popup-motion max-h-60 min-w-[160px] overflow-y-auto rounded-[var(--tone-radius-lg)] border p-1 outline-none"
+                    className="tone-glass-floating tone-popup-motion relative min-w-[168px] overflow-visible rounded-[22px] border outline-none"
                   >
-                    <ToneGlassSurfaceContext.Provider value={true}>
-                      <BaseSelect.List>
-                        {groups.map(([groupName, groupOpts]) => (
-                          <BaseSelect.Group key={groupName || "__default"} className="mb-1 last:mb-0">
-                            {groupName && (
-                              <BaseSelect.GroupLabel className="px-2 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]">
-                                {groupName}
-                              </BaseSelect.GroupLabel>
-                            )}
-                            {groupOpts.map((opt) => (
-                              <BaseSelect.Item
-                                key={opt.value}
-                                value={opt.value}
-                                disabled={opt.disabled}
-                                className={toneCn(
-                                  "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink-secondary)] outline-none transition-colors data-[highlighted]:bg-[var(--tone-bg-hover)] data-[selected]:font-medium data-[selected]:text-[var(--tone-ink)]",
-                                  opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
-                                )}
-                              >
-                                <span className="flex min-w-0 items-center gap-2">
-                                  {opt.icon && <span className="inline-flex shrink-0">{opt.icon}</span>}
-                                  <span className="min-w-0">
-                                    <BaseSelect.ItemText className="block truncate">
-                                      {opt.label}
-                                    </BaseSelect.ItemText>
-                                    {opt.description && (
-                                      <span className="block truncate text-[length:var(--tone-text-xs)] font-normal text-[var(--tone-ink-faint)]">
-                                        {opt.description}
-                                      </span>
-                                    )}
+                    <ToneLiquidPopup mode="stretch" open={open} anchorRef={triggerRef} />
+                    <div className="tone-scrollbar relative z-10 max-h-60 overflow-y-auto rounded-[inherit] p-1.5">
+                      <ToneGlassSurfaceContext.Provider value={true}>
+                        <BaseSelect.List>
+                          {groups.map(([groupName, groupOpts]) => (
+                            <BaseSelect.Group key={groupName || "__default"} className="mb-1 last:mb-0">
+                              {groupName && (
+                                <BaseSelect.GroupLabel className="px-2 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]">
+                                  {groupName}
+                                </BaseSelect.GroupLabel>
+                              )}
+                              {groupOpts.map((opt) => (
+                                <BaseSelect.Item
+                                  key={opt.value}
+                                  value={opt.value}
+                                  disabled={opt.disabled}
+                                  data-tone-glass-item=""
+                                  className={toneCn(
+                                    "tone-focus flex w-full items-center justify-between gap-2 rounded-[14px] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink-secondary)] outline-none transition-colors data-[highlighted]:bg-[var(--tone-bg-hover)] data-[selected]:font-medium data-[selected]:text-[var(--tone-ink)]",
+                                    opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
+                                  )}
+                                >
+                                  <span className="flex min-w-0 items-center gap-2">
+                                    {opt.icon && <span className="inline-flex shrink-0">{opt.icon}</span>}
+                                    <span className="min-w-0">
+                                      <BaseSelect.ItemText className="block truncate">
+                                        {opt.label}
+                                      </BaseSelect.ItemText>
+                                      {opt.description && (
+                                        <span className="block truncate text-[length:var(--tone-text-xs)] font-normal text-[var(--tone-ink-faint)]">
+                                          {opt.description}
+                                        </span>
+                                      )}
+                                    </span>
                                   </span>
-                                </span>
-                                <BaseSelect.ItemIndicator className="inline-flex shrink-0 text-[var(--tone-ink)]">
-                                  <Check size={13} strokeWidth={2} />
-                                </BaseSelect.ItemIndicator>
-                              </BaseSelect.Item>
-                            ))}
-                          </BaseSelect.Group>
-                        ))}
-                      </BaseSelect.List>
-                    </ToneGlassSurfaceContext.Provider>
+                                  <BaseSelect.ItemIndicator className="inline-flex shrink-0 text-[var(--tone-ink)]">
+                                    <Check size={13} strokeWidth={2} />
+                                  </BaseSelect.ItemIndicator>
+                                </BaseSelect.Item>
+                              ))}
+                            </BaseSelect.Group>
+                          ))}
+                        </BaseSelect.List>
+                      </ToneGlassSurfaceContext.Provider>
+                    </div>
                   </BaseSelect.Popup>
                 </BaseSelect.Positioner>
               </div>

@@ -52,9 +52,9 @@ import {
   ToneButton,
   ToneCodeBlock,
   ToneCopyButton,
-  ToneGlass,
   ToneHoverCard,
   ToneInput,
+  ToneLiquidSurface,
   TonePopover,
   ToneSegmentedControl,
   ToneSelect,
@@ -2473,9 +2473,14 @@ export function ToneArtifactCanvas({
       {/* Top Toolbar */}
       {surface === "glass" ? (
         <div className="border-b border-[var(--tone-border)] p-1.5">
-          <ToneGlass variant="regular" rounded="xl" interactive={!reduced}>
+          <ToneLiquidSurface
+            preset="pill"
+            interactive={!reduced}
+            data-tone-glass-skip=""
+            className="rounded-[18px]"
+          >
             {toolbarContent}
-          </ToneGlass>
+          </ToneLiquidSurface>
         </div>
       ) : (
         <div className="border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
@@ -3030,10 +3035,11 @@ export function ToneChatThread({
             transition={reduced ? { duration: 0.08 } : TONE_SPRING_SNAPPY}
             className="pointer-events-none absolute inset-x-0 bottom-3.5 z-10 flex justify-center px-4"
           >
-            <ToneGlass
-              variant="elevated"
-              rounded="pill"
+            <ToneLiquidSurface
+              preset="clear"
               interactive={!reduced}
+              cursorLight={!reduced}
+              data-tone-glass-skip=""
               className="pointer-events-auto"
             >
               <button
@@ -3057,7 +3063,7 @@ export function ToneChatThread({
                 <span>{isZh ? "回到底部" : "Jump to latest"}</span>
                 <ArrowDown size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </button>
-            </ToneGlass>
+            </ToneLiquidSurface>
           </motion.div>
         )}
       </AnimatePresence>
@@ -3885,6 +3891,7 @@ export function ToneContextTray({
             return (
               <div
                 key={item.id}
+                data-tone-glass-item=""
                 className={toneCn(
                   "group flex items-center justify-between gap-2.5 rounded-[var(--tone-radius-md)] px-2 py-2 transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]",
                   !isEnabled && "opacity-50"
@@ -4067,14 +4074,14 @@ export function ToneContextTray({
 
   if (surface === "glass") {
     return (
-      <ToneGlass
-        variant="elevated"
-        rounded="xl"
-        interactive={!reduced}
-        className={toneCn("overflow-hidden", className)}
+      <ToneLiquidSurface
+        preset="dialog"
+        data-tone-glass-skip=""
+        data-tone-context-tray="true"
+        className={toneCn("rounded-[24px]", className)}
       >
-        {trayInner}
-      </ToneGlass>
+        <div className="overflow-hidden rounded-[24px]">{trayInner}</div>
+      </ToneLiquidSurface>
     );
   }
 

@@ -6,6 +6,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
 import { ToneGlassSurfaceContext } from "../glass";
+import { ToneLiquidLayer } from "../glass-liquid";
 import { TONE_ICON_STROKE } from "../icons";
 import { TONE_EASE_OUT, TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import {
@@ -257,7 +258,6 @@ export const ToneMentionInput = React.forwardRef<
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
   const reduced = useReducedMotion();
-  const insideGlass = React.useContext(ToneGlassSurfaceContext);
 
   const field = useToneFieldContext();
   const name = nameProp ?? field?.name;
@@ -532,7 +532,7 @@ export const ToneMentionInput = React.forwardRef<
   };
 
   const baseFieldClass = toneCn(
-    "w-full min-w-0 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] text-[16px] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] outline-none transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] placeholder:text-[var(--tone-ink-faint)] focus:border-[var(--tone-accent)] focus:shadow-[var(--tone-shadow-focus)] sm:text-[length:var(--tone-text-caption)]",
+    "w-full min-w-0 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] text-[16px] text-[var(--tone-ink)] outline-none transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] placeholder:text-[var(--tone-ink-faint)] focus:border-[var(--tone-accent)] focus:shadow-[var(--tone-shadow-focus)] sm:text-[length:var(--tone-text-caption)]",
     hasError
       ? "border-[var(--tone-danger)]"
       : "border-[var(--tone-border-control)] hover:border-[var(--tone-border-hover)]",
@@ -577,8 +577,7 @@ export const ToneMentionInput = React.forwardRef<
               }}
             >
               <motion.div
-                data-tone-surface={insideGlass ? "solid" : undefined}
-                data-tone-glass-surface={!insideGlass ? "true" : undefined}
+                data-tone-glass-surface="true"
                 initial={
                   reduced
                     ? { opacity: 0 }
@@ -600,9 +599,15 @@ export const ToneMentionInput = React.forwardRef<
                   fontFamily: "var(--tone-font-sans)",
                   transformOrigin: popupPos.flipped ? "bottom left" : "top left",
                 }}
-                className="tone-chrome-glass w-[264px] overflow-hidden rounded-[var(--tone-radius-lg)] border"
+                data-tone-glass-skip=""
+                data-tone-glass-host=""
+                data-tone-glass-shadow="css"
+                data-tone-glass-preset="dialog"
+                className="tone-glass-floating relative w-[272px] overflow-visible rounded-[22px] border"
               >
-                <ToneGlassSurfaceContext.Provider value={true}>
+                <ToneLiquidLayer preset="dialog" />
+                <div className="relative z-10 overflow-hidden rounded-[inherit]">
+                  <ToneGlassSurfaceContext.Provider value={true}>
                   <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-2.5 py-1.5 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
                     <span className="inline-flex items-center gap-1.5 font-medium text-[var(--tone-ink-muted)]">
                       {renderMentionTriggerGlyph(match.trigger)}
@@ -693,7 +698,8 @@ export const ToneMentionInput = React.forwardRef<
                       })
                     )}
                   </div>
-                </ToneGlassSurfaceContext.Provider>
+                  </ToneGlassSurfaceContext.Provider>
+                </div>
               </motion.div>
             </div>
           )}

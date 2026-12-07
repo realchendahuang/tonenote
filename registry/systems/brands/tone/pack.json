@@ -2,7 +2,7 @@
   "id": "TN-BRAND-111",
   "slug": "tone",
   "kind": "brand",
-  "category": "productivity-workspace",
+  "category": "os-spatial-glass",
   "sourceSurface": "design-system",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
@@ -15,12 +15,12 @@
     "en": "Tone UI"
   },
   "shortTag": {
-    "zh": "组件体系",
-    "en": "Component System"
+    "zh": "液态玻璃体系",
+    "en": "Liquid Glass System"
   },
   "tagline": {
-    "zh": "单一标准空间工艺设计系统：纯白/深黑纸面与中性液态玻璃浮控，支持 Web 组件库与原生 Token 桥接。",
-    "en": "Single-standard spatial craft design system: opaque Zinc paper planes paired with neutral Liquid Glass chrome for Web and native bridges."
+    "zh": "WebGL2 物理液态玻璃与极简建筑中性画布设计体系：交互控件与浮层真实折射，布局面板纯粹克制，内置 Web 组件库与原生桥接。",
+    "en": "Physical WebGL2 Liquid Glass & architectural neutral studio design system: real refraction on controls, overlays, and focal cards over razor-clean monochrome panels."
   },
   "tags": [
     "tone",
@@ -47,40 +47,40 @@
   ],
   "signatureTraits": {
     "zh": [
-      "纸面内容 × 悬浮液态玻璃二元律：纯白/曜石黑高对比纸面配零色偏中性玻璃操控层",
-      "CJK 优先工程洁癖：Geist + Tone CJK Sans 排印、IME 守卫、排版负号与移动自适应降级",
-      "L0–L4 五层按需架构：79 个原子 UI + 14 个模块切片 + 10 套业务 Blocks，配 iOS 26 / Android / 小程序原生桥接"
+      "极简建筑中性画布 × 真实 WebGL2 物理液态玻璃：#FBFBFC/#ECECEE 与 #08090A/#121315 纯净灰底配 1px 建筑导轨与全屏光学扫描波，零粉紫渐变雾霾与伪彩虹边框",
+      "单例空闲 0-rAF WebGL2 光学引擎直嵌标准控件：0 模糊透明按钮/输入框/一体化按钮组、穹顶晶体复选框、3px 径向色边玻璃卡、38px 无内横线雕塑弹窗，以及纯白胶囊按压化作 0 雾度放大水滴的 Slider/Switch/Tabs/SlideToConfirm",
+      "CJK 优先工程洁癖与 L0–L4 五层交付：Geist + Tone CJK Sans 排印、81 个原子 UI + 15 个模块切片 + 10 套业务 Blocks，配 iOS 26 .glassEffect() / Compose / 小程序原生桥接"
     ],
     "en": [
-      "Spatial Material Dualism: opaque Zinc paper planes paired with neutral Liquid Glass floating chrome",
-      "CJK-first engineering: Geist + Tone CJK Sans typography, IME guards, typographic minus, and mobile fallbacks",
-      "L0–L4 5-layer modular architecture: 79 atomic UI primitives, 14 slices, 10 Blocks, and native token/glass bridges"
+      "Razor-clean architectural monochrome ground (#FBFBFC/#ECECEE Light, #08090A/#121315 Dark, 1px hairline rails, full-viewport WebGL2 sweep waves) paired with real physical Liquid Glass — zero pastel fog or fake rainbow borders",
+      "Singleton idle-0-rAF WebGL2 optical engine baked into standard controls: 0-blur clear buttons/inputs/single-body button groups, domed crystal checkboxes, 3px radial frosted cards, borderless 38px sculptural dialogs, and pure white pills melting into magnifying droplets",
+      "CJK-first engineering and L0–L4 modular delivery: 81 atomic UI primitives, 15 slices, 10 Blocks, and native iOS 26 / Compose / Mini Program bridges"
     ]
   },
   "swatches": [
     {
-      "label": "Pure White Canvas",
-      "hex": "#FFFFFF"
+      "label": "Studio Neutral Ground",
+      "hex": "#FBFBFC"
     },
     {
-      "label": "Obsidian Primary Ink",
-      "hex": "#09090B"
+      "label": "Quiet Optical Stage",
+      "hex": "#ECECEE"
     },
     {
-      "label": "Crisp Hairline Border",
-      "hex": "#E4E4E7"
+      "label": "Obsidian Studio Ground",
+      "hex": "#08090A"
     },
     {
-      "label": "Functional Blue Accent",
-      "hex": "#0B7FFF"
+      "label": "Obsidian Optical Stage",
+      "hex": "#121315"
     },
     {
-      "label": "Dark Surface Card",
-      "hex": "#131316"
+      "label": "Sky Control Accent",
+      "hex": "#3291FF"
     },
     {
-      "label": "Dark Popover Elevated",
-      "hex": "#1D1D22"
+      "label": "Soft Neutral Track",
+      "hex": "#C6C5C9"
     },
     {
       "label": "Light Muted Ink",
@@ -112,14 +112,15 @@
     "restraintRule": "Keep transitions under 250ms, avoid transition:all, respect reduced motion."
   },
   "attribution": {
-    "inspiredBy": "Tone UI neutral component library built on React, Tailwind CSS v4, and Base UI.",
+    "inspiredBy": "Tone UI physical WebGL2 Liquid Glass and architectural neutral design system built on React, Tailwind CSS v4, and Base UI.",
     "referenceUrls": [
       "https://tonenote.chendahuang.com",
       "https://github.com/realchendahuang/tonenote",
+      "https://github.com/bilalgursen/liquid-glass",
       "https://github.com/satnaing/shadcn-admin",
       "https://github.com/zai-org/ZCode"
     ],
-    "disclaimer": "MIT-licensed neutral design system and component library for React, Tailwind CSS v4, and Base UI.",
+    "disclaimer": "MIT-licensed physical WebGL2 Liquid Glass design system and component library for React, Tailwind CSS v4, and Base UI.",
     "fontStrategy": [
       {
         "reference": "Geist Variable / PingFang SC / HarmonyOS Sans SC / MiSans / Microsoft YaHei UI",

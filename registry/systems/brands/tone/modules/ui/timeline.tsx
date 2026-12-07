@@ -89,7 +89,7 @@ export function ToneTimeline({ items, className = "" }: ToneTimelineProps) {
                     borderColor: palette.border,
                     color: palette.ink,
                   }}
-                  className="absolute top-0 -left-8 flex h-6 w-6 items-center justify-center rounded-full border backdrop-blur-xs"
+                  className="absolute top-0 -left-8 flex h-6 w-6 items-center justify-center rounded-full border"
                 >
                   {item.icon}
                 </span>

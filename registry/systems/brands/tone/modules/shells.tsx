@@ -197,7 +197,7 @@ export function ToneAppShell({
     ) : null;
 
   const desktopHeaderNode = header ? (
-    <ToneScrollHeader scrollTargetRef={contained ? scrollRef : undefined}>
+    <ToneScrollHeader scrollTargetRef={contained ? scrollRef : undefined} progressiveBlur>
       {header}
     </ToneScrollHeader>
   ) : null;
@@ -220,7 +220,7 @@ export function ToneAppShell({
         locale={locale}
       />
     ) : enableMobileSidebarDrawer || mobileInspectorTrigger ? (
-      <ToneScrollHeader scrollTargetRef={contained ? scrollRef : undefined}>
+      <ToneScrollHeader scrollTargetRef={contained ? scrollRef : undefined} progressiveBlur>
         <div className="flex w-full min-w-0 items-center justify-between gap-2 px-2">
           {mobileMenuTrigger}
           <div className="min-w-0 flex-1">{header}</div>
@@ -257,12 +257,12 @@ export function ToneAppShell({
         <aside
           style={{
             width: resolvedSidebarW,
-            backgroundColor: "var(--tone-bg-sidebar)",
+            backgroundColor: "var(--tone-bg-surface)",
           }}
           className={[
             forceMobile === false ? "flex" : "hidden md:flex",
             contained ? "h-full" : "sticky top-0 h-dvh",
-            "z-[var(--tone-z-sticky)] shrink-0 flex-col border-r border-[var(--tone-border)] transition-[width] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
+            "z-[var(--tone-z-sticky)] shrink-0 flex-col border-r border-[var(--tone-rail)] transition-[width] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
           ].join(" ")}
         >
           {sidebarHeader && (
@@ -355,7 +355,7 @@ export function ToneAppShell({
           className={[
             forceMobile === false ? "flex" : "hidden lg:flex",
             contained ? "h-full" : "sticky top-0 h-dvh",
-            "z-[var(--tone-z-sticky)] shrink-0 flex-col border-l border-[var(--tone-border)]",
+            "z-[var(--tone-z-sticky)] shrink-0 flex-col border-l border-[var(--tone-rail)]",
           ].join(" ")}
         >
           {(inspectorTitle || onInspectorClose) && (

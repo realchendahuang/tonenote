@@ -5,6 +5,7 @@ import { Check, ChevronRight } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { ToneGlassSurfaceContext } from "../glass";
+import { ToneLiquidPopup } from "../glass-liquid";
 import {
   resolveBaseUiButtonTrigger,
   triggerToneHaptic,
@@ -179,7 +180,7 @@ export function renderToneMobileMenuSheetItems(
 
   return (
     <div className="space-y-2.5">
-      <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
+      <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[20px] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
         {renderRows(items)}
       </div>
       <ToneButton
@@ -197,7 +198,7 @@ export function renderToneMobileMenuSheetItems(
 export function renderToneBaseMenuItems(
   items: ReadonlyArray<ToneDropdownMenuItem>,
   portal: ReturnType<typeof useToneBasePortal>,
-  insideGlass: boolean
+  _insideGlass?: boolean
 ): React.ReactNode {
   return items.map((item, idx) => {
     if (item.type === "separator") {
@@ -224,6 +225,7 @@ export function renderToneBaseMenuItems(
           key={item.id ?? `chk-${idx}`}
           checked={Boolean(item.checked)}
           disabled={item.disabled}
+          data-tone-glass-item=""
           onCheckedChange={(next) => {
             if (item.disabled) return;
             item.onCheckedChange?.(next);
@@ -266,6 +268,7 @@ export function renderToneBaseMenuItems(
                 key={opt.value}
                 value={opt.value}
                 disabled={Boolean(item.disabled || opt.disabled)}
+                data-tone-glass-item=""
                 className={toneCn(
                   "tone-focus flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] outline-none transition-colors data-[highlighted]:bg-[var(--tone-bg-hover)]",
                   item.disabled || opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
@@ -290,6 +293,7 @@ export function renderToneBaseMenuItems(
         <Menu.SubmenuRoot key={item.id ?? `sub-${idx}`}>
           <Menu.SubmenuTrigger
             disabled={item.disabled}
+            data-tone-glass-item=""
             className={toneCn(
               "tone-focus flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] outline-none transition-colors data-[highlighted]:bg-[var(--tone-bg-hover)] data-[popup-open]:bg-[var(--tone-bg-hover)]",
               item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
@@ -309,6 +313,7 @@ export function renderToneBaseMenuItems(
           <Menu.Portal container={portal.container}>
             <div
               data-tone-portal-layer="true"
+              data-tone-glass-skip=""
               {...portal.attrs}
               className={portal.className || undefined}
               style={{
@@ -320,17 +325,24 @@ export function renderToneBaseMenuItems(
                 sideOffset={4}
                 alignOffset={-4}
                 collisionPadding={8}
+                data-tone-glass-skip=""
                 style={{ zIndex: "var(--tone-z-popover, 60)" }}
               >
                 <Menu.Popup
-                  data-tone-surface={insideGlass ? "solid" : undefined}
-                  data-tone-glass-surface={!insideGlass ? "true" : undefined}
+                  data-tone-glass-skip=""
+                  data-tone-glass-host=""
+                  data-tone-glass-shadow="css"
+                  data-tone-glass-preset="dialog"
+                  data-tone-glass-surface="true"
                   style={{ fontFamily: "var(--tone-font-sans)" }}
-                  className="tone-chrome-glass tone-popup-motion min-w-[176px] rounded-[var(--tone-radius-lg)] border p-1 outline-none"
+                  className="tone-glass-floating tone-popup-motion relative min-w-[184px] overflow-visible rounded-[22px] border p-1.5 outline-none"
                 >
-                  <ToneGlassSurfaceContext.Provider value={true}>
-                    {renderToneBaseMenuItems(item.children, portal, insideGlass)}
-                  </ToneGlassSurfaceContext.Provider>
+                  <ToneLiquidPopup mode="stretch" />
+                  <div className="relative z-10">
+                    <ToneGlassSurfaceContext.Provider value={true}>
+                      {renderToneBaseMenuItems(item.children, portal)}
+                    </ToneGlassSurfaceContext.Provider>
+                  </div>
                 </Menu.Popup>
               </Menu.Positioner>
             </div>
@@ -342,6 +354,7 @@ export function renderToneBaseMenuItems(
       <Menu.Item
         key={item.id ?? `item-${idx}`}
         disabled={item.disabled}
+        data-tone-glass-item=""
         onClick={() => {
           if (item.disabled) return;
           item.onSelect?.();
@@ -385,7 +398,6 @@ export function ToneDropdownMenu({
   locale?: "zh" | "en";
   className?: string;
 }) {
-  const insideGlass = React.useContext(ToneGlassSurfaceContext);
   const portal = useToneBasePortal();
   const isMobile = useToneIsMobile();
   const locale = useToneLocale(localeProp);
@@ -446,6 +458,7 @@ export function ToneDropdownMenu({
         <Menu.Portal container={portal.container}>
           <div
             data-tone-portal-layer="true"
+            data-tone-glass-skip=""
             {...portal.attrs}
             className={portal.className || undefined}
             style={{
@@ -458,17 +471,24 @@ export function ToneDropdownMenu({
               align={align}
               sideOffset={6}
               collisionPadding={8}
+              data-tone-glass-skip=""
               style={{ zIndex: "var(--tone-z-popover, 60)" }}
             >
               <Menu.Popup
-                data-tone-surface={insideGlass ? "solid" : undefined}
-                data-tone-glass-surface={!insideGlass ? "true" : undefined}
+                data-tone-glass-skip=""
+                data-tone-glass-host=""
+                data-tone-glass-shadow="css"
+                data-tone-glass-preset="dialog"
+                data-tone-glass-surface="true"
                 style={{ fontFamily: "var(--tone-font-sans)" }}
-                className="tone-chrome-glass tone-popup-motion min-w-[184px] rounded-[var(--tone-radius-lg)] border p-1 outline-none"
+                className="tone-glass-floating tone-popup-motion relative min-w-[192px] overflow-visible rounded-[22px] border p-1.5 outline-none"
               >
-                <ToneGlassSurfaceContext.Provider value={true}>
-                  {renderToneBaseMenuItems(items, portal, insideGlass)}
-                </ToneGlassSurfaceContext.Provider>
+                <ToneLiquidPopup mode="stretch" />
+                <div className="relative z-10">
+                  <ToneGlassSurfaceContext.Provider value={true}>
+                    {renderToneBaseMenuItems(items, portal)}
+                  </ToneGlassSurfaceContext.Provider>
+                </div>
               </Menu.Popup>
             </Menu.Positioner>
           </div>

@@ -6,6 +6,7 @@ import {
   ToneConfirmDialog,
   ToneContextMenu,
   ToneDialog,
+  ToneDialogAction,
   ToneDrawer,
   ToneDropdownMenu,
   ToneHoverCard,
@@ -36,52 +37,55 @@ import type { ComponentDocEntry } from "./types";
 function DialogDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const [open, setOpen] = React.useState(false);
-  const [workspaceName, setWorkspaceName] = React.useState("tonenote-web");
-  const [draft, setDraft] = React.useState("tonenote-web");
+  const [boardName, setBoardName] = React.useState(isZh ? "春季发布" : "Spring launch");
+  const [draft, setDraft] = React.useState(boardName);
 
   return (
-    <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <div className="text-xs text-[var(--tone-ink-muted)]">
-            {isZh ? "当前工作区" : "Workspace"}
-          </div>
-          <div className="font-mono text-sm font-semibold text-[var(--tone-ink)]">
-            {workspaceName}
-          </div>
-        </div>
-        <ToneButton
-          size="sm"
-          onClick={() => {
-            setDraft(workspaceName);
-            setOpen(true);
-          }}
-        >
-          {isZh ? "重命名" : "Rename"}
-        </ToneButton>
-      </div>
+    <div className="flex flex-col items-center py-6">
+      <ToneButton
+        variant="glass"
+        size="lg"
+        className="rounded-full px-6"
+        onClick={() => {
+          setDraft(boardName);
+          setOpen(true);
+        }}
+      >
+        <span>{boardName}</span>
+      </ToneButton>
+
       <ToneDialog
         open={open}
         onClose={() => setOpen(false)}
-        title={isZh ? "重命名工作区" : "Rename workspace"}
+        title={isZh ? "重命名画板" : "Rename Board"}
+        description={
+          isZh
+            ? "团队里的每个人都会看到新的画板名称。"
+            : "Everyone on the team will see the new name."
+        }
         footer={
-          <div className="flex justify-end gap-2">
-            <ToneButton variant="outline" size="sm" onClick={() => setOpen(false)}>
+          <div className="grid w-full grid-cols-2 gap-2.5">
+            <ToneDialogAction tone="default" className="w-full" onClick={() => setOpen(false)}>
               {isZh ? "取消" : "Cancel"}
-            </ToneButton>
-            <ToneButton
-              size="sm"
+            </ToneDialogAction>
+            <ToneDialogAction
+              tone="primary"
+              className="w-full"
               onClick={() => {
-                if (draft.trim()) setWorkspaceName(draft.trim());
+                if (draft.trim()) setBoardName(draft.trim());
                 setOpen(false);
               }}
             >
               {isZh ? "保存" : "Save"}
-            </ToneButton>
+            </ToneDialogAction>
           </div>
         }
       >
-        <ToneInput value={draft} onChange={(e) => setDraft(e.target.value)} />
+        <ToneInput
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          className="rounded-full"
+        />
       </ToneDialog>
     </div>
   );
@@ -93,7 +97,7 @@ function ConfirmDialogDemo({ locale }: { locale: Locale }) {
   const [revoked, setRevoked] = React.useState(false);
 
   return (
-    <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+    <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
       <div className="flex items-center justify-between gap-3">
         <div>
           <div className="font-mono text-xs font-semibold text-[var(--tone-ink)]">
@@ -143,7 +147,7 @@ function SheetDemo({ locale }: { locale: Locale }) {
   const [side, setSide] = React.useState<"right" | "bottom">("right");
 
   return (
-    <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+    <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
       <div className="flex items-center justify-between gap-2 pb-3 text-xs">
         <span className="font-medium text-[var(--tone-ink)]">
           {isZh ? "边缘部署配置" : "Edge Deployment"}
@@ -207,7 +211,7 @@ function DrawerDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const [open, setOpen] = React.useState(false);
   return (
-    <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+    <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
       <div className="flex items-center justify-between gap-2">
         <div>
           <div className="text-sm font-semibold text-[var(--tone-ink)]">
@@ -255,48 +259,41 @@ function DropdownMenuDemo({ locale }: { locale: Locale }) {
   const [last, setLast] = React.useState("");
 
   return (
-    <div className="w-full max-w-sm space-y-2.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <div className="truncate font-mono text-xs font-semibold text-[var(--tone-ink)]">
-            modules/glass.tsx
-          </div>
-          <div className="text-[11px] text-[var(--tone-ink-muted)]">
-            {last || (isZh ? "14.2 KB · 点击右侧呼出操作菜单" : "14.2 KB · Click to open actions")}
-          </div>
-        </div>
-        <ToneDropdownMenu
-          trigger={
-            <ToneButton variant="outline" size="sm">
-              <MoreHorizontal className="h-4 w-4" />
-              <span>{isZh ? "操作" : "Actions"}</span>
-            </ToneButton>
-          }
-          items={[
-            {
-              id: "copy",
-              label: isZh ? "复制路径" : "Copy path",
-              icon: <Copy className="h-3.5 w-3.5" />,
-              shortcut: "⌘C",
-              onSelect: () => setLast(isZh ? "已复制 modules/glass.tsx" : "Copied path"),
-            },
-            {
-              id: "settings",
-              label: isZh ? "偏好设置" : "Settings",
-              icon: <Settings className="h-3.5 w-3.5" />,
-              onSelect: () => setLast(isZh ? "已打开模块设置" : "Opened module settings"),
-            },
-            { type: "separator" },
-            {
-              id: "delete",
-              label: isZh ? "删除模块" : "Delete module",
-              icon: <Trash2 className="h-3.5 w-3.5" />,
-              destructive: true,
-              onSelect: () => setLast(isZh ? "已触发删除确认" : "Delete requested"),
-            },
-          ]}
-        />
-      </div>
+    <div className="flex flex-col items-center gap-3">
+      <ToneDropdownMenu
+        trigger={
+          <ToneButton variant="glass" className="h-10 rounded-full px-5">
+            <MoreHorizontal className="h-4 w-4" />
+            <span>{isZh ? "操作菜单" : "Actions"}</span>
+          </ToneButton>
+        }
+        items={[
+          {
+            id: "copy",
+            label: isZh ? "复制路径" : "Copy path",
+            icon: <Copy className="h-3.5 w-3.5" />,
+            shortcut: "⌘C",
+            onSelect: () => setLast(isZh ? "已复制 modules/glass.tsx" : "Copied path"),
+          },
+          {
+            id: "settings",
+            label: isZh ? "偏好设置" : "Settings",
+            icon: <Settings className="h-3.5 w-3.5" />,
+            onSelect: () => setLast(isZh ? "已打开模块设置" : "Opened module settings"),
+          },
+          { type: "separator" },
+          {
+            id: "delete",
+            label: isZh ? "删除模块" : "Delete module",
+            icon: <Trash2 className="h-3.5 w-3.5" />,
+            destructive: true,
+            onSelect: () => setLast(isZh ? "已触发删除确认" : "Delete requested"),
+          },
+        ]}
+      />
+      {last ? (
+        <span className="font-mono text-[11px] text-[var(--tone-ink-muted)]">{last}</span>
+      ) : null}
     </div>
   );
 }
@@ -332,7 +329,7 @@ function ContextMenuDemo({ locale }: { locale: Locale }) {
           },
         ]}
       >
-        <div className="flex h-28 w-72 flex-col items-center justify-center gap-1 rounded-[var(--tone-radius-xl)] border border-dashed border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-xs select-none">
+        <div className="flex h-28 w-72 flex-col items-center justify-center gap-1 rounded-[var(--tone-radius-xl)] border border-dashed border-[var(--tone-border)] border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] text-xs select-none">
           <span className="font-medium text-[var(--tone-ink)]">
             {isZh ? "在此区域点击鼠标右键" : "Right-click inside this box"}
           </span>
@@ -348,25 +345,19 @@ function ContextMenuDemo({ locale }: { locale: Locale }) {
 function CommandDialogDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const [open, setOpen] = React.useState(false);
-  const [picked, setPicked] = React.useState(isZh ? "新建文档" : "New document");
+  const [picked, setPicked] = React.useState("");
 
   return (
-    <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
-      <div className="flex items-center justify-between gap-2 pb-3 text-xs">
-        <span className="text-[var(--tone-ink-muted)]">{isZh ? "最近执行" : "Last command"}</span>
-        <ToneBadge tone="neutral">{picked}</ToneBadge>
-      </div>
-      <ToneButton
-        variant="outline"
-        className="w-full justify-between"
-        onClick={() => setOpen(true)}
-      >
-        <span className="inline-flex items-center gap-2 text-[var(--tone-ink-muted)]">
-          <Search className="h-3.5 w-3.5" />
-          <span>{isZh ? "搜索命令或跳转页面..." : "Type a command or search..."}</span>
-        </span>
+    <div className="flex flex-col items-center gap-3 py-6">
+      <ToneButton variant="glass" className="h-10 rounded-full px-5" onClick={() => setOpen(true)}>
+        <Search className="h-3.5 w-3.5" />
+        <span>{isZh ? "打开命令面板" : "Open Command Palette"}</span>
         <ToneKbd>⌘K</ToneKbd>
       </ToneButton>
+
+      {picked ? (
+        <span className="font-mono text-[11px] text-[var(--tone-ink-muted)]">{picked}</span>
+      ) : null}
 
       <ToneCommandDialog
         open={open}
@@ -407,7 +398,7 @@ function ShortcutSheetDemo({ locale }: { locale: Locale }) {
   const [open, setOpen] = React.useState(false);
   return (
     <ToneShortcutProvider enableDefaultSheetShortcut={false}>
-      <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+      <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
         <div className="mb-3 space-y-1.5 text-xs">
           <div className="flex items-center justify-between">
             <span className="text-[var(--tone-ink-muted)]">
@@ -533,7 +524,7 @@ const COMPARE_LIGHT_SVG = svgDataUri(`
   <rect x="44" y="150" width="136" height="24" rx="6" fill="#e4e4e7"/>
   <rect x="44" y="186" width="112" height="24" rx="6" fill="#e4e4e7"/>
   <rect x="44" y="222" width="124" height="24" rx="6" fill="#e4e4e7"/>
-  <text x="226" y="60" font-family="ui-monospace, monospace" font-size="13" font-weight="600" fill="#18181b">ARCHITECTURE · LIGHT PAPER</text>
+  <text x="226" y="60" font-family="ui-monospace, monospace" font-size="13" font-weight="600" fill="#18181b">ARCHITECTURE · LIGHT GLASS</text>
   <rect x="652" y="42" width="100" height="26" rx="8" fill="#2563eb"/>
   <rect x="226" y="108" width="166" height="96" rx="12" fill="#fafafa" stroke="#e4e4e7" stroke-width="1.5"/>
   <rect x="408" y="108" width="166" height="96" rx="12" fill="#fafafa" stroke="#e4e4e7" stroke-width="1.5"/>
@@ -613,7 +604,7 @@ function LightboxDemo({ locale }: { locale: Locale }) {
   ];
 
   return (
-    <div className="w-full max-w-lg space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+    <div className="w-full max-w-lg space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
       <div className="flex items-center justify-between gap-2 text-xs">
         <span className="font-medium text-[var(--tone-ink)]">
           {isZh ? "点击任意图版打开全屏灯箱" : "Click any plate to inspect fullscreen"}
@@ -677,7 +668,7 @@ function ImageCompareDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-xl space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-recessed)] p-0.5">
+        <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
           {(["horizontal", "vertical"] as const).map((dir) => (
             <button
               key={dir}
@@ -714,10 +705,10 @@ function ImageCompareDemo({ locale }: { locale: Locale }) {
       <ToneImageCompare
         beforeSrc={COMPARE_LIGHT_SVG}
         afterSrc={COMPARE_DARK_SVG}
-        beforeAlt={isZh ? "亮色纸面架构图" : "Light Paper architecture"}
-        afterAlt={isZh ? "暗色黑曜石架构图" : "Dark Obsidian architecture"}
-        beforeLabel={isZh ? "亮色纸面" : "Light Paper"}
-        afterLabel={isZh ? "暗色黑曜石" : "Dark Obsidian"}
+        beforeAlt={isZh ? "亮色液态玻璃架构图" : "Light Liquid Glass architecture"}
+        afterAlt={isZh ? "暗色黑曜石玻璃架构图" : "Dark Obsidian Glass architecture"}
+        beforeLabel={isZh ? "亮色液态玻璃" : "Light Glass"}
+        afterLabel={isZh ? "暗色黑曜石玻璃" : "Dark Glass"}
         value={split}
         onValueChange={setSplit}
         orientation={orientation}
@@ -737,16 +728,34 @@ export const OVERLAY_ENTRIES: readonly ComponentDocEntry[] = [
     category: "overlay",
     registryItem: "dialog",
     keywords: ["modal", "popup", "window", "对话框", "弹窗"],
-    code: `import { ToneDialog } from "@/components/ui/dialog";
+    code: `import { ToneDialog, ToneDialogAction } from "@/components/ui/dialog";
 import { ToneButton } from "@/components/ui/button";
+import { ToneInput } from "@/components/ui/input";
 
 export function Example() {
   const [open, setOpen] = React.useState(false);
   return (
     <>
-      <ToneButton onClick={() => setOpen(true)}>Open dialog</ToneButton>
-      <ToneDialog open={open} onClose={() => setOpen(false)} title="Rename workspace">
-        Workspace settings
+      <ToneButton variant="glass" size="lg" onClick={() => setOpen(true)}>
+        Rename board
+      </ToneButton>
+      <ToneDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Rename Board"
+        description="Everyone on the team will see the new name."
+        footer={
+          <div className="grid w-full grid-cols-2 gap-2.5">
+            <ToneDialogAction tone="default" onClick={() => setOpen(false)}>
+              Cancel
+            </ToneDialogAction>
+            <ToneDialogAction tone="primary" onClick={() => setOpen(false)}>
+              Save
+            </ToneDialogAction>
+          </div>
+        }
+      >
+        <ToneInput defaultValue="Spring launch" className="rounded-full" />
       </ToneDialog>
     </>
   );
@@ -768,7 +777,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <DialogDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-2.5 text-left shadow-[var(--tone-shadow-sm)]">
+      <div className="w-44 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
         <div className="text-[10px] font-semibold text-[var(--tone-ink)]">Rename workspace</div>
         <div className="mt-1.5 rounded border border-[var(--tone-border)] bg-[var(--tone-bg-input)] px-1.5 py-0.5 font-mono text-[9px] text-[var(--tone-ink-muted)]">
           tonenote-web
@@ -827,7 +836,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <ConfirmDialogDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 rounded-[var(--tone-radius-lg)] border border-[var(--tone-danger)]/35 bg-[var(--tone-bg-surface)] p-2.5 text-left shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] border-[var(--tone-danger)]/35 bg-[var(--tone-bg-surface)] p-2.5 text-left shadow-[var(--tone-shadow-xs)]">
         <div className="text-[10px] font-semibold text-[var(--tone-ink)]">Revoke token?</div>
         <div className="mt-0.5 text-[9px] text-[var(--tone-ink-muted)]">Cannot be undone.</div>
         <div className="mt-2 flex justify-end gap-1 text-[9px]">
@@ -876,12 +885,12 @@ export function Example() {
     ],
     renderDemo: (locale) => <SheetDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="relative h-20 w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] shadow-[var(--tone-shadow-xs)]">
+      <div className="relative h-20 w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
         <div className="space-y-1 p-2 opacity-40">
           <div className="h-2 w-14 rounded-sm bg-[var(--tone-ink)]/30" />
           <div className="h-2 w-10 rounded-sm bg-[var(--tone-ink)]/20" />
         </div>
-        <div className="absolute inset-y-0 right-0 flex w-24 flex-col justify-between border-l border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-2 text-left shadow-[var(--tone-shadow-sm)]">
+        <div className="absolute inset-y-0 right-0 flex w-24 flex-col justify-between border-l border-[var(--tone-glass-floating-border)] bg-[var(--tone-glass-floating-bg)] p-2 text-left shadow-[var(--tone-shadow-sm)]">
           <div className="flex items-center justify-between text-[10px] font-semibold text-[var(--tone-ink)]">
             <span>Deploy</span>
             <span className="text-[var(--tone-ink-faint)]">×</span>
@@ -932,8 +941,8 @@ export function Example() {
     ],
     renderDemo: (locale) => <DrawerDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="relative h-20 w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] shadow-[var(--tone-shadow-xs)]">
-        <div className="absolute inset-x-0 bottom-0 h-14 rounded-t-[var(--tone-radius-md)] border-t border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 text-left shadow-[var(--tone-shadow-sm)]">
+      <div className="relative h-20 w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
+        <div className="absolute inset-x-0 bottom-0 h-14 rounded-t-[var(--tone-radius-md)] border-t border-[var(--tone-glass-floating-border)] bg-[var(--tone-glass-floating-bg)] px-2.5 py-1.5 text-left shadow-[var(--tone-shadow-sm)]">
           <div className="mx-auto mb-1.5 h-1 w-8 rounded-full bg-[var(--tone-border-strong)]" />
           <div className="flex items-center justify-between text-[10px] font-semibold text-[var(--tone-ink)]">
             <span>Env Vars</span>
@@ -980,48 +989,38 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => (
-      <div className="flex w-full max-w-sm items-center justify-between gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
-        <div className="min-w-0">
-          <div className="font-mono text-xs font-semibold text-[var(--tone-ink)]">
-            v12.0.4 · main
+      <TonePopover
+        trigger={
+          <ToneButton variant="glass" className="h-10 rounded-full px-5">
+            {locale === "zh" ? "构建详情" : "Build info"}
+          </ToneButton>
+        }
+      >
+        <div className="w-56 space-y-2 p-1 text-xs">
+          <div className="font-medium text-[var(--tone-ink)]">
+            {locale === "zh" ? "构建信息" : "Build metadata"}
           </div>
-          <div className="text-[11px] text-[var(--tone-ink-muted)]">
-            {locale === "zh" ? "点击查看完整构建元数据" : "Click to inspect build metadata"}
+          <div className="flex justify-between text-[var(--tone-ink-muted)]">
+            <span>Branch</span>
+            <span className="font-mono text-[var(--tone-ink)]">main</span>
+          </div>
+          <div className="flex justify-between text-[var(--tone-ink-muted)]">
+            <span>Commit</span>
+            <span className="font-mono text-[var(--tone-ink)]">3345e84</span>
+          </div>
+          <div className="flex justify-between text-[var(--tone-ink-muted)]">
+            <span>Registry</span>
+            <span className="font-mono text-[var(--tone-success-ink)]">87 items</span>
           </div>
         </div>
-        <TonePopover
-          trigger={
-            <ToneButton variant="outline" size="sm">
-              {locale === "zh" ? "构建详情" : "Inspect"}
-            </ToneButton>
-          }
-        >
-          <div className="w-56 space-y-2 p-1 text-xs">
-            <div className="font-medium text-[var(--tone-ink)]">
-              {locale === "zh" ? "构建信息" : "Build metadata"}
-            </div>
-            <div className="flex justify-between text-[var(--tone-ink-muted)]">
-              <span>Branch</span>
-              <span className="font-mono text-[var(--tone-ink)]">main</span>
-            </div>
-            <div className="flex justify-between text-[var(--tone-ink-muted)]">
-              <span>Commit</span>
-              <span className="font-mono text-[var(--tone-ink)]">3345e84</span>
-            </div>
-            <div className="flex justify-between text-[var(--tone-ink-muted)]">
-              <span>Registry</span>
-              <span className="font-mono text-[var(--tone-success-ink)]">87 items</span>
-            </div>
-          </div>
-        </TonePopover>
-      </div>
+      </TonePopover>
     ),
     renderThumbnail: () => (
       <div className="flex flex-col items-center gap-1.5">
-        <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 text-[10px] font-medium text-[var(--tone-ink)]">
+        <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 text-[10px] font-medium text-[var(--tone-ink)]">
           Inspect
         </span>
-        <div className="w-40 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 text-left text-[10px] shadow-[var(--tone-shadow-sm)]">
+        <div className="w-40 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 text-left text-[10px]">
           <div className="font-medium text-[var(--tone-ink)]">Build metadata</div>
           <div className="font-mono text-[9px] text-[var(--tone-ink-muted)]">main · 3345e84</div>
         </div>
@@ -1064,7 +1063,7 @@ export function Example() {
     ],
     renderDemo: (locale) => (
       <ToneTooltipProvider>
-        <div className="flex items-center gap-1.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 shadow-[var(--tone-shadow-xs)]">
+        <div className="flex items-center gap-1.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2">
           <ToneTooltip content={locale === "zh" ? "复制链接" : "Copy link"} shortcut="⌘C">
             <ToneButton variant="outline" size="sm">
               <Copy className="h-3.5 w-3.5" />
@@ -1128,7 +1127,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => (
-      <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+      <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
         <div className="flex items-center justify-between text-xs">
           <div className="flex items-center gap-1.5 text-[var(--tone-ink-secondary)]">
             <span>{locale === "zh" ? "维护团队" : "Maintained by"}</span>
@@ -1162,7 +1161,7 @@ export function Example() {
     renderThumbnail: () => (
       <div className="flex flex-col items-center gap-1.5">
         <span className="font-mono text-[10px] font-medium underline">@tonenote/ui</span>
-        <div className="w-40 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 text-left shadow-[var(--tone-shadow-xs)]">
+        <div className="w-40 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 text-left">
           <div className="flex justify-between text-[10px] font-semibold">
             <span>Tone UI</span>
             <span className="text-[var(--tone-accent-ink)]">v2.0</span>
@@ -1211,7 +1210,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <DropdownMenuDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-40 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-1 text-[10px] shadow-[var(--tone-shadow-xs)]">
+      <div className="w-40 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1 text-[10px]">
         <div className="flex justify-between rounded bg-[var(--tone-bg-hover)] px-2 py-1 font-medium text-[var(--tone-ink)]">
           <span>Copy path</span>
           <span className="font-mono text-[9px] text-[var(--tone-ink-faint)]">⌘C</span>
@@ -1258,8 +1257,8 @@ export function Example() {
     ],
     renderDemo: (locale) => <ContextMenuDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="relative flex h-20 w-44 items-center justify-center rounded-[var(--tone-radius-md)] border border-dashed border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)]">
-        <div className="w-32 translate-x-2 translate-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-1 text-left text-[9px] shadow-[var(--tone-shadow-sm)]">
+      <div className="relative flex h-20 w-44 items-center justify-center rounded-[var(--tone-radius-md)] border border-dashed border-[var(--tone-border)] border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)]">
+        <div className="w-32 translate-x-2 translate-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1 text-left text-[9px]">
           <div className="flex justify-between rounded bg-[var(--tone-bg-hover)] px-1.5 py-0.5 font-medium text-[var(--tone-ink)]">
             <span>Copy path</span>
             <span className="font-mono text-[var(--tone-ink-faint)]">⌘C</span>
@@ -1304,7 +1303,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <CommandDialogDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-2 text-left shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left">
         <div className="flex items-center justify-between border-b border-[var(--tone-border-subtle)] pb-1.5 text-[10px] text-[var(--tone-ink-faint)]">
           <span>Search...</span>
           <ToneKbd>⌘K</ToneKbd>
@@ -1438,7 +1437,7 @@ export function Example() {
     renderDemo: (locale) => <LightboxDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="flex h-20 w-44 flex-col items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-primary)] p-2 text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]">
-        <div className="h-9 w-28 rounded-[var(--tone-radius-sm)] border border-current/25 bg-[var(--tone-bg-surface)]/15" />
+        <div className="h-9 w-28 rounded-[var(--tone-radius-sm)] border border-current/25 bg-[var(--tone-bg-surface)]" />
         <div className="flex items-center gap-2 rounded-[var(--tone-radius-pill)] border border-current/20 px-2.5 py-0.5 font-mono text-[8px]">
           <span>−</span>
           <span>100%</span>
@@ -1463,7 +1462,7 @@ export function Example() {
     <ToneImageCompare
       beforeSrc="/plates/light.svg"
       afterSrc="/plates/dark.svg"
-      beforeLabel="Light Paper"
+      beforeLabel="Light Glass"
       afterLabel="Dark Obsidian"
       defaultValue={50}
     />
@@ -1518,7 +1517,7 @@ export function Example() {
         <div className="flex w-1/2 items-center justify-center bg-[var(--tone-primary)] font-mono text-[9px] text-[var(--tone-ink-on-primary)]">
           Dark
         </div>
-        <span className="absolute top-1/2 left-1/2 flex h-4 w-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] font-mono text-[8px] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]">
+        <span className="absolute top-1/2 left-1/2 flex h-4 w-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] font-mono text-[8px] text-[var(--tone-ink)]">
           ↔
         </span>
       </div>

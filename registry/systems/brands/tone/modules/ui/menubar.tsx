@@ -5,6 +5,7 @@ import { Menubar as BaseMenubar } from "@base-ui/react/menubar";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { ToneGlassSurfaceContext } from "../glass";
+import { ToneLiquidLayer } from "../glass-liquid";
 import { useToneBasePortal } from "../portal";
 import { renderToneBaseMenuItems, type ToneDropdownMenuItem } from "./dropdown-menu";
 
@@ -33,7 +34,6 @@ export function ToneMenubar({
   ariaLabel = "Menubar",
   className = "",
 }: ToneMenubarProps) {
-  const insideGlass = React.useContext(ToneGlassSurfaceContext);
   const portal = useToneBasePortal();
 
   return (
@@ -44,7 +44,7 @@ export function ToneMenubar({
         loopFocus={loopFocus}
         aria-label={ariaLabel}
         style={{ fontFamily: "var(--tone-font-sans)" }}
-        className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-[3px] shadow-[var(--tone-shadow-xs)]"
+        className="inline-flex items-center gap-0.5 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-[3px]"
       >
         {menus.map((menu) => (
           <BaseMenu.Root key={menu.id} disabled={Boolean(disabled || menu.disabled)}>
@@ -60,6 +60,7 @@ export function ToneMenubar({
             <BaseMenu.Portal container={portal.container}>
               <div
                 data-tone-portal-layer="true"
+                data-tone-glass-skip=""
                 {...portal.attrs}
                 className={portal.className || undefined}
                 style={{
@@ -72,17 +73,24 @@ export function ToneMenubar({
                   align="start"
                   sideOffset={6}
                   collisionPadding={8}
+                  data-tone-glass-skip=""
                   style={{ zIndex: "var(--tone-z-popover, 60)" }}
                 >
                   <BaseMenu.Popup
-                    data-tone-surface={insideGlass ? "solid" : undefined}
-                    data-tone-glass-surface={!insideGlass ? "true" : undefined}
+                    data-tone-glass-skip=""
+                    data-tone-glass-host=""
+                    data-tone-glass-shadow="css"
+                    data-tone-glass-preset="dialog"
+                    data-tone-glass-surface="true"
                     style={{ fontFamily: "var(--tone-font-sans)" }}
-                    className="tone-chrome-glass tone-popup-motion min-w-[184px] rounded-[var(--tone-radius-lg)] border p-1 outline-none"
+                    className="tone-glass-floating tone-popup-motion relative min-w-[192px] overflow-visible rounded-[22px] border p-1.5 outline-none"
                   >
-                    <ToneGlassSurfaceContext.Provider value={true}>
-                      {renderToneBaseMenuItems(menu.items, portal, insideGlass)}
-                    </ToneGlassSurfaceContext.Provider>
+                    <ToneLiquidLayer preset="dialog" />
+                    <div className="relative z-10">
+                      <ToneGlassSurfaceContext.Provider value={true}>
+                        {renderToneBaseMenuItems(menu.items, portal)}
+                      </ToneGlassSurfaceContext.Provider>
+                    </div>
                   </BaseMenu.Popup>
                 </BaseMenu.Positioner>
               </div>

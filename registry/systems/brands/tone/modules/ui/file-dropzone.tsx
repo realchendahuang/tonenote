@@ -257,7 +257,7 @@ export function ToneFileDropzone({
             e.target.value = "";
           }}
         />
-        <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]">
+        <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]">
           <ToneIconUpload size={16} hovered={dragging} />
         </span>
         <div className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
@@ -291,8 +291,8 @@ export function ToneFileDropzone({
             <ToneAnimatedItem
               key={file.id}
               className={toneCn(
-                "flex items-center gap-2.5 rounded-[var(--tone-radius-lg)] border bg-[var(--tone-bg-surface)] px-3 py-2",
-                status === "error" ? "border-[var(--tone-danger-border)]" : "border-[var(--tone-border)]"
+                "flex items-center gap-2.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2",
+                status === "error" && "border-[var(--tone-danger-border)]"
               )}
             >
               {file.previewUrl ? (
@@ -302,7 +302,7 @@ export function ToneFileDropzone({
                   className="h-8 w-8 shrink-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] object-cover"
                 />
               ) : (
-                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]">
+                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]">
                   {status === "error" ? (
                     <AlertCircle size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="text-[var(--tone-danger)]" />
                   ) : status === "done" ? (

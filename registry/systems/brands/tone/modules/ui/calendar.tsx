@@ -385,7 +385,7 @@ export function ToneCalendar({
         "w-full text-[var(--tone-ink)] select-none",
         embedded
           ? ""
-          : "max-w-[300px] rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-card)] p-3.5 shadow-[var(--tone-shadow-xs)]",
+          : "max-w-[300px] rounded-[24px] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5",
         className
       )}
     >
@@ -403,7 +403,7 @@ export function ToneCalendar({
                 : "Previous"
           }
           className={toneCn(
-            "tone-pressable tone-focus inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+            "tone-pressable tone-focus inline-flex cursor-pointer items-center justify-center rounded-full border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
             touch ? "h-9 w-9" : "h-7 w-7"
           )}
         >
@@ -441,7 +441,7 @@ export function ToneCalendar({
                 : "Next"
           }
           className={toneCn(
-            "tone-pressable tone-focus inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+            "tone-pressable tone-focus inline-flex cursor-pointer items-center justify-center rounded-full border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
             touch ? "h-9 w-9" : "h-7 w-7"
           )}
         >
@@ -560,11 +560,11 @@ export function ToneCalendar({
                         ? "h-10 text-[length:var(--tone-text-base)]"
                         : "h-8 text-[length:var(--tone-text-sm)]",
                       selected
-                        ? "bg-[var(--tone-primary)] font-semibold text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]"
+                        ? "bg-[var(--tone-primary)] font-semibold text-[var(--tone-ink-on-primary)]"
                         : isInRange
                           ? "rounded-none bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]"
                           : isToday
-                            ? "border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+                            ? "border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
                             : cell.outside
                               ? "text-[var(--tone-ink-disabled)] hover:bg-[var(--tone-bg-hover)]"
                               : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",

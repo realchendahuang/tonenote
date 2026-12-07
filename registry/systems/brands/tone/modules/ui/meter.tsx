@@ -142,7 +142,7 @@ export const ToneMeter = React.forwardRef<HTMLDivElement, ToneMeterProps>(functi
                 <span
                   key={i}
                   style={{ left: `${((i + 1) / segmentCount) * 100}%` }}
-                  className="absolute inset-y-0 w-[2px] -translate-x-1/2 bg-[var(--tone-bg-card)]"
+                  className="absolute inset-y-0 w-[2px] -translate-x-1/2 bg-[var(--tone-bg-surface)]"
                 />
               ))}
             </div>
@@ -158,7 +158,7 @@ export const ToneMeter = React.forwardRef<HTMLDivElement, ToneMeterProps>(functi
                   left: `${t.pct}%`,
                   backgroundColor: fillVar[t.tone ?? "neutral"],
                 }}
-                className="absolute -inset-y-[2px] w-[1.5px] -translate-x-1/2 rounded-full ring-1 ring-[var(--tone-bg-card)]"
+                className="absolute -inset-y-[2px] w-[1.5px] -translate-x-1/2 rounded-full ring-1 ring-[var(--tone-bg-surface)]"
               />
             ))}
           </div>

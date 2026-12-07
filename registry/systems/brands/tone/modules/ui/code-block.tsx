@@ -727,8 +727,8 @@ export function ToneCodeBlock({
     addedSet.size > 0 || removedSet.size > 0 || currentLang === "diff";
 
   return (
-    <div className={toneCn("tone-code-surface overflow-hidden", className)}>
-      <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5">
+    <div className={toneCn("tone-code-surface overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]", className)}>
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5">
         <LayoutGroup id={tabId}>
           <div className="tone-no-scrollbar flex items-center gap-1 overflow-x-auto">
             {resolvedTabs.map((tab) => {
@@ -752,7 +752,7 @@ export function ToneCodeBlock({
                     <motion.span
                       layoutId={`${tabId}-pill`}
                       transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
-                      className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-elevated)] shadow-[var(--tone-shadow-xs)]"
+                      className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]"
                     />
                   )}
                   <span className="relative z-10">{tab.label}</span>
@@ -877,7 +877,7 @@ export function ToneCodeBlock({
           {canCollapse && !expanded && (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[var(--tone-bg-subtle)] to-transparent"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[var(--tone-bg-surface)] to-transparent"
             />
           )}
         </div>
@@ -886,7 +886,7 @@ export function ToneCodeBlock({
             type="button"
             aria-expanded={expanded}
             onClick={() => setExpanded((v) => !v)}
-            className="tone-focus flex w-full cursor-pointer items-center justify-center gap-1.5 border-t border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-1.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+            className="tone-focus flex w-full cursor-pointer items-center justify-center gap-1.5 border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-1.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
           >
             {expanded ? (
               <>

@@ -18,8 +18,8 @@ import {
   TONE_ICON_STROKE,
   TONE_SPRING_FLUID,
   TONE_SPRING_SNAPPY,
-  ToneGlass,
   ToneGlassSurfaceContext,
+  ToneLiquidSurface,
   TonePortal,
   isImeComposing,
   toneCn,
@@ -212,6 +212,7 @@ export function ToneFluidTray({
                 {onBack && (
                   <button
                     type="button"
+                    data-tone-glass-item=""
                     onClick={handleBack}
                     aria-label={backLabel ?? (isZh ? "返回" : "Back")}
                     className="tone-focus tone-tactile-bevel inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
@@ -244,6 +245,7 @@ export function ToneFluidTray({
               {shouldShowClose && (
                 <button
                   type="button"
+                  data-tone-glass-item=""
                   onClick={handleClose}
                   aria-label={isZh ? "关闭" : "Close"}
                   className="tone-focus inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
@@ -282,21 +284,20 @@ export function ToneFluidTray({
 
   const surfaceShell =
     effectiveSurface === "glass" ? (
-      <ToneGlass
-        variant="elevated"
-        rounded="2xl"
-        interactive={!reduced}
-        frost={frost}
+      <ToneLiquidSurface
+        preset="dialog"
         tone={glassTone}
-        className={toneCn("w-full overflow-hidden", className)}
+        frost={frost !== undefined ? frost / 100 : undefined}
+        data-tone-glass-skip=""
+        className={toneCn("w-full rounded-[32px]", className)}
       >
-        {innerBody}
-      </ToneGlass>
+        <div className="overflow-hidden rounded-[32px]">{innerBody}</div>
+      </ToneLiquidSurface>
     ) : (
       <div
         data-tone-surface="solid"
         className={toneCn(
-          "tone-card w-full overflow-hidden rounded-[var(--tone-radius-2xl)] shadow-[var(--tone-shadow-lg)]",
+          "tone-card w-full overflow-hidden rounded-[32px] shadow-[var(--tone-shadow-lg)]",
           className
         )}
       >
@@ -339,6 +340,7 @@ export function ToneFluidTray({
             role="dialog"
             aria-modal="true"
             aria-label={typeof title === "string" ? title : isZh ? "流体操作托盘" : "Fluid action tray"}
+            data-tone-glass-skip=""
             style={{ zIndex: stack.zIndex }}
             className={toneCn(
               "fixed inset-0 flex justify-center px-4",
@@ -349,6 +351,7 @@ export function ToneFluidTray({
           >
             <motion.div
               aria-hidden="true"
+              data-tone-glass-skip=""
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -713,14 +716,24 @@ export function ToneDynamicPill({
             className
           )}
         >
-          <ToneGlass
-            variant="regular"
-            rounded={isExpanded ? "2xl" : "pill"}
+          <ToneLiquidSurface
+            preset="pill"
             interactive={!reduced}
-            frost={frost}
+            cursorLight={!reduced}
+            frost={frost !== undefined ? frost / 100 : undefined}
             tone={glassTone}
-            className="relative overflow-hidden"
+            data-tone-glass-skip=""
+            className={toneCn(
+              "relative",
+              isExpanded ? "rounded-[24px]" : "rounded-[var(--tone-radius-pill)]"
+            )}
           >
+            <div
+              className={toneCn(
+                "overflow-hidden",
+                isExpanded ? "rounded-[24px]" : "rounded-[var(--tone-radius-pill)]"
+              )}
+            >
             <div
               role="status"
               aria-live="polite"
@@ -732,6 +745,7 @@ export function ToneDynamicPill({
               <button
                 type="button"
                 disabled={!canExpand}
+                data-tone-glass-item={canExpand ? "" : undefined}
                 aria-expanded={canExpand ? isExpanded : undefined}
                 aria-label={
                   canExpand
@@ -799,6 +813,7 @@ export function ToneDynamicPill({
                   </span>
                   <button
                     type="button"
+                    data-tone-glass-item=""
                     onClick={() => selectQueueIndex(activeQueueIndex - 1)}
                     aria-label={isZh ? "上一个任务" : "Previous task"}
                     className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
@@ -807,6 +822,7 @@ export function ToneDynamicPill({
                   </button>
                   <button
                     type="button"
+                    data-tone-glass-item=""
                     onClick={() => selectQueueIndex(activeQueueIndex + 1)}
                     aria-label={isZh ? "下一个任务" : "Next task"}
                     className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
@@ -931,6 +947,7 @@ export function ToneDynamicPill({
                               <button
                                 key={item.id}
                                 type="button"
+                                data-tone-glass-item=""
                                 onClick={() => selectQueueIndex(idx)}
                                 className={toneCn(
                                   "tone-focus flex w-full cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] border px-2 py-1.5 text-left transition-colors duration-[var(--tone-dur-micro)]",
@@ -979,7 +996,8 @@ export function ToneDynamicPill({
                 </motion.div>
               )}
             </AnimatePresence>
-          </ToneGlass>
+            </div>
+          </ToneLiquidSurface>
         </motion.div>
       )}
     </AnimatePresence>
@@ -992,6 +1010,7 @@ export function ToneDynamicPill({
   return (
     <TonePortal viewport>
       <div
+        data-tone-glass-skip=""
         className={toneCn(
           "pointer-events-none fixed inset-x-0 z-[var(--tone-z-toast)] flex justify-center px-4",
           position === "top"
@@ -1278,15 +1297,17 @@ export function ToneSelectionToolbar({
               }
               e.preventDefault();
             }}
+            data-tone-glass-skip=""
             className="z-[var(--tone-z-popover)]"
           >
-            <ToneGlass
-              variant="regular"
-              rounded="pill"
+            <ToneLiquidSurface
+              preset="pill"
               interactive={!reduced}
-              frost={frost}
+              cursorLight={!reduced}
+              frost={frost !== undefined ? frost / 100 : undefined}
               tone={glassTone}
-              className="flex items-center gap-0.5 px-1.5 py-1"
+              data-tone-glass-skip=""
+              className="flex items-center gap-0.5 rounded-[var(--tone-radius-pill)] px-1.5 py-1"
             >
               <AnimatePresence mode="wait" initial={false}>
                 {activeInputAction?.inlineInput ? (
@@ -1304,6 +1325,7 @@ export function ToneSelectionToolbar({
                   >
                     <button
                       type="button"
+                      data-tone-glass-item=""
                       onClick={() => {
                         triggerToneSound("tick");
                         setActiveInputAction(null);
@@ -1350,6 +1372,7 @@ export function ToneSelectionToolbar({
                     <button
                       type="button"
                       disabled={!inputValue.trim()}
+                      data-tone-glass-item=""
                       onClick={handleSubmitInlineInput}
                       style={{ fontSize: "var(--tone-text-xs)" }}
                       className={toneCn(
@@ -1387,6 +1410,7 @@ export function ToneSelectionToolbar({
                         <button
                           type="button"
                           disabled={action.disabled}
+                          data-tone-glass-item=""
                           onClick={() => {
                             if (action.disabled) return;
                             triggerToneHaptic("selection");
@@ -1425,7 +1449,7 @@ export function ToneSelectionToolbar({
                   </motion.div>
                 )}
               </AnimatePresence>
-            </ToneGlass>
+            </ToneLiquidSurface>
           </motion.div>
         )}
       </AnimatePresence>

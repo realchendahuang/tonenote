@@ -26,7 +26,7 @@ function ProgressDemo({ locale }: { locale: Locale }) {
   const done = value >= 100;
 
   return (
-    <div className="w-full max-w-md rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+    <div className="w-full max-w-md rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
         <div>
           <div className="text-xs font-semibold text-[var(--tone-ink)]">
@@ -59,7 +59,7 @@ function ProgressDemo({ locale }: { locale: Locale }) {
         <span className="font-mono text-[11px] text-[var(--tone-ink-muted)]">
           {value === 100 ? "87 / 87" : `${Math.round((value / 100) * 87)} / 87`}
         </span>
-        <div className="inline-flex items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5">
+        <div className="inline-flex items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
           <button
             type="button"
             onClick={() => setValue((v) => Math.max(0, v - 15))}
@@ -77,7 +77,7 @@ function ProgressDemo({ locale }: { locale: Locale }) {
           <button
             type="button"
             onClick={() => setValue(done ? 42 : 100)}
-            className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-xs font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+            className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-xs font-medium text-[var(--tone-ink)]"
           >
             {done ? (isZh ? "重置" : "Reset") : "100%"}
           </button>
@@ -97,7 +97,7 @@ function MeterDemo({ locale }: { locale: Locale }) {
   ] as const;
 
   return (
-    <div className="w-full max-w-md rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+    <div className="w-full max-w-md rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
         <span className="text-xs font-semibold text-[var(--tone-ink)]">
           {isZh ? "节点资源配额" : "Node Resource Quota"}
@@ -122,7 +122,7 @@ function MeterDemo({ locale }: { locale: Locale }) {
         />
       </div>
       <div className="mt-4 flex justify-center">
-        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5">
+        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
           {presets.map((preset) => {
             const active = usage === preset.value;
             return (
@@ -151,7 +151,7 @@ function SpinnerDemo({ locale }: { locale: Locale }) {
   const [busy, setBusy] = React.useState(true);
 
   return (
-    <div className="w-full max-w-md space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+    <div className="w-full max-w-md space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <ToneSpinner size="sm" locale={locale} />
@@ -205,7 +205,7 @@ function SkeletonDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-md space-y-3">
       <div className="flex justify-center">
-        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5">
+        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
           <button
             type="button"
             onClick={() => setLoading(true)}
@@ -230,7 +230,7 @@ function SkeletonDemo({ locale }: { locale: Locale }) {
           </button>
         </div>
       </div>
-      <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+      <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
         {loading ? (
           <div className="space-y-3">
             <div className="flex items-center gap-3">
@@ -303,31 +303,34 @@ function BannerDemo({ locale }: { locale: Locale }) {
 }
 
 function ToasterDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
   return (
     <ToneToaster position="bottom-right">
-      <div className="flex flex-wrap items-center justify-center gap-2">
+      <div className="flex flex-wrap items-center justify-center gap-2.5 py-6">
         <ToneButton
-          variant="primary"
-          size="sm"
-          onClick={() => toneToast.success(locale === "zh" ? "配置已保存" : "Settings saved")}
+          variant="glass"
+          className="h-10 rounded-full px-5"
+          onClick={() =>
+            toneToast.success(isZh ? "配置已保存" : "Settings saved", {
+              description: isZh ? "更改已同步至边缘节点" : "Changes synced to edge nodes",
+            })
+          }
         >
-          {locale === "zh" ? "成功通知" : "Success"}
+          {isZh ? "触发通知" : "Show toast"}
         </ToneButton>
         <ToneButton
-          variant="outline"
-          size="sm"
-          onClick={() => toneToast.info(locale === "zh" ? "已开始后台构建" : "Build queued")}
+          variant="primary"
+          className="h-10 rounded-full !bg-[#0088ff] px-5 !text-white"
+          onClick={() => toneToast.info(isZh ? "已开始后台构建" : "Build queued")}
         >
-          {locale === "zh" ? "信息通知" : "Info"}
+          {isZh ? "信息提示" : "Info"}
         </ToneButton>
         <ToneButton
           variant="destructive"
-          size="sm"
-          onClick={() =>
-            toneToast.error(locale === "zh" ? "部署失败，请检查日志" : "Deployment failed")
-          }
+          className="h-10 rounded-full px-5"
+          onClick={() => toneToast.error(isZh ? "部署失败，请检查日志" : "Deployment failed")}
         >
-          {locale === "zh" ? "错误通知" : "Error"}
+          {isZh ? "错误警告" : "Error"}
         </ToneButton>
       </div>
     </ToneToaster>
@@ -366,7 +369,7 @@ function StatusViewDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-md space-y-4">
       <div className="flex justify-center">
-        <div className="inline-flex flex-wrap rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5">
+        <div className="inline-flex flex-wrap rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
           {(["404", "500", "offline", "rate-limited"] as const).map((kind) => {
             const active = status === kind;
             return (
@@ -408,7 +411,7 @@ function ProgressRingDemo({ locale }: { locale: Locale }) {
   const [indeterminate, setIndeterminate] = React.useState(false);
 
   return (
-    <div className="w-full max-w-md space-y-4 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+    <div className="w-full max-w-md space-y-4 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3.5">
           <ToneProgressRing
@@ -450,7 +453,7 @@ function ProgressRingDemo({ locale }: { locale: Locale }) {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] pt-3">
-        <div className="inline-flex items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5">
+        <div className="inline-flex items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
           {([28, 62, 78, 100] as const).map((pct) => (
             <button
               key={pct}
@@ -506,18 +509,18 @@ function CalloutDemo({ locale }: { locale: Locale }) {
   const copyMap: Record<ToneCalloutVariant, { body: string; cite?: string }> = {
     note: {
       body: isZh
-        ? "所有 L1 原子组件均基于 @base-ui/react 无障碍原语构建，默认继承 Zinc 纸面令牌。"
-        : "All L1 primitives build on @base-ui/react accessibility primitives and inherit Zinc paper tokens.",
+        ? "所有 L1 原子组件均基于 @base-ui/react 无障碍原语构建，控件内置 WebGL2 物理光学与无障碍降级。"
+        : "All L1 primitives build on @base-ui/react accessibility primitives and share the 4-tier Liquid Glass architecture.",
     },
     tip: {
       body: isZh
-        ? "按需安装独立切片（如 button、time-picker）可将客户端增量控制在数 KB 级别。"
-        : "Install standalone slices (such as button or time-picker) to keep client bundles minimal.",
+        ? "按需安装独立切片（如 button、switch、slider）即可自动携带核心光学玻璃引擎。"
+        : "Install standalone slices (such as button, switch, or slider) with automatic core Liquid Glass dependencies.",
     },
     important: {
       body: isZh
-        ? "液态玻璃材质仅用于浮空导航与浮层控件，正文字面始终保持高对比不透明纸面。"
-        : "Reserve Liquid Glass for floating chrome and overlays; keep reading surfaces opaque paper.",
+        ? "通过空间光场画布（.tone-liquid-canvas）与四级玻璃层级统一全界面景深，并在降低透明度偏好下自动切换无障碍实色。"
+        : "Unify depth across the entire interface via .tone-liquid-canvas and 4 glass tiers, with automatic solid fallback for reduced transparency.",
     },
     warning: {
       body: isZh
@@ -540,7 +543,7 @@ function CalloutDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-lg space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex flex-wrap items-center gap-0.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-recessed)] p-0.5">
+        <div className="inline-flex flex-wrap items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
           {variants.map((v) => (
             <button
               key={v}
@@ -708,7 +711,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <ToasterDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex w-44 items-center justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[10px] shadow-[var(--tone-shadow-sm)]">
+      <div className="flex w-44 items-center justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[10px]">
         <span className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-[var(--tone-success)]" />
           <span className="font-medium text-[var(--tone-ink)]">Settings saved</span>
@@ -747,7 +750,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <ProgressDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5">
         <ToneProgress value={68} tone="accent" label="Sync" showValue size="sm" />
       </div>
     ),
@@ -787,7 +790,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <MeterDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 space-y-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 shadow-[var(--tone-shadow-xs)]">
+      <div className="w-44 space-y-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5">
         <ToneMeter value={42} max={100} tone="auto" size="sm" />
         <ToneMeter value={88} max={100} tone="auto" size="sm" />
       </div>
@@ -830,7 +833,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <SpinnerDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex w-44 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex w-44 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
         <div className="flex items-center gap-2">
           <ToneSpinner size="sm" />
           <span className="text-[11px] font-medium text-[var(--tone-ink)]">Syncing…</span>
@@ -877,7 +880,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <SkeletonDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex w-44 items-center gap-2.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex w-44 items-center gap-2.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5">
         <ToneSkeleton className="h-8 w-8 shrink-0" rounded="full" />
         <div className="flex-1 space-y-1.5">
           <ToneSkeleton className="h-2.5 w-4/5" />
@@ -923,7 +926,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <EmptyStateDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex w-44 flex-col items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5 text-center shadow-[var(--tone-shadow-xs)]">
+      <div className="flex w-44 flex-col items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5 text-center">
         <span className="flex h-6 w-6 items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]">
           <Inbox className="h-3.5 w-3.5" />
         </span>
@@ -969,7 +972,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <StatusViewDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex w-44 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex w-44 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
         <div className="text-left">
           <div className="font-mono text-sm font-semibold text-[var(--tone-ink)]">404</div>
           <div className="font-mono text-[9px] text-[var(--tone-ink-faint)]">req_94f2a8c</div>
@@ -1044,7 +1047,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <ProgressRingDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex items-center gap-3 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 py-2 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex items-center gap-3 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 py-2">
         <ToneProgressRing value={78} size="md" tone="auto" showValue />
         <div className="text-left">
           <div className="text-[10px] font-semibold text-[var(--tone-ink)]">Health</div>
@@ -1115,7 +1118,7 @@ export function Example() {
       <div className="w-44 rounded-[var(--tone-radius-md)] border border-l-2 border-[var(--tone-info-border)] border-l-[var(--tone-info)] bg-[var(--tone-info-soft)] px-2.5 py-2 text-left">
         <div className="text-[10px] font-semibold text-[var(--tone-info-ink)]">Note</div>
         <div className="mt-0.5 text-[9px] text-[var(--tone-ink-secondary)]">
-          Paper tokens active.
+          Liquid Glass tokens active.
         </div>
       </div>
     ),

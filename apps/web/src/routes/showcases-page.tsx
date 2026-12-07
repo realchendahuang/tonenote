@@ -87,7 +87,7 @@ export function ShowcasesPage({ initialScene }: { initialScene?: string }) {
           </h1>
           <span
             style={{ fontFamily: "var(--tone-font-mono)" }}
-            className="tone-tabular rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--tone-ink-muted)]"
+            className="tone-tabular rounded-full border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 text-xs font-medium text-[var(--tone-ink-secondary)]"
           >
             {SHOWCASE_SCENES.length}
           </span>

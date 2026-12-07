@@ -3,31 +3,119 @@
 import * as React from "react";
 import { toneCn } from "./cn";
 
+export type ToneGlassGlintMode = "press" | "hover" | "both";
+
 /**
- * Zero-rerender pointer specular glint handler for Liquid Glass controls.
- * Writes `--tone-glint-x`, `--tone-glint-y`, `--tone-glint-o` directly to element style on fine pointers.
+ * Zero-rerender optical glint & press-glow handler for Liquid Glass controls.
+ * - `"press"` (default, restrained Apple GLOW rule): never chases a resting pointer; fires a
+ *   localized luminance burst at the press landing point (`pointerdown` / `Space` / `Enter`) and
+ *   fades cleanly on release.
+ * - `"hover"`: tracks fine pointers softly on hover.
+ * - `"both"`: subtle hover sheen plus full press burst.
  */
-export function useToneGlassGlint(enabled = true) {
+export function useToneGlassGlint(
+  enabled = true,
+  options: { mode?: ToneGlassGlintMode } = {}
+) {
+  const mode = options.mode ?? "press";
+  const allowHover = mode === "hover" || mode === "both";
+  const allowPress = mode === "press" || mode === "both";
+
+  const setPoint = React.useCallback((el: HTMLElement, clientX: number, clientY: number) => {
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const x = Math.round(((clientX - rect.left) / rect.width) * 1000) / 10;
+    const y = Math.round(((clientY - rect.top) / rect.height) * 1000) / 10;
+    el.style.setProperty("--tone-glint-x", `${x}%`);
+    el.style.setProperty("--tone-glint-y", `${y}%`);
+  }, []);
+
   const onPointerMove = React.useCallback(
     (e: React.PointerEvent<HTMLElement>) => {
-      if (!enabled || e.pointerType !== "mouse") return;
+      if (!enabled || !allowHover || e.pointerType !== "mouse") return;
       const el = e.currentTarget;
-      const rect = el.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      const x = Math.round(((e.clientX - rect.left) / rect.width) * 1000) / 10;
-      const y = Math.round(((e.clientY - rect.top) / rect.height) * 1000) / 10;
-      el.style.setProperty("--tone-glint-x", `${x}%`);
-      el.style.setProperty("--tone-glint-y", `${y}%`);
+      setPoint(el, e.clientX, e.clientY);
+      el.style.setProperty("--tone-glint-o", "0.55");
+    },
+    [enabled, allowHover, setPoint]
+  );
+
+  const onPointerDown = React.useCallback(
+    (e: React.PointerEvent<HTMLElement>) => {
+      if (!enabled || !allowPress || e.button !== 0) return;
+      const el = e.currentTarget;
+      setPoint(el, e.clientX, e.clientY);
+      el.dataset.toneGlassPress = "true";
       el.style.setProperty("--tone-glint-o", "1");
     },
-    [enabled]
+    [enabled, allowPress, setPoint]
+  );
+
+  const releasePress = React.useCallback(
+    (el: HTMLElement) => {
+      delete el.dataset.toneGlassPress;
+      if (!allowHover) {
+        el.style.setProperty("--tone-glint-o", "0");
+      }
+    },
+    [allowHover]
+  );
+
+  const onPointerUp = React.useCallback(
+    (e: React.PointerEvent<HTMLElement>) => {
+      releasePress(e.currentTarget);
+    },
+    [releasePress]
+  );
+
+  const onPointerCancel = React.useCallback(
+    (e: React.PointerEvent<HTMLElement>) => {
+      releasePress(e.currentTarget);
+    },
+    [releasePress]
   );
 
   const onPointerLeave = React.useCallback((e: React.PointerEvent<HTMLElement>) => {
+    delete e.currentTarget.dataset.toneGlassPress;
     e.currentTarget.style.setProperty("--tone-glint-o", "0");
   }, []);
 
-  return { onPointerMove, onPointerLeave };
+  const onKeyDown = React.useCallback(
+    (e: React.KeyboardEvent<HTMLElement>) => {
+      if (!enabled || !allowPress || e.repeat) return;
+      if (e.key !== " " && e.key !== "Enter") return;
+      const el = e.currentTarget;
+      el.style.setProperty("--tone-glint-x", "50%");
+      el.style.setProperty("--tone-glint-y", "50%");
+      el.dataset.toneGlassPress = "true";
+      el.style.setProperty("--tone-glint-o", "1");
+    },
+    [enabled, allowPress]
+  );
+
+  const onKeyUp = React.useCallback(
+    (e: React.KeyboardEvent<HTMLElement>) => {
+      if (e.key !== " " && e.key !== "Enter") return;
+      releasePress(e.currentTarget);
+    },
+    [releasePress]
+  );
+
+  const onBlur = React.useCallback((e: React.FocusEvent<HTMLElement>) => {
+    delete e.currentTarget.dataset.toneGlassPress;
+    e.currentTarget.style.setProperty("--tone-glint-o", "0");
+  }, []);
+
+  return {
+    onPointerMove,
+    onPointerDown,
+    onPointerUp,
+    onPointerCancel,
+    onPointerLeave,
+    onKeyDown,
+    onKeyUp,
+    onBlur,
+  };
 }
 
 /* Zero-dependency Snell's Law convex bezel displacement map (opt-in Chromium native backdrop refraction) */
@@ -53,11 +141,44 @@ function getToneSnellLut(): Float32Array {
 }
 
 /**
- * Tracks whether the current subtree is already mounted inside a Liquid Glass surface
- * (`ToneGlass`, `ToneDialog`, `ToneSheet`, `ToneDrawer`, `ToneCommandDialog`, `ToneMorphCard`).
- * Nested glass surfaces automatically degrade to `data-tone-surface="solid"` to prevent glass-on-glass stacking.
+ * Legacy boolean context tracking whether the current subtree is inside an elevated
+ * floating Liquid Glass overlay (`ToneDialog`, `ToneSheet`, `TonePopover`, `ToneGlass` floating).
+ * Preserved for 100% backward compatibility with all overlay primitives.
  */
 export const ToneGlassSurfaceContext = React.createContext<boolean>(false);
+
+export type ToneGlassTier = "substrate" | "vessel" | "lens" | "floating";
+export type ToneGlassSurfaceLevel = ToneGlassTier | "none";
+
+/**
+ * Tier-aware Liquid Glass context distinguishing structural/container glass
+ * (`"substrate"` / `"vessel"`) from focal interactive lenses (`"lens"`) and elevated
+ * floating chrome (`"floating"`), so interactive controls inside glass cards never lose
+ * their WebGL2 / Snell liquid refraction.
+ */
+export const ToneGlassTierContext = React.createContext<ToneGlassSurfaceLevel>("none");
+
+export interface ToneGlassContextState {
+  tier: ToneGlassSurfaceLevel;
+  insideGlass: boolean;
+  isInsideContainer: boolean;
+  isInsideFloating: boolean;
+  isInsideLens: boolean;
+}
+
+export function useToneGlassContext(): ToneGlassContextState {
+  const legacyFloating = React.useContext(ToneGlassSurfaceContext);
+  const tier = React.useContext(ToneGlassTierContext);
+  const resolvedTier: ToneGlassSurfaceLevel =
+    tier !== "none" ? tier : legacyFloating ? "floating" : "none";
+  return {
+    tier: resolvedTier,
+    insideGlass: resolvedTier !== "none",
+    isInsideContainer: resolvedTier === "substrate" || resolvedTier === "vessel",
+    isInsideFloating: resolvedTier === "floating",
+    isInsideLens: resolvedTier === "lens",
+  };
+}
 
 function isChromiumSvgBackdropSupported(): boolean {
   if (typeof window === "undefined" || typeof navigator === "undefined") return false;
@@ -115,10 +236,18 @@ function buildToneSnellMap(
   const hy = ch / 2;
   const ix = hx - cr;
   const iy = hy - cr;
+  // Decoupled smooth refraction field radius (field vs. shape):
+  // When a box has tight corners (cr < cb), computing bend direction from a virtual field whose
+  // corner radius is at least `cb` eliminates harsh 45° diagonal crease seams inside square cards.
+  const fieldR = Math.min(hx, hy, Math.max(cr, cb));
+  const fix = hx - fieldR;
+  const fiy = hy - fieldR;
+  const decoupleField = fieldR > cr + 0.5;
 
   for (let y = 0; y < ch; y++) {
     const py = y + 0.5 - hy;
     const qy = Math.abs(py) - iy;
+    const fqy = Math.abs(py) - fiy;
     for (let x = 0; x < cw; x++) {
       const px = x + 0.5 - hx;
       const qx = Math.abs(px) - ix;
@@ -160,6 +289,22 @@ function buildToneSnellMap(
       let rv = 128;
       let gv = 128;
       if (distIn > 0 && distIn < cb) {
+        if (decoupleField) {
+          const fqx = Math.abs(px) - fix;
+          if (fqx > 0 && fqy > 0) {
+            const flen = Math.hypot(fqx, fqy);
+            if (flen > 1e-5) {
+              nx = (px < 0 ? -1 : 1) * (fqx / flen);
+              ny = (py < 0 ? -1 : 1) * (fqy / flen);
+            }
+          } else if (fqx > fqy) {
+            nx = px < 0 ? -1 : 1;
+            ny = 0;
+          } else {
+            nx = 0;
+            ny = py < 0 ? -1 : 1;
+          }
+        }
         const mag = lut[Math.min(lut.length - 1, Math.floor((distIn / cb) * lut.length))];
         rv = Math.max(0, Math.min(255, Math.round(128 - nx * mag * 127)));
         gv = Math.max(0, Math.min(255, Math.round(128 - ny * mag * 127)));
@@ -184,7 +329,8 @@ function buildToneSnellMap(
 export type ToneGlassVariant = "regular" | "clear" | "elevated";
 export type ToneGlassRadius = "md" | "lg" | "xl" | "2xl" | "pill";
 export type ToneGlassClarity = "clear" | "regular" | "frosted" | "tinted";
-export type ToneGlassOptical = "neutral" | "refraction";
+export type ToneGlassOptical = "liquid" | "refraction" | "neutral";
+export type ToneGlassPreset = "clear" | "tinted" | "card" | "dialog" | "pill";
 
 export interface ToneGlassOptics {
   frost: number;
@@ -202,20 +348,19 @@ export interface ToneGlassOptics {
 
 /**
  * Single-source optical clarity curve — 1:1 aligned with `tokens.css` `[data-tone-glass-clarity]`.
- * Neutral optical defaults (`dispersionPx: 0`) keep floating chrome pure and cross-browser consistent;
- * `svgBlur` is calibrated at ~0.5x `blurPx` so opt-in `optical="refraction"` matches CSS `backdrop-filter`.
+ * Clean achromatic Snell bezel refraction with subtle physical edge calibration (zero garish RGB haze).
  */
 export const TONE_GLASS_CLARITY_STOPS: ReadonlyArray<ToneGlassOptics & { id: ToneGlassClarity }> = [
-  { id: "clear", clarity: "clear", frost: 0, blurPx: 6, barBlurPx: 14, svgBlur: 3, refractionScale: 24, dispersionPx: 0, saturate: 2.0, tintPercent: 22, barTintPercent: 48, sheenPercent: 34 },
-  { id: "regular", clarity: "regular", frost: 33, blurPx: 14, barBlurPx: 22, svgBlur: 7, refractionScale: 18, dispersionPx: 0, saturate: 1.95, tintPercent: 44, barTintPercent: 74, sheenPercent: 44 },
-  { id: "frosted", clarity: "frosted", frost: 67, blurPx: 24, barBlurPx: 28, svgBlur: 12, refractionScale: 10, dispersionPx: 0, saturate: 1.65, tintPercent: 68, barTintPercent: 84, sheenPercent: 54 },
-  { id: "tinted", clarity: "tinted", frost: 100, blurPx: 34, barBlurPx: 38, svgBlur: 17, refractionScale: 4, dispersionPx: 0, saturate: 1.35, tintPercent: 86, barTintPercent: 92, sheenPercent: 64 },
+  { id: "clear", clarity: "clear", frost: 0, blurPx: 4, barBlurPx: 14, svgBlur: 0.5, refractionScale: 24, dispersionPx: 0.12, saturate: 1.5, tintPercent: 18, barTintPercent: 46, sheenPercent: 34 },
+  { id: "regular", clarity: "regular", frost: 33, blurPx: 10, barBlurPx: 18, svgBlur: 4, refractionScale: 18, dispersionPx: 0.12, saturate: 1.5, tintPercent: 52, barTintPercent: 72, sheenPercent: 40 },
+  { id: "frosted", clarity: "frosted", frost: 67, blurPx: 18, barBlurPx: 24, svgBlur: 8.5, refractionScale: 12, dispersionPx: 0, saturate: 1.48, tintPercent: 72, barTintPercent: 82, sheenPercent: 46 },
+  { id: "tinted", clarity: "tinted", frost: 100, blurPx: 28, barBlurPx: 32, svgBlur: 12, refractionScale: 6, dispersionPx: 0, saturate: 1.4, tintPercent: 86, barTintPercent: 90, sheenPercent: 50 },
 ];
 
 /**
- * Interpolates continuous optical blur, tint opacity, saturation, and opt-in Snell bezel refraction
- * across Apple's 4 Liquid Glass clarity stops (Clear -> Regular -> Frosted -> Tinted).
- * RGB chromatic dispersion defaults to `0` (pure neutral optics).
+ * Interpolates continuous optical blur, tint opacity, saturation, Snell bezel refraction,
+ * and refined prismatic edge dispersion across Tone UI's 4 Liquid Glass clarity stops
+ * (Clear -> Regular -> Frosted -> Tinted).
  */
 export function resolveToneGlassOptics(frostInput: number): ToneGlassOptics {
   const frost = Math.max(0, Math.min(100, Number.isFinite(frostInput) ? frostInput : 33));
@@ -243,7 +388,7 @@ export function resolveToneGlassOptics(frostInput: number): ToneGlassOptics {
     barBlurPx: Math.round(lerp(lo.barBlurPx, hi.barBlurPx)),
     svgBlur: Number(lerp(lo.svgBlur, hi.svgBlur).toFixed(2)),
     refractionScale: Math.round(lerp(lo.refractionScale, hi.refractionScale)),
-    dispersionPx: Number(lerp(lo.dispersionPx, hi.dispersionPx).toFixed(1)),
+    dispersionPx: Number(lerp(lo.dispersionPx, hi.dispersionPx).toFixed(2)),
     saturate: Number(lerp(lo.saturate, hi.saturate).toFixed(2)),
     tintPercent: Math.round(lerp(lo.tintPercent, hi.tintPercent)),
     barTintPercent: Math.round(lerp(lo.barTintPercent, hi.barTintPercent)),
@@ -255,16 +400,28 @@ const TONE_REFRACTION_SPEC: Record<
   ToneGlassVariant,
   { scale: number; blur: number; dispersion: number; sat: string }
 > = {
-  clear: { scale: 24, blur: 3, dispersion: 0, sat: "2" },
-  regular: { scale: 18, blur: 7, dispersion: 0, sat: "1.95" },
-  elevated: { scale: 12, blur: 10, dispersion: 0, sat: "1.7" },
+  clear: { scale: 24, blur: 0.5, dispersion: 0.12, sat: "1.5" },
+  regular: { scale: 18, blur: 4.5, dispersion: 0.12, sat: "1.5" },
+  elevated: { scale: 14, blur: 8.5, dispersion: 0, sat: "1.5" },
+};
+
+const TONE_TIER_REFRACTION_SPEC: Record<
+  ToneGlassTier,
+  { scale: number; blur: number; dispersion: number; sat: string; bezel: number }
+> = {
+  substrate: { scale: 10, blur: 10, dispersion: 0, sat: "1.4", bezel: 24 },
+  vessel: { scale: 16, blur: 3, dispersion: 0, sat: "1.5", bezel: 22 },
+  lens: { scale: 24, blur: 0.5, dispersion: 0.12, sat: "1.5", bezel: 20 },
+  floating: { scale: 18, blur: 9.5, dispersion: 0, sat: "1.5", bezel: 24 },
 };
 
 export function useToneLiquidRefraction(
   ref: React.RefObject<HTMLElement | null>,
   options: {
     enabled?: boolean;
+    tier?: ToneGlassTier;
     variant?: ToneGlassVariant;
+    optical?: ToneGlassOptical;
     bezelWidth?: number;
     strength?: number;
     dispersion?: number;
@@ -275,21 +432,25 @@ export function useToneLiquidRefraction(
 ) {
   const {
     enabled = true,
+    tier,
     variant = "regular",
-    bezelWidth = 26,
+    optical = "refraction",
+    bezelWidth,
     strength,
     dispersion,
     blur,
     saturate,
     shapeKey,
   } = options;
-  const insideGlass = React.useContext(ToneGlassSurfaceContext);
+  const glassCtx = useToneGlassContext();
   const filterId = `tn-lg-${React.useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const [box, setBox] = React.useState({ w: 0, h: 0, r: 16, squircle: false });
   const [dispUrl, setDispUrl] = React.useState<string | null>(null);
   const [browserSupported] = React.useState(isChromiumSvgBackdropSupported);
   const [opticsRestricted, setOpticsRestricted] = React.useState(isGlassOpticsRestricted);
   const [surfaceDisabled, setSurfaceDisabled] = React.useState(false);
+
+  const allowNestedLens = tier === "lens";
 
   React.useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
@@ -323,10 +484,12 @@ export function useToneLiquidRefraction(
       const hasSolidOptOut = Boolean(
         el.closest('[data-tone-surface="solid"], [data-tone-surface="crisp"]')
       );
-      const hasGlassAncestor = Boolean(
-        el.parentElement?.closest('[data-tone-glass-surface="true"]')
-      );
-      setSurfaceDisabled(hasSolidOptOut || hasGlassAncestor);
+      // Only suppress redundant double SVG refraction when a non-lens glass sits inside a floating chrome overlay.
+      // Interactive lenses and elements inside container glass (substrate / vessel) retain full Snell refraction!
+      const hasFloatingAncestor =
+        !allowNestedLens &&
+        Boolean(el.parentElement?.closest('[data-tone-glass-surface="true"]'));
+      setSurfaceDisabled(hasSolidOptOut || hasFloatingAncestor);
     };
 
     checkSurface();
@@ -348,16 +511,19 @@ export function useToneLiquidRefraction(
       });
     }
     return () => observer.disconnect();
-  }, [ref, enabled, insideGlass]);
+  }, [ref, enabled, allowNestedLens, glassCtx.isInsideFloating]);
 
   const effectiveEnabled = Boolean(
     enabled &&
       browserSupported &&
       !opticsRestricted &&
-      !insideGlass &&
+      (allowNestedLens || !glassCtx.isInsideFloating) &&
       !surfaceDisabled &&
       canUseToneSvgBackdrop()
   );
+
+  const spec = tier ? TONE_TIER_REFRACTION_SPEC[tier] : TONE_REFRACTION_SPEC[variant];
+  const resolvedBezelWidth = bezelWidth ?? (tier ? TONE_TIER_REFRACTION_SPEC[tier].bezel : 24);
 
   React.useEffect(() => {
     if (!effectiveEnabled) {
@@ -406,15 +572,19 @@ export function useToneLiquidRefraction(
     }
     let rafId = 0;
     rafId = window.requestAnimationFrame(() => {
-      setDispUrl(buildToneSnellMap(box.w, box.h, box.r, bezelWidth, box.squircle));
+      setDispUrl(buildToneSnellMap(box.w, box.h, box.r, resolvedBezelWidth, box.squircle));
     });
     return () => window.cancelAnimationFrame(rafId);
-  }, [effectiveEnabled, box.w, box.h, box.r, box.squircle, bezelWidth]);
+  }, [effectiveEnabled, box.w, box.h, box.r, box.squircle, resolvedBezelWidth]);
 
   const active = Boolean(effectiveEnabled && dispUrl && box.w > 0);
-  const spec = TONE_REFRACTION_SPEC[variant];
-  const scale = strength ?? spec.scale;
-  const resolvedDispersion = Math.max(0, dispersion ?? spec.dispersion);
+  const liquidBoost = optical === "liquid" ? 1.25 : 1;
+  const baseScale = strength ?? spec.scale;
+  const scale = Number((baseScale * liquidBoost).toFixed(2));
+  const resolvedDispersion = Math.max(
+    0,
+    Number(((dispersion ?? spec.dispersion) * (optical === "liquid" ? 1.3 : 1)).toFixed(2))
+  );
   const resolvedBlur = blur ?? spec.blur;
   const resolvedSat = saturate !== undefined ? String(saturate) : spec.sat;
   const useRgbDispersion = resolvedDispersion >= 0.4 && scale > 0;
@@ -499,6 +669,13 @@ const GLASS_VARIANT_CLASS: Record<ToneGlassVariant, string> = {
   elevated: "tone-glass-elevated",
 };
 
+const GLASS_TIER_CLASS: Record<ToneGlassTier, string> = {
+  substrate: "tone-glass-substrate",
+  vessel: "tone-glass-vessel",
+  lens: "tone-glass-lens",
+  floating: "tone-glass-floating",
+};
+
 const GLASS_RADIUS_CLASS: Record<ToneGlassRadius, string> = {
   md: "rounded-[var(--tone-radius-md)]",
   lg: "rounded-[var(--tone-radius-lg)]",
@@ -510,77 +687,121 @@ const GLASS_RADIUS_CLASS: Record<ToneGlassRadius, string> = {
 const GLASS_TONE_VARS: Record<"dark" | "light", Record<string, string>> = {
   dark: {
     "--tone-ink": "#fafafa",
-    "--tone-ink-secondary": "#e4e4e7",
-    "--tone-ink-muted": "rgba(250, 250, 250, 0.78)",
-    "--tone-bg-hover": "rgba(255, 255, 255, 0.14)",
-    "--tone-glass-tint-base": "#0e0e12",
-    "--tone-glass-bg": "rgba(14, 14, 18, 0.5)",
-    "--tone-glass-bg-clear": "rgba(14, 14, 18, 0.28)",
-    "--tone-glass-bg-elevated": "rgba(14, 14, 18, 0.76)",
-    "--tone-glass-border": "rgba(255, 255, 255, 0.11)",
-    "--tone-glass-specular": "rgba(255, 255, 255, 0.34)",
-    "--tone-glass-specular-mid": "rgba(255, 255, 255, 0.035)",
-    "--tone-glass-specular-bottom": "rgba(255, 255, 255, 0.16)",
+    "--tone-ink-secondary": "#e0e0e6",
+    "--tone-ink-muted": "rgba(250, 250, 250, 0.74)",
+    "--tone-bg-hover": "rgba(255, 255, 255, 0.1)",
+    "--tone-glass-tint-base": "#141518",
+    "--tone-glass-bg": "rgba(24, 25, 28, 0.66)",
+    "--tone-glass-bg-clear": "rgba(24, 25, 28, 0.34)",
+    "--tone-glass-bg-elevated": "rgba(28, 29, 34, 0.78)",
+    "--tone-glass-substrate-bg": "rgba(13, 14, 16, 0.86)",
+    "--tone-glass-vessel-bg": "rgba(40, 40, 42, 0.64)",
+    "--tone-glass-lens-bg": "rgba(28, 29, 34, 0.56)",
+    "--tone-glass-floating-bg": "rgba(14, 15, 18, 0.78)",
+    "--tone-glass-border": "rgba(255, 255, 255, 0.14)",
+    "--tone-glass-specular": "rgba(255, 255, 255, 0.42)",
+    "--tone-glass-specular-mid": "rgba(255, 255, 255, 0.08)",
+    "--tone-glass-specular-bottom": "rgba(255, 255, 255, 0.2)",
     "--tone-glass-glint": "rgba(255, 255, 255, 0.24)",
+    "--tone-glass-press-glow": "rgba(255, 255, 255, 0.36)",
     "--tone-glass-shadow":
-      "0 16px 40px -10px rgba(0, 0, 0, 0.64), 0 4px 12px -2px rgba(0, 0, 0, 0.36), inset 0 1px 0.5px rgba(255, 255, 255, 0.16), inset 0 -0.5px 1px rgba(255, 255, 255, 0.05)",
+      "0 20px 48px -10px rgba(0, 0, 0, 0.62), 0 4px 12px -2px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.2)",
     "--tone-glass-shadow-sm":
-      "0 6px 20px -6px rgba(0, 0, 0, 0.48), 0 2px 6px rgba(0, 0, 0, 0.28), inset 0 0.75px 0.5px rgba(255, 255, 255, 0.14), inset 0 -0.5px 0.5px rgba(255, 255, 255, 0.04)",
-    "--tone-bg-popover": "#1d1d22",
+      "0 6px 18px -5px rgba(0, 0, 0, 0.48), 0 1.5px 4px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18)",
+    "--tone-bg-popover": "#141519",
   },
   light: {
     "--tone-ink": "#09090b",
     "--tone-ink-secondary": "#3f3f46",
     "--tone-ink-muted": "#52525b",
-    "--tone-bg-hover": "rgba(9, 9, 11, 0.06)",
+    "--tone-bg-hover": "rgba(10, 20, 40, 0.05)",
     "--tone-glass-tint-base": "#ffffff",
-    "--tone-glass-bg": "rgba(255, 255, 255, 0.44)",
-    "--tone-glass-bg-clear": "rgba(255, 255, 255, 0.22)",
-    "--tone-glass-bg-elevated": "rgba(255, 255, 255, 0.74)",
-    "--tone-glass-border": "rgba(9, 9, 11, 0.12)",
-    "--tone-glass-specular": "rgba(255, 255, 255, 0.96)",
-    "--tone-glass-specular-mid": "rgba(255, 255, 255, 0.2)",
-    "--tone-glass-specular-bottom": "rgba(255, 255, 255, 0.72)",
-    "--tone-glass-glint": "rgba(255, 255, 255, 0.78)",
+    "--tone-glass-bg": "rgba(255, 255, 255, 0.72)",
+    "--tone-glass-bg-clear": "rgba(255, 255, 255, 0.32)",
+    "--tone-glass-bg-elevated": "rgba(255, 255, 255, 0.84)",
+    "--tone-glass-substrate-bg": "rgba(255, 255, 255, 0.86)",
+    "--tone-glass-vessel-bg": "rgba(255, 255, 255, 0.82)",
+    "--tone-glass-lens-bg": "rgba(255, 255, 255, 0.58)",
+    "--tone-glass-floating-bg": "rgba(255, 255, 255, 0.78)",
+    "--tone-glass-border": "rgba(10, 20, 40, 0.08)",
+    "--tone-glass-specular": "rgba(255, 255, 255, 0.92)",
+    "--tone-glass-specular-mid": "rgba(255, 255, 255, 0.22)",
+    "--tone-glass-specular-bottom": "rgba(255, 255, 255, 0.62)",
+    "--tone-glass-glint": "rgba(255, 255, 255, 0.82)",
+    "--tone-glass-press-glow": "rgba(255, 255, 255, 0.94)",
     "--tone-glass-shadow":
-      "0 12px 32px -10px rgba(9, 9, 11, 0.12), 0 2px 8px -2px rgba(9, 9, 11, 0.065), 0 0 0 0.5px rgba(9, 9, 11, 0.045), inset 0 1px 1.5px rgba(255, 255, 255, 0.92), inset 0 -1px 2px rgba(9, 9, 11, 0.06), inset 1px 0 1px rgba(255, 255, 255, 0.4)",
+      "0 16px 36px -8px rgba(0, 0, 0, 0.095), 0 3px 10px -2px rgba(0, 0, 0, 0.045), inset 0 1px 0 rgba(255, 255, 255, 0.92)",
     "--tone-glass-shadow-sm":
-      "0 4px 14px -4px rgba(9, 9, 11, 0.09), 0 1px 3px rgba(9, 9, 11, 0.055), 0 0 0 0.5px rgba(9, 9, 11, 0.04), inset 0 1px 1px rgba(255, 255, 255, 0.88), inset 0 -0.5px 1px rgba(9, 9, 11, 0.05)",
+      "0 4px 14px -3px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.045), inset 0 1px 0 rgba(255, 255, 255, 0.9)",
     "--tone-bg-popover": "#ffffff",
   },
 };
 
+const GLASS_PRESET_TO_TIER: Record<ToneGlassPreset, ToneGlassTier> = {
+  clear: "lens",
+  tinted: "lens",
+  card: "vessel",
+  dialog: "floating",
+  pill: "floating",
+};
+
 export interface ToneGlassProps extends React.HTMLAttributes<HTMLElement> {
+  /**
+   * Calibrated optical preset aligned with WebGL2 `ToneLiquidLayer` presets:
+   * `"clear" | "tinted" | "card" | "dialog" | "pill"`.
+   */
+  preset?: ToneGlassPreset;
+  /**
+   * 4-Tier Liquid Glass hierarchy:
+   * - `"substrate"`: Tier 1 calm architectural glass fallback.
+   * - `"vessel"`: Tier 2 radial glass card surface (`blur = 3px`, borderless in light mode).
+   * - `"lens"`: Tier 3 focal interactive crystal glass (buttons, switches, sliders, pills).
+   * - `"floating"`: Tier 4 elevated refractive chrome (dialogs, sheets, popovers, docks).
+   * When omitted, preserves backward-compatible `variant` mapping (`floating` chrome semantics).
+   */
+  tier?: ToneGlassTier;
   variant?: ToneGlassVariant;
   rounded?: ToneGlassRadius;
   interactive?: boolean;
   specularGlint?: boolean;
   /**
+   * Glint & press light policy:
+   * - `"press"` (default): localized press-point burst only (never chases a resting hover cursor).
+   * - `"hover"`: soft fine-pointer hover sheen.
+   * - `"both"`: soft hover sheen plus press burst.
+   */
+  glintMode?: ToneGlassGlintMode;
+  /**
    * Optical rendering mode:
-   * - `"neutral"` (default): Cross-browser consistent CSS `backdrop-filter` + 45° Fresnel specular rim.
-   * - `"refraction"`: Opt-in Chromium Snell's Law bezel refraction filter (for standalone pills/hero optics).
+   * - `"refraction"` (DEFAULT): Real Snell's Law bezel refraction + subtle prismatic edge dispersion + 45° Fresnel rim.
+   * - `"liquid"`: High-energy expressive crystal refraction & enhanced prism edge (for hero pills/docks; full WebGL2 primitives live in `glass-liquid`).
+   * - `"neutral"`: Pure CSS `backdrop-filter` + 45° Fresnel specular rim without SVG displacement.
    */
   optical?: ToneGlassOptical;
-  /** Legacy boolean opt-in for SVG bezel refraction; prefer `optical="refraction"`. */
+  /** Legacy boolean toggle for SVG bezel refraction; prefer `optical="refraction" | "neutral" | "liquid"`. */
   refraction?: boolean;
   bezelWidth?: number;
   refractionStrength?: number;
   dispersion?: number;
   frost?: number;
   tone?: "auto" | "light" | "dark";
-  as?: "div" | "nav" | "header" | "section" | "aside";
+  as?: "div" | "nav" | "header" | "section" | "aside" | "button";
+  type?: "button" | "submit" | "reset";
 }
 
-/** Optical Liquid Glass surface for floating navigation, controls, and overlays. */
+/** Unified 4-tier radical Liquid Glass optical surface with Snell refraction enabled by default. */
 export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function ToneGlass(
   {
+    preset,
+    tier,
     variant = "regular",
     rounded = "2xl",
     interactive = false,
     specularGlint = true,
+    glintMode = "press",
     optical,
     refraction,
-    bezelWidth = 22,
+    bezelWidth,
     refractionStrength,
     dispersion,
     frost,
@@ -589,15 +810,26 @@ export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function 
     className = "",
     style,
     onPointerMove,
+    onPointerDown,
+    onPointerUp,
+    onPointerCancel,
     onPointerLeave,
+    onKeyDown,
+    onKeyUp,
+    onBlur,
     children,
     ...rest
   },
   forwardedRef
 ) {
-  const insideGlass = React.useContext(ToneGlassSurfaceContext);
+  const glassCtx = useToneGlassContext();
   const explicitSurface = (rest as Record<string, unknown>)["data-tone-surface"];
   const isExplicitSolid = explicitSurface === "solid" || explicitSurface === "crisp";
+  const resolvedTierProp = tier ?? (preset ? GLASS_PRESET_TO_TIER[preset] : undefined);
+  const effectiveTier: ToneGlassTier = resolvedTierProp ?? "floating";
+  const resolvedVariant: ToneGlassVariant =
+    preset === "clear" ? "clear" : preset === "dialog" ? "elevated" : variant;
+  const isNested = glassCtx.insideGlass;
   const hostRef = React.useRef<HTMLElement | null>(null);
   const setRefs = React.useCallback(
     (node: HTMLElement | null) => {
@@ -613,13 +845,27 @@ export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function 
     [frost]
   );
 
-  const enableRefraction =
-    optical !== undefined ? optical === "refraction" : Boolean(refraction);
+  const resolvedOptical: ToneGlassOptical =
+    optical !== undefined
+      ? optical
+      : refraction !== undefined
+        ? refraction
+          ? "refraction"
+          : "neutral"
+        : "refraction";
 
-  const glint = useToneGlassGlint(interactive && specularGlint && !insideGlass && !isExplicitSolid);
+  const enableRefraction = resolvedOptical === "refraction" || resolvedOptical === "liquid";
+  const isActiveGlassSurface = !isExplicitSolid;
+
+  const glint = useToneGlassGlint(
+    (interactive || effectiveTier === "lens") && specularGlint && !isExplicitSolid,
+    { mode: glintMode }
+  );
   const optics = useToneLiquidRefraction(hostRef, {
-    enabled: enableRefraction && !insideGlass && !isExplicitSolid,
-    variant,
+    enabled: enableRefraction && isActiveGlassSurface,
+    tier: resolvedTierProp,
+    variant: resolvedVariant,
+    optical: resolvedOptical,
     bezelWidth,
     strength: refractionStrength ?? frostOptics?.refractionScale,
     dispersion: dispersion ?? frostOptics?.dispersionPx,
@@ -629,8 +875,7 @@ export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function 
   });
 
   const Comp = as as React.ElementType;
-  const resolvedSurfaceAttr = insideGlass ? "solid" : (explicitSurface as string | undefined);
-  const isActiveGlassSurface = !insideGlass && !isExplicitSolid;
+  const resolvedSurfaceAttr = explicitSurface as string | undefined;
 
   const isBarEdge = (rest as Record<string, unknown>)["data-tone-glass-edge"] === "bar";
   const opticalVars = React.useMemo<React.CSSProperties | undefined>(() => {
@@ -639,7 +884,7 @@ export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function 
     if (frostOptics) {
       const baseColor =
         tone === "dark"
-          ? "#0e0e12"
+          ? "#141518"
           : tone === "light"
             ? "#ffffff"
             : "var(--tone-glass-tint-base)";
@@ -653,13 +898,39 @@ export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function 
       const blurVal = isBarEdge ? frostOptics.barBlurPx : frostOptics.blurPx;
       const tint = `color-mix(in srgb, ${baseColor} ${tintPct}%, transparent)`;
       const sheenTop = `color-mix(in srgb, ${sheenColor} ${frostOptics.sheenPercent}%, transparent)`;
-      const sheenMid = `color-mix(in srgb, ${sheenColor} ${Math.round(frostOptics.sheenPercent * 0.22)}%, transparent)`;
-      const sheenBottom = `color-mix(in srgb, ${sheenColor} ${Math.round(frostOptics.sheenPercent * 0.28)}%, transparent)`;
-      const fill = `linear-gradient(176deg, ${sheenTop} 0%, ${sheenMid} 38%, transparent 74%, ${sheenBottom} 100%)`;
-      vars["--tone-glass-bg"] = vars["--tone-glass-bg-clear"] = vars["--tone-glass-bg-elevated"] = tint;
-      vars["--tone-glass-fill"] = vars["--tone-glass-fill-clear"] = vars["--tone-glass-fill-elevated"] = fill;
-      vars["--tone-glass-blur"] = vars["--tone-glass-blur-clear"] = `${blurVal}px`;
-      vars["--tone-glass-saturate"] = `${Math.round(frostOptics.saturate * 100)}%`;
+      const sheenMid = `color-mix(in srgb, ${sheenColor} ${Math.round(frostOptics.sheenPercent * 0.24)}%, transparent)`;
+      const sheenBottom = `color-mix(in srgb, ${sheenColor} ${Math.round(frostOptics.sheenPercent * 0.34)}%, transparent)`;
+      const fill = `linear-gradient(180deg, ${sheenTop} 0%, ${sheenMid} 42%, transparent 76%, ${sheenBottom} 100%)`;
+      vars["--tone-glass-bg"] =
+        vars["--tone-glass-bg-clear"] =
+        vars["--tone-glass-bg-elevated"] =
+        vars["--tone-glass-substrate-bg"] =
+        vars["--tone-glass-vessel-bg"] =
+        vars["--tone-glass-lens-bg"] =
+        vars["--tone-glass-floating-bg"] =
+          tint;
+      vars["--tone-glass-fill"] =
+        vars["--tone-glass-fill-clear"] =
+        vars["--tone-glass-fill-elevated"] =
+        vars["--tone-glass-substrate-fill"] =
+        vars["--tone-glass-vessel-fill"] =
+        vars["--tone-glass-lens-fill"] =
+        vars["--tone-glass-floating-fill"] =
+          fill;
+      vars["--tone-glass-blur"] =
+        vars["--tone-glass-blur-clear"] =
+        vars["--tone-glass-substrate-blur"] =
+        vars["--tone-glass-vessel-blur"] =
+        vars["--tone-glass-lens-blur"] =
+        vars["--tone-glass-floating-blur"] =
+          `${blurVal}px`;
+      const satStr = `${Math.round(frostOptics.saturate * 100)}%`;
+      vars["--tone-glass-saturate"] =
+        vars["--tone-glass-substrate-saturate"] =
+        vars["--tone-glass-vessel-saturate"] =
+        vars["--tone-glass-lens-saturate"] =
+        vars["--tone-glass-floating-saturate"] =
+          satStr;
     }
     return Object.keys(vars).length > 0 ? (vars as React.CSSProperties) : undefined;
   }, [frostOptics, tone, isActiveGlassSurface, isBarEdge]);
@@ -669,41 +940,92 @@ export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function 
       ? { ...opticalVars, ...optics.backdropStyle, ...style }
       : undefined;
 
+  const surfaceClass = resolvedTierProp
+    ? toneCn(
+        GLASS_TIER_CLASS[resolvedTierProp],
+        (resolvedTierProp === "floating" || preset === "clear") &&
+          resolvedVariant === "clear" &&
+          "tone-glass-clear"
+      )
+    : GLASS_VARIANT_CLASS[resolvedVariant];
+
+  const surfaceDataValue = !isActiveGlassSurface
+    ? undefined
+    : effectiveTier === "floating"
+      ? "true"
+      : effectiveTier;
+
   return (
     <Comp
       ref={setRefs}
       style={mergedStyle}
       data-tone-glass-tone={tone !== "auto" ? tone : undefined}
       data-tone-glass-radius={rounded}
-      data-tone-glass-optical={enableRefraction && isActiveGlassSurface ? "refraction" : undefined}
+      data-tone-glass-tier={isActiveGlassSurface ? effectiveTier : undefined}
+      data-tone-glass-preset={isActiveGlassSurface ? preset : undefined}
+      data-tone-glass-nested={isActiveGlassSurface && isNested ? "true" : undefined}
+      data-tone-glass-optical={isActiveGlassSurface ? resolvedOptical : undefined}
       onPointerMove={(e: React.PointerEvent<HTMLElement>) => {
         glint.onPointerMove(e);
         onPointerMove?.(e);
+      }}
+      onPointerDown={(e: React.PointerEvent<HTMLElement>) => {
+        glint.onPointerDown(e);
+        onPointerDown?.(e);
+      }}
+      onPointerUp={(e: React.PointerEvent<HTMLElement>) => {
+        glint.onPointerUp(e);
+        onPointerUp?.(e);
+      }}
+      onPointerCancel={(e: React.PointerEvent<HTMLElement>) => {
+        glint.onPointerCancel(e);
+        onPointerCancel?.(e);
       }}
       onPointerLeave={(e: React.PointerEvent<HTMLElement>) => {
         glint.onPointerLeave(e);
         onPointerLeave?.(e);
       }}
+      onKeyDown={(e: React.KeyboardEvent<HTMLElement>) => {
+        glint.onKeyDown(e);
+        onKeyDown?.(e);
+      }}
+      onKeyUp={(e: React.KeyboardEvent<HTMLElement>) => {
+        glint.onKeyUp(e);
+        onKeyUp?.(e);
+      }}
+      onBlur={(e: React.FocusEvent<HTMLElement>) => {
+        glint.onBlur(e);
+        onBlur?.(e);
+      }}
       className={toneCn(
         "border",
-        GLASS_VARIANT_CLASS[variant],
+        surfaceClass,
         GLASS_RADIUS_CLASS[rounded],
-        interactive && !insideGlass && !isExplicitSolid && "tone-glass-interactive",
+        (interactive || effectiveTier === "lens") && !isExplicitSolid && "tone-glass-interactive",
         className
       )}
       {...rest}
       data-tone-surface={resolvedSurfaceAttr}
-      data-tone-glass-surface={isActiveGlassSurface ? "true" : undefined}
+      data-tone-glass-surface={surfaceDataValue}
     >
       {optics.filterNode}
-      <ToneGlassSurfaceContext.Provider value={insideGlass || isActiveGlassSurface}>
-        {children}
-      </ToneGlassSurfaceContext.Provider>
+      <ToneGlassTierContext.Provider value={isActiveGlassSurface ? effectiveTier : glassCtx.tier}>
+        <ToneGlassSurfaceContext.Provider
+          value={
+            isActiveGlassSurface
+              ? effectiveTier === "floating" || glassCtx.isInsideFloating
+              : glassCtx.isInsideFloating
+          }
+        >
+          {children}
+        </ToneGlassSurfaceContext.Provider>
+      </ToneGlassTierContext.Provider>
     </Comp>
   );
 });
 
 export interface ToneGlassPillProps extends React.HTMLAttributes<HTMLDivElement> {
+  tier?: ToneGlassTier;
   variant?: "regular" | "clear";
   interactive?: boolean;
   optical?: ToneGlassOptical;
@@ -714,12 +1036,13 @@ export interface ToneGlassPillProps extends React.HTMLAttributes<HTMLDivElement>
 }
 
 /**
- * Floating Liquid Glass capsule pill for status strips, media controls, and compact chrome.
+ * Floating Liquid Glass crystal capsule pill for status strips, media controls, and compact chrome.
  */
 export function ToneGlassPill({
+  tier = "lens",
   variant = "regular",
   interactive = true,
-  optical,
+  optical = "refraction",
   frost,
   tone = "auto",
   icon,
@@ -730,6 +1053,7 @@ export function ToneGlassPill({
 }: ToneGlassPillProps) {
   return (
     <ToneGlass
+      tier={tier}
       variant={variant}
       rounded="pill"
       interactive={interactive}
@@ -777,9 +1101,9 @@ export function ToneProgressiveBlur({
   style,
   ...rest
 }: ToneProgressiveBlurProps) {
-  const insideGlass = React.useContext(ToneGlassSurfaceContext);
+  const glassCtx = useToneGlassContext();
   const explicit = (rest as Record<string, unknown>)["data-tone-surface"];
-  const isSolid = insideGlass || explicit === "solid" || explicit === "crisp";
+  const isSolid = glassCtx.isInsideFloating || explicit === "solid" || explicit === "crisp";
   const n = Math.max(2, Math.min(6, Math.round(layers)));
   const dir = BLUR_DIR[edge];
   const size = typeof height === "number" ? `${height}px` : height;
@@ -902,14 +1226,15 @@ export function ToneScrollHeader({
     };
   }, [threshold, scrollTargetRef]);
 
-  const insideGlass = React.useContext(ToneGlassSurfaceContext);
+  const glassCtx = useToneGlassContext();
+  const insideFloating = glassCtx.isInsideFloating;
 
   return (
     <header
       ref={headerRef}
       data-scrolled={scrolled ? "true" : "false"}
-      data-tone-surface={insideGlass ? "solid" : undefined}
-      data-tone-glass-surface={scrolled && !insideGlass ? "true" : undefined}
+      data-tone-glass-tier={scrolled ? "floating" : undefined}
+      data-tone-glass-surface={scrolled && !insideFloating ? "true" : undefined}
       className={toneCn(
         "tone-scroll-header z-[var(--tone-z-header)] w-full",
         sticky ? "sticky top-0" : progressiveBlur && "relative",
@@ -917,10 +1242,12 @@ export function ToneScrollHeader({
       )}
       {...rest}
     >
-      <ToneGlassSurfaceContext.Provider value={scrolled || insideGlass}>
-        {children}
-      </ToneGlassSurfaceContext.Provider>
-      {progressiveBlur && scrolled && !insideGlass && (
+      <ToneGlassTierContext.Provider value={scrolled ? "floating" : glassCtx.tier}>
+        <ToneGlassSurfaceContext.Provider value={scrolled || insideFloating}>
+          {children}
+        </ToneGlassSurfaceContext.Provider>
+      </ToneGlassTierContext.Provider>
+      {progressiveBlur && scrolled && !insideFloating && (
         <ToneProgressiveBlur
           edge="top"
           height={24}
@@ -929,5 +1256,406 @@ export function ToneScrollHeader({
         />
       )}
     </header>
+  );
+}
+
+/* ==========================================================================
+ * ToneGlassSwap & ToneGlassReveal — Micro-Interaction Typography Primitives
+ *   Zero-dependency, CJK & Emoji grapheme-safe (Intl.Segmenter), reduced-motion aware
+ * ========================================================================== */
+
+let TONE_GRAPHEME_SEGMENTER: { segment: (input: string) => Iterable<{ segment: string }> } | null | undefined;
+
+function splitToneGraphemes(text: string): string[] {
+  if (TONE_GRAPHEME_SEGMENTER === undefined) {
+    const IntlWithSeg = Intl as unknown as {
+      Segmenter?: new (
+        locales?: string,
+        options?: { granularity: "grapheme" }
+      ) => { segment: (input: string) => Iterable<{ segment: string }> };
+    };
+    TONE_GRAPHEME_SEGMENTER =
+      typeof Intl !== "undefined" && typeof IntlWithSeg.Segmenter === "function"
+        ? new IntlWithSeg.Segmenter(undefined, { granularity: "grapheme" })
+        : null;
+  }
+  if (TONE_GRAPHEME_SEGMENTER) {
+    const out: string[] = [];
+    for (const part of TONE_GRAPHEME_SEGMENTER.segment(text)) out.push(part.segment);
+    return out;
+  }
+  return Array.from(text);
+}
+
+function sameToneSwapLook(a: React.ReactNode, b: React.ReactNode): boolean {
+  if (Object.is(a, b)) return true;
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return a.length === b.length && a.every((item, idx) => sameToneSwapLook(item, b[idx]));
+  }
+  if (!React.isValidElement(a) || !React.isValidElement(b)) return false;
+  if (a.type !== b.type || a.key !== b.key) return false;
+  const pa = a.props as Record<string, unknown>;
+  const pb = b.props as Record<string, unknown>;
+  for (const key of new Set([...Object.keys(pa), ...Object.keys(pb)])) {
+    const x = pa[key];
+    const y = pb[key];
+    if (key === "children") {
+      if (!sameToneSwapLook(x as React.ReactNode, y as React.ReactNode)) return false;
+    } else if (
+      key === "icon" ||
+      ((x === null || typeof x !== "object") && typeof x !== "function") ||
+      ((y === null || typeof y !== "object") && typeof y !== "function")
+    ) {
+      if (!Object.is(x, y) && !(typeof x === "function" && typeof y === "function")) return false;
+    }
+  }
+  return true;
+}
+
+export interface ToneGlassSwapProps {
+  children?: React.ReactNode;
+  /** Optional explicit key to force a subtle swap transition. */
+  swapKey?: string | number;
+  className?: string;
+}
+
+/**
+ * Restrained label/icon swapper for glass controls.
+ * - Initial paint renders static children with zero entrance flicker.
+ * - Subsequent plain text changes emerge grapheme-by-grapheme (CJK/Emoji safe via `Intl.Segmenter`)
+ *   out of a soft 4px blur; icons and elements rise gently as a single unit.
+ * - Collapses automatically to calm 120ms opacity under `prefers-reduced-motion: reduce`.
+ */
+export function ToneGlassSwap({ children, swapKey, className = "" }: ToneGlassSwapProps) {
+  const [state, setState] = React.useState<{
+    look: React.ReactNode;
+    key: string | number | undefined;
+    turn: number;
+  }>({ look: children, key: swapKey, turn: 0 });
+
+  const many = Array.isArray(children);
+  if (
+    !many &&
+    ((swapKey !== undefined && !Object.is(state.key, swapKey)) ||
+      (swapKey === undefined && !sameToneSwapLook(state.look, children)))
+  ) {
+    setState({ look: children, key: swapKey, turn: state.turn + 1 });
+  }
+
+  if (many) {
+    return (
+      <>
+        {children.map((child, idx) => (
+          <ToneGlassSwap key={idx}>{child}</ToneGlassSwap>
+        ))}
+      </>
+    );
+  }
+
+  if (
+    state.turn === 0 ||
+    children === null ||
+    children === undefined ||
+    typeof children === "boolean"
+  ) {
+    return className ? <span className={className}>{children}</span> : <>{children}</>;
+  }
+
+  if (typeof children === "string" || typeof children === "number") {
+    const text = String(children);
+    const graphemes = splitToneGraphemes(text);
+    return (
+      <span className={toneCn("inline-flex items-baseline", className)}>
+        <span key={state.turn} aria-hidden="true" className="inline-flex whitespace-pre">
+          {graphemes.map((char, idx) => (
+            <span
+              key={idx}
+              data-tone-glass-swap-char=""
+              style={{ "--tone-swap-i": idx } as React.CSSProperties}
+            >
+              {char}
+            </span>
+          ))}
+        </span>
+        <span className="sr-only">{text}</span>
+      </span>
+    );
+  }
+
+  return (
+    <span
+      key={state.turn}
+      data-tone-glass-swap-in=""
+      className={toneCn("inline-flex items-center", className)}
+    >
+      {children}
+    </span>
+  );
+}
+
+export interface ToneGlassRevealProps {
+  /** Text label revealed alongside or in place of the icon. */
+  label: React.ReactNode;
+  /** Whether the text label is currently expanded. */
+  shown: boolean;
+  /** When `true`, keeps the leading icon visible and opens `label` beside it; otherwise cross-fades. */
+  keepIcon?: boolean;
+  children?: React.ReactNode;
+  className?: string;
+}
+
+const useToneGlassLayoutEffect =
+  typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
+
+/**
+ * Smooth width-measuring icon-to-label reveal for compact Liquid Glass toolbar buttons.
+ */
+export function ToneGlassReveal({
+  label,
+  shown,
+  keepIcon = true,
+  children,
+  className = "",
+}: ToneGlassRevealProps) {
+  const textRef = React.useRef<HTMLSpanElement | null>(null);
+  const iconRef = React.useRef<HTMLSpanElement | null>(null);
+  const [dims, setDims] = React.useState<{ word: number; icon: number } | null>(null);
+
+  useToneGlassLayoutEffect(() => {
+    const textEl = textRef.current;
+    const iconEl = iconRef.current;
+    if (!textEl) return;
+    const measure = () => {
+      const word = parseFloat(window.getComputedStyle(textEl).width) || textEl.offsetWidth;
+      const icon = iconEl
+        ? parseFloat(window.getComputedStyle(iconEl).width) || iconEl.offsetWidth
+        : 0;
+      if (word > 0 && (icon > 0 || !iconEl)) {
+        setDims((prev) =>
+          prev && Math.abs(prev.word - word) < 0.2 && Math.abs(prev.icon - icon) < 0.2
+            ? prev
+            : { word, icon }
+        );
+      }
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(textEl);
+    if (iconEl) ro.observe(iconEl);
+    return () => ro.disconnect();
+  }, [keepIcon, label]);
+
+  if (keepIcon) {
+    return (
+      <span className={toneCn("inline-flex items-center", className)}>
+        {children}
+        <span
+          aria-hidden={!shown}
+          className="block overflow-hidden transition-[width,opacity] duration-[var(--tone-dur-surface)] ease-[var(--tone-ease-out)] motion-reduce:transition-none"
+          style={
+            dims
+              ? { width: shown ? dims.word : 0, opacity: shown ? 1 : 0 }
+              : { maxWidth: shown ? 320 : 0, opacity: shown ? 1 : 0 }
+          }
+        >
+          <span ref={textRef} className="block w-max ps-1.5 whitespace-nowrap">
+            {label}
+          </span>
+        </span>
+      </span>
+    );
+  }
+
+  return (
+    <span
+      className={toneCn(
+        "relative grid items-center overflow-hidden transition-[width] duration-[var(--tone-dur-surface)] ease-[var(--tone-ease-out)] motion-reduce:transition-none",
+        className
+      )}
+      style={{ width: dims ? (shown ? dims.word : dims.icon) : undefined }}
+    >
+      <span
+        aria-hidden={!shown}
+        className={toneCn(
+          "col-start-1 row-start-1 block transition-opacity duration-[var(--tone-dur-surface)] ease-[var(--tone-ease-out)] motion-reduce:transition-none",
+          !dims && !shown && "w-0"
+        )}
+        style={{ opacity: shown ? 1 : 0 }}
+      >
+        <span ref={textRef} className="block w-max whitespace-nowrap">
+          {label}
+        </span>
+      </span>
+      <span
+        ref={iconRef}
+        aria-hidden={shown}
+        className="col-start-1 row-start-1 flex w-max items-center justify-self-start transition-opacity duration-[var(--tone-dur-surface)] ease-[var(--tone-ease-out)] motion-reduce:transition-none"
+        style={{ opacity: shown ? 0 : 1 }}
+      >
+        {children}
+      </span>
+    </span>
+  );
+}
+
+export type ToneSpatialAmbient = "none" | "warm" | "cool" | "neutral" | "prism";
+
+export interface ToneSpatialStageProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** Render crisp architectural corner registration brackets (`┌ ┐ └ ┘`, default `true`). */
+  frameMarks?: boolean;
+  /** Subtle precision coordinate grid behind the focal visual (default `false`). */
+  grid?: boolean;
+  /** Crisp 40px radial-faded `.tone-optical-grid` refraction grid behind clear WebGL2 glass (default `false`). */
+  opticalGrid?: boolean;
+  /** Functional stateful radial ambient bloom (e.g. lamp warmth or climate state; default `"none"`). */
+  ambient?: ToneSpatialAmbient;
+  /** Normalized ambient glow intensity `0..1` (default `0.75`). */
+  ambientIntensity?: number;
+  /** Focal origin of the ambient radial bloom (default `"center"`). */
+  ambientPosition?: "center" | "top";
+}
+
+/**
+ * Architectural spatial focal stage with corner registration marks, optional crisp optical grid,
+ * and coordinate-anchored `ToneSpatialPin` floating Liquid Glass callouts.
+ */
+export const ToneSpatialStage = React.forwardRef<HTMLDivElement, ToneSpatialStageProps>(
+  function ToneSpatialStage(
+    {
+      frameMarks = true,
+      grid = false,
+      opticalGrid = false,
+      ambient = "none",
+      ambientIntensity = 0.75,
+      ambientPosition = "center",
+      className = "",
+      style,
+      children,
+      ...props
+    },
+    ref
+  ) {
+    const clampedIntensity = Math.min(1, Math.max(0, ambientIntensity));
+    const ambientOrigin = ambientPosition === "top" ? "50% 24%" : "50% 50%";
+    const ambientBg =
+      ambient === "warm"
+        ? `radial-gradient(circle at ${ambientOrigin}, var(--tone-spectrum-glow-warm) 0%, transparent 66%)`
+        : ambient === "cool"
+          ? `radial-gradient(circle at ${ambientOrigin}, var(--tone-spectrum-glow-cool) 0%, transparent 66%)`
+          : ambient === "neutral" || ambient === "prism"
+            ? `radial-gradient(circle at ${ambientOrigin}, var(--tone-bg-hover) 0%, transparent 66%)`
+            : null;
+
+    return (
+      <div
+        ref={ref}
+        data-tone-liquid-stage=""
+        style={style}
+        className={toneCn(
+          "relative flex items-center justify-center",
+          frameMarks && "tone-stage-frame",
+          grid && "tone-precision-grid",
+          className
+        )}
+        {...props}
+      >
+        {opticalGrid && (
+          <div aria-hidden="true" className="tone-optical-grid pointer-events-none absolute inset-0" />
+        )}
+        {ambientBg && clampedIntensity > 0 && (
+          <div
+            aria-hidden="true"
+            style={{
+              opacity: clampedIntensity,
+              background: ambientBg,
+            }}
+            className="tone-stage-ambient pointer-events-none absolute inset-0 transition-opacity duration-[var(--tone-dur-surface)] ease-[var(--tone-ease-out)] motion-reduce:transition-none"
+          />
+        )}
+        {children}
+      </div>
+    );
+  }
+);
+
+ToneSpatialStage.displayName = "ToneSpatialStage";
+
+export interface ToneSpatialPinProps {
+  /** Horizontal coordinate inside `ToneSpatialStage` (e.g. `"50%"`, `"14%"`, `24`). */
+  x: number | string;
+  /** Vertical coordinate inside `ToneSpatialStage` (e.g. `"12%"`, `"84%"`, `16`). */
+  y: number | string;
+  /** Optional live status dot preceding the label. */
+  dot?: boolean;
+  /** Status dot hue (default `"neutral"`). */
+  dotTone?: "neutral" | "accent" | "warm" | "success" | "danger";
+  glassTone?: "auto" | "light" | "dark";
+  interactive?: boolean;
+  onClick?: () => void;
+  ariaLabel?: string;
+  className?: string;
+  children: React.ReactNode;
+}
+
+/**
+ * Coordinate-anchored floating Liquid Glass status callout pill for `ToneSpatialStage`.
+ */
+export function ToneSpatialPin({
+  x,
+  y,
+  dot = false,
+  dotTone = "neutral",
+  glassTone = "auto",
+  interactive = false,
+  onClick,
+  ariaLabel,
+  className = "",
+  children,
+}: ToneSpatialPinProps) {
+  const left = typeof x === "number" ? `${x}px` : x;
+  const top = typeof y === "number" ? `${y}px` : y;
+  const dotColor =
+    dotTone === "warm"
+      ? "bg-[var(--tone-spectrum-warm)]"
+      : dotTone === "accent"
+        ? "bg-[var(--tone-accent)]"
+        : dotTone === "success"
+          ? "bg-[var(--tone-success)]"
+          : dotTone === "danger"
+            ? "bg-[var(--tone-danger)]"
+            : "bg-[var(--tone-ink-muted)]";
+
+  const isButton = Boolean(onClick);
+
+  return (
+    <div
+      style={{ left, top }}
+      className={toneCn(
+        "absolute z-10 -translate-x-1/2 -translate-y-1/2",
+        !isButton && "pointer-events-none",
+        className
+      )}
+    >
+      <ToneGlass
+        as={isButton ? "button" : "div"}
+        type={isButton ? "button" : undefined}
+        tier="lens"
+        variant="elevated"
+        rounded="pill"
+        optical="refraction"
+        tone={glassTone}
+        interactive={interactive || isButton}
+        onClick={onClick}
+        aria-label={ariaLabel}
+        className={toneCn(
+          "tone-tabular inline-flex items-center gap-1.5 px-2.5 py-1 text-[length:var(--tone-text-xs)] leading-none font-medium whitespace-nowrap text-[var(--tone-ink)] shadow-[var(--tone-shadow-soft)]",
+          isButton && "tone-focus tone-pressable cursor-pointer"
+        )}
+      >
+        {dot && <span aria-hidden="true" className={toneCn("h-1.5 w-1.5 shrink-0 rounded-full", dotColor)} />}
+        <span>{children}</span>
+      </ToneGlass>
+    </div>
   );
 }

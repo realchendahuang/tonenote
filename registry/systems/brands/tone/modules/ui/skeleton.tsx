@@ -56,7 +56,7 @@ export const ToneSkeleton = React.forwardRef<HTMLDivElement, ToneSkeletonProps>(
           ref={ref}
           aria-hidden="true"
           className={toneCn(
-            "space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-card)] p-4",
+            "space-y-3 rounded-[24px] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4",
             className
           )}
           {...rest}

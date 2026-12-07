@@ -72,7 +72,6 @@ import {
   ToneProgress,
   ToneRevealItem,
   ToneRollingNumber,
-  ToneSceneReveal,
   ToneScrollHeader,
   ToneSegmentedControl,
   ToneSelect,
@@ -1354,10 +1353,10 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
       }}
       className="@container flex min-h-dvh w-full overflow-x-clip antialiased"
     >
-      {/* Pure-Neutral Collapsible Sidebar */}
+      {/* Architectural Neutral Collapsible Sidebar */}
       <aside
         aria-label={isZh ? "主侧边栏" : "Primary sidebar"}
-        className={`hidden shrink-0 border-r border-[var(--tone-border)] bg-[var(--tone-bg-sidebar)] p-3 pb-8 transition-[width] duration-[var(--tone-dur-surface)] ease-[var(--tone-ease-out)] @3xl:block ${
+        className={`hidden shrink-0 border-r border-[var(--tone-rail)] bg-[var(--tone-bg-subtle)] p-3 pb-8 transition-[width] duration-[var(--tone-dur-surface)] ease-[var(--tone-ease-out)] @3xl:block ${
           sidebarCollapsed ? "w-[64px]" : "w-[228px]"
         }`}
       >
@@ -1532,7 +1531,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
 
         {/* Narrow Viewport Inline Sidebar Drawer (Decoupled from desktop rail) */}
         <TonePresence show={narrowNavOpen} variant="collapse" className="@3xl:hidden">
-          <div className="border-b border-[var(--tone-border)] bg-[var(--tone-bg-sidebar)] p-3.5">
+          <div className="border-b border-[var(--tone-rail)] bg-[var(--tone-bg-subtle)] p-3.5">
             {renderSidebarBody(false)}
           </div>
         </TonePresence>
@@ -2424,9 +2423,9 @@ export default function ToneWorkspaceExample({ locale = "zh" }: { locale?: "zh" 
         <ToneMotionRoot>
           <ToneTooltipProvider>
             <ToneToaster position="bottom-right">
-              <ToneSceneReveal className="min-h-full">
+              <div className="min-h-full">
                 <WorkspaceContent locale={locale} />
-              </ToneSceneReveal>
+              </div>
             </ToneToaster>
           </ToneTooltipProvider>
         </ToneMotionRoot>

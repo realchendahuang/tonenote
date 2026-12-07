@@ -123,9 +123,21 @@ export function GlobalCommandMenu() {
       ...[
         {
           id: "surfaces",
-          zh: "毛玻璃",
-          en: "Glass",
-          keywords: ["glass", "frost", "blur", "opaque", "毛玻璃", "液态玻璃"],
+          zh: "物理液态玻璃",
+          en: "Liquid Glass",
+          keywords: [
+            "glass",
+            "liquid",
+            "webgl",
+            "refraction",
+            "clear",
+            "radial",
+            "lens",
+            "dialog",
+            "液态玻璃",
+            "折射",
+            "光学",
+          ],
         },
         {
           id: "color",
@@ -213,6 +225,12 @@ export function GlobalCommandMenu() {
           zh: "手机端",
           en: "Mobile",
           keywords: ["ios", "dock", "swipe", "sheet", "mobile", "手机"],
+        },
+        {
+          slug: "spatial",
+          zh: "空间智控",
+          en: "Spatial Control",
+          keywords: ["spatial", "arc", "slider", "smart home", "glass", "空间", "智控"],
         },
       ].map((sc) => ({
         id: `showcase-${sc.slug}`,

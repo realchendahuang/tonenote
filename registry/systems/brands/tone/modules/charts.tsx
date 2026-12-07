@@ -596,7 +596,7 @@ function ChartFrame({
               exit={{ opacity: 0, y: 2, transition: { duration: 0.1 } }}
               transition={{ duration: 0.12, ease: TONE_EASE_OUT }}
               style={{ left: tipLeft, top: tipTop, width: tipWidth }}
-              className="pointer-events-none absolute z-20 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-popover)] p-2.5 text-[length:var(--tone-text-xs)] shadow-[var(--tone-shadow-md)]"
+              className="tone-glass-floating pointer-events-none absolute z-20 rounded-[14px] border p-2.5 text-[length:var(--tone-text-xs)]"
             >
               <div className="mb-1.5 font-medium text-[var(--tone-ink-muted)]">{lbl}</div>
               <div className="space-y-1">
@@ -1228,7 +1228,7 @@ export function ToneSparkline({
             style={{
               left: `${Math.max(12, Math.min(88, (activePt.x / width) * 100))}%`,
             }}
-            className="tone-tabular pointer-events-none absolute bottom-full z-20 mb-1.5 -translate-x-1/2 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-popover)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] leading-tight whitespace-nowrap text-[var(--tone-ink)] shadow-[var(--tone-shadow-sm)]"
+            className="tone-tabular tone-glass-floating pointer-events-none absolute bottom-full z-20 mb-1.5 -translate-x-1/2 rounded-full border px-2 py-0.5 text-[length:var(--tone-text-2xs)] leading-tight whitespace-nowrap text-[var(--tone-ink)]"
           >
             {activeLabel && (
               <span className="mr-1 text-[var(--tone-ink-muted)]">{activeLabel}</span>
@@ -2745,7 +2745,7 @@ export function ToneComboChart({
                 top: 10,
                 width: 176,
               }}
-              className="pointer-events-none absolute z-20 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-popover)] p-2.5 text-[length:var(--tone-text-xs)] shadow-[var(--tone-shadow-md)]"
+              className="tone-glass-floating pointer-events-none absolute z-20 rounded-[14px] border p-2.5 text-[length:var(--tone-text-xs)]"
             >
               <div className="mb-1.5 font-medium text-[var(--tone-ink-muted)]">{hoverLbl}</div>
               <div className="space-y-1">

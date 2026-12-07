@@ -34,8 +34,8 @@ export function AboutPage() {
       rows: [
         { k: isZh ? "样式引擎" : "CSS", v: "Tailwind CSS v4" },
         {
-          k: isZh ? "材质二元律" : "Material",
-          v: isZh ? "Zinc 纸面 × 中性玻璃" : "Zinc Paper × Neutral Glass",
+          k: isZh ? "光学引擎" : "Optical Engine",
+          v: isZh ? "WebGL2 物理液态玻璃" : "WebGL2 Physical Liquid Glass",
         },
         {
           k: isZh ? "字体排印" : "Typography",
@@ -61,22 +61,22 @@ export function AboutPage() {
     {
       platform: "iOS 26 · SwiftUI",
       scope: isZh
-        ? "色阶 Token + 4 档 Clarity 映射 + .glassEffect() 材质封装"
-        : "Color tokens + 4-tier Clarity map + .glassEffect() bridge",
+        ? "物理液态玻璃 Token + Clarity 映射 + .glassEffect() 原生桥接"
+        : "Physical Liquid Glass tokens + Clarity map + .glassEffect() bridge",
       path: "/r/tone/native/ToneTokens.swift",
     },
     {
       platform: "Android · Jetpack Compose",
       scope: isZh
-        ? "MaterialTheme 映射 + RenderEffect 模糊与无障碍降级"
-        : "Theme tokens + RenderEffect blur & reduced-transparency fallback",
+        ? "玻璃材质 Modifier + RenderEffect 折射与无障碍降级"
+        : "Glass modifiers + RenderEffect blur & reduced-transparency fallback",
       path: "/r/tone/native/ToneTheme.kt",
     },
     {
       platform: isZh ? "微信小程序 · WXSS" : "WeChat MiniProgram · WXSS",
       scope: isZh
-        ? "14 阶 Zinc 变量、相对字阶与卡片/浮层样式 Token"
-        : "14-step Zinc CSS vars, type scale & surface tokens",
+        ? "建筑级中性画布、液态玻璃样式类与相对字阶 Token"
+        : "Architectural neutral ground, Liquid Glass classes & type scale tokens",
       path: "/r/tone/native/tone.wxss",
     },
   ] as const;
@@ -134,16 +134,14 @@ export function AboutPage() {
           </h1>
           <p className="text-sm leading-relaxed text-[var(--tone-ink-secondary)]">
             {isZh
-              ? "基于 @base-ui/react 与 Tailwind CSS v4 的界面组件库，配套 iOS 26 / Android / 小程序原生 Token 桥接。"
-              : "Interface component library on @base-ui/react & Tailwind CSS v4, with native token bridges for iOS 26, Android & MiniProgram."}
+              ? "基于 @base-ui/react、Tailwind CSS v4 与原生 WebGL2 物理折射引擎的组件系统：控件用物理液态玻璃，页面骨架保持克制的建筑级素面。"
+              : "Physical WebGL2 Liquid Glass components on @base-ui/react & Tailwind CSS v4: real optical glass on controls & overlays, razor-clean neutral panels for layouts."}
           </p>
         </div>
 
         <ToneGlass
           rounded="pill"
           frost={20}
-          refraction={false}
-          dispersion={0}
           interactive
           bezelWidth={12}
           className="inline-flex shrink-0 items-center gap-2 px-3.5 py-1.5 font-mono text-xs font-medium text-[var(--tone-ink)]"
@@ -166,9 +164,9 @@ export function AboutPage() {
             return (
               <div
                 key={group.title}
-                className="tone-card flex flex-col justify-between overflow-hidden"
+                className="flex flex-col justify-between overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)]"
               >
-                <div className="flex items-center gap-2.5 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-3">
+                <div className="flex items-center gap-2.5 border-b border-[var(--tone-rail,var(--tone-border-subtle))] bg-[var(--tone-bg-subtle)] px-4 py-3">
                   <Icon className="h-3.5 w-3.5 text-[var(--tone-ink-muted)]" />
                   <h3 className="text-xs font-semibold text-[var(--tone-ink)]">{group.title}</h3>
                 </div>
@@ -206,7 +204,7 @@ export function AboutPage() {
               href={item.path}
               target="_blank"
               rel="noreferrer"
-              className="tone-card tone-hover-card tone-focus group flex flex-col justify-between gap-3 p-4"
+              className="tone-hover-card tone-focus group flex flex-col justify-between gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)] p-4"
             >
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
@@ -217,7 +215,7 @@ export function AboutPage() {
                 </div>
                 <p className="text-xs leading-relaxed text-[var(--tone-ink-muted)]">{item.scope}</p>
               </div>
-              <code className="truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1 font-mono text-[11px] text-[var(--tone-ink-secondary)]">
+              <code className="truncate rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-2 py-1 font-mono text-[11px] text-[var(--tone-ink-secondary)]">
                 {item.path}
               </code>
             </a>
@@ -233,14 +231,14 @@ export function AboutPage() {
             {isZh ? "开放协议与机器接口" : "Open Endpoints"}
           </h2>
         </div>
-        <div className="grid gap-px overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-border)] sm:grid-cols-2">
+        <div className="grid divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)] sm:grid-cols-2 sm:divide-x sm:divide-y-0">
           {endpoints.map((ep) => (
             <a
               key={ep.path}
               href={ep.href}
               target="_blank"
               rel="noreferrer"
-              className="tone-focus group flex items-center justify-between gap-3 bg-[var(--tone-bg-surface)] px-4 py-3.5 transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-subtle)]"
+              className="tone-focus group flex items-center justify-between gap-3 border-b border-[var(--tone-border-subtle)] px-4 py-3.5 transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]/65"
             >
               <div className="min-w-0 space-y-0.5">
                 <span className="block text-[13px] font-medium text-[var(--tone-ink)]">

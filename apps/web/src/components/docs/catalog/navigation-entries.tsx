@@ -40,7 +40,7 @@ import type { ComponentDocEntry } from "./types";
 function TabsDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const [tab, setTab] = React.useState<"overview" | "tokens" | "api">("overview");
-  const [variant, setVariant] = React.useState<"underline" | "pill">("underline");
+  const [variant, setVariant] = React.useState<"underline" | "pill">("pill");
 
   return (
     <div className="w-full max-w-md space-y-4">
@@ -82,40 +82,36 @@ function TabsDemo({ locale }: { locale: Locale }) {
 
 function SegmentedControlDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
-  const [view, setView] = React.useState<"list" | "board" | "table">("board");
-  const [glassScope, setGlassScope] = React.useState<"all" | "active" | "pinned">("all");
+  const [range, setRange] = React.useState<"day" | "week" | "month" | "year">("week");
+  const metrics = {
+    day: { value: "8.4", caption: isZh ? "今日里程" : "Distance today" },
+    week: { value: "52.1", caption: isZh ? "本周里程" : "Distance this week" },
+    month: { value: "214.6", caption: isZh ? "本月里程" : "Distance this month" },
+    year: { value: "1,842", caption: isZh ? "今年累计" : "Distance this year" },
+  }[range];
+
   return (
-    <div className="w-full max-w-md space-y-4">
-      <div className="flex flex-wrap items-center justify-center gap-3">
-        <ToneSegmentedControl
-          value={view}
-          onChange={setView}
-          options={[
-            { value: "list", label: isZh ? "列表" : "List" },
-            { value: "board", label: isZh ? "看板" : "Board" },
-            { value: "table", label: isZh ? "表格" : "Table" },
-          ]}
-        />
-        <ToneSegmentedControl
-          surface="glass"
-          size="sm"
-          value={glassScope}
-          onChange={setGlassScope}
-          options={[
-            { value: "all", label: isZh ? "全部" : "All" },
-            { value: "active", label: isZh ? "活跃" : "Active" },
-            { value: "pinned", label: isZh ? "置顶" : "Pinned" },
-          ]}
-        />
+    <div className="flex flex-col items-center gap-6 py-4">
+      <div className="text-center">
+        <div className="tone-tabular text-4xl font-bold tracking-[-0.04em] text-[var(--tone-ink)] sm:text-5xl">
+          {metrics.value}
+          <span className="ml-1.5 text-lg font-medium text-[var(--tone-ink-muted)]">km</span>
+        </div>
+        <div className="mt-1 text-xs text-[var(--tone-ink-muted)]">{metrics.caption}</div>
       </div>
-      <div className="flex items-center justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-3 text-xs">
-        <span className="text-[var(--tone-ink-muted)]">
-          {isZh ? "当前工作区视图" : "Active workspace view"}
-        </span>
-        <span className="font-mono font-medium text-[var(--tone-ink)]">
-          {view} · {glassScope}
-        </span>
-      </div>
+
+      <ToneSegmentedControl
+        rounded="pill"
+        value={range}
+        onChange={setRange}
+        ariaLabel={isZh ? "时间跨度" : "Time range"}
+        options={[
+          { value: "day", label: isZh ? "日" : "Day" },
+          { value: "week", label: isZh ? "周" : "Week" },
+          { value: "month", label: isZh ? "月" : "Month" },
+          { value: "year", label: isZh ? "年" : "Year" },
+        ]}
+      />
     </div>
   );
 }
@@ -125,7 +121,7 @@ function NavigationMenuDemo({ locale }: { locale: Locale }) {
   const [activeTarget, setActiveTarget] = React.useState("Tokens");
 
   return (
-    <div className="w-full max-w-lg rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
+    <div className="w-full max-w-lg rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
       <div className="flex items-center justify-between border-b border-[var(--tone-border-subtle)] px-4 py-2.5">
         <span className="text-xs font-semibold text-[var(--tone-ink)]">Tone</span>
         <ToneNavigationMenu
@@ -194,7 +190,7 @@ function MenubarDemo({ locale }: { locale: Locale }) {
   const [lastCmd, setLastCmd] = React.useState("File → Ready");
 
   return (
-    <div className="w-full max-w-md overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
+    <div className="w-full max-w-md overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
       <div className="border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5">
         <ToneMenubar
           menus={[
@@ -273,7 +269,7 @@ function BreadcrumbDemo({ locale }: { locale: Locale }) {
   ].slice(0, depth);
 
   return (
-    <div className="flex w-full max-w-md flex-wrap items-center justify-between gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-3 shadow-[var(--tone-shadow-xs)]">
+    <div className="flex w-full max-w-md flex-wrap items-center justify-between gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-3">
       <ToneBreadcrumb items={trail} />
       {depth < 3 ? (
         <ToneButton size="sm" variant="outline" onClick={() => setDepth(3)}>
@@ -582,20 +578,20 @@ function TocDemo({ locale }: { locale: Locale }) {
     },
     {
       id: "toc-demo-tokens",
-      title: isZh ? "语义颜色令牌" : "Semantic Tokens",
+      title: isZh ? "WebGL2 物理光学令牌" : "WebGL2 Optical Tokens",
       depth: 1,
       summary: isZh
-        ? "全链路采用 OKLCH 中性纸面与语义状态色，无需手动编写暗色覆写。"
-        : "OKLCH neutral paper surfaces and semantic states adapt cleanly across light and dark modes.",
+        ? "基底、容器、透镜、浮空四级液态玻璃与空间光场令牌在亮/暗双极自动协同。"
+        : "Substrate, vessel, lens, and floating Liquid Glass tokens adapt cleanly across light and dark modes.",
     },
     {
       id: "toc-demo-glass",
-      title: isZh ? "液态玻璃材质" : "Liquid Glass",
+      title: isZh ? "实时光学折射" : "Optical Refraction",
       depth: 1,
       badge: "v12",
       summary: isZh
-        ? "面向导航胶囊与浮层操控层，默认零 RGB 色散以保证阅读清晰度。"
-        : "Reserved for floating capsules and overlays with zero RGB dispersion by default.",
+        ? "全系统组件默认启用 Snell 折射与 WebGL2 透镜物理，支持无障碍实色一键降级。"
+        : "Unified Snell refraction and WebGL2 lens physics enabled by default with solid a11y fallback.",
     },
     {
       id: "toc-demo-a11y",
@@ -612,7 +608,7 @@ function TocDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-xl space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-recessed)] p-0.5">
+        <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
           {(["rail", "floating"] as const).map((v) => (
             <button
               key={v}
@@ -632,7 +628,7 @@ function TocDemo({ locale }: { locale: Locale }) {
         <span className="font-mono text-[11px] text-[var(--tone-ink-faint)]">#{activeId}</span>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] sm:grid-cols-[1fr_196px]">
+      <div className="grid grid-cols-1 gap-4 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 sm:grid-cols-[1fr_196px]">
         <div className="flex flex-col justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] p-4">
           <div className="space-y-1.5">
             <div className="font-mono text-[10px] text-[var(--tone-ink-faint)] uppercase">
@@ -743,10 +739,10 @@ export function Example() {
       },
       {
         name: "surface",
-        type: '"solid" | "glass"',
-        defaultValue: '"solid"',
-        descriptionZh: "滑块底盘材质。",
-        descriptionEn: "Control surface style.",
+        type: '"glass" | "solid"',
+        defaultValue: '"glass"',
+        descriptionZh: "液态玻璃透镜（默认）或无障碍实色底盘。",
+        descriptionEn: "Liquid Glass optical lens (default) or accessible solid surface.",
       },
     ],
     renderDemo: (locale) => <SegmentedControlDemo locale={locale} />,
@@ -807,7 +803,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <NavigationMenuDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="inline-flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-1.5 text-[11px] shadow-[var(--tone-shadow-xs)]">
+      <div className="inline-flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-1.5 text-[11px]">
         <span className="font-medium text-[var(--tone-ink)]">System ▾</span>
         <span className="text-[var(--tone-ink-muted)]">Resources ▾</span>
         <span className="font-mono text-[10px] text-[var(--tone-ink-faint)]">v2.0</span>
@@ -1550,7 +1546,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <TocDemo locale={locale} />,
     renderThumbnail: (locale) => (
-      <div className="w-40 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[9px] shadow-[var(--tone-shadow-xs)]">
+      <div className="w-40 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[9px]">
         <div className="mb-1 text-[8px] font-semibold tracking-wide text-[var(--tone-ink-faint)] uppercase">
           {locale === "zh" ? "本页目录" : "On this page"}
         </div>

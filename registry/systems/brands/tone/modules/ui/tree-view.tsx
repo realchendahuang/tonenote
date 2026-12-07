@@ -287,7 +287,7 @@ export function ToneTreeView({
                     "inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[4px] border transition-colors",
                     checkState !== "unchecked"
                       ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                      : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-input)]"
+                      : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)]"
                   )}
                 >
                   {checkState === "checked" && <Check size={10} strokeWidth={2.2} />}
@@ -322,7 +322,7 @@ export function ToneTreeView({
               </span>
             </span>
             {node.badge && (
-              <span className="relative z-10 rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
+              <span className="relative z-10 rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
                 {node.badge}
               </span>
             )}

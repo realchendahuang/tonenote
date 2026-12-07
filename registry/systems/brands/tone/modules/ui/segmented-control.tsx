@@ -4,7 +4,7 @@ import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { triggerToneSound } from "../format";
-import { ToneGlass } from "../glass";
+import { ToneLiquidLens } from "../glass-liquid";
 import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { triggerToneHaptic, useReducedMotion } from "../portal";
 
@@ -20,11 +20,12 @@ export function ToneSegmentedControl<T extends string>({
   value,
   onChange,
   size = "sm",
-  surface = "default",
+  surface = "glass",
   appearance = "surface",
+  rounded,
   fullWidth = false,
-  frost,
-  glassTone = "auto",
+  frost: _frost,
+  glassTone: _glassTone = "auto",
   haptic = true,
   sound = true,
   ariaLabel = "Segmented control",
@@ -36,6 +37,8 @@ export function ToneSegmentedControl<T extends string>({
   size?: "sm" | "md";
   surface?: "default" | "glass";
   appearance?: "surface" | "solid";
+  /** Corner geometry: `"default"` (`rounded-[14px]`/`rounded-[10px]`) or `"pill"` (full-capsule neutral tray). Defaults to `"pill"`. */
+  rounded?: "default" | "pill";
   fullWidth?: boolean;
   frost?: number;
   glassTone?: "auto" | "light" | "dark";
@@ -44,10 +47,13 @@ export function ToneSegmentedControl<T extends string>({
   ariaLabel?: string;
   className?: string;
 }) {
+  void _frost;
+  void _glassTone;
   const segId = React.useId();
   const reduced = useReducedMotion();
   const isGlass = surface === "glass";
-  const isSolid = !isGlass && appearance === "solid";
+  const isPill = rounded === "pill" || (rounded === undefined && isGlass);
+  const isSolid = appearance === "solid";
   const [hoveredVal, setHoveredVal] = React.useState<string | null>(null);
   const tabRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const selectValue = (nextVal: T) => {
@@ -60,8 +66,8 @@ export function ToneSegmentedControl<T extends string>({
   const springTx = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
   const padClass =
     size === "sm"
-      ? "h-[calc(var(--tone-control-h-sm)-8px)] px-2.5 text-[length:var(--tone-text-sm)]"
-      : "h-[calc(var(--tone-control-h-md)-8px)] px-3 text-[length:var(--tone-text-caption)]";
+      ? "h-[calc(var(--tone-control-h-sm)-8px)] px-3 text-[length:var(--tone-text-sm)]"
+      : "h-[calc(var(--tone-control-h-md)-8px)] px-3.5 text-[length:var(--tone-text-caption)]";
 
   const enabledIndices = options
     .map((o, i) => (o.disabled ? -1 : i))
@@ -117,9 +123,9 @@ export function ToneSegmentedControl<T extends string>({
           if (!opt.disabled) selectValue(opt.value);
         }}
         className={toneCn(
-          "tone-pressable tone-focus relative inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+          "tone-focus relative inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
           fullWidth && "min-w-0 flex-1",
-          isGlass ? "rounded-[var(--tone-radius-pill)]" : "rounded-[var(--tone-radius-sm)]",
+          isPill ? "rounded-full" : "rounded-[10px]",
           active
             ? isSolid
               ? "text-[var(--tone-ink-on-primary)]"
@@ -134,22 +140,24 @@ export function ToneSegmentedControl<T extends string>({
             layoutId={`${segId}-hover`}
             transition={springTx}
             className={toneCn(
-              "pointer-events-none absolute inset-0 bg-[var(--tone-bg-hover)]",
-              isGlass ? "rounded-[var(--tone-radius-pill)]" : "rounded-[var(--tone-radius-sm)]"
+              "pointer-events-none absolute inset-0 bg-black/[0.04] dark:bg-white/[0.05]",
+              isPill ? "rounded-full" : "rounded-[10px]"
             )}
           />
         )}
         {active && (
           <motion.span
+            data-tone-glass-highlight=""
             layoutId={`${segId}-pill`}
             transition={springTx}
             className={toneCn(
-              "pointer-events-none absolute inset-0",
-              isGlass
-                ? "tone-glass-pill-active rounded-[var(--tone-radius-pill)]"
-                : isSolid
-                  ? "rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]"
-                  : "rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-elevated)] shadow-[var(--tone-shadow-xs)]"
+              "pointer-events-none absolute inset-0 transition-opacity duration-100 [[data-tone-lens-moving='true']_&]:opacity-0",
+              isSolid
+                ? toneCn(
+                    "bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]",
+                    isPill ? "rounded-full" : "rounded-[10px]"
+                  )
+                : toneCn("tone-glass-pill-active", isPill ? "rounded-full" : "rounded-[10px]")
             )}
           />
         )}
@@ -161,45 +169,22 @@ export function ToneSegmentedControl<T extends string>({
     );
   });
 
-  if (isGlass) {
-    return (
-      <LayoutGroup id={segId}>
-        <ToneGlass
-          variant="regular"
-          rounded="pill"
-          interactive={!reduced}
-          frost={frost}
-          tone={glassTone}
-          role="tablist"
-          aria-label={ariaLabel}
-          onMouseLeave={() => setHoveredVal(null)}
-          style={{ fontFamily: "var(--tone-font-sans)" }}
-          className={toneCn(
-            "tone-no-scrollbar relative max-w-full items-center gap-0.5 overflow-x-auto p-[3px]",
-            fullWidth ? "flex w-full" : "inline-flex",
-            className
-          )}
-        >
-          {tabButtons}
-        </ToneGlass>
-      </LayoutGroup>
-    );
-  }
-
   return (
     <LayoutGroup id={segId}>
       <div
         role="tablist"
         aria-label={ariaLabel}
+        data-tone-glass-host=""
         onMouseLeave={() => setHoveredVal(null)}
         style={{ fontFamily: "var(--tone-font-sans)" }}
         className={toneCn(
-          "tone-no-scrollbar relative max-w-full items-center gap-0.5 overflow-x-auto rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] p-[3px]",
+          "relative max-w-full items-center gap-0.5 overflow-visible bg-black/[0.055] p-1 select-none dark:bg-white/[0.08]",
+          isPill ? "rounded-full" : "rounded-[14px]",
           fullWidth ? "flex w-full" : "inline-flex",
-          isSolid ? "bg-[var(--tone-bg-surface)]" : "bg-[var(--tone-bg-recessed)]",
           className
         )}
       >
+        <ToneLiquidLens value={value} disabled={reduced} />
         {tabButtons}
       </div>
     </LayoutGroup>

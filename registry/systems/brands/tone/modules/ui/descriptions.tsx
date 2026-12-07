@@ -58,7 +58,7 @@ export const ToneDescriptions = React.forwardRef<HTMLDivElement, ToneDescription
         className={toneCn(
           "min-w-0",
           bordered &&
-            "overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-card)] shadow-[var(--tone-shadow-xs)]",
+            "overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]",
           className
         )}
         {...rest}

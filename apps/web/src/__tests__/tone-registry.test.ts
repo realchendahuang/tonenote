@@ -25,6 +25,7 @@ const EXPECTED_JSON_FILES = [
   "extensions.json",
   "all.json",
   "glass.json",
+  "glass-liquid.json",
   "avatar.json",
   "empty-state.json",
   "icons.json",
@@ -45,6 +46,7 @@ const TSX_REGISTRY_ITEMS = [
   "primitives",
   "extensions",
   "glass",
+  "glass-liquid",
   "avatar",
   "empty-state",
   "icons",
@@ -187,7 +189,8 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
     const expectedDeps: Record<(typeof TSX_REGISTRY_ITEMS)[number], string[]> = {
       primitives: ["@base-ui/react", "lucide-react", "motion"],
       extensions: ["lucide-react", "motion"],
-      glass: [],
+      glass: ["@base-ui/react"],
+      "glass-liquid": [],
       avatar: [],
       "empty-state": [],
       icons: ["motion"],
@@ -389,6 +392,11 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
     const expectedModularMap: ReadonlyArray<[string, string]> = [
       ["ToneGlass", "glass.json"],
       ["ToneProgressiveBlur", "glass.json"],
+      ["ToneLiquidLayer", "glass.json"],
+      ["ToneLiquidLens", "glass.json"],
+      ["ToneLiquidSurface", "glass.json"],
+      ["ToneLiquidActionButton", "glass.json"],
+      ["ToneSlideToConfirm", "glass.json"],
       ["ToneAvatar", "avatar.json"],
       ["ToneEmptyState", "empty-state.json"],
       ["ToneAnimatedIcon", "icons.json"],
@@ -465,6 +473,11 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
     const swift = readRegistryText("native/ToneTokens.swift");
     expect(swift).toContain("accessibilityReduceTransparency");
     expect(swift).toContain(".glassEffect");
+    expect(swift).toContain("public enum ToneLiquidPreset");
+    expect(swift).toContain("public enum ToneGlassTier");
+    expect(swift).toContain("public struct ToneLiquidCanvasBackground");
+    expect(swift).toContain("public struct ToneStageBackground");
+    expect(swift).not.toContain("prismTop");
     expect(swift).toContain("public static let concentricDefault");
     expect(swift).toContain("public static func concentricRadius");
     expect(swift).toContain("public static let blurEdgeLg");
@@ -475,6 +488,11 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
     expect(compose).toContain("LocalToneColors");
     expect(compose).toContain("ToneTypography");
     expect(compose).toContain("toneGlassSurface");
+    expect(compose).toContain("enum class ToneLiquidPreset");
+    expect(compose).toContain("enum class ToneGlassTier");
+    expect(compose).toContain("fun Modifier.toneLiquidCanvas");
+    expect(compose).toContain("fun Modifier.toneStageSurface");
+    expect(compose).not.toContain("lightPrismTop");
     expect(compose).toContain("val concentricDefault");
     expect(compose).toContain("fun concentricRadius");
     expect(compose).toContain("val blurEdgeLg");
@@ -484,6 +502,15 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
     const wxss = readRegistryText("native/tone.wxss");
     expect(wxss).toContain("@supports");
     expect(wxss).toContain("--tone-glass-fill");
+    expect(wxss).toContain(".tone-liquid-canvas");
+    expect(wxss).toContain(".tone-stage");
+    expect(wxss).toContain(".tone-optical-grid");
+    expect(wxss).toContain(".tone-glass-substrate");
+    expect(wxss).toContain(".tone-glass-vessel");
+    expect(wxss).toContain(".tone-glass-lens");
+    expect(wxss).toContain(".tone-glass-floating");
+    expect(wxss).not.toContain("--tone-glass-prism-top");
+    expect(wxss).not.toContain("--tone-canvas-orb-a");
     expect(wxss).toContain("::before");
     expect(wxss).toContain(".tone-concentric-host");
     expect(wxss).toContain(".tone-radius-concentric");
@@ -492,7 +519,7 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
     expect(wxss).toContain(".tone-progressive-blur-bottom");
   });
 
-  it("strictly compiles all 16 extracted TSX registry items via TypeScript with 0 diagnostics", () => {
+  it("strictly compiles all 17 extracted TSX registry items via TypeScript with 0 diagnostics", () => {
     const tmpDir = realpathSync(mkdtempSync(join(tmpdir(), "tone-registry-tsc-")));
     try {
       symlinkSync(WEB_NODE_MODULES, join(tmpDir, "node_modules"), "dir");

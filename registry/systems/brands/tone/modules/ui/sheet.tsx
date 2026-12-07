@@ -6,6 +6,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
 import { ToneGlassSurfaceContext } from "../glass";
+import { ToneLiquidLayer } from "../glass-liquid";
 import { TONE_ICON_STROKE } from "../icons";
 import { TONE_EASE_DRAWER, TONE_EASE_OUT, TONE_REDUCED_TRANSITION, TONE_SPRING_FLUID } from "../motion-tokens";
 import { TonePortal, TonePortalContext, triggerToneHaptic, useDialogA11y, useReducedMotion, useToneLocale } from "../portal";
@@ -254,13 +255,13 @@ export function ToneSheet({
 
   const panelShapeClass = isBottom
     ? contained
-      ? "max-h-[86%] w-full rounded-t-[var(--tone-radius-2xl)] border-t border-[var(--tone-border)] shadow-[var(--tone-shadow-lg)]"
+      ? "max-h-[86%] w-full rounded-t-[32px] border-t"
       : sortedSnaps.length > 0
-        ? "max-h-[96dvh] w-full max-w-2xl rounded-t-[var(--tone-radius-2xl)] border-t border-[var(--tone-border)] shadow-[var(--tone-shadow-lg)]"
-        : "max-h-[85vh] w-full max-w-2xl rounded-t-[var(--tone-radius-2xl)] border-t border-[var(--tone-border)] shadow-[var(--tone-shadow-lg)]"
+        ? "max-h-[96dvh] w-full max-w-2xl rounded-t-[32px] border-t"
+        : "max-h-[85vh] w-full max-w-2xl rounded-t-[32px] border-t"
     : side === "left"
-      ? "h-full w-full max-w-md border-r border-[var(--tone-border)] shadow-[var(--tone-shadow-lg)]"
-      : "h-full w-full max-w-md border-l border-[var(--tone-border)] shadow-[var(--tone-shadow-sheet)]";
+      ? "h-full w-full max-w-md border-r"
+      : "h-full w-full max-w-md border-l";
 
   const hasHeader = Boolean(title || subtitle);
 
@@ -274,6 +275,7 @@ export function ToneSheet({
           aria-labelledby={titleId}
           aria-label={titleId ? undefined : isZh ? "抽屉" : "Sheet"}
           aria-describedby={resolvedDescribedBy}
+          data-tone-glass-skip=""
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{
@@ -292,6 +294,10 @@ export function ToneSheet({
             <motion.div
               ref={panelRef}
               tabIndex={-1}
+              data-tone-glass-skip=""
+              data-tone-glass-host=""
+              data-tone-glass-shadow="css"
+              data-tone-glass-preset="dialog"
               data-tone-glass-surface="true"
               data-snap-point={activeSnapFraction !== undefined ? String(activeSnapFraction) : undefined}
               initial={initialMotion}
@@ -344,12 +350,14 @@ export function ToneSheet({
               }}
               onClick={(e) => e.stopPropagation()}
               className={toneCn(
-                "tone-chrome-glass-elevated flex flex-col text-[var(--tone-ink)] outline-none",
+                "tone-glass-floating relative flex flex-col overflow-visible text-[var(--tone-ink)] outline-none",
                 panelShapeClass,
                 className
               )}
             >
-              <ToneGlassSurfaceContext.Provider value={true}>
+              <ToneLiquidLayer preset="dialog" />
+              <div className="relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden rounded-[inherit]">
+                <ToneGlassSurfaceContext.Provider value={true}>
                 {isBottom && (
                   <div
                     onPointerDown={(e) => {
@@ -488,7 +496,7 @@ export function ToneSheet({
                 {footer && (
                   <div
                     className={toneCn(
-                      "tone-chrome-glass-footer flex shrink-0 flex-wrap items-center justify-end gap-2 border-t px-5 pt-3",
+                      "flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-[var(--tone-border)] px-5 pt-3",
                       isBottom
                         ? "pb-[max(16px,var(--tone-safe-bottom))]"
                         : "pb-[calc(0.75rem+var(--tone-safe-bottom))]"
@@ -497,7 +505,8 @@ export function ToneSheet({
                     {footer}
                   </div>
                 )}
-              </ToneGlassSurfaceContext.Provider>
+                </ToneGlassSurfaceContext.Provider>
+              </div>
             </motion.div>
           </motion.div>
         )}

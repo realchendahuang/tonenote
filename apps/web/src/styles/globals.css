@@ -56,18 +56,60 @@
   --font-mono: var(--tone-font-mono);
 }
 
+@keyframes tone-pill-marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes tone-pill-marquee-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 @layer components {
   .tone-sleeve-card {
     transition:
+      border-color var(--tone-dur-control) var(--tone-ease-out),
       box-shadow var(--tone-dur-control) var(--tone-ease-out),
-      opacity var(--tone-dur-micro) ease;
+      transform var(--tone-dur-control) var(--tone-ease-out);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .group:hover .tone-sleeve-card {
-      box-shadow:
-        0 4px 14px -4px rgba(9, 9, 11, 0.1),
-        0 0 0 1px var(--tone-border-hover);
+      border-color: var(--tone-border-hover);
+      box-shadow: 0 12px 30px -16px rgba(9, 9, 11, 0.14);
+    }
+  }
+
+  /* Quiet flat neutral architectural stage for live WebGL2 Liquid Glass previews (zero pastel fog) */
+  .tone-stage-canvas {
+    position: relative;
+    background-color: var(--tone-bg-stage, var(--tone-bg-recessed));
+    background-image: none;
+  }
+
+  .tone-pill-track-left {
+    animation: tone-pill-marquee-left 38s linear infinite;
+    will-change: transform;
+  }
+
+  .tone-pill-track-right {
+    animation: tone-pill-marquee-right 46s linear infinite;
+    will-change: transform;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tone-pill-track-left,
+    .tone-pill-track-right {
+      animation: none;
     }
   }
 

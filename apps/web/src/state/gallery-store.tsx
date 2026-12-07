@@ -1,3 +1,7 @@
+import {
+  flushToneCssTransitions,
+  toneSweepPage,
+} from "@registry/systems/brands/tone/modules/glass-liquid";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import type { Locale, SystemSceneId } from "@tonenote/core";
 import * as React from "react";
@@ -32,12 +36,37 @@ function readInitialMode(): SiteColorMode {
   return "light";
 }
 
+function applyModeToDocument(mode: SiteColorMode, persist: boolean) {
+  if (typeof document === "undefined") return;
+  const root = document.documentElement;
+  if (mode === "dark") {
+    root.setAttribute("data-tone-mode", "dark");
+    root.setAttribute("data-theme", "dark");
+    root.classList.add("dark");
+  } else {
+    root.removeAttribute("data-tone-mode");
+    root.setAttribute("data-theme", "light");
+    root.classList.remove("dark");
+  }
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeColorMeta) {
+    themeColorMeta.setAttribute("content", mode === "dark" ? "#08090a" : "#fbfbfc");
+  }
+  if (persist) {
+    try {
+      window.localStorage.setItem(MODE_STORAGE_KEY, mode);
+    } catch {
+      // Ignore storage write failures.
+    }
+  }
+}
+
 interface GalleryContextValue {
   locale: Locale;
   setLocale: (locale: Locale) => void;
   mode: SiteColorMode;
   setMode: (mode: SiteColorMode) => void;
-  toggleMode: () => void;
+  toggleMode: (anchor?: HTMLElement | null) => void;
   cjkEnabled: boolean;
   setCjkEnabled: React.Dispatch<React.SetStateAction<boolean>>;
   deliverySystemSlug: string | null;
@@ -73,6 +102,8 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   );
 
   const [mode, setModeState] = React.useState<SiteColorMode>(readInitialMode);
+  const modeRef = React.useRef<SiteColorMode>(mode);
+  modeRef.current = mode;
   const [hasExplicitMode, setHasExplicitMode] = React.useState<boolean>(
     () => readStoredMode() !== null
   );
@@ -90,27 +121,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   }, [locale]);
 
   React.useEffect(() => {
-    const root = document.documentElement;
-    if (mode === "dark") {
-      root.setAttribute("data-tone-mode", "dark");
-      root.setAttribute("data-theme", "dark");
-      root.classList.add("dark");
-    } else {
-      root.removeAttribute("data-tone-mode");
-      root.setAttribute("data-theme", "light");
-      root.classList.remove("dark");
-    }
-    const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-    if (themeColorMeta) {
-      themeColorMeta.setAttribute("content", mode === "dark" ? "#09090b" : "#ffffff");
-    }
-    if (hasExplicitMode) {
-      try {
-        window.localStorage.setItem(MODE_STORAGE_KEY, mode);
-      } catch {
-        // Ignore storage write failures.
-      }
-    }
+    applyModeToDocument(mode, hasExplicitMode);
   }, [hasExplicitMode, mode]);
 
   React.useEffect(() => {
@@ -131,9 +142,23 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     setModeState(nextMode);
   }, []);
 
-  const toggleMode = React.useCallback(() => {
-    setHasExplicitMode(true);
-    setModeState((prev) => (prev === "dark" ? "light" : "dark"));
+  const toggleMode = React.useCallback((anchor?: HTMLElement | null) => {
+    const nextMode: SiteColorMode = modeRef.current === "dark" ? "light" : "dark";
+    toneSweepPage(
+      () => {
+        applyModeToDocument(nextMode, true);
+        flushToneCssTransitions();
+        setHasExplicitMode(true);
+        setModeState(nextMode);
+      },
+      {
+        look: "band",
+        from: "top",
+        direction: nextMode === "dark" ? "toDark" : "toLight",
+        point: anchor ?? undefined,
+        keep: anchor ?? null,
+      }
+    );
   }, []);
 
   const setLocale = React.useCallback(

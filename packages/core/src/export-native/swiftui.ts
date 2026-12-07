@@ -63,7 +63,7 @@ export function exportSwiftUI(css: string, meta?: NativeTokenExportMeta): string
   const blurClear = parsePxOrCalc(
     pickNativeVar(model.lightVars, "--tone-glass-blur-clear"),
     model.lightVars,
-    6
+    4
   );
 
   return `// ============================================================================
@@ -121,6 +121,7 @@ ${darkColorLines.join("\n")}
         public static let lg: CGFloat = ${model.radii.lg}
         public static let xl: CGFloat = ${model.radii.xl}
         public static let xxl: CGFloat = ${model.radii.xxl}
+        public static let xxxl: CGFloat = ${model.radii.xxxl}
         public static let pill: CGFloat = ${model.radii.pill}
         public static let parentDefault: CGFloat = ${model.radii.parentDefault}
         public static let parentPaddingDefault: CGFloat = ${model.radii.parentPad}
@@ -212,6 +213,7 @@ ${darkColorLines.join("\n")}
         public static let trackingNormal: CGFloat = ${model.tracking.normal}
         public static let trackingWide: CGFloat = ${model.tracking.wide}
 
+        public static let weightLight: Font.Weight = .light
         public static let weightRegular: Font.Weight = .regular
         public static let weightMedium: Font.Weight = .medium
         public static let weightSemibold: Font.Weight = .semibold
@@ -271,23 +273,61 @@ ${darkColorLines.join("\n")}
         public static let springSnappy: Animation = .spring(response: 0.26, dampingFraction: 0.78)
     }
 
-    /// Apple Liquid Glass & Progressive Edge Blur optical tokens for floating chrome only (never content cards).
-    /// Default chrome uses neutral optics (zero RGB chromatic dispersion); clarity stops align 1:1 with Web.
+    /// Monochrome Architectural Studio Ground, Stage, Optical Grid & Apple-Calibrated Control Tokens.
+    public enum Canvas {
+        public static let ground: Color = Colors.bg
+        public static let base: Color = Colors.canvasBase
+        public static let stage: Color = Colors.stage
+        public static let rail: Color = Colors.rail
+        public static let rivet: Color = Colors.rivet
+        public static let opticalGridSize: CGFloat = 40
+        public static let opticalGridLine: Color = Colors.opticalGridLine
+        public static let switchTrack: Color = Colors.switchTrack
+        public static let controlAccent: Color = Colors.controlAccent
+    }
+
+    /// Physical Liquid Glass & Progressive Edge Blur optical tokens.
+    /// Glass on controls, overlays & focal media cards; plain architectural neutral panels for layouts.
+    /// Respects \`accessibilityReduceTransparency\` with automatic opaque fallback.
     public enum Glass {
         public static let blurClear: CGFloat = ${blurClear}
         public static let blurRegular: CGFloat = ${blurRegular}
         public static let blurFrosted: CGFloat = 24
         public static let blurTinted: CGFloat = 34
+        public static let blurCard: CGFloat = 3
+        public static let blurDialog: CGFloat = 10.25
+        public static let blurPill: CGFloat = 6
+        public static let dialogCornerRadius: CGFloat = 38
+        public static let blurSubstrate: CGFloat = ${model.glassTiers.substrate.blur}
+        public static let blurVessel: CGFloat = ${model.glassTiers.vessel.blur}
+        public static let blurLens: CGFloat = ${model.glassTiers.lens.blur}
+        public static let blurFloating: CGFloat = ${model.glassTiers.floating.blur}
+        public static let saturateSubstrate: Double = ${model.glassTiers.substrate.saturate}
+        public static let saturateVessel: Double = ${model.glassTiers.vessel.saturate}
+        public static let saturateLens: Double = ${model.glassTiers.lens.saturate}
+        public static let saturateFloating: Double = ${model.glassTiers.floating.saturate}
         public static let blurEdgeSm: CGFloat = ${model.blurEdge.sm}
         public static let blurEdgeMd: CGFloat = ${model.blurEdge.md}
         public static let blurEdgeLg: CGFloat = ${model.blurEdge.lg}
+        public static let substrateFill: Color = Colors.glassSubstrateBg
+        public static let vesselFill: Color = Colors.glassVesselBg
+        public static let lensFill: Color = Colors.glassLensBg
+        public static let floatingFill: Color = Colors.glassFloatingBg
+        public static let nestedFill: Color = Colors.glassNestedBg
+        public static let nestedRecessedFill: Color = Colors.glassNestedRecessedBg
         public static let regularFill: Color = Colors.glassBg
         public static let clearFill: Color = Colors.glassBgClear
         public static let elevatedFill: Color = Colors.glassBgElevated
         public static let frostedFill: Color = Colors.glassBgElevated.opacity(0.92)
         public static let tintedFill: Color = Colors.popover.opacity(0.88)
+        public static let substrateBorder: Color = Colors.glassSubstrateBorder
+        public static let vesselBorder: Color = Colors.glassVesselBorder
+        public static let lensBorder: Color = Colors.glassLensBorder
+        public static let floatingBorder: Color = Colors.glassFloatingBorder
+        public static let nestedBorder: Color = Colors.glassNestedBorder
         public static let rimBorder: Color = Colors.glassBorder
         public static let specularHighlight: Color = Colors.glassSpecular
+        public static let caustic: Color = Colors.glassCaustic
     }
 
     /// Swiss precision hairline grid & micro-tactile bevel tokens.
@@ -376,6 +416,131 @@ public enum ToneGlassStyle: Sendable {
     case elevated
 }
 
+/// Unified 4-tier full-system Liquid Glass hierarchy aligned 1:1 with Web \`.tone-glass-{substrate,vessel,lens,floating}\`.
+public enum ToneGlassTier: String, CaseIterable, Sendable {
+    case substrate
+    case vessel
+    case lens
+    case floating
+
+    public var blurRadius: CGFloat {
+        switch self {
+        case .substrate: return ToneTokens.Glass.blurSubstrate
+        case .vessel: return ToneTokens.Glass.blurVessel
+        case .lens: return ToneTokens.Glass.blurLens
+        case .floating: return ToneTokens.Glass.blurFloating
+        }
+    }
+
+    public var saturation: Double {
+        switch self {
+        case .substrate: return ToneTokens.Glass.saturateSubstrate
+        case .vessel: return ToneTokens.Glass.saturateVessel
+        case .lens: return ToneTokens.Glass.saturateLens
+        case .floating: return ToneTokens.Glass.saturateFloating
+        }
+    }
+
+    public var fillColor: Color {
+        switch self {
+        case .substrate: return ToneTokens.Glass.substrateFill
+        case .vessel: return ToneTokens.Glass.vesselFill
+        case .lens: return ToneTokens.Glass.lensFill
+        case .floating: return ToneTokens.Glass.floatingFill
+        }
+    }
+
+    public var borderColor: Color {
+        switch self {
+        case .substrate: return ToneTokens.Glass.substrateBorder
+        case .vessel: return ToneTokens.Glass.vesselBorder
+        case .lens: return ToneTokens.Glass.lensBorder
+        case .floating: return ToneTokens.Glass.floatingBorder
+        }
+    }
+
+    public var glassStyle: ToneGlassStyle {
+        switch self {
+        case .substrate: return .elevated
+        case .vessel: return .regular
+        case .lens: return .clear
+        case .floating: return .regular
+        }
+    }
+
+    public var isInteractiveDefault: Bool {
+        switch self {
+        case .substrate, .vessel: return false
+        case .lens, .floating: return true
+        }
+    }
+}
+
+/// Calibrated physical Liquid Glass presets aligned 1:1 with Web \`ToneLiquidLayer preset="..."\`.
+public enum ToneLiquidPreset: String, CaseIterable, Sendable {
+    case clear
+    case tinted
+    case card
+    case dialog
+    case pill
+
+    public var blurRadius: CGFloat {
+        switch self {
+        case .clear, .tinted: return 0
+        case .card: return ToneTokens.Glass.blurCard
+        case .dialog: return ToneTokens.Glass.blurDialog
+        case .pill: return ToneTokens.Glass.blurPill
+        }
+    }
+
+    public var glassStyle: ToneGlassStyle {
+        switch self {
+        case .clear: return .clear
+        case .tinted, .pill: return .regular
+        case .card, .dialog: return .elevated
+        }
+    }
+
+    public var isInteractiveDefault: Bool {
+        switch self {
+        case .clear, .tinted, .pill: return true
+        case .card, .dialog: return false
+        }
+    }
+
+    public var defaultCornerRadius: CGFloat {
+        switch self {
+        case .clear, .tinted, .pill: return ToneTokens.Radius.pill
+        case .card: return ToneTokens.Radius.xxl
+        case .dialog: return ToneTokens.Glass.dialogCornerRadius
+        }
+    }
+}
+
+/// Monochrome Architectural Studio Ground view matching Web \`.tone-liquid-canvas\` (zero gradient fog).
+public struct ToneLiquidCanvasBackground: View {
+    public init() {}
+
+    public var body: some View {
+        ToneTokens.Canvas.ground
+            .ignoresSafeArea()
+    }
+}
+
+/// Quiet Neutral Showcase Stage container matching Web \`.tone-stage\` (#ECECEE Light / #121315 Dark).
+public struct ToneStageBackground: View {
+    public let cornerRadius: CGFloat
+
+    public init(cornerRadius: CGFloat = ToneTokens.Radius.xxl) {
+        self.cornerRadius = cornerRadius
+    }
+
+    public var body: some View {
+        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+            .fill(ToneTokens.Canvas.stage)
+    }
+}
+
 /// 4-tier Liquid Glass clarity scale aligned 1:1 with Web \`TONE_GLASS_CLARITY_STOPS\`
 /// (Clear 0% -> Regular 33% -> Frosted 67% -> Tinted 100%).
 public enum ToneGlassClarity: String, CaseIterable, Sendable {
@@ -442,11 +607,21 @@ public struct ToneGlassSurfaceModifier<S: InsettableShape>: ViewModifier {
     @Environment(\\.accessibilityReduceTransparency) private var reduceTransparency
 
     public let style: ToneGlassStyle
+    public let tier: ToneGlassTier?
+    public let preset: ToneLiquidPreset?
     public let shape: S
     public let interactive: Bool
 
-    public init(style: ToneGlassStyle = .regular, shape: S, interactive: Bool = true) {
+    public init(
+        style: ToneGlassStyle = .regular,
+        shape: S,
+        interactive: Bool = true,
+        tier: ToneGlassTier? = nil,
+        preset: ToneLiquidPreset? = nil
+    ) {
         self.style = style
+        self.tier = tier
+        self.preset = preset
         self.shape = shape
         self.interactive = interactive
     }
@@ -462,18 +637,84 @@ public struct ToneGlassSurfaceModifier<S: InsettableShape>: ViewModifier {
         } else {
             #if compiler(>=6.2)
             if #available(iOS 26.0, macOS 26.0, *) {
-                switch style {
-                case .clear:
-                    content.glassEffect(interactive ? .clear.interactive() : .clear, in: shape)
-                case .elevated:
-                    content.glassEffect(
-                        interactive
-                            ? .regular.tint(ToneTokens.Glass.elevatedFill).interactive()
-                            : .regular.tint(ToneTokens.Glass.elevatedFill),
-                        in: shape
-                    )
-                case .regular:
-                    content.glassEffect(interactive ? .regular.interactive() : .regular, in: shape)
+                if let preset {
+                    switch preset {
+                    case .clear:
+                        content.glassEffect(interactive ? .clear.interactive() : .clear, in: shape)
+                    case .tinted:
+                        content.glassEffect(
+                            interactive
+                                ? .regular.tint(ToneTokens.Colors.controlAccent.opacity(0.28)).interactive()
+                                : .regular.tint(ToneTokens.Colors.controlAccent.opacity(0.28)),
+                            in: shape
+                        )
+                    case .card:
+                        content.glassEffect(
+                            interactive
+                                ? .regular.tint(ToneTokens.Glass.vesselFill).interactive()
+                                : .regular.tint(ToneTokens.Glass.vesselFill),
+                            in: shape
+                        )
+                    case .dialog:
+                        content.glassEffect(
+                            interactive
+                                ? .regular.tint(ToneTokens.Glass.floatingFill).interactive()
+                                : .regular.tint(ToneTokens.Glass.floatingFill),
+                            in: shape
+                        )
+                    case .pill:
+                        content.glassEffect(
+                            interactive
+                                ? .regular.tint(ToneTokens.Glass.regularFill).interactive()
+                                : .regular.tint(ToneTokens.Glass.regularFill),
+                            in: shape
+                        )
+                    }
+                } else if let tier {
+                    switch tier {
+                    case .substrate:
+                        content.glassEffect(
+                            interactive
+                                ? .regular.tint(ToneTokens.Glass.substrateFill).interactive()
+                                : .regular.tint(ToneTokens.Glass.substrateFill),
+                            in: shape
+                        )
+                    case .vessel:
+                        content.glassEffect(
+                            interactive
+                                ? .regular.tint(ToneTokens.Glass.vesselFill).interactive()
+                                : .regular.tint(ToneTokens.Glass.vesselFill),
+                            in: shape
+                        )
+                    case .lens:
+                        content.glassEffect(
+                            interactive
+                                ? .clear.tint(ToneTokens.Glass.lensFill).interactive()
+                                : .clear.tint(ToneTokens.Glass.lensFill),
+                            in: shape
+                        )
+                    case .floating:
+                        content.glassEffect(
+                            interactive
+                                ? .regular.tint(ToneTokens.Glass.floatingFill).interactive()
+                                : .regular.tint(ToneTokens.Glass.floatingFill),
+                            in: shape
+                        )
+                    }
+                } else {
+                    switch style {
+                    case .clear:
+                        content.glassEffect(interactive ? .clear.interactive() : .clear, in: shape)
+                    case .elevated:
+                        content.glassEffect(
+                            interactive
+                                ? .regular.tint(ToneTokens.Glass.elevatedFill).interactive()
+                                : .regular.tint(ToneTokens.Glass.elevatedFill),
+                            in: shape
+                        )
+                    case .regular:
+                        content.glassEffect(interactive ? .regular.interactive() : .regular, in: shape)
+                    }
                 }
             } else {
                 legacyGlass(content)
@@ -486,12 +727,17 @@ public struct ToneGlassSurfaceModifier<S: InsettableShape>: ViewModifier {
 
     @ViewBuilder
     private func legacyGlass(_ content: Content) -> some View {
-        let tint: Color = switch style {
-        case .clear: ToneTokens.Glass.clearFill
-        case .elevated: ToneTokens.Glass.elevatedFill
-        case .regular: ToneTokens.Glass.regularFill
-        }
-        let material: Material = style == .elevated ? .regularMaterial : .ultraThinMaterial
+        let tint: Color = tier?.fillColor ?? {
+            switch style {
+            case .clear: return ToneTokens.Glass.clearFill
+            case .elevated: return ToneTokens.Glass.elevatedFill
+            case .regular: return ToneTokens.Glass.regularFill
+            }
+        }()
+        let material: Material = tier == .substrate
+            ? .thickMaterial
+            : (style == .elevated ? .regularMaterial : .ultraThinMaterial)
+        let rimColor: Color = tier?.borderColor ?? ToneTokens.Glass.rimBorder
         content
             .background(material, in: shape)
             .background(tint, in: shape)
@@ -500,7 +746,7 @@ public struct ToneGlassSurfaceModifier<S: InsettableShape>: ViewModifier {
                     LinearGradient(
                         colors: [
                             ToneTokens.Glass.specularHighlight,
-                            ToneTokens.Glass.rimBorder,
+                            rimColor,
                             ToneTokens.Glass.specularHighlight.opacity(0.35),
                         ],
                         startPoint: .topLeading,
@@ -513,9 +759,9 @@ public struct ToneGlassSurfaceModifier<S: InsettableShape>: ViewModifier {
 }
 
 public extension View {
-    /// Applies Tone UI Liquid Glass on floating chrome.
+    /// Applies Tone UI Liquid Glass on controls, overlays, and focal media cards.
     /// Respects \`accessibilityReduceTransparency\` (falling back to opaque popover + strong border)
-    /// and uses native hardware \`.glassEffect()\` on iOS 26 / macOS 26+ with automatic fallback on earlier OS versions.
+    /// and uses native hardware \`.glassEffect()\` on iOS 26 / macOS 26+ with clean achromatic fallback.
     func toneGlassSurface<S: InsettableShape>(
         style: ToneGlassStyle = .regular,
         in shape: S = RoundedRectangle(cornerRadius: ToneTokens.Radius.xxl, style: .continuous),
@@ -523,6 +769,40 @@ public extension View {
     ) -> some View {
         self.modifier(
             ToneGlassSurfaceModifier(style: style, shape: shape, interactive: interactive)
+        )
+    }
+
+    /// Applies one of the 5 calibrated physical Liquid Glass presets (clear / tinted / card / dialog / pill)
+    /// using native iOS 26 / macOS 26 \`.glassEffect()\` aligned 1:1 with Web \`ToneLiquidLayer\`.
+    func toneGlassSurface<S: InsettableShape>(
+        preset: ToneLiquidPreset,
+        in shape: S = RoundedRectangle(cornerRadius: ToneTokens.Radius.xxl, style: .continuous),
+        interactive: Bool? = nil
+    ) -> some View {
+        self.modifier(
+            ToneGlassSurfaceModifier(
+                style: preset.glassStyle,
+                shape: shape,
+                interactive: interactive ?? preset.isInteractiveDefault,
+                preset: preset
+            )
+        )
+    }
+
+    /// Applies a semantic Tone UI Liquid Glass tier (substrate / vessel / lens / floating)
+    /// using native iOS 26 / macOS 26 \`.glassEffect()\` with achromatic specular hairline fallback.
+    func toneGlassSurface<S: InsettableShape>(
+        tier: ToneGlassTier,
+        in shape: S = RoundedRectangle(cornerRadius: ToneTokens.Radius.xxl, style: .continuous),
+        interactive: Bool? = nil
+    ) -> some View {
+        self.modifier(
+            ToneGlassSurfaceModifier(
+                style: tier.glassStyle,
+                shape: shape,
+                interactive: interactive ?? tier.isInteractiveDefault,
+                tier: tier
+            )
         )
     }
 

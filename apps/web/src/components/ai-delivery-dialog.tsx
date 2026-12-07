@@ -174,7 +174,7 @@ export function AiDeliveryDialog() {
         />
         <Dialog.Popup
           data-tone-glass-surface="true"
-          className="tone-chrome-glass-elevated tone-popup-motion fixed top-1/2 left-1/2 z-[1001] flex max-h-[min(86dvh,640px)] w-[min(92vw,580px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[var(--tone-radius-2xl)] border font-sans text-[var(--tone-ink)] focus-visible:outline-none"
+          className="tone-glass-floating tone-popup-motion fixed top-1/2 left-1/2 z-[1001] flex max-h-[min(86dvh,640px)] w-[min(92vw,580px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[28px] font-sans text-[var(--tone-ink)] focus-visible:outline-none"
         >
           {/* Header */}
           <div className="relative z-10 flex items-center justify-between gap-3 border-b border-[var(--tone-border-subtle)] px-5 py-4 sm:px-6">
@@ -198,13 +198,13 @@ export function AiDeliveryDialog() {
             </Dialog.Close>
           </div>
 
-          {/* Segmented Channel Switcher (Recessed Track + Elevated Surface Pill) */}
+          {/* Segmented Channel Switcher */}
           <div className="relative z-10 px-5 pt-4 sm:px-6">
             <LayoutGroup id="ai-delivery-channel-tabs">
               <div
                 role="tablist"
                 aria-label={isZh ? "交付通道" : "Delivery channels"}
-                className="grid grid-cols-3 gap-1 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-1"
+                className="grid grid-cols-3 gap-1 rounded-full bg-black/[0.06] p-1 dark:bg-white/[0.08]"
               >
                 {tabs.map((item) => {
                   const active = channel === item.id;
@@ -216,7 +216,7 @@ export function AiDeliveryDialog() {
                       aria-selected={active}
                       onClick={() => setChannel(item.id)}
                       className={[
-                        "tone-focus relative flex h-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] px-2.5 text-xs font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                        "tone-focus relative flex h-8 cursor-pointer items-center justify-center rounded-full px-2.5 text-xs font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
                         active
                           ? "text-[var(--tone-ink)]"
                           : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -226,7 +226,7 @@ export function AiDeliveryDialog() {
                         <motion.span
                           layoutId="ai-delivery-tab-pill"
                           transition={TONE_SPRING_SNAPPY}
-                          className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]"
+                          className="pointer-events-none absolute inset-0 rounded-full bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]"
                         />
                       ) : null}
                       <span className="relative z-10">{item.label}</span>
@@ -267,7 +267,7 @@ export function AiDeliveryDialog() {
                       </a>
                     </div>
                   </div>
-                  <div className="flex items-start justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5 shadow-[var(--tone-shadow-xs)]">
+                  <div className="flex items-start justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3.5">
                     <pre className="min-w-0 flex-1 font-mono text-xs leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap text-[var(--tone-ink-secondary)]">
                       {agentPrompt}
                     </pre>
@@ -313,7 +313,7 @@ export function AiDeliveryDialog() {
                       )}
                     </button>
                   </div>
-                  <pre className="overflow-x-auto rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5 font-mono text-xs leading-relaxed text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)]">
+                  <pre className="overflow-x-auto rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3.5 font-mono text-xs leading-relaxed text-[var(--tone-ink-secondary)]">
                     {mcpConfigJson}
                   </pre>
                 </div>
@@ -321,7 +321,7 @@ export function AiDeliveryDialog() {
             ) : channel === "cli" ? (
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="inline-flex items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5">
+                  <div className="inline-flex items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
                     <Terminal className="mx-1.5 h-3.5 w-3.5 text-[var(--tone-ink-faint)]" />
                     {PACKAGE_MANAGERS.map((item) => {
                       const active = pm === item;
@@ -333,7 +333,7 @@ export function AiDeliveryDialog() {
                           className={[
                             "tone-focus cursor-pointer rounded-[var(--tone-radius-xs)] px-2 py-0.5 font-mono text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                             active
-                              ? "border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                              ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                               : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
                           ].join(" ")}
                         >
@@ -369,8 +369,8 @@ export function AiDeliveryDialog() {
                     key: "cli-comp",
                     label: isTone
                       ? isZh
-                        ? "按需添加独立切片（如液态玻璃原语）"
-                        : "Add a Modular Slice (e.g. Liquid Glass)"
+                        ? "安装统一液态玻璃光学引擎与核心原语"
+                        : "Install Unified Liquid Glass Engine & Core"
                       : isZh
                         ? "安装主题变量（含 CJK 排印护栏）"
                         : "Install Theme Tokens (with CJK guardrails)",
@@ -400,21 +400,21 @@ export function AiDeliveryDialog() {
                         )}
                       </button>
                     </div>
-                    <pre className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 font-mono text-xs leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]">
+                    <pre className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3 font-mono text-xs leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap text-[var(--tone-ink)]">
                       {block.cmd}
                     </pre>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
+              <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
                 {nativeExports.map((target) => (
                   <a
                     key={target.href}
                     href={target.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="tone-focus group flex items-center justify-between gap-3 px-4 py-3 transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-subtle)]"
+                    className="tone-focus group flex items-center justify-between gap-3 px-4 py-3 transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]/65"
                   >
                     <div className="min-w-0">
                       <span className="block text-[13px] font-medium text-[var(--tone-ink)]">
@@ -431,8 +431,8 @@ export function AiDeliveryDialog() {
             )}
           </div>
 
-          {/* Translucent Glass Footer Well */}
-          <div className="tone-chrome-glass-footer relative z-10 flex items-center justify-between gap-4 border-t px-5 py-3.5 text-xs text-[var(--tone-ink-muted)] sm:px-6">
+          {/* Clean Neutral Footer Well */}
+          <div className="relative z-10 flex items-center justify-between gap-4 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]/70 px-5 py-3.5 text-xs text-[var(--tone-ink-muted)] sm:px-6">
             <ToneSwitch
               checked={cjkEnabled}
               onCheckedChange={setCjkEnabled}

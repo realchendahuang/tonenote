@@ -42,7 +42,6 @@ import {
   ToneMotionRoot,
   TonePresence,
   TonePromptComposer,
-  ToneSceneReveal,
   ToneScrollHeader,
   ToneSegmentedControl,
   ToneThinkingShimmer,
@@ -628,7 +627,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
       <div className="flex min-h-0 flex-1">
         {/* Left Collapsible Session Rail (@4xl+) */}
         {sidebarOpen && (
-          <aside className="hidden w-[224px] shrink-0 flex-col justify-between border-r border-[var(--tone-border)] bg-[var(--tone-bg-sidebar)] p-3 @4xl:flex">
+          <aside className="hidden w-[224px] shrink-0 flex-col justify-between border-r border-[var(--tone-rail)] bg-[var(--tone-bg-subtle)] p-3 @4xl:flex">
             <div className="space-y-3">
               <ToneButton
                 variant="outline"
@@ -833,7 +832,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
 
         {/* Right Expandable Artifact / Diff / Agent Tree Panel (@5xl+) */}
         {inspectorOpen && (
-          <aside className="hidden w-[390px] shrink-0 flex-col border-l border-[var(--tone-border)] bg-[var(--tone-bg-sidebar)] @5xl:flex">
+          <aside className="hidden w-[390px] shrink-0 flex-col border-l border-[var(--tone-rail)] bg-[var(--tone-bg-subtle)] @5xl:flex">
             <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border)] px-3.5 py-2.5">
               <ToneSegmentedControl<ArtifactTab>
                 size="sm"
@@ -912,9 +911,9 @@ export default function ToneContentOrChatExample({ locale = "zh" }: { locale?: L
         <ToneMotionRoot>
           <ToneTooltipProvider>
             <ToneToaster>
-              <ToneSceneReveal className="min-h-full">
+              <div className="min-h-full">
                 <ContentOrChatInner locale={locale} />
-              </ToneSceneReveal>
+              </div>
             </ToneToaster>
           </ToneTooltipProvider>
         </ToneMotionRoot>

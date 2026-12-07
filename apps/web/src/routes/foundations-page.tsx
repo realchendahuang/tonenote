@@ -38,6 +38,7 @@ import {
 } from "lucide-react";
 import { motion } from "motion/react";
 import * as React from "react";
+import { LiquidGlassLab } from "@/components/docs/liquid-glass-lab";
 import { LiveThemeStudio } from "@/components/docs/live-theme-studio";
 import {
   AppleGlassSlider,
@@ -137,12 +138,14 @@ const RADII_SCALE = [
   { name: "lg", token: "--tone-radius-lg", px: "10px" },
   { name: "xl", token: "--tone-radius-xl", px: "12px" },
   { name: "2xl", token: "--tone-radius-2xl", px: "16px" },
+  { name: "3xl", token: "--tone-radius-3xl", px: "24px" },
   { name: "pill", token: "--tone-radius-pill", px: "9999px" },
 ] as const;
 
 const SHADOW_SCALE = [
   { name: "xs", token: "--tone-shadow-xs", roleZh: "控件微影", roleEn: "Control" },
   { name: "sm", token: "--tone-shadow-sm", roleZh: "卡片抬升", roleEn: "Card" },
+  { name: "soft", token: "--tone-shadow-soft", roleZh: "空间柔光", roleEn: "Spatial Soft" },
   { name: "md", token: "--tone-shadow-md", roleZh: "悬浮层", roleEn: "Floating" },
   { name: "popover", token: "--tone-shadow-popover", roleZh: "弹层菜单", roleEn: "Popover" },
 ] as const;
@@ -177,12 +180,47 @@ const OMNI_ROWS = [
 ] as const;
 
 const SECTION_ANCHORS = [
-  { id: "surfaces", zh: "毛玻璃", en: "Glass" },
+  { id: "surfaces", zh: "物理液态玻璃", en: "Liquid Glass" },
   { id: "color", zh: "色彩", en: "Color" },
   { id: "typography", zh: "字体", en: "Typography" },
   { id: "radius", zh: "圆角与间距", en: "Spacing & Radius" },
   { id: "motion", zh: "动效", en: "Motion" },
   { id: "theme", zh: "调主题", en: "Theme" },
+] as const;
+
+const OPTICAL_PRESETS = [
+  {
+    id: "clear",
+    nameZh: "透明折射",
+    nameEn: "Clear",
+    spec: "blur 0 · dispersion 0.12 · edge",
+    roleZh: "按钮、触发器、胶囊工具栏：0 模糊直接折弯背后网格与文字。",
+    roleEn: "Buttons, triggers & clear pills: 0-blur bevel bending background lines.",
+  },
+  {
+    id: "card",
+    nameZh: "径向玻璃卡",
+    nameEn: "Radial Card",
+    spec: "blur 3px · radial · rounded-28",
+    roleZh: "媒体/色块上的焦点卡片：低模糊保持色光通透，28px 边缘自然内拉。",
+    roleEn: "Focal cards over colour or motion: 3px frost with smooth radial rim pull.",
+  },
+  {
+    id: "dialog",
+    nameZh: "雕塑感浮层",
+    nameEn: "Dialog / Sheet",
+    spec: "blur 10px · frostMix 0.89 · 38px",
+    roleZh: "模态弹窗、抽屉与菜单：11% 锐利折射透出，边缘折弯淡暗页面文字。",
+    roleEn: "Modals, drawers & menus: 11% crisp bent backdrop bleeding through 38px rims.",
+  },
+  {
+    id: "lens",
+    nameZh: "物理放大透镜",
+    nameEn: "Magnifying Lens",
+    spec: "frost 1 → 0 · scale 1.55×",
+    roleZh: "开关、滑块与分段切换器：静止纯白胶囊，按压拖拽膨胀为 0 模糊水滴镜。",
+    roleEn: "Switch, Slider & Tabs: crisp white pill at rest swelling into a 0-frost lens.",
+  },
 ] as const;
 
 type FontSizePreset = "13" | "14" | "15" | "16";
@@ -316,7 +354,7 @@ function MotionCurveCard({
     <button
       type="button"
       onClick={() => setLocalTick((n) => n + 1)}
-      className="tone-focus tone-hover-card group flex min-w-0 cursor-pointer flex-col gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 text-left shadow-[var(--tone-shadow-xs)]"
+      className="tone-focus tone-hover-card group flex min-w-0 cursor-pointer flex-col gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)] p-4 text-left"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
@@ -327,14 +365,14 @@ function MotionCurveCard({
         </div>
         <span
           style={{ fontFamily: "var(--tone-font-mono)" }}
-          className="tone-tabular shrink-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[10px] text-[var(--tone-ink-muted)]"
+          className="tone-tabular shrink-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[10px] text-[var(--tone-ink-muted)]"
         >
           {spec}
         </span>
       </div>
 
       {/* Calibrated Physics Curve Graph */}
-      <div className="relative overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg)] px-2.5 py-2">
+      <div className="relative overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-2.5 py-2">
         <svg viewBox="0 0 180 54" fill="none" className="block h-12 w-full" aria-hidden="true">
           <line
             x1="4"
@@ -367,7 +405,7 @@ function MotionCurveCard({
       {/* Live Kinetic Track */}
       <div
         ref={railRef}
-        className="relative h-8 w-full overflow-hidden rounded-full border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-recessed)] p-1"
+        className="tone-glass-substrate relative h-8 w-full overflow-hidden rounded-full p-1"
       >
         <div
           aria-hidden="true"
@@ -380,7 +418,7 @@ function MotionCurveCard({
         <motion.div
           animate={{ x: active ? travelPx : 0 }}
           transition={transition}
-          className="relative z-10 h-full w-8 rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]"
+          className="tone-glass-lens relative z-10 h-full w-8 rounded-full"
         />
       </div>
     </button>
@@ -411,7 +449,7 @@ export function FoundationsPage() {
   const [glassFrost, setGlassFrost] = React.useState(33);
   const [backdrop, setBackdrop] = React.useState<GlassBackdropId>("park");
   const [reduceTransparency, setReduceTransparency] = React.useState(false);
-  const [refractionOptIn, setRefractionOptIn] = React.useState(false);
+  const [refractionEnabled, setRefractionEnabled] = React.useState(true);
   const [previewQuery, setPreviewQuery] = React.useState("");
   const [previewScrollTop, setPreviewScrollTop] = React.useState(0);
   const [studioStatus, setStudioStatus] = React.useState("");
@@ -454,8 +492,8 @@ export function FoundationsPage() {
       : GLASS_CLARITY_LABELS[optics.clarity].en;
 
   const opticalSnippet = reduceTransparency
-    ? `<html data-tone-surface="solid">\n/* Reduced Transparency — Solid Paper Fallback */`
-    : `<ToneGlass frost={${optics.frost}}${toolbarTone !== "auto" ? ` tone="${toolbarTone}"` : ""}${refractionOptIn ? " refraction" : ""} />`;
+    ? `<html data-tone-surface="solid">\n/* Reduced Transparency — Accessibility Solid Fallback */`
+    : `<ToneGlass frost={${optics.frost}}${toolbarTone !== "auto" ? ` tone="${toolbarTone}"` : ""}${!refractionEnabled ? ' optical="neutral"' : ""} />`;
 
   const flashStudioStatus = React.useCallback((msg: string) => {
     setStudioStatus(msg);
@@ -565,7 +603,7 @@ export function FoundationsPage() {
             <a
               key={sec.id}
               href={`#${sec.id}`}
-              className="tone-focus inline-flex h-7 items-center rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-xs font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus inline-flex h-7 items-center rounded-full border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)] px-3 text-xs font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
             >
               {isZh ? sec.zh : sec.en}
             </a>
@@ -573,22 +611,101 @@ export function FoundationsPage() {
         </nav>
       </header>
 
-      {/* 1. Liquid Glass Optical Laboratory (Compact Golden Proportion — Zero Empty Void) */}
+      {/* 1. WebGL2 Physical Liquid Glass & Building-a-Screen Architecture */}
       <section id="surfaces" className="min-w-0 scroll-mt-24 space-y-6">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 className="text-xl font-semibold tracking-tight text-[var(--tone-ink)]">
-            {isZh ? "毛玻璃" : "Glass"}
-          </h2>
+          <div className="space-y-1">
+            <h2 className="text-xl font-semibold tracking-tight text-[var(--tone-ink)]">
+              {isZh ? "WebGL2 物理液态玻璃" : "Physical WebGL2 Liquid Glass"}
+            </h2>
+            <p className="text-xs text-[var(--tone-ink-muted)]">
+              {isZh
+                ? "控件、浮层与焦点媒体卡使用真实 WebGL2 光学折射；页面骨架与数据面板保持克制的建筑级素面与 1px 微线。"
+                : "Glass on controls, overlays, and focal media cards; plain architectural panels and 1px hairlines for page structure."}
+            </p>
+          </div>
+          <code
+            style={{ fontFamily: "var(--tone-font-mono)" }}
+            className="rounded-full border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-[11px] text-[var(--tone-ink-secondary)]"
+          >
+            WebGL2 · Idle 0-rAF
+          </code>
         </div>
 
-        {/* Clarity Studio — Tightly Balanced Left Controls & Right Scrollable Optical Viewport */}
-        <div className="grid max-w-full min-w-0 grid-cols-1 gap-6 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] sm:p-5 lg:grid-cols-12 lg:items-stretch">
-          {/* Left: Precision Optical Controls (Zero Dead White Void) */}
+        {/* Lead with the Live WebGL2 Physical Optical Lab */}
+        <LiquidGlassLab locale={locale} reduceTransparency={reduceTransparency} />
+
+        {/* Building a Screen: Glass on Controls, Plain Architectural Panels */}
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-7">
+            {OPTICAL_PRESETS.map((preset) => {
+              const copied = copiedKey === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => copy(preset.id, `preset="${preset.id}"`)}
+                  className="tone-focus group flex cursor-pointer flex-col justify-between gap-3 rounded-[16px] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)] p-4 text-left transition-colors hover:border-[var(--tone-border-hover)]"
+                >
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-semibold text-[var(--tone-ink)]">
+                        {isZh ? preset.nameZh : preset.nameEn}
+                      </span>
+                      <span className="font-mono text-[10px] text-[var(--tone-ink-faint)]">
+                        {copied ? (isZh ? "已复制" : "Copied") : preset.id}
+                      </span>
+                    </div>
+                    <p className="text-xs leading-relaxed text-[var(--tone-ink-muted)]">
+                      {isZh ? preset.roleZh : preset.roleEn}
+                    </p>
+                  </div>
+                  <code
+                    style={{ fontFamily: "var(--tone-font-mono)" }}
+                    className="block truncate text-[11px] text-[var(--tone-ink-secondary)]"
+                  >
+                    {preset.spec}
+                  </code>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Concise Screen-Building Guide (Do / Don't) */}
+          <div className="grid grid-cols-1 divide-y divide-[var(--tone-rail,var(--tone-border-subtle))] overflow-hidden rounded-[16px] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)] lg:col-span-5">
+            <div className="space-y-2 p-4">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[var(--tone-ink)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--tone-success)]" />
+                <span>{isZh ? "控件用玻璃" : "Glass on the controls"}</span>
+              </div>
+              <p className="text-xs leading-relaxed text-[var(--tone-ink-muted)]">
+                {isZh
+                  ? "按钮、开关、滑块、分段切换、弹窗、悬浮坞与色块上的焦点卡使用真实 WebGL2 物理折射，并为其提供清晰线条或高对比色块可折弯。"
+                  : "Buttons, switches, sliders, tabs, dialogs, floating docks, and small focal cards over colour or motion use real WebGL2 refraction."}
+              </p>
+            </div>
+            <div className="space-y-2 p-4">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[var(--tone-ink)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--tone-ink-faint)]" />
+                <span>{isZh ? "面板用素面" : "Plain architectural panels"}</span>
+              </div>
+              <p className="text-xs leading-relaxed text-[var(--tone-ink-muted)]">
+                {isZh
+                  ? "页面底色（#FBFBFC / #08090A）、侧边栏、数据表、代码块与长文面板保持零雾霾纯素面与 1px 建筑微线，让物理玻璃控件一目了然。"
+                  : "Keep page grounds (#FBFBFC / #08090A), sidebars, tables, code blocks, and layout panes quiet and unadorned so physical glass stands out."}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Clarity & Refraction Studio — Balanced Controls & Scrollable Optical Viewport */}
+        <div className="grid max-w-full min-w-0 grid-cols-1 gap-6 rounded-[20px] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)] p-4 sm:p-5 lg:grid-cols-12 lg:items-stretch">
+          {/* Left: Precision Optical Controls */}
           <div className="flex min-w-0 flex-col justify-between gap-4 lg:col-span-5">
             <div className="space-y-3.5">
               {/* 4 Apple Clarity Presets */}
               <div
-                className="grid grid-cols-4 gap-1.5 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-recessed)] p-1"
+                className="grid grid-cols-4 gap-1.5 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-1"
                 role="group"
                 aria-label={isZh ? "通透度预设" : "Clarity presets"}
               >
@@ -606,7 +723,7 @@ export function FoundationsPage() {
                       className={[
                         "tone-focus tone-pressable flex cursor-pointer flex-col items-center rounded-[var(--tone-radius-md)] px-1.5 py-2 text-center transition-colors duration-[var(--tone-dur-micro)]",
                         selected
-                          ? "border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                          ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                           : "border border-transparent text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
                       ].join(" ")}
                     >
@@ -625,7 +742,7 @@ export function FoundationsPage() {
               </div>
 
               {/* 4-Channel Optical Readout Strip */}
-              <div className="grid grid-cols-4 divide-x divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] py-2.5">
+              <div className="grid grid-cols-4 divide-x divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] py-2.5">
                 {[
                   {
                     k: isZh ? "模糊" : "Blur",
@@ -640,18 +757,16 @@ export function FoundationsPage() {
                     v: reduceTransparency ? "100%" : `${Math.round(optics.saturate * 100)}%`,
                   },
                   {
-                    k: isZh ? "光学模式" : "Optics",
+                    k: isZh ? "光学折射" : "Optics",
                     v: reduceTransparency
                       ? isZh
-                        ? "实色"
+                        ? "实色降级"
                         : "Solid"
-                      : refractionOptIn
-                        ? isZh
-                          ? "折射增强"
-                          : "Refract"
+                      : refractionEnabled
+                        ? `Snell ${optics.refractionScale}px`
                         : isZh
-                          ? "中性 0px"
-                          : "Neutral",
+                          ? "CSS 磨砂"
+                          : "CSS Frost",
                   },
                 ].map((m) => (
                   <div key={m.k} className="flex min-w-0 flex-col items-center gap-0.5 px-1">
@@ -671,14 +786,14 @@ export function FoundationsPage() {
                 <span className="text-xs text-[var(--tone-ink-muted)]">
                   {isZh ? "场景" : "Scene"}
                 </span>
-                <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-recessed)] p-0.5">
+                <div className="inline-flex items-center gap-0.5 rounded-full bg-[var(--tone-bg-subtle)] p-0.5">
                   {GLASS_BACKDROP_OPTIONS.map((b) => (
                     <button
                       key={b.id}
                       type="button"
                       onClick={() => setBackdrop(b.id)}
                       className={[
-                        "tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] px-3 py-1 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                        "tone-focus cursor-pointer rounded-full px-3 py-1 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                         backdrop === b.id
                           ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                           : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -690,8 +805,8 @@ export function FoundationsPage() {
                 </div>
               </div>
 
-              {/* Live Polarity + Compact CSS Attribute Readout */}
-              <div className="space-y-1.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg)] px-3.5 py-2.5 text-xs">
+              {/* Live Polarity + Compact JSX Readout */}
+              <div className="space-y-1.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-xs">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[var(--tone-ink-muted)]">
                     {isZh ? "文字反色" : "Text contrast"}
@@ -715,36 +830,36 @@ export function FoundationsPage() {
                 </div>
                 <div
                   style={{ fontFamily: "var(--tone-font-mono)" }}
-                  className="truncate border-t border-[var(--tone-border-subtle)] pt-1.5 text-[11px] text-[var(--tone-ink-faint)]"
+                  className="truncate border-t border-[var(--tone-border-subtle)] pt-1.5 text-[11px] text-[var(--tone-ink-muted)]"
                 >
                   {reduceTransparency
                     ? 'data-tone-surface="solid"'
-                    : `<ToneGlass frost={${optics.frost}} tone="${toolbarTone}"${refractionOptIn ? " refraction" : ""} />`}
+                    : `<ToneGlass frost={${optics.frost}} tone="${toolbarTone}"${!refractionEnabled ? ' optical="neutral"' : ""} />`}
                 </div>
               </div>
             </div>
 
-            {/* Footer Controls matching orig-tone-basics-light.png balance */}
+            {/* Footer Controls */}
             <div className="space-y-2.5 border-t border-[var(--tone-border-subtle)] pt-3.5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <ToneSwitch
-                  checked={reduceTransparency}
-                  onCheckedChange={setReduceTransparency}
-                  label={isZh ? "实色降级" : "Solid fallback"}
+                  checked={refractionEnabled}
+                  disabled={reduceTransparency}
+                  onCheckedChange={setRefractionEnabled}
+                  label={isZh ? "Snell 边缘折射" : "Snell refraction"}
                 />
                 <ToneSwitch
-                  checked={refractionOptIn}
-                  disabled={reduceTransparency}
-                  onCheckedChange={setRefractionOptIn}
-                  label={isZh ? "可选边缘折射" : "Optional refraction"}
+                  checked={reduceTransparency}
+                  onCheckedChange={setReduceTransparency}
+                  label={isZh ? "无障碍实色降级" : "Solid fallback"}
                 />
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
-                <ToneButton variant="outline" size="sm" onClick={scrollPreview}>
+                <ToneButton variant="glass" size="sm" onClick={scrollPreview}>
                   <span>{isZh ? "滚动" : "Scroll"}</span>
                 </ToneButton>
                 <ToneButton
-                  variant="outline"
+                  variant="glass"
                   size="sm"
                   onClick={openGlobalCommandMenu}
                   aria-label={isZh ? "打开指令面板预览浮层联动" : "Test command overlay"}
@@ -756,7 +871,7 @@ export function FoundationsPage() {
                   value={opticalSnippet}
                   label={isZh ? "复制" : "Copy"}
                   copiedLabel={isZh ? "已复制" : "Copied"}
-                  variant="outline"
+                  variant="glass"
                   size="sm"
                 />
               </div>
@@ -767,7 +882,7 @@ export function FoundationsPage() {
           <div className="min-w-0 space-y-2.5 lg:col-span-7">
             <div
               data-tone-surface={reduceTransparency ? "solid" : undefined}
-              className="relative h-[286px] w-full overflow-hidden rounded-[20px] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] shadow-[var(--tone-shadow-xs)]"
+              className="tone-stage-canvas relative h-[296px] w-full overflow-hidden rounded-[20px] border border-[var(--tone-border)]"
             >
               {/* 3 Separated Floating Liquid Glass Capsules */}
               <div className="pointer-events-none absolute inset-x-3.5 top-3.5 z-20 flex items-center gap-2">
@@ -776,8 +891,7 @@ export function FoundationsPage() {
                   tone={toolbarTone}
                   rounded="pill"
                   interactive
-                  refraction={refractionOptIn}
-                  dispersion={0}
+                  refraction={refractionEnabled}
                   bezelWidth={13}
                   className="pointer-events-auto inline-flex h-10 shrink-0 items-center gap-0.5 px-1.5 text-[var(--tone-ink)] transition-colors duration-200"
                 >
@@ -804,8 +918,7 @@ export function FoundationsPage() {
                   tone={toolbarTone}
                   rounded="pill"
                   interactive
-                  refraction={refractionOptIn}
-                  dispersion={0}
+                  refraction={refractionEnabled}
                   bezelWidth={12}
                   className="pointer-events-auto inline-flex h-10 w-10 shrink-0 items-center justify-center text-[var(--tone-ink)] transition-colors duration-200"
                 >
@@ -824,8 +937,7 @@ export function FoundationsPage() {
                   tone={toolbarTone}
                   rounded="pill"
                   interactive
-                  refraction={refractionOptIn}
-                  dispersion={0}
+                  refraction={refractionEnabled}
                   bezelWidth={14}
                   className="pointer-events-auto flex h-10 min-w-0 flex-1 items-center gap-2 px-3.5 text-[var(--tone-ink)] transition-colors duration-200"
                 >
@@ -854,10 +966,10 @@ export function FoundationsPage() {
               >
                 <GlassBackdropArtwork
                   scene={backdrop}
-                  className="block h-[196px] w-full select-none"
+                  className="block h-[148px] w-full select-none"
                 />
 
-                <div className="space-y-4 bg-[var(--tone-bg-surface)] px-5 pt-4 pb-8">
+                <div className="space-y-3 bg-[var(--tone-bg)] px-4 pt-3.5 pb-8">
                   <div className="flex items-baseline justify-between gap-3">
                     <div className="text-base leading-snug font-semibold tracking-[-0.02em] text-[var(--tone-ink)]">
                       {backdrop === "park"
@@ -874,20 +986,26 @@ export function FoundationsPage() {
                     </span>
                   </div>
 
-                  {/* Sample Content Cards to Test Glass Contrast While Scrolling */}
+                  {/* Sample Architectural Metric Tiles (Unclipped at Scroll Top) */}
                   <div className="grid grid-cols-3 gap-2">
-                    <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-accent-solid)] px-3 py-2.5 text-[var(--tone-ink-on-accent)]">
-                      <div className="text-[10px] opacity-80">{isZh ? "开放" : "Hours"}</div>
-                      <div className="tone-tabular mt-0.5 text-sm font-semibold">09:00–18:00</div>
+                    <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2">
+                      <div className="text-[10px] text-[var(--tone-accent-ink)]">
+                        {isZh ? "开放" : "Hours"}
+                      </div>
+                      <div className="tone-tabular mt-0.5 text-sm font-semibold text-[var(--tone-ink)]">
+                        09:00–18:00
+                      </div>
                     </div>
-                    <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-primary)] px-3 py-2.5 text-[var(--tone-ink-on-primary)]">
-                      <div className="text-[10px] opacity-70">{isZh ? "模糊" : "Blur"}</div>
-                      <div className="tone-tabular mt-0.5 text-sm font-semibold">
+                    <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2">
+                      <div className="text-[10px] text-[var(--tone-ink-muted)]">
+                        {isZh ? "模糊" : "Blur"}
+                      </div>
+                      <div className="tone-tabular mt-0.5 text-sm font-semibold text-[var(--tone-ink)]">
                         {reduceTransparency ? "0px" : `${optics.blurPx}px`}
                       </div>
                     </div>
-                    <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-2.5">
-                      <div className="text-[10px] text-[var(--tone-ink-faint)]">
+                    <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2">
+                      <div className="text-[10px] text-[var(--tone-ink-muted)]">
                         {isZh ? "不透明" : "Opacity"}
                       </div>
                       <div className="tone-tabular mt-0.5 text-sm font-semibold text-[var(--tone-ink)]">
@@ -897,7 +1015,7 @@ export function FoundationsPage() {
                   </div>
 
                   {/* Clean Sample Info Rows */}
-                  <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
+                  <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
                     {[
                       {
                         k: isZh ? "当前主题" : "Theme",
@@ -965,13 +1083,13 @@ export function FoundationsPage() {
           </div>
         </div>
 
-        {/* Omni 3-Tier Live Comparison Stage (Exact orig-tone-omni-light.png Composition) */}
+        {/* Omni 3-Tier Live Comparison Stage */}
         <div className="space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-medium text-[var(--tone-ink-muted)]">
-              {isZh ? "通透度对比" : "Clarity"}
+              {isZh ? "通透度实时对比" : "Clarity Comparison"}
             </span>
-            <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-recessed)] p-0.5">
+            <div className="inline-flex items-center gap-0.5 rounded-full bg-[var(--tone-bg-subtle)] p-0.5">
               {TONE_GLASS_CLARITY_STOPS.map((stop) => {
                 const active = !reduceTransparency && optics.clarity === stop.id;
                 return (
@@ -983,7 +1101,7 @@ export function FoundationsPage() {
                       setGlassFrost(stop.frost);
                     }}
                     className={[
-                      "tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] px-2.5 py-0.5 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                      "tone-focus cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                       active
                         ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                         : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -999,14 +1117,9 @@ export function FoundationsPage() {
           <div
             ref={glassStageRef}
             data-tone-surface={reduceTransparency ? "solid" : undefined}
-            style={{
-              backgroundImage:
-                "linear-gradient(to right, var(--tone-border-subtle) 1px, transparent 1px), linear-gradient(to bottom, var(--tone-border-subtle) 1px, transparent 1px)",
-              backgroundSize: "24px 24px",
-            }}
-            className="relative h-[416px] w-full overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)] shadow-[var(--tone-shadow-xs)]"
+            className="tone-stage-canvas relative h-[416px] w-full overflow-hidden rounded-[20px] border border-[var(--tone-rail,var(--tone-border))]"
           >
-            {/* Top 3-Tier Side-by-Side Comparison Directly Over High-Contrast Monochrome Geometry */}
+            {/* Top 3-Tier Side-by-Side Comparison Directly Over Luminous Spatial Geometry */}
             <div className="pointer-events-none absolute inset-x-4 top-4 z-20 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
               {(
                 [
@@ -1034,8 +1147,7 @@ export function FoundationsPage() {
                   key={tier.variant}
                   variant={tier.variant}
                   frost={tier.stop.frost}
-                  refraction={refractionOptIn}
-                  dispersion={0}
+                  refraction={refractionEnabled}
                   rounded="xl"
                   interactive
                   className="pointer-events-auto px-4 py-3"
@@ -1055,7 +1167,7 @@ export function FoundationsPage() {
               ))}
             </div>
 
-            {/* Draggable Optical Lens Pill Straddling Monochrome Black / Soft Blue Boundary */}
+            {/* Draggable Optical Lens Pill Straddling Luminous Spatial Telemetry */}
             <motion.div
               drag
               dragConstraints={glassStageRef}
@@ -1066,8 +1178,7 @@ export function FoundationsPage() {
               <ToneGlass
                 variant="clear"
                 frost={glassFrost}
-                refraction={refractionOptIn}
-                dispersion={0}
+                refraction={refractionEnabled}
                 rounded="pill"
                 interactive
                 bezelWidth={26}
@@ -1265,11 +1376,11 @@ export function FoundationsPage() {
           </div>
         </div>
 
-        {/* 4-Tier Glass Clarity Spec Table (Synced 1:1 with tokens.css & glass.tsx) */}
-        <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]/65 px-4 py-3">
+        {/* Optical Clarity Spec Table */}
+        <div className="overflow-hidden rounded-[20px] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-4 py-3">
             <span className="text-xs font-semibold text-[var(--tone-ink)]">
-              {isZh ? "四档光学参数" : "Clarity Spec"}
+              {isZh ? "四档光学折射参数" : "Optical Clarity Spec"}
             </span>
           </div>
           <div className="tone-scrollbar overflow-x-auto">
@@ -1282,7 +1393,7 @@ export function FoundationsPage() {
                   <th className="px-4 py-2.5 font-medium">{isZh ? "顶栏模糊" : "Bar Blur"}</th>
                   <th className="px-4 py-2.5 font-medium">{isZh ? "底色浓度" : "Tint"}</th>
                   <th className="px-4 py-2.5 font-medium">{isZh ? "饱和度" : "Saturate"}</th>
-                  <th className="px-4 py-2.5 font-medium">{isZh ? "折射" : "Optics"}</th>
+                  <th className="px-4 py-2.5 font-medium">{isZh ? "默认折射" : "Snell Optics"}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--tone-border-subtle)]">
@@ -1323,10 +1434,8 @@ export function FoundationsPage() {
                       <td className="tone-tabular px-4 py-2.5 font-mono text-[var(--tone-ink-secondary)]">
                         {Math.round(stop.saturate * 100)}%
                       </td>
-                      <td className="tone-tabular px-4 py-2.5 font-mono text-[var(--tone-ink-muted)]">
-                        {isZh
-                          ? `0px（可选 ${stop.refractionScale}px）`
-                          : `0px (opt-in ${stop.refractionScale}px)`}
+                      <td className="tone-tabular px-4 py-2.5 font-mono text-[var(--tone-accent-ink)]">
+                        {`Snell ${stop.refractionScale}px · prism ${stop.dispersionPx}px`}
                       </td>
                     </tr>
                   );
@@ -1392,8 +1501,8 @@ export function FoundationsPage() {
 
         {/* Interactive Architectural Surface Elevation Stack + Ink / Border Matrix */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          {/* Nested Surface Layer Visualizer (Replaces 4 identical white squares!) */}
-          <div className="flex flex-col justify-between gap-4 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] lg:col-span-6">
+          {/* Nested Surface Layer Visualizer */}
+          <div className="flex flex-col justify-between gap-4 rounded-[var(--tone-radius-xl)] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)] p-4 lg:col-span-6">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-[var(--tone-ink-secondary)]">
                 {isZh ? "背景层级" : "Surface Layers"}
@@ -1517,7 +1626,7 @@ export function FoundationsPage() {
 
           {/* Ink 4-Step & Border 4-Step Compact Matrix */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-6">
-            <div className="space-y-2 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+            <div className="space-y-2 rounded-[var(--tone-radius-xl)] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)] p-4">
               <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
                 {isZh ? "文字层级" : "Ink Hierarchy"}
               </span>
@@ -1552,7 +1661,7 @@ export function FoundationsPage() {
               </div>
             </div>
 
-            <div className="space-y-2 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+            <div className="space-y-2 rounded-[var(--tone-radius-xl)] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)] p-4">
               <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
                 {isZh ? "边框层级" : "Borders"}
               </span>
@@ -1682,7 +1791,7 @@ export function FoundationsPage() {
 
         <div data-tone-font-size={fontScale} className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           {/* Left: Type Scale Ladder */}
-          <div className="max-w-full min-w-0 divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] lg:col-span-6">
+          <div className="max-w-full min-w-0 divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)] lg:col-span-6">
             {[
               {
                 label: "Display · 3xl",
@@ -1736,8 +1845,8 @@ export function FoundationsPage() {
             ))}
           </div>
 
-          {/* Right: Restored Original ToneProse Long-Form Engineering Specimen */}
-          <div className="min-w-0 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-shadow-xs)] lg:col-span-6">
+          {/* Right: ToneProse Long-Form Specimen on Substrate Glass */}
+          <div className="min-w-0 rounded-[var(--tone-radius-xl)] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)] p-5 lg:col-span-6">
             <ToneProse size="sm" lang={isZh ? "zh" : "en"}>
               {isZh ? (
                 <>
@@ -1794,8 +1903,8 @@ export function FoundationsPage() {
 
         {/* Restored orig-tone-craft-light.png Twin Craft Exhibits */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          {/* Concentric Radius Interactive Sandbox with Swiss Precision Grid & Crosshair Corners */}
-          <div className="tone-precision-grid tone-crosshair-corners flex flex-col justify-center rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)] p-5 lg:col-span-7">
+          {/* Concentric Radius Interactive Sandbox */}
+          <div className="tone-stage-canvas tone-crosshair-corners flex flex-col justify-center rounded-[var(--tone-radius-xl)] border border-[var(--tone-rail,var(--tone-border))] p-5 lg:col-span-7">
             <div className="grid grid-cols-1 items-center gap-5 sm:grid-cols-2">
               <div
                 style={
@@ -1804,9 +1913,9 @@ export function FoundationsPage() {
                     "--tone-parent-pad": `${outerPad}px`,
                   } as React.CSSProperties
                 }
-                className="tone-concentric-host border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)]"
+                className="tone-concentric-host border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]"
               >
-                <div className="tone-radius-concentric border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-4 shadow-[var(--tone-shadow-xs)]">
+                <div className="tone-radius-concentric border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-4">
                   <div className="text-xs font-semibold text-[var(--tone-ink)]">
                     {isZh ? "同心圆角" : "Concentric Radius"}
                   </div>
@@ -1852,7 +1961,7 @@ export function FoundationsPage() {
 
           {/* Micro-Acoustics Tactile Sound Deck + Compact Radius Ladder */}
           <div className="flex flex-col justify-between gap-4 lg:col-span-5">
-            <div className="space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+            <div className="space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)] p-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-[var(--tone-ink)]">
                   {soundEnabled ? (
@@ -1884,10 +1993,10 @@ export function FoundationsPage() {
                       onClick={() => handlePlaySound(kind)}
                       style={{ fontFamily: "var(--tone-font-mono)" }}
                       className={[
-                        "tone-focus tone-tactile-bevel cursor-pointer rounded-[var(--tone-radius-md)] border px-2.5 py-1 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                        "tone-focus tone-tactile-bevel cursor-pointer rounded-[var(--tone-radius-md)] px-2.5 py-1 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                         firing
-                          ? "border-[var(--tone-accent)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]"
-                          : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)]",
+                          ? "border border-[var(--tone-accent)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]"
+                          : "border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)]",
                       ].join(" ")}
                     >
                       {kind}
@@ -1908,7 +2017,7 @@ export function FoundationsPage() {
                     onClick={() => copy(r.token, `var(${r.token})`)}
                     title={r.token}
                     className={[
-                      "tone-focus flex cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2 text-left transition-colors hover:border-[var(--tone-border-hover)]",
+                      "tone-focus flex cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)] px-2.5 py-2 text-left transition-colors hover:border-[var(--tone-border-hover)]",
                       r.name === "pill" ? "col-span-3 sm:col-span-2 lg:col-span-3" : "",
                     ].join(" ")}
                   >
@@ -1946,7 +2055,7 @@ export function FoundationsPage() {
                   onClick={() => copy(sh.token, `var(${sh.token})`)}
                   title={sh.token}
                   style={{ boxShadow: `var(${sh.token})` }}
-                  className="tone-focus flex h-28 min-w-0 cursor-pointer flex-col justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-card)] p-3 text-left transition-transform duration-[var(--tone-dur-micro)] hover:-translate-y-0.5"
+                  className="tone-focus flex h-28 min-w-0 cursor-pointer flex-col justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)] p-3 text-left transition-transform duration-[var(--tone-dur-micro)] hover:-translate-y-0.5"
                 >
                   <div className="flex items-center justify-between gap-1">
                     <span className="text-xs font-semibold text-[var(--tone-ink)]">
@@ -1972,7 +2081,7 @@ export function FoundationsPage() {
             })}
           </div>
 
-          <div className="min-w-0 space-y-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 lg:col-span-4">
+          <div className="min-w-0 space-y-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)] p-4 lg:col-span-4">
             {SPACING_SCALE.map((sp) => {
               const copied = copiedKey === sp.token;
               return (

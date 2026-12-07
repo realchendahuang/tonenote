@@ -6,6 +6,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { ToneGlassSurfaceContext } from "../glass";
+import { ToneLiquidLayer } from "../glass-liquid";
 import { TONE_ICON_STROKE } from "../icons";
 import { TONE_EASE_OUT, TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import {
@@ -120,7 +121,6 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
   const resolvedPlaceholder = placeholder ?? (isZh ? "请选择..." : "Select...");
   const resolvedSearchPlaceholder = searchPlaceholder ?? (isZh ? "筛选..." : "Filter...");
   const resolvedEmptyLabel = emptyLabel ?? (isZh ? "无匹配项" : "No matches");
-  const insideGlass = React.useContext(ToneGlassSurfaceContext);
 
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
@@ -351,8 +351,8 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
             if (!effectiveDisabled) setOpen((v) => !v);
           }}
           className={toneCn(
-            "tone-pressable tone-focus inline-flex h-[var(--tone-control-h-sm)] items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-dashed bg-[var(--tone-bg-surface)] px-2.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]",
-            hasError ? "border-[var(--tone-danger)]" : "border-[var(--tone-border-control)]",
+            "tone-pressable tone-focus inline-flex h-[var(--tone-control-h-sm)] items-center gap-1.5 rounded-full border border-dashed border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
+            hasError && "border-[var(--tone-danger)]",
             effectiveDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
           )}
         >
@@ -381,7 +381,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
         <div
           style={{ minHeight: "var(--tone-control-h-md)" }}
           className={toneCn(
-            "flex w-full flex-wrap items-center justify-between gap-1.5 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] px-2.5 py-1 text-left text-[length:var(--tone-text-caption)] shadow-[var(--tone-shadow-xs)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-focus)]",
+            "flex w-full flex-wrap items-center justify-between gap-1.5 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] px-2.5 py-1 text-left text-[length:var(--tone-text-caption)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-focus)]",
             hasError
               ? "border-[var(--tone-danger)]"
               : "border-[var(--tone-border-control)] hover:border-[var(--tone-border-hover)]",
@@ -393,7 +393,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
               visibleSelectedTags.map((opt) => (
                 <span
                   key={opt.value}
-                  className="inline-flex items-center gap-1 rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]"
+                  className="inline-flex items-center gap-1 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]"
                 >
                   <span>{opt.label}</span>
                   <button
@@ -410,7 +410,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
             {multiple && hiddenSelectedTags.length > 0 && (
               <span
                 title={hiddenSelectedTags.map((o) => o.label).join(", ")}
-                className="tone-tabular inline-flex items-center rounded-[var(--tone-radius-xs)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]"
+                className="tone-tabular inline-flex items-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]"
               >
                 +{hiddenSelectedTags.length}
               </span>
@@ -464,7 +464,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
       {useSheet ? (
         <ToneSheet open={open} onClose={closeMenu} side="bottom" title={sheetTitle} locale={locale}>
           <div className="space-y-2">
-            <div className="flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-input)] px-3 py-2">
+            <div className="flex items-center gap-2 rounded-full border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3.5 py-2">
               <Search size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="shrink-0 text-[var(--tone-ink-faint)]" />
               <input
                 type="text"
@@ -592,11 +592,14 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
         <TonePortal anchorRef={triggerAnchorRef}>
           <AnimatePresence>
             {open && (
-              <div ref={floatingRef} style={{ ...floatingStyle, zIndex }}>
+              <div ref={floatingRef} data-tone-glass-skip="" style={{ ...floatingStyle, zIndex }}>
                 <motion.div
                   data-side={actualPlacement}
-                  data-tone-surface={insideGlass ? "solid" : undefined}
-                  data-tone-glass-surface={!insideGlass ? "true" : undefined}
+                  data-tone-glass-skip=""
+                  data-tone-glass-host=""
+                  data-tone-glass-shadow="css"
+                  data-tone-glass-preset="dialog"
+                  data-tone-glass-surface="true"
                   initial={
                     reduced
                       ? { opacity: 0 }
@@ -622,9 +625,11 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                     fontFamily: "var(--tone-font-sans)",
                     transformOrigin: actualPlacement === "top" ? "bottom left" : "top left",
                   }}
-                  className="tone-chrome-glass min-w-[220px] overflow-hidden rounded-[var(--tone-radius-lg)] border"
+                  className="tone-glass-floating relative min-w-[228px] overflow-visible rounded-[24px] border"
                 >
-                  <ToneGlassSurfaceContext.Provider value={true}>
+                  <ToneLiquidLayer preset="dialog" />
+                  <div className="relative z-10 overflow-hidden rounded-[inherit]">
+                    <ToneGlassSurfaceContext.Provider value={true}>
                     <div className="flex items-center gap-2 border-b border-[var(--tone-border)] px-2.5 py-2">
                       <Search size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="shrink-0 text-[var(--tone-ink-faint)]" />
                       <input
@@ -756,7 +761,8 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                         </button>
                       </div>
                     )}
-                  </ToneGlassSurfaceContext.Provider>
+                    </ToneGlassSurfaceContext.Provider>
+                  </div>
                 </motion.div>
               </div>
             )}

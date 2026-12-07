@@ -1,6 +1,10 @@
 import type { Locale } from "@tonenote/core";
 import { Check, Code2, Copy, Eye, Moon, Sun } from "lucide-react";
 import * as React from "react";
+import {
+  OpticalGridBackdrop,
+  SlidingColorPillsBackdrop,
+} from "@/components/docs/optical-stage-backdrops";
 import { useGallery } from "@/state/gallery-store";
 
 export type HighlightLanguage = "tsx" | "css" | "bash";
@@ -252,6 +256,12 @@ export interface CodePreviewCardProps {
   lang?: HighlightLanguage;
   align?: "center" | "start";
   minHeightClass?: string;
+  /** Optical subject rendered behind live WebGL2 glass demos on the quiet stage. */
+  backdrop?: "none" | "grid" | "pills" | "pills-live";
+  /** Vertical placement of children inside the stage (use "top" for dropdown/select popups). */
+  verticalAlign?: "center" | "top";
+  /** Optional subtle file label shown at the top-right of the preview bar. */
+  fileLabel?: string;
 }
 
 export function CodePreviewCard({
@@ -260,7 +270,10 @@ export function CodePreviewCard({
   children,
   lang = "tsx",
   align = "center",
-  minHeightClass = "min-h-[240px]",
+  verticalAlign = "center",
+  minHeightClass = "min-h-[280px]",
+  backdrop = "none",
+  fileLabel,
 }: CodePreviewCardProps) {
   const { mode: siteMode } = useGallery();
   const [tab, setTab] = React.useState<"preview" | "code">("preview");
@@ -287,17 +300,17 @@ export function CodePreviewCard({
   }, [code]);
 
   return (
-    <div className="max-w-full min-w-0 overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]/55 px-3.5 py-2">
-        <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-recessed)] p-0.5">
+    <div className="max-w-full min-w-0 overflow-hidden rounded-[20px] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)]">
+      {/* Quiet Architectural Preview Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+        <div className="inline-flex items-center gap-1">
           <button
             type="button"
             onClick={() => setTab("preview")}
             className={[
-              "tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
+              "tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
               tab === "preview"
-                ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                ? "bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
                 : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
             ].join(" ")}
           >
@@ -308,9 +321,9 @@ export function CodePreviewCard({
             type="button"
             onClick={() => setTab("code")}
             className={[
-              "tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
+              "tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
               tab === "code"
-                ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                ? "bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
                 : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
             ].join(" ")}
           >
@@ -319,13 +332,22 @@ export function CodePreviewCard({
           </button>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
+          {fileLabel ? (
+            <span
+              style={{ fontFamily: "var(--tone-font-mono)" }}
+              className="hidden text-[11px] text-[var(--tone-ink-faint)] sm:inline"
+            >
+              {fileLabel}
+            </span>
+          ) : null}
+
           {tab === "preview" ? (
             <button
               type="button"
               onClick={handleToggleLocalMode}
               aria-label={locale === "zh" ? "切换预览明暗" : "Toggle preview theme"}
-              className="tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg)] px-2.5 text-xs font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2 text-xs text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)]"
             >
               {effectiveMode === "dark" ? (
                 <>
@@ -344,7 +366,7 @@ export function CodePreviewCard({
           <button
             type="button"
             onClick={handleCopy}
-            className="tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg)] px-2.5 text-xs font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+            className="tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2 text-xs text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)]"
           >
             {copied ? (
               <>
@@ -361,28 +383,41 @@ export function CodePreviewCard({
         </div>
       </div>
 
-      {/* Stage or Highlighted Code */}
+      {/* Quiet Neutral Architectural Stage (#ECECEE Light / #121315 Dark) or Highlighted Code */}
       {tab === "preview" ? (
-        <div
-          data-tone-mode={effectiveMode === "dark" ? "dark" : undefined}
-          data-theme={effectiveMode}
-          style={{
-            backgroundColor: "var(--tone-bg)",
-            color: "var(--tone-ink)",
-          }}
-          className={[
-            effectiveMode === "dark" ? "dark" : "",
-            "relative flex w-full min-w-0 flex-col justify-center overflow-x-auto p-5 sm:p-8",
-            align === "center" ? "items-center" : "items-stretch",
-            minHeightClass,
-          ]
-            .filter(Boolean)
-            .join(" ")}
-        >
-          {children}
+        <div className="px-1.5 pb-1.5">
+          <div
+            data-tone-mode={effectiveMode === "dark" ? "dark" : undefined}
+            data-theme={effectiveMode}
+            data-tone-liquid-stage=""
+            style={{
+              color: "var(--tone-ink)",
+            }}
+            className={[
+              effectiveMode === "dark" ? "dark" : "",
+              "tone-stage tone-stage-canvas relative flex w-full min-w-0 flex-col overflow-hidden rounded-[15px] p-6 sm:p-10",
+              verticalAlign === "top" ? "justify-start pt-12 sm:pt-14" : "justify-center",
+              align === "center" ? "items-center" : "items-stretch",
+              minHeightClass,
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          >
+            {backdrop === "grid" ? <OpticalGridBackdrop /> : null}
+            {backdrop === "pills" ? <SlidingColorPillsBackdrop animated={false} /> : null}
+            {backdrop === "pills-live" ? <SlidingColorPillsBackdrop animated /> : null}
+            <div
+              className={[
+                "relative z-10 flex w-full min-w-0 flex-col justify-center",
+                align === "center" ? "items-center" : "items-stretch",
+              ].join(" ")}
+            >
+              {children}
+            </div>
+          </div>
         </div>
       ) : (
-        <div className="tone-scrollbar max-h-[440px] max-w-full min-w-0 overflow-auto bg-[var(--tone-bg-recessed)] px-4 py-4 sm:px-5">
+        <div className="tone-scrollbar max-h-[440px] max-w-full min-w-0 overflow-auto border-t border-[var(--tone-rail,var(--tone-border-subtle))] bg-[var(--tone-bg-subtle)] px-4 py-4 sm:px-5">
           <HighlightedCode code={code} lang={lang} dark={siteMode === "dark"} />
         </div>
       )}

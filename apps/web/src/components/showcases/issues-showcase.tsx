@@ -587,14 +587,13 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
   return (
     <div
       style={{
-        backgroundColor: "var(--tone-bg)",
         color: "var(--tone-ink)",
         fontFamily: "var(--tone-font-sans)",
         fontSize: "var(--tone-text-base)",
       }}
-      className="@container relative flex min-h-full w-full flex-col overflow-x-clip antialiased"
+      className="@container relative flex min-h-full w-full flex-col overflow-x-clip bg-[var(--tone-bg)] antialiased"
     >
-      {/* Scroll-Aware Liquid Glass Header with Inline Cycle Progress (Zero Stacked Toolbar Clutter) */}
+      {/* Scroll-Aware Header with Inline Cycle Progress */}
       <ToneScrollHeader className="z-20 px-4 py-2 @3xl:px-6">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2">
@@ -740,7 +739,7 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
                 return (
                   <div
                     key={st}
-                    className="flex flex-col gap-2.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-3"
+                    className="flex flex-col gap-2.5 rounded-[20px] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3"
                   >
                     <div className="flex items-center justify-between px-1">
                       <div className="flex items-center gap-2">
@@ -785,7 +784,7 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
                                   e.stopPropagation();
                                   updateIssueStatus(item.id, nextStatus(item.status));
                                 }}
-                                className="tone-focus tone-pressable inline-flex h-5 cursor-pointer items-center gap-0.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 text-[10px] font-medium text-[var(--tone-ink-muted)] transition-colors hover:border-[var(--tone-border-strong)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                                className="tone-focus tone-pressable inline-flex h-5 cursor-pointer items-center gap-0.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-1.5 text-[10px] font-medium text-[var(--tone-ink-muted)] transition-colors hover:text-[var(--tone-ink)]"
                               >
                                 <ArrowRight size={10} />
                               </button>

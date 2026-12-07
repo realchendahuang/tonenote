@@ -81,14 +81,15 @@ export function ToneTooltip({
               style={{ zIndex: "var(--tone-z-tooltip, 80)" }}
             >
               <BaseTooltip.Popup
+                data-tone-glass-surface="true"
                 style={{ fontFamily: "var(--tone-font-sans)" }}
-                className="tone-popup-motion inline-flex w-max max-w-[min(280px,calc(100vw-24px))] items-center gap-1.5 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-2.5 py-1 text-[length:var(--tone-text-xs)] leading-snug font-medium text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-sm)] outline-none"
+                className="tone-glass-floating tone-popup-motion inline-flex w-max max-w-[min(280px,calc(100vw-24px))] items-center gap-1.5 rounded-full border px-3 py-1 text-[length:var(--tone-text-xs)] leading-snug font-medium text-[var(--tone-ink)] outline-none"
               >
                 <span className="min-w-0 break-words">{content}</span>
                 {shortcut && (
                   <kbd
                     style={{ fontFamily: "var(--tone-font-kbd, var(--tone-font-mono))" }}
-                    className="shrink-0 rounded-[3px] border border-current/25 px-1 text-[length:var(--tone-text-2xs)] opacity-85"
+                    className="shrink-0 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 text-[length:var(--tone-text-2xs)] text-[var(--tone-ink-secondary)]"
                   >
                     {shortcut}
                   </kbd>

@@ -249,11 +249,16 @@ export function ToneAuthGlassBlock({
 
   return (
     <div
+      data-tone-liquid-stage=""
       className={toneCn(
-        "tone-precision-grid relative flex min-h-[380px] w-full items-center justify-center overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)] p-5 sm:p-8",
+        "tone-stage relative flex min-h-[380px] w-full items-center justify-center overflow-hidden rounded-[24px] border border-[var(--tone-rail)] p-5 sm:p-8",
         className
       )}
     >
+      <div
+        aria-hidden="true"
+        className="tone-optical-grid pointer-events-none absolute inset-0"
+      />
       {/* Subtle architectural contrast backdrop behind Liquid Glass card */}
       <div
         aria-hidden="true"
@@ -1666,7 +1671,9 @@ export function ToneEditorialPortalBlock({
       {
         id: "architecture",
         label: isZh ? "令牌架构" : "Tokens",
-        summary: isZh ? "中性表面与悬浮玻璃分层。" : "Neutral surfaces and floating glass.",
+        summary: isZh
+          ? "纯粹中性建筑画布与物理 WebGL2 液态玻璃操控层。"
+          : "Razor-clean neutral panels with physical WebGL2 Liquid Glass controls.",
         meta: "AAA",
         stage: (
           <div className="space-y-5">
@@ -2030,9 +2037,11 @@ export function ToneEditorialPortalBlock({
             <ToneShowcaseCard
               locale={activeLocale}
               index="01"
-              title={isZh ? "表面分层" : "Surface Layers"}
+              title={isZh ? "玻璃归控件，布局归纯粹" : "Glass on Controls, Plain Panels"}
               description={
-                isZh ? "正文实色，浮层玻璃。" : "Solid content, floating glass chrome."
+                isZh
+                  ? "WebGL2 物理折射赋能按钮、滑块、浮层与媒体卡片，布局面板回归克制建筑中性。"
+                  : "WebGL2 optical refraction on controls, overlays & focal cards; clean architectural panels for layouts."
               }
               meta="DESIGN.md"
               onClick={() => setActiveTile("spec")}
@@ -2479,12 +2488,17 @@ export function ToneOnboardingWizardBlock({
 
   return (
     <div
+      data-tone-liquid-stage=""
       className={toneCn(
-        "tone-precision-grid relative flex min-h-[440px] w-full flex-col items-center justify-center overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)] p-5 sm:p-8",
+        "tone-stage relative flex min-h-[440px] w-full flex-col items-center justify-center overflow-hidden rounded-[24px] border border-[var(--tone-rail)] p-5 sm:p-8",
         className
       )}
     >
-      <div className="mb-4 flex w-full max-w-[440px] items-center gap-2">
+      <div
+        aria-hidden="true"
+        className="tone-optical-grid pointer-events-none absolute inset-0"
+      />
+      <div className="relative z-10 mb-4 flex w-full max-w-[440px] items-center gap-2">
         {WIZARD_STEPS.map((s, idx) => (
           <div
             key={s}
@@ -2504,7 +2518,7 @@ export function ToneOnboardingWizardBlock({
         </span>
       </div>
 
-      <div className="w-full max-w-[440px]">
+      <div className="relative z-10 w-full max-w-[440px]">
         <ToneFluidTray
           open
           placement="inline"
@@ -3213,17 +3227,19 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
     {
       id: "ann-1",
       quote: isZh
-        ? "正文卡片、表格与长文容器始终保持 100% 实色纸面，液态玻璃仅用于浮空导航与操控层。"
-        : "Content cards, tables, and longform surfaces stay 100% opaque paper; Liquid Glass is reserved strictly for floating chrome.",
+        ? "布局面板、表格与长文区域保持克制的中性建筑平面，物理 WebGL2 液态玻璃聚焦于控件、浮层与媒体焦点卡片。"
+        : "Layout panels, tables, and longform surfaces stay razor-clean neutral; physical WebGL2 Liquid Glass lives on controls, overlays, and focal cards.",
       status: "open",
       suggestion: isZh
-        ? "正文平面保持 100% 不透明 Zinc 纸面，仅对顶栏、浮层与操控胶囊启用零配置液态玻璃。"
-        : "Keep content planes 100% opaque Zinc paper and reserve zero-config Liquid Glass exclusively for floating chrome.",
+        ? "清零廉价粉紫渐变雾霾与伪彩虹边框：使用纯中性舞台（#fbfbfc/#ececee）配 WebGL2 0px 清晰折射按钮与 38px 雕塑感浮层。"
+        : "Keep pure neutral architectural grounds (#fbfbfc/#ececee) paired with 0-blur WebGL2 clear controls and 38px sculptural overlays.",
       comments: [
         {
           id: "cm-1",
           author: "林知夏",
-          body: isZh ? "建议把 Zinc 纸面与浮空层边界写得更精确，方便研发落地评审。" : "Let's tighten the boundary phrasing for implementation reviews.",
+          body: isZh
+            ? "把控件级 WebGL2 物理光学与平面布局的克制边界写清楚，整体质感瞬间像博物馆展陈。"
+            : "Keeping glass focused on controls and focal cards while keeping structural panels plain makes the refraction pop.",
           timestamp: isZh ? "12 分钟前" : "12m ago",
         },
       ],
@@ -3264,8 +3280,8 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
   );
 
   const tocItems = [
-    { id: "sec-principle", label: isZh ? "01. 纸面与玻璃二元律" : "01. Paper vs. Glass Duality" },
-    { id: "sec-tokens", label: isZh ? "02. 语义变量与对比门禁" : "02. Semantic Tokens & Contrast" },
+    { id: "sec-principle", label: isZh ? "01. 控件玻璃与中性建筑面板" : "01. Glass on Controls, Plain Panels" },
+    { id: "sec-tokens", label: isZh ? "02. WebGL2 光学预设与 Idle 0-rAF" : "02. WebGL2 Optics & Idle 0-rAF" },
     { id: "sec-refs", label: isZh ? "03. 延伸参考" : "03. References" },
   ];
 
@@ -3366,7 +3382,7 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
                       id: "blk-callout",
                       group: isZh ? "基础块" : "Basic",
                       label: isZh ? "语义提示块" : "Callout Note",
-                      description: isZh ? "插入高可读性纸面注释或警告提示" : "Insert a semantic paper callout",
+                      description: isZh ? "插入高对比中性建筑注释或告警提示" : "Insert a clean semantic callout",
                       icon: <Quote size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
                       shortcut: ">",
                     },
@@ -3423,21 +3439,21 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
                 <ToneProse>
                   <p>
                     {isZh
-                      ? "正文卡片、表格与长文容器始终保持 100% 实色纸面，液态玻璃仅用于浮空导航与操控层。划选任意一句文字即可呼出液态玻璃工具条并原地添加协作批注。"
-                      : "Content cards, tables, and longform surfaces stay 100% opaque paper; Liquid Glass is reserved strictly for floating chrome. Select any sentence to open the floating glass toolbar and add an inline annotation."}
+                      ? "布局面板、表格与长文区域保持克制的中性建筑平面，物理 WebGL2 液态玻璃聚焦于控件、浮层与媒体焦点卡片。划选任意一句文字即可呼出 WebGL2 液态玻璃工具条并原地添加协作批注。"
+                      : "Layout panels, tables, and longform reading surfaces stay razor-clean architectural neutral; physical WebGL2 Liquid Glass lives on controls, overlays, and focal cards. Select any sentence to open the crystal glass toolbar and add an inline annotation."}
                   </p>
                 </ToneProse>
               </ToneSelectionToolbar>
 
-              <ToneAlert tone="info" title={isZh ? "嵌套防呆协议" : "Nested Glass Guard"}>
+              <ToneAlert tone="info" title={isZh ? "WebGL2 零能耗静止策略" : "WebGL2 Idle 0-rAF Engine"}>
                 {isZh
-                  ? "当玻璃浮层内部再渲染弹出层时，ToneGlassSurfaceContext 自动将其降级为高对比实色表面。"
-                  : "ToneGlassSurfaceContext automatically downgrades nested surfaces inside glass overlays to opaque paper."}
+                  ? "所有按钮、滑块、开关与浮层共享单一 WebGL2 光学生产引擎，静止时自动挂起至 0-rAF，悬停与按压即时唤醒物理水滴折射。"
+                  : "All glass controls and overlays share one singleton WebGL2 engine that drops to 0-rAF at rest and wakes smoothly on interaction."}
               </ToneAlert>
 
               <ToneInlineReview
-                original="ToneGlass always enables heavy blur on every card container."
-                proposed="ToneGlass applies calibrated backdrop optics strictly to floating chrome, keeping cards opaque."
+                original="Coat every wrapper and table cell in milky CSS blur over pastel gradients."
+                proposed="Use razor-clean neutral architectural panels and reserve real WebGL2 refraction for controls, overlays, and focal cards."
                 confidence={0.96}
                 source={{ label: "DESIGN.md · §1" }}
                 locale={activeLocale}
@@ -3446,7 +3462,7 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
               <ToneCodeBlock
                 title="tokens.css"
                 language="css"
-                code={`:root {\n  --tone-bg: #ffffff;\n  --tone-ink: #09090b;\n  --tone-accent-ink: #0066dd;\n}`}
+                code={`:root {\n  --tone-bg: #fbfbfc;\n  --tone-bg-stage: #ececee;\n  --tone-control-accent: #3291ff;\n}`}
                 locale={activeLocale}
               />
 
@@ -3468,13 +3484,13 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
               )}
 
               <ToneBookmarkCard
-                title="Tone UI v12.0 Spatial Craft & Token Architecture"
+                title="Tone UI v12.0 Physical WebGL2 Liquid Glass Architecture"
                 url="https://tonenote.chendahuang.com"
                 domain="tonenote.chendahuang.com"
                 description={
                   isZh
-                    ? "纯白/深黑纸面与浮空液态玻璃二元架构、CJK 优先排印与 14 切片按需分发规范。"
-                    : "Opaque Zinc paper paired with floating Liquid Glass chrome, CJK-first typography, and modular slices."
+                    ? "纯粹单色建筑画布配物理 WebGL2 液态玻璃控件与雕塑感浮层、CJK 优先排印及 15 切片按需分发规范。"
+                    : "Razor-clean architectural neutral ground paired with physical WebGL2 Liquid Glass controls, CJK-first typography, and modular slices."
                 }
                 meta="DESIGN.md"
               />

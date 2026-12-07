@@ -7,6 +7,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { ToneGlassSurfaceContext } from "../glass";
+import { ToneLiquidLayer } from "../glass-liquid";
 import { TONE_ICON_STROKE, ToneIconSearch } from "../icons";
 import { TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { isImeComposing, TONE_Z_MODAL_BASE, TonePortal, useToneBasePortal, useToneLocale } from "../portal";
@@ -143,8 +144,9 @@ export function ToneCommandDialog({
   grouped.flat.forEach((item, idx) => indexMap.set(item.id, idx));
 
   const commandBody = (
-    <ToneGlassSurfaceContext.Provider value={true}>
-      <div className="flex items-center gap-2.5 border-b border-[var(--tone-border)] px-3.5 py-2.5">
+    <div className="relative z-10 overflow-hidden rounded-[inherit]">
+      <ToneGlassSurfaceContext.Provider value={true}>
+      <div className="flex items-center gap-2.5 border-b border-[var(--tone-border-subtle)] px-4 py-3">
         <ToneIconSearch
           size={15}
           active={query.length > 0}
@@ -183,6 +185,7 @@ export function ToneCommandDialog({
                         if (flatIdx >= 0) itemRefs.current[flatIdx] = el;
                       }}
                       type="button"
+                      data-tone-glass-item=""
                       onMouseEnter={() => {
                         if (flatIdx >= 0) setActiveIndex(flatIdx);
                       }}
@@ -191,7 +194,7 @@ export function ToneCommandDialog({
                         onClose();
                       }}
                       className={toneCn(
-                        "tone-focus relative flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-left text-[length:var(--tone-text-caption)] transition-colors",
+                        "tone-focus relative flex w-full cursor-pointer items-center justify-between gap-2 rounded-[14px] px-3 py-2 text-left text-[length:var(--tone-text-caption)] transition-colors",
                         active ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-secondary)]"
                       )}
                     >
@@ -199,7 +202,7 @@ export function ToneCommandDialog({
                         <motion.span
                           layoutId={`${cmdId}-active`}
                           transition={TONE_SPRING_SNAPPY}
-                          className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-selected)]"
+                          className="pointer-events-none absolute inset-0 rounded-[14px] bg-black/[0.06] dark:bg-white/[0.1]"
                         />
                       )}
                       <span className="relative z-10 flex min-w-0 flex-1 items-center gap-2">
@@ -236,7 +239,7 @@ export function ToneCommandDialog({
         </div>
       </LayoutGroup>
 
-      <div className="tone-chrome-glass-footer flex flex-wrap items-center justify-between gap-2 border-t px-3.5 py-2 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] px-4 py-2.5 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
         <span className="inline-flex items-center gap-2.5">
           <span className="inline-flex items-center gap-1">
             <ToneKbd>↑↓</ToneKbd>
@@ -253,7 +256,8 @@ export function ToneCommandDialog({
           {grouped.flat.length} {isZh ? "项" : "items"}
         </span>
       </div>
-    </ToneGlassSurfaceContext.Provider>
+      </ToneGlassSurfaceContext.Provider>
+    </div>
   );
 
   if (portal.isInline) {
@@ -264,6 +268,7 @@ export function ToneCommandDialog({
             role="dialog"
             aria-modal="true"
             aria-label={isZh ? "指令面板" : "Command palette"}
+            data-tone-glass-skip=""
             onClick={onClose}
             style={{
               backgroundColor: "var(--tone-scrim)",
@@ -275,10 +280,15 @@ export function ToneCommandDialog({
             <div
               ref={panelRef}
               tabIndex={-1}
+              data-tone-glass-skip=""
+              data-tone-glass-host=""
+              data-tone-glass-shadow="css"
+              data-tone-glass-preset="dialog"
               data-tone-glass-surface="true"
               onClick={(e) => e.stopPropagation()}
-              className="tone-chrome-glass-elevated w-full max-w-lg overflow-hidden rounded-[var(--tone-radius-2xl)] border text-[var(--tone-ink)] outline-none"
+              className="tone-glass-floating relative w-full max-w-lg overflow-visible rounded-[30px] border text-[var(--tone-ink)] outline-none"
             >
+              <ToneLiquidLayer preset="dialog" />
               {commandBody}
             </div>
           </div>
@@ -300,14 +310,16 @@ export function ToneCommandDialog({
         <BaseDialog.Portal container={portal.container}>
           <div
             data-tone-portal-layer="true"
+            data-tone-glass-skip=""
             {...portal.attrs}
-              className={portal.className || undefined}
-              style={{
+            className={portal.className || undefined}
+            style={{
               display: "contents",
               ...(portal.inlineVars as React.CSSProperties),
             }}
           >
             <BaseDialog.Backdrop
+              data-tone-glass-skip=""
               style={{
                 backgroundColor: "var(--tone-scrim)",
                 zIndex: "var(--tone-z-modal, 50)",
@@ -318,6 +330,7 @@ export function ToneCommandDialog({
               )}
             />
             <BaseDialog.Viewport
+              data-tone-glass-skip=""
               style={{
                 fontFamily: "var(--tone-font-sans)",
                 zIndex: "var(--tone-z-modal, 50)",
@@ -326,12 +339,17 @@ export function ToneCommandDialog({
             >
               <BaseDialog.Popup
                 ref={panelRef}
+                data-tone-glass-skip=""
+                data-tone-glass-host=""
+                data-tone-glass-shadow="css"
+                data-tone-glass-preset="dialog"
                 data-tone-glass-surface="true"
                 className={toneCn(
-                  "tone-chrome-glass-elevated pointer-events-auto w-full max-w-lg overflow-hidden rounded-[var(--tone-radius-2xl)] border text-[var(--tone-ink)] outline-none",
-                  !isInstant && "tone-popup-motion"
+                  "tone-glass-floating pointer-events-auto relative w-full max-w-lg overflow-visible rounded-[30px] border text-[var(--tone-ink)] outline-none",
+                  !isInstant && "tone-dialog-motion"
                 )}
               >
+                <ToneLiquidLayer preset="dialog" />
                 <BaseDialog.Title className="sr-only">
                   {isZh ? "指令面板" : "Command palette"}
                 </BaseDialog.Title>

@@ -5,6 +5,7 @@ import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { triggerToneSound } from "../format";
+import { ToneLiquidLens } from "../glass-liquid";
 import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { triggerToneHaptic, useReducedMotion } from "../portal";
 
@@ -170,7 +171,7 @@ export function ToneTabs<T extends string>({
                       </span>
                     </span>
                     {item.badge !== undefined && (
-                      <span className="tone-tabular rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
+                      <span className="tone-tabular rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
                         {item.badge}
                       </span>
                     )}
@@ -180,7 +181,7 @@ export function ToneTabs<T extends string>({
                       layoutId={`${tabId}-underline`}
                       transition={springTx}
                       className={toneCn(
-                        "pointer-events-none absolute rounded-full bg-[var(--tone-primary)]",
+                        "pointer-events-none absolute rounded-full bg-[var(--tone-primary)] shadow-[0_0_8px_color-mix(in_srgb,var(--tone-primary)_35%,transparent)]",
                         isVertical
                           ? "top-1.5 right-[-5px] bottom-1.5 w-[2px]"
                           : "right-1 bottom-0 left-1 h-[2px]"
@@ -197,12 +198,11 @@ export function ToneTabs<T extends string>({
     );
   }
 
-  const isPill = variant === "pill";
   const isSolid = appearance === "solid";
   const padClass =
     size === "sm"
-      ? "h-[calc(var(--tone-control-h-sm)-8px)] px-2.5 text-[length:var(--tone-text-sm)]"
-      : "h-[calc(var(--tone-control-h-md)-8px)] px-3 text-[length:var(--tone-text-caption)]";
+      ? "h-[calc(var(--tone-control-h-sm)-8px)] px-3 text-[length:var(--tone-text-sm)]"
+      : "h-[calc(var(--tone-control-h-md)-8px)] px-3.5 text-[length:var(--tone-text-caption)]";
 
   return (
     <LayoutGroup id={tabId}>
@@ -218,18 +218,18 @@ export function ToneTabs<T extends string>({
       >
         <BaseTabs.List
           aria-label={ariaLabel}
+          data-tone-glass-host=""
           onMouseLeave={() => setHoveredVal(null)}
           style={{ fontFamily: "var(--tone-font-sans)" }}
           className={toneCn(
-            "tone-no-scrollbar relative inline-flex max-w-full gap-0.5 border border-[var(--tone-border)] p-[3px]",
+            "relative inline-flex max-w-full gap-0.5 overflow-visible bg-black/[0.055] p-1 select-none dark:bg-white/[0.08]",
             isVertical
-              ? "shrink-0 flex-col items-stretch"
-              : "items-center overflow-x-auto",
-            isSolid ? "bg-[var(--tone-bg-surface)]" : "bg-[var(--tone-bg-recessed)]",
-            isPill && !isVertical ? "rounded-[var(--tone-radius-pill)]" : "rounded-[var(--tone-radius-lg)]",
+              ? "shrink-0 flex-col items-stretch rounded-[16px]"
+              : "items-center rounded-full",
             className
           )}
         >
+          {!isVertical && <ToneLiquidLens value={value ?? ""} disabled={reduced} />}
           {items.map((item) => {
             const active = item.value === value;
             const hovered = hoveredVal === item.value && !active && !item.disabled;
@@ -242,11 +242,8 @@ export function ToneTabs<T extends string>({
                   if (!item.disabled) setHoveredVal(item.value);
                 }}
                 className={toneCn(
-                  "tone-pressable tone-focus relative inline-flex items-center gap-1.5 font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
-                  isVertical ? "justify-between text-left" : "justify-center",
-                  isPill && !isVertical
-                    ? "rounded-[var(--tone-radius-pill)]"
-                    : "rounded-[var(--tone-radius-sm)]",
+                  "tone-focus relative inline-flex items-center gap-1.5 font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                  isVertical ? "justify-between rounded-[11px] text-left" : "justify-center rounded-full",
                   active
                     ? isSolid
                       ? "text-[var(--tone-ink-on-primary)]"
@@ -261,25 +258,22 @@ export function ToneTabs<T extends string>({
                     layoutId={`${tabId}-seg-hover`}
                     transition={springTx}
                     className={toneCn(
-                      "pointer-events-none absolute inset-0 bg-[var(--tone-bg-hover)]",
-                      isPill && !isVertical
-                        ? "rounded-[var(--tone-radius-pill)]"
-                        : "rounded-[var(--tone-radius-sm)]"
+                      "pointer-events-none absolute inset-0 bg-black/[0.04] dark:bg-white/[0.05]",
+                      isVertical ? "rounded-[11px]" : "rounded-full"
                     )}
                   />
                 )}
                 {active && (
                   <motion.span
+                    data-tone-glass-highlight=""
                     layoutId={`${tabId}-seg-active`}
                     transition={springTx}
                     className={toneCn(
-                      "pointer-events-none absolute inset-0 shadow-[var(--tone-shadow-xs)]",
+                      "pointer-events-none absolute inset-0 transition-opacity duration-100 [[data-tone-lens-moving='true']_&]:opacity-0",
                       isSolid
-                        ? "bg-[var(--tone-primary)]"
-                        : "border border-[var(--tone-border)] bg-[var(--tone-bg-elevated)]",
-                      isPill && !isVertical
-                        ? "rounded-[var(--tone-radius-pill)]"
-                        : "rounded-[var(--tone-radius-sm)]"
+                        ? "bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]"
+                        : "tone-glass-pill-active",
+                      isVertical ? "rounded-[11px]" : "rounded-full"
                     )}
                   />
                 )}

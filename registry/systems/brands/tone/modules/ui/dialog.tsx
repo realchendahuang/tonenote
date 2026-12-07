@@ -2,10 +2,12 @@
 
 import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
-import { X } from "lucide-react";
+import { Loader2, X } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import { triggerToneSound } from "../format";
 import { ToneGlassSurfaceContext } from "../glass";
+import { ToneLiquidLayer } from "../glass-liquid";
 import {
   TONE_Z_MODAL_BASE,
   TonePortal,
@@ -18,6 +20,85 @@ import { ToneSheet } from "./sheet";
 
 export type ToneDialogMaxWidth = "sm" | "md" | "lg" | "xl" | "2xl" | "full";
 export type ToneDialogSurface = "glass" | "solid";
+export type ToneDialogActionTone = "default" | "primary" | "destructive";
+
+export interface ToneDialogActionProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  /** iOS 26 sculptural dialog action fill (`"default"` soft neutral, `"primary"` sky-blue `#0088ff`, `"destructive"` crimson ink). */
+  tone?: ToneDialogActionTone;
+  loading?: boolean;
+}
+
+/**
+ * Sculptural iOS 26 dialog action pill (`h-12 rounded-full`, `data-tone-glass-pick=""`) designed
+ * to sit directly inside `ToneDialog` / `ToneDialogFooter` without double-nested glass layers.
+ * Pressing illuminates the enclosing dialog's WebGL2 Liquid Glass surface (`GLOW.select`).
+ */
+export const ToneDialogAction = React.forwardRef<HTMLButtonElement, ToneDialogActionProps>(
+  function ToneDialogAction(
+    {
+      tone = "default",
+      loading = false,
+      disabled = false,
+      type = "button",
+      className = "",
+      style,
+      onClick,
+      children,
+      ...rest
+    },
+    ref
+  ) {
+    const isDisabled = disabled || loading;
+    const toneClass: Record<ToneDialogActionTone, string> = {
+      default:
+        "bg-black/[0.08] text-[var(--tone-ink)] hover:bg-black/[0.12] active:bg-black/[0.16] dark:bg-white/[0.12] dark:hover:bg-white/[0.16] dark:active:bg-white/[0.2]",
+      primary:
+        "bg-[#0088ff] text-white hover:bg-[#0077e6] active:bg-[#0068cc]",
+      destructive:
+        "bg-black/[0.08] text-[#ff383c] hover:bg-black/[0.12] active:bg-black/[0.16] dark:bg-white/[0.12] dark:text-[#ff453a] dark:hover:bg-white/[0.16]",
+    };
+
+    return (
+      <button
+        ref={ref}
+        type={type}
+        disabled={isDisabled}
+        data-tone-glass-pick=""
+        aria-busy={loading || undefined}
+        onClick={(e) => {
+          if (isDisabled) {
+            e.preventDefault();
+            return;
+          }
+          if (tone === "primary") triggerToneSound("tick");
+          else if (tone === "destructive") triggerToneSound("pop");
+          onClick?.(e);
+        }}
+        style={{ fontFamily: "var(--tone-font-sans)", ...style }}
+        className={toneCn(
+          "tone-pressable tone-focus inline-flex h-12 min-w-[96px] flex-1 items-center justify-center gap-2 rounded-full px-5 text-[length:var(--tone-text-base)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] select-none sm:flex-initial",
+          toneClass[tone],
+          isDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+          className
+        )}
+        {...rest}
+      >
+        {loading && (
+          <Loader2
+            size={15}
+            strokeWidth={1.75}
+            absoluteStrokeWidth
+            className="tone-spinner shrink-0"
+            aria-hidden="true"
+          />
+        )}
+        {children}
+      </button>
+    );
+  }
+);
+
+ToneDialogAction.displayName = "ToneDialogAction";
 
 export interface ToneDialogProps {
   open: boolean;
@@ -49,7 +130,7 @@ export function ToneDialogHeader({
   return (
     <div
       className={toneCn(
-        "flex items-start justify-between gap-3 border-b border-[var(--tone-border)] px-5 py-4",
+        "flex items-start justify-between gap-3 px-6 pt-6 pb-2",
         className
       )}
       {...rest}
@@ -66,7 +147,8 @@ export function ToneDialogBody({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={toneCn("tone-scrollbar max-h-[min(75vh,640px)] overflow-y-auto px-5 py-4", className)}
+      data-tone-dialog-body=""
+      className={toneCn("tone-scrollbar max-h-[min(75vh,640px)] overflow-y-auto px-6 py-3", className)}
       {...rest}
     >
       {children}
@@ -82,7 +164,7 @@ export function ToneDialogFooter({
   return (
     <div
       className={toneCn(
-        "tone-chrome-glass-footer flex flex-wrap items-center justify-end gap-2 border-t px-5 py-3",
+        "flex flex-wrap items-center justify-end gap-2.5 px-6 pt-3 pb-6",
         className
       )}
       {...rest}
@@ -143,7 +225,7 @@ export function ToneDialog({
   const isSolid = surface === "solid";
   const panelSurfaceClass = isSolid
     ? "border-[var(--tone-border)] bg-[var(--tone-bg-elevated)] shadow-[var(--tone-shadow-lg)]"
-    : "tone-chrome-glass-elevated border";
+    : "tone-glass-floating border";
 
   const handleOpenChange = React.useCallback(
     (
@@ -168,6 +250,27 @@ export function ToneDialog({
     [closeDisabled, closeOnEscape, closeOnBackdropClick, onClose]
   );
 
+  React.useEffect(() => {
+    if (!open || !closeOnEscape || closeDisabled) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey && e.key === ".") {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, closeOnEscape, closeDisabled, onClose]);
+
+  const resolveInitialFocus = React.useCallback((): HTMLElement | null => {
+    const panel = panelRef.current;
+    if (!panel) return null;
+    const target = panel.querySelector<HTMLElement>(
+      "[autofocus], [data-tone-dialog-body] input:not([disabled]), [data-tone-dialog-body] textarea:not([disabled]), [data-tone-dialog-body] select:not([disabled])"
+    );
+    return target ?? panel;
+  }, []);
+
   if (useSheet) {
     return (
       <ToneSheet
@@ -190,118 +293,121 @@ export function ToneDialog({
   }
 
   const panelBody = (
-    <ToneGlassSurfaceContext.Provider value={!isSolid}>
-      {title && (
-        <div className="flex items-start justify-between gap-3 border-b border-[var(--tone-border)] px-5 py-4">
-          <div className="min-w-0 space-y-1">
-            {portal.isInline ? (
-              <h2
-                id={titleId}
-                className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em]"
-              >
-                {title}
-              </h2>
-            ) : role === "alertdialog" ? (
-              <AlertDialog.Title
-                id={titleId}
-                className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em]"
-              >
-                {title}
-              </AlertDialog.Title>
-            ) : (
-              <BaseDialog.Title
-                id={titleId}
-                className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em]"
-              >
-                {title}
-              </BaseDialog.Title>
-            )}
-            {description &&
-              (portal.isInline ? (
-                <p
-                  id={descriptionId}
-                  className="text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]"
+    <div className="relative z-10 overflow-hidden rounded-[inherit]">
+      <ToneGlassSurfaceContext.Provider value={!isSolid}>
+        {title && (
+          <div className="flex items-start justify-between gap-3 px-6 pt-6 pb-2">
+            <div className="min-w-0 space-y-1">
+              {portal.isInline ? (
+                <h2
+                  id={titleId}
+                  className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em]"
                 >
-                  {description}
-                </p>
+                  {title}
+                </h2>
               ) : role === "alertdialog" ? (
-                <AlertDialog.Description
-                  id={descriptionId}
-                  className="text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]"
+                <AlertDialog.Title
+                  id={titleId}
+                  className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em]"
                 >
-                  {description}
-                </AlertDialog.Description>
+                  {title}
+                </AlertDialog.Title>
               ) : (
-                <BaseDialog.Description
-                  id={descriptionId}
-                  className="text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]"
+                <BaseDialog.Title
+                  id={titleId}
+                  className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em]"
                 >
-                  {description}
-                </BaseDialog.Description>
-              ))}
+                  {title}
+                </BaseDialog.Title>
+              )}
+              {description &&
+                (portal.isInline ? (
+                  <p
+                    id={descriptionId}
+                    className="text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]"
+                  >
+                    {description}
+                  </p>
+                ) : role === "alertdialog" ? (
+                  <AlertDialog.Description
+                    id={descriptionId}
+                    className="text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]"
+                  >
+                    {description}
+                  </AlertDialog.Description>
+                ) : (
+                  <BaseDialog.Description
+                    id={descriptionId}
+                    className="text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]"
+                  >
+                    {description}
+                  </BaseDialog.Description>
+                ))}
+            </div>
+            {portal.isInline ? (
+              <ToneButton
+                variant="ghost"
+                size="icon-sm"
+                disabled={closeDisabled}
+                onClick={onClose}
+                aria-label={isZh ? "关闭对话框" : "Close dialog"}
+              >
+                <X size={15} strokeWidth={1.5} absoluteStrokeWidth />
+              </ToneButton>
+            ) : role === "alertdialog" ? (
+              <AlertDialog.Close
+                disabled={closeDisabled}
+                render={
+                  <ToneButton
+                    variant="ghost"
+                    size="icon-sm"
+                    disabled={closeDisabled}
+                    aria-label={isZh ? "关闭对话框" : "Close dialog"}
+                  />
+                }
+              >
+                <X size={15} strokeWidth={1.5} absoluteStrokeWidth />
+              </AlertDialog.Close>
+            ) : (
+              <BaseDialog.Close
+                disabled={closeDisabled}
+                render={
+                  <ToneButton
+                    variant="ghost"
+                    size="icon-sm"
+                    disabled={closeDisabled}
+                    aria-label={isZh ? "关闭对话框" : "Close dialog"}
+                  />
+                }
+              >
+                <X size={15} strokeWidth={1.5} absoluteStrokeWidth />
+              </BaseDialog.Close>
+            )}
           </div>
-          {portal.isInline ? (
-            <ToneButton
-              variant="ghost"
-              size="icon-sm"
-              disabled={closeDisabled}
-              onClick={onClose}
-              aria-label={isZh ? "关闭对话框" : "Close dialog"}
+        )}
+        {hasBody &&
+          (title ? (
+            <div
+              data-tone-dialog-body=""
+              className="tone-scrollbar max-h-[min(75vh,640px)] overflow-y-auto px-6 py-3"
             >
-              <X size={15} strokeWidth={1.5} absoluteStrokeWidth />
-            </ToneButton>
-          ) : role === "alertdialog" ? (
-            <AlertDialog.Close
-              disabled={closeDisabled}
-              render={
-                <ToneButton
-                  variant="ghost"
-                  size="icon-sm"
-                  disabled={closeDisabled}
-                  aria-label={isZh ? "关闭对话框" : "Close dialog"}
-                />
-              }
-            >
-              <X size={15} strokeWidth={1.5} absoluteStrokeWidth />
-            </AlertDialog.Close>
+              {children}
+            </div>
           ) : (
-            <BaseDialog.Close
-              disabled={closeDisabled}
-              render={
-                <ToneButton
-                  variant="ghost"
-                  size="icon-sm"
-                  disabled={closeDisabled}
-                  aria-label={isZh ? "关闭对话框" : "Close dialog"}
-                />
-              }
-            >
-              <X size={15} strokeWidth={1.5} absoluteStrokeWidth />
-            </BaseDialog.Close>
-          )}
-        </div>
-      )}
-      {hasBody &&
-        (title ? (
-          <div className="tone-scrollbar max-h-[min(75vh,640px)] overflow-y-auto px-5 py-4">
-            {children}
+            <div data-tone-dialog-body="">{children}</div>
+          ))}
+        {footer && (
+          <div
+            className={toneCn(
+              "flex flex-wrap items-center justify-end gap-2.5 px-6 pt-3 pb-6",
+              isSolid && "border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]"
+            )}
+          >
+            {footer}
           </div>
-        ) : (
-          children
-        ))}
-      {footer && (
-        <div
-          className={toneCn(
-            "flex flex-wrap items-center justify-end gap-2 border-t px-5 py-3",
-            isSolid
-              ? "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]"
-              : "tone-chrome-glass-footer"
-          )}
-        >
-          {footer}
-        </div>
-      )}
-    </ToneGlassSurfaceContext.Provider>
+        )}
+      </ToneGlassSurfaceContext.Provider>
+    </div>
   );
 
   // SSR / inline test mode fallback: preserves semantic dialog markup when Portal cannot mount.
@@ -314,6 +420,7 @@ export function ToneDialog({
             aria-modal="true"
             aria-labelledby={titleId}
             aria-describedby={resolvedDescribedBy}
+            data-tone-glass-skip=""
             onClick={closeOnBackdropClick && !closeDisabled ? onClose : undefined}
             style={{
               backgroundColor: "var(--tone-scrim)",
@@ -325,23 +432,28 @@ export function ToneDialog({
             <div
               ref={panelRef}
               tabIndex={-1}
+              data-tone-glass-skip=""
               data-tone-surface={isSolid ? "solid" : undefined}
+              data-tone-glass-host={!isSolid ? "" : undefined}
+              data-tone-glass-shadow={!isSolid ? "css" : undefined}
+              data-tone-glass-preset={!isSolid ? "dialog" : undefined}
               data-tone-glass-surface={!isSolid ? "true" : undefined}
               onClick={(e) => e.stopPropagation()}
               style={
                 {
-                  "--tone-parent-radius": "var(--tone-radius-2xl)",
-                  "--tone-parent-pad": "8px",
-                  "--tone-radius-concentric": "max(calc(var(--tone-radius-2xl) - 8px), 2px)",
+                  "--tone-parent-radius": "38px",
+                  "--tone-parent-pad": "12px",
+                  "--tone-radius-concentric": "26px",
                 } as React.CSSProperties
               }
               className={toneCn(
-                "w-full overflow-hidden rounded-[var(--tone-radius-2xl)] border text-[var(--tone-ink)] outline-none",
+                "relative w-full overflow-visible rounded-[38px] border text-[var(--tone-ink)] outline-none",
                 panelSurfaceClass,
                 widthClass[maxWidth],
                 className
               )}
             >
+              {!isSolid && <ToneLiquidLayer preset="dialog" />}
               {panelBody}
             </div>
           </div>
@@ -358,6 +470,7 @@ export function ToneDialog({
           <AlertDialog.Portal container={portal.container}>
             <div
               data-tone-portal-layer="true"
+              data-tone-glass-skip=""
               {...portal.attrs}
               className={portal.className || undefined}
               style={{
@@ -366,6 +479,7 @@ export function ToneDialog({
               }}
             >
               <AlertDialog.Backdrop
+                data-tone-glass-skip=""
                 onClick={closeOnBackdropClick && !closeDisabled ? onClose : undefined}
                 style={{
                   backgroundColor: "var(--tone-scrim)",
@@ -374,6 +488,7 @@ export function ToneDialog({
                 className="tone-modal-scrim tone-popup-motion fixed inset-0"
               />
               <AlertDialog.Viewport
+                data-tone-glass-skip=""
                 style={{
                   fontFamily: "var(--tone-font-sans)",
                   zIndex: "var(--tone-z-modal, 50)",
@@ -382,24 +497,30 @@ export function ToneDialog({
               >
                 <AlertDialog.Popup
                   ref={panelRef}
+                  initialFocus={resolveInitialFocus}
                   aria-labelledby={titleId}
                   aria-describedby={resolvedDescribedBy}
+                  data-tone-glass-skip=""
                   data-tone-surface={isSolid ? "solid" : undefined}
+                  data-tone-glass-host={!isSolid ? "" : undefined}
+                  data-tone-glass-shadow={!isSolid ? "css" : undefined}
+                  data-tone-glass-preset={!isSolid ? "dialog" : undefined}
                   data-tone-glass-surface={!isSolid ? "true" : undefined}
                   style={
                     {
-                      "--tone-parent-radius": "var(--tone-radius-2xl)",
-                      "--tone-parent-pad": "8px",
-                      "--tone-radius-concentric": "max(calc(var(--tone-radius-2xl) - 8px), 2px)",
+                      "--tone-parent-radius": "38px",
+                      "--tone-parent-pad": "12px",
+                      "--tone-radius-concentric": "26px",
                     } as React.CSSProperties
                   }
                   className={toneCn(
-                    "tone-popup-motion pointer-events-auto w-full overflow-hidden rounded-[var(--tone-radius-2xl)] border text-[var(--tone-ink)] outline-none",
+                    "tone-dialog-motion pointer-events-auto relative w-full overflow-visible rounded-[38px] border text-[var(--tone-ink)] outline-none",
                     panelSurfaceClass,
                     widthClass[maxWidth],
                     className
                   )}
                 >
+                  {!isSolid && <ToneLiquidLayer preset="dialog" />}
                   {panelBody}
                 </AlertDialog.Popup>
               </AlertDialog.Viewport>
@@ -422,6 +543,7 @@ export function ToneDialog({
         <BaseDialog.Portal container={portal.container}>
           <div
             data-tone-portal-layer="true"
+            data-tone-glass-skip=""
             {...portal.attrs}
             className={portal.className || undefined}
             style={{
@@ -430,6 +552,7 @@ export function ToneDialog({
             }}
           >
             <BaseDialog.Backdrop
+              data-tone-glass-skip=""
               style={{
                 backgroundColor: "var(--tone-scrim)",
                 zIndex: "var(--tone-z-modal, 50)",
@@ -437,6 +560,7 @@ export function ToneDialog({
               className="tone-modal-scrim tone-popup-motion fixed inset-0"
             />
             <BaseDialog.Viewport
+              data-tone-glass-skip=""
               style={{
                 fontFamily: "var(--tone-font-sans)",
                 zIndex: "var(--tone-z-modal, 50)",
@@ -445,24 +569,30 @@ export function ToneDialog({
             >
               <BaseDialog.Popup
                 ref={panelRef}
+                initialFocus={resolveInitialFocus}
                 aria-labelledby={titleId}
                 aria-describedby={resolvedDescribedBy}
+                data-tone-glass-skip=""
                 data-tone-surface={isSolid ? "solid" : undefined}
+                data-tone-glass-host={!isSolid ? "" : undefined}
+                data-tone-glass-shadow={!isSolid ? "css" : undefined}
+                data-tone-glass-preset={!isSolid ? "dialog" : undefined}
                 data-tone-glass-surface={!isSolid ? "true" : undefined}
                 style={
                   {
-                    "--tone-parent-radius": "var(--tone-radius-2xl)",
-                    "--tone-parent-pad": "8px",
-                    "--tone-radius-concentric": "max(calc(var(--tone-radius-2xl) - 8px), 2px)",
+                    "--tone-parent-radius": "38px",
+                    "--tone-parent-pad": "12px",
+                    "--tone-radius-concentric": "26px",
                   } as React.CSSProperties
                 }
                 className={toneCn(
-                  "tone-popup-motion pointer-events-auto w-full overflow-hidden rounded-[var(--tone-radius-2xl)] border text-[var(--tone-ink)] outline-none",
+                  "tone-dialog-motion pointer-events-auto relative w-full overflow-visible rounded-[38px] border text-[var(--tone-ink)] outline-none",
                   panelSurfaceClass,
                   widthClass[maxWidth],
                   className
                 )}
               >
+                {!isSolid && <ToneLiquidLayer preset="dialog" />}
                 {panelBody}
               </BaseDialog.Popup>
             </BaseDialog.Viewport>
@@ -477,6 +607,9 @@ export const Dialog = ToneDialog;
 export const DialogHeader = ToneDialogHeader;
 export const DialogBody = ToneDialogBody;
 export const DialogFooter = ToneDialogFooter;
+export const DialogAction = ToneDialogAction;
 export type DialogProps = ToneDialogProps;
 export type DialogMaxWidth = ToneDialogMaxWidth;
 export type DialogSurface = ToneDialogSurface;
+export type DialogActionProps = ToneDialogActionProps;
+export type DialogActionTone = ToneDialogActionTone;

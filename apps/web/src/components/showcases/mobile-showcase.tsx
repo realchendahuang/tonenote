@@ -572,16 +572,15 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
     <div
       ref={rootRef}
       style={{
-        backgroundColor: "var(--tone-bg-recessed)",
         color: "var(--tone-ink)",
         fontFamily: "var(--tone-font-sans)",
         fontSize: "var(--tone-text-base)",
       }}
-      className="@container flex min-h-full w-full flex-col items-center gap-3.5 px-4 py-3.5 antialiased @3xl:px-6 @3xl:py-4"
+      className="tone-stage-canvas @container flex min-h-full w-full flex-col items-center gap-3.5 px-4 py-3.5 antialiased @3xl:px-6 @3xl:py-4"
     >
-      {/* Ultra-Compact Single-Row Optical Control Capsule — Leaves Full Fold for Both Complete Phones */}
-      <div className="flex w-full max-w-[860px] flex-wrap items-center justify-between gap-2.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 shadow-[var(--tone-shadow-xs)]">
-        <div className="flex flex-wrap items-center gap-1 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5">
+      {/* Ultra-Compact Single-Row Optical Control Bar */}
+      <div className="flex w-full max-w-[860px] flex-wrap items-center justify-between gap-2.5 rounded-[20px] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2">
+        <div className="flex flex-wrap items-center gap-1 rounded-full bg-[var(--tone-bg-subtle)] p-0.5">
           {FROST_PRESETS.map((preset) => {
             const active = frost === preset.frost;
             return (
@@ -591,7 +590,7 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
                 onClick={() => setFrost(preset.frost)}
                 aria-pressed={active}
                 className={[
-                  "tone-focus tone-pressable cursor-pointer rounded-[var(--tone-radius-pill)] px-2.5 py-1 text-[11.5px] font-medium transition-colors",
+                  "tone-focus tone-pressable cursor-pointer rounded-full px-2.5 py-1 text-[11.5px] font-medium transition-colors",
                   active
                     ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                     : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -609,6 +608,8 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
             onValueChange={setFrost}
             min={0}
             max={100}
+            showValue={false}
+            showDragTooltip={false}
             aria-label={isZh ? "全局液态玻璃雾度" : "Global Liquid Glass frost"}
             formatValue={(v) => `${v}%`}
           />
@@ -617,11 +618,11 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
         <div className="flex items-center gap-2">
           <span
             style={{ fontFamily: "var(--tone-font-mono)" }}
-            className="tone-tabular hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-1 text-[10.5px] text-[var(--tone-ink-muted)] @4xl:inline-block"
+            className="tone-tabular hidden rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 text-[10.5px] text-[var(--tone-ink-secondary)] @4xl:inline-block"
           >
             blur {optics.blurPx}px · {frost}%
           </span>
-          <ToneButton variant="outline" size="sm" onClick={handleAutoScrollOptics}>
+          <ToneButton variant="glass" size="sm" onClick={handleAutoScrollOptics}>
             <ArrowDownUp size={12} />
             <span>{isZh ? "滚动预览" : "Scroll"}</span>
           </ToneButton>
@@ -896,7 +897,7 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
                     {journal.map((item) => (
                       <div
                         key={item.id}
-                        className="overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-card)]"
+                        className="overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]"
                       >
                         <ToneSwipeRow
                           actions={[
@@ -922,7 +923,7 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
                             },
                           ]}
                         >
-                          <div className="flex items-center justify-between gap-2.5 bg-[var(--tone-bg-card)] px-3 py-2.5">
+                          <div className="flex items-center justify-between gap-2.5 px-3 py-2.5">
                             <div className="flex min-w-0 items-center gap-2.5">
                               <span
                                 style={{ background: item.swatch }}

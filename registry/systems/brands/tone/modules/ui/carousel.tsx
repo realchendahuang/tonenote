@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
-import { ToneGlassSurfaceContext } from "../glass";
+import { ToneLiquidLayer } from "../glass-liquid";
 import { TONE_ICON_STROKE } from "../icons";
 import { triggerToneHaptic, useReducedMotion, useToneLocale } from "../portal";
 
@@ -94,7 +94,6 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
   ) {
     const isZh = useToneLocale(localeProp) === "zh";
     const reduced = useReducedMotion();
-    const insideGlass = React.useContext(ToneGlassSurfaceContext);
 
     const slides = React.useMemo(
       () => React.Children.toArray(children).filter(Boolean),
@@ -264,12 +263,14 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
       <div
         role="tablist"
         aria-label={isZh ? "轮播分页" : "Carousel slides"}
+        data-tone-glass-host={indicatorsPlacement === "overlay" ? "" : undefined}
         className={toneCn(
           "inline-flex items-center gap-1.5",
           indicatorsPlacement === "overlay" &&
-            "tone-chrome-glass-elevated rounded-[var(--tone-radius-pill)] border px-2.5 py-1.5"
+            "tone-glass-floating relative overflow-visible rounded-full border px-2.5 py-1.5"
         )}
       >
+        {indicatorsPlacement === "overlay" && <ToneLiquidLayer preset="pill" allowNested={true} />}
         {Array.from({ length: maxIndex + 1 }, (_, idx) => {
           const active = idx === activeIndex;
           return (
@@ -356,34 +357,50 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
 
           {showArrows && maxIndex > 0 && (
             <>
-              <button
-                type="button"
-                disabled={!canPrev}
-                onClick={() => {
-                  triggerToneHaptic("selection");
-                  scrollToSlide(activeIndex - 1);
-                }}
-                aria-label={isZh ? "上一张" : "Previous slide"}
-                data-tone-surface={insideGlass ? "solid" : undefined}
-                data-tone-glass-surface={!insideGlass ? "true" : undefined}
-                className="tone-chrome-glass-elevated tone-pressable tone-focus absolute top-1/2 left-3 z-10 inline-flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border text-[var(--tone-ink)] transition-opacity duration-[var(--tone-dur-micro)] disabled:pointer-events-none disabled:opacity-0"
+              <div
+                className={toneCn(
+                  "absolute top-1/2 left-3 z-10 -translate-y-1/2 transition-opacity duration-[var(--tone-dur-micro)]",
+                  !canPrev && "pointer-events-none opacity-0"
+                )}
               >
-                <ChevronLeft size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-              </button>
-              <button
-                type="button"
-                disabled={!canNext}
-                onClick={() => {
-                  triggerToneHaptic("selection");
-                  scrollToSlide(activeIndex + 1);
-                }}
-                aria-label={isZh ? "下一张" : "Next slide"}
-                data-tone-surface={insideGlass ? "solid" : undefined}
-                data-tone-glass-surface={!insideGlass ? "true" : undefined}
-                className="tone-chrome-glass-elevated tone-pressable tone-focus absolute top-1/2 right-3 z-10 inline-flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border text-[var(--tone-ink)] transition-opacity duration-[var(--tone-dur-micro)] disabled:pointer-events-none disabled:opacity-0"
+                <button
+                  type="button"
+                  disabled={!canPrev}
+                  onClick={() => {
+                    triggerToneHaptic("selection");
+                    scrollToSlide(activeIndex - 1);
+                  }}
+                  aria-label={isZh ? "上一张" : "Previous slide"}
+                  data-tone-glass-host=""
+                  data-tone-glass-surface="true"
+                  className="tone-glass-lens tone-focus relative inline-flex h-9 w-9 cursor-pointer items-center justify-center overflow-visible rounded-full border text-[var(--tone-ink)]"
+                >
+                  <ToneLiquidLayer preset="clear" disabled={!canPrev} allowNested={true} />
+                  <ChevronLeft size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                </button>
+              </div>
+              <div
+                className={toneCn(
+                  "absolute top-1/2 right-3 z-10 -translate-y-1/2 transition-opacity duration-[var(--tone-dur-micro)]",
+                  !canNext && "pointer-events-none opacity-0"
+                )}
               >
-                <ChevronRight size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-              </button>
+                <button
+                  type="button"
+                  disabled={!canNext}
+                  onClick={() => {
+                    triggerToneHaptic("selection");
+                    scrollToSlide(activeIndex + 1);
+                  }}
+                  aria-label={isZh ? "下一张" : "Next slide"}
+                  data-tone-glass-host=""
+                  data-tone-glass-surface="true"
+                  className="tone-glass-lens tone-focus relative inline-flex h-9 w-9 cursor-pointer items-center justify-center overflow-visible rounded-full border text-[var(--tone-ink)]"
+                >
+                  <ToneLiquidLayer preset="clear" disabled={!canNext} allowNested={true} />
+                  <ChevronRight size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                </button>
+              </div>
             </>
           )}
 

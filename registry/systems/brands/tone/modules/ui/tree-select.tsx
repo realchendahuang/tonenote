@@ -6,6 +6,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
 import { ToneGlassSurfaceContext } from "../glass";
+import { ToneLiquidLayer } from "../glass-liquid";
 import { TONE_ICON_STROKE } from "../icons";
 import {
   TONE_EASE_DRAWER,
@@ -176,7 +177,6 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
     const locale = useToneLocale(localeProp);
     const isZh = locale === "zh";
     const reduced = useReducedMotion();
-    const insideGlass = React.useContext(ToneGlassSurfaceContext);
     const isMobile = useToneIsMobile();
     const useSheet = Boolean(forceMobileSheet || (isMobile && mobileSheet));
 
@@ -470,7 +470,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                 </span>
                 <span className="flex shrink-0 items-center gap-1.5">
                   {node.badge && (
-                    <span className="rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
+                    <span className="rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
                       {node.badge}
                     </span>
                   )}
@@ -502,8 +502,8 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
             className={toneCn(
               "flex items-center gap-2",
               touch
-                ? "rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-input)] px-3 py-2"
-                : "border-b border-[var(--tone-border)] px-2.5 py-2"
+                ? "rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3 py-2"
+                : "border-b border-[var(--tone-glass-border)] px-2.5 py-2"
             )}
           >
             <Search
@@ -598,7 +598,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
         <div
           style={{ minHeight: "var(--tone-control-h-md)" }}
           className={toneCn(
-            "flex w-full items-center justify-between gap-1.5 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] px-2.5 py-1 text-left text-[length:var(--tone-text-caption)] shadow-[var(--tone-shadow-xs)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-focus)]",
+            "flex w-full items-center justify-between gap-1.5 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] px-2.5 py-1 text-left text-[length:var(--tone-text-caption)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-focus)]",
             hasError
               ? "border-[var(--tone-danger)]"
               : "border-[var(--tone-border-control)] hover:border-[var(--tone-border-hover)]",
@@ -610,7 +610,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
               visibleTags.map((info) => (
                 <span
                   key={info.node.value}
-                  className="inline-flex max-w-full items-center gap-1 rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]"
+                  className="inline-flex max-w-full items-center gap-1 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]"
                 >
                   <span className="truncate">{info.node.label}</span>
                   <button
@@ -703,11 +703,14 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
           <TonePortal anchorRef={triggerAnchorRef}>
             <AnimatePresence>
               {open && !disabled && (
-                <div ref={floatingRef} style={{ ...floatingStyle, zIndex }}>
+                <div ref={floatingRef} data-tone-glass-skip="" style={{ ...floatingStyle, zIndex }}>
                   <motion.div
                     data-side={actualPlacement}
-                    data-tone-surface={insideGlass ? "solid" : undefined}
-                    data-tone-glass-surface={!insideGlass ? "true" : undefined}
+                    data-tone-glass-skip=""
+                    data-tone-glass-host=""
+                    data-tone-glass-shadow="css"
+                    data-tone-glass-preset="dialog"
+                    data-tone-glass-surface="true"
                     initial={
                       reduced
                         ? { opacity: 0 }
@@ -729,11 +732,14 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                       fontFamily: "var(--tone-font-sans)",
                       transformOrigin: actualPlacement === "top" ? "bottom left" : "top left",
                     }}
-                    className="tone-chrome-glass min-w-[240px] overflow-hidden rounded-[var(--tone-radius-lg)] border"
+                    className="tone-glass-floating relative min-w-[248px] overflow-visible rounded-[24px] border"
                   >
-                    <ToneGlassSurfaceContext.Provider value={true}>
-                      {treeContent(false)}
-                    </ToneGlassSurfaceContext.Provider>
+                    <ToneLiquidLayer preset="dialog" />
+                    <div className="relative z-10 overflow-hidden rounded-[inherit]">
+                      <ToneGlassSurfaceContext.Provider value={true}>
+                        {treeContent(false)}
+                      </ToneGlassSurfaceContext.Provider>
+                    </div>
                   </motion.div>
                 </div>
               )}
@@ -869,7 +875,6 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
     const locale = useToneLocale(localeProp);
     const isZh = locale === "zh";
     const reduced = useReducedMotion();
-    const insideGlass = React.useContext(ToneGlassSurfaceContext);
     const isMobile = useToneIsMobile();
     const useSheet = Boolean(forceMobileSheet || (isMobile && mobileSheet));
 
@@ -1035,7 +1040,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
 
         <div
           className={toneCn(
-            "flex h-[var(--tone-control-h-md)] w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] px-3 text-left text-[length:var(--tone-text-caption)] shadow-[var(--tone-shadow-xs)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-focus)]",
+            "flex h-[var(--tone-control-h-md)] w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] px-3 text-left text-[length:var(--tone-text-caption)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-focus)]",
             hasError
               ? "border-[var(--tone-danger)]"
               : "border-[var(--tone-border-control)] hover:border-[var(--tone-border-hover)]",
@@ -1115,7 +1120,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                       triggerToneHaptic("selection");
                       setActivePath((prev) => prev.slice(0, Math.max(0, mobileDepth - 1)));
                     }}
-                    className="tone-focus inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] active:bg-[var(--tone-bg-hover)]"
+                    className="tone-focus inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
                   >
                     <ArrowLeft size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
@@ -1212,12 +1217,15 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
           <TonePortal anchorRef={triggerAnchorRef}>
             <AnimatePresence>
               {open && !disabled && (
-                <div ref={floatingRef} style={{ ...floatingStyle, zIndex }}>
+                <div ref={floatingRef} data-tone-glass-skip="" style={{ ...floatingStyle, zIndex }}>
                   <motion.div
                     id={panelId}
                     data-side={actualPlacement}
-                    data-tone-surface={insideGlass ? "solid" : undefined}
-                    data-tone-glass-surface={!insideGlass ? "true" : undefined}
+                    data-tone-glass-skip=""
+                    data-tone-glass-host=""
+                    data-tone-glass-shadow="css"
+                    data-tone-glass-preset="dialog"
+                    data-tone-glass-surface="true"
                     initial={
                       reduced
                         ? { opacity: 0 }
@@ -1239,10 +1247,12 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                       fontFamily: "var(--tone-font-sans)",
                       transformOrigin: actualPlacement === "top" ? "bottom left" : "top left",
                     }}
-                    className="tone-chrome-glass max-w-[calc(100vw-16px)] overflow-x-auto rounded-[var(--tone-radius-lg)] border"
+                    className="tone-glass-floating relative max-w-[calc(100vw-16px)] overflow-visible rounded-[24px] border"
                   >
-                    <ToneGlassSurfaceContext.Provider value={true}>
-                      <div className="flex divide-x divide-[var(--tone-border-subtle)]">
+                    <ToneLiquidLayer preset="dialog" />
+                    <div className="relative z-10 overflow-x-auto rounded-[inherit]">
+                      <ToneGlassSurfaceContext.Provider value={true}>
+                        <div className="flex divide-x divide-[var(--tone-border-subtle)]">
                         {columns.map((colOptions, colIdx) => (
                           <motion.div
                             key={`col-${colIdx}-${activePath[colIdx - 1] ?? "root"}`}
@@ -1318,8 +1328,9 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                             )}
                           </motion.div>
                         ))}
-                      </div>
-                    </ToneGlassSurfaceContext.Provider>
+                        </div>
+                      </ToneGlassSurfaceContext.Provider>
+                    </div>
                   </motion.div>
                 </div>
               )}

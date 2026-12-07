@@ -43,9 +43,9 @@ import {
   ToneCopyButton,
   ToneDialog,
   ToneFloatingBar,
-  ToneGlass,
   ToneInput,
   ToneKbd,
+  ToneLiquidSurface,
   TonePopover,
   ToneRollingNumber,
   ToneSegmentedControl,
@@ -595,9 +595,11 @@ export function ToneSplitPane({
                 : "bottom-3 left-1/2 -translate-x-1/2"
           )}
         >
-          <ToneGlass
-            variant="regular"
-            rounded="pill"
+          <ToneLiquidSurface
+            preset="clear"
+            interactive
+            cursorLight
+            data-tone-glass-skip=""
             className="pointer-events-auto inline-flex items-center"
           >
             <button
@@ -613,7 +615,7 @@ export function ToneSplitPane({
               )}
               <span>{restoreLabel}</span>
             </button>
-          </ToneGlass>
+          </ToneLiquidSurface>
         </div>
       )}
     </div>
@@ -2245,7 +2247,7 @@ export function ToneShortcutSheet({
           : "Silenced inside text inputs · Press ? or ⌘/ anytime"
       }
     >
-      <div className="space-y-4">
+      <div data-tone-glass-skip="" className="space-y-4">
         <ToneInput
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -2278,6 +2280,7 @@ export function ToneShortcutSheet({
                     return (
                       <div
                         key={item.id}
+                        data-tone-glass-item=""
                         className="flex items-center justify-between gap-3 px-3 py-2"
                       >
                         <span
@@ -3151,7 +3154,7 @@ export function ToneNotificationCenter({
   );
 
   const panelBody = (
-    <div className="flex flex-col">
+    <div data-tone-glass-skip="" className="flex flex-col">
       <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-3.5 py-2.5">
         <div className="flex items-center gap-2">
           <span style={{ fontSize: "var(--tone-text-sm)" }} className="font-semibold text-[var(--tone-ink)]">
@@ -3167,6 +3170,7 @@ export function ToneNotificationCenter({
           {onQuietHoursChange && (
             <button
               type="button"
+              data-tone-glass-item=""
               onClick={() => onQuietHoursChange(!quietHours)}
               title={isZh ? "切换勿扰模式" : "Toggle quiet hours"}
               className={toneCn(
@@ -3186,6 +3190,7 @@ export function ToneNotificationCenter({
           {onMarkAllRead && unreadCount > 0 && (
             <button
               type="button"
+              data-tone-glass-item=""
               onClick={() => {
                 onMarkAllRead();
                 triggerToneSound("confirm");
@@ -3226,6 +3231,7 @@ export function ToneNotificationCenter({
           filtered.map((item) => (
             <div
               key={item.id}
+              data-tone-glass-item=""
               onClick={() => {
                 if (!item.read) onMarkRead?.(item.id);
                 onSelectItem?.(item);
