@@ -12,14 +12,19 @@
       root.classList.add("dark");
       root.setAttribute("data-theme", "dark");
       root.setAttribute("data-tone-mode", "dark");
+      root.style.colorScheme = "dark";
     } else {
       root.classList.remove("dark");
       root.setAttribute("data-theme", "light");
       root.removeAttribute("data-tone-mode");
+      root.style.colorScheme = "light";
     }
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute("content", mode === "dark" ? "#09090b" : "#ffffff");
+      meta.setAttribute("content", mode === "dark" ? "#08090a" : "#fbfbfc");
+    }
+    if (window.sessionStorage && window.sessionStorage.getItem("tone-entered")) {
+      root.setAttribute("data-entered", "");
     }
   } catch {
     // Ignore storage or matchMedia access errors.

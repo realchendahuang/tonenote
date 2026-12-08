@@ -277,21 +277,15 @@ const SURFACE_PRESETS: Record<
   {
     labelZh: string;
     labelEn: string;
-    captionZh: string;
-    captionEn: string;
   }
 > = {
   "liquid-glass": {
     labelZh: "液态玻璃",
     labelEn: "Liquid Glass",
-    captionZh: "默认",
-    captionEn: "Default",
   },
   solid: {
     labelZh: "纯实色",
     labelEn: "Solid",
-    captionZh: "无障碍降级",
-    captionEn: "Reduced transparency",
   },
 };
 
@@ -782,18 +776,13 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
                     type="button"
                     onClick={() => setSurface(s)}
                     className={[
-                      "tone-focus flex cursor-pointer flex-col items-start rounded-[var(--tone-radius-md)] px-2.5 py-2 text-left transition-colors duration-[var(--tone-dur-micro)]",
+                      "tone-focus flex h-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
                       active
                         ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                         : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
                     ].join(" ")}
                   >
-                    <span className="text-xs font-medium">
-                      {isZh ? SURFACE_PRESETS[s].labelZh : SURFACE_PRESETS[s].labelEn}
-                    </span>
-                    <span className="mt-0.5 font-mono text-[10px] text-[var(--tone-ink-faint)]">
-                      {isZh ? SURFACE_PRESETS[s].captionZh : SURFACE_PRESETS[s].captionEn}
-                    </span>
+                    {isZh ? SURFACE_PRESETS[s].labelZh : SURFACE_PRESETS[s].labelEn}
                   </button>
                 );
               })}
@@ -892,22 +881,7 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
                   paddingBlock: densitySpec.rowPy,
                 }}
               >
-                <div className="min-w-0">
-                  <ToneCardTitle>{isZh ? "工作区设置" : "Workspace Settings"}</ToneCardTitle>
-                  <div className="mt-0.5 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
-                    {previewMode === "design"
-                      ? isZh
-                        ? `字号 ${fontSize}px · ${DENSITY_PRESETS[density].labelZh}密度 · 文本选中色同步`
-                        : `${fontSize}px base · ${DENSITY_PRESETS[density].labelEn} density · synced selection`
-                      : previewMode === "code"
-                        ? isZh
-                          ? "复制 CSS 变量或 shadcn registry 命令直接使用"
-                          : "Ready to copy as CSS vars or shadcn registry command"
-                        : isZh
-                          ? "一键应用到整个官网即时体验"
-                          : "Apply across the entire site live"}
-                  </div>
-                </div>
+                <ToneCardTitle>{isZh ? "工作区设置" : "Workspace Settings"}</ToneCardTitle>
                 <ToneBadge tone="accent" dot>
                   {previewLevel}%
                 </ToneBadge>
@@ -940,7 +914,7 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
                   <ToneSwitch
                     checked={previewToggle}
                     onCheckedChange={setPreviewToggle}
-                    label={isZh ? "自动同步强调色与选中态" : "Sync accent & selection tokens"}
+                    label={isZh ? "同步主题色" : "Sync accent"}
                   />
                   <div className="flex flex-wrap items-center gap-2">
                     <ToneButton variant="outline" size="sm">

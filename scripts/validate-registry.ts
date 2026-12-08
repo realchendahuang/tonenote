@@ -104,6 +104,43 @@ const BASE_UI_RUNTIME_CSS_VARS = new Set([
   "--accordion-panel-width",
 ]);
 
+/**
+ * Runtime CSS custom properties written on individual DOM nodes by the vendored liquid-glass kit
+ * (bilalgursen/liquid-glass, MIT) while it animates — not design tokens, so they are never declared
+ * on `:root`: `--glass-gap` alone is a length in one rule and a unitless number in another.
+ */
+const TONE_LIQUID_RUNTIME_CSS_VARS = new Set([
+  "--glass-at",
+  "--glass-base",
+  "--glass-bend",
+  "--glass-c",
+  "--glass-clip",
+  "--glass-fade",
+  "--glass-gap",
+  "--glass-i",
+  "--glass-in",
+  "--glass-items",
+  "--glass-label",
+  "--glass-label-blur",
+  "--glass-letter-ease",
+  "--glass-letter-time",
+  "--glass-list-lit",
+  "--glass-lit",
+  "--glass-marquee-duration",
+  "--glass-open",
+  "--glass-out",
+  "--glass-ride-x",
+  "--glass-ride-y",
+  "--glass-slide-ink",
+  "--glass-soft",
+  "--glass-swap-ease",
+  "--glass-swap-time",
+  "--glass-sway-sx",
+  "--glass-sway-sy",
+  "--glass-sway-y",
+  "--glass-zoom",
+]);
+
 const errors: string[] = [];
 const warnings: string[] = [];
 
@@ -181,7 +218,11 @@ function validateSelfContainedModule(
   if (definedVars.size > 0) {
     const missingTsxVars = new Set<string>();
     for (const m of src.matchAll(/var\(\s*(--[a-zA-Z0-9_-]+)\s*[,)]/g)) {
-      if (!definedVars.has(m[1]) && !BASE_UI_RUNTIME_CSS_VARS.has(m[1])) {
+      if (
+        !definedVars.has(m[1]) &&
+        !BASE_UI_RUNTIME_CSS_VARS.has(m[1]) &&
+        !TONE_LIQUID_RUNTIME_CSS_VARS.has(m[1])
+      ) {
         missingTsxVars.add(m[1]);
       }
     }

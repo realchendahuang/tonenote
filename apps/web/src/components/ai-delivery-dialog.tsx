@@ -4,7 +4,6 @@ import {
   ToneButton,
   ToneSwitch,
 } from "@registry/systems/brands/tone/primitives";
-import { TONE_UI_VERSION } from "@tonenote/core";
 import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
 import { Check, Copy, Download, ExternalLink, Sparkles, Terminal, X } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
@@ -20,7 +19,6 @@ import { useGallery } from "@/state/gallery-store";
 type DeliveryChannel = "agent" | "cli" | "native";
 
 const PACKAGE_MANAGERS: readonly PackageManager[] = ["pnpm", "npm", "yarn", "bun"] as const;
-const TONE_SHORT_VERSION = `v${TONE_UI_VERSION.split(".").slice(0, 2).join(".")}`;
 
 export function AiDeliveryDialog() {
   const { locale, cjkEnabled, setCjkEnabled, deliverySystemSlug, closeDelivery } = useGallery();
@@ -185,9 +183,6 @@ export function AiDeliveryDialog() {
               <Dialog.Title className="truncate text-[15px] font-semibold tracking-[-0.02em] text-[var(--tone-ink)]">
                 {system.name[locale]}
               </Dialog.Title>
-              <span className="tone-tabular rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 font-mono text-[10px] text-[var(--tone-ink-faint)]">
-                {TONE_SHORT_VERSION}
-              </span>
             </div>
             <Dialog.Description className="sr-only">{copy.delivery.description}</Dialog.Description>
             <Dialog.Close
@@ -291,9 +286,7 @@ export function AiDeliveryDialog() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-medium text-[var(--tone-ink-secondary)]">
-                      {isZh
-                        ? "Remote MCP（Cursor / Claude Code / Windsurf）"
-                        : "Remote MCP (Cursor / Claude Code / Windsurf)"}
+                      Remote MCP
                     </span>
                     <button
                       type="button"
@@ -356,24 +349,18 @@ export function AiDeliveryDialog() {
                 {[
                   {
                     key: "cli-base",
-                    label: isTone
-                      ? isZh
-                        ? "安装基础 Tokens 与 CSS 规范"
-                        : "Install Base Tokens & Styles"
-                      : isZh
-                        ? "安装主题变量"
-                        : "Install Theme Tokens",
+                    label: isTone ? (isZh ? "基础样式" : "Base") : isZh ? "主题变量" : "Theme",
                     cmd: baseInstallCmd,
                   },
                   {
                     key: "cli-comp",
                     label: isTone
                       ? isZh
-                        ? "安装统一液态玻璃光学引擎与核心原语"
-                        : "Install Unified Liquid Glass Engine & Core"
+                        ? "液态玻璃"
+                        : "Liquid Glass"
                       : isZh
-                        ? "安装主题变量（含 CJK 排印护栏）"
-                        : "Install Theme Tokens (with CJK guardrails)",
+                        ? "主题变量 (CJK)"
+                        : "Theme (CJK)",
                     cmd: componentInstallCmd,
                   },
                 ].map((block) => (

@@ -146,22 +146,25 @@ export function ToneSegmentedControl<T extends string>({
           />
         )}
         {active && (
-          <motion.span
+          <span
+            data-glass-highlight=""
             data-tone-glass-highlight=""
-            layoutId={`${segId}-pill`}
-            transition={springTx}
+            aria-hidden="true"
             className={toneCn(
-              "pointer-events-none absolute inset-0 transition-opacity duration-100 [[data-tone-lens-moving='true']_&]:opacity-0",
+              "pointer-events-none absolute inset-0 transition-opacity duration-100 [[data-glass-moving]_&]:opacity-0 [[data-tone-lens-moving='true']_&]:opacity-0",
               isSolid
                 ? toneCn(
                     "bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]",
                     isPill ? "rounded-full" : "rounded-[10px]"
                   )
-                : toneCn("tone-glass-pill-active", isPill ? "rounded-full" : "rounded-[10px]")
+                : toneCn(
+                    "tone-glass-pill-active bg-white dark:bg-neutral-700",
+                    isPill ? "rounded-full" : "rounded-[10px]"
+                  )
             )}
           />
         )}
-        <span className="relative z-10 inline-flex items-center gap-1.5">
+        <span className="relative z-20 inline-flex items-center gap-1.5">
           {opt.icon}
           <span>{opt.label}</span>
         </span>

@@ -11,6 +11,7 @@ import {
 import type { Locale } from "@tonenote/core";
 import * as React from "react";
 import { AppShell } from "@/components/app-shell";
+import { column } from "@/components/site/frame";
 import { getGalleryCopy } from "@/lib/i18n";
 import {
   getLocalizedComponentsRoute,
@@ -72,31 +73,30 @@ function NotFoundPage() {
   const copy = getGalleryCopy(locale);
   return (
     <AppShell>
-      <div className="mx-auto flex max-w-lg flex-col items-center justify-center py-20 text-center">
-        <p
-          style={{ fontFamily: "var(--tone-font-mono)" }}
-          className="text-[11px] tracking-[0.12em] text-[var(--tone-ink-faint)]"
-        >
+      <main
+        className={`${column} flex flex-1 flex-col items-center justify-center px-6 py-24 text-center sm:px-10`}
+      >
+        <p className="font-mono text-[length:var(--text-caption)] tracking-[0.08em] text-[var(--site-faint)]">
           {copy.notFound.eyebrow}
         </p>
-        <h1 className="tone-display-heading mt-3 text-[length:var(--tone-text-2xl)] text-[var(--tone-ink)] sm:text-[length:var(--tone-text-3xl)]">
+        <h1 className="site-display mt-3 text-[36px] leading-[1.08] tracking-[-0.01em] text-[var(--site-fg)] sm:text-[44px]">
           {copy.notFound.title}
         </h1>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5">
           <Link
             to={getLocalizedHomeRoute(locale)}
-            className="tone-pressable tone-focus inline-flex h-8 items-center rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-4 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)]"
+            className="inline-flex h-9 press items-center rounded-full bg-[var(--site-fg)] px-5 text-[length:var(--text-ui)] font-medium text-[var(--site-bg)] hover:opacity-90"
           >
             {copy.notFound.cta}
           </Link>
           <Link
             to={getLocalizedComponentsRoute(locale)}
-            className="tone-surface tone-pressable tone-focus inline-flex h-8 items-center rounded-[var(--tone-radius-md)] px-4 text-[length:var(--tone-text-sm)] font-medium hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
+            className="inline-flex h-9 press items-center rounded-full border border-[var(--site-border)] bg-[var(--site-surface)] px-5 text-[length:var(--text-ui)] font-medium text-[var(--site-fg)] hover:bg-[var(--site-muted)]"
           >
             {copy.notFound.ctaThemes}
           </Link>
         </div>
-      </div>
+      </main>
     </AppShell>
   );
 }

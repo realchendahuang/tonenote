@@ -33,15 +33,8 @@ function ShortcutRecorderDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-md space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div className="text-xs font-medium text-[var(--tone-ink)]">
-            {isZh ? "打开命令面板" : "Open command palette"}
-          </div>
-          <div className="text-[11px] text-[var(--tone-ink-muted)]">
-            {isZh
-              ? "点击录制，按 Esc 取消，Backspace 清除"
-              : "Click to record, Esc cancels, Backspace clears"}
-          </div>
+        <div className="text-xs font-medium text-[var(--tone-ink)]">
+          {isZh ? "打开命令面板" : "Open command palette"}
         </div>
         <ToneShortcutRecorder
           value={paletteKey}
@@ -53,15 +46,8 @@ function ShortcutRecorderDemo({ locale }: { locale: Locale }) {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] pt-3">
-        <div>
-          <div className="text-xs font-medium text-[var(--tone-ink)]">
-            {isZh ? "切换属性检查器" : "Toggle property inspector"}
-          </div>
-          <div className="text-[11px] text-[var(--tone-ink-muted)]">
-            {isZh
-              ? "重复绑定上方快捷键将触发冲突检测"
-              : "Binding the same key triggers collision alert"}
-          </div>
+        <div className="text-xs font-medium text-[var(--tone-ink)]">
+          {isZh ? "切换属性检查器" : "Toggle property inspector"}
         </div>
         <ToneShortcutRecorder
           value={inspectorKey}
@@ -429,19 +415,8 @@ function NotificationCenterDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-md space-y-2.5">
       <div className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-3">
-        <div>
-          <div className="text-xs font-semibold text-[var(--tone-ink)]">
-            {isZh ? "Tone 工作台顶栏" : "Tone Workspace Header"}
-          </div>
-          <div className="text-[11px] text-[var(--tone-ink-muted)]">
-            {quietHours
-              ? isZh
-                ? "勿扰模式已开启"
-                : "Quiet hours enabled"
-              : isZh
-                ? `点击右侧铃铛查看 ${unread} 条未读通知`
-                : `Click bell to inspect ${unread} unread notifications`}
-          </div>
+        <div className="text-xs font-semibold text-[var(--tone-ink)]">
+          {isZh ? "Tone 工作台" : "Tone Workspace"}
         </div>
         <div className="flex items-center gap-2">
           {unread === 0 ? (

@@ -2908,7 +2908,9 @@ textarea,
 }
 
 /* When WebGL2 engine owns press swell (`scaleSpring`), never fight it with CSS shrink. */
-[data-tone-glass-host][data-tone-glass-ready="true"].tone-glass-interactive:active:not(:disabled) {
+[data-tone-glass-host][data-tone-glass-ready="true"].tone-glass-interactive:active:not(:disabled),
+[data-tone-glass-host][data-glass-ready].tone-glass-interactive:active:not(:disabled),
+[data-glass-host][data-glass-ready].tone-glass-interactive:active:not(:disabled) {
   transform: none;
 }
 
@@ -2947,14 +2949,22 @@ textarea,
   );
 }
 
+/* What upstream controls/glass/runtime.ts bends where nothing is drawn: the stage they sit on. */
+:root {
+  --glass-surface: var(--tone-bg-stage);
+}
+
 /* WebGL2 Liquid Glass Seamless Handover & Micro-Typography Swap */
-[data-tone-glass-host] {
+[data-tone-glass-host],
+[data-glass-host] {
   position: relative;
   isolation: isolate;
   -webkit-tap-highlight-color: transparent;
 }
 
-[data-tone-glass-host][data-tone-glass-ready="true"] {
+[data-tone-glass-host][data-tone-glass-ready="true"],
+[data-tone-glass-host][data-glass-ready],
+[data-glass-host][data-glass-ready] {
   background: transparent !important;
   background-image: none !important;
   border-color: transparent !important;
@@ -2962,24 +2972,33 @@ textarea,
   backdrop-filter: none !important;
 }
 
-[data-tone-glass-host][data-tone-glass-ready="true"]:not([data-tone-glass-shadow="css"]) {
+[data-tone-glass-host][data-tone-glass-ready="true"]:not([data-tone-glass-shadow="css"]),
+[data-tone-glass-host][data-glass-ready]:not([data-tone-glass-shadow="css"]),
+[data-glass-host][data-glass-ready]:not([data-tone-glass-shadow="css"]) {
   box-shadow: none !important;
 }
 
-[data-tone-glass-host][data-tone-glass-ready="true"][data-tone-glass-preset="card"] {
+[data-tone-glass-host][data-tone-glass-ready="true"][data-tone-glass-preset="card"],
+[data-tone-glass-host][data-glass-ready][data-tone-glass-preset="card"] {
   box-shadow: var(--tone-glass-card-shadow);
 }
 
-[data-tone-glass-host][data-tone-glass-ready="true"][data-tone-glass-preset="dialog"] {
+[data-tone-glass-host][data-tone-glass-ready="true"][data-tone-glass-preset="dialog"],
+[data-tone-glass-host][data-glass-ready][data-tone-glass-preset="dialog"] {
   box-shadow: var(--tone-glass-dialog-shadow);
 }
 
 [data-tone-glass-host][data-tone-glass-ready="true"]::before,
-[data-tone-glass-host][data-tone-glass-ready="true"]::after {
+[data-tone-glass-host][data-tone-glass-ready="true"]::after,
+[data-tone-glass-host][data-glass-ready]::before,
+[data-tone-glass-host][data-glass-ready]::after,
+[data-glass-host][data-glass-ready]::before,
+[data-glass-host][data-glass-ready]::after {
   opacity: 0 !important;
 }
 
-[data-tone-glass-ready="true"] [data-tone-glass-fallback] {
+[data-tone-glass-ready="true"] [data-tone-glass-fallback],
+[data-glass-ready] [data-tone-glass-fallback] {
   visibility: hidden;
 }
 

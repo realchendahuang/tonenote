@@ -1,6 +1,8 @@
 import {
+  TONE_SWEEP_PALETTES,
   flushToneCssTransitions,
-  toneSweepPage,
+  toneSweepFrom,
+  toneUpstreamSweepPage,
 } from "@registry/systems/brands/tone/modules/glass-liquid";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import type { Locale, SystemSceneId } from "@tonenote/core";
@@ -36,6 +38,26 @@ function readInitialMode(): SiteColorMode {
   return "light";
 }
 
+/** Exact glimm theme-turn parameters matching bilalgursen/liquid-glass site/theme.ts. */
+const THEME_TURN_TUNE = {
+  look: "band" as const,
+  gather: 620,
+  hold: 1,
+  strike: 1,
+  snap: 440,
+  release: 220,
+  run: 2700,
+  tight: 28,
+  curve: 0.12,
+  alpha: 1.1,
+  brightness: 1.15,
+  dim: 1.15,
+  swell: 0.15,
+  tones: 0,
+  soft: 1.2,
+  dusk: 0.09,
+};
+
 function applyModeToDocument(mode: SiteColorMode, persist: boolean) {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
@@ -43,10 +65,12 @@ function applyModeToDocument(mode: SiteColorMode, persist: boolean) {
     root.setAttribute("data-tone-mode", "dark");
     root.setAttribute("data-theme", "dark");
     root.classList.add("dark");
+    root.style.colorScheme = "dark";
   } else {
     root.removeAttribute("data-tone-mode");
     root.setAttribute("data-theme", "light");
     root.classList.remove("dark");
+    root.style.colorScheme = "light";
   }
   const themeColorMeta = document.querySelector('meta[name="theme-color"]');
   if (themeColorMeta) {
@@ -58,6 +82,13 @@ function applyModeToDocument(mode: SiteColorMode, persist: boolean) {
     } catch {
       // Ignore storage write failures.
     }
+  }
+  if (typeof ResizeObserver !== "undefined") {
+    const swap = new ResizeObserver(() => {
+      swap.disconnect();
+      flushToneCssTransitions();
+    });
+    swap.observe(root);
   }
 }
 
@@ -144,21 +175,30 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
 
   const toggleMode = React.useCallback((anchor?: HTMLElement | null) => {
     const nextMode: SiteColorMode = modeRef.current === "dark" ? "light" : "dark";
-    toneSweepPage(
-      () => {
-        applyModeToDocument(nextMode, true);
-        flushToneCssTransitions();
-        setHasExplicitMode(true);
-        setModeState(nextMode);
-      },
-      {
-        look: "band",
+    const commit = () => {
+      applyModeToDocument(nextMode, true);
+      setHasExplicitMode(true);
+      setModeState(nextMode);
+    };
+    if (anchor && typeof document !== "undefined") {
+      const { at, keep, above } = toneSweepFrom(anchor, "center");
+      const played = toneUpstreamSweepPage({
+        at,
+        keep,
+        above,
         from: "top",
-        direction: nextMode === "dark" ? "toDark" : "toLight",
-        point: anchor ?? undefined,
-        keep: anchor ?? null,
-      }
-    );
+        colors: null,
+        tune: {
+          ...THEME_TURN_TUNE,
+          palette: nextMode === "dark" ? TONE_SWEEP_PALETTES.toDark : TONE_SWEEP_PALETTES.toLight,
+        },
+        work: Promise.resolve(),
+        change: commit,
+      });
+      if (!played) commit();
+      return;
+    }
+    commit();
   }, []);
 
   const setLocale = React.useCallback(

@@ -4,18 +4,18 @@ import { Slider as BaseSlider } from "@base-ui/react/slider";
 import * as React from "react";
 import { toneCn } from "../cn";
 import {
-  TONE_LIQUID_SLIDER_SPEC,
-  TONE_LIQUID_SPRINGS,
-  getToneLiquidEngine,
-  isToneLiquidOpticsRestricted,
-  stepToneSpring,
-  toneLiquidClamp,
-  toneLiquidLerp,
-  toneLiquidSurfaceColorOf,
-  type ToneLiquidRgb,
-  type ToneLiquidSpring,
-  type ToneLiquidView,
-} from "../glass-liquid";
+  PRESS,
+  cssVar,
+  glassTokens,
+  pressedLens,
+  saturate,
+  sliderOptics,
+  stepSpring,
+  toneGlassTheme,
+  useGlassCanvas,
+  type Spring,
+} from "../glass-controls";
+import { isToneLiquidOpticsRestricted } from "../liquid-engine";
 import { useToneFieldContext, useToneFormError } from "./field";
 
 export type ToneSliderValue = number | [number, number];
@@ -56,6 +56,29 @@ export interface ToneSliderProps<T extends ToneSliderValue = number> {
   className?: string;
 }
 
+/**
+ * Upstream's hero-slider frame (the numbers the vendored renderer was tuned for): the
+ * track is 32 design units tall, the resting thumb is a 132 × 68 white pill and the
+ * pressed lens is 245 × 120. See `liquid-glass/controls/glass` and upstream's
+ * `RangeSlider`.
+ */
+const SLIDER_FRAME = {
+  trackDesignH: 32,
+  trackHeightMd: 12,
+  restDesignW: 132,
+  restDesignH: 68,
+  lensDesignW: 245,
+  lensDesignH: 120,
+  pressLeadDesign: 22,
+  /** The canvas margins around the track, in design units. */
+  marginX: 80,
+  marginTop: 80,
+  marginBottom: 220,
+  /** The value spring's speed, and how much the velocity stretches the lens. */
+  motionSmoothing: 30,
+  motionStretch: 3,
+} as const;
+
 function resolveSliderGradient(
   trackGradient: ToneSliderProps["trackGradient"],
   isVertical: boolean
@@ -75,77 +98,117 @@ function resolveSliderGradient(
   return trackGradient;
 }
 
-function sliderRgbCss(c: ToneLiquidRgb): string {
-  return `rgb(${Math.round(c[0] * 255)}, ${Math.round(c[1] * 255)}, ${Math.round(c[2] * 255)})`;
+/** Splits a CSS value on its top-level commas (a `rgb()` keeps its own). */
+function splitTopLevel(value: string): string[] {
+  const out: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < value.length; i++) {
+    const c = value[i]!;
+    if (c === "(") depth++;
+    else if (c === ")") depth--;
+    else if (c === "," && depth === 0) {
+      out.push(value.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  out.push(value.slice(start).trim());
+  return out;
 }
 
-function paintSliderCanvasTrack(
-  back: CanvasRenderingContext2D,
-  w: number,
-  h: number,
+/**
+ * The spectrum gradients the CSS track paints (`kelvin`, `daylight`), built over the
+ * very same box so the glass keeps them exactly.
+ */
+function buildSpectrumGradient(
+  ctx: CanvasRenderingContext2D,
+  kind: string,
   isVertical: boolean,
-  p0: number,
-  p1: number,
-  isRange: boolean,
-  trackCol: string,
-  fillCol: string,
-  trackGradient: ToneSliderProps["trackGradient"]
-) {
-  const th = 12;
-  if (isVertical) {
-    const tx = (w - th) / 2;
-    back.beginPath();
-    back.roundRect(tx, 0, th, h, th / 2);
-    if (trackGradient === "kelvin" || trackGradient === "daylight") {
-      const grad = back.createLinearGradient(0, 0, 0, h);
-      if (trackGradient === "kelvin") {
-        grad.addColorStop(0, "#7dd3fc");
-        grad.addColorStop(0.5, "#f8fafc");
-        grad.addColorStop(1, "#fbbf24");
-      } else {
-        grad.addColorStop(0, "#fbbf24");
-        grad.addColorStop(1, "#f8fafc");
-      }
-      back.fillStyle = grad;
-      back.fill();
-      return;
-    }
-    back.fillStyle = trackCol;
-    back.fill();
-    const yBottom = h * (1 - (isRange ? p0 : 0));
-    const yTop = h * (1 - (isRange ? p1 : p0));
-    back.beginPath();
-    back.roundRect(tx, yTop, th, Math.max(th, yBottom - yTop), th / 2);
-    back.fillStyle = fillCol;
-    back.fill();
-    return;
-  }
-
-  const ty = (h - th) / 2;
-  back.beginPath();
-  back.roundRect(0, ty, w, th, th / 2);
-  if (trackGradient === "kelvin" || trackGradient === "daylight") {
-    const grad = back.createLinearGradient(0, 0, w, 0);
-    if (trackGradient === "kelvin") {
-      grad.addColorStop(0, "#fbbf24");
-      grad.addColorStop(0.5, "#f8fafc");
-      grad.addColorStop(1, "#7dd3fc");
+  host: HTMLElement | null,
+  box: { x: number; y: number; w: number; h: number }
+): CanvasGradient | null {
+  if (kind !== "kelvin" && kind !== "daylight") return null;
+  const warm = cssVar(host, "--tone-spectrum-warm", "#f59e0b");
+  const mid = cssVar(host, "--tone-spectrum-mid", "#e4e4e7");
+  const cool = cssVar(host, "--tone-spectrum-cool", "#60a5fa");
+  const gradient = isVertical
+    ? ctx.createLinearGradient(box.x, box.y, box.x, box.y + box.h)
+    : ctx.createLinearGradient(box.x, box.y, box.x + box.w, box.y);
+  if (kind === "kelvin") {
+    if (isVertical) {
+      gradient.addColorStop(0, cool);
+      gradient.addColorStop(0.48, mid);
+      gradient.addColorStop(1, warm);
     } else {
-      grad.addColorStop(0, "#f8fafc");
-      grad.addColorStop(1, "#fbbf24");
+      gradient.addColorStop(0, warm);
+      gradient.addColorStop(0.5, mid);
+      gradient.addColorStop(1, cool);
     }
-    back.fillStyle = grad;
-    back.fill();
-    return;
+    return gradient;
   }
-  back.fillStyle = trackCol;
-  back.fill();
-  const xStart = isRange ? p0 * w : 0;
-  const xEnd = (isRange ? p1 : p0) * w;
-  back.beginPath();
-  back.roundRect(xStart, ty, Math.max(th, xEnd - xStart), th, th / 2);
-  back.fillStyle = fillCol;
-  back.fill();
+  if (isVertical) {
+    gradient.addColorStop(0, warm);
+    gradient.addColorStop(1, mid);
+  } else {
+    gradient.addColorStop(0, mid);
+    gradient.addColorStop(1, warm);
+  }
+  return gradient;
+}
+
+/**
+ * Turns a computed `linear-gradient(...)` into a canvas gradient over the same box, so
+ * the glass track keeps the CSS gradient exactly.
+ */
+function cssLinearGradient(
+  ctx: CanvasRenderingContext2D,
+  cssImage: string,
+  x: number,
+  y: number,
+  w: number,
+  h: number
+): CanvasGradient | null {
+  const match = /linear-gradient\(([^()]*(\([^()]*\)[^()]*)*)\)/.exec(cssImage);
+  if (!match) return null;
+  const parts = splitTopLevel(match[1] ?? "");
+  if (parts.length < 2) return null;
+
+  let angle = 90;
+  const head = parts[0] ?? "";
+  const deg = /^(-?[\d.]+)deg$/.exec(head);
+  if (deg) {
+    angle = Number(deg[1]);
+  } else if (head === "to top") angle = 0;
+  else if (head === "to left") angle = 270;
+  else if (head === "to bottom") angle = 180;
+
+  const stops = parts.slice(1).map((part) => {
+    const at = /^(.*?)\s+(-?[\d.]+)%$/.exec(part);
+    if (at) return { color: at[1]!.trim(), pos: Number(at[2]) / 100 };
+    return { color: part, pos: null as number | null };
+  });
+
+  const rad = (angle * Math.PI) / 180;
+  const dx = Math.sin(rad);
+  const dy = -Math.cos(rad);
+  const len = Math.abs(w * dx) + Math.abs(h * dy);
+  const cx = x + w / 2;
+  const cy = y + h / 2;
+  const gradient = ctx.createLinearGradient(
+    cx - (dx * len) / 2,
+    cy - (dy * len) / 2,
+    cx + (dx * len) / 2,
+    cy + (dy * len) / 2
+  );
+  stops.forEach((stop, i) => {
+    const pos = stop.pos ?? (stops.length === 1 ? 0 : i / (stops.length - 1));
+    try {
+      gradient.addColorStop(Math.min(1, Math.max(0, pos)), stop.color);
+    } catch {
+      /* An unsupported colour leaves the gradient as it was. */
+    }
+  });
+  return gradient;
 }
 
 function ToneSliderInner<T extends ToneSliderValue = number>(
@@ -227,13 +290,26 @@ function ToneSliderInner<T extends ToneSliderValue = number>(
   const resolvedGradient = resolveSliderGradient(trackGradient, isVertical);
   const trackLengthStyle = typeof length === "number" ? `${length}px` : length;
 
-  // Unified singleton WebGL2 expanding crystal lens thumb (supports single & dual-thumb, horizontal & vertical)
-  const controlWrapRef = React.useRef<HTMLDivElement | null>(null);
-  const canvas0Ref = React.useRef<HTMLCanvasElement | null>(null);
-  const canvas1Ref = React.useRef<HTMLCanvasElement | null>(null);
+  /* ------------------------------------------------------------------
+   * The glass: upstream's lens, on upstream's renderer.
+   * ------------------------------------------------------------------ */
+
+  const controlRef = React.useRef<HTMLDivElement | null>(null);
+  const trackRef = React.useRef<HTMLDivElement | null>(null);
+  const indicatorRef = React.useRef<HTMLDivElement | null>(null);
+  const wrapRef = React.useRef<HTMLDivElement | null>(null);
+  const sizeRef = React.useRef({ w: 0, h: 0 });
+
+  const glassOn = React.useMemo(
+    () => !effectiveDisabled && !isToneLiquidOpticsRestricted(),
+    [effectiveDisabled]
+  );
+  const glassOnRef = React.useRef(glassOn);
+  glassOnRef.current = glassOn;
+
   const stateRef = React.useRef({
-    p0: p0 / 100,
-    p1: p1 / 100,
+    p0,
+    p1,
     dragging,
     activeThumbIdx,
     isRange,
@@ -243,8 +319,8 @@ function ToneSliderInner<T extends ToneSliderValue = number>(
     trackGradient,
   });
   stateRef.current = {
-    p0: p0 / 100,
-    p1: p1 / 100,
+    p0,
+    p1,
     dragging,
     activeThumbIdx,
     isRange,
@@ -253,6 +329,256 @@ function ToneSliderInner<T extends ToneSliderValue = number>(
     tone,
     trackGradient,
   };
+
+  const sim = React.useRef<{ value: Spring; press: Spring; stretch: number }>({
+    value: { x: p0 / 100, v: 0 },
+    press: { x: 0, v: 0 },
+    stretch: 0,
+  });
+
+  const unit = SLIDER_FRAME.trackHeightMd / SLIDER_FRAME.trackDesignH;
+  const rest = React.useMemo(
+    () => ({ w: SLIDER_FRAME.restDesignW, h: SLIDER_FRAME.restDesignH }),
+    []
+  );
+  const lensSize = React.useMemo(
+    () => ({ w: SLIDER_FRAME.lensDesignW, h: SLIDER_FRAME.lensDesignH }),
+    []
+  );
+  const optics = React.useMemo(
+    () => ({
+      ...sliderOptics,
+      refraction: sliderOptics.refraction,
+      dispersion: sliderOptics.dispersion,
+    }),
+    []
+  );
+
+  const { canvasRef, invalidate } = useGlassCanvas({
+    // The canvas is sized by the layout, which is only known after the first paint.
+    get width() {
+      return sizeRef.current.w + SLIDER_FRAME.marginX * 2 * unit;
+    },
+    get height() {
+      return sizeRef.current.h + (SLIDER_FRAME.marginTop + SLIDER_FRAME.marginBottom) * unit;
+    },
+    unit,
+    cursorLight: true,
+    step(dt: number, reduced: boolean) {
+      const s = sim.current;
+      const st = stateRef.current;
+      const target = st.isRange
+        ? st.activeThumbIdx === 1
+          ? st.p1 / 100
+          : st.p0 / 100
+        : st.p0 / 100;
+      const pressTarget = st.dragging ? 1 : 0;
+      if (reduced) {
+        s.value = { x: target, v: 0 };
+        s.press = { x: pressTarget, v: 0 };
+        s.stretch = 0;
+        return false;
+      }
+      const moving = stepSpring(
+        s.value,
+        target,
+        Math.max(SLIDER_FRAME.motionSmoothing, 0.01),
+        1,
+        dt
+      );
+      // Velocity-driven squash & stretch.
+      const lengthDesign = Math.max((st.isVertical ? sizeRef.current.h : sizeRef.current.w) / unit, 1);
+      const speed = s.value.v * lengthDesign;
+      const stretch = Math.max(
+        -0.04,
+        Math.min(0.04, speed * 3e-5 * SLIDER_FRAME.motionStretch)
+      );
+      s.stretch += (stretch - s.stretch) * Math.min(1, dt * 18);
+      const zeta = Math.min(1, Math.max(0.05, 1 - PRESS.zeta));
+      const pressing = stepSpring(s.press, pressTarget, PRESS.omega, zeta, dt);
+      return moving || pressing || Math.abs(s.stretch) > 1e-4;
+    },
+    draw(bg: CanvasRenderingContext2D) {
+      const st = stateRef.current;
+      const s = sim.current;
+      const host = wrapRef.current;
+      if (!host || !glassOnRef.current) {
+        return {
+          x: 0,
+          y: 0,
+          hx: 0.5,
+          hy: 0.5,
+          radius: 0,
+          bevel: 2,
+          refract: 0,
+          mag: 0,
+          disp: 0,
+          blurCenter: 0.35,
+          blurEdge: 2.2,
+          frost: 0,
+          rim: 0,
+          caustic: 0,
+          inner: 0,
+          topRefl: 0,
+          shadowOpacity: 0,
+          shadowSoftness: 34,
+          shadowOffset: 22,
+          stretchX: 1,
+          stretchY: 1,
+          shiftX: 0,
+        };
+      }
+
+      const theme = toneGlassTheme(host);
+      const look = glassTokens[theme];
+      const w = sizeRef.current.w;
+      const h = sizeRef.current.h;
+      const trackPx = SLIDER_FRAME.trackHeightMd;
+      const offX = SLIDER_FRAME.marginX * unit;
+      const offY = SLIDER_FRAME.marginTop * unit;
+
+      // The track's own paint, read off the DOM so the glass matches the CSS exactly.
+      const trackEl = trackRef.current;
+      const trackBox = st.isVertical
+        ? { x: offX + (w - trackPx) / 2, y: offY, w: trackPx, h }
+        : { x: offX, y: offY + (h - trackPx) / 2, w, h: trackPx };
+      let trackFill: string | CanvasGradient = look.track;
+      let accentFill = tone === "accent" ? look.accent : theme === "dark" ? "#fafafa" : "#09090b";
+      const trackCss = trackEl ? getComputedStyle(trackEl).backgroundColor : "";
+      if (trackCss && trackCss !== "rgba(0, 0, 0, 0)") trackFill = trackCss;
+      const accentCss = indicatorRef.current
+        ? getComputedStyle(indicatorRef.current).backgroundColor
+        : "";
+      if (accentCss && accentCss !== "rgba(0, 0, 0, 0)") accentFill = accentCss;
+      const spectrum =
+        trackGradient === "kelvin" || trackGradient === "daylight" ? trackGradient : "";
+      if (resolvedGradient) {
+        // The gradient the CSS track paints, over the very same box.
+        let gradient: CanvasGradient | null = null;
+        if (spectrum) {
+          gradient = buildSpectrumGradient(bg, spectrum, isVertical, host, trackBox);
+        } else {
+          const image = trackEl ? getComputedStyle(trackEl).backgroundImage : "";
+          gradient = cssLinearGradient(
+            bg,
+            image && image !== "none" ? image : resolvedGradient,
+            trackBox.x,
+            trackBox.y,
+            trackBox.w,
+            trackBox.h
+          );
+        }
+        if (gradient) trackFill = gradient;
+      }
+
+      // The track and the fill, both beneath the glass.
+      if (st.isVertical) {
+        const tx = offX + (w - trackPx) / 2;
+        const fillTop = h * (1 - s.value.x);
+        bg.save();
+        bg.translate(offX, offY);
+        bg.beginPath();
+        bg.roundRect(tx - offX, 0, trackPx, h, trackPx / 2);
+        bg.fillStyle = trackFill;
+        bg.fill();
+        bg.beginPath();
+        bg.roundRect(tx - offX, fillTop, trackPx, h - fillTop, trackPx / 2);
+        bg.fillStyle = accentFill;
+        bg.fill();
+        bg.restore();
+      } else {
+        const ty = (h - trackPx) / 2;
+        const fillEnd = st.isRange
+          ? (st.p1 / 100) * w
+          : s.value.x * w;
+        const fillStart = st.isRange ? (st.p0 / 100) * w : 0;
+        bg.save();
+        bg.translate(offX, offY);
+        bg.beginPath();
+        bg.roundRect(0, ty, w, trackPx, trackPx / 2);
+        bg.fillStyle = trackFill;
+        bg.fill();
+        bg.beginPath();
+        bg.roundRect(fillStart, ty, Math.max(trackPx, fillEnd - fillStart), trackPx, trackPx / 2);
+        bg.fillStyle = accentFill;
+        bg.fill();
+        bg.restore();
+      }
+
+      // The other thumb of a range slider: the glass lens stands for the active one, so
+      // the other is painted into the layer beneath the glass.
+      if (st.isRange) {
+        const other = st.activeThumbIdx === 1 ? st.p0 / 100 : st.p1 / 100;
+        const cx = st.isVertical ? w / 2 : other * w;
+        const cy = st.isVertical ? h * (1 - other) : h / 2;
+        bg.save();
+        bg.translate(offX, offY);
+        bg.beginPath();
+        bg.arc(cx, cy, 9, 0, Math.PI * 2);
+        bg.fillStyle = theme === "dark" ? "#eaecf0" : "#ffffff";
+        bg.fill();
+        bg.restore();
+      }
+
+      // The lens: a white pill at rest that swells into clear glass while it is held.
+      const lens = pressedLens(s.press.x, rest, lensSize, 1, optics);
+      const pc = saturate(s.press.x);
+      const lengthDesign = Math.max((st.isVertical ? h : w) / unit, 1);
+      const inset = lens.hy * (1 - 0.44 * pc);
+      const lead = SLIDER_FRAME.pressLeadDesign * pc;
+      const raw = s.value.x * lengthDesign - lead;
+      const clamped = Math.min(lengthDesign - inset, Math.max(inset, raw));
+      const lensX = st.isVertical ? w / 2 : clamped * unit;
+      const lensY = st.isVertical ? (lengthDesign - clamped) * unit : h / 2;
+
+      if (!host.dataset.toneSliderReady) host.dataset.toneSliderReady = "true";
+      return {
+        ...lens,
+        x: SLIDER_FRAME.marginX + lensX / unit,
+        y: SLIDER_FRAME.marginTop + lensY / unit,
+        stretchX: 1 + Math.abs(s.stretch),
+        stretchY: 1 - Math.abs(s.stretch) * 0.45,
+        shiftX: st.isVertical ? 0 : s.stretch * -60,
+        // The resting thumb is a white pill in both themes; it turns to glass only while held.
+        frostCenter: "#ffffff",
+        frostEdge: "#e9ebef",
+      };
+    },
+  });
+
+  // The control's box follows the layout.
+  React.useEffect(() => {
+    const control = controlRef.current;
+    if (!control) return;
+    const update = () => {
+      sizeRef.current = { w: control.offsetWidth, h: control.offsetHeight };
+      // The renderer sizes its drawing buffer from the spec: it has to redraw.
+      invalidate();
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(control);
+    return () => observer.disconnect();
+  }, [invalidate]);
+
+  // The canvas is the lens' own surface: it reaches past the track so the lens and its
+  // shadow have room.
+  React.useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const place = () => {
+      const w = sizeRef.current.w;
+      const h = sizeRef.current.h;
+      canvas.style.width = `${w + SLIDER_FRAME.marginX * 2 * unit}px`;
+      canvas.style.height = `${h + (SLIDER_FRAME.marginTop + SLIDER_FRAME.marginBottom) * unit}px`;
+      canvas.style.left = `${-SLIDER_FRAME.marginX * unit}px`;
+      canvas.style.top = `${-SLIDER_FRAME.marginTop * unit}px`;
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    if (controlRef.current) observer.observe(controlRef.current);
+    return () => observer.disconnect();
+  }, [unit, canvasRef]);
 
   React.useEffect(() => {
     if (!dragging) return;
@@ -268,257 +594,18 @@ function ToneSliderInner<T extends ToneSliderValue = number>(
     };
   }, [dragging]);
 
-  React.useEffect(() => {
-    const wrap = controlWrapRef.current;
-    const c0 = canvas0Ref.current;
-    const ctx0 = c0?.getContext("2d");
-    if (!wrap || !c0 || !ctx0 || effectiveDisabled || isToneLiquidOpticsRestricted()) return;
-    if (wrap.closest('[data-tone-surface="solid"], [data-tone-surface="crisp"]')) return;
-    const engine = getToneLiquidEngine();
-    if (!engine) return;
-
-    const createThumbView = (thumbIndex: 0 | 1, canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) => {
-      const initP = thumbIndex === 0 ? stateRef.current.p0 : stateRef.current.p1;
-      const posSpring: ToneLiquidSpring = { x: initP, v: 0 };
-      const liftSpring: ToneLiquidSpring = { x: 0, v: 0 };
-      let ready = false;
-      let surface: ToneLiquidRgb = [0.925, 0.925, 0.933];
-      let fillCol = "#3291ff";
-      let trackCol = "#c6c5c9";
-      let restThumb: ToneLiquidRgb = [1, 1, 1];
-      let isDarkTheme = false;
-      let w = 0;
-      let h = 0;
-
-      const readLook = () => {
-        w = wrap.offsetWidth;
-        h = wrap.offsetHeight;
-        const s = engine.resolveColor(toneLiquidSurfaceColorOf(wrap.parentElement));
-        surface = [s[0], s[1], s[2]];
-        isDarkTheme = 0.2126 * surface[0] + 0.7152 * surface[1] + 0.0722 * surface[2] < 0.45;
-        trackCol = isDarkTheme ? "#34353b" : "#c6c5c9";
-        restThumb = isDarkTheme ? [0.915, 0.922, 0.937] : [1, 1, 1];
-        fillCol =
-          stateRef.current.tone === "accent"
-            ? "#3291ff"
-            : isDarkTheme
-              ? "#fafafa"
-              : "#09090b";
-      };
-
-      const view: ToneLiquidView = {
-        canvas,
-        ctx,
-        dirty: true,
-        visible: true,
-        step: (dt, still) => {
-          const st = stateRef.current;
-          const tp = thumbIndex === 0 ? st.p0 : st.p1;
-          const isThisDragging =
-            st.dragging && (!st.isRange || st.activeThumbIdx === thumbIndex || st.activeThumbIdx === null);
-          const tl = isThisDragging ? 1 : 0;
-          if (still) {
-            posSpring.x = tp;
-            liftSpring.x = tl;
-            posSpring.v = liftSpring.v = 0;
-            return false;
-          }
-          const a = stepToneSpring(
-            posSpring,
-            tp,
-            isThisDragging ? TONE_LIQUID_SPRINGS.drag : TONE_LIQUID_SPRINGS.slide,
-            dt
-          );
-          const b = stepToneSpring(liftSpring, tl, TONE_LIQUID_SPRINGS.press, dt);
-          return a || b;
-        },
-        lens: (refresh) => {
-          if (refresh || w < 2 || h < 2) readLook();
-          if (w < 2 || h < 2) return null;
-          const st = stateRef.current;
-          const t = toneLiquidClamp(liftSpring.x);
-          const p = toneLiquidClamp(posSpring.x);
-          const frost = 1 - t;
-          const clear = toneLiquidClamp(1 - frost);
-          const trackH = TONE_LIQUID_SLIDER_SPEC.trackHeightMd;
-          const unit = trackH / TONE_LIQUID_SLIDER_SPEC.trackDesignH;
-          const padX = 56;
-          const padY = 34;
-          const rect = wrap.getBoundingClientRect();
-          const signedStretch = toneLiquidClamp(posSpring.v * 0.065, -0.22, 0.22) * t;
-          const absStretch = Math.abs(signedStretch);
-          const pressLeadPx = TONE_LIQUID_SLIDER_SPEC.pressLeadDesign * unit * t;
-          const strength = Math.max(clear, 1e-4);
-          const targetShadow = 0.038 * (1 - clear) + 0.12 * toneLiquidLerp(0.55, 1, t) * clear;
-          const frostEdgeColor: ToneLiquidRgb = isDarkTheme
-            ? [0.82, 0.835, 0.865]
-            : [0.914, 0.922, 0.937];
-
-          let thumbW: number;
-          let thumbH: number;
-          let cxLocal: number;
-          let cyLocal: number;
-          if (st.isVertical) {
-            const restW = st.isCapsule ? 22 : TONE_LIQUID_SLIDER_SPEC.restDesignH * unit;
-            const restH = st.isCapsule ? 40 : TONE_LIQUID_SLIDER_SPEC.restDesignW * unit;
-            const lensW = TONE_LIQUID_SLIDER_SPEC.lensDesignH * unit;
-            const lensH = TONE_LIQUID_SLIDER_SPEC.lensDesignW * unit;
-            thumbW = toneLiquidLerp(restW, lensW, t) * (1 - absStretch * 0.42);
-            thumbH = toneLiquidLerp(restH, lensH, t) * (1 + absStretch);
-            const inset = (restH / 2) * (1 - 0.44 * t);
-            const fillEndY = h - (inset + p * Math.max(1, h - 2 * inset));
-            cxLocal = w / 2;
-            cyLocal = toneLiquidClamp(fillEndY + pressLeadPx * 0.5, thumbH * 0.34, h - thumbH * 0.34);
-          } else {
-            const restW = TONE_LIQUID_SLIDER_SPEC.restDesignW * unit;
-            const restH = TONE_LIQUID_SLIDER_SPEC.restDesignH * unit;
-            const lensW = TONE_LIQUID_SLIDER_SPEC.lensDesignW * unit;
-            const lensH = TONE_LIQUID_SLIDER_SPEC.lensDesignH * unit;
-            thumbW = toneLiquidLerp(restW, lensW, t) * (1 + absStretch);
-            thumbH = toneLiquidLerp(restH, lensH, t) * (1 - absStretch * 0.42);
-            const inset = (restW / 2) * (1 - 0.44 * t);
-            const fillEndX = inset + p * Math.max(1, w - 2 * inset);
-            cxLocal = toneLiquidClamp(fillEndX - pressLeadPx, thumbW * 0.34, w - thumbW * 0.34);
-            cyLocal = h / 2;
-          }
-
-          return {
-            left: -padX,
-            top: -padY,
-            width: w + padX * 2,
-            height: h + padY * 2,
-            unit,
-            cx: padX + cxLocal,
-            cy: padY + cyLocal,
-            hx: thumbW / 2,
-            hy: thumbH / 2,
-            radius: Math.min(thumbW, thumbH) / 2,
-            bodyX: 0,
-            frostEdgeColor,
-            bevel: toneLiquidLerp(40, TONE_LIQUID_SLIDER_SPEC.bevel, t),
-            shadow: targetShadow / strength,
-            shadowSoftness: 32,
-            shadowOffset: 16,
-            strength,
-            color: restThumb,
-            surface,
-            edgeClear: 0,
-            rimShine: 0,
-            cursorLight: true,
-            pointerLight: true,
-            refraction: {
-              part: true,
-              paint: (back) => {
-                back.save();
-                back.translate(padX, padY);
-                back.fillStyle = sliderRgbCss(surface);
-                back.fillRect(-padX, -padY, w + padX * 2, h + padY * 2);
-                paintSliderCanvasTrack(
-                  back,
-                  w,
-                  h,
-                  st.isVertical,
-                  st.p0,
-                  st.p1,
-                  st.isRange,
-                  trackCol,
-                  fillCol,
-                  st.trackGradient
-                );
-                back.restore();
-              },
-              refract: toneLiquidLerp(0, TONE_LIQUID_SLIDER_SPEC.refract, t),
-              magnify: TONE_LIQUID_SLIDER_SPEC.magnify,
-              dispersion: TONE_LIQUID_SLIDER_SPEC.dispersion * clear,
-              blurCenter: toneLiquidLerp(0.35, 0.2, t),
-              blurEdge: 1.9,
-              shiftX: st.isVertical ? 0 : signedStretch * TONE_LIQUID_SLIDER_SPEC.shiftXFactor,
-              frost,
-            },
-            screenX: rect.left + cxLocal,
-            screenY: rect.top + cyLocal,
-          };
-        },
-        drawn: () => {
-          if (ready) return;
-          ready = true;
-          wrap.dataset.toneSliderReady = "true";
-        },
-        lost: () => {
-          ready = false;
-          delete wrap.dataset.toneSliderReady;
-        },
-      };
-      return view;
-    };
-
-    const views: ToneLiquidView[] = [createThumbView(0, c0, ctx0)];
-    if (isRange) {
-      const c1 = canvas1Ref.current;
-      const ctx1 = c1?.getContext("2d");
-      if (c1 && ctx1) {
-        views.push(createThumbView(1, c1, ctx1));
-      }
-    }
-
-    const wakeDirty = () => {
-      for (const v of views) v.dirty = true;
-      engine.wake();
-    };
-    const ro = new ResizeObserver(wakeDirty);
-    ro.observe(wrap);
-    for (const v of views) engine.add(v);
-    return () => {
-      for (const v of views) engine.remove(v);
-      ro.disconnect();
-      delete wrap.dataset.toneSliderReady;
-    };
-  }, [effectiveDisabled, isRange, isVertical, isCapsule, tone, trackGradient]);
-
-  React.useEffect(() => {
-    getToneLiquidEngine()?.wake();
-  }, [p0, p1, dragging, activeThumbIdx]);
-
   const dragBubbleCls =
     "tone-glass-floating tone-tabular absolute rounded-[var(--tone-radius-pill)] border px-2 py-0.5 text-[length:var(--tone-text-xs)] font-semibold whitespace-nowrap text-[var(--tone-ink)]";
 
   const sliderRoot = (
     <div
-      ref={controlWrapRef}
+      ref={wrapRef}
       style={isVertical ? { height: trackLengthStyle } : undefined}
       className={toneCn(
         "relative flex items-center justify-center overflow-visible",
         isVertical ? "w-9" : "h-9 w-full"
       )}
     >
-      <canvas
-        ref={canvas0Ref}
-        data-tone-glass-skip=""
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          zIndex: 15,
-          maxWidth: "none",
-          pointerEvents: "none",
-          width: 0,
-          height: 0,
-        }}
-      />
-      {isRange && (
-        <canvas
-          ref={canvas1Ref}
-          data-tone-glass-skip=""
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            zIndex: 16,
-            maxWidth: "none",
-            pointerEvents: "none",
-            width: 0,
-            height: 0,
-          }}
-        />
-      )}
       <BaseSlider.Root
         orientation={orientation}
         value={isRange ? rangePair : (currentValue as number)}
@@ -546,6 +633,7 @@ function ToneSliderInner<T extends ToneSliderValue = number>(
         className={isVertical ? "flex h-full flex-col items-center" : "w-full"}
       >
         <BaseSlider.Control
+          ref={controlRef}
           onPointerDown={() => {
             if (!effectiveDisabled) {
               setPointerFocused(true);
@@ -569,6 +657,19 @@ function ToneSliderInner<T extends ToneSliderValue = number>(
             effectiveDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
           )}
         >
+          <canvas
+            ref={canvasRef}
+            data-tone-glass-skip=""
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              zIndex: 15,
+              maxWidth: "none",
+              pointerEvents: "none",
+              width: 0,
+              height: 0,
+            }}
+          />
           {showDragTooltip && dragging && !effectiveDisabled && (
             <div
               aria-hidden="true"
@@ -629,9 +730,10 @@ function ToneSliderInner<T extends ToneSliderValue = number>(
           )}
 
           <BaseSlider.Track
+            ref={trackRef}
             style={resolvedGradient ? { backgroundImage: resolvedGradient } : undefined}
             className={toneCn(
-              "relative overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-switch-track)] transition-shadow",
+              "relative overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-switch-track)] transition-shadow [[data-tone-slider-ready='true']_&]:opacity-0",
               !dragging &&
                 !pointerFocused &&
                 "group-has-[:focus-visible]/slider:ring-2 group-has-[:focus-visible]/slider:ring-[var(--tone-control-accent,#3291ff)] group-has-[:focus-visible]/slider:ring-offset-2",
@@ -641,6 +743,7 @@ function ToneSliderInner<T extends ToneSliderValue = number>(
           >
             {!resolvedGradient && (
               <BaseSlider.Indicator
+                ref={indicatorRef}
                 className={toneCn(
                   "rounded-[var(--tone-radius-pill)]",
                   isVertical ? "w-full" : "h-full",
@@ -829,7 +932,9 @@ function ToneSliderInner<T extends ToneSliderValue = number>(
           )}
           {showValue && (
             <span className="tone-tabular font-semibold text-[var(--tone-ink)]">
-              {isRange ? `${fmt(rangePair[0])} – ${fmt(rangePair[1])}` : fmt(currentValue as number)}
+              {isRange
+                ? `${fmt(rangePair[0])} – ${fmt(rangePair[1])}`
+                : fmt(currentValue as number)}
             </span>
           )}
         </div>

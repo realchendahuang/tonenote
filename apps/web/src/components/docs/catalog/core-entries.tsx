@@ -154,9 +154,6 @@ function ButtonGroupDemo({ locale }: { locale: Locale }) {
           <MoreHorizontal className="h-4 w-4" />
         </ToneButton>
       </div>
-      <span className="font-mono text-[11px] text-[var(--tone-ink-muted)]">
-        action: {lastAction}
-      </span>
     </div>
   );
 }
@@ -659,27 +656,11 @@ function InlineEditDemo({ locale }: { locale: Locale }) {
     isZh ? "空间设计系统 v12 规范" : "Spatial Design Spec v12"
   );
   const [summary, setSummary] = React.useState(
-    isZh
-      ? "点击标题或正文即可原地编辑，支持 Enter 确认、Esc 取消与输入法组合保护。"
-      : "Click the heading or summary to edit in place with Enter commit, Esc cancel, and IME guards."
+    isZh ? "物理液态玻璃与中性画布规范" : "Liquid Glass optics and neutral canvas spec."
   );
-  const [savedCount, setSavedCount] = React.useState(0);
 
   return (
     <div className="w-full max-w-md space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
-      <div className="flex items-center justify-between text-[11px] text-[var(--tone-ink-faint)]">
-        <span className="font-mono">doc/spec-v12.md</span>
-        <span className="font-mono">
-          {savedCount > 0
-            ? isZh
-              ? `已提交 ${savedCount} 次`
-              : `${savedCount} saved`
-            : isZh
-              ? "点击文字编辑"
-              : "Click text to edit"}
-        </span>
-      </div>
-
       <ToneInlineEdit
         value={title}
         size="lg"
@@ -688,10 +669,7 @@ function InlineEditDemo({ locale }: { locale: Locale }) {
         validate={(next) =>
           next.length < 3 ? (isZh ? "标题至少 3 个字符" : "Title needs at least 3 chars") : null
         }
-        onSave={(next) => {
-          setTitle(next);
-          setSavedCount((c) => c + 1);
-        }}
+        onSave={setTitle}
       />
 
       <ToneInlineEdit
@@ -701,10 +679,7 @@ function InlineEditDemo({ locale }: { locale: Locale }) {
         size="md"
         locale={locale}
         placeholder={isZh ? "补充摘要说明..." : "Add summary..."}
-        onSave={(next) => {
-          setSummary(next);
-          setSavedCount((c) => c + 1);
-        }}
+        onSave={setSummary}
       />
     </div>
   );

@@ -678,12 +678,7 @@ export function ShowcaseStage({
                     {activeMeta.urlPath}
                   </div>
 
-                  <span
-                    style={{ fontFamily: "var(--tone-font-mono)" }}
-                    className="hidden text-[10px] tracking-wider text-[var(--tone-ink-faint)] uppercase sm:inline"
-                  >
-                    {mode}
-                  </span>
+                  <span className="hidden w-9 sm:inline" aria-hidden="true" />
                 </div>
 
                 {/* Maximized Live Interactive Viewport */}

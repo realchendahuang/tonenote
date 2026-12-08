@@ -2,7 +2,6 @@ import {
   ToneLiquidActionButton,
   ToneLiquidSurface,
   ToneSlideToConfirm,
-  getToneLiquidEngine,
   type ToneLiquidBendMode,
 } from "@registry/systems/brands/tone/modules/glass-liquid";
 import {
@@ -14,10 +13,7 @@ import {
 } from "@registry/systems/brands/tone/primitives";
 import type { Locale } from "@tonenote/core";
 import * as React from "react";
-import {
-  OpticalGridBackdrop,
-  SlidingColorPillsBackdrop,
-} from "@/components/docs/optical-stage-backdrops";
+import { RuleLineBackdrop, VerticalBarBackdrop } from "@/components/docs/optical-stage-backdrops";
 
 type OpticalCompareMode = "liquid" | "refraction" | "neutral";
 
@@ -44,34 +40,6 @@ export function LiquidGlassLab({
   const [rangeTab, setRangeTab] = React.useState<"day" | "week" | "month" | "year">("week");
   const [sliderVal, setSliderVal] = React.useState(64);
   const [switchOn, setSwitchOn] = React.useState(true);
-  const [engineStats, setEngineStats] = React.useState({
-    draws: 0,
-    skipped: 0,
-    activeViews: 0,
-    running: false,
-  });
-
-  React.useEffect(() => {
-    const timer = window.setInterval(() => {
-      const s = getToneLiquidEngine()?.getStats();
-      if (s) {
-        setEngineStats((prev) =>
-          prev.draws === s.draws &&
-          prev.skipped === s.skipped &&
-          prev.activeViews === s.activeViews &&
-          prev.running === s.running
-            ? prev
-            : {
-                draws: s.draws,
-                skipped: s.skipped,
-                activeViews: s.activeViews,
-                running: s.running,
-              }
-        );
-      }
-    }, 350);
-    return () => window.clearInterval(timer);
-  }, []);
 
   const installCmd = "npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/glass.json";
 
@@ -115,35 +83,13 @@ export function LiquidGlassLab({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <span
-            style={{ fontFamily: "var(--tone-font-mono)" }}
-            className="tone-tabular inline-flex items-center gap-1.5 rounded-full border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-subtle)] px-2.5 py-1 text-[11px] text-[var(--tone-ink-secondary)]"
-          >
-            <span
-              className={[
-                "h-1.5 w-1.5 rounded-full",
-                engineStats.running ? "bg-[var(--tone-accent)]" : "bg-[var(--tone-success)]",
-              ].join(" ")}
-            />
-            {engineStats.running
-              ? isZh
-                ? "渲染中"
-                : "Active"
-              : isZh
-                ? "静止 0-rAF"
-                : "Idle 0-rAF"}
-            <span className="opacity-45">·</span>
-            {`${engineStats.draws} draws / ${engineStats.skipped} skip`}
-          </span>
-          <ToneCopyButton
-            value={installCmd}
-            label={isZh ? "安装玻璃核心" : "Install Core Glass"}
-            copiedLabel={isZh ? "已复制" : "Copied"}
-            variant="outline"
-            size="sm"
-          />
-        </div>
+        <ToneCopyButton
+          value={installCmd}
+          label={isZh ? "复制安装命令" : "Copy install"}
+          copiedLabel={isZh ? "已复制" : "Copied"}
+          variant="outline"
+          size="sm"
+        />
       </div>
 
       {/* Main Optical Stage: Crisp 40px Grid (Clear) or Solid Color Pills (Radial) */}
@@ -154,11 +100,8 @@ export function LiquidGlassLab({
             data-tone-liquid-stage=""
             className="tone-stage tone-stage-canvas relative flex h-[280px] w-full flex-col items-center justify-center gap-5 overflow-hidden rounded-[16px] p-6"
           >
-            {bendMode === "radial" ? (
-              <SlidingColorPillsBackdrop compact animated={false} />
-            ) : (
-              <OpticalGridBackdrop />
-            )}
+            {/* One scene, bent three ways: the mode switch changes the rim, not the subject. */}
+            <VerticalBarBackdrop />
 
             {/* Side-by-Side Interactive Pills Demonstrating Mode + Pull + Cohesion */}
             <div
@@ -270,7 +213,7 @@ export function LiquidGlassLab({
                   onChange={(e) => setPrismOn(e.target.checked)}
                   className="accent-[var(--tone-accent)]"
                 />
-                <span>{isZh ? "光学色散 (0.12)" : "Dispersion (0.12)"}</span>
+                <span>{isZh ? "色散" : "Dispersion"}</span>
               </label>
               <label className="inline-flex cursor-pointer items-center gap-1.5 text-[var(--tone-ink-muted)]">
                 <input
@@ -299,9 +242,10 @@ export function LiquidGlassLab({
         {/* Right: Quiet Stage Hosting Live WebGL2 Controls */}
         <div
           data-tone-liquid-stage=""
-          className="tone-stage tone-stage-canvas flex flex-col justify-between gap-4 rounded-[16px] p-5 lg:col-span-5"
+          className="tone-stage tone-stage-canvas relative flex flex-col justify-between gap-4 overflow-hidden rounded-[16px] p-5 lg:col-span-5"
         >
-          <div className="space-y-4">
+          <RuleLineBackdrop />
+          <div className="relative z-10 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <ToneSegmentedControl
                 ariaLabel={isZh ? "时间范围" : "Range"}
@@ -324,9 +268,7 @@ export function LiquidGlassLab({
             </div>
 
             <ToneSlider
-              label={
-                isZh ? "亮度（按住膨胀为 0 模糊放大镜）" : "Brightness (hold for 0-frost lens)"
-              }
+              label={isZh ? "亮度" : "Brightness"}
               value={sliderVal}
               onValueChange={setSliderVal}
               min={0}
@@ -336,20 +278,15 @@ export function LiquidGlassLab({
             />
           </div>
 
-          <div className="space-y-3 border-t border-[var(--tone-rail,var(--tone-border-subtle))] pt-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <ToneLiquidActionButton
-                material="tinted"
-                pendingLabel={isZh ? "发布中…" : "Deploying…"}
-                successLabel={isZh ? "已发布" : "Deployed"}
-                onAction={() => new Promise((r) => window.setTimeout(r, 900))}
-              >
-                {isZh ? "发布版本" : "Deploy"}
-              </ToneLiquidActionButton>
-              <span className="font-mono text-[10px] text-[var(--tone-ink-muted)]">
-                WebGL2 · Idle 0-rAF
-              </span>
-            </div>
+          <div className="relative z-10 space-y-3 border-t border-[var(--tone-rail,var(--tone-border-subtle))] pt-4">
+            <ToneLiquidActionButton
+              material="tinted"
+              pendingLabel={isZh ? "发布中…" : "Deploying…"}
+              successLabel={isZh ? "已发布" : "Deployed"}
+              onAction={() => new Promise((r) => window.setTimeout(r, 900))}
+            >
+              {isZh ? "发布版本" : "Deploy"}
+            </ToneLiquidActionButton>
             <ToneSlideToConfirm
               size="sm"
               label={isZh ? "滑动确认发布" : "Slide to confirm"}

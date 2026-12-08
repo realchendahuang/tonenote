@@ -229,9 +229,7 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
             ].join(" ")}
           >
             <span className="h-2 w-2 rounded-full bg-[var(--tone-accent)]" />
-            <span className="text-xs font-semibold">
-              {isZh ? "拖动试试通透效果" : "Drag to preview glass"}
-            </span>
+            <span className="text-xs font-semibold">{isZh ? "液态玻璃" : "Liquid Glass"}</span>
             <span className="tone-tabular font-mono text-[10px] opacity-75">{frost}%</span>
           </ToneGlass>
         </motion.div>
@@ -439,7 +437,7 @@ function ScrollHeaderDemo({ locale }: { locale: Locale }) {
     <div className="w-full max-w-lg space-y-2.5">
       <div className="flex justify-end">
         <ToneButton size="sm" variant="outline" onClick={toggleScroll}>
-          {isZh ? "点击滚动预览吸顶效果" : "Scroll to preview header"}
+          {isZh ? "滚动" : "Scroll"}
         </ToneButton>
       </div>
       <div
@@ -571,13 +569,6 @@ function FluidTrayDemo({ locale }: { locale: Locale }) {
                       : isZh
                         ? "确认轮换密钥"
                         : "Rotate Secret Key"
-                }
-                subtitle={
-                  step === "root"
-                    ? isZh
-                      ? "点击子项体验弹簧高度形变"
-                      : "Navigate to see height morph"
-                    : undefined
                 }
                 onBack={
                   step === "keys"

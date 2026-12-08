@@ -695,7 +695,7 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
                 <ToneCard className="divide-y divide-[var(--tone-border-subtle)]">
                   <div className="space-y-2 px-3.5 py-3">
                     <ToneSlider
-                      label={isZh ? "玻璃雾度（同步双机）" : "Glass frost (live sync)"}
+                      label={isZh ? "玻璃雾度" : "Glass frost"}
                       value={frost}
                       onValueChange={setFrost}
                       min={0}

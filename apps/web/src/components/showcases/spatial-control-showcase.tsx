@@ -642,7 +642,7 @@ export default function SpatialControlShowcase({
               {currentTemp.toFixed(1)}°
             </div>
             <div className="tone-tabular text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
-              {activeRoom.humidity}% RH · {isZh ? "空气静谧" : "Quiet Air"}
+              {activeRoom.humidity}% RH
             </div>
             <div className="tone-glass-lens inline-flex items-center gap-1.5 rounded-[var(--tone-radius-pill)] px-2.5 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]">
               <span
@@ -731,11 +731,7 @@ export default function SpatialControlShowcase({
                   {isZh ? "柔光纱帘" : "Sheer Shades"}
                 </div>
                 <div className="tone-tabular text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
-                  {shadesOpen
-                    ? `${shadesPct}% · ${isZh ? "已开启" : "Open"}`
-                    : isZh
-                      ? "已闭合"
-                      : "Closed"}
+                  {shadesOpen ? `${shadesPct}%` : isZh ? "已闭合" : "Closed"}
                 </div>
               </div>
             </div>
@@ -1050,11 +1046,7 @@ export default function SpatialControlShowcase({
                   {isZh ? "柔光纱帘" : "Sheer Shades"}
                 </div>
                 <div className="tone-tabular text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
-                  {shadesOpen
-                    ? `${shadesPct}% · ${isZh ? "已开启" : "Open"}`
-                    : isZh
-                      ? "已闭合"
-                      : "Closed"}
+                  {shadesOpen ? `${shadesPct}%` : isZh ? "已闭合" : "Closed"}
                 </div>
               </div>
             </div>

@@ -218,11 +218,12 @@ export function ToneTabs<T extends string>({
       >
         <BaseTabs.List
           aria-label={ariaLabel}
+          data-glass-host=""
           data-tone-glass-host=""
           onMouseLeave={() => setHoveredVal(null)}
           style={{ fontFamily: "var(--tone-font-sans)" }}
           className={toneCn(
-            "relative inline-flex max-w-full gap-0.5 overflow-visible bg-black/[0.055] p-1 select-none dark:bg-white/[0.08]",
+            "relative isolate inline-flex max-w-full gap-0.5 overflow-visible bg-black/[0.055] p-1 select-none dark:bg-white/[0.08]",
             isVertical
               ? "shrink-0 flex-col items-stretch rounded-[16px]"
               : "items-center rounded-full",
@@ -264,20 +265,20 @@ export function ToneTabs<T extends string>({
                   />
                 )}
                 {active && (
-                  <motion.span
+                  <span
+                    data-glass-highlight=""
                     data-tone-glass-highlight=""
-                    layoutId={`${tabId}-seg-active`}
-                    transition={springTx}
+                    aria-hidden="true"
                     className={toneCn(
-                      "pointer-events-none absolute inset-0 transition-opacity duration-100 [[data-tone-lens-moving='true']_&]:opacity-0",
+                      "pointer-events-none absolute inset-0 transition-opacity duration-100 [[data-glass-moving]_&]:opacity-0 [[data-tone-lens-moving='true']_&]:opacity-0",
                       isSolid
                         ? "bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]"
-                        : "tone-glass-pill-active",
+                        : "tone-glass-pill-active bg-white dark:bg-neutral-700",
                       isVertical ? "rounded-[11px]" : "rounded-full"
                     )}
                   />
                 )}
-                <span className="relative z-10 inline-flex items-center gap-1.5">
+                <span className="relative z-20 inline-flex items-center gap-1.5">
                   {item.icon}
                   <span>{item.label}</span>
                   {item.badge !== undefined && (

@@ -375,21 +375,10 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
         <section className="relative border-b border-[var(--tone-border)] px-5 pt-7 pb-10 @3xl:px-8 @3xl:pt-9 @3xl:pb-12">
           <div className="relative mx-auto max-w-6xl space-y-6">
             {/* Compact Centered Flagship Headline */}
-            <div className="mx-auto max-w-2xl space-y-3 text-center">
-              <div className="inline-flex items-center gap-2 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-0.5 text-xs font-medium text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--tone-accent)]" />
-                <span>{isZh ? "Lumen 4.0 · 空间光场渲染引擎" : "Lumen 4.0 · Spatial Light-Field Engine"}</span>
-              </div>
-
+            <div className="mx-auto max-w-2xl space-y-4 text-center">
               <h1 className="tone-display-heading text-balance text-3xl font-semibold tracking-[-0.03em] text-[var(--tone-ink)] @2xl:text-[42px] @2xl:leading-[1.12]">
                 {isZh ? "空间光学与实时渲染工作台" : "Spatial optics, rendered in real time"}
               </h1>
-
-              <p className="mx-auto max-w-xl text-balance text-sm leading-relaxed text-[var(--tone-ink-muted)]">
-                {isZh
-                  ? "物理级凸面折射、Display P3 广色域标定与 120fps 确定性视口，让创意工程所见即所得。"
-                  : "Physically-based refraction, Display P3 grading, and deterministic 120fps viewports."}
-              </p>
 
               <div className="flex flex-wrap items-center justify-center gap-2.5 pt-0.5">
                 <ToneButton
@@ -889,14 +878,9 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
         >
           <div className="mx-auto max-w-6xl space-y-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <div className="space-y-1.5">
-                <h2 className="tone-display-heading text-2xl font-semibold tracking-[-0.025em] text-[var(--tone-ink)]">
-                  {isZh ? "透明定价" : "Simple pricing"}
-                </h2>
-                <p className="text-sm text-[var(--tone-ink-muted)]">
-                  {isZh ? "随时切换方案，按年计费立省 20%。" : "Switch anytime. Save 20% on annual plans."}
-                </p>
-              </div>
+              <h2 className="tone-display-heading text-2xl font-semibold tracking-[-0.025em] text-[var(--tone-ink)]">
+                {isZh ? "透明定价" : "Simple pricing"}
+              </h2>
 
               <ToneSegmentedControl<BillingCycle>
                 size="sm"
@@ -1008,16 +992,11 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
       {/* Structured Multi-Column Footer */}
       <footer className="border-t border-[var(--tone-rail)] bg-[var(--tone-bg-subtle)] px-5 py-10 @3xl:px-8">
         <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 @3xl:grid-cols-5">
-          <div className="col-span-2 space-y-2.5 @3xl:col-span-2">
+          <div className="col-span-2 @3xl:col-span-2">
             <div className="flex items-center gap-2">
               <ToneMark className="h-5 w-5" />
               <span className="text-sm font-semibold text-[var(--tone-ink)]">Lumen Studio</span>
             </div>
-            <p className="max-w-xs text-xs leading-relaxed text-[var(--tone-ink-muted)]">
-              {isZh
-                ? "面向创意工程团队的空间光学与实时渲染工作台。"
-                : "Spatial optics and real-time rendering engine for visual teams."}
-            </p>
           </div>
 
           {[

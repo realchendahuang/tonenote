@@ -23,7 +23,6 @@ import {
   useToneToast,
 } from "@registry/systems/brands/tone/primitives";
 import {
-  BookOpen,
   Check,
   Copy,
   FileEdit,
@@ -455,13 +454,6 @@ function DocsShowcaseInner({ locale }: { locale: Locale }) {
               }}
             />
           </div>
-
-          <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-2.5 py-2 text-[11px] text-[var(--tone-ink-muted)]">
-            <span className="inline-flex items-center gap-1.5">
-              <BookOpen size={12} />
-              <span>{isZh ? "划选正文可批注或 AI 改写" : "Select text to comment or polish"}</span>
-            </span>
-          </div>
         </aside>
       )}
 
@@ -738,11 +730,7 @@ function DocsShowcaseInner({ locale }: { locale: Locale }) {
                 </span>
                 <span className="tone-tabular font-mono">{docComments.length}</span>
               </div>
-              {docComments.length === 0 ? (
-                <p className="text-xs text-[var(--tone-ink-faint)]">
-                  {isZh ? "划选左侧正文添加批注" : "Highlight text to comment"}
-                </p>
-              ) : (
+              {docComments.length === 0 ? null : (
                 <div className="space-y-2">
                   {docComments.map((c) => (
                     <div

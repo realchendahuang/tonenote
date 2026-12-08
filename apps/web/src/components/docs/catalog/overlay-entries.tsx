@@ -606,9 +606,7 @@ function LightboxDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-lg space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
       <div className="flex items-center justify-between gap-2 text-xs">
-        <span className="font-medium text-[var(--tone-ink)]">
-          {isZh ? "点击任意图版打开全屏灯箱" : "Click any plate to inspect fullscreen"}
-        </span>
+        <span className="font-medium text-[var(--tone-ink)]">{isZh ? "图版画廊" : "Gallery"}</span>
         <ToneButton
           size="sm"
           variant="outline"
@@ -618,7 +616,7 @@ function LightboxDemo({ locale }: { locale: Locale }) {
           }}
         >
           <Maximize2 className="h-3.5 w-3.5" />
-          <span>{isZh ? "打开画廊" : "Open gallery"}</span>
+          <span>{isZh ? "打开" : "Open"}</span>
         </ToneButton>
       </div>
 

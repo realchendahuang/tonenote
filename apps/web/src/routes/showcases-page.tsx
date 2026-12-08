@@ -3,10 +3,10 @@ import * as React from "react";
 import {
   getShowcaseSceneMeta,
   isShowcaseSceneId,
-  SHOWCASE_SCENES,
   type ShowcaseSceneId,
   ShowcaseStage,
 } from "@/components/showcase-stage";
+import { column } from "@/components/site/frame";
 import { useGallery } from "@/state/gallery-store";
 
 export function ShowcasesPage({ initialScene }: { initialScene?: string }) {
@@ -64,43 +64,39 @@ export function ShowcasesPage({ initialScene }: { initialScene?: string }) {
   if (hasInitialScene) {
     const activeMeta = getShowcaseSceneMeta(activeScene);
     return (
-      <div className="space-y-2">
-        <h1 className="sr-only">{activeMeta.title[locale]}</h1>
-        <ShowcaseStage
-          scene={activeScene}
-          onSelectScene={handleSelectScene}
-          onBackToIndex={handleBackToIndex}
-          fullscreen={fullscreen}
-          onFullscreenChange={setFullscreen}
-        />
-      </div>
+      <main className={`${column} flex-1 px-6 py-6 sm:px-10 sm:py-8`}>
+        <div className="space-y-2">
+          <h1 className="sr-only">{activeMeta.title[locale]}</h1>
+          <ShowcaseStage
+            scene={activeScene}
+            onSelectScene={handleSelectScene}
+            onBackToIndex={handleBackToIndex}
+            fullscreen={fullscreen}
+            onFullscreenChange={setFullscreen}
+          />
+        </div>
+      </main>
     );
   }
 
   // Overview view: /{locale}/showcases — sleek minimal header, 85%+ viewport for the stage
   return (
-    <div className="space-y-3.5">
-      <header className="flex items-center justify-between gap-4 border-b border-[var(--tone-border)] pb-3">
-        <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight text-[var(--tone-ink)] sm:text-3xl">
+    <main className={`${column} flex-1 px-6 py-8 sm:px-10 sm:py-10`}>
+      <div className="space-y-5">
+        <header className="flex items-end justify-between gap-4 border-b border-[var(--site-border)] pb-4">
+          <h1 className="site-display text-[32px] leading-[1.06] tracking-[-0.01em] text-[var(--site-fg)] sm:text-[38px]">
             {isZh ? "示例" : "Examples"}
           </h1>
-          <span
-            style={{ fontFamily: "var(--tone-font-mono)" }}
-            className="tone-tabular rounded-full border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 text-xs font-medium text-[var(--tone-ink-secondary)]"
-          >
-            {SHOWCASE_SCENES.length}
-          </span>
-        </div>
-      </header>
+        </header>
 
-      <ShowcaseStage
-        scene={activeScene}
-        onSelectScene={handleSelectScene}
-        onOpenSceneRoute={handleOpenSceneRoute}
-        fullscreen={fullscreen}
-        onFullscreenChange={setFullscreen}
-      />
-    </div>
+        <ShowcaseStage
+          scene={activeScene}
+          onSelectScene={handleSelectScene}
+          onOpenSceneRoute={handleOpenSceneRoute}
+          fullscreen={fullscreen}
+          onFullscreenChange={setFullscreen}
+        />
+      </div>
+    </main>
   );
 }

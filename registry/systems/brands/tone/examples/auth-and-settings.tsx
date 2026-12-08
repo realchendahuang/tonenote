@@ -400,16 +400,9 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
               </div>
 
               <div className="relative z-10 space-y-5">
-                <div className="space-y-2">
-                  <h2 className="text-2xl leading-tight font-semibold tracking-[-0.03em] text-[var(--tone-ink)]">
-                    {isZh ? "无密码硬件级工程访问" : "Hardware-backed passwordless access"}
-                  </h2>
-                  <p className="text-xs leading-relaxed text-[var(--tone-ink-muted)]">
-                    {isZh
-                      ? "默认通行密钥与一次性动态码验证，所有工作区凭证与会话受实时审计保护。"
-                      : "WebAuthn passkeys and one-time codes by default, backed by live session auditing."}
-                  </p>
-                </div>
+                <h2 className="text-2xl leading-tight font-semibold tracking-[-0.03em] text-[var(--tone-ink)]">
+                  {isZh ? "无密码硬件级工程访问" : "Hardware-backed passwordless access"}
+                </h2>
 
                 {/* Sculptural WebGL2 Frosted Radial Glass Card */}
                 <ToneLiquidSurface
@@ -459,11 +452,6 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                   <h1 className="text-2xl font-semibold tracking-[-0.025em] text-[var(--tone-ink)]">
                     {isZh ? "登录工作区" : "Sign in to Workspace"}
                   </h1>
-                  <p className="text-xs text-[var(--tone-ink-muted)]">
-                    {isZh
-                      ? "使用本机通行密钥或邮箱 6 位动态码继续"
-                      : "Continue with a device passkey or 6-digit email code"}
-                  </p>
                 </div>
 
                 <ToneTabs<AuthMethod>

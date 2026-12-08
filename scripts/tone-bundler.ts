@@ -70,6 +70,142 @@ interface BundleOptions {
   trailer?: string;
 }
 
+/** Directory (under `modules/`) holding the kit vendored from bilalgursen/liquid-glass. */
+const LIQUID_GLASS_VENDOR_DIR = "liquid-glass";
+
+/**
+ * The MIT notice of the vendored kit. It travels with every bundle that inlines the kit
+ * (`primitives.tsx` and `glass.json`), because the per-file headers do not survive bundling.
+ */
+const LIQUID_GLASS_ATTRIBUTION = `/* ==========================================================================
+ * Includes code vendored from bilalgursen/liquid-glass (MIT License).
+ * Upstream: https://github.com/bilalgursen/liquid-glass
+ *
+ * MIT License
+ *
+ * Copyright (c) 2026 Bilal Abdullah Gürşen
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ * ========================================================================== */`;
+
+function resolveModuleFile(modulesDir: string, stem: string): string | null {
+  for (const ext of [".ts", ".tsx", ".mts", ".cts"]) {
+    if (existsSync(join(modulesDir, `${stem}${ext}`))) return `${stem}${ext}`;
+  }
+  return null;
+}
+
+/**
+ * Every `liquid-glass/**` module reachable from the Tone adapters, dependencies first.
+ * The kit is inlined into a single scope, so the order has to respect the imports, and a
+ * file nobody imports stays out of the bundle.
+ */
+function resolveVendoredLiquidGlassEntries(modulesDir: string): BundleModuleEntry[] {
+  const roots = [
+    "liquid-engine.ts",
+    "liquid-snapshot.ts",
+    "liquid-sweep.ts",
+    "glass-controls.tsx",
+    "glass.tsx",
+    "glass-liquid.tsx",
+  ].filter((file) => existsSync(join(modulesDir, file)));
+
+  const depsOf = new Map<string, string[]>();
+  const visit = (relFile: string): void => {
+    if (depsOf.has(relFile)) return;
+    depsOf.set(relFile, []);
+    const source = readFileSync(join(modulesDir, relFile), "utf-8");
+    const sf = ts.createSourceFile(
+      relFile,
+      source,
+      ts.ScriptTarget.Latest,
+      true,
+      relFile.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS
+    );
+    const collectDynamicImports = (node: ts.Node) => {
+      if (
+        ts.isCallExpression(node) &&
+        node.expression.kind === ts.SyntaxKind.ImportKeyword &&
+        node.arguments.length === 1 &&
+        ts.isStringLiteral(node.arguments[0]!)
+      ) {
+        const spec = node.arguments[0]!.text;
+        if (spec.startsWith(".")) {
+          const stem = resolveLocalModuleStem(relFile, spec);
+          if (stem && stem.startsWith(`${LIQUID_GLASS_VENDOR_DIR}/`)) {
+            const target = resolveModuleFile(modulesDir, stem);
+            if (target) {
+              depsOf.get(relFile)?.push(target);
+              visit(target);
+            }
+          }
+        }
+      }
+      ts.forEachChild(node, collectDynamicImports);
+    };
+    for (const stmt of sf.statements) {
+      const spec =
+        ts.isImportDeclaration(stmt) && ts.isStringLiteral(stmt.moduleSpecifier)
+          ? stmt.moduleSpecifier.text
+          : ts.isExportDeclaration(stmt) &&
+              stmt.moduleSpecifier &&
+              ts.isStringLiteral(stmt.moduleSpecifier)
+            ? stmt.moduleSpecifier.text
+            : null;
+      if (spec && spec.startsWith(".")) {
+        const stem = resolveLocalModuleStem(relFile, spec);
+        if (stem && stem.startsWith(`${LIQUID_GLASS_VENDOR_DIR}/`)) {
+          const target = resolveModuleFile(modulesDir, stem);
+          if (!target) {
+            throw new Error(
+              `[tone-bundler] ${relFile} imports "${spec}", which does not exist under modules/${LIQUID_GLASS_VENDOR_DIR}`
+            );
+          }
+          depsOf.get(relFile)?.push(target);
+          visit(target);
+        }
+      }
+      collectDynamicImports(stmt);
+    }
+  };
+  for (const root of roots) visit(root);
+
+  const ordered: string[] = [];
+  const state = new Map<string, "visiting" | "done">();
+  const emit = (file: string, stack: string[]): void => {
+    const seen = state.get(file);
+    if (seen === "done") return;
+    if (seen === "visiting") {
+      throw new Error(
+        `[tone-bundler] circular import inside the vendored kit: ${[...stack, file].join(" -> ")}`
+      );
+    }
+    state.set(file, "visiting");
+    for (const dep of depsOf.get(file) ?? []) emit(dep, [...stack, file]);
+    state.set(file, "done");
+    if (file.startsWith(`${LIQUID_GLASS_VENDOR_DIR}/`)) ordered.push(file);
+  };
+  for (const root of roots) emit(root, []);
+
+  return ordered.map((file) => ({ file, stripExports: true }));
+}
+
 const PRIMITIVES_CORE_PREFIX: ReadonlyArray<BundleModuleEntry> = [
   { file: "cn.ts" },
   { file: "format.ts" },
@@ -191,6 +327,8 @@ function isPrimitiveSubmoduleImport(specifier: string): boolean {
     specifier === "./liquid-engine" ||
     specifier === "./liquid-snapshot" ||
     specifier === "./liquid-sweep" ||
+    specifier === "./glass-controls" ||
+    specifier.startsWith("./liquid-glass/") ||
     specifier === "./icons" ||
     specifier === "./avatar" ||
     specifier === "./empty-state" ||
@@ -258,9 +396,17 @@ function resolvePrimitivesModuleEntries(modulesDir: string): BundleModuleEntry[]
 
   const corePrefix: BundleModuleEntry[] = [];
   for (const entry of PRIMITIVES_CORE_PREFIX) {
+    if (entry.file === "liquid-snapshot.ts") {
+      corePrefix.push(...resolveVendoredLiquidGlassEntries(modulesDir));
+    }
     corePrefix.push(entry);
-    if (entry.file === "liquid-engine.ts" && existsSync(join(modulesDir, "liquid-sweep.ts"))) {
-      corePrefix.push({ file: "liquid-sweep.ts", stripExports: true });
+    if (entry.file === "liquid-engine.ts") {
+      if (existsSync(join(modulesDir, "liquid-sweep.ts"))) {
+        corePrefix.push({ file: "liquid-sweep.ts", stripExports: true });
+      }
+      if (existsSync(join(modulesDir, "glass-controls.tsx"))) {
+        corePrefix.push({ file: "glass-controls.tsx" });
+      }
     }
   }
 
@@ -484,6 +630,431 @@ function resolveLocalModuleStem(entryFile: string, specifier: string): string | 
   return resolved.replace(/\.(?:tsx?|mts|cts)$/, "");
 }
 
+function collectBindingIdNodes(name: ts.BindingName, out: ts.Identifier[]): void {
+  if (ts.isIdentifier(name)) {
+    out.push(name);
+    return;
+  }
+  for (const el of name.elements) {
+    if (ts.isBindingElement(el)) {
+      collectBindingIdNodes(el.name, out);
+    }
+  }
+}
+
+interface IsolatedModuleMeta {
+  prefix: string;
+  declared: Map<string, "type" | "value">;
+  declaredIdNodes: Set<ts.Identifier>;
+  exported: Map<string, { prefixed: string; kind: "type" | "value" }>;
+}
+
+function buildIsolatedPrefix(_stem: string, index: number): string {
+  return `_lg${index}_`;
+}
+
+function analyzeIsolatedModule(
+  stem: string,
+  index: number,
+  sf: ts.SourceFile,
+  priorMeta: Map<string, IsolatedModuleMeta>
+): IsolatedModuleMeta {
+  const prefix = buildIsolatedPrefix(stem, index);
+  const declared = new Map<string, "type" | "value">();
+  const declaredIdNodes = new Set<ts.Identifier>();
+  const exported = new Map<string, { prefixed: string; kind: "type" | "value" }>();
+
+  for (const stmt of sf.statements) {
+    const mods = ts.canHaveModifiers(stmt) ? ts.getModifiers(stmt) : undefined;
+    const isExp = Boolean(mods?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword));
+    const isDef = Boolean(mods?.some((m) => m.kind === ts.SyntaxKind.DefaultKeyword));
+
+    if (ts.isInterfaceDeclaration(stmt) || ts.isTypeAliasDeclaration(stmt)) {
+      const name = stmt.name.text;
+      declared.set(name, "type");
+      declaredIdNodes.add(stmt.name);
+      if (isExp) {
+        exported.set(name, { prefixed: `${prefix}${name}`, kind: "type" });
+        if (isDef) exported.set("default", { prefixed: `${prefix}${name}`, kind: "type" });
+      }
+    } else if (
+      (ts.isFunctionDeclaration(stmt) ||
+        ts.isClassDeclaration(stmt) ||
+        ts.isEnumDeclaration(stmt)) &&
+      stmt.name
+    ) {
+      const name = stmt.name.text;
+      declared.set(name, "value");
+      declaredIdNodes.add(stmt.name);
+      if (isExp) {
+        exported.set(name, { prefixed: `${prefix}${name}`, kind: "value" });
+        if (isDef) exported.set("default", { prefixed: `${prefix}${name}`, kind: "value" });
+      }
+    } else if (ts.isVariableStatement(stmt)) {
+      const ids: ts.Identifier[] = [];
+      for (const decl of stmt.declarationList.declarations) {
+        collectBindingIdNodes(decl.name, ids);
+      }
+      for (const id of ids) {
+        declared.set(id.text, "value");
+        declaredIdNodes.add(id);
+        if (isExp) {
+          exported.set(id.text, { prefixed: `${prefix}${id.text}`, kind: "value" });
+        }
+      }
+    } else if (ts.isExportAssignment(stmt) && ts.isIdentifier(stmt.expression)) {
+      const local = stmt.expression.text;
+      const kind = declared.get(local) ?? "value";
+      exported.set("default", { prefixed: `${prefix}${local}`, kind });
+    } else if (
+      ts.isExportDeclaration(stmt) &&
+      stmt.exportClause &&
+      ts.isNamedExports(stmt.exportClause)
+    ) {
+      if (stmt.moduleSpecifier && ts.isStringLiteral(stmt.moduleSpecifier)) {
+        const targetStem = resolveLocalModuleStem(`${stem}.ts`, stmt.moduleSpecifier.text);
+        const targetMeta = targetStem ? priorMeta.get(targetStem) : undefined;
+        if (targetMeta) {
+          for (const el of stmt.exportClause.elements) {
+            const imp = (el.propertyName ?? el.name).text;
+            const exp = el.name.text;
+            const hit = targetMeta.exported.get(imp);
+            if (hit) {
+              const kind = stmt.isTypeOnly || el.isTypeOnly ? "type" : hit.kind;
+              exported.set(exp, { prefixed: hit.prefixed, kind });
+            }
+          }
+        }
+      } else {
+        for (const el of stmt.exportClause.elements) {
+          const local = (el.propertyName ?? el.name).text;
+          const exp = el.name.text;
+          const kind = stmt.isTypeOnly || el.isTypeOnly ? "type" : (declared.get(local) ?? "value");
+          exported.set(exp, { prefixed: `${prefix}${local}`, kind });
+        }
+      }
+    }
+  }
+
+  return { prefix, declared, declaredIdNodes, exported };
+}
+
+function addNamesFromStatement(stmt: ts.Statement, scope: Set<string>): void {
+  if (
+    (ts.isFunctionDeclaration(stmt) ||
+      ts.isClassDeclaration(stmt) ||
+      ts.isInterfaceDeclaration(stmt) ||
+      ts.isTypeAliasDeclaration(stmt) ||
+      ts.isEnumDeclaration(stmt)) &&
+    stmt.name
+  ) {
+    scope.add(stmt.name.text);
+  } else if (ts.isVariableStatement(stmt)) {
+    const ids: ts.Identifier[] = [];
+    for (const decl of stmt.declarationList.declarations) {
+      collectBindingIdNodes(decl.name, ids);
+    }
+    for (const id of ids) scope.add(id.text);
+  }
+}
+
+function collectScopedRenameEdits(
+  sf: ts.SourceFile,
+  entryFile: string,
+  bodyStatements: ReadonlyArray<ts.Statement>,
+  renameMap: ReadonlyMap<string, string>,
+  declaredIdNodes: ReadonlySet<ts.Identifier>,
+  isolatedMetaMap: ReadonlyMap<string, IsolatedModuleMeta>,
+  bodyStart: number
+): Array<{ start: number; end: number; text: string }> {
+  const edits: Array<{ start: number; end: number; text: string }> = [];
+  const shadowStack: Set<string>[] = [];
+
+  const isShadowed = (name: string): boolean => {
+    for (let i = shadowStack.length - 1; i >= 0; i--) {
+      if (shadowStack[i]!.has(name)) return true;
+    }
+    return false;
+  };
+
+  const visitBindingInitializers = (binding: ts.BindingName): void => {
+    if (ts.isIdentifier(binding)) return;
+    for (const el of binding.elements) {
+      if (ts.isBindingElement(el)) {
+        if (el.initializer) visit(el.initializer);
+        visitBindingInitializers(el.name);
+      }
+    }
+  };
+
+  const addFunctionScopeNames = (
+    node:
+      | ts.FunctionDeclaration
+      | ts.FunctionExpression
+      | ts.ArrowFunction
+      | ts.MethodDeclaration
+      | ts.GetAccessorDeclaration
+      | ts.SetAccessorDeclaration
+      | ts.ConstructorDeclaration,
+    scope: Set<string>
+  ) => {
+    if ((ts.isFunctionExpression(node) || ts.isFunctionDeclaration(node)) && node.name) {
+      if (!declaredIdNodes.has(node.name)) scope.add(node.name.text);
+    }
+    if (node.typeParameters) {
+      for (const tp of node.typeParameters) scope.add(tp.name.text);
+    }
+    for (const p of node.parameters) {
+      const ids: ts.Identifier[] = [];
+      collectBindingIdNodes(p.name, ids);
+      for (const id of ids) scope.add(id.text);
+    }
+  };
+
+  const visit = (node: ts.Node): void => {
+    if (
+      ts.isCallExpression(node) &&
+      node.expression.kind === ts.SyntaxKind.ImportKeyword &&
+      node.arguments.length === 1 &&
+      ts.isStringLiteral(node.arguments[0]!)
+    ) {
+      const localStem = resolveLocalModuleStem(entryFile, node.arguments[0]!.text);
+      const targetMeta = localStem ? isolatedMetaMap.get(localStem) : undefined;
+      if (targetMeta) {
+        const props = [...targetMeta.exported.entries()]
+          .filter(([, meta]) => meta.kind === "value")
+          .map(([exp, meta]) => `${exp}: ${meta.prefixed}`);
+        edits.push({
+          start: node.getStart(sf) - bodyStart,
+          end: node.getEnd() - bodyStart,
+          text: `Promise.resolve({ ${props.join(", ")} })`,
+        });
+        return;
+      }
+    }
+
+    if (ts.isIdentifier(node)) {
+      const mapped = renameMap.get(node.text);
+      if (!mapped) return;
+
+      if (declaredIdNodes.has(node)) {
+        const p = node.parent;
+        if (ts.isBindingElement(p) && p.name === node && !p.propertyName) {
+          edits.push({
+            start: node.getStart(sf) - bodyStart,
+            end: node.getEnd() - bodyStart,
+            text: `${node.text}: ${mapped}`,
+          });
+        } else {
+          edits.push({
+            start: node.getStart(sf) - bodyStart,
+            end: node.getEnd() - bodyStart,
+            text: mapped,
+          });
+        }
+        return;
+      }
+
+      const p = node.parent;
+      if (ts.isShorthandPropertyAssignment(p) && p.name === node) {
+        if (!isShadowed(node.text)) {
+          edits.push({
+            start: node.getStart(sf) - bodyStart,
+            end: node.getEnd() - bodyStart,
+            text: `${node.text}: ${mapped}`,
+          });
+        }
+        return;
+      }
+
+      // Skip non-reference identifier positions
+      if (
+        (ts.isPropertyAccessExpression(p) && p.name === node) ||
+        (ts.isQualifiedName(p) && p.right === node) ||
+        ((ts.isPropertyAssignment(p) ||
+          ts.isPropertySignature(p) ||
+          ts.isPropertyDeclaration(p) ||
+          ts.isMethodDeclaration(p) ||
+          ts.isMethodSignature(p) ||
+          ts.isGetAccessorDeclaration(p) ||
+          ts.isSetAccessorDeclaration(p) ||
+          ts.isEnumMember(p)) &&
+          p.name === node) ||
+        (ts.isBindingElement(p) && (p.propertyName === node || p.name === node)) ||
+        (ts.isVariableDeclaration(p) && p.name === node) ||
+        ((ts.isFunctionDeclaration(p) ||
+          ts.isFunctionExpression(p) ||
+          ts.isClassDeclaration(p) ||
+          ts.isClassExpression(p) ||
+          ts.isInterfaceDeclaration(p) ||
+          ts.isTypeAliasDeclaration(p) ||
+          ts.isEnumDeclaration(p) ||
+          ts.isTypeParameterDeclaration(p) ||
+          ts.isParameter(p)) &&
+          p.name === node) ||
+        (ts.isJsxAttribute(p) && p.name === node) ||
+        ((ts.isLabeledStatement(p) || ts.isBreakStatement(p) || ts.isContinueStatement(p)) &&
+          p.label === node) ||
+        ((ts.isJsxOpeningElement(p) ||
+          ts.isJsxClosingElement(p) ||
+          ts.isJsxSelfClosingElement(p)) &&
+          p.tagName === node &&
+          /^[a-z]/.test(node.text))
+      ) {
+        return;
+      }
+
+      if (!isShadowed(node.text)) {
+        edits.push({
+          start: node.getStart(sf) - bodyStart,
+          end: node.getEnd() - bodyStart,
+          text: mapped,
+        });
+      }
+      return;
+    }
+
+    if (
+      ts.isFunctionDeclaration(node) ||
+      ts.isFunctionExpression(node) ||
+      ts.isArrowFunction(node) ||
+      ts.isMethodDeclaration(node) ||
+      ts.isGetAccessorDeclaration(node) ||
+      ts.isSetAccessorDeclaration(node) ||
+      ts.isConstructorDeclaration(node)
+    ) {
+      if (
+        (ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node)) &&
+        node.name &&
+        declaredIdNodes.has(node.name)
+      ) {
+        visit(node.name);
+      }
+      const scope = new Set<string>();
+      addFunctionScopeNames(node, scope);
+      shadowStack.push(scope);
+      if (node.typeParameters) {
+        for (const tp of node.typeParameters) {
+          if (tp.constraint) visit(tp.constraint);
+          if (tp.default) visit(tp.default);
+        }
+      }
+      for (const p of node.parameters) {
+        if (p.type) visit(p.type);
+        visitBindingInitializers(p.name);
+        if (p.initializer) visit(p.initializer);
+      }
+      if (node.type) visit(node.type);
+      if (node.body) visit(node.body);
+      shadowStack.pop();
+      return;
+    }
+
+    if (ts.isBlock(node)) {
+      const scope = new Set<string>();
+      for (const s of node.statements) addNamesFromStatement(s, scope);
+      shadowStack.push(scope);
+      for (const s of node.statements) visit(s);
+      shadowStack.pop();
+      return;
+    }
+
+    if (ts.isCaseBlock(node)) {
+      const scope = new Set<string>();
+      for (const cl of node.clauses) {
+        for (const s of cl.statements) addNamesFromStatement(s, scope);
+      }
+      shadowStack.push(scope);
+      for (const cl of node.clauses) visit(cl);
+      shadowStack.pop();
+      return;
+    }
+
+    if (ts.isForStatement(node) || ts.isForInStatement(node) || ts.isForOfStatement(node)) {
+      const scope = new Set<string>();
+      if (node.initializer && ts.isVariableDeclarationList(node.initializer)) {
+        const ids: ts.Identifier[] = [];
+        for (const decl of node.initializer.declarations) collectBindingIdNodes(decl.name, ids);
+        for (const id of ids) scope.add(id.text);
+      }
+      shadowStack.push(scope);
+      ts.forEachChild(node, visit);
+      shadowStack.pop();
+      return;
+    }
+
+    if (ts.isCatchClause(node)) {
+      const scope = new Set<string>();
+      if (node.variableDeclaration) {
+        const ids: ts.Identifier[] = [];
+        collectBindingIdNodes(node.variableDeclaration.name, ids);
+        for (const id of ids) scope.add(id.text);
+      }
+      shadowStack.push(scope);
+      ts.forEachChild(node, visit);
+      shadowStack.pop();
+      return;
+    }
+
+    if (
+      ts.isTypeAliasDeclaration(node) ||
+      ts.isInterfaceDeclaration(node) ||
+      ts.isClassDeclaration(node) ||
+      ts.isClassExpression(node) ||
+      ts.isCallSignatureDeclaration(node) ||
+      ts.isConstructSignatureDeclaration(node) ||
+      ts.isMethodSignature(node) ||
+      ts.isFunctionTypeNode(node) ||
+      ts.isConstructorTypeNode(node) ||
+      ts.isMappedTypeNode(node)
+    ) {
+      if (
+        (ts.isTypeAliasDeclaration(node) ||
+          ts.isInterfaceDeclaration(node) ||
+          ts.isClassDeclaration(node)) &&
+        node.name &&
+        declaredIdNodes.has(node.name)
+      ) {
+        visit(node.name);
+      }
+      const scope = new Set<string>();
+      if ("typeParameters" in node && node.typeParameters) {
+        for (const tp of node.typeParameters) scope.add(tp.name.text);
+      }
+      if (ts.isMappedTypeNode(node)) {
+        scope.add(node.typeParameter.name.text);
+      }
+      if (ts.isClassExpression(node) && node.name) {
+        scope.add(node.name.text);
+      }
+      shadowStack.push(scope);
+      ts.forEachChild(node, (child) => {
+        if (
+          "name" in node &&
+          child === node.name &&
+          ts.isIdentifier(child) &&
+          declaredIdNodes.has(child)
+        ) {
+          return;
+        }
+        visit(child);
+      });
+      shadowStack.pop();
+      return;
+    }
+
+    ts.forEachChild(node, visit);
+  };
+
+  for (const stmt of bodyStatements) {
+    if (ts.isExportDeclaration(stmt)) continue;
+    if (ts.isExportAssignment(stmt)) continue;
+    visit(stmt);
+  }
+
+  return edits;
+}
+
 function bundleToneModules(options: BundleOptions): string {
   const includedStems = new Set(
     options.entries.map((entry) => entry.file.replace(/\.(?:tsx?|mts|cts)$/, ""))
@@ -494,6 +1065,7 @@ function bundleToneModules(options: BundleOptions): string {
       .map((entry) => entry.file.replace(/\.(?:tsx?|mts|cts)$/, ""))
   );
   const importBuckets = new Map<string, ModuleImportBucket>();
+  const isolatedMetaMap = new Map<string, IsolatedModuleMeta>();
 
   for (const extra of options.extraImports ?? []) {
     const bucket = getOrCreateBucket(importBuckets, extra.module);
@@ -509,6 +1081,8 @@ function bundleToneModules(options: BundleOptions): string {
   const helperBodies: string[] = [];
   const publicBodies: string[] = [];
 
+  let isolatedIndex = 0;
+
   for (const entry of options.entries) {
     const fullPath = join(options.modulesDir, entry.file);
     if (!existsSync(fullPath)) {
@@ -517,6 +1091,21 @@ function bundleToneModules(options: BundleOptions): string {
     const source = readFileSync(fullPath, "utf-8");
     const scriptKind = entry.file.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
     const sf = ts.createSourceFile(entry.file, source, ts.ScriptTarget.Latest, true, scriptKind);
+    const entryStem = entry.file.replace(/\.(?:tsx?|mts|cts)$/, "");
+    const isIsolated = entryStem.startsWith(`${LIQUID_GLASS_VENDOR_DIR}/`);
+    const selfMeta = isIsolated
+      ? analyzeIsolatedModule(entryStem, isolatedIndex++, sf, isolatedMetaMap)
+      : null;
+    if (selfMeta) {
+      isolatedMetaMap.set(entryStem, selfMeta);
+    }
+
+    const renameMap = new Map<string, string>();
+    if (selfMeta) {
+      for (const name of selfMeta.declared.keys()) {
+        renameMap.set(name, `${selfMeta.prefix}${name}`);
+      }
+    }
 
     let lastHeaderEnd = 0;
     const bodyStatements: ts.Statement[] = [];
@@ -529,12 +1118,29 @@ function bundleToneModules(options: BundleOptions): string {
       if (ts.isImportDeclaration(stmt) && ts.isStringLiteral(stmt.moduleSpecifier)) {
         lastHeaderEnd = Math.max(lastHeaderEnd, stmt.getEnd());
         const rawSpec = stmt.moduleSpecifier.text;
+        const localStem = resolveLocalModuleStem(entry.file, rawSpec);
+        const isolatedTarget = localStem ? isolatedMetaMap.get(localStem) : undefined;
+        if (isolatedTarget && stmt.importClause) {
+          if (stmt.importClause.name) {
+            const def = isolatedTarget.exported.get("default");
+            if (def) renameMap.set(stmt.importClause.name.text, def.prefixed);
+          }
+          const bindings = stmt.importClause.namedBindings;
+          if (bindings && ts.isNamedImports(bindings)) {
+            for (const el of bindings.elements) {
+              const imp = (el.propertyName ?? el.name).text;
+              const hit = isolatedTarget.exported.get(imp);
+              if (hit) renameMap.set(el.name.text, hit.prefixed);
+            }
+          }
+          continue;
+        }
+
         const custom = options.rewriteImport?.(rawSpec);
         let targetSpec: string | null;
         if (custom !== undefined) {
           targetSpec = custom;
         } else {
-          const localStem = resolveLocalModuleStem(entry.file, rawSpec);
           targetSpec = localStem && includedStems.has(localStem) ? null : rawSpec;
         }
 
@@ -582,6 +1188,40 @@ function bundleToneModules(options: BundleOptions): string {
           ts.isStringLiteral(stmt.moduleSpecifier)
         ) {
           const rawSpec = stmt.moduleSpecifier.text;
+          const localStem = resolveLocalModuleStem(entry.file, rawSpec);
+          const isolatedTarget = localStem ? isolatedMetaMap.get(localStem) : undefined;
+          if (isolatedTarget && stmt.exportClause && ts.isNamedExports(stmt.exportClause)) {
+            if (isIsolated) {
+              // Already tracked in `selfMeta.exported`; nothing to emit at runtime.
+              bodyEdits.push({
+                start: stmt.getStart(sf) - lastHeaderEnd,
+                end: stmt.getEnd() - lastHeaderEnd,
+                text: "",
+              });
+            } else {
+              const lines: string[] = [];
+              const expPrefix = entry.stripExports ? "" : "export ";
+              for (const el of stmt.exportClause.elements) {
+                const imp = (el.propertyName ?? el.name).text;
+                const exp = el.name.text;
+                const hit = isolatedTarget.exported.get(imp);
+                if (!hit) continue;
+                const isType = stmt.isTypeOnly || el.isTypeOnly || hit.kind === "type";
+                if (isType) {
+                  lines.push(`${expPrefix}type ${exp} = ${hit.prefixed};`);
+                } else {
+                  lines.push(`${expPrefix}const ${exp} = ${hit.prefixed};`);
+                }
+              }
+              bodyEdits.push({
+                start: stmt.getStart(sf) - lastHeaderEnd,
+                end: stmt.getEnd() - lastHeaderEnd,
+                text: lines.join("\n"),
+              });
+            }
+            continue;
+          }
+
           const custom = options.rewriteImport?.(rawSpec);
           if (typeof custom === "string") {
             bodyEdits.push({
@@ -590,19 +1230,37 @@ function bundleToneModules(options: BundleOptions): string {
               text: JSON.stringify(custom),
             });
           } else {
-            const localStem = resolveLocalModuleStem(entry.file, rawSpec);
             if (
               localStem &&
               strippedStems.has(localStem) &&
               stmt.exportClause &&
               ts.isNamedExports(stmt.exportClause)
             ) {
-              const prefix = stmt.isTypeOnly ? "export type" : "export";
-              bodyEdits.push({
-                start: stmt.getStart(sf) - lastHeaderEnd,
-                end: stmt.getEnd() - lastHeaderEnd,
-                text: `${prefix} ${stmt.exportClause.getText(sf)};`,
-              });
+              if (entry.stripExports) {
+                const lines: string[] = [];
+                for (const el of stmt.exportClause.elements) {
+                  const imp = (el.propertyName ?? el.name).text;
+                  const exp = el.name.text;
+                  if (imp === exp) continue;
+                  if (stmt.isTypeOnly || el.isTypeOnly) {
+                    lines.push(`type ${exp} = ${imp};`);
+                  } else {
+                    lines.push(`const ${exp} = ${imp};`);
+                  }
+                }
+                bodyEdits.push({
+                  start: stmt.getStart(sf) - lastHeaderEnd,
+                  end: stmt.getEnd() - lastHeaderEnd,
+                  text: lines.join("\n"),
+                });
+              } else {
+                const prefix = stmt.isTypeOnly ? "export type" : "export";
+                bodyEdits.push({
+                  start: stmt.getStart(sf) - lastHeaderEnd,
+                  end: stmt.getEnd() - lastHeaderEnd,
+                  text: `${prefix} ${stmt.exportClause.getText(sf)};`,
+                });
+              }
             } else if (custom === null || (localStem && includedStems.has(localStem))) {
               bodyEdits.push({
                 start: stmt.getStart(sf) - lastHeaderEnd,
@@ -613,13 +1271,31 @@ function bundleToneModules(options: BundleOptions): string {
           }
           continue;
         }
+        // A stripped module is inlined into the bundle's single scope, where one `export default`
+        // already exists: `export default X` goes, and `export default function X` loses both keywords.
+        if (entry.stripExports && ts.isExportAssignment(stmt)) {
+          bodyEdits.push({
+            start: stmt.getStart(sf) - lastHeaderEnd,
+            end: stmt.getEnd() - lastHeaderEnd,
+            text: "",
+          });
+          continue;
+        }
+        if (entry.stripExports && ts.isExportDeclaration(stmt) && !stmt.moduleSpecifier) {
+          bodyEdits.push({
+            start: stmt.getStart(sf) - lastHeaderEnd,
+            end: stmt.getEnd() - lastHeaderEnd,
+            text: "",
+          });
+          continue;
+        }
         if (entry.stripExports && ts.canHaveModifiers(stmt)) {
-          const exportMod = ts
-            .getModifiers(stmt)
-            ?.find((m) => m.kind === ts.SyntaxKind.ExportKeyword);
-          if (exportMod) {
-            const relStart = exportMod.getStart(sf) - lastHeaderEnd;
-            let relEnd = exportMod.getEnd() - lastHeaderEnd;
+          const toRemove = (ts.getModifiers(stmt) ?? []).filter(
+            (m) => m.kind === ts.SyntaxKind.ExportKeyword || m.kind === ts.SyntaxKind.DefaultKeyword
+          );
+          for (const mod of toRemove) {
+            const relStart = mod.getStart(sf) - lastHeaderEnd;
+            let relEnd = mod.getEnd() - lastHeaderEnd;
             if (relStart >= 0 && relEnd <= body.length) {
               if (body[relEnd] === " " || body[relEnd] === "\t") {
                 relEnd += 1;
@@ -629,6 +1305,18 @@ function bundleToneModules(options: BundleOptions): string {
           }
         }
       }
+
+      const renameEdits = collectScopedRenameEdits(
+        sf,
+        entry.file,
+        bodyStatements,
+        renameMap,
+        selfMeta?.declaredIdNodes ?? new Set(),
+        isolatedMetaMap,
+        lastHeaderEnd
+      );
+      bodyEdits.push(...renameEdits);
+
       bodyEdits.sort((a, b) => b.start - a.start);
       for (const rep of bodyEdits) {
         if (rep.start >= 0 && rep.end <= body.length) {
@@ -673,7 +1361,12 @@ export function assembleTonePrimitives(
   return bundleToneModules({
     modulesDir,
     entries: resolvePrimitivesModuleEntries(modulesDir),
-    headerComment: options.includeShowcaseDefault ? ASSEMBLED_FILE_BANNER : undefined,
+    headerComment: [
+      options.includeShowcaseDefault ? ASSEMBLED_FILE_BANNER : undefined,
+      LIQUID_GLASS_ATTRIBUTION,
+    ]
+      .filter(Boolean)
+      .join("\n"),
     trailer: options.includeShowcaseDefault ? SHOWCASE_DEFAULT_EXPORT_TRAILER : undefined,
   });
 }
@@ -722,6 +1415,7 @@ function buildPrimitiveSymbolToRegistryItemMap(modulesDir: string): Map<string, 
   registerFile("liquid-snapshot.ts", "glass");
   registerFile("liquid-engine.ts", "glass");
   registerFile("liquid-sweep.ts", "glass");
+  registerFile("glass-controls.tsx", "glass");
   registerFile("glass-liquid.tsx", "glass");
   registerFile("icons.tsx", "icons");
   registerFile("avatar.tsx", "avatar");
@@ -796,7 +1490,9 @@ function collectSliceAtomicDependencies(
       spec === "./glass-liquid" ||
       spec === "./liquid-engine" ||
       spec === "./liquid-snapshot" ||
-      spec === "./liquid-sweep"
+      spec === "./liquid-sweep" ||
+      spec === "./glass-controls" ||
+      spec.startsWith("./liquid-glass/")
     ) {
       atomicItems.add("glass");
     } else if (spec.startsWith("./ui/")) {
@@ -839,23 +1535,29 @@ export function buildToneModularSlicesFromModules(
 
   const glassEntries: BundleModuleEntry[] = [
     { file: "cn.ts", stripExports: true },
+    ...resolveVendoredLiquidGlassEntries(modulesDir),
     { file: "liquid-snapshot.ts", stripExports: true },
     { file: "liquid-engine.ts", stripExports: true },
   ];
   if (existsSync(join(modulesDir, "liquid-sweep.ts"))) {
     glassEntries.push({ file: "liquid-sweep.ts", stripExports: true });
   }
+  if (existsSync(join(modulesDir, "glass-controls.tsx"))) {
+    glassEntries.push({ file: "glass-controls.tsx" });
+  }
   glassEntries.push({ file: "glass.tsx" }, { file: "glass-liquid.tsx" });
 
   const glassContent = bundleToneModules({
     modulesDir,
     entries: glassEntries,
+    headerComment: LIQUID_GLASS_ATTRIBUTION,
     rewriteImport(specifier) {
       if (
         specifier === "./cn" ||
         specifier === "./liquid-snapshot" ||
         specifier === "./liquid-engine" ||
         specifier === "./liquid-sweep" ||
+        specifier === "./glass-controls" ||
         specifier === "./glass" ||
         specifier === "./glass-liquid"
       ) {
@@ -1830,10 +2532,15 @@ export function buildToneUiComponentItems(
         spec === "../glass-liquid" ||
         spec === "../liquid-engine" ||
         spec === "../liquid-snapshot" ||
-        spec === "../liquid-sweep"
+        spec === "../liquid-sweep" ||
+        spec === "../glass-controls"
       ) {
         rewritten = "@/components/tone/glass";
         regDeps.add(`${baseUrl}/glass.json`);
+      } else if (spec.startsWith("../liquid-glass/")) {
+        throw new Error(
+          `[tone-bundler] modules/ui/${name}.tsx must not import "${spec}": a ui/* registry item may only reach the vendored kit through ../glass-controls, which is bundled into glass.json.`
+        );
       } else if (spec === "../icons") {
         rewritten = "@/components/tone/icons";
         regDeps.add(`${baseUrl}/icons.json`);

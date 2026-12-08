@@ -4,7 +4,7 @@ import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { triggerToneSound } from "../format";
-import { useToneLiquidCap } from "../glass-liquid";
+import { useToneLiquidCap } from "../glass-controls";
 import { triggerToneHaptic } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
 

@@ -824,7 +824,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
                 onModelChange={setModel}
                 contextPercent={contextPct}
                 locale={locale}
-                placeholder={isZh ? "输入消息或 / 指令（回车试玩流式回复）…" : "Ask a follow-up (Enter for live stream)…"}
+                placeholder={isZh ? "输入消息或 / 指令…" : "Ask a follow-up…"}
               />
             </div>
           </div>
