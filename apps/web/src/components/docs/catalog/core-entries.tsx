@@ -1485,10 +1485,10 @@ export function Example() {
     nameZh: "多态按钮",
     exportName: "ToneStatefulButton",
     category: "core",
-    registryItem: "primitives",
+    registryItem: "stateful-button",
     keywords: ["async", "loading", "success", "submit", "状态按钮", "异步"],
     code: `import * as React from "react";
-import { ToneStatefulButton } from "@/components/tone/primitives";
+import { ToneStatefulButton } from "@/components/ui/stateful-button";
 
 export function Example() {
   const [status, setStatus] = React.useState<"idle" | "loading" | "success">("idle");

@@ -20,14 +20,7 @@ export interface ToneCollapsibleProps {
 
 export const ToneCollapsible = React.forwardRef<HTMLDivElement, ToneCollapsibleProps>(
   function ToneCollapsible(
-    {
-      open: controlledOpen,
-      defaultOpen = false,
-      onOpenChange,
-      trigger,
-      children,
-      className = "",
-    },
+    { open: controlledOpen, defaultOpen = false, onOpenChange, trigger, children, className = "" },
     ref
   ) {
     const reduced = useReducedMotion();

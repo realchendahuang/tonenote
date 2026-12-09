@@ -5,11 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { triggerToneSound } from "../format";
-import {
-  TONE_EASE_OUT,
-  TONE_REDUCED_TRANSITION,
-  TONE_SPRING_TACTILE,
-} from "../motion-tokens";
+import { TONE_EASE_OUT, TONE_REDUCED_TRANSITION, TONE_SPRING_TACTILE } from "../motion-tokens";
 import { triggerToneHaptic, useReducedMotion } from "../portal";
 
 export type ToneToggleVariant = "default" | "outline" | "ghost";
@@ -132,8 +128,7 @@ export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(f
       }}
       style={{
         fontFamily: "var(--tone-font-sans)",
-        transform:
-          !reduced && isPointerDown && !disabled ? "scale(0.955)" : undefined,
+        transform: !reduced && isPointerDown && !disabled ? "scale(0.955)" : undefined,
         ...style,
       }}
       className={toneCn(
@@ -173,11 +168,7 @@ export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(f
               ? { scale: [0.92, 1.05, 1] }
               : { scale: [1.03, 0.97, 1] }
         }
-        transition={
-          reduced
-            ? TONE_REDUCED_TRANSITION
-            : { duration: 0.28, ease: TONE_EASE_OUT }
-        }
+        transition={reduced ? TONE_REDUCED_TRANSITION : { duration: 0.28, ease: TONE_EASE_OUT }}
         className="relative z-10 inline-flex items-center justify-center gap-[inherit] [&_svg]:transition-transform [&_svg]:duration-200 [&_svg]:ease-[var(--tone-ease-spring-tactile)]"
       >
         {children}

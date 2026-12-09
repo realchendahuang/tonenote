@@ -87,11 +87,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
     ariaLabelledbyProp ?? (!explicitAriaLabel ? fieldCtx?.labelId : undefined);
   const resolvedAriaLabel =
     explicitAriaLabel ??
-    (resolvedLabelledBy || fieldCtx?.hasLabel
-      ? undefined
-      : isZh
-        ? "选择选项"
-        : "Select option");
+    (resolvedLabelledBy || fieldCtx?.hasLabel ? undefined : isZh ? "选择选项" : "Select option");
 
   const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue);
   const isControlled = controlledValue !== undefined;
@@ -109,21 +105,14 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
   const listboxId = React.useId();
   const errorId = React.useId();
   const isMobile = useToneIsMobile();
-  const useSheet = Boolean(forceMobileSheet || (isMobile && mobileSheet));
+  const useSheet = forceMobileSheet || (isMobile && mobileSheet);
   const portal = useToneBasePortal(triggerRef);
 
   const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
   const hasError =
-    Boolean(error) ||
-    isAriaInvalid ||
-    Boolean(fieldCtx?.invalid) ||
-    Boolean(inheritedError);
+    Boolean(error) || isAriaInvalid || Boolean(fieldCtx?.invalid) || Boolean(inheritedError);
   const errorMessage =
-    typeof error === "string" && error.length > 0
-      ? error
-      : error === false
-        ? null
-        : inheritedError;
+    typeof error === "string" && error.length > 0 ? error : error === false ? null : inheritedError;
   const describedBy =
     [
       ariaDescribedbyProp,
@@ -200,7 +189,9 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
   );
 
   return (
-    <div className={toneCn("relative block w-full min-w-0", errorMessage && "space-y-1", className)}>
+    <div
+      className={toneCn("relative block w-full min-w-0", errorMessage && "space-y-1", className)}
+    >
       {resolvedName && (
         <input
           type="hidden"
@@ -238,7 +229,13 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
             {triggerInner}
           </button>
 
-          <ToneSheet open={open} onClose={closeMenu} side="bottom" title={sheetTitle} locale={locale}>
+          <ToneSheet
+            open={open}
+            onClose={closeMenu}
+            side="bottom"
+            title={sheetTitle}
+            locale={locale}
+          >
             <div id={listboxId} role="listbox" aria-label={sheetTitle} className="space-y-2">
               {groups.map(([groupName, groupOpts]) => (
                 <div key={groupName || "__default"} className="space-y-1">
@@ -361,7 +358,10 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
                       <ToneGlassSurfaceContext.Provider value={true}>
                         <BaseSelect.List>
                           {groups.map(([groupName, groupOpts]) => (
-                            <BaseSelect.Group key={groupName || "__default"} className="mb-1 last:mb-0">
+                            <BaseSelect.Group
+                              key={groupName || "__default"}
+                              className="mb-1 last:mb-0"
+                            >
                               {groupName && (
                                 <BaseSelect.GroupLabel className="px-2 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]">
                                   {groupName}
@@ -375,11 +375,15 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
                                   data-tone-glass-item=""
                                   className={toneCn(
                                     "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink-secondary)] outline-none transition-colors data-[highlighted]:bg-[var(--tone-bg-hover)] data-[selected]:font-medium data-[selected]:text-[var(--tone-ink)]",
-                                    opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
+                                    opt.disabled
+                                      ? "cursor-not-allowed opacity-45"
+                                      : "cursor-pointer"
                                   )}
                                 >
                                   <span className="flex min-w-0 items-center gap-2">
-                                    {opt.icon && <span className="inline-flex shrink-0">{opt.icon}</span>}
+                                    {opt.icon && (
+                                      <span className="inline-flex shrink-0">{opt.icon}</span>
+                                    )}
                                     <span className="min-w-0">
                                       <BaseSelect.ItemText className="block truncate">
                                         {opt.label}

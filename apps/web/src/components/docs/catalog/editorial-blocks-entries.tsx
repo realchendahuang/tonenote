@@ -349,7 +349,7 @@ function BookmarkCardDemo({ locale }: { locale: Locale }) {
         title={isZh ? "shadcn v3 组件注册表索引" : "shadcn v3 Registry Index"}
         url="https://tonenote.chendahuang.com/r/tone/registry.json"
         domain="tonenote.chendahuang.com"
-        meta={isZh ? "104 项资产" : "104 items"}
+        meta={isZh ? "124 项资产" : "124 items"}
         onClick={() => setClicked("registry.json")}
       />
       {clicked ? (

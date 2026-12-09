@@ -66,10 +66,7 @@ export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps
     const inputRef = React.useRef<HTMLInputElement | null>(null);
     const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
     const hasError =
-      Boolean(error) ||
-      isAriaInvalid ||
-      Boolean(fieldCtx?.invalid) ||
-      Boolean(inheritedError);
+      Boolean(error) || isAriaInvalid || Boolean(fieldCtx?.invalid) || Boolean(inheritedError);
     const errorMessage =
       typeof error === "string" && error.length > 0
         ? error

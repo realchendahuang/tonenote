@@ -359,9 +359,7 @@ export function TonePortalProvider({
 }) {
   return (
     <TonePortalContext.Provider value={container}>
-      <TonePortalInlineContext.Provider value={inline}>
-        {children}
-      </TonePortalInlineContext.Provider>
+      <TonePortalInlineContext.Provider value={inline}>{children}</TonePortalInlineContext.Provider>
     </TonePortalContext.Provider>
   );
 }
@@ -705,11 +703,11 @@ export function useModalStack(
 }
 
 const FOCUSABLE_SELECTOR = [
-  'a[href]',
-  'button:not([disabled])',
-  'textarea:not([disabled])',
+  "a[href]",
+  "button:not([disabled])",
+  "textarea:not([disabled])",
   'input:not([disabled]):not([type="hidden"])',
-  'select:not([disabled])',
+  "select:not([disabled])",
   '[tabindex]:not([tabindex="-1"])',
 ].join(",");
 
@@ -914,11 +912,9 @@ export function mergeRefs<T>(
 /**
  * Checks whether a keyboard event is part of an active IME composition session (CJK input safety).
  */
-export function isImeComposing(
-  e: React.KeyboardEvent<unknown> | KeyboardEvent
-): boolean {
+export function isImeComposing(e: React.KeyboardEvent<unknown> | KeyboardEvent): boolean {
   const native = "nativeEvent" in e ? e.nativeEvent : e;
-  return Boolean(native.isComposing || e.keyCode === 229);
+  return native.isComposing || e.keyCode === 229;
 }
 
 export interface ToneFloatingOptions {
@@ -989,7 +985,8 @@ export function useFloatingPosition(
       originLeft = or.left;
       originTop = or.top;
       if (Math.abs(originLeft) > 0.5 || Math.abs(originTop) > 0.5) {
-        const host = originProbe.closest<HTMLElement>("[data-tn-brand]") ?? originProbe.parentElement;
+        const host =
+          originProbe.closest<HTMLElement>("[data-tn-brand]") ?? originProbe.parentElement;
         if (host) {
           const hr = host.getBoundingClientRect();
           boundLeft = Math.max(0, hr.left);

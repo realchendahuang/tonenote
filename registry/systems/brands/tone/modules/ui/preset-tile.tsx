@@ -4,11 +4,7 @@ import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
-import {
-  TONE_EASE_OUT,
-  TONE_REDUCED_TRANSITION,
-  TONE_SPRING_TACTILE,
-} from "../motion-tokens";
+import { TONE_EASE_OUT, TONE_REDUCED_TRANSITION, TONE_SPRING_TACTILE } from "../motion-tokens";
 import { triggerToneHaptic, useReducedMotion, useToneLocale } from "../portal";
 
 const TonePresetTileGroupContext = React.createContext<string | null>(null);
@@ -187,9 +183,7 @@ export function TonePresetTileGroup<T extends string>({
   const isZh = locale === "zh";
   const resolvedAriaLabel = ariaLabelAttr ?? ariaLabel ?? (isZh ? "预设" : "Presets");
   const refs = React.useRef<Array<HTMLButtonElement | null>>([]);
-  const enabledIndices = options
-    .map((o, i) => (o.disabled ? -1 : i))
-    .filter((i) => i >= 0);
+  const enabledIndices = options.map((o, i) => (o.disabled ? -1 : i)).filter((i) => i >= 0);
 
   const hasActive = options.some((o) => o.value === value && !o.disabled);
   const firstEnabledIdx = enabledIndices[0] ?? 0;

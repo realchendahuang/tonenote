@@ -135,15 +135,7 @@ const BADGE_CLASS_MAP: Record<
 };
 
 export const ToneBadge = React.forwardRef<HTMLSpanElement, ToneBadgeProps>(function ToneBadge(
-  {
-    tone = "neutral",
-    variant = "soft",
-    dot = false,
-    className = "",
-    style,
-    children,
-    ...rest
-  },
+  { tone = "neutral", variant = "soft", dot = false, className = "", style, children, ...rest },
   ref
 ) {
   const pal = BADGE_CLASS_MAP[tone] ?? BADGE_CLASS_MAP.neutral;
@@ -186,7 +178,10 @@ export const ToneBadge = React.forwardRef<HTMLSpanElement, ToneBadgeProps>(funct
         {...rest}
       >
         {dot && (
-          <span aria-hidden="true" className={toneCn("h-1.5 w-1.5 shrink-0 rounded-full", pal.dot)} />
+          <span
+            aria-hidden="true"
+            className={toneCn("h-1.5 w-1.5 shrink-0 rounded-full", pal.dot)}
+          />
         )}
         {children}
       </span>
@@ -212,7 +207,10 @@ export const ToneBadge = React.forwardRef<HTMLSpanElement, ToneBadgeProps>(funct
       {...rest}
     >
       {dot && (
-        <span aria-hidden="true" className={toneCn("h-1.5 w-1.5 shrink-0 rounded-full", dotClass)} />
+        <span
+          aria-hidden="true"
+          className={toneCn("h-1.5 w-1.5 shrink-0 rounded-full", dotClass)}
+        />
       )}
       {children}
     </span>

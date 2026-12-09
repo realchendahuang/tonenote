@@ -1,0 +1,100 @@
+"use client";
+
+import { X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import * as React from "react";
+import { toneCn } from "../cn";
+import type { ToneLocale } from "../format";
+import { ToneGlassSurfaceContext } from "../glass";
+import { TONE_ICON_STROKE } from "../icons";
+import { TONE_EASE_OUT, TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { TonePortal, useReducedMotion, useToneLocale } from "../portal";
+import { ToneRollingNumber } from "./rolling-number";
+
+/**
+ * Floating bottom selection/action dock (Raycast / Linear / Apple Liquid Glass style).
+ */
+export function ToneFloatingBar({
+  open,
+  count,
+  label,
+  onClear,
+  children,
+  position = "inline",
+  locale: localeProp,
+  className = "",
+}: {
+  open: boolean;
+  count?: number;
+  label?: string;
+  onClear?: () => void;
+  children?: React.ReactNode;
+  position?: "fixed" | "inline";
+  locale?: ToneLocale;
+  className?: string;
+}) {
+  const locale = useToneLocale(localeProp);
+  const isZh = locale === "zh";
+  const reduced = useReducedMotion();
+  const barNode = (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="tone-floating-bar"
+          initial={reduced ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={
+            reduced
+              ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
+              : {
+                  opacity: 0,
+                  y: 10,
+                  scale: 0.97,
+                  transition: { duration: 0.14, ease: TONE_EASE_OUT },
+                }
+          }
+          transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+          className={toneCn(
+            position === "fixed"
+              ? "fixed bottom-[calc(5rem+var(--tone-safe-bottom))] left-1/2 z-[var(--tone-z-dock)] -translate-x-1/2"
+              : "inline-flex",
+            className
+          )}
+        >
+          <div
+            data-tone-glass-host=""
+            data-tone-glass-surface="true"
+            className="tone-floating-bar tone-glass-floating relative inline-flex flex-wrap items-center gap-2 overflow-visible rounded-[var(--tone-radius-lg)] border px-3 py-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink)]"
+          >
+            <ToneGlassSurfaceContext.Provider value={true}>
+              {count !== undefined && (
+                <span className="inline-flex items-center gap-1.5 pr-1 font-medium text-[var(--tone-ink)]">
+                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-1.5 text-[length:var(--tone-text-xs)] font-semibold text-[var(--tone-ink-on-primary)]">
+                    <ToneRollingNumber value={count} />
+                  </span>
+                  {label && <span>{label}</span>}
+                </span>
+              )}
+              {children}
+              {onClear && (
+                <button
+                  type="button"
+                  aria-label={isZh ? "清除选择" : "Clear selection"}
+                  onClick={onClear}
+                  className="tone-pressable tone-focus tone-touch-target inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                >
+                  <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                </button>
+              )}
+            </ToneGlassSurfaceContext.Provider>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+
+  if (position === "fixed") {
+    return <TonePortal>{barNode}</TonePortal>;
+  }
+  return barNode;
+}

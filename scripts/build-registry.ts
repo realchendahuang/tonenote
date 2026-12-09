@@ -27,7 +27,9 @@ import {
 import {
   assembleToneExtensions,
   assembleTonePrimitives,
+  buildToneExtensionsCompatBarrel,
   buildToneModularSlicesFromModules,
+  buildTonePrimitivesCompatBarrel,
   buildToneUiComponentItems,
   listToneModuleFiles,
   listToneUiComponentNames,
@@ -368,7 +370,13 @@ function toneRegistryOutputsComplete(): boolean {
   for (const regFile of TONE_REGISTRY_FILES) {
     if (!existsSync(join(toneRegDir, regFile))) return false;
   }
-  for (const libFile of ["utils.json", "portal.json", "format.json", "motion.json"]) {
+  for (const libFile of [
+    "utils.json",
+    "portal.json",
+    "format.json",
+    "motion.json",
+    "visual-viewport.json",
+  ]) {
     if (!existsSync(join(toneRegDir, libFile))) return false;
   }
   const toneDocsDir = join(toneRegDir, "docs");
@@ -596,6 +604,12 @@ function classifyExportedSymbol(
     if (/Theme|Registry/.test(name)) return { kind: "utility", category: "theming" };
     return { kind: "utility", category: "utilities" };
   }
+  if (/^[a-z]/.test(name)) {
+    if (/Form|Field/.test(name)) return { kind: "utility", category: "forms" };
+    if (/Menu|Portal|Dialog|Overlay/.test(name)) return { kind: "utility", category: "overlays" };
+    if (/Motion|Transition|Nav/.test(name)) return { kind: "utility", category: "motion" };
+    return { kind: "utility", category: "utilities" };
+  }
   if (name.endsWith("Context")) {
     return { kind: "constant", category: name.includes("Glass") ? "glass" : "utilities" };
   }
@@ -800,6 +814,65 @@ function extractComponentsFromSource(
     return resolved;
   };
 
+  const resolveHtmlPassThroughProps = (
+    typeName: string | undefined,
+    visiting = new Set<string>()
+  ): ParsedPropSpec[] => {
+    if (!typeName || visiting.has(typeName)) return [];
+    const nextVisiting = new Set(visiting);
+    nextVisiting.add(typeName);
+
+    const baseHtmlProps: ParsedPropSpec[] = [
+      { name: "className", type: "string" },
+      { name: "style", type: "React.CSSProperties" },
+      { name: "children", type: "React.ReactNode" },
+    ];
+    if (typeName === "React.AnchorHTMLAttributes" || typeName === "AnchorHTMLAttributes") {
+      return [
+        { name: "href", type: "string" },
+        { name: "target", type: "string" },
+        { name: "rel", type: "string" },
+        ...baseHtmlProps,
+      ];
+    }
+    if (
+      typeName === "React.TdHTMLAttributes" ||
+      typeName === "TdHTMLAttributes" ||
+      typeName === "React.ThHTMLAttributes" ||
+      typeName === "ThHTMLAttributes"
+    ) {
+      return [
+        { name: "colSpan", type: "number" },
+        { name: "rowSpan", type: "number" },
+        ...baseHtmlProps,
+      ];
+    }
+    if (
+      /^(?:React\.)?(?:HTMLAttributes|TableHTMLAttributes|ButtonHTMLAttributes|InputHTMLAttributes|TextareaHTMLAttributes|LabelHTMLAttributes|FormHTMLAttributes|FieldsetHTMLAttributes)$/.test(
+        typeName
+      )
+    ) {
+      return baseHtmlProps;
+    }
+    for (const parent of parentRefsMap.get(typeName) ?? []) {
+      const inherited = resolveHtmlPassThroughProps(parent.name, nextVisiting);
+      if (inherited.length > 0) {
+        return parent.omitKeys && parent.omitKeys.size > 0
+          ? inherited.filter((p) => !parent.omitKeys!.has(p.name))
+          : inherited;
+      }
+    }
+    return [];
+  };
+
+  // Pass 1c: index local (non-exported) function declarations so `React.forwardRef(InnerFn)` can inherit defaults/props
+  const localFnMap = new Map<string, ts.FunctionDeclaration>();
+  for (const stmt of sf.statements) {
+    if (ts.isFunctionDeclaration(stmt) && stmt.name) {
+      localFnMap.set(stmt.name.text, stmt);
+    }
+  }
+
   const resolveTypeNodeProps = (
     typeNode: ts.TypeNode
   ): { propsType?: string; props: ParsedPropSpec[] } => {
@@ -811,7 +884,15 @@ function extractComponentsFromSource(
         ref.omitKeys && ref.omitKeys.size > 0
           ? baseProps.filter((p) => !ref.omitKeys!.has(p.name))
           : baseProps;
-      return { propsType: ref.name, props: filtered };
+      if (filtered.length > 0) {
+        return { propsType: ref.name, props: filtered };
+      }
+      const htmlFallback = resolveHtmlPassThroughProps(ref.name);
+      const filteredHtml =
+        ref.omitKeys && ref.omitKeys.size > 0
+          ? htmlFallback.filter((p) => !ref.omitKeys!.has(p.name))
+          : htmlFallback;
+      return { propsType: ref.name, props: filteredHtml };
     }
     if (ts.isTypeLiteralNode(typeNode)) {
       return { props: extractPropsFromTypeMembers(typeNode.members, sf) };
@@ -884,6 +965,8 @@ function extractComponentsFromSource(
 
   const specs: ParsedComponentSpec[] = [];
   const seen = new Set<string>();
+  const aliasTargets = new Map<string, string>();
+  const explicitDocs = new Set<string>();
 
   for (const stmt of sf.statements) {
     if (!hasExportModifier(stmt) || hasDefaultModifier(stmt)) continue;
@@ -896,6 +979,7 @@ function extractComponentsFromSource(
       const { propsType, props } = resolveParamProps(stmt.parameters[0]);
       const { registryItem, installCommand } = resolveItemAndInstall(name);
       const doc = extractLeadingJsDoc(stmt, sf);
+      if (doc) explicitDocs.add(name);
       specs.push({
         name,
         source,
@@ -915,40 +999,60 @@ function extractComponentsFromSource(
         const name = decl.name.text;
         if (seen.has(name) || name === "LazyToneShowcase") continue;
         seen.add(name);
+        if (doc) explicitDocs.add(name);
 
         const { kind, category } = classifyExportedSymbol(name, source);
         const { registryItem, installCommand } = resolveItemAndInstall(name);
         let propsType: string | undefined;
         let props: ParsedPropSpec[] = [];
 
+        // Inspect outer `as <T>(props: SomeProps<T>) => ReactElement` assertion before unwrapping
+        let assertedFnType: ts.FunctionTypeNode | undefined;
         let init: ts.Expression | undefined = decl.initializer;
         while (init && (ts.isAsExpression(init) || ts.isParenthesizedExpression(init))) {
+          if (ts.isAsExpression(init) && ts.isFunctionTypeNode(init.type)) {
+            assertedFnType ??= init.type;
+          }
           init = init.expression;
         }
 
         if (init) {
-          if (ts.isArrowFunction(init) || ts.isFunctionExpression(init)) {
+          if (ts.isIdentifier(init)) {
+            aliasTargets.set(name, init.text);
+          } else if (ts.isArrowFunction(init) || ts.isFunctionExpression(init)) {
             const resolved = resolveParamProps(init.parameters[0]);
             propsType = resolved.propsType;
             props = resolved.props;
           } else if (ts.isCallExpression(init)) {
-            const renderArg =
-              init.arguments.length > 0 &&
-              (ts.isArrowFunction(init.arguments[0]) || ts.isFunctionExpression(init.arguments[0]))
-                ? init.arguments[0]
-                : undefined;
-            const defaults = extractDefaultPropsFromParam(renderArg?.parameters[0], sf);
+            const firstArg = init.arguments[0];
+            const renderFn:
+              | ts.ArrowFunction
+              | ts.FunctionExpression
+              | ts.FunctionDeclaration
+              | undefined =
+              firstArg && (ts.isArrowFunction(firstArg) || ts.isFunctionExpression(firstArg))
+                ? firstArg
+                : firstArg && ts.isIdentifier(firstArg)
+                  ? localFnMap.get(firstArg.text)
+                  : undefined;
+            const defaults = extractDefaultPropsFromParam(renderFn?.parameters[0], sf);
             const typeArgs = init.typeArguments;
             if (typeArgs && typeArgs.length >= 2) {
               const resolved = resolveTypeNodeProps(typeArgs[1]);
               propsType = resolved.propsType;
               props = enrichPropsWithDefaults(resolved.props, defaults);
-            } else if (renderArg) {
-              const resolved = resolveParamProps(renderArg.parameters[0]);
+            } else if (renderFn) {
+              const resolved = resolveParamProps(renderFn.parameters[0]);
               propsType = resolved.propsType;
               props = resolved.props;
             }
           }
+        }
+
+        if (props.length === 0 && assertedFnType?.parameters[0]?.type) {
+          const resolved = resolveTypeNodeProps(assertedFnType.parameters[0].type);
+          propsType ??= resolved.propsType;
+          props = resolved.props;
         }
 
         specs.push({
@@ -967,6 +1071,37 @@ function extractComponentsFromSource(
     }
   }
 
+  // Pass 3: propagate props, propsType, and descriptions along identifier aliases (e.g. Button = ToneButton)
+  const specByName = new Map<string, ParsedComponentSpec>();
+  for (const spec of specs) {
+    specByName.set(spec.name, spec);
+  }
+  const resolveAliasTargetSpec = (
+    name: string,
+    visiting = new Set<string>()
+  ): ParsedComponentSpec | undefined => {
+    const targetName = aliasTargets.get(name);
+    if (!targetName || visiting.has(targetName)) return undefined;
+    const nextVisiting = new Set(visiting);
+    nextVisiting.add(targetName);
+    const chained = resolveAliasTargetSpec(targetName, nextVisiting);
+    return chained ?? specByName.get(targetName);
+  };
+  for (const [aliasName] of aliasTargets) {
+    const aliasSpec = specByName.get(aliasName);
+    const targetSpec = resolveAliasTargetSpec(aliasName);
+    if (!aliasSpec || !targetSpec) continue;
+    if (aliasSpec.props.length === 0 && targetSpec.props.length > 0) {
+      aliasSpec.props = targetSpec.props.map((p) => ({ ...p }));
+    }
+    if (!aliasSpec.propsType && targetSpec.propsType) {
+      aliasSpec.propsType = targetSpec.propsType;
+    }
+    if (!explicitDocs.has(aliasName) && targetSpec.description) {
+      aliasSpec.description = targetSpec.description;
+    }
+  }
+
   return specs;
 }
 
@@ -975,6 +1110,7 @@ const GITHUB_RAW_BASE = "https://raw.githubusercontent.com/realchendahuang/tonen
 
 interface ToneDocItemInput {
   name: string;
+  type?: string;
   title: string;
   description: string;
   dependencies: string[];
@@ -990,8 +1126,10 @@ function resolveGitHubRepoRelPath(itemName: string): string {
   }
   const specialMap: Record<string, string> = {
     utils: "registry/systems/brands/tone/modules/cn.ts",
+    portal: "registry/systems/brands/tone/modules/portal.tsx",
     motion: "registry/systems/brands/tone/modules/motion-tokens.ts",
     format: "registry/systems/brands/tone/modules/format.ts",
+    "visual-viewport": "registry/systems/brands/tone/modules/visual-viewport.ts",
   };
   if (specialMap[itemName]) return specialMap[itemName];
   if (existsSync(join(TONE_MODULES_DIR, `${itemName}.tsx`))) {
@@ -1127,7 +1265,15 @@ function buildToneLlmsTxt(
   }
 
   const displayVer = `v${TONE_UI_VERSION.split(".").slice(0, 2).join(".")}`;
-  const uiDocLines = [...docItems.ui]
+  const l0LibDocs = docItems.ui
+    .filter((item) => item.type === "registry:lib")
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map(
+      (item) =>
+        `- [${item.name}](${CANONICAL_ORIGIN}/r/tone/docs/${item.name}.md) (${item.meta.layer}): ${item.description}`
+    );
+  const uiDocLines = docItems.ui
+    .filter((item) => item.type !== "registry:lib")
     .sort((a, b) => a.name.localeCompare(b.name))
     .map(
       (item) =>
@@ -1140,7 +1286,7 @@ function buildToneLlmsTxt(
 
   return `# Tone UI (${displayVer})
 
-> AI-Native **Brand House Design System** for React 19 + Tailwind CSS v4 + \`@base-ui/react\` (zero Radix UI, zero WebGL2 snapshots): **Radix Colors Sand 12-step warm-neutral surfaces**, **Flexoki 600/400 ink-calibrated accents** (90/9/1 color restraint, WCAG 2.1 AA light & dark), **Apple G² continuous squircle geometry** (\`--tone-corner-shape: superellipse(1.75)\` + concentric radii), **Shadow-Border & dark 1px top specular catchlights**, **pure CSS refined glass strictly on overlays**, modern bilingual sans-serif (\`Geist Variable\` + \`Tone CJK Sans\`), **${stats.uiComponentCount}** atomic UI primitives, **${stats.modularSliceCount}** modular kits across **5 layers (L0–L4)**, **${stats.blockCount}** business Blocks, and **${components.length}** reusable exports.
+> AI-Native **Brand House Design System** for React 19 + Tailwind CSS v4 + \`@base-ui/react\` (zero Radix UI, pure CSS refined glass): **Radix Colors Sand 14-step warm-neutral surfaces**, **Flexoki 600/400 ink-calibrated accents** (90/9/1 color restraint, WCAG 2.1 AA light & dark), **Apple G² continuous squircle geometry** (\`--tone-corner-shape: superellipse(1.75)\` + concentric radii), **Shadow-Border & dark 1px top specular catchlights**, **pure CSS refined glass strictly on overlays**, modern bilingual sans-serif (\`Geist Variable\` + \`Tone CJK Sans\`), **${stats.uiComponentCount}** atomic UI primitives, **${l0LibDocs.length}** L0 runtime helpers, **${stats.modularSliceCount}** modular kits across **5 layers (L0–L4)**, **${stats.blockCount}** business Blocks, and **${components.length}** reusable exports.
 
 ## AI Agent Workflow (Read First)
 1. **Design Rules & Redlines**: Fetch [SKILL.md](${CANONICAL_ORIGIN}/packs/tone/SKILL.md) (append \`?cjk=1\` for CJK typography guardrails).
@@ -1155,8 +1301,11 @@ function buildToneLlmsTxt(
 4. **Zero Redundant Explanatory Copy, Subtitles & Captions (Show, Don't Tell)**: \`--tone-font-sans\` pairs \`Geist Variable\` with \`Tone CJK Sans\` (\`400/500/600\` weights, \`15px\` default body, \`tabular-nums\`; never Songti/serif or \`Cal Sans\`). **MUST NOT** add explanatory subtitles under headings, "how-it-looks" captions around canvases/cards, or instructional helper microcopy explaining obvious controls. Use concise 1–3 word noun labels only when needed — never filler sentences.
 5. **Tactile Micro-Physics & Accessibility**: Width-locked button loading, tactile press feedback (\`active:scale-[0.98]\`), double-ring \`:focus-visible\` (\`--tone-shadow-focus\`), explicit transitions (never \`transition-all\`), IME \`isComposing\` guards, and full \`prefers-reduced-motion\` support.
 
-## Foundations & Modular Kits (Markdown + Full Source)
+## Foundations & Modular Kits (${modularDocLines.length} Markdown Docs + Full Source)
 ${modularDocLines.join("\n")}
+
+## L0 Utilities & Runtime Helpers (${l0LibDocs.length} Markdown Docs + Full Source)
+${l0LibDocs.join("\n")}
 
 ## Atomic UI Components (${uiDocLines.length} Markdown Docs + Full Source)
 ${uiDocLines.join("\n")}
@@ -1234,14 +1383,19 @@ function buildToneShadcnRegistry(
   });
   const extensionsCode = assembleToneExtensions(TONE_MODULES_DIR, { includeBanner: false });
   const hasExtensions = Boolean(extensionsCode);
+  const primitivesCompatBarrel = buildTonePrimitivesCompatBarrel(
+    TONE_MODULES_DIR,
+    CANONICAL_ORIGIN
+  );
+  const extensionsCompatBarrel = buildToneExtensionsCompatBarrel(CANONICAL_ORIGIN);
 
   const baseItem = {
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
     name: "base",
     type: "registry:style",
-    title: "Tone UI Architectural Neutral & Physical Liquid Glass Base Tokens",
+    title: "Tone UI Architectural Neutral & Pure CSS Glass Base Tokens",
     description:
-      "Monochrome architectural studio CSS tokens (--tone-*), quiet stage & 40px optical grid utilities (.tone-stage, .tone-optical-grid), Apple-calibrated control tracks, achromatic glass fallbacks, ergonomic attributes, and Tailwind CSS v4 @theme inline bridge.",
+      "Monochrome architectural studio CSS tokens (--tone-*), quiet stage & 40px optical grid utilities (.tone-stage, .tone-optical-grid), Apple-calibrated control tracks, pure CSS refined glass & solid fallbacks, ergonomic attributes, and Tailwind CSS v4 @theme inline bridge.",
     dependencies: [],
     cssVars: {
       light: {
@@ -1294,13 +1448,13 @@ function buildToneShadcnRegistry(
       {
         path: "styles/tone-tokens.css",
         type: "registry:file",
-        target: "src/styles/tone-tokens.css",
+        target: "styles/tone-tokens.css",
         content: tokensCss,
       },
       {
         path: "styles/tone-tailwind.css",
         type: "registry:file",
-        target: "src/styles/tone-tailwind.css",
+        target: "styles/tone-tailwind.css",
         content: tailwindBridgeCss,
       },
     ],
@@ -1318,17 +1472,16 @@ function buildToneShadcnRegistry(
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
     name: "primitives",
     type: "registry:ui",
-    title: "Tone UI Physical WebGL2 Liquid Glass & Base UI Primitives",
+    title: "Tone UI Complete Primitives Compatibility Barrel",
     description:
-      "Physical WebGL2 Liquid Glass controls & overlays (clear 0-blur bevels, 3px radial glass cards, 38px sculptural dialogs, white-to-magnifying-droplet Switch/Slider/SegmentedControl/Tabs/SlideToConfirm) paired with razor-clean architectural neutral panels powered by @base-ui/react, ToneProgressiveBlur, opt-in Web Audio micro-acoustics, unified 1.5px optical icons, ToneProse, formatToneNumber, motion/react physics wrappers, multi-snap ToneSheet, 7 empty states, and 24 animated SVG icons.",
-    dependencies: ["@base-ui/react", "@react-symbols/icons", "lucide-react", "motion"],
-    registryDependencies: [`${baseUrl}/base.json`],
+      "Compatibility re-export barrel installing and re-exporting all canonical atomic Tone UI L0 helpers, pure CSS refined glass primitives, icons, and Base UI atomic components without duplicating React Contexts.",
+    dependencies: [] as string[],
+    registryDependencies: primitivesCompatBarrel.registryDependencies,
     files: [
       {
         path: "components/tone/primitives.tsx",
         type: "registry:ui",
-        target: "src/components/tone/primitives.tsx",
-        content: standalonePrimitivesCode,
+        content: primitivesCompatBarrel.content,
       },
     ],
     meta: {
@@ -1344,18 +1497,17 @@ function buildToneShadcnRegistry(
     name: "extensions",
     type: "registry:block",
     title:
-      "Tone UI Extensions (Fluid Tray/Pill, Editorial & Knowledge Suite, Layout Shells, Mobile/Desktop, 8-Step Charts, AI Studio & SaaS Patterns)",
+      "Tone UI Extensions Compatibility Barrel (Fluid, Editorial, Shells, Mobile, Charts, AI Studio & Patterns)",
     description:
-      "Fluid single-surface interactions (ToneFluidTray, ToneDynamicPill, ToneSelectionToolbar), brand portal & knowledge editing suite, page layout shells (ToneAppShell, TonePageHeader, ToneSettingsSection), mobile & desktop glass shells, 8-step pure-neutral & colorblind-safe SVG charts, AI Agent Studio components, and SaaS workspace patterns.",
-    dependencies: ["@react-symbols/icons", "lucide-react", "motion"],
-    registryDependencies: [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
+      "Compatibility re-export barrel installing and re-exporting canonical atomic L2–L3 Tone UI extension slices (fluid, editorial, shells, mobile, charts, ai, patterns) without duplicating modules or React Contexts.",
+    dependencies: [] as string[],
+    registryDependencies: extensionsCompatBarrel.registryDependencies,
     files: hasExtensions
       ? [
           {
             path: "components/tone/extensions.tsx",
             type: "registry:component",
-            target: "src/components/tone/extensions.tsx",
-            content: extensionsCode,
+            content: extensionsCompatBarrel.content,
           },
         ]
       : [],
@@ -1372,9 +1524,9 @@ function buildToneShadcnRegistry(
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
     name: "all",
     type: "registry:block",
-    title: "Tone UI Complete Physical Liquid Glass Design System",
+    title: "Tone UI Complete Architectural Design System",
     description:
-      "Installs Tone UI architectural monochrome CSS tokens, Tailwind v4 @theme inline bridge, @base-ui/react primitives with built-in idle-0-rAF WebGL2 Liquid Glass physics, progressive blur, 1.5px icons, 24 animated icons, fluid interactions, and production extensions.",
+      "Installs Tone UI architectural warm-neutral CSS tokens, Tailwind v4 @theme inline bridge, all atomic @base-ui/react primitives, pure CSS refined floating glass, 1.5px icons, 24 animated icons, fluid interactions, and production domain kits.",
     dependencies: ["@base-ui/react", "@react-symbols/icons", "lucide-react", "motion"],
     registryDependencies: [
       `${baseUrl}/base.json`,
@@ -1403,7 +1555,7 @@ function buildToneShadcnRegistry(
       {
         path: spec.path,
         type: spec.fileType ?? (spec.type === "registry:block" ? "registry:component" : spec.type),
-        target: spec.target,
+        ...(spec.target ? { target: spec.target } : {}),
         content: spec.content,
       },
     ],
@@ -1432,7 +1584,7 @@ function buildToneShadcnRegistry(
       {
         path: spec.path,
         type: spec.fileType ?? spec.type,
-        target: spec.target,
+        ...(spec.target ? { target: spec.target } : {}),
         content: spec.content,
       },
     ],
@@ -1465,10 +1617,10 @@ function buildToneShadcnRegistry(
       ...("registryDependencies" in item
         ? { registryDependencies: item.registryDependencies }
         : {}),
-      files: item.files.map((f) => ({
+      files: item.files.map((f: { path: string; type: string; target?: string }) => ({
         path: f.path,
         type: f.type,
-        target: f.target,
+        ...(f.target ? { target: f.target } : {}),
       })),
       meta: {
         layer: item.meta.layer,
@@ -1583,7 +1735,7 @@ function buildToneShadcnRegistry(
     architecture: {
       layers: {
         L0: "Architectural neutral canvas tokens, OKLCH theme variables, typography, icons, motion & utilities",
-        L1: "Lightweight Base UI atomic primitives with tactile spring physics (individual ui/*.json, zero WebGL)",
+        L1: "Lightweight Base UI atomic primitives with tactile spring physics (individual ui/*.json)",
         L2: "Pure CSS refined floating glass (ToneGlass), tactile controls, shells, mobile & fluid chrome",
         L3: "Vertical domain kits (AI Studio, SaaS Patterns, Charts, Data Grid, Editorial)",
         L4: "End-to-end data-driven production business Blocks",
@@ -1723,7 +1875,11 @@ function writePublicPackFiles(loaded: LoadedSystemPack): void {
     join(slugDir, "figma-variables.json"),
     `${JSON.stringify(buildFigmaVariables(system), null, 2)}\n`
   );
-  writeTextIfChanged(join(slugDir, "primitives.tsx"), system.primitivesCode);
+  const publishedPrimitivesCode =
+    slug === "tone" && existsSync(TONE_MODULES_DIR)
+      ? assembleTonePrimitives(TONE_MODULES_DIR, { includeShowcaseDefault: false })
+      : system.primitivesCode;
+  writeTextIfChanged(join(slugDir, "primitives.tsx"), publishedPrimitivesCode);
 
   for (const fileName of COMPANION_FILES) {
     const companionPath = join(slugDir, fileName);

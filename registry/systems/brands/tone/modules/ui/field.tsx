@@ -191,7 +191,7 @@ export interface ToneFieldProps extends Omit<React.HTMLAttributes<HTMLDivElement
   label?: React.ReactNode;
   hint?: React.ReactNode;
   description?: React.ReactNode;
-  error?: React.ReactNode | boolean | null;
+  error?: React.ReactNode;
   required?: boolean;
   optionalLabel?: string;
   disabled?: boolean;
@@ -238,7 +238,7 @@ export const ToneField = React.forwardRef<HTMLDivElement, ToneFieldProps>(functi
   const explicitError =
     error !== undefined && error !== null && typeof error !== "boolean" ? error : null;
   const resolvedError = explicitError ?? (error === false ? null : formError);
-  const isInvalid = Boolean(invalidProp ?? (Boolean(error) || Boolean(resolvedError)));
+  const isInvalid = invalidProp ?? (Boolean(error) || Boolean(resolvedError));
 
   const hasLabel = label !== undefined && label !== null;
   const labelId = hasLabel ? `${controlId}-label` : undefined;
@@ -261,7 +261,19 @@ export const ToneField = React.forwardRef<HTMLDivElement, ToneFieldProps>(functi
       disabled,
       required,
     }),
-    [controlId, name, labelId, hasLabel, descriptionId, errorId, describedBy, resolvedError, isInvalid, disabled, required]
+    [
+      controlId,
+      name,
+      labelId,
+      hasLabel,
+      descriptionId,
+      errorId,
+      describedBy,
+      resolvedError,
+      isInvalid,
+      disabled,
+      required,
+    ]
   );
 
   // Enhance a single direct child control (e.g. ToneSelect, ToneCombobox, ToneDatePicker) with
@@ -296,7 +308,8 @@ export const ToneField = React.forwardRef<HTMLDivElement, ToneFieldProps>(functi
 
   const showShorthandHeader =
     (label !== undefined && label !== null) || (hint !== undefined && hint !== null);
-  const showShorthandError = Boolean(resolvedError) && (label !== undefined || explicitError !== null);
+  const showShorthandError =
+    Boolean(resolvedError) && (label !== undefined || explicitError !== null);
 
   return (
     <ToneFieldContext.Provider value={ctxValue}>

@@ -48,14 +48,7 @@ export const ToneSpinner = React.forwardRef<HTMLSpanElement, ToneSpinnerProps>(f
         aria-hidden="true"
         className="tone-spinner shrink-0"
       >
-        <circle
-          cx="12"
-          cy="12"
-          r="9"
-          stroke="currentColor"
-          strokeWidth="2"
-          opacity="0.2"
-        />
+        <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" opacity="0.2" />
         <path
           d="M21 12a9 9 0 0 0-9-9"
           stroke="currentColor"

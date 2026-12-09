@@ -24,7 +24,12 @@ export const ToneSkeleton = React.forwardRef<HTMLDivElement, ToneSkeletonProps>(
     if (variant === "text") {
       const count = Math.max(1, Math.min(8, Math.round(lines)));
       return (
-        <div ref={ref} aria-hidden="true" className={toneCn("w-full space-y-2", className)} {...rest}>
+        <div
+          ref={ref}
+          aria-hidden="true"
+          className={toneCn("w-full space-y-2", className)}
+          {...rest}
+        >
           {Array.from({ length: count }, (_, idx) => (
             <div
               key={idx}

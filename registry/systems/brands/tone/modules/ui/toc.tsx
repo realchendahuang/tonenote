@@ -7,12 +7,7 @@ import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import {
-  triggerToneHaptic,
-  useReducedMotion,
-  useToneIsMobile,
-  useToneLocale,
-} from "../portal";
+import { triggerToneHaptic, useReducedMotion, useToneIsMobile, useToneLocale } from "../portal";
 import { ToneSheet } from "./sheet";
 
 export type ToneTocVariant = "rail" | "floating";
@@ -149,9 +144,7 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
   const items = itemsProp ?? scannedItems;
 
   const isControlled = controlledActiveId !== undefined;
-  const [internalActiveId, setInternalActiveId] = React.useState<string>(
-    () => items[0]?.id ?? ""
-  );
+  const [internalActiveId, setInternalActiveId] = React.useState<string>(() => items[0]?.id ?? "");
   const activeId = isControlled ? controlledActiveId : internalActiveId;
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
@@ -278,7 +271,7 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
   const resolvedTitle =
     title === null ? null : title !== undefined ? title : isZh ? "本页目录" : "On this page";
   const activeItem = items.find((i) => i.id === activeId) ?? items[0];
-  const useMobileBar = Boolean(forceMobileTrigger || (isMobile && mobileTrigger));
+  const useMobileBar = forceMobileTrigger || (isMobile && mobileTrigger);
 
   const renderOutlineList = (touch: boolean) => (
     <LayoutGroup id={`${tocId}-${touch ? "m" : "d"}`}>

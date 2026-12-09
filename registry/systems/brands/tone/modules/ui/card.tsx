@@ -82,9 +82,7 @@ export const ToneCard = React.forwardRef<HTMLDivElement, ToneCardProps>(function
             : "rounded-[var(--tone-radius-lg)]";
 
   const content = isGlass ? (
-    <ToneGlassTierContext.Provider value="vessel">
-      {children}
-    </ToneGlassTierContext.Provider>
+    <ToneGlassTierContext.Provider value="vessel">{children}</ToneGlassTierContext.Provider>
   ) : (
     children
   );
@@ -200,10 +198,7 @@ export const ToneCardContent = React.forwardRef<
   return (
     <div
       ref={ref}
-      className={toneCn(
-        "px-[var(--tone-card-p)] pb-[calc(var(--tone-card-p)*0.85)]",
-        className
-      )}
+      className={toneCn("px-[var(--tone-card-p)] pb-[calc(var(--tone-card-p)*0.85)]", className)}
       {...props}
     >
       {children}

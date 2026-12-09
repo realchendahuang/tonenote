@@ -47,9 +47,8 @@ function isActiveGroupItem(node: React.ReactNode): boolean {
 }
 
 /**
- * Related actions sharing ONE continuous WebGL2 Liquid Glass body (`attached={true}`) with crisp
- * hairline dividers so pointing at any item swells the whole lens — or a cohesive spaced row
- * (`attached={false}`) supporting optional SDF liquid bridge fusion (`cohesion`).
+ * Related actions sharing ONE continuous surface body (`attached={true}`) with crisp
+ * hairline dividers — or a cohesive spaced row (`attached={false}`).
  */
 export const ToneButtonGroup = React.forwardRef<HTMLDivElement, ToneButtonGroupProps>(
   function ToneButtonGroup(
@@ -130,7 +129,9 @@ export const ToneButtonGroup = React.forwardRef<HTMLDivElement, ToneButtonGroupP
               const hideDivider =
                 idx > 0 && (isActiveGroupItem(items[idx - 1]) || isActiveGroupItem(child));
               return (
-                <React.Fragment key={React.isValidElement(child) && child.key != null ? child.key : idx}>
+                <React.Fragment
+                  key={React.isValidElement(child) && child.key != null ? child.key : idx}
+                >
                   {idx > 0 && (
                     <span
                       aria-hidden="true"

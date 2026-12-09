@@ -25,6 +25,46 @@ export interface ToneBreadcrumbProps extends React.HTMLAttributes<HTMLElement> {
   className?: string;
 }
 
+function renderToneBreadcrumbItem(item: ToneBreadcrumbItem, isLast: boolean) {
+  const content = (
+    <span className="inline-flex items-center gap-1.5">
+      {item.icon && <span className="inline-flex shrink-0 opacity-75">{item.icon}</span>}
+      <span>{item.label}</span>
+    </span>
+  );
+
+  if (isLast) {
+    return (
+      <span aria-current="page" className="font-medium text-[var(--tone-ink)]">
+        {content}
+      </span>
+    );
+  }
+  if (item.href) {
+    return (
+      <a
+        href={item.href}
+        onClick={item.onClick}
+        className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1 py-0.5 text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+      >
+        {content}
+      </a>
+    );
+  }
+  if (item.onClick) {
+    return (
+      <button
+        type="button"
+        onClick={item.onClick}
+        className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1 py-0.5 text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+      >
+        {content}
+      </button>
+    );
+  }
+  return <span className="text-[var(--tone-ink-muted)]">{content}</span>;
+}
+
 export const ToneBreadcrumb = React.forwardRef<HTMLElement, ToneBreadcrumbProps>(
   function ToneBreadcrumb(
     {
@@ -40,8 +80,7 @@ export const ToneBreadcrumb = React.forwardRef<HTMLElement, ToneBreadcrumbProps>
   ) {
     const locale = useToneLocale(localeProp);
     const isZh = locale === "zh";
-    const shouldCollapse =
-      typeof maxItems === "number" && maxItems >= 3 && items.length > maxItems;
+    const shouldCollapse = typeof maxItems === "number" && maxItems >= 3 && items.length > maxItems;
 
     const visibleHead = shouldCollapse ? items.slice(0, 1) : items;
     const hiddenMiddle = shouldCollapse ? items.slice(1, items.length - (maxItems - 2)) : [];
@@ -56,46 +95,6 @@ export const ToneBreadcrumb = React.forwardRef<HTMLElement, ToneBreadcrumbProps>
         className="shrink-0 text-[var(--tone-ink-faint)]"
       />
     );
-
-    const renderCrumb = (item: ToneBreadcrumbItem, isLast: boolean) => {
-      const content = (
-        <span className="inline-flex items-center gap-1.5">
-          {item.icon && <span className="inline-flex shrink-0 opacity-75">{item.icon}</span>}
-          <span>{item.label}</span>
-        </span>
-      );
-
-      if (isLast) {
-        return (
-          <span aria-current="page" className="font-medium text-[var(--tone-ink)]">
-            {content}
-          </span>
-        );
-      }
-      if (item.href) {
-        return (
-          <a
-            href={item.href}
-            onClick={item.onClick}
-            className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1 py-0.5 text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-          >
-            {content}
-          </a>
-        );
-      }
-      if (item.onClick) {
-        return (
-          <button
-            type="button"
-            onClick={item.onClick}
-            className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1 py-0.5 text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-          >
-            {content}
-          </button>
-        );
-      }
-      return <span className="text-[var(--tone-ink-muted)]">{content}</span>;
-    };
 
     return (
       <nav
@@ -112,7 +111,7 @@ export const ToneBreadcrumb = React.forwardRef<HTMLElement, ToneBreadcrumbProps>
           return (
             <React.Fragment key={`${item.label}-${idx}`}>
               {idx > 0 && sepNode}
-              {renderCrumb(item, isLast)}
+              {renderToneBreadcrumbItem(item, isLast)}
             </React.Fragment>
           );
         })}
@@ -149,7 +148,7 @@ export const ToneBreadcrumb = React.forwardRef<HTMLElement, ToneBreadcrumbProps>
               return (
                 <React.Fragment key={`tail-${item.label}-${tIdx}`}>
                   {sepNode}
-                  {renderCrumb(item, isLast)}
+                  {renderToneBreadcrumbItem(item, isLast)}
                 </React.Fragment>
               );
             })}

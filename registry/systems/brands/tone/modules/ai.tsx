@@ -77,7 +77,12 @@ function normalizePct(value: number): number {
 
 function sanitizeAiSafeHref(raw?: string): string | undefined {
   if (!raw) return undefined;
-  const cleaned = raw.replace(/[\u0000-\u001F\u007F]+/g, "").trim();
+  let cleaned = "";
+  for (let i = 0; i < raw.length; i++) {
+    const code = raw.charCodeAt(i);
+    if (code >= 0x20 && code !== 0x7f) cleaned += raw[i];
+  }
+  cleaned = cleaned.trim();
   if (!cleaned) return undefined;
   if (
     cleaned.startsWith("#") ||
@@ -90,7 +95,11 @@ function sanitizeAiSafeHref(raw?: string): string | undefined {
   }
   try {
     const parsed = new URL(cleaned);
-    if (parsed.protocol === "http:" || parsed.protocol === "https:" || parsed.protocol === "mailto:") {
+    if (
+      parsed.protocol === "http:" ||
+      parsed.protocol === "https:" ||
+      parsed.protocol === "mailto:"
+    ) {
       return cleaned;
     }
   } catch {
@@ -100,7 +109,7 @@ function sanitizeAiSafeHref(raw?: string): string | undefined {
 }
 
 function safeAiJsonStringify(value: unknown, maxChars = 64_000): string {
-  const seen = new WeakSet<object>();
+  const seen = new WeakSet();
   try {
     const result = JSON.stringify(
       value,
@@ -121,7 +130,9 @@ function safeAiJsonStringify(value: unknown, maxChars = 64_000): string {
   } catch {
     try {
       const fallback = String(value);
-      return fallback.length > maxChars ? `${fallback.slice(0, maxChars)}\n… [truncated]` : fallback;
+      return fallback.length > maxChars
+        ? `${fallback.slice(0, maxChars)}\n… [truncated]`
+        : fallback;
     } catch {
       return "[Unserializable payload]";
     }
@@ -596,11 +607,7 @@ function computeWordDiffPair(
 
   let oldEnd = oldTokens.length;
   let newEnd = newTokens.length;
-  while (
-    oldEnd > prefix &&
-    newEnd > prefix &&
-    oldTokens[oldEnd - 1] === newTokens[newEnd - 1]
-  ) {
+  while (oldEnd > prefix && newEnd > prefix && oldTokens[oldEnd - 1] === newTokens[newEnd - 1]) {
     oldEnd -= 1;
     newEnd -= 1;
   }
@@ -630,9 +637,7 @@ function computeWordDiffPair(
   };
 }
 
-function computeInlineDiffMap(
-  lines: ReadonlyArray<ToneDiffLine>
-): Map<number, WordDiffSegment[]> {
+function computeInlineDiffMap(lines: ReadonlyArray<ToneDiffLine>): Map<number, WordDiffSegment[]> {
   const segMap = new Map<number, WordDiffSegment[]>();
   let i = 0;
   while (i < lines.length) {
@@ -1200,7 +1205,9 @@ export function ToneDiffViewer({
                           <div
                             style={{
                               backgroundColor:
-                                row.left?.kind === "del" ? "var(--tone-danger-soft)" : "transparent",
+                                row.left?.kind === "del"
+                                  ? "var(--tone-danger-soft)"
+                                  : "transparent",
                             }}
                             className="grid grid-cols-[36px_16px_minmax(0,1fr)] items-baseline px-2 py-0.5"
                           >
@@ -2095,7 +2102,6 @@ export function ToneAgentPlanCard({
   );
 }
 
-
 /* ==========================================================================
  * 4.7 ToneArtifactCanvas — Split / Dockable AI Artifact Collaboration Canvas
  * ========================================================================== */
@@ -2532,8 +2538,7 @@ export function ToneArtifactCanvas({
       data-streaming={streaming ? "true" : "false"}
       className={toneCn(
         "flex flex-col overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]",
-        isFullscreen &&
-          "fixed inset-4 z-[var(--tone-z-modal)] shadow-[var(--tone-shadow-lg)]",
+        isFullscreen && "fixed inset-4 z-[var(--tone-z-modal)] shadow-[var(--tone-shadow-lg)]",
         className
       )}
     >
@@ -2605,7 +2610,10 @@ export function ToneArtifactCanvas({
                   <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-md)]">
                     <div className="flex items-center justify-between border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-2">
                       <span
-                        style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
+                        style={{
+                          fontFamily: "var(--tone-font-mono)",
+                          fontSize: "var(--tone-text-2xs)",
+                        }}
                         className="tone-tabular text-[var(--tone-ink-faint)]"
                       >
                         390px
@@ -2615,7 +2623,10 @@ export function ToneArtifactCanvas({
                         className="h-1.5 w-14 rounded-full bg-[var(--tone-border-strong)]"
                       />
                       <span
-                        style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
+                        style={{
+                          fontFamily: "var(--tone-font-mono)",
+                          fontSize: "var(--tone-text-2xs)",
+                        }}
                         className="text-[var(--tone-ink-faint)]"
                       >
                         iOS
@@ -2910,11 +2921,7 @@ export function ToneChatThread({
       )}
     >
       <div className="sr-only" aria-live="polite" aria-atomic="true">
-        {streaming
-          ? isZh
-            ? "助手正在生成回复"
-            : "Assistant is generating a response"
-          : ""}
+        {streaming ? (isZh ? "助手正在生成回复" : "Assistant is generating a response") : ""}
       </div>
       <div
         ref={scrollRef}
@@ -2930,271 +2937,277 @@ export function ToneChatThread({
         )}
       >
         <div ref={contentRef} className="mx-auto flex w-full max-w-[740px] flex-col gap-5">
-          {messages.length === 0 ? (
-            emptyState ?? (
-              <div className="py-12 text-center">
-                <p
-                  style={{ fontSize: "var(--tone-text-sm)" }}
-                  className="text-[var(--tone-ink-muted)]"
-                >
-                  {isZh ? "开始一段新对话" : "Start a new conversation"}
-                </p>
-              </div>
-            )
-          ) : (
-            messages.map((msg, idx) => {
-              const isUser = msg.role === "user";
-              const isSystem = msg.role === "system";
-              const isMsgStreaming =
-                Boolean(msg.streaming) ||
-                (streaming && msg.role === "assistant" && idx === messages.length - 1);
-              const fb =
-                msg.feedback !== undefined ? msg.feedback : (internalFeedback[msg.id] ?? null);
-              const canRegenerate = Boolean(msg.onRegenerate || onRegenerate);
-              const showFooter =
-                !isSystem &&
-                (msg.branch ||
-                  (!isUser && (msg.copyText || canRegenerate || msg.actions || !isMsgStreaming)));
-
-              if (isSystem) {
-                return (
-                  <div key={msg.id} className="flex justify-center">
-                    <div
-                      style={{ fontSize: "var(--tone-text-xs)" }}
-                      className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 py-1 text-[var(--tone-ink-muted)]"
-                    >
-                      {msg.content}
-                    </div>
-                  </div>
-                );
-              }
-
-              return (
-                <article
-                  key={msg.id}
-                  data-role={msg.role}
-                  className={toneCn("flex flex-col gap-1.5", isUser ? "items-end" : "items-start")}
-                >
-                  {(msg.author || msg.timestamp) && (
-                    <div
-                      style={{ fontSize: "var(--tone-text-2xs)" }}
-                      className="flex items-center gap-2 px-1 text-[var(--tone-ink-faint)]"
-                    >
-                      {msg.author && (
-                        <span className="font-medium text-[var(--tone-ink-secondary)]">
-                          {msg.author}
-                        </span>
-                      )}
-                      {msg.timestamp && <span className="tone-tabular">{msg.timestamp}</span>}
-                    </div>
-                  )}
-
-                  {msg.meta && !isUser && <div className="w-full space-y-2">{msg.meta}</div>}
-
-                  <div
-                    className={toneCn(
-                      isUser
-                        ? "max-w-[85%] rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-bubble)] px-4 py-2.5 text-[var(--tone-ink)]"
-                        : "w-full text-[var(--tone-ink)]"
-                    )}
+          {messages.length === 0
+            ? (emptyState ?? (
+                <div className="py-12 text-center">
+                  <p
                     style={{ fontSize: "var(--tone-text-sm)" }}
+                    className="text-[var(--tone-ink-muted)]"
                   >
-                    {msg.content}
-                    {msg.status === "aborted" && !isMsgStreaming && (
+                    {isZh ? "开始一段新对话" : "Start a new conversation"}
+                  </p>
+                </div>
+              ))
+            : messages.map((msg, idx) => {
+                const isUser = msg.role === "user";
+                const isSystem = msg.role === "system";
+                const isMsgStreaming =
+                  Boolean(msg.streaming) ||
+                  (streaming && msg.role === "assistant" && idx === messages.length - 1);
+                const fb =
+                  msg.feedback !== undefined ? msg.feedback : (internalFeedback[msg.id] ?? null);
+                const canRegenerate = Boolean(msg.onRegenerate || onRegenerate);
+                const showFooter =
+                  !isSystem &&
+                  (msg.branch ||
+                    (!isUser && (msg.copyText || canRegenerate || msg.actions || !isMsgStreaming)));
+
+                if (isSystem) {
+                  return (
+                    <div key={msg.id} className="flex justify-center">
                       <div
                         style={{ fontSize: "var(--tone-text-xs)" }}
-                        className="mt-2 inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 text-[var(--tone-ink-muted)]"
+                        className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 py-1 text-[var(--tone-ink-muted)]"
                       >
-                        <span>{isZh ? "已中止生成" : "Generation stopped"}</span>
+                        {msg.content}
                       </div>
+                    </div>
+                  );
+                }
+
+                return (
+                  <article
+                    key={msg.id}
+                    data-role={msg.role}
+                    className={toneCn(
+                      "flex flex-col gap-1.5",
+                      isUser ? "items-end" : "items-start"
                     )}
-                    {(msg.status === "error" || msg.error) && !isMsgStreaming && (
-                      <div
-                        role="alert"
-                        style={{ fontSize: "var(--tone-text-xs)" }}
-                        className="mt-2 flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)] px-3 py-2 text-[var(--tone-danger-ink)]"
-                      >
-                        <AlertCircle
-                          size={14}
-                          strokeWidth={TONE_ICON_STROKE}
-                          absoluteStrokeWidth
-                          className="shrink-0"
-                        />
-                        <span className="min-w-0 flex-1 break-words">
-                          {msg.error ?? (isZh ? "生成失败，请重试。" : "Generation failed. Please retry.")}
-                        </span>
-                      </div>
-                    )}
-                    {isMsgStreaming && (
+                  >
+                    {(msg.author || msg.timestamp) && (
                       <div
                         style={{ fontSize: "var(--tone-text-2xs)" }}
-                        className="mt-2 flex flex-wrap items-center gap-2 text-[var(--tone-accent-ink)]"
+                        className="flex items-center gap-2 px-1 text-[var(--tone-ink-faint)]"
                       >
-                        <span className="inline-flex items-center gap-1.5">
-                          <span
-                            className={toneCn(
-                              "h-1.5 w-1.5 rounded-full bg-[var(--tone-accent)]",
-                              !reduced && "animate-pulse"
-                            )}
-                          />
-                          <span className="tone-shimmer-text font-medium">
-                            {isZh ? "正在生成…" : "Generating…"}
+                        {msg.author && (
+                          <span className="font-medium text-[var(--tone-ink-secondary)]">
+                            {msg.author}
                           </span>
-                        </span>
-                        {onStop && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              triggerToneHaptic("impact-light");
-                              triggerToneSound("tick");
-                              onStop();
-                            }}
-                            style={{ fontSize: "var(--tone-text-2xs)" }}
-                            className="tone-focus tone-pressable inline-flex h-6 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
-                          >
-                            <Square size={9} fill="currentColor" strokeWidth={0} />
-                            <span>{resolvedStopLabel}</span>
-                          </button>
                         )}
+                        {msg.timestamp && <span className="tone-tabular">{msg.timestamp}</span>}
                       </div>
                     )}
-                  </div>
 
-                  {showFooter && (
-                    <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
-                      {/* Message Version Branch Switcher */}
-                      {msg.branch && msg.branch.total > 1 && (
+                    {msg.meta && !isUser && <div className="w-full space-y-2">{msg.meta}</div>}
+
+                    <div
+                      className={toneCn(
+                        isUser
+                          ? "max-w-[85%] rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-bubble)] px-4 py-2.5 text-[var(--tone-ink)]"
+                          : "w-full text-[var(--tone-ink)]"
+                      )}
+                      style={{ fontSize: "var(--tone-text-sm)" }}
+                    >
+                      {msg.content}
+                      {msg.status === "aborted" && !isMsgStreaming && (
                         <div
-                          role="group"
-                          aria-label={isZh ? "消息分支版本" : "Message branch versions"}
-                          className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-1"
+                          style={{ fontSize: "var(--tone-text-xs)" }}
+                          className="mt-2 inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 text-[var(--tone-ink-muted)]"
                         >
-                          <button
-                            type="button"
-                            disabled={msg.branch.current <= 1}
-                            aria-label={isZh ? "上一版本" : "Previous branch"}
-                            onClick={() => {
-                              if (!msg.branch || msg.branch.current <= 1) return;
-                              triggerToneHaptic("selection");
-                              triggerToneSound("tick");
-                              msg.branch.onPrev?.();
-                              msg.branch.onChange?.(msg.branch.current - 1);
-                            }}
-                            className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35"
-                          >
-                            <ChevronLeft
-                              size={12}
-                              strokeWidth={TONE_ICON_STROKE}
-                              absoluteStrokeWidth
-                            />
-                          </button>
-                          <span
-                            style={{
-                              fontFamily: "var(--tone-font-mono)",
-                              fontSize: "var(--tone-text-2xs)",
-                            }}
-                            className="tone-tabular px-1 font-medium text-[var(--tone-ink-secondary)]"
-                          >
-                            {msg.branch.current} / {msg.branch.total}
-                          </span>
-                          <button
-                            type="button"
-                            disabled={msg.branch.current >= msg.branch.total}
-                            aria-label={isZh ? "下一版本" : "Next branch"}
-                            onClick={() => {
-                              if (!msg.branch || msg.branch.current >= msg.branch.total) return;
-                              triggerToneHaptic("selection");
-                              triggerToneSound("tick");
-                              msg.branch.onNext?.();
-                              msg.branch.onChange?.(msg.branch.current + 1);
-                            }}
-                            className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35"
-                          >
-                            <ChevronRight
-                              size={12}
-                              strokeWidth={TONE_ICON_STROKE}
-                              absoluteStrokeWidth
-                            />
-                          </button>
+                          <span>{isZh ? "已中止生成" : "Generation stopped"}</span>
                         </div>
                       )}
-
-                      {!isUser && !isMsgStreaming && (
-                        <>
-                          {msg.copyText && (
-                            <ToneCopyButton
-                              value={msg.copyText}
-                              label={isZh ? "复制" : "Copy"}
-                              copiedLabel={isZh ? "已复制" : "Copied"}
-                              variant="ghost"
-                              size="sm"
+                      {(msg.status === "error" || msg.error) && !isMsgStreaming && (
+                        <div
+                          role="alert"
+                          style={{ fontSize: "var(--tone-text-xs)" }}
+                          className="mt-2 flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)] px-3 py-2 text-[var(--tone-danger-ink)]"
+                        >
+                          <AlertCircle
+                            size={14}
+                            strokeWidth={TONE_ICON_STROKE}
+                            absoluteStrokeWidth
+                            className="shrink-0"
+                          />
+                          <span className="min-w-0 flex-1 break-words">
+                            {msg.error ??
+                              (isZh ? "生成失败，请重试。" : "Generation failed. Please retry.")}
+                          </span>
+                        </div>
+                      )}
+                      {isMsgStreaming && (
+                        <div
+                          style={{ fontSize: "var(--tone-text-2xs)" }}
+                          className="mt-2 flex flex-wrap items-center gap-2 text-[var(--tone-accent-ink)]"
+                        >
+                          <span className="inline-flex items-center gap-1.5">
+                            <span
+                              className={toneCn(
+                                "h-1.5 w-1.5 rounded-full bg-[var(--tone-accent)]",
+                                !reduced && "animate-pulse"
+                              )}
                             />
-                          )}
-
-                          <button
-                            type="button"
-                            aria-pressed={fb === "up"}
-                            aria-label={isZh ? "有帮助" : "Helpful"}
-                            onClick={() => handleFeedbackToggle(msg, "up")}
-                            className={toneCn(
-                              "tone-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-colors duration-[var(--tone-dur-micro)]",
-                              fb === "up"
-                                ? "bg-[var(--tone-success-soft)] text-[var(--tone-success-ink)]"
-                                : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                            )}
-                          >
-                            <ThumbsUp size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                          </button>
-
-                          <button
-                            type="button"
-                            aria-pressed={fb === "down"}
-                            aria-label={isZh ? "无帮助" : "Not helpful"}
-                            onClick={() => handleFeedbackToggle(msg, "down")}
-                            className={toneCn(
-                              "tone-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-colors duration-[var(--tone-dur-micro)]",
-                              fb === "down"
-                                ? "bg-[var(--tone-danger-soft)] text-[var(--tone-danger-ink)]"
-                                : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                            )}
-                          >
-                            <ThumbsDown
-                              size={13}
-                              strokeWidth={TONE_ICON_STROKE}
-                              absoluteStrokeWidth
-                            />
-                          </button>
-
-                          {canRegenerate && (
+                            <span className="tone-shimmer-text font-medium">
+                              {isZh ? "正在生成…" : "Generating…"}
+                            </span>
+                          </span>
+                          {onStop && (
                             <button
                               type="button"
                               onClick={() => {
+                                triggerToneHaptic("impact-light");
+                                triggerToneSound("tick");
+                                onStop();
+                              }}
+                              style={{ fontSize: "var(--tone-text-2xs)" }}
+                              className="tone-focus tone-pressable inline-flex h-6 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+                            >
+                              <Square size={9} fill="currentColor" strokeWidth={0} />
+                              <span>{resolvedStopLabel}</span>
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    {showFooter && (
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+                        {/* Message Version Branch Switcher */}
+                        {msg.branch && msg.branch.total > 1 && (
+                          <div
+                            role="group"
+                            aria-label={isZh ? "消息分支版本" : "Message branch versions"}
+                            className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-1"
+                          >
+                            <button
+                              type="button"
+                              disabled={msg.branch.current <= 1}
+                              aria-label={isZh ? "上一版本" : "Previous branch"}
+                              onClick={() => {
+                                if (!msg.branch || msg.branch.current <= 1) return;
                                 triggerToneHaptic("selection");
                                 triggerToneSound("tick");
-                                msg.onRegenerate?.();
-                                onRegenerate?.(msg.id);
+                                msg.branch.onPrev?.();
+                                msg.branch.onChange?.(msg.branch.current - 1);
                               }}
-                              style={{ fontSize: "var(--tone-text-xs)" }}
-                              className="tone-focus inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-2 text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                              className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35"
                             >
-                              <RotateCcw
+                              <ChevronLeft
                                 size={12}
                                 strokeWidth={TONE_ICON_STROKE}
                                 absoluteStrokeWidth
                               />
-                              <span>{isZh ? "重新生成" : "Regenerate"}</span>
                             </button>
-                          )}
+                            <span
+                              style={{
+                                fontFamily: "var(--tone-font-mono)",
+                                fontSize: "var(--tone-text-2xs)",
+                              }}
+                              className="tone-tabular px-1 font-medium text-[var(--tone-ink-secondary)]"
+                            >
+                              {msg.branch.current} / {msg.branch.total}
+                            </span>
+                            <button
+                              type="button"
+                              disabled={msg.branch.current >= msg.branch.total}
+                              aria-label={isZh ? "下一版本" : "Next branch"}
+                              onClick={() => {
+                                if (!msg.branch || msg.branch.current >= msg.branch.total) return;
+                                triggerToneHaptic("selection");
+                                triggerToneSound("tick");
+                                msg.branch.onNext?.();
+                                msg.branch.onChange?.(msg.branch.current + 1);
+                              }}
+                              className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35"
+                            >
+                              <ChevronRight
+                                size={12}
+                                strokeWidth={TONE_ICON_STROKE}
+                                absoluteStrokeWidth
+                              />
+                            </button>
+                          </div>
+                        )}
 
-                          {msg.actions}
-                        </>
-                      )}
-                    </div>
-                  )}
-                </article>
-              );
-            })
-          )}
+                        {!isUser && !isMsgStreaming && (
+                          <>
+                            {msg.copyText && (
+                              <ToneCopyButton
+                                value={msg.copyText}
+                                label={isZh ? "复制" : "Copy"}
+                                copiedLabel={isZh ? "已复制" : "Copied"}
+                                variant="ghost"
+                                size="sm"
+                              />
+                            )}
+
+                            <button
+                              type="button"
+                              aria-pressed={fb === "up"}
+                              aria-label={isZh ? "有帮助" : "Helpful"}
+                              onClick={() => handleFeedbackToggle(msg, "up")}
+                              className={toneCn(
+                                "tone-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-colors duration-[var(--tone-dur-micro)]",
+                                fb === "up"
+                                  ? "bg-[var(--tone-success-soft)] text-[var(--tone-success-ink)]"
+                                  : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                              )}
+                            >
+                              <ThumbsUp
+                                size={13}
+                                strokeWidth={TONE_ICON_STROKE}
+                                absoluteStrokeWidth
+                              />
+                            </button>
+
+                            <button
+                              type="button"
+                              aria-pressed={fb === "down"}
+                              aria-label={isZh ? "无帮助" : "Not helpful"}
+                              onClick={() => handleFeedbackToggle(msg, "down")}
+                              className={toneCn(
+                                "tone-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-colors duration-[var(--tone-dur-micro)]",
+                                fb === "down"
+                                  ? "bg-[var(--tone-danger-soft)] text-[var(--tone-danger-ink)]"
+                                  : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                              )}
+                            >
+                              <ThumbsDown
+                                size={13}
+                                strokeWidth={TONE_ICON_STROKE}
+                                absoluteStrokeWidth
+                              />
+                            </button>
+
+                            {canRegenerate && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  triggerToneHaptic("selection");
+                                  triggerToneSound("tick");
+                                  msg.onRegenerate?.();
+                                  onRegenerate?.(msg.id);
+                                }}
+                                style={{ fontSize: "var(--tone-text-xs)" }}
+                                className="tone-focus inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-2 text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                              >
+                                <RotateCcw
+                                  size={12}
+                                  strokeWidth={TONE_ICON_STROKE}
+                                  absoluteStrokeWidth
+                                />
+                                <span>{isZh ? "重新生成" : "Regenerate"}</span>
+                              </button>
+                            )}
+
+                            {msg.actions}
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </article>
+                );
+              })}
         </div>
       </div>
 
@@ -3208,7 +3221,12 @@ export function ToneChatThread({
             exit={
               reduced
                 ? { opacity: 0 }
-                : { opacity: 0, y: 8, scale: 0.94, transition: { duration: 0.12, ease: TONE_EASE_OUT } }
+                : {
+                    opacity: 0,
+                    y: 8,
+                    scale: 0.94,
+                    transition: { duration: 0.12, ease: TONE_EASE_OUT },
+                  }
             }
             transition={reduced ? { duration: 0.08 } : TONE_SPRING_SNAPPY}
             className="pointer-events-none absolute inset-x-0 bottom-3.5 z-10 flex justify-center px-4"
@@ -3776,7 +3794,11 @@ export function ToneToolCallCard({
                           aria-label={isZh ? "新窗口打开" : "Open URL"}
                           className="tone-focus rounded-[var(--tone-radius-sm)] p-0.5 text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                         >
-                          <ArrowUpRight size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                          <ArrowUpRight
+                            size={12}
+                            strokeWidth={TONE_ICON_STROKE}
+                            absoluteStrokeWidth
+                          />
                         </a>
                       )}
                     </div>
@@ -4026,7 +4048,10 @@ export function ToneContextTray({
         if (item.priority === "low" && !item.pinned) lowPriorityCount += 1;
       }
     }
-    const pct = Math.max(0, Math.min(100, Math.round((activeTokens / Math.max(1, maxTokens)) * 100)));
+    const pct = Math.max(
+      0,
+      Math.min(100, Math.round((activeTokens / Math.max(1, maxTokens)) * 100))
+    );
     return { activeTokens, byCategory, pct, lowPriorityCount };
   }, [items, maxTokens]);
 
@@ -4529,7 +4554,7 @@ export function ToneAgentGraph({
 
   const selectedId = controlledSelected !== undefined ? controlledSelected : internalSelectedId;
   const selectedNode = React.useMemo(
-    () => (selectedId ? nodes.find((n) => n.id === selectedId) ?? null : null),
+    () => (selectedId ? (nodes.find((n) => n.id === selectedId) ?? null) : null),
     [nodes, selectedId]
   );
 
@@ -4634,10 +4659,7 @@ export function ToneAgentGraph({
 
       {/* Scrollable DAG Canvas */}
       <div className="tone-scrollbar overflow-auto bg-[var(--tone-bg-recessed)] p-2">
-        <div
-          style={{ width: scaledW, height: scaledH }}
-          className="relative mx-auto"
-        >
+        <div style={{ width: scaledW, height: scaledH }} className="relative mx-auto">
           <div
             style={{
               width: layout.width,
@@ -4800,9 +4822,7 @@ export function ToneAgentGraph({
                   }}
                   className={toneCn(
                     "tone-focus absolute flex cursor-pointer flex-col justify-between rounded-[var(--tone-radius-lg)] border bg-[var(--tone-bg-surface)] px-3 py-2 text-left transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)]",
-                    isSelected
-                      ? "shadow-[var(--tone-shadow-sm)]"
-                      : "shadow-[var(--tone-shadow-xs)]"
+                    isSelected ? "shadow-[var(--tone-shadow-sm)]" : "shadow-[var(--tone-shadow-xs)]"
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -4842,7 +4862,9 @@ export function ToneAgentGraph({
                     className="tone-tabular flex items-center justify-between gap-2 text-[var(--tone-ink-faint)]"
                   >
                     <span>{dur ?? node.status}</span>
-                    {node.tokens !== undefined && <span>{formatCompactTokens(node.tokens)} tok</span>}
+                    {node.tokens !== undefined && (
+                      <span>{formatCompactTokens(node.tokens)} tok</span>
+                    )}
                   </div>
                 </button>
               );

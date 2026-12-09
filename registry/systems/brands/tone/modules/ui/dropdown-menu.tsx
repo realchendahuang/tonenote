@@ -55,7 +55,9 @@ export function renderToneMobileMenuSheetItems(
   const renderRows = (list: ReadonlyArray<ToneDropdownMenuItem>, depth = 0): React.ReactNode =>
     list.map((item, idx) => {
       if (item.type === "separator") {
-        return <div key={item.id ?? `msep-${depth}-${idx}`} className="h-px bg-[var(--tone-border)]" />;
+        return (
+          <div key={item.id ?? `msep-${depth}-${idx}`} className="h-px bg-[var(--tone-border)]" />
+        );
       }
       if (item.type === "label") {
         return (
@@ -100,7 +102,10 @@ export function renderToneMobileMenuSheetItems(
       }
       if (item.type === "radio-group" && item.options && item.options.length > 0) {
         return (
-          <div key={item.id ?? `mrg-${depth}-${idx}`} className="divide-y divide-[var(--tone-border-subtle)]">
+          <div
+            key={item.id ?? `mrg-${depth}-${idx}`}
+            className="divide-y divide-[var(--tone-border-subtle)]"
+          >
             {item.label && (
               <div className="bg-[var(--tone-bg-subtle)] px-4 py-1.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]">
                 {item.label}
@@ -126,7 +131,12 @@ export function renderToneMobileMenuSheetItems(
                     <span className="truncate">{opt.label}</span>
                   </span>
                   {selected && (
-                    <Check size={15} strokeWidth={1.5} absoluteStrokeWidth className="shrink-0 text-[var(--tone-ink)]" />
+                    <Check
+                      size={15}
+                      strokeWidth={1.5}
+                      absoluteStrokeWidth
+                      className="shrink-0 text-[var(--tone-ink)]"
+                    />
                   )}
                 </button>
               );
@@ -136,7 +146,10 @@ export function renderToneMobileMenuSheetItems(
       }
       if (item.children && item.children.length > 0) {
         return (
-          <div key={item.id ?? `msub-${depth}-${idx}`} className="divide-y divide-[var(--tone-border-subtle)]">
+          <div
+            key={item.id ?? `msub-${depth}-${idx}`}
+            className="divide-y divide-[var(--tone-border-subtle)]"
+          >
             {item.label && (
               <div className="bg-[var(--tone-bg-subtle)] px-4 py-1.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]">
                 {item.label}
@@ -413,7 +426,7 @@ export function ToneDropdownMenu({
   const isMobile = useToneIsMobile();
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
-  const useSheet = Boolean(forceMobileSheet || (mobileSheet && isMobile));
+  const useSheet = forceMobileSheet || (mobileSheet && isMobile);
   const isControlled = controlledOpen !== undefined;
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
   const resolvedOpen = isControlled ? controlledOpen : uncontrolledOpen;
@@ -427,30 +440,30 @@ export function ToneDropdownMenu({
   const triggerSpec = resolveBaseUiButtonTrigger(trigger);
 
   if (useSheet) {
-    const wrappedTrigger = React.isValidElement(trigger)
-      ? React.cloneElement(trigger as React.ReactElement<{ onClick?: React.MouseEventHandler }>, {
-          onClick: (e: React.MouseEvent) => {
-            const orig = (trigger.props as { onClick?: React.MouseEventHandler }).onClick;
-            orig?.(e);
-            if (!e.defaultPrevented) setOpen(true);
-          },
-        })
-      : (
-          <span
-            role="button"
-            tabIndex={0}
-            onClick={() => setOpen(true)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                setOpen(true);
-              }
-            }}
-            className="inline-flex cursor-pointer"
-          >
-            {trigger}
-          </span>
-        );
+    const wrappedTrigger = React.isValidElement(trigger) ? (
+      React.cloneElement(trigger as React.ReactElement<{ onClick?: React.MouseEventHandler }>, {
+        onClick: (e: React.MouseEvent) => {
+          const orig = (trigger.props as { onClick?: React.MouseEventHandler }).onClick;
+          orig?.(e);
+          if (!e.defaultPrevented) setOpen(true);
+        },
+      })
+    ) : (
+      <span
+        role="button"
+        tabIndex={0}
+        onClick={() => setOpen(true)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setOpen(true);
+          }
+        }}
+        className="inline-flex cursor-pointer"
+      >
+        {trigger}
+      </span>
+    );
 
     return (
       <span className={toneCn("inline-flex", className)}>

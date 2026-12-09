@@ -7,8 +7,20 @@ import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
 import { ToneGlassSurfaceContext } from "../glass";
 import { TONE_ICON_STROKE } from "../icons";
-import { TONE_EASE_DRAWER, TONE_EASE_OUT, TONE_REDUCED_TRANSITION, TONE_SPRING_FLUID } from "../motion-tokens";
-import { TonePortal, TonePortalContext, triggerToneHaptic, useDialogA11y, useReducedMotion, useToneLocale } from "../portal";
+import {
+  TONE_EASE_DRAWER,
+  TONE_EASE_OUT,
+  TONE_REDUCED_TRANSITION,
+  TONE_SPRING_FLUID,
+} from "../motion-tokens";
+import {
+  TonePortal,
+  TonePortalContext,
+  triggerToneHaptic,
+  useDialogA11y,
+  useReducedMotion,
+  useToneLocale,
+} from "../portal";
 import { ToneButton } from "./button";
 
 let toneScaleBgCount = 0;
@@ -294,72 +306,76 @@ export function ToneSheet({
           }}
           className={`tone-modal-scrim ${contained ? "absolute" : "fixed"} inset-0 flex antialiased ${layoutClass}`}
         >
-            <motion.div
-              ref={panelRef}
-              tabIndex={-1}
-              data-tone-glass-skip=""
-              data-tone-glass-host=""
-              data-tone-glass-shadow="css"
-              data-tone-glass-preset="dialog"
-              data-tone-glass-surface="true"
-              data-snap-point={activeSnapFraction !== undefined ? String(activeSnapFraction) : undefined}
-              initial={initialMotion}
-              animate={animateMotion}
-              exit={exitMotion}
-              transition={
-                reduced
-                  ? TONE_REDUCED_TRANSITION
-                  : sortedSnaps.length > 0
-                    ? TONE_SPRING_FLUID
-                    : { duration: 0.32, ease: TONE_EASE_DRAWER }
-              }
-              drag={isBottom && !reduced && (closeOnBackdropClick || sortedSnaps.length > 1) ? "y" : false}
-              dragListener={false}
-              dragControls={dragControls}
-              dragConstraints={sortedSnaps.length > 1 ? { top: -240, bottom: 0 } : { top: 0 }}
-              dragElastic={{ top: sortedSnaps.length > 1 ? 0.2 : 0.05, bottom: 0.45 }}
-              dragSnapToOrigin
-              onDragEnd={(_, info) => {
-                if (!isBottom) return;
-                if (sortedSnaps.length > 0) {
-                  const vh = typeof window !== "undefined" ? Math.max(320, window.innerHeight) : 800;
-                  const currentFrac = activeSnapFraction ?? sortedSnaps[0]!;
-                  const projectedDeltaY = info.offset.y + info.velocity.y * 0.16;
-                  const dismissRequested =
-                    closeOnBackdropClick &&
-                    ((snapIdx === 0 && (info.offset.y > 90 || info.velocity.y > 420)) ||
-                      info.velocity.y > 950 ||
-                      currentFrac - projectedDeltaY / vh < sortedSnaps[0]! * 0.55);
-                  if (dismissRequested) {
-                    onClose();
-                    return;
-                  }
-                  const targetFrac = currentFrac - projectedDeltaY / vh;
-                  let bestIdx = snapIdx;
-                  let bestDist = Infinity;
-                  sortedSnaps.forEach((s, i) => {
-                    const d = Math.abs(s - targetFrac);
-                    if (d < bestDist) {
-                      bestDist = d;
-                      bestIdx = i;
-                    }
-                  });
-                  commitSnapIdx(bestIdx);
+          <motion.div
+            ref={panelRef}
+            tabIndex={-1}
+            data-tone-glass-skip=""
+            data-tone-glass-host=""
+            data-tone-glass-shadow="css"
+            data-tone-glass-preset="dialog"
+            data-tone-glass-surface="true"
+            data-snap-point={
+              activeSnapFraction !== undefined ? String(activeSnapFraction) : undefined
+            }
+            initial={initialMotion}
+            animate={animateMotion}
+            exit={exitMotion}
+            transition={
+              reduced
+                ? TONE_REDUCED_TRANSITION
+                : sortedSnaps.length > 0
+                  ? TONE_SPRING_FLUID
+                  : { duration: 0.32, ease: TONE_EASE_DRAWER }
+            }
+            drag={
+              isBottom && !reduced && (closeOnBackdropClick || sortedSnaps.length > 1) ? "y" : false
+            }
+            dragListener={false}
+            dragControls={dragControls}
+            dragConstraints={sortedSnaps.length > 1 ? { top: -240, bottom: 0 } : { top: 0 }}
+            dragElastic={{ top: sortedSnaps.length > 1 ? 0.2 : 0.05, bottom: 0.45 }}
+            dragSnapToOrigin
+            onDragEnd={(_, info) => {
+              if (!isBottom) return;
+              if (sortedSnaps.length > 0) {
+                const vh = typeof window !== "undefined" ? Math.max(320, window.innerHeight) : 800;
+                const currentFrac = activeSnapFraction ?? sortedSnaps[0]!;
+                const projectedDeltaY = info.offset.y + info.velocity.y * 0.16;
+                const dismissRequested =
+                  closeOnBackdropClick &&
+                  ((snapIdx === 0 && (info.offset.y > 90 || info.velocity.y > 420)) ||
+                    info.velocity.y > 950 ||
+                    currentFrac - projectedDeltaY / vh < sortedSnaps[0]! * 0.55);
+                if (dismissRequested) {
+                  onClose();
                   return;
                 }
-                if (closeOnBackdropClick && (info.offset.y > 90 || info.velocity.y > 400)) {
-                  onClose();
-                }
-              }}
-              onClick={(e) => e.stopPropagation()}
-              className={toneCn(
-                "tone-glass-floating relative flex flex-col overflow-visible text-[var(--tone-ink)] outline-none",
-                panelShapeClass,
-                className
-              )}
-            >
-              <div className="relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden rounded-[inherit]">
-                <ToneGlassSurfaceContext.Provider value={true}>
+                const targetFrac = currentFrac - projectedDeltaY / vh;
+                let bestIdx = snapIdx;
+                let bestDist = Infinity;
+                sortedSnaps.forEach((s, i) => {
+                  const d = Math.abs(s - targetFrac);
+                  if (d < bestDist) {
+                    bestDist = d;
+                    bestIdx = i;
+                  }
+                });
+                commitSnapIdx(bestIdx);
+                return;
+              }
+              if (closeOnBackdropClick && (info.offset.y > 90 || info.velocity.y > 400)) {
+                onClose();
+              }
+            }}
+            onClick={(e) => e.stopPropagation()}
+            className={toneCn(
+              "tone-glass-floating relative flex flex-col overflow-visible text-[var(--tone-ink)] outline-none",
+              panelShapeClass,
+              className
+            )}
+          >
+            <div className="relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden rounded-[inherit]">
+              <ToneGlassSurfaceContext.Provider value={true}>
                 {isBottom && (
                   <div
                     onPointerDown={(e) => {
@@ -379,7 +395,11 @@ export function ToneSheet({
                       className="h-1 w-9 rounded-full bg-[var(--tone-border-strong)]"
                     />
                     {sortedSnaps.length > 1 && (
-                      <div className="flex items-center gap-0.5" role="group" aria-label={isZh ? "抽屉高度档位" : "Sheet snap points"}>
+                      <div
+                        className="flex items-center gap-0.5"
+                        role="group"
+                        aria-label={isZh ? "抽屉高度档位" : "Sheet snap points"}
+                      >
                         {sortedSnaps.map((snap, idx) => (
                           <button
                             key={snap}
@@ -515,12 +535,12 @@ export function ToneSheet({
                     {footer}
                   </div>
                 )}
-                </ToneGlassSurfaceContext.Provider>
-              </div>
-            </motion.div>
+              </ToneGlassSurfaceContext.Provider>
+            </div>
           </motion.div>
-        )}
-      </AnimatePresence>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 
   if (contained) {

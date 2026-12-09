@@ -56,7 +56,11 @@ export function ToneTransitionPanel({
     <motion.div
       animate={{ height: reduced ? "auto" : height }}
       transition={reduced ? TONE_REDUCED_TRANSITION : { duration: 0.3, ease: TONE_EASE_DRAWER }}
-      className={toneCn("relative", isAnimating ? "overflow-hidden" : "overflow-visible", className)}
+      className={toneCn(
+        "relative",
+        isAnimating ? "overflow-hidden" : "overflow-visible",
+        className
+      )}
     >
       <div ref={innerRef}>
         <AnimatePresence

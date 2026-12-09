@@ -205,7 +205,7 @@ const STREAM_SAMPLE_ZH = `### 流式文档渲染
 
 边缘连接池已切换至 \`WAL\` 单写者模式，跨区域查询延迟显著下降：
 
-- 已生成 \`registry.json\`（104 项资产）
+- 已生成 \`registry.json\`（124 项资产）
 - 已校验 \`manifest.json\`（全量类型安全）
 - 12 区域冷启动 P99 由 \`218 ms\` 降至 \`34 ms\`
 
@@ -217,7 +217,7 @@ const STREAM_SAMPLE_EN = `### Streaming Markdown
 
 Edge connection pools now run single-writer \`WAL\` leases with zero read blocking:
 
-- Compiled \`registry.json\` (104 verified items)
+- Compiled \`registry.json\` (124 verified items)
 - Audited \`manifest.json\` strict prop signatures
 - Reduced 12-region P99 latency from \`218 ms\` to \`34 ms\`
 

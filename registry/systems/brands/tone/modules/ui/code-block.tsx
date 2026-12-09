@@ -421,13 +421,19 @@ function inferCodeLanguage(tab?: ToneCodeTab, fallback?: ToneCodeLanguage): Tone
   ) {
     return "bash";
   }
-  if (label.endsWith(".ts") || label.endsWith(".tsx") || label.endsWith(".jsx") || label.endsWith(".js")) {
+  if (
+    label.endsWith(".ts") ||
+    label.endsWith(".tsx") ||
+    label.endsWith(".jsx") ||
+    label.endsWith(".js")
+  ) {
     return "tsx";
   }
   const sample = (tab?.code ?? "").trimStart();
   if (sample.startsWith("diff --git") || /^@@\s+-\d+/.test(sample)) return "diff";
   if (sample.startsWith("{") || sample.startsWith("[")) return "json";
-  if (sample.startsWith("--") || sample.startsWith(":root") || sample.startsWith("@import")) return "css";
+  if (sample.startsWith("--") || sample.startsWith(":root") || sample.startsWith("@import"))
+    return "css";
   if (/^(?:SELECT|INSERT|UPDATE|DELETE|CREATE|WITH)\b/i.test(sample)) return "sql";
   if (/^(?:def|class|from\s+\S+\s+import)\b/.test(sample)) return "python";
   if (/^package\s+\w+/.test(sample) && /\bfunc\b/.test(sample)) return "go";
@@ -476,7 +482,7 @@ function tokenizeCodeLine(line: string, lang: ToneCodeLanguage): CodeToken[] {
 
     // Line & block comments
     const isLineComment =
-      (isBash || isPy ? ch === "#" : isSql ? rest.startsWith("--") : rest.startsWith("//"));
+      isBash || isPy ? ch === "#" : isSql ? rest.startsWith("--") : rest.startsWith("//");
     if (isLineComment || rest.startsWith("/*")) {
       if (rest.startsWith("/*")) {
         const end = rest.indexOf("*/", 2);
@@ -617,9 +623,15 @@ function tokenizeCodeLine(line: string, lang: ToneCodeLanguage): CodeToken[] {
           word
         );
       } else if (isSwift) {
-        push(CODE_SWIFT_KEYWORDS.has(word) ? "keyword" : /^[A-Z]/.test(word) ? "type" : "plain", word);
+        push(
+          CODE_SWIFT_KEYWORDS.has(word) ? "keyword" : /^[A-Z]/.test(word) ? "type" : "plain",
+          word
+        );
       } else if (isKotlin) {
-        push(CODE_KOTLIN_KEYWORDS.has(word) ? "keyword" : /^[A-Z]/.test(word) ? "type" : "plain", word);
+        push(
+          CODE_KOTLIN_KEYWORDS.has(word) ? "keyword" : /^[A-Z]/.test(word) ? "type" : "plain",
+          word
+        );
       } else if (TS_KEYWORDS.has(word)) {
         push("keyword", word);
       } else if (nextChar === "=" && line[i + word.length + 1] !== "=") {
@@ -700,266 +712,266 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
     const tabButtonRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
     const hasMultipleTabs = resolvedTabs.length > 1;
 
-  React.useEffect(() => {
-    if (resolvedTabs.length > 0 && !resolvedTabs.some((t) => t.id === activeId)) {
-      setActiveId(resolvedTabs[0]!.id);
-    }
-  }, [resolvedTabs, activeId]);
+    React.useEffect(() => {
+      if (resolvedTabs.length > 0 && !resolvedTabs.some((t) => t.id === activeId)) {
+        setActiveId(resolvedTabs[0]!.id);
+      }
+    }, [resolvedTabs, activeId]);
 
-  const current = resolvedTabs.find((t) => t.id === activeId) ?? resolvedTabs[0];
-  const currentLang = React.useMemo(
-    () => inferCodeLanguage(current, language),
-    [current, language]
-  );
-  const lines = React.useMemo(() => (current?.code ?? "").split("\n"), [current?.code]);
-  const highlightedSet = React.useMemo(() => {
-    const src = current?.highlightLines ?? rootHighlightLines ?? [];
-    return new Set(src);
-  }, [current?.highlightLines, rootHighlightLines]);
-  const addedSet = React.useMemo(() => {
-    const src = current?.addedLines ?? rootAddedLines ?? [];
-    return new Set(src);
-  }, [current?.addedLines, rootAddedLines]);
-  const removedSet = React.useMemo(() => {
-    const src = current?.removedLines ?? rootRemovedLines ?? [];
-    return new Set(src);
-  }, [current?.removedLines, rootRemovedLines]);
+    const current = resolvedTabs.find((t) => t.id === activeId) ?? resolvedTabs[0];
+    const currentLang = React.useMemo(
+      () => inferCodeLanguage(current, language),
+      [current, language]
+    );
+    const lines = React.useMemo(() => (current?.code ?? "").split("\n"), [current?.code]);
+    const highlightedSet = React.useMemo(() => {
+      const src = current?.highlightLines ?? rootHighlightLines ?? [];
+      return new Set(src);
+    }, [current?.highlightLines, rootHighlightLines]);
+    const addedSet = React.useMemo(() => {
+      const src = current?.addedLines ?? rootAddedLines ?? [];
+      return new Set(src);
+    }, [current?.addedLines, rootAddedLines]);
+    const removedSet = React.useMemo(() => {
+      const src = current?.removedLines ?? rootRemovedLines ?? [];
+      return new Set(src);
+    }, [current?.removedLines, rootRemovedLines]);
 
-  const collapseLimit =
-    maxVisibleLines !== undefined ? Math.max(1, maxVisibleLines) : collapsible ? 16 : null;
-  const canCollapse = collapseLimit !== null && lines.length > collapseLimit;
-  const visibleLines = canCollapse && !expanded ? lines.slice(0, collapseLimit) : lines;
-  const hasDiffGutter =
-    addedSet.size > 0 || removedSet.size > 0 || currentLang === "diff";
+    const collapseLimit =
+      maxVisibleLines !== undefined ? Math.max(1, maxVisibleLines) : collapsible ? 16 : null;
+    const canCollapse = collapseLimit !== null && lines.length > collapseLimit;
+    const visibleLines = canCollapse && !expanded ? lines.slice(0, collapseLimit) : lines;
+    const hasDiffGutter = addedSet.size > 0 || removedSet.size > 0 || currentLang === "diff";
 
-  const panelId = `${tabId}-panel`;
-  const activeTabDomId = current ? `${tabId}-tab-${current.id}` : undefined;
+    const panelId = `${tabId}-panel`;
+    const activeTabDomId = current ? `${tabId}-tab-${current.id}` : undefined;
 
-  return (
-    <div
-      ref={ref}
-      className={toneCn(
-        "tone-code-surface overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]",
-        className
-      )}
-    >
-      <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5">
-        <LayoutGroup id={tabId}>
-          <div
-            role={hasMultipleTabs ? "tablist" : undefined}
-            aria-label={hasMultipleTabs ? (isZh ? "代码标签页" : "Code tabs") : undefined}
-            className="tone-no-scrollbar flex items-center gap-1 overflow-x-auto py-0.5"
-          >
-            {resolvedTabs.map((tab, idx) => {
-              const active = tab.id === current?.id;
-              return (
-                <button
-                  key={tab.id}
-                  ref={(el) => {
-                    tabButtonRefs.current[idx] = el;
-                  }}
-                  id={`${tabId}-tab-${tab.id}`}
-                  type="button"
-                  role={hasMultipleTabs ? "tab" : undefined}
-                  aria-selected={hasMultipleTabs ? active : undefined}
-                  aria-controls={hasMultipleTabs ? panelId : undefined}
-                  tabIndex={hasMultipleTabs ? (active ? 0 : -1) : 0}
-                  onKeyDown={
-                    hasMultipleTabs
-                      ? (e) => {
-                          const total = resolvedTabs.length;
-                          let nextIdx: number | null = null;
-                          if (e.key === "ArrowRight") nextIdx = (idx + 1) % total;
-                          else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + total) % total;
-                          else if (e.key === "Home") nextIdx = 0;
-                          else if (e.key === "End") nextIdx = total - 1;
-                          if (nextIdx !== null) {
-                            e.preventDefault();
-                            const target = resolvedTabs[nextIdx];
-                            if (target) {
-                              setActiveId(target.id);
-                              setExpanded(false);
-                              tabButtonRefs.current[nextIdx]?.focus();
+    return (
+      <div
+        ref={ref}
+        className={toneCn(
+          "tone-code-surface overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]",
+          className
+        )}
+      >
+        <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5">
+          <LayoutGroup id={tabId}>
+            <div
+              role={hasMultipleTabs ? "tablist" : undefined}
+              aria-label={hasMultipleTabs ? (isZh ? "代码标签页" : "Code tabs") : undefined}
+              className="tone-no-scrollbar flex items-center gap-1 overflow-x-auto py-0.5"
+            >
+              {resolvedTabs.map((tab, idx) => {
+                const active = tab.id === current?.id;
+                return (
+                  <button
+                    key={tab.id}
+                    ref={(el) => {
+                      tabButtonRefs.current[idx] = el;
+                    }}
+                    id={`${tabId}-tab-${tab.id}`}
+                    type="button"
+                    role={hasMultipleTabs ? "tab" : undefined}
+                    aria-selected={hasMultipleTabs ? active : undefined}
+                    aria-controls={hasMultipleTabs ? panelId : undefined}
+                    tabIndex={hasMultipleTabs ? (active ? 0 : -1) : 0}
+                    onKeyDown={
+                      hasMultipleTabs
+                        ? (e) => {
+                            const total = resolvedTabs.length;
+                            let nextIdx: number | null = null;
+                            if (e.key === "ArrowRight") nextIdx = (idx + 1) % total;
+                            else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + total) % total;
+                            else if (e.key === "Home") nextIdx = 0;
+                            else if (e.key === "End") nextIdx = total - 1;
+                            if (nextIdx !== null) {
+                              e.preventDefault();
+                              const target = resolvedTabs[nextIdx];
+                              if (target) {
+                                setActiveId(target.id);
+                                setExpanded(false);
+                                tabButtonRefs.current[nextIdx]?.focus();
+                              }
                             }
                           }
-                        }
-                      : undefined
-                  }
-                  onClick={() => {
-                    setActiveId(tab.id);
-                    setExpanded(false);
-                  }}
-                  className={toneCn(
-                    "tone-pressable tone-focus relative cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-xs)] font-medium whitespace-nowrap transition-colors",
-                    active
-                      ? "text-[var(--tone-ink)]"
-                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-                  )}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId={`${tabId}-pill`}
-                      transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
-                      className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]"
-                    />
-                  )}
-                  <span className="relative z-10">{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </LayoutGroup>
-        <div className="flex shrink-0 items-center gap-1">
-          {showWrapToggle && (
-            <button
-              type="button"
-              aria-pressed={wrapped}
-              aria-label={isZh ? "切换自动换行" : "Toggle line wrap"}
-              title={isZh ? "切换自动换行" : "Toggle line wrap"}
-              onClick={() => setWrapped((v) => !v)}
-              className={toneCn(
-                "tone-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors",
-                wrapped
-                  ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
-                  : "text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-              )}
-            >
-              <WrapText size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            </button>
-          )}
-          {current && (
-            <ToneCopyButton
-              value={current.code}
-              label={isZh ? "复制" : "Copy"}
-              copiedLabel={isZh ? "已复制" : "Copied"}
-              variant="ghost"
-              size="sm"
-            />
-          )}
-        </div>
-      </div>
-
-      <ToneTransitionPanel activeKey={current?.id ?? "empty"} direction={1}>
-        <div
-          id={hasMultipleTabs ? panelId : undefined}
-          role={hasMultipleTabs ? "tabpanel" : undefined}
-          aria-labelledby={hasMultipleTabs ? activeTabDomId : undefined}
-          className="relative"
-        >
-          <pre
-            style={{ fontFamily: "var(--tone-font-mono)" }}
-            className={toneCn(
-              "tone-scrollbar py-3 text-[length:var(--tone-text-sm)] leading-[1.68] text-[var(--tone-ink)]",
-              wrapped ? "overflow-x-hidden" : "overflow-x-auto"
-            )}
-          >
-            <code>
-              {visibleLines.map((line, i) => {
-                const lineNo = i + 1;
-                const isAdded =
-                  addedSet.has(lineNo) ||
-                  (currentLang === "diff" && line.startsWith("+") && !line.startsWith("+++"));
-                const isRemoved =
-                  removedSet.has(lineNo) ||
-                  (currentLang === "diff" && line.startsWith("-") && !line.startsWith("---"));
-                const isHighlighted = !isAdded && !isRemoved && highlightedSet.has(lineNo);
-                const tokens = highlight ? tokenizeCodeLine(line, currentLang) : null;
-                return (
-                  <div
-                    key={i}
+                        : undefined
+                    }
+                    onClick={() => {
+                      setActiveId(tab.id);
+                      setExpanded(false);
+                    }}
                     className={toneCn(
-                      "flex px-3.5",
-                      isAdded &&
-                        "border-l-2 border-[var(--tone-success)] bg-[var(--tone-success-soft)] pl-3",
-                      isRemoved &&
-                        "border-l-2 border-[var(--tone-danger)] bg-[var(--tone-danger-soft)] pl-3",
-                      isHighlighted &&
-                        "border-l-2 border-[var(--tone-accent)] bg-[var(--tone-accent-soft)] pl-3"
+                      "tone-pressable tone-focus relative cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-xs)] font-medium whitespace-nowrap transition-colors",
+                      active
+                        ? "text-[var(--tone-ink)]"
+                        : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
                     )}
                   >
-                    {showLineNumbers && (
-                      <span
-                        className={toneCn(
-                          "tone-tabular mr-3 inline-block w-5 shrink-0 select-none text-right text-[length:var(--tone-text-xs)]",
-                          isAdded
-                            ? "text-[var(--tone-success-ink)]"
-                            : isRemoved
-                              ? "text-[var(--tone-danger-ink)]"
-                              : isHighlighted
-                                ? "text-[var(--tone-accent-ink)]"
-                                : "text-[var(--tone-ink-faint)]"
-                        )}
-                      >
-                        {lineNo}
-                      </span>
+                    {active && (
+                      <motion.span
+                        layoutId={`${tabId}-pill`}
+                        transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+                        className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]"
+                      />
                     )}
-                    {hasDiffGutter && (
-                      <span
-                        aria-hidden="true"
-                        className={toneCn(
-                          "mr-2 inline-block w-3 shrink-0 select-none text-center font-semibold",
-                          isAdded
-                            ? "text-[var(--tone-success-ink)]"
-                            : isRemoved
-                              ? "text-[var(--tone-danger-ink)]"
-                              : "text-transparent"
-                        )}
-                      >
-                        {isAdded ? "+" : isRemoved ? "−" : " "}
-                      </span>
-                    )}
-                    <span
-                      className={toneCn(
-                        "min-w-0 flex-1",
-                        wrapped ? "break-words whitespace-pre-wrap" : "whitespace-pre"
-                      )}
-                    >
-                      {tokens
-                        ? tokens.map((tok, tIdx) => (
-                            <span key={tIdx} style={TOKEN_COLOR_STYLE[tok.kind]}>
-                              {tok.text}
-                            </span>
-                          ))
-                        : line || " "}
-                    </span>
-                  </div>
+                    <span className="relative z-10">{tab.label}</span>
+                  </button>
                 );
               })}
-            </code>
-          </pre>
-          {canCollapse && !expanded && (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[var(--tone-bg-surface)] to-transparent"
-            />
-          )}
-        </div>
-        {canCollapse && (
-          <button
-            type="button"
-            aria-expanded={expanded}
-            onClick={() => setExpanded((v) => !v)}
-            className="tone-focus flex w-full cursor-pointer items-center justify-center gap-1.5 border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-1.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-          >
-            {expanded ? (
-              <>
-                <ChevronUp size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                <span>{isZh ? "收起代码" : "Collapse code"}</span>
-              </>
-            ) : (
-              <>
-                <ChevronDown size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                <span>
-                  {isZh ? `展开全部 ${lines.length} 行` : `Show all ${lines.length} lines`}
-                </span>
-              </>
+            </div>
+          </LayoutGroup>
+          <div className="flex shrink-0 items-center gap-1">
+            {showWrapToggle && (
+              <button
+                type="button"
+                aria-pressed={wrapped}
+                aria-label={isZh ? "切换自动换行" : "Toggle line wrap"}
+                title={isZh ? "切换自动换行" : "Toggle line wrap"}
+                onClick={() => setWrapped((v) => !v)}
+                className={toneCn(
+                  "tone-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors",
+                  wrapped
+                    ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
+                    : "text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                )}
+              >
+                <WrapText size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              </button>
             )}
-          </button>
-        )}
-      </ToneTransitionPanel>
-    </div>
-  );
-});
+            {current && (
+              <ToneCopyButton
+                value={current.code}
+                label={isZh ? "复制" : "Copy"}
+                copiedLabel={isZh ? "已复制" : "Copied"}
+                variant="ghost"
+                size="sm"
+              />
+            )}
+          </div>
+        </div>
+
+        <ToneTransitionPanel activeKey={current?.id ?? "empty"} direction={1}>
+          <div
+            id={hasMultipleTabs ? panelId : undefined}
+            role={hasMultipleTabs ? "tabpanel" : undefined}
+            aria-labelledby={hasMultipleTabs ? activeTabDomId : undefined}
+            className="relative"
+          >
+            <pre
+              style={{ fontFamily: "var(--tone-font-mono)" }}
+              className={toneCn(
+                "tone-scrollbar py-3 text-[length:var(--tone-text-sm)] leading-[1.68] text-[var(--tone-ink)]",
+                wrapped ? "overflow-x-hidden" : "overflow-x-auto"
+              )}
+            >
+              <code>
+                {visibleLines.map((line, i) => {
+                  const lineNo = i + 1;
+                  const isAdded =
+                    addedSet.has(lineNo) ||
+                    (currentLang === "diff" && line.startsWith("+") && !line.startsWith("+++"));
+                  const isRemoved =
+                    removedSet.has(lineNo) ||
+                    (currentLang === "diff" && line.startsWith("-") && !line.startsWith("---"));
+                  const isHighlighted = !isAdded && !isRemoved && highlightedSet.has(lineNo);
+                  const tokens = highlight ? tokenizeCodeLine(line, currentLang) : null;
+                  return (
+                    <div
+                      key={i}
+                      className={toneCn(
+                        "flex px-3.5",
+                        isAdded &&
+                          "border-l-2 border-[var(--tone-success)] bg-[var(--tone-success-soft)] pl-3",
+                        isRemoved &&
+                          "border-l-2 border-[var(--tone-danger)] bg-[var(--tone-danger-soft)] pl-3",
+                        isHighlighted &&
+                          "border-l-2 border-[var(--tone-accent)] bg-[var(--tone-accent-soft)] pl-3"
+                      )}
+                    >
+                      {showLineNumbers && (
+                        <span
+                          className={toneCn(
+                            "tone-tabular mr-3 inline-block w-5 shrink-0 select-none text-right text-[length:var(--tone-text-xs)]",
+                            isAdded
+                              ? "text-[var(--tone-success-ink)]"
+                              : isRemoved
+                                ? "text-[var(--tone-danger-ink)]"
+                                : isHighlighted
+                                  ? "text-[var(--tone-accent-ink)]"
+                                  : "text-[var(--tone-ink-faint)]"
+                          )}
+                        >
+                          {lineNo}
+                        </span>
+                      )}
+                      {hasDiffGutter && (
+                        <span
+                          aria-hidden="true"
+                          className={toneCn(
+                            "mr-2 inline-block w-3 shrink-0 select-none text-center font-semibold",
+                            isAdded
+                              ? "text-[var(--tone-success-ink)]"
+                              : isRemoved
+                                ? "text-[var(--tone-danger-ink)]"
+                                : "text-transparent"
+                          )}
+                        >
+                          {isAdded ? "+" : isRemoved ? "−" : " "}
+                        </span>
+                      )}
+                      <span
+                        className={toneCn(
+                          "min-w-0 flex-1",
+                          wrapped ? "break-words whitespace-pre-wrap" : "whitespace-pre"
+                        )}
+                      >
+                        {tokens
+                          ? tokens.map((tok, tIdx) => (
+                              <span key={tIdx} style={TOKEN_COLOR_STYLE[tok.kind]}>
+                                {tok.text}
+                              </span>
+                            ))
+                          : line || " "}
+                      </span>
+                    </div>
+                  );
+                })}
+              </code>
+            </pre>
+            {canCollapse && !expanded && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[var(--tone-bg-surface)] to-transparent"
+              />
+            )}
+          </div>
+          {canCollapse && (
+            <button
+              type="button"
+              aria-expanded={expanded}
+              onClick={() => setExpanded((v) => !v)}
+              className="tone-focus flex w-full cursor-pointer items-center justify-center gap-1.5 border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-1.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+            >
+              {expanded ? (
+                <>
+                  <ChevronUp size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  <span>{isZh ? "收起代码" : "Collapse code"}</span>
+                </>
+              ) : (
+                <>
+                  <ChevronDown size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  <span>
+                    {isZh ? `展开全部 ${lines.length} 行` : `Show all ${lines.length} lines`}
+                  </span>
+                </>
+              )}
+            </button>
+          )}
+        </ToneTransitionPanel>
+      </div>
+    );
+  }
+);
 
 ToneCodeBlock.displayName = "ToneCodeBlock";
 

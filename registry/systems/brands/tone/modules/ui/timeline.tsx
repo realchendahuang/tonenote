@@ -24,48 +24,48 @@ export interface ToneTimelineProps {
  * Chronological vertical event stream with surface-agnostic semantic nodes, optional icons/badges,
  * and staggered spring entrance.
  */
+function resolveToneTimelinePalette(tone: ToneTimelineItem["tone"]) {
+  switch (tone) {
+    case "success":
+      return {
+        dot: "var(--tone-success)",
+        soft: "var(--tone-success-soft)",
+        border: "var(--tone-success-border)",
+        ink: "var(--tone-success-ink)",
+      };
+    case "info":
+      return {
+        dot: "var(--tone-info)",
+        soft: "var(--tone-info-soft)",
+        border: "var(--tone-info-border)",
+        ink: "var(--tone-info-ink)",
+      };
+    case "warning":
+      return {
+        dot: "var(--tone-warning)",
+        soft: "var(--tone-warning-soft)",
+        border: "var(--tone-warning-border)",
+        ink: "var(--tone-warning-ink)",
+      };
+    case "danger":
+      return {
+        dot: "var(--tone-danger)",
+        soft: "var(--tone-danger-soft)",
+        border: "var(--tone-danger-border)",
+        ink: "var(--tone-danger-ink)",
+      };
+    default:
+      return {
+        dot: "var(--tone-primary)",
+        soft: "var(--tone-bg-subtle)",
+        border: "var(--tone-border-strong)",
+        ink: "var(--tone-ink-secondary)",
+      };
+  }
+}
+
 export function ToneTimeline({ items, className = "" }: ToneTimelineProps) {
   const hasIcons = items.some((item) => Boolean(item.icon));
-
-  const tonePalette = (tone: ToneTimelineItem["tone"]) => {
-    switch (tone) {
-      case "success":
-        return {
-          dot: "var(--tone-success)",
-          soft: "var(--tone-success-soft)",
-          border: "var(--tone-success-border)",
-          ink: "var(--tone-success-ink)",
-        };
-      case "info":
-        return {
-          dot: "var(--tone-info)",
-          soft: "var(--tone-info-soft)",
-          border: "var(--tone-info-border)",
-          ink: "var(--tone-info-ink)",
-        };
-      case "warning":
-        return {
-          dot: "var(--tone-warning)",
-          soft: "var(--tone-warning-soft)",
-          border: "var(--tone-warning-border)",
-          ink: "var(--tone-warning-ink)",
-        };
-      case "danger":
-        return {
-          dot: "var(--tone-danger)",
-          soft: "var(--tone-danger-soft)",
-          border: "var(--tone-danger-border)",
-          ink: "var(--tone-danger-ink)",
-        };
-      default:
-        return {
-          dot: "var(--tone-primary)",
-          soft: "var(--tone-bg-subtle)",
-          border: "var(--tone-border-strong)",
-          ink: "var(--tone-ink-secondary)",
-        };
-    }
-  };
 
   return (
     <div className={toneCn("relative", hasIcons ? "pl-8" : "pl-6", className)}>
@@ -78,7 +78,7 @@ export function ToneTimeline({ items, className = "" }: ToneTimelineProps) {
       />
       <ToneAnimatedList className="space-y-3.5">
         {items.map((item) => {
-          const palette = tonePalette(item.tone);
+          const palette = resolveToneTimelinePalette(item.tone);
           return (
             <ToneAnimatedItem key={item.id} className="relative">
               {item.icon ? (

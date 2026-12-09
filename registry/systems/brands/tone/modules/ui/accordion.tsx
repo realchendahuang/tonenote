@@ -45,14 +45,13 @@ export const ToneAccordion = React.forwardRef<HTMLDivElement, ToneAccordionProps
     },
     ref
   ) {
-  const reduced = useReducedMotion();
-  const [uncontrolledIds, setUncontrolledIds] = React.useState<string[]>(() => [...defaultValue]);
-  const isControlled = controlledValue !== undefined;
-  const openIds = isControlled ? [...controlledValue] : uncontrolledIds;
+    const reduced = useReducedMotion();
+    const [uncontrolledIds, setUncontrolledIds] = React.useState<string[]>(() => [...defaultValue]);
+    const isControlled = controlledValue !== undefined;
+    const openIds = isControlled ? [...controlledValue] : uncontrolledIds;
 
-  const isGlass = variant === "glass";
-  const rootClass =
-    isGlass
+    const isGlass = variant === "glass";
+    const rootClass = isGlass
       ? "space-y-2.5"
       : variant === "cards"
         ? "space-y-2"
@@ -60,91 +59,94 @@ export const ToneAccordion = React.forwardRef<HTMLDivElement, ToneAccordionProps
           ? "divide-y divide-[var(--tone-border)] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]"
           : "divide-y divide-[var(--tone-border)]";
 
-  return (
-    <BaseAccordion.Root
-      ref={ref}
-      multiple={type === "multiple"}
-      value={openIds}
-      onValueChange={(next) => {
-        const arr = (next as string[]).map(String);
-        if (!isControlled) setUncontrolledIds(arr);
-        onValueChange?.(arr);
-      }}
-      className={toneCn(rootClass, className)}
-    >
-      {items.map((item) => {
-        const isOpen = openIds.includes(item.id);
-        return (
-          <BaseAccordion.Item
-            key={item.id}
-            value={item.id}
-            disabled={item.disabled}
-            data-tone-glass-host={isGlass ? "" : undefined}
-            data-tone-glass-shadow={isGlass ? "css" : undefined}
-            data-tone-glass-preset={isGlass ? "card" : undefined}
-            className={toneCn(
-              isGlass &&
-                "tone-glass-vessel relative overflow-visible rounded-[var(--tone-radius-lg)] border",
-              variant === "cards" &&
-                "overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] transition-colors data-[open]:border-[var(--tone-border-strong)]"
-            )}
-          >
-            <div className={isGlass ? "relative z-10 overflow-hidden rounded-[inherit]" : undefined}>
-              <BaseAccordion.Header className="m-0">
-                <BaseAccordion.Trigger
-                  disabled={item.disabled}
-                  data-tone-glass-item={isGlass ? "" : undefined}
-                  className={toneCn(
-                    "tone-focus group flex w-full items-center justify-between gap-3 py-[var(--tone-row-py)] text-left text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)]",
-                    variant === "flush"
-                      ? "-mx-2 w-[calc(100%+1rem)] rounded-[var(--tone-radius-md)] px-2 hover:bg-[var(--tone-bg-hover)]"
-                      : isGlass
-                        ? "px-5 hover:bg-[var(--tone-bg-hover)]"
-                        : "px-4 hover:bg-[var(--tone-bg-hover)]",
-                    item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
-                  )}
-                >
-                  <span className="flex min-w-0 flex-1 items-center gap-2">
-                    {item.icon && (
-                      <span className="inline-flex shrink-0 text-[var(--tone-ink-muted)]">
-                        {item.icon}
-                      </span>
+    return (
+      <BaseAccordion.Root
+        ref={ref}
+        multiple={type === "multiple"}
+        value={openIds}
+        onValueChange={(next) => {
+          const arr = (next as string[]).map(String);
+          if (!isControlled) setUncontrolledIds(arr);
+          onValueChange?.(arr);
+        }}
+        className={toneCn(rootClass, className)}
+      >
+        {items.map((item) => {
+          const isOpen = openIds.includes(item.id);
+          return (
+            <BaseAccordion.Item
+              key={item.id}
+              value={item.id}
+              disabled={item.disabled}
+              data-tone-glass-host={isGlass ? "" : undefined}
+              data-tone-glass-shadow={isGlass ? "css" : undefined}
+              data-tone-glass-preset={isGlass ? "card" : undefined}
+              className={toneCn(
+                isGlass &&
+                  "tone-glass-vessel relative overflow-visible rounded-[var(--tone-radius-lg)] border",
+                variant === "cards" &&
+                  "overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] transition-colors data-[open]:border-[var(--tone-border-strong)]"
+              )}
+            >
+              <div
+                className={isGlass ? "relative z-10 overflow-hidden rounded-[inherit]" : undefined}
+              >
+                <BaseAccordion.Header className="m-0">
+                  <BaseAccordion.Trigger
+                    disabled={item.disabled}
+                    data-tone-glass-item={isGlass ? "" : undefined}
+                    className={toneCn(
+                      "tone-focus group flex w-full items-center justify-between gap-3 py-[var(--tone-row-py)] text-left text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)]",
+                      variant === "flush"
+                        ? "-mx-2 w-[calc(100%+1rem)] rounded-[var(--tone-radius-md)] px-2 hover:bg-[var(--tone-bg-hover)]"
+                        : isGlass
+                          ? "px-5 hover:bg-[var(--tone-bg-hover)]"
+                          : "px-4 hover:bg-[var(--tone-bg-hover)]",
+                      item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                     )}
-                    <span className="truncate">{item.title}</span>
-                  </span>
-                  <span className="flex shrink-0 items-center gap-2">
-                    {item.meta && (
-                      <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
-                        {item.meta}
-                      </span>
+                  >
+                    <span className="flex min-w-0 flex-1 items-center gap-2">
+                      {item.icon && (
+                        <span className="inline-flex shrink-0 text-[var(--tone-ink-muted)]">
+                          {item.icon}
+                        </span>
+                      )}
+                      <span className="truncate">{item.title}</span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-2">
+                      {item.meta && (
+                        <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                          {item.meta}
+                        </span>
+                      )}
+                      <motion.span
+                        animate={{ rotate: isOpen ? 180 : 0 }}
+                        transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+                        className="inline-flex text-[var(--tone-ink-muted)]"
+                      >
+                        <ChevronDown size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                      </motion.span>
+                    </span>
+                  </BaseAccordion.Trigger>
+                </BaseAccordion.Header>
+                <BaseAccordion.Panel className="h-[var(--accordion-panel-height)] overflow-hidden opacity-100 transition-[height,opacity] duration-[var(--tone-dur-panel)] ease-[var(--tone-ease-drawer)] data-[ending-style]:h-0 data-[ending-style]:opacity-0 data-[starting-style]:h-0 data-[starting-style]:opacity-0">
+                  <div
+                    className={toneCn(
+                      "pb-3.5 text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-secondary)]",
+                      isGlass ? "px-5" : variant !== "flush" && "px-4"
                     )}
-                    <motion.span
-                      animate={{ rotate: isOpen ? 180 : 0 }}
-                      transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
-                      className="inline-flex text-[var(--tone-ink-muted)]"
-                    >
-                      <ChevronDown size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                    </motion.span>
-                  </span>
-                </BaseAccordion.Trigger>
-              </BaseAccordion.Header>
-              <BaseAccordion.Panel className="h-[var(--accordion-panel-height)] overflow-hidden opacity-100 transition-[height,opacity] duration-[var(--tone-dur-panel)] ease-[var(--tone-ease-drawer)] data-[ending-style]:h-0 data-[ending-style]:opacity-0 data-[starting-style]:h-0 data-[starting-style]:opacity-0">
-                <div
-                  className={toneCn(
-                    "pb-3.5 text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-secondary)]",
-                    isGlass ? "px-5" : variant !== "flush" && "px-4"
-                  )}
-                >
-                  {item.content}
-                </div>
-              </BaseAccordion.Panel>
-            </div>
-          </BaseAccordion.Item>
-        );
-      })}
-    </BaseAccordion.Root>
-  );
-});
+                  >
+                    {item.content}
+                  </div>
+                </BaseAccordion.Panel>
+              </div>
+            </BaseAccordion.Item>
+          );
+        })}
+      </BaseAccordion.Root>
+    );
+  }
+);
 
 ToneAccordion.displayName = "ToneAccordion";
 

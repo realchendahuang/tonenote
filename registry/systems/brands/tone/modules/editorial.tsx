@@ -61,7 +61,12 @@ function formatOrdinal(index: number): string {
 
 function sanitizeEditorialSafeHref(raw?: string): string | undefined {
   if (!raw) return undefined;
-  const trimmed = raw.replace(/[\u0000-\u001f\u007f]+/g, "").trim();
+  let trimmed = "";
+  for (let i = 0; i < raw.length; i++) {
+    const code = raw.charCodeAt(i);
+    if (code >= 0x20 && code !== 0x7f) trimmed += raw[i];
+  }
+  trimmed = trimmed.trim();
   if (!trimmed) return undefined;
   if (
     (trimmed.startsWith("/") && !trimmed.startsWith("//")) ||
@@ -178,10 +183,7 @@ export function ToneEditorialHero({
             <h1
               lang={activeLocale}
               style={{ fontSize: DISPLAY_SIZE_VARS[size] }}
-              className={toneCn(
-                "tone-display-title",
-                isCentered ? "max-w-4xl" : "max-w-4xl"
-              )}
+              className={toneCn("tone-display-title", isCentered ? "max-w-4xl" : "max-w-4xl")}
             >
               {title}
             </h1>
@@ -226,9 +228,7 @@ export function ToneEditorialHero({
           </div>
 
           {media && (
-            <div className={toneCn("min-w-0", isSplit ? "lg:col-span-5" : "w-full")}>
-              {media}
-            </div>
+            <div className={toneCn("min-w-0", isSplit ? "lg:col-span-5" : "w-full")}>{media}</div>
           )}
         </div>
       </div>
@@ -293,8 +293,7 @@ export const ToneEditorialSection = React.forwardRef<HTMLElement, ToneEditorialS
     const activeLocale = useToneLocale(locale);
     const hasMeta = Boolean(index !== undefined || eyebrow || title || description || aside);
     const useRail = layout === "rail" && hasMeta;
-    const formattedIndex =
-      typeof index === "number" ? formatOrdinal(index) : index;
+    const formattedIndex = typeof index === "number" ? formatOrdinal(index) : index;
 
     const sectionStyle: React.CSSProperties =
       spacing === "lg"
@@ -317,15 +316,8 @@ export const ToneEditorialSection = React.forwardRef<HTMLElement, ToneEditorialS
         )}
       >
         <div
-          style={
-            maxWidth === "full"
-              ? undefined
-              : { maxWidth: EDITORIAL_CONTAINER_VARS[maxWidth] }
-          }
-          className={toneCn(
-            "mx-auto w-full",
-            maxWidth !== "full" && "px-5 sm:px-8"
-          )}
+          style={maxWidth === "full" ? undefined : { maxWidth: EDITORIAL_CONTAINER_VARS[maxWidth] }}
+          className={toneCn("mx-auto w-full", maxWidth !== "full" && "px-5 sm:px-8")}
         >
           {useRail ? (
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-12">
@@ -337,9 +329,7 @@ export const ToneEditorialSection = React.forwardRef<HTMLElement, ToneEditorialS
               >
                 {(formattedIndex || eyebrow) && (
                   <div className="flex items-center gap-2.5">
-                    {formattedIndex && (
-                      <span className="tone-index-no">{formattedIndex}</span>
-                    )}
+                    {formattedIndex && <span className="tone-index-no">{formattedIndex}</span>}
                     {formattedIndex && eyebrow && (
                       <span
                         aria-hidden="true"
@@ -392,12 +382,10 @@ export const ToneEditorialSection = React.forwardRef<HTMLElement, ToneEditorialS
             <div className="space-y-6">
               {(hasMeta || headerAction) && (
                 <div className="flex flex-wrap items-end justify-between gap-4">
-                  <div className="min-w-0 max-w-2xl space-y-2">
+                  <div className="max-w-2xl min-w-0 space-y-2">
                     {(formattedIndex || eyebrow) && (
                       <div className="flex items-center gap-2.5">
-                        {formattedIndex && (
-                          <span className="tone-index-no">{formattedIndex}</span>
-                        )}
+                        {formattedIndex && <span className="tone-index-no">{formattedIndex}</span>}
                         {formattedIndex && eyebrow && (
                           <span
                             aria-hidden="true"
@@ -831,9 +819,7 @@ export function ToneFeatureStage({
                   }}
                   className={toneCn(
                     "tone-wrap-phrase",
-                    isActive
-                      ? "text-[var(--tone-ink-secondary)]"
-                      : "text-[var(--tone-ink-muted)]"
+                    isActive ? "text-[var(--tone-ink-secondary)]" : "text-[var(--tone-ink-muted)]"
                   )}
                 >
                   {item.summary}
@@ -861,10 +847,7 @@ export function ToneFeatureStage({
           <span className="tone-index-no text-[var(--tone-ink)]">
             {activeItem.index ?? formatOrdinal(activeIdx + 1)}
           </span>
-          <span
-            aria-hidden="true"
-            className="h-3 w-px bg-[var(--tone-border-strong)]"
-          />
+          <span aria-hidden="true" className="h-3 w-px bg-[var(--tone-border-strong)]" />
           <span
             style={{ fontSize: "var(--tone-text-caption)" }}
             className="truncate font-medium text-[var(--tone-ink)]"
@@ -891,10 +874,7 @@ export function ToneFeatureStage({
   return (
     <div
       lang={activeLocale}
-      className={toneCn(
-        "grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8",
-        className
-      )}
+      className={toneCn("grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8", className)}
     >
       {railPosition === "right" ? (
         <>
@@ -968,7 +948,7 @@ export function ToneDirectoryHeader({
         className
       )}
     >
-      <div className="min-w-0 max-w-2xl space-y-3">
+      <div className="max-w-2xl min-w-0 space-y-3">
         {eyebrow && (
           <div className="tone-eyebrow" lang={activeLocale}>
             {eyebrow}
@@ -1179,13 +1159,9 @@ export function ToneDirectoryBar({
                     onQueryChange?.("");
                   }
                 }}
-                placeholder={
-                  searchPlaceholder ?? (isZh ? "筛选条目..." : "Filter entries...")
-                }
-                aria-label={
-                  searchPlaceholder ?? (isZh ? "筛选条目" : "Filter entries")
-                }
-                className="tone-focus h-9 w-full rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-input)] pr-8 pl-8 text-[16px] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-faint)] transition-colors hover:border-[var(--tone-border-hover)] sm:h-8 sm:text-[length:var(--tone-text-caption)]"
+                placeholder={searchPlaceholder ?? (isZh ? "筛选条目..." : "Filter entries...")}
+                aria-label={searchPlaceholder ?? (isZh ? "筛选条目" : "Filter entries")}
+                className="tone-focus h-9 w-full rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-input)] pr-8 pl-8 text-[16px] text-[var(--tone-ink)] transition-colors placeholder:text-[var(--tone-ink-faint)] hover:border-[var(--tone-border-hover)] sm:h-8 sm:text-[length:var(--tone-text-caption)]"
               />
               {query && query.length > 0 && (
                 <button
@@ -1633,7 +1609,6 @@ export function ToneMarquee({
   );
 }
 
-
 /* ==========================================================================
  * Tone UI — Content Reading, Knowledge Base & Light Editing L3 Suite
  *   ToneSlashMenu, ToneAnnotationThread, ToneDocumentHeader, ToneBookmarkCard
@@ -1706,7 +1681,8 @@ export function ToneSlashMenu({
     const q = query.trim().replace(/^\/+/, "").toLowerCase();
     if (!q) return items;
     return items.filter((item) => {
-      const hay = `${item.label} ${item.description ?? ""} ${item.group ?? ""} ${(item.keywords ?? []).join(" ")}`.toLowerCase();
+      const hay =
+        `${item.label} ${item.description ?? ""} ${item.group ?? ""} ${(item.keywords ?? []).join(" ")}`.toLowerCase();
       return hay.includes(q);
     });
   }, [items, query]);
@@ -1726,16 +1702,13 @@ export function ToneSlashMenu({
     return [...map.entries()];
   }, [filtered, isZh]);
 
-  const flatSelectable = React.useMemo(
-    () => grouped.flatMap(([, list]) => list),
-    [grouped]
-  );
+  const flatSelectable = React.useMemo(() => grouped.flatMap(([, list]) => list), [grouped]);
 
   if (!open) return null;
 
   const clampedActiveIndex =
     flatSelectable.length > 0 ? Math.min(activeIndex, flatSelectable.length - 1) : -1;
-  const activeItem = clampedActiveIndex >= 0 ? flatSelectable[clampedActiveIndex] ?? null : null;
+  const activeItem = clampedActiveIndex >= 0 ? (flatSelectable[clampedActiveIndex] ?? null) : null;
   const activeOptionId = activeItem ? `${menuId}-opt-${clampedActiveIndex}` : undefined;
 
   const triggerSelect = (item: ToneSlashCommandItem) => {
@@ -1797,7 +1770,9 @@ export function ToneSlashMenu({
             aria-label={isZh ? "筛选斜杠指令" : "Filter slash commands"}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={placeholder ?? (isZh ? "筛选块类型或 AI 指令…" : "Filter blocks or AI actions…")}
+            placeholder={
+              placeholder ?? (isZh ? "筛选块类型或 AI 指令…" : "Filter blocks or AI actions…")
+            }
             style={{ fontSize: "var(--tone-text-xs)" }}
             className="min-w-0 flex-1 bg-transparent text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)]"
           />
@@ -1815,7 +1790,14 @@ export function ToneSlashMenu({
         </div>
       )}
 
-      <div className={toneCn("grid", showPreview && activeItem ? "grid-cols-1 sm:grid-cols-[minmax(0,1fr)_180px]" : "grid-cols-1")}>
+      <div
+        className={toneCn(
+          "grid",
+          showPreview && activeItem
+            ? "grid-cols-1 sm:grid-cols-[minmax(0,1fr)_180px]"
+            : "grid-cols-1"
+        )}
+      >
         <div
           id={listboxId}
           role="listbox"
@@ -1835,69 +1817,74 @@ export function ToneSlashMenu({
             grouped.map(([group, groupItems], groupIdx) => {
               const groupLabelId = `${menuId}-grp-${groupIdx}`;
               return (
-              <div key={group} role="group" aria-labelledby={groupLabelId} className="space-y-0.5">
                 <div
-                  id={groupLabelId}
-                  style={{ fontSize: "var(--tone-text-2xs)" }}
-                  className="px-2 pt-1 pb-0.5 font-semibold tracking-[0.04em] text-[var(--tone-ink-faint)] uppercase"
+                  key={group}
+                  role="group"
+                  aria-labelledby={groupLabelId}
+                  className="space-y-0.5"
                 >
-                  {group}
-                </div>
-                {groupItems.map((item) => {
-                  const flatIdx = flatSelectable.indexOf(item);
-                  const isActive = flatIdx === clampedActiveIndex;
-                  return (
-                    <button
-                      key={item.id}
-                      id={`${menuId}-opt-${flatIdx}`}
-                      type="button"
-                      role="option"
-                      aria-selected={isActive}
-                      aria-disabled={item.disabled || undefined}
-                      disabled={item.disabled}
-                      tabIndex={showSearch ? -1 : isActive ? 0 : -1}
-                      data-tone-glass-item=""
-                      onMouseEnter={() => setActiveIndex(flatIdx)}
-                      onClick={() => triggerSelect(item)}
-                      className={toneCn(
-                        "tone-focus flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-left transition-colors",
-                        isActive
-                          ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
-                          : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
-                        item.disabled && "cursor-not-allowed opacity-45"
-                      )}
-                    >
-                      <div className="flex min-w-0 items-center gap-2.5">
-                        {item.icon && (
-                          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)]">
-                            {item.icon}
-                          </span>
+                  <div
+                    id={groupLabelId}
+                    style={{ fontSize: "var(--tone-text-2xs)" }}
+                    className="px-2 pt-1 pb-0.5 font-semibold tracking-[0.04em] text-[var(--tone-ink-faint)] uppercase"
+                  >
+                    {group}
+                  </div>
+                  {groupItems.map((item) => {
+                    const flatIdx = flatSelectable.indexOf(item);
+                    const isActive = flatIdx === clampedActiveIndex;
+                    return (
+                      <button
+                        key={item.id}
+                        id={`${menuId}-opt-${flatIdx}`}
+                        type="button"
+                        role="option"
+                        aria-selected={isActive}
+                        aria-disabled={item.disabled || undefined}
+                        disabled={item.disabled}
+                        tabIndex={showSearch ? -1 : isActive ? 0 : -1}
+                        data-tone-glass-item=""
+                        onMouseEnter={() => setActiveIndex(flatIdx)}
+                        onClick={() => triggerSelect(item)}
+                        className={toneCn(
+                          "tone-focus flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-left transition-colors",
+                          isActive
+                            ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
+                            : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                          item.disabled && "cursor-not-allowed opacity-45"
                         )}
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <span
-                              style={{ fontSize: "var(--tone-text-xs)" }}
-                              className="truncate font-medium text-[var(--tone-ink)]"
-                            >
-                              {item.label}
+                      >
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          {item.icon && (
+                            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)]">
+                              {item.icon}
                             </span>
-                            {item.badge && <ToneBadge tone="secondary">{item.badge}</ToneBadge>}
-                          </div>
-                          {item.description && !showPreview && (
-                            <div
-                              style={{ fontSize: "var(--tone-text-2xs)" }}
-                              className="truncate text-[var(--tone-ink-muted)]"
-                            >
-                              {item.description}
-                            </div>
                           )}
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span
+                                style={{ fontSize: "var(--tone-text-xs)" }}
+                                className="truncate font-medium text-[var(--tone-ink)]"
+                              >
+                                {item.label}
+                              </span>
+                              {item.badge && <ToneBadge tone="secondary">{item.badge}</ToneBadge>}
+                            </div>
+                            {item.description && !showPreview && (
+                              <div
+                                style={{ fontSize: "var(--tone-text-2xs)" }}
+                                className="truncate text-[var(--tone-ink-muted)]"
+                              >
+                                {item.description}
+                              </div>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                      {item.shortcut && <ToneKbd>{item.shortcut}</ToneKbd>}
-                    </button>
-                  );
-                })}
-              </div>
+                        {item.shortcut && <ToneKbd>{item.shortcut}</ToneKbd>}
+                      </button>
+                    );
+                  })}
+                </div>
               );
             })
           )}
@@ -2044,7 +2031,10 @@ export function ToneAnnotationThread({
             absoluteStrokeWidth
             className="text-[var(--tone-ink-muted)]"
           />
-          <span style={{ fontSize: "var(--tone-text-xs)" }} className="font-semibold text-[var(--tone-ink)]">
+          <span
+            style={{ fontSize: "var(--tone-text-xs)" }}
+            className="font-semibold text-[var(--tone-ink)]"
+          >
             {isZh ? "批注" : "Annotations"}
           </span>
         </div>
@@ -2119,10 +2109,7 @@ export function ToneAnnotationThread({
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        onToggleResolve(
-                          thread.id,
-                          thread.status === "open" ? "resolved" : "open"
-                        );
+                        onToggleResolve(thread.id, thread.status === "open" ? "resolved" : "open");
                         triggerToneHaptic("success");
                       }}
                       title={
@@ -2137,7 +2124,11 @@ export function ToneAnnotationThread({
                       className="tone-focus inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
                     >
                       {thread.status === "open" ? (
-                        <CheckCircle2 size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                        <CheckCircle2
+                          size={12}
+                          strokeWidth={TONE_ICON_STROKE}
+                          absoluteStrokeWidth
+                        />
                       ) : (
                         <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                       )}
@@ -2549,7 +2540,12 @@ export function ToneBookmarkCard({
           style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
           className="flex items-center gap-2 text-[var(--tone-ink-faint)]"
         >
-          <Globe size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="shrink-0" />
+          <Globe
+            size={11}
+            strokeWidth={TONE_ICON_STROKE}
+            absoluteStrokeWidth
+            className="shrink-0"
+          />
           <span className="truncate">{host}</span>
           {meta && (
             <>

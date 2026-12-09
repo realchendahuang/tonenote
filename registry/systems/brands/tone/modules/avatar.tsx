@@ -103,14 +103,13 @@ function extractToneAvatarInitials(name: string, compact: boolean): string {
 function ToneAvatarAmbientDisc({ seed }: { seed: string }) {
   const rawId = React.useId();
   const uid = React.useMemo(() => `tone-orb-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`, [rawId]);
-  const { palette, cx1, cy1, cx2, cy2 } = React.useMemo(() => resolveToneAvatarPalette(seed), [seed]);
+  const { palette, cx1, cy1, cx2, cy2 } = React.useMemo(
+    () => resolveToneAvatarPalette(seed),
+    [seed]
+  );
 
   return (
-    <svg
-      viewBox="0 0 64 64"
-      aria-hidden="true"
-      className="pointer-events-none block h-full w-full"
-    >
+    <svg viewBox="0 0 64 64" aria-hidden="true" className="pointer-events-none block h-full w-full">
       <defs>
         <radialGradient id={`${uid}-a`} cx={`${cx1}%`} cy={`${cy1}%`} r="72%">
           <stop offset="0%" stopColor={palette.accent} stopOpacity="0.42" />
@@ -182,7 +181,10 @@ export function ToneAvatar({
     xs: {
       box: "h-6 w-6",
       text: "text-[length:var(--tone-text-2xs)]",
-      dot: shape === "squircle" ? "h-1.5 w-1.5 -bottom-0.5 -right-0.5" : "h-1.5 w-1.5 bottom-0 right-0",
+      dot:
+        shape === "squircle"
+          ? "h-1.5 w-1.5 -bottom-0.5 -right-0.5"
+          : "h-1.5 w-1.5 bottom-0 right-0",
       squircle: "rounded-[var(--tone-radius-sm)]",
     },
     sm: {
@@ -200,7 +202,10 @@ export function ToneAvatar({
     lg: {
       box: "h-10 w-10",
       text: "text-[length:var(--tone-text-caption)] tracking-[-0.02em]",
-      dot: shape === "squircle" ? "h-2.5 w-2.5 -bottom-0.5 -right-0.5" : "h-2.5 w-2.5 bottom-[1px] right-[1px]",
+      dot:
+        shape === "squircle"
+          ? "h-2.5 w-2.5 -bottom-0.5 -right-0.5"
+          : "h-2.5 w-2.5 bottom-[1px] right-[1px]",
       squircle: "rounded-[var(--tone-radius-lg)]",
     },
     xl: {

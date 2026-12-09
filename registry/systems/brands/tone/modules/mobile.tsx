@@ -1,21 +1,7 @@
 "use client";
 
-import {
-  ChevronLeft,
-  Loader2,
-  Minus,
-  RefreshCw,
-  Search,
-  Square,
-  X,
-} from "lucide-react";
-import {
-  AnimatePresence,
-  LayoutGroup,
-  motion,
-  useMotionValue,
-  useTransform,
-} from "motion/react";
+import { ChevronLeft, Loader2, Minus, RefreshCw, Search, Square, X } from "lucide-react";
+import { AnimatePresence, LayoutGroup, motion, useMotionValue, useTransform } from "motion/react";
 import * as React from "react";
 import {
   TONE_ICON_STROKE,
@@ -512,67 +498,67 @@ export function ToneBottomTabBar({
                 }}
                 className="relative z-10 grid items-stretch gap-1"
               >
-              {items.map((item, idx) => {
-                const active = item.id === activeId;
-                const isFocusable = active || (!hasActiveTab && idx === firstEnabledIdx);
-                return (
-                  <button
-                    key={item.id}
-                    ref={(el) => {
-                      tabRefs.current[idx] = el;
-                    }}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    tabIndex={item.disabled ? -1 : isFocusable ? 0 : -1}
-                    disabled={item.disabled}
-                    data-tone-glass-item=""
-                    onClick={() => selectTab(item.id)}
-                    className="tone-focus tone-tap-highlight-none relative flex min-h-[44px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[var(--tone-radius-md)] px-1 py-1 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
-                    style={{
-                      color: active ? "var(--tone-ink)" : "var(--tone-ink-muted)",
-                    }}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId={`${barId}-pill`}
-                        transition={reduced ? { duration: 0.1 } : TONE_SPRING_SNAPPY}
-                        className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)]"
-                      />
-                    )}
-                    <span className="relative z-10 flex h-5 w-5 items-center justify-center">
-                      {item.icon}
-                      {item.badge === true && (
-                        <span
-                          className="absolute -top-0.5 -right-1 h-1.5 w-1.5 rounded-full"
-                          style={{ backgroundColor: "var(--tone-accent)" }}
-                          aria-hidden="true"
+                {items.map((item, idx) => {
+                  const active = item.id === activeId;
+                  const isFocusable = active || (!hasActiveTab && idx === firstEnabledIdx);
+                  return (
+                    <button
+                      key={item.id}
+                      ref={(el) => {
+                        tabRefs.current[idx] = el;
+                      }}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      tabIndex={item.disabled ? -1 : isFocusable ? 0 : -1}
+                      disabled={item.disabled}
+                      data-tone-glass-item=""
+                      onClick={() => selectTab(item.id)}
+                      className="tone-focus tone-tap-highlight-none relative flex min-h-[44px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[var(--tone-radius-md)] px-1 py-1 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+                      style={{
+                        color: active ? "var(--tone-ink)" : "var(--tone-ink-muted)",
+                      }}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId={`${barId}-pill`}
+                          transition={reduced ? { duration: 0.1 } : TONE_SPRING_SNAPPY}
+                          className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)]"
                         />
                       )}
-                      {typeof item.badge === "number" && item.badge > 0 && (
-                        <span
-                          style={{
-                            backgroundColor: "var(--tone-primary)",
-                            color: "var(--tone-ink-on-primary)",
-                            fontSize: "9px",
-                          }}
-                          className="tone-tabular absolute -top-1.5 -right-2.5 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 leading-none font-semibold"
-                        >
-                          {item.badge > 99 ? "99+" : item.badge}
-                        </span>
-                      )}
-                    </span>
-                    <span
-                      style={{ fontSize: "var(--tone-text-xs)" }}
-                      className={`relative z-10 max-w-full truncate leading-tight ${
-                        active ? "font-semibold" : "font-medium"
-                      }`}
-                    >
-                      {item.label}
-                    </span>
-                  </button>
-                );
-              })}
+                      <span className="relative z-10 flex h-5 w-5 items-center justify-center">
+                        {item.icon}
+                        {item.badge === true && (
+                          <span
+                            className="absolute -top-0.5 -right-1 h-1.5 w-1.5 rounded-full"
+                            style={{ backgroundColor: "var(--tone-accent)" }}
+                            aria-hidden="true"
+                          />
+                        )}
+                        {typeof item.badge === "number" && item.badge > 0 && (
+                          <span
+                            style={{
+                              backgroundColor: "var(--tone-primary)",
+                              color: "var(--tone-ink-on-primary)",
+                              fontSize: "9px",
+                            }}
+                            className="tone-tabular absolute -top-1.5 -right-2.5 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 leading-none font-semibold"
+                          >
+                            {item.badge > 99 ? "99+" : item.badge}
+                          </span>
+                        )}
+                      </span>
+                      <span
+                        style={{ fontSize: "var(--tone-text-xs)" }}
+                        className={`relative z-10 max-w-full truncate leading-tight ${
+                          active ? "font-semibold" : "font-medium"
+                        }`}
+                      >
+                        {item.label}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </ToneGlassSurfaceContext.Provider>
           </nav>
@@ -1676,77 +1662,77 @@ export function ToneFloatingDock({
               onKeyDown={handleTabListKeyDown}
               className="relative z-10 flex items-center gap-0.5"
             >
-            {items.map((item, idx) => {
-              const active = item.id === activeId;
-              const isFocusable = active || (!hasActiveTab && idx === firstEnabledIdx);
-              const tabButton = (
-                <button
-                  key={showLabels ? item.id : undefined}
-                  ref={(el) => {
-                    tabRefs.current[idx] = el;
-                  }}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  aria-label={!showLabels ? item.label : undefined}
-                  tabIndex={item.disabled ? -1 : isFocusable ? 0 : -1}
-                  disabled={item.disabled}
-                  data-tone-glass-item=""
-                  onClick={() => selectItem(item.id)}
-                  className="tone-focus tone-tap-highlight-none relative inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] px-3 py-1.5 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
-                  style={{
-                    color: active ? "var(--tone-ink)" : "var(--tone-ink-muted)",
-                    fontSize: "var(--tone-text-sm)",
-                  }}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId={`${dockId}-lens`}
-                      transition={reduced ? { duration: 0.1 } : TONE_SPRING_SNAPPY}
-                      className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)]"
-                    />
-                  )}
-                  <span className="relative z-10 flex shrink-0 items-center justify-center">
-                    {item.icon}
-                    {item.badge === true && (
-                      <span
-                        className="absolute -top-0.5 -right-1 h-1.5 w-1.5 rounded-full"
-                        style={{ backgroundColor: "var(--tone-accent)" }}
-                        aria-hidden="true"
+              {items.map((item, idx) => {
+                const active = item.id === activeId;
+                const isFocusable = active || (!hasActiveTab && idx === firstEnabledIdx);
+                const tabButton = (
+                  <button
+                    key={showLabels ? item.id : undefined}
+                    ref={(el) => {
+                      tabRefs.current[idx] = el;
+                    }}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    aria-label={!showLabels ? item.label : undefined}
+                    tabIndex={item.disabled ? -1 : isFocusable ? 0 : -1}
+                    disabled={item.disabled}
+                    data-tone-glass-item=""
+                    onClick={() => selectItem(item.id)}
+                    className="tone-focus tone-tap-highlight-none relative inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] px-3 py-1.5 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+                    style={{
+                      color: active ? "var(--tone-ink)" : "var(--tone-ink-muted)",
+                      fontSize: "var(--tone-text-sm)",
+                    }}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId={`${dockId}-lens`}
+                        transition={reduced ? { duration: 0.1 } : TONE_SPRING_SNAPPY}
+                        className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)]"
                       />
                     )}
-                    {typeof item.badge === "number" && item.badge > 0 && (
+                    <span className="relative z-10 flex shrink-0 items-center justify-center">
+                      {item.icon}
+                      {item.badge === true && (
+                        <span
+                          className="absolute -top-0.5 -right-1 h-1.5 w-1.5 rounded-full"
+                          style={{ backgroundColor: "var(--tone-accent)" }}
+                          aria-hidden="true"
+                        />
+                      )}
+                      {typeof item.badge === "number" && item.badge > 0 && (
+                        <span
+                          style={{
+                            backgroundColor: "var(--tone-primary)",
+                            color: "var(--tone-ink-on-primary)",
+                            fontSize: "9px",
+                          }}
+                          className="tone-tabular absolute -top-1.5 -right-2 flex h-3.5 min-w-[14px] items-center justify-center rounded-full px-1 leading-none font-semibold"
+                        >
+                          {item.badge > 99 ? "99+" : item.badge}
+                        </span>
+                      )}
+                    </span>
+                    {showLabels && (
                       <span
-                        style={{
-                          backgroundColor: "var(--tone-primary)",
-                          color: "var(--tone-ink-on-primary)",
-                          fontSize: "9px",
-                        }}
-                        className="tone-tabular absolute -top-1.5 -right-2 flex h-3.5 min-w-[14px] items-center justify-center rounded-full px-1 leading-none font-semibold"
+                        className={`relative z-10 whitespace-nowrap ${active ? "font-semibold" : "font-medium"}`}
                       >
-                        {item.badge > 99 ? "99+" : item.badge}
+                        {item.label}
                       </span>
                     )}
-                  </span>
-                  {showLabels && (
-                    <span
-                      className={`relative z-10 whitespace-nowrap ${active ? "font-semibold" : "font-medium"}`}
-                    >
-                      {item.label}
-                    </span>
-                  )}
-                </button>
-              );
-
-              if (!showLabels) {
-                return (
-                  <ToneTooltip key={item.id} content={item.label} side="top">
-                    {tabButton}
-                  </ToneTooltip>
+                  </button>
                 );
-              }
-              return tabButton;
-            })}
+
+                if (!showLabels) {
+                  return (
+                    <ToneTooltip key={item.id} content={item.label} side="top">
+                      {tabButton}
+                    </ToneTooltip>
+                  );
+                }
+                return tabButton;
+              })}
             </div>
           </ToneGlassSurfaceContext.Provider>
         </nav>
@@ -1771,67 +1757,67 @@ export function ToneFloatingDock({
             >
               <ToneGlassSurfaceContext.Provider value={true}>
                 <div className="relative z-10 flex items-center">
-              <AnimatePresence mode="wait" initial={false}>
-                {searchOpen ? (
-                  <motion.div
-                    key="dock-search-open"
-                    initial={reduced ? { opacity: 0 } : { opacity: 0, width: 38 }}
-                    animate={reduced ? { opacity: 1 } : { opacity: 1, width: 196 }}
-                    exit={reduced ? { opacity: 0 } : { opacity: 0, width: 38 }}
-                    transition={reduced ? { duration: 0.1 } : TONE_SPRING_SNAPPY}
-                    className="flex items-center gap-1.5 overflow-hidden px-2"
-                  >
-                    <Search
-                      size={14}
-                      strokeWidth={TONE_ICON_STROKE}
-                      absoluteStrokeWidth
-                      className="shrink-0 text-[var(--tone-ink-muted)]"
-                    />
-                    <input
-                      ref={inputRef}
-                      type="text"
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.nativeEvent.isComposing || e.keyCode === 229) return;
-                        if (e.key === "Escape") {
-                          setQuery("");
-                          setSearchOpen(false);
-                        }
-                      }}
-                      placeholder={resolvedSearchPlaceholder}
-                      className="w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-sm)]"
-                    />
-                    <button
-                      type="button"
-                      data-tone-glass-item=""
-                      aria-label={resolvedCloseSearchLabel}
-                      onClick={() => {
-                        setQuery("");
-                        setSearchOpen(false);
-                      }}
-                      className="tone-focus tone-pressable -mr-1.5 inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                    >
-                      <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                    </button>
-                  </motion.div>
-                ) : (
-                  <motion.button
-                    key="dock-search-btn"
-                    type="button"
-                    data-tone-glass-item=""
-                    aria-label={resolvedSearchPlaceholder}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.12 }}
-                    onClick={() => setSearchOpen(true)}
-                    className="tone-focus tone-pressable inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
-                  >
-                    <Search size={16} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                  </motion.button>
-                )}
-              </AnimatePresence>
+                  <AnimatePresence mode="wait" initial={false}>
+                    {searchOpen ? (
+                      <motion.div
+                        key="dock-search-open"
+                        initial={reduced ? { opacity: 0 } : { opacity: 0, width: 38 }}
+                        animate={reduced ? { opacity: 1 } : { opacity: 1, width: 196 }}
+                        exit={reduced ? { opacity: 0 } : { opacity: 0, width: 38 }}
+                        transition={reduced ? { duration: 0.1 } : TONE_SPRING_SNAPPY}
+                        className="flex items-center gap-1.5 overflow-hidden px-2"
+                      >
+                        <Search
+                          size={14}
+                          strokeWidth={TONE_ICON_STROKE}
+                          absoluteStrokeWidth
+                          className="shrink-0 text-[var(--tone-ink-muted)]"
+                        />
+                        <input
+                          ref={inputRef}
+                          type="text"
+                          value={query}
+                          onChange={(e) => setQuery(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+                            if (e.key === "Escape") {
+                              setQuery("");
+                              setSearchOpen(false);
+                            }
+                          }}
+                          placeholder={resolvedSearchPlaceholder}
+                          className="w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-sm)]"
+                        />
+                        <button
+                          type="button"
+                          data-tone-glass-item=""
+                          aria-label={resolvedCloseSearchLabel}
+                          onClick={() => {
+                            setQuery("");
+                            setSearchOpen(false);
+                          }}
+                          className="tone-focus tone-pressable -mr-1.5 inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                        >
+                          <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                        </button>
+                      </motion.div>
+                    ) : (
+                      <motion.button
+                        key="dock-search-btn"
+                        type="button"
+                        data-tone-glass-item=""
+                        aria-label={resolvedSearchPlaceholder}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.12 }}
+                        onClick={() => setSearchOpen(true)}
+                        className="tone-focus tone-pressable inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+                      >
+                        <Search size={16} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                      </motion.button>
+                    )}
+                  </AnimatePresence>
                 </div>
               </ToneGlassSurfaceContext.Provider>
             </div>

@@ -20,24 +20,41 @@ export default defineConfig({
     },
     client: {
       build: {
-        rollupOptions: {
+        rolldownOptions: {
           output: {
-            manualChunks(id) {
-              if (id.includes("node_modules/lucide-react")) {
-                return "lucide-icons";
-              }
-              if (id.includes("node_modules/motion") || id.includes("node_modules/framer-motion")) {
-                return "motion-vendor";
-              }
-              if (id.includes("node_modules/@base-ui")) {
-                return "base-ui-vendor";
-              }
-              if (id.includes("node_modules/streamdown") || id.includes("node_modules/shiki")) {
-                return "markdown-vendor";
-              }
-              if (id.includes("packages/core/src/generated/gallery-index")) {
-                return "gallery-index";
-              }
+            codeSplitting: {
+              groups: [
+                {
+                  name: "vite-preload",
+                  test: /vite\/preload-helper/,
+                  priority: 50,
+                },
+                {
+                  name: "lucide-icons",
+                  test: /node_modules\/lucide-react/,
+                  priority: 30,
+                },
+                {
+                  name: "motion-vendor",
+                  test: /node_modules\/(?:motion|framer-motion)/,
+                  priority: 30,
+                },
+                {
+                  name: "base-ui-vendor",
+                  test: /node_modules\/@base-ui/,
+                  priority: 30,
+                },
+                {
+                  name: "markdown-vendor",
+                  test: /node_modules\/(?:streamdown|shiki)/,
+                  priority: 20,
+                },
+                {
+                  name: "gallery-index",
+                  test: /packages\/core\/src\/generated\/gallery-index/,
+                  priority: 20,
+                },
+              ],
             },
           },
         },

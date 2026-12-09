@@ -258,9 +258,7 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
     };
 
     const slideWidthStyle =
-      safePerView === 1
-        ? "100%"
-        : `calc((100% - ${gap * (safePerView - 1)}px) / ${safePerView})`;
+      safePerView === 1 ? "100%" : `calc((100% - ${gap * (safePerView - 1)}px) / ${safePerView})`;
 
     const indicatorSpring = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
 

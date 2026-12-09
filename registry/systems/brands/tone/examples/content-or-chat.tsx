@@ -104,7 +104,8 @@ const SESSIONS: ReadonlyArray<ChatSession> = [
     timeZh: "刚刚",
     timeEn: "Just now",
     userPromptZh: "v2.4.0 边缘节点冷启动 P99 抖动且 WAL 写锁超时，帮我定位并给出最小补丁。",
-    userPromptEn: "v2.4.0 edge workers hit cold-start P99 spikes and WAL lock timeouts. Trace the pool and prepare a minimal patch.",
+    userPromptEn:
+      "v2.4.0 edge workers hit cold-start P99 spikes and WAL lock timeouts. Trace the pool and prepare a minimal patch.",
     assistantMdZh: `根因集中在冷启动全量预编译与共享读写池锁等待，已在 \`src/pool/sqlite-wal.ts\` 完成最小收口：
 
 - **写入隔离**：收口为单写者租约（\`writer: 1\`）+ 8 路只读连接池，设置 \`busyTimeoutMs: 5000\`
@@ -143,7 +144,8 @@ export const pool = createWalPool("./data/runtime.db", {
     timeZh: "1 小时前",
     timeEn: "1h ago",
     userPromptZh: "支付回调偶发重复投递导致账单重复入账，帮我加上幂等键校验和退避重试。",
-    userPromptEn: "Payment webhooks occasionally duplicate deliveries. Add idempotency key checks and backoff retries.",
+    userPromptEn:
+      "Payment webhooks occasionally duplicate deliveries. Add idempotency key checks and backoff retries.",
     assistantMdZh: `已在 \`src/billing/webhook.ts\` 增加基于 \`event_id\` 的原子去重表，并启用指数退避死信队列：
 
 - 校验 \`X-Tone-Signature\` HMAC-SHA256 与 5 分钟时间窗
@@ -167,7 +169,8 @@ export const pool = createWalPool("./data/runtime.db", {
     timeZh: "昨天",
     timeEn: "Yesterday",
     userPromptZh: "排查局部暗色容器内弹出 Select 和 Tooltip 偶尔退回白色背景的问题。",
-    userPromptEn: "Audit why Select and Tooltip portals inside local dark containers occasionally fall back to light styling.",
+    userPromptEn:
+      "Audit why Select and Tooltip portals inside local dark containers occasionally fall back to light styling.",
     assistantMdZh: `定位到 \`useToneBasePortal\` 仅镜像了 \`data-tone-*\` 属性而未镜像 \`.dark\` 与 \`data-tone-mode\`：
 
 - 已在弹层包裹器同步宿主 \`data-theme\`、\`data-tone-mode\` 与 \`.dark\`
@@ -190,8 +193,17 @@ const INITIAL_DIFF_HUNKS: ReadonlyArray<ToneDiffHunk> = [
     header: "@@ -18,5 +18,9 @@ export function openPool(dbPath: string)",
     decision: "pending",
     lines: [
-      { kind: "context", oldLine: 18, newLine: 18, content: "export function openPool(dbPath: string) {" },
-      { kind: "del", oldLine: 19, content: '  return createSharedPool(dbPath, { max: 16, mode: "rw" });' },
+      {
+        kind: "context",
+        oldLine: 18,
+        newLine: 18,
+        content: "export function openPool(dbPath: string) {",
+      },
+      {
+        kind: "del",
+        oldLine: 19,
+        content: '  return createSharedPool(dbPath, { max: 16, mode: "rw" });',
+      },
       { kind: "add", newLine: 19, content: "  return createWalPool(dbPath, {" },
       { kind: "add", newLine: 20, content: "    writer: 1," },
       { kind: "add", newLine: 21, content: "    readers: 8," },
@@ -205,7 +217,12 @@ const INITIAL_DIFF_HUNKS: ReadonlyArray<ToneDiffHunk> = [
     header: "@@ -42,4 +46,5 @@ export function bootRoutes(app: EdgeRouter)",
     decision: "pending",
     lines: [
-      { kind: "context", oldLine: 42, newLine: 46, content: "export function bootRoutes(app: EdgeRouter) {" },
+      {
+        kind: "context",
+        oldLine: 42,
+        newLine: 46,
+        content: "export function bootRoutes(app: EdgeRouter) {",
+      },
       { kind: "del", oldLine: 43, content: "  app.precompileAllStatements();" },
       { kind: "add", newLine: 47, content: "  app.enableLazyPlanCache({ maxEntries: 256 });" },
       { kind: "context", oldLine: 44, newLine: 48, content: "}" },
@@ -224,7 +241,9 @@ function buildInitialSteps(locale: Locale, simulating: boolean): ToneToolTraceSt
     {
       id: "st-1",
       tool: "trace_coldstart",
-      label: isZh ? "采样 1,240 次请求 · 定位路由预编译" : "Sampled 1,240 requests · found eager compile",
+      label: isZh
+        ? "采样 1,240 次请求 · 定位路由预编译"
+        : "Sampled 1,240 requests · found eager compile",
       status: "done",
       durationMs: 148,
     },
@@ -268,7 +287,9 @@ function buildCitationSources(locale: Locale): ReadonlyArray<ToneCitationSource>
     {
       id: "src-bench",
       index: 2,
-      title: isZh ? "bench/12-region-coldstart.md · 冷启动基准" : "bench/12-region-coldstart.md · Cold-Start",
+      title: isZh
+        ? "bench/12-region-coldstart.md · 冷启动基准"
+        : "bench/12-region-coldstart.md · Cold-Start",
       domain: "metrics.edge",
       excerpt: isZh
         ? "惰性编译后冷启动 P99 41ms，峰值内存 88MB。"
@@ -380,7 +401,8 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
       timeZh: "刚刚",
       timeEn: "Just now",
       userPromptZh: "请扫描最近一次提交的性能回归并生成验证脚本。",
-      userPromptEn: "Scan the latest commit for performance regressions and draft a verification check.",
+      userPromptEn:
+        "Scan the latest commit for performance regressions and draft a verification check.",
       assistantMdZh:
         "已初始化隔离上下文并挂载仓库索引。你可以在下方输入具体文件路径、报错堆栈或使用 `/` 指令开始流式分析。",
       assistantMdEn:
@@ -392,7 +414,10 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
     setSessionId(id);
     setExtraTurns([]);
     setDraft("");
-    toast({ title: isZh ? `已新建会话 #${nextIndex}` : `Created Session #${nextIndex}`, tone: "info" });
+    toast({
+      title: isZh ? `已新建会话 #${nextIndex}` : `Created Session #${nextIndex}`,
+      tone: "info",
+    });
   };
   const initialSteps = React.useMemo(
     () => buildInitialSteps(locale, simulatingTrace),
@@ -461,7 +486,9 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
     }
     setStreaming(false);
     setExtraTurns((prev) =>
-      prev.map((item) => (item.streaming ? { ...item, streaming: false, thinkingText: undefined } : item))
+      prev.map((item) =>
+        item.streaming ? { ...item, streaming: false, thinkingText: undefined } : item
+      )
     );
     toast({ title: isZh ? "已中止生成" : "Generation stopped", tone: "neutral" });
   };
@@ -506,7 +533,11 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
                 markdown: chunk,
                 streaming: !done,
                 thinkingText: done ? undefined : item.thinkingText,
-                traceTitle: done ? (isZh ? "节点采样 · 2 步完成" : "Edge probe · 2 steps") : undefined,
+                traceTitle: done
+                  ? isZh
+                    ? "节点采样 · 2 步完成"
+                    : "Edge probe · 2 steps"
+                  : undefined,
                 steps: done
                   ? [
                       {
@@ -617,7 +648,15 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
                 className="hidden @5xl:inline-flex"
               >
                 <PanelRight size={14} />
-                <span>{inspectorOpen ? (isZh ? "收起面板" : "Hide Panel") : isZh ? "侧栏面板" : "Side Panel"}</span>
+                <span>
+                  {inspectorOpen
+                    ? isZh
+                      ? "收起面板"
+                      : "Hide Panel"
+                    : isZh
+                      ? "侧栏面板"
+                      : "Side Panel"}
+                </span>
               </ToneButton>
             </ToneTooltip>
           </div>
@@ -674,7 +713,9 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
             </div>
 
             <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-xs">
-              <span className="truncate font-medium text-[var(--tone-ink)]">{activeModelLabel}</span>
+              <span className="truncate font-medium text-[var(--tone-ink)]">
+                {activeModelLabel}
+              </span>
               <ToneBadge variant="plain" tone="ai" dot>
                 Ready
               </ToneBadge>
@@ -743,7 +784,10 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
                           size="sm"
                           onClick={() => {
                             triggerShimmerDemo();
-                            toast({ title: isZh ? "已重新触发校验" : "Re-ran verification", tone: "info" });
+                            toast({
+                              title: isZh ? "已重新触发校验" : "Re-ran verification",
+                              tone: "info",
+                            });
                           }}
                         >
                           <RotateCcw size={12} />
@@ -770,9 +814,15 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
                         className="tone-focus inline-flex min-w-0 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-sm)] px-1 py-0.5 text-left transition-colors hover:bg-[var(--tone-bg-hover)]"
                       >
                         {inlineArtifactOpen ? (
-                          <ChevronDown size={14} className="shrink-0 text-[var(--tone-ink-muted)]" />
+                          <ChevronDown
+                            size={14}
+                            className="shrink-0 text-[var(--tone-ink-muted)]"
+                          />
                         ) : (
-                          <ChevronRight size={14} className="shrink-0 text-[var(--tone-ink-muted)]" />
+                          <ChevronRight
+                            size={14}
+                            className="shrink-0 text-[var(--tone-ink-muted)]"
+                          />
                         )}
                         <FileDiff size={14} className="shrink-0 text-[var(--tone-ink-muted)]" />
                         <span
@@ -798,7 +848,11 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
                             ariaLabel={isZh ? "变更审查视图" : "Artifact view"}
                             options={[
                               { value: "diff", label: "Diff", icon: <FileDiff size={12} /> },
-                              { value: "code", label: isZh ? "源码" : "Code", icon: <Code2 size={12} /> },
+                              {
+                                value: "code",
+                                label: isZh ? "源码" : "Code",
+                                icon: <Code2 size={12} />,
+                              },
                               { value: "agents", label: "Agents", icon: <Network size={12} /> },
                             ]}
                           />
@@ -834,7 +888,11 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
                         )}
 
                         {artifactTab === "agents" && (
-                          <ToneAgentTree nodes={agentTreeNodes} totalDurationMs={396} locale={locale} />
+                          <ToneAgentTree
+                            nodes={agentTreeNodes}
+                            totalDurationMs={396}
+                            locale={locale}
+                          />
                         )}
                       </div>
                     )}
@@ -900,7 +958,11 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
           <div className="sticky bottom-0 z-10 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg)] px-5 py-3.5 @3xl:px-8">
             <div className="mx-auto w-full max-w-[760px] space-y-2">
               <TonePresence show={mentions.length === 0} variant="blur-scale">
-                <ToneButton variant="ghost" size="sm" onClick={() => setMentions([...INITIAL_MENTIONS])}>
+                <ToneButton
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setMentions([...INITIAL_MENTIONS])}
+                >
                   <ToneIconPlus size={12} />
                   <span>{isZh ? "恢复上下文" : "Restore mentions"}</span>
                 </ToneButton>
@@ -913,7 +975,9 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
                 onStop={handleStopStreaming}
                 streaming={streaming}
                 mentions={mentions}
-                onRemoveMention={(id) => setMentions((prev) => prev.filter((item) => item.id !== id))}
+                onRemoveMention={(id) =>
+                  setMentions((prev) => prev.filter((item) => item.id !== id))
+                }
                 models={MODELS}
                 model={model}
                 onModelChange={setModel}
@@ -994,7 +1058,10 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
           icon: model === m.value ? <Check size={16} /> : <Cpu size={16} />,
           onSelect: () => {
             setModel(m.value);
-            toast({ title: isZh ? `已切换至 ${m.label}` : `Switched to ${m.label}`, tone: "neutral" });
+            toast({
+              title: isZh ? `已切换至 ${m.label}` : `Switched to ${m.label}`,
+              tone: "neutral",
+            });
           },
         }))}
       />

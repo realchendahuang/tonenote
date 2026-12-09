@@ -6,7 +6,7 @@ import { toneCn } from "./cn";
 /* ==========================================================================
  * Tone UI · Pure CSS Refined Glass & Tactile Surface Primitives
  *
- * - Zero WebGL2, zero DOM snapshots, zero canvas overhead, zero SVG filter quirks.
+ * - Pure CSS compositor architecture: zero DOM snapshots, zero canvas overhead, zero SVG filter quirks.
  * - Uses native browser compositor `backdrop-filter` + calibrated dual-layer 1px
  *   specular inner highlights + light/dark adaptive tinting + solid fallback on
  *   `[data-tone-surface="solid"]`, `prefers-reduced-transparency`, and `forced-colors`.
@@ -15,7 +15,10 @@ import { toneCn } from "./cn";
 export type ToneGlassGlintMode = "press" | "hover" | "both";
 
 function isGlassMotionReduced(): boolean {
-  if (typeof document !== "undefined" && document.documentElement.getAttribute("data-tone-motion") === "instant") {
+  if (
+    typeof document !== "undefined" &&
+    document.documentElement.getAttribute("data-tone-motion") === "instant"
+  ) {
     return true;
   }
   return (
@@ -29,10 +32,7 @@ function isGlassMotionReduced(): boolean {
  * Zero-rerender CSS custom property press-glint handler for tactile surfaces.
  * Caches element bounds on pointer enter/down and coalesces pointermove writes via rAF.
  */
-export function useToneGlassGlint(
-  enabled = true,
-  options: { mode?: ToneGlassGlintMode } = {}
-) {
+export function useToneGlassGlint(enabled = true, options: { mode?: ToneGlassGlintMode } = {}) {
   const mode = options.mode ?? "press";
   const allowHover = mode === "hover" || mode === "both";
   const allowPress = mode === "press" || mode === "both";
@@ -752,7 +752,7 @@ export function ToneSpatialPin({
 }
 
 /* ==========================================================================
- * Tactile Spring Controls (Pure CSS + Pointer Drag — Zero WebGL)
+ * Tactile Spring Controls (Pure CSS + Pointer Drag)
  * ========================================================================== */
 
 export interface ToneSlideToConfirmProps {
@@ -892,7 +892,9 @@ export function ToneSlideToConfirm({
         velocityRef.current = 0;
         applyFrame(target, false);
         const maxTravel = maxTravelRef.current || measureMaxTravel();
-        setAriaValueNow(maxTravel > 0 ? Math.round(Math.max(0, Math.min(1, target / maxTravel)) * 100) : 0);
+        setAriaValueNow(
+          maxTravel > 0 ? Math.round(Math.max(0, Math.min(1, target / maxTravel)) * 100) : 0
+        );
         return;
       }
 

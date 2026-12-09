@@ -64,9 +64,7 @@ export function ToneCopyButton({
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       aria-label={
-        copied
-          ? (copiedLabel ?? (isZh ? "已复制" : "Copied"))
-          : (label ?? (isZh ? "复制" : "Copy"))
+        copied ? (copiedLabel ?? (isZh ? "已复制" : "Copied")) : (label ?? (isZh ? "复制" : "Copy"))
       }
       className={className}
     >

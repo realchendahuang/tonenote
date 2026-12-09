@@ -95,10 +95,7 @@ export function TonePopover({
   return (
     <span className={toneCn("contents", wrapperClassName)}>
       <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
-      <BasePopover.Root
-        open={controlledOpen}
-        onOpenChange={(next) => onOpenChange?.(next)}
-      >
+      <BasePopover.Root open={controlledOpen} onOpenChange={(next) => onOpenChange?.(next)}>
         <BasePopover.Trigger render={triggerSpec.render} nativeButton={triggerSpec.nativeButton}>
           {triggerSpec.children}
         </BasePopover.Trigger>

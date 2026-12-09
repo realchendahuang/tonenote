@@ -13,15 +13,7 @@ export interface ToneLabelProps extends React.LabelHTMLAttributes<HTMLLabelEleme
  * Accessible form label primitive with optional required marker, muted optional tag, and disabled styling.
  */
 export const ToneLabel = React.forwardRef<HTMLLabelElement, ToneLabelProps>(function ToneLabel(
-  {
-    required = false,
-    optionalLabel,
-    disabled = false,
-    className = "",
-    style,
-    children,
-    ...rest
-  },
+  { required = false, optionalLabel, disabled = false, className = "", style, children, ...rest },
   ref
 ) {
   return (

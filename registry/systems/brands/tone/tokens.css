@@ -296,8 +296,7 @@
 
   /* 11. Layered Warm-Neutral Shadow-Borders, Tactile Bevel & Double-Ring Keyboard Focus */
   --tone-shadow-border: 0 0 0 1px rgba(26, 26, 23, 0.075);
-  --tone-shadow-xs:
-    0 0 0 1px rgba(26, 26, 23, 0.055), 0 1px 2px rgba(26, 26, 23, 0.045);
+  --tone-shadow-xs: 0 0 0 1px rgba(26, 26, 23, 0.055), 0 1px 2px rgba(26, 26, 23, 0.045);
   --tone-shadow-sm:
     0 0 0 1px rgba(26, 26, 23, 0.065), 0 2px 8px -2px rgba(26, 26, 23, 0.07),
     0 1px 2px -1px rgba(26, 26, 23, 0.04);
@@ -512,8 +511,7 @@
   --tone-glass-vessel-saturate: 165%;
   --tone-glass-vessel-border: rgba(26, 26, 23, 0.08);
   --tone-glass-vessel-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.78),
-    var(--tone-glass-card-shadow);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.78), var(--tone-glass-card-shadow);
 
   /* Tier 3 — Lens: Interactive crystal button/pill fallback */
   --tone-glass-lens-bg: rgba(255, 255, 255, 0.52);
@@ -532,8 +530,7 @@
   --tone-glass-floating-saturate: 170%;
   --tone-glass-floating-border: rgba(26, 26, 23, 0.08);
   --tone-glass-floating-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.72),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.28),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.72), inset 0 0 0 1px rgba(255, 255, 255, 0.28),
     var(--tone-glass-dialog-shadow);
 
   /* Clean Nested Glass Steps */
@@ -829,12 +826,9 @@
 
   /* Dark Elevation, 1px Top Specular Catchlight & Double-Ring Focus Halo */
   --tone-shadow-border: 0 0 0 1px rgba(240, 240, 236, 0.09);
-  --tone-shadow-xs:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.055), 0 1px 2px rgba(0, 0, 0, 0.36);
-  --tone-shadow-sm:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.065), 0 2px 8px rgba(0, 0, 0, 0.44);
-  --tone-shadow-md:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.075), 0 8px 24px -4px rgba(0, 0, 0, 0.56);
+  --tone-shadow-xs: inset 0 1px 0 0 rgba(255, 255, 255, 0.055), 0 1px 2px rgba(0, 0, 0, 0.36);
+  --tone-shadow-sm: inset 0 1px 0 0 rgba(255, 255, 255, 0.065), 0 2px 8px rgba(0, 0, 0, 0.44);
+  --tone-shadow-md: inset 0 1px 0 0 rgba(255, 255, 255, 0.075), 0 8px 24px -4px rgba(0, 0, 0, 0.56);
   --tone-shadow-lg:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.08), 0 18px 42px -10px rgba(0, 0, 0, 0.72);
   --tone-shadow-soft:
@@ -920,10 +914,8 @@
   --tone-glass-edge-outer: rgba(0, 0, 0, 0.28);
   --tone-glass-pill-bg: #2e2d2a;
   --tone-glass-pill-border: rgba(240, 240, 236, 0.12);
-  --tone-glass-card-shadow:
-    0 16px 36px rgba(0, 0, 0, 0.28), 0 24px 52px rgba(0, 0, 0, 0.18);
-  --tone-glass-dialog-shadow:
-    0 20px 48px rgba(0, 0, 0, 0.38), 0 4px 12px rgba(0, 0, 0, 0.22);
+  --tone-glass-card-shadow: 0 16px 36px rgba(0, 0, 0, 0.28), 0 24px 52px rgba(0, 0, 0, 0.18);
+  --tone-glass-dialog-shadow: 0 20px 48px rgba(0, 0, 0, 0.38), 0 4px 12px rgba(0, 0, 0, 0.22);
   --tone-glass-shadow:
     0 20px 48px -10px rgba(0, 0, 0, 0.62), 0 4px 12px -2px rgba(0, 0, 0, 0.34),
     inset 0 1px 0 rgba(255, 255, 255, 0.2);
@@ -946,8 +938,7 @@
   --tone-glass-vessel-saturate: 165%;
   --tone-glass-vessel-border: rgba(240, 240, 236, 0.16);
   --tone-glass-vessel-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
-    var(--tone-glass-card-shadow);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.14), var(--tone-glass-card-shadow);
 
   /* Dark Tier 3 — Lens */
   --tone-glass-lens-bg: rgba(30, 30, 28, 0.5);
@@ -966,8 +957,7 @@
   --tone-glass-floating-saturate: 170%;
   --tone-glass-floating-border: rgba(240, 240, 236, 0.16);
   --tone-glass-floating-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.06),
     var(--tone-glass-dialog-shadow);
 
   /* Dark Clean Nested Glass Steps */
@@ -1204,7 +1194,11 @@ textarea,
 }
 
 :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"]) .tone-kbd {
-  background-image: linear-gradient(180deg, var(--tone-bg-elevated) 0%, var(--tone-bg-surface) 100%);
+  background-image: linear-gradient(
+    180deg,
+    var(--tone-bg-elevated) 0%,
+    var(--tone-bg-surface) 100%
+  );
   box-shadow:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
     0 1px 0 0 rgba(0, 0, 0, 0.65),
@@ -1361,13 +1355,7 @@ textarea,
     #000000 94%,
     transparent 100%
   );
-  mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    #000000 6%,
-    #000000 94%,
-    transparent 100%
-  );
+  mask-image: linear-gradient(to right, transparent 0%, #000000 6%, #000000 94%, transparent 100%);
 }
 
 .tone-marquee-track {
@@ -1803,12 +1791,7 @@ html::-webkit-scrollbar-thumb:hover {
     #000000 calc(100% - 28px),
     transparent 100%
   );
-  mask-image: linear-gradient(
-    to right,
-    #000000 0%,
-    #000000 calc(100% - 28px),
-    transparent 100%
-  );
+  mask-image: linear-gradient(to right, #000000 0%, #000000 calc(100% - 28px), transparent 100%);
 }
 
 /* Invisible Pseudo-Element Hit-Area Expansion (>= 44px Minimum Touch Target) */
@@ -2103,13 +2086,7 @@ html::-webkit-scrollbar-thumb:hover {
     #000 88%,
     transparent 100%
   );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 12%,
-    #000 88%,
-    transparent 100%
-  );
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
 }
 
 /* 8. AI Thinking Shimmer, Streaming Caret, GPU Skeleton Sweep & Spinner */
@@ -2208,20 +2185,20 @@ html::-webkit-scrollbar-thumb:hover {
 
 /* 9. Unified 4-Tier Pure CSS Refined Glass Optical Engine */
 :where(
-    .tone-glass-substrate,
-    .tone-glass-vessel,
-    .tone-glass-lens,
-    .tone-glass-floating,
-    .tone-glass,
-    .tone-glass-clear,
-    .tone-glass-elevated,
-    .tone-glass-bar,
-    .tone-glass-btn,
-    .tone-glass-interactive,
-    .tone-chrome-glass,
-    .tone-chrome-glass-bar,
-    .tone-floating-bar
-  ) {
+  .tone-glass-substrate,
+  .tone-glass-vessel,
+  .tone-glass-lens,
+  .tone-glass-floating,
+  .tone-glass,
+  .tone-glass-clear,
+  .tone-glass-elevated,
+  .tone-glass-bar,
+  .tone-glass-btn,
+  .tone-glass-interactive,
+  .tone-chrome-glass,
+  .tone-chrome-glass-bar,
+  .tone-floating-bar
+) {
   position: relative;
   isolation: isolate;
 }
@@ -2365,9 +2342,8 @@ html::-webkit-scrollbar-thumb:hover {
     -webkit-backdrop-filter: blur(var(--tone-glass-vessel-blur))
       saturate(var(--tone-glass-vessel-saturate)) brightness(var(--tone-glass-brightness))
       contrast(var(--tone-glass-contrast));
-    backdrop-filter: blur(var(--tone-glass-vessel-blur))
-      saturate(var(--tone-glass-vessel-saturate)) brightness(var(--tone-glass-brightness))
-      contrast(var(--tone-glass-contrast));
+    backdrop-filter: blur(var(--tone-glass-vessel-blur)) saturate(var(--tone-glass-vessel-saturate))
+      brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -2505,7 +2481,12 @@ html::-webkit-scrollbar-thumb:hover {
     [data-tone-glass-surface="true"][data-tone-glass-optics="true"]:where(
       :not([data-tone-glass-tone="light"])
     ),
-  :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])[data-tone-glass-surface="true"][data-tone-glass-optics="true"]:where(
+  :where(
+      .dark,
+      [data-theme="dark"],
+      [data-tn-mode="dark"],
+      [data-tone-mode="dark"]
+    )[data-tone-glass-surface="true"][data-tone-glass-optics="true"]:where(
       :not([data-tone-glass-tone="light"])
     ) {
     background-color: rgba(21, 21, 20, 0.34);
@@ -2534,7 +2515,9 @@ html::-webkit-scrollbar-thumb:hover {
       saturate(var(--tone-glass-saturate-local, 1.85)) brightness(1.08) contrast(1.04);
   }
 
-  [data-tone-glass-surface="true"][data-tone-glass-optics="true"]:where([data-tone-glass-tone="dark"]) {
+  [data-tone-glass-surface="true"][data-tone-glass-optics="true"]:where(
+      [data-tone-glass-tone="dark"]
+    ) {
     background-color: rgba(17, 17, 16, 0.34);
     background-color: color-mix(
       in srgb,
@@ -2640,15 +2623,15 @@ html::-webkit-scrollbar-thumb:hover {
       .tone-floating-bar
     ):not([data-tone-glass-tone="light"]),
   :where(
-      .tone-glass-lens,
-      .tone-glass-floating,
-      .tone-glass,
-      .tone-glass-clear,
-      .tone-glass-elevated,
-      .tone-glass-btn,
-      .tone-chrome-glass,
-      .tone-floating-bar
-    )[data-tone-glass-tone="dark"] {
+    .tone-glass-lens,
+    .tone-glass-floating,
+    .tone-glass,
+    .tone-glass-clear,
+    .tone-glass-elevated,
+    .tone-glass-btn,
+    .tone-chrome-glass,
+    .tone-floating-bar
+  )[data-tone-glass-tone="dark"] {
     border-color: var(--tone-glass-edge-outer);
   }
 
@@ -2757,7 +2740,12 @@ html::-webkit-scrollbar-thumb:hover {
   .tone-edge-blur-top::after {
     -webkit-backdrop-filter: blur(10px) saturate(150%);
     backdrop-filter: blur(10px) saturate(150%);
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.72) 28%, transparent 74%);
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      rgba(0, 0, 0, 0.72) 28%,
+      transparent 74%
+    );
     mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.72) 28%, transparent 74%);
   }
 
@@ -3086,12 +3074,7 @@ html::-webkit-scrollbar-thumb:hover {
 }
 
 /* Soften nested specular rims slightly so stacked crystal edges feel refined, never noisy */
-:is(
-    [data-tone-glass-surface="true"],
-    .tone-glass-floating,
-    .tone-glass-vessel,
-    .tone-card
-  )
+:is([data-tone-glass-surface="true"], .tone-glass-floating, .tone-glass-vessel, .tone-card)
   :is(
     .tone-glass-vessel,
     .tone-glass-floating,
@@ -3113,24 +3096,24 @@ html::-webkit-scrollbar-thumb:hover {
 }
 
 [data-tone-surface="solid"]:is(
-    .tone-glass,
-    .tone-glass-clear,
-    .tone-glass-elevated,
-    .tone-glass-substrate,
-    .tone-glass-vessel,
-    .tone-glass-lens,
-    .tone-glass-floating,
-    .tone-glass-bar,
-    .tone-glass-btn,
-    .tone-card,
-    .tone-code-surface,
-    .tone-dropzone,
-    .tone-chrome-glass,
-    .tone-chrome-glass-bar,
-    .tone-scroll-header[data-scrolled="true"],
-    .tone-floating-bar,
-    [data-tone-glass-optics="true"]
-  ),
+  .tone-glass,
+  .tone-glass-clear,
+  .tone-glass-elevated,
+  .tone-glass-substrate,
+  .tone-glass-vessel,
+  .tone-glass-lens,
+  .tone-glass-floating,
+  .tone-glass-bar,
+  .tone-glass-btn,
+  .tone-card,
+  .tone-code-surface,
+  .tone-dropzone,
+  .tone-chrome-glass,
+  .tone-chrome-glass-bar,
+  .tone-scroll-header[data-scrolled="true"],
+  .tone-floating-bar,
+  [data-tone-glass-optics="true"]
+),
 [data-tone-surface="solid"]
   :is(
     .tone-glass,
@@ -3293,7 +3276,12 @@ html::-webkit-scrollbar-thumb:hover {
 
 :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
   [data-tone-glass-clarity="clear"],
-:where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])[data-tone-glass-clarity="clear"] {
+:where(
+  .dark,
+  [data-theme="dark"],
+  [data-tn-mode="dark"],
+  [data-tone-mode="dark"]
+)[data-tone-glass-clarity="clear"] {
   --tone-glass-bg: rgba(21, 21, 20, 0.19);
   --tone-glass-bg-clear: rgba(21, 21, 20, 0.15);
   --tone-glass-bg-elevated: rgba(34, 34, 32, 0.34);
@@ -3305,7 +3293,12 @@ html::-webkit-scrollbar-thumb:hover {
 
 :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
   [data-tone-glass-clarity="frosted"],
-:where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])[data-tone-glass-clarity="frosted"] {
+:where(
+  .dark,
+  [data-theme="dark"],
+  [data-tn-mode="dark"],
+  [data-tone-mode="dark"]
+)[data-tone-glass-clarity="frosted"] {
   --tone-glass-bg: rgba(21, 21, 20, 0.58);
   --tone-glass-bg-clear: rgba(21, 21, 20, 0.46);
   --tone-glass-bg-elevated: rgba(34, 34, 32, 0.76);
@@ -3317,7 +3310,12 @@ html::-webkit-scrollbar-thumb:hover {
 
 :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
   [data-tone-glass-clarity="tinted"],
-:where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])[data-tone-glass-clarity="tinted"] {
+:where(
+  .dark,
+  [data-theme="dark"],
+  [data-tn-mode="dark"],
+  [data-tone-mode="dark"]
+)[data-tone-glass-clarity="tinted"] {
   --tone-glass-bg: rgba(21, 21, 20, 0.75);
   --tone-glass-bg-clear: rgba(21, 21, 20, 0.68);
   --tone-glass-bg-elevated: rgba(34, 34, 32, 0.88);

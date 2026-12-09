@@ -142,7 +142,9 @@ export function ToneLightbox({
 
   const stepZoom = React.useCallback((delta: number) => {
     setZoom((prev) => {
-      const next = Math.round(Math.min(LIGHTBOX_MAX_ZOOM, Math.max(LIGHTBOX_MIN_ZOOM, prev + delta)) * 100) / 100;
+      const next =
+        Math.round(Math.min(LIGHTBOX_MAX_ZOOM, Math.max(LIGHTBOX_MIN_ZOOM, prev + delta)) * 100) /
+        100;
       if (next <= 1) setPan({ x: 0, y: 0 });
       return next;
     });
@@ -214,13 +216,17 @@ export function ToneLightbox({
             tabIndex={-1}
             role="dialog"
             aria-modal="true"
-            aria-label={currentItem.title ?? currentItem.alt ?? (isZh ? "图片预览" : "Image lightbox")}
+            aria-label={
+              currentItem.title ?? currentItem.alt ?? (isZh ? "图片预览" : "Image lightbox")
+            }
             data-tone-mode="dark"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{
               opacity: 0,
-              transition: reduced ? TONE_REDUCED_TRANSITION : { duration: 0.16, ease: TONE_EASE_OUT },
+              transition: reduced
+                ? TONE_REDUCED_TRANSITION
+                : { duration: 0.16, ease: TONE_EASE_OUT },
             }}
             transition={reduced ? TONE_REDUCED_TRANSITION : { duration: 0.2, ease: TONE_EASE_OUT }}
             onClick={closeOnBackdropClick ? onClose : undefined}
@@ -316,11 +322,7 @@ export function ToneLightbox({
                   y: pan.y,
                 }}
                 transition={
-                  reduced
-                    ? TONE_REDUCED_TRANSITION
-                    : panning
-                      ? { duration: 0 }
-                      : TONE_SPRING_FLUID
+                  reduced ? TONE_REDUCED_TRANSITION : panning ? { duration: 0 } : TONE_SPRING_FLUID
                 }
                 onClick={(e) => e.stopPropagation()}
                 onDoubleClick={(e) => {
@@ -440,7 +442,11 @@ export function ToneLightbox({
                         aria-label={isZh ? "下一张" : "Next"}
                         className="tone-focus inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-colors hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
                       >
-                        <ChevronRight size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                        <ChevronRight
+                          size={15}
+                          strokeWidth={TONE_ICON_STROKE}
+                          absoluteStrokeWidth
+                        />
                       </button>
                       <span aria-hidden="true" className="mx-1 h-4 w-px bg-[var(--tone-border)]" />
                     </>
@@ -546,8 +552,10 @@ export function ToneLightbox({
  * 2. ToneImageCompare — Precision Hairline Before/After Drag Comparison
  * ========================================================================== */
 
-export interface ToneImageCompareProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange"> {
+export interface ToneImageCompareProps extends Omit<
+  React.HTMLAttributes<HTMLDivElement>,
+  "defaultValue" | "onChange"
+> {
   beforeSrc: string;
   afterSrc: string;
   beforeAlt?: string;
@@ -636,17 +644,11 @@ export const ToneImageCompare = React.forwardRef<HTMLDivElement, ToneImageCompar
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
       const delta = e.shiftKey ? 1 : step;
-      if (
-        (!isVertical && e.key === "ArrowLeft") ||
-        (isVertical && e.key === "ArrowUp")
-      ) {
+      if ((!isVertical && e.key === "ArrowLeft") || (isVertical && e.key === "ArrowUp")) {
         e.preventDefault();
         triggerToneHaptic("selection");
         commitPosition(position - delta);
-      } else if (
-        (!isVertical && e.key === "ArrowRight") ||
-        (isVertical && e.key === "ArrowDown")
-      ) {
+      } else if ((!isVertical && e.key === "ArrowRight") || (isVertical && e.key === "ArrowDown")) {
         e.preventDefault();
         triggerToneHaptic("selection");
         commitPosition(position + delta);

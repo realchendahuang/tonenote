@@ -6,11 +6,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { ToneGlassSurfaceContext, resolveToneGlassOptics } from "../glass";
-import {
-  TONE_EASE_OUT,
-  TONE_REDUCED_TRANSITION,
-  TONE_SPRING_TACTILE,
-} from "../motion-tokens";
+import { TONE_EASE_OUT, TONE_REDUCED_TRANSITION, TONE_SPRING_TACTILE } from "../motion-tokens";
 import { useReducedMotion, useToneLocale } from "../portal";
 
 export interface ToneToolbarProps {
@@ -29,7 +25,7 @@ export interface ToneToolbarProps {
 }
 
 /**
- * Keyboard-roving action toolbar backed by `@base-ui/react/toolbar` with solid or WebGL2 Liquid Glass chrome.
+ * Keyboard-roving action toolbar backed by `@base-ui/react/toolbar` with solid or pure CSS refined glass chrome.
  */
 export const ToneToolbar = React.forwardRef<HTMLDivElement, ToneToolbarProps>(function ToneToolbar(
   {
@@ -213,9 +209,7 @@ export const ToneToolbarButton = React.forwardRef<HTMLButtonElement, ToneToolbar
                 ? { scale: [0.91, 1.05, 1] }
                 : { scale: [1.02, 0.97, 1] }
           }
-          transition={
-            reduced ? TONE_REDUCED_TRANSITION : { duration: 0.24, ease: TONE_EASE_OUT }
-          }
+          transition={reduced ? TONE_REDUCED_TRANSITION : { duration: 0.24, ease: TONE_EASE_OUT }}
           className="relative z-10 inline-flex items-center justify-center gap-1.5"
         >
           {children}

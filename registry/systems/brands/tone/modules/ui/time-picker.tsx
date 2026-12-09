@@ -5,11 +5,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
-import {
-  triggerToneHaptic,
-  useToneIsMobile,
-  useToneLocale,
-} from "../portal";
+import { triggerToneHaptic, useToneIsMobile, useToneLocale } from "../portal";
 import { ToneButton } from "./button";
 import { ToneCalendar } from "./calendar";
 import { useToneFieldContext, useToneFormError } from "./field";
@@ -93,12 +89,7 @@ interface TimePickerParts {
   second: number;
 }
 
-const DEFAULT_TIME_PICKER_PRESETS: ReadonlyArray<string> = [
-  "09:00",
-  "12:00",
-  "14:00",
-  "18:00",
-];
+const DEFAULT_TIME_PICKER_PRESETS: ReadonlyArray<string> = ["09:00", "12:00", "14:00", "18:00"];
 
 function padTimePickerUnit(n: number): string {
   return String(Math.max(0, Math.floor(n))).padStart(2, "0");
@@ -224,10 +215,7 @@ function TimePickerWheelColumn({
   const listRef = React.useRef<HTMLDivElement | null>(null);
   const itemRefs = React.useRef<Record<number, HTMLButtonElement | null>>({});
 
-  const enabledOptions = React.useMemo(
-    () => options.filter((opt) => !opt.disabled),
-    [options]
-  );
+  const enabledOptions = React.useMemo(() => options.filter((opt) => !opt.disabled), [options]);
 
   const tabStopValue = React.useMemo(() => {
     const selectedOpt = options.find((opt) => opt.value === selectedValue && !opt.disabled);
@@ -239,8 +227,7 @@ function TimePickerWheelColumn({
     const activeEl = itemRefs.current[selectedValue];
     const container = listRef.current;
     if (!activeEl || !container) return;
-    const targetTop =
-      activeEl.offsetTop - container.clientHeight / 2 + activeEl.clientHeight / 2;
+    const targetTop = activeEl.offsetTop - container.clientHeight / 2 + activeEl.clientHeight / 2;
     container.scrollTop = Math.max(0, targetTop);
   }, [selectedValue]);
 
@@ -624,7 +611,7 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
     const locale = useToneLocale(localeProp);
     const isZh = locale === "zh";
     const isMobile = useToneIsMobile();
-    const useSheet = Boolean(forceMobileSheet || (isMobile && mobileSheet));
+    const useSheet = forceMobileSheet || (isMobile && mobileSheet);
 
     const field = useToneFieldContext();
     const name = nameProp ?? field?.name;
@@ -857,7 +844,7 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
     const locale = useToneLocale(localeProp);
     const isZh = locale === "zh";
     const isMobile = useToneIsMobile();
-    const useSheet = Boolean(forceMobileSheet || (isMobile && mobileSheet));
+    const useSheet = forceMobileSheet || (isMobile && mobileSheet);
 
     const field = useToneFieldContext();
     const name = nameProp ?? field?.name;

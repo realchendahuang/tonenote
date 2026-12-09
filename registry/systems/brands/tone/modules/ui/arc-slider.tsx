@@ -274,7 +274,14 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
 
     const tickMarks = React.useMemo(() => {
       if (ticks <= 1) return [];
-      const arr: Array<{ x1: number; y1: number; x2: number; y2: number; major: boolean; active: boolean }> = [];
+      const arr: Array<{
+        x1: number;
+        y1: number;
+        x2: number;
+        y2: number;
+        major: boolean;
+        active: boolean;
+      }> = [];
       for (let i = 0; i < ticks; i++) {
         const t = i / (ticks - 1);
         const major = i === 0 || i === ticks - 1 || i % 5 === 0;

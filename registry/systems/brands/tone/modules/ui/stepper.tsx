@@ -227,7 +227,9 @@ export function ToneStepper({
                 <motion.div
                   initial={false}
                   animate={{ scaleX: idx < currentIndex ? 1 : 0 }}
-                  transition={reduced ? { duration: 0 } : { duration: 0.32, ease: TONE_EASE_DRAWER }}
+                  transition={
+                    reduced ? { duration: 0 } : { duration: 0.32, ease: TONE_EASE_DRAWER }
+                  }
                   style={{ originX: 0 }}
                   className="h-full w-full bg-[var(--tone-primary)]"
                 />

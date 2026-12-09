@@ -1,6 +1,12 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, MoreHorizontal } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  MoreHorizontal,
+} from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
@@ -96,7 +102,9 @@ export function TonePagination({
     >
       <div className="flex items-center gap-2.5">
         {totalItems !== undefined && (
-          <span className="tone-tabular">{isZh ? `共 ${totalItems} 条` : `${totalItems} rows`}</span>
+          <span className="tone-tabular">
+            {isZh ? `共 ${totalItems} 条` : `${totalItems} rows`}
+          </span>
         )}
         {pageSize !== undefined && pageSizeOptions && onPageSizeChange && (
           <div className="flex items-center gap-1.5">
@@ -155,7 +163,11 @@ export function TonePagination({
                       aria-hidden="true"
                       className="inline-flex h-[calc(var(--tone-control-h-sm)-4px)] w-7 items-center justify-center text-[var(--tone-ink-faint)] select-none"
                     >
-                      <MoreHorizontal size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                      <MoreHorizontal
+                        size={13}
+                        strokeWidth={TONE_ICON_STROKE}
+                        absoluteStrokeWidth
+                      />
                     </span>
                   );
                 }

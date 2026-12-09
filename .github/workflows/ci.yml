@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Validate, Check, Typecheck & Build
+    name: Validate, Lint, Typecheck, Test & Build
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -35,17 +35,80 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build registry artifacts
+      - name: Build registry artifacts (once)
         run: pnpm run build:registry
+
+      - name: Verify committed assembled artifacts are up to date
+        run: git diff --exit-code registry/systems/brands/tone/primitives.tsx registry/systems/brands/tone/extensions.tsx
 
       - name: Validate registry (strict)
         run: pnpm run validate:registry -- --strict
 
-      - name: Run check (typecheck, lint, fmt, tests)
-        run: pnpm run check
+      - name: Typecheck scripts & packages (tsrs strict)
+        run: |
+          pnpm run typecheck:scripts
+          pnpm --filter @tonenote/core typecheck:strict
+          pnpm --filter @tonenote/cli typecheck:strict
+          pnpm --filter @tonenote/web typecheck:strict
 
-      - name: Run strict TypeScript check (tsc)
-        run: pnpm run typecheck:tsc
+      - name: Typecheck packages (tsc strict)
+        run: |
+          pnpm --filter @tonenote/core typecheck:tsc
+          pnpm --filter @tonenote/cli typecheck:tsc
+          pnpm --filter @tonenote/web typecheck:tsc
 
-      - name: Production build
-        run: pnpm run build
+      - name: Lint & Format check
+        run: |
+          pnpm run lint
+          pnpm run fmt:check
+
+      - name: Run Vitest suite
+        run: pnpm exec vitest run
+
+      - name: Production web build
+        run: pnpm --filter @tonenote/web build
+
+  smoke:
+    name: Preview Smoke & A11y Checks
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build registry & production bundle
+        run: |
+          pnpm run build:registry
+          pnpm --filter @tonenote/web build
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('scripts/smoke-preview.mjs') }}
+          restore-keys: |
+            playwright-${{ runner.os }}-
+
+      - name: Install Playwright runtime on demand
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Run site route & a11y smoke checks
+        run: node scripts/smoke-preview.mjs --site-routes --a11y

@@ -5,11 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
-import {
-  TONE_EASE_OUT,
-  TONE_REDUCED_TRANSITION,
-  TONE_SPRING_TACTILE,
-} from "../motion-tokens";
+import { TONE_EASE_OUT, TONE_REDUCED_TRANSITION, TONE_SPRING_TACTILE } from "../motion-tokens";
 import { useReducedMotion, useToneLocale } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
 
@@ -121,7 +117,9 @@ export function ToneSlider<T extends ToneSliderValue = number>({
     undefined;
 
   const isRange = Array.isArray(controlledValue) || Array.isArray(defaultValue);
-  const fallbackDefault = (isRange ? [min, Math.round((min + max) / 2)] : Math.round((min + max) / 2)) as T;
+  const fallbackDefault = (
+    isRange ? [min, Math.round((min + max) / 2)] : Math.round((min + max) / 2)
+  ) as T;
   const [uncontrolledValue, setUncontrolledValue] = React.useState<T>(
     defaultValue !== undefined ? defaultValue : fallbackDefault
   );

@@ -128,17 +128,21 @@ function getConflictGroups(base: string): { group: string; clears?: string[] } |
   if (FONT_FAMILY_TOKENS.has(clean)) return { group: "font-family" };
   if (BORDER_STYLE_TOKENS.has(clean)) return { group: "border-style" };
 
-  if (clean === "shrink" || /^shrink-/.test(clean)) return { group: "shrink" };
-  if (clean === "grow" || /^grow-/.test(clean)) return { group: "grow" };
-  if (/^opacity-/.test(clean)) return { group: "opacity" };
-  if (/^leading-/.test(clean)) return { group: "leading" };
-  if (/^tracking-/.test(clean)) return { group: "tracking" };
+  if (clean === "shrink" || clean.startsWith("shrink-")) return { group: "shrink" };
+  if (clean === "grow" || clean.startsWith("grow-")) return { group: "grow" };
+  if (clean.startsWith("opacity-")) return { group: "opacity" };
+  if (clean.startsWith("leading-")) return { group: "leading" };
+  if (clean.startsWith("tracking-")) return { group: "tracking" };
 
   if (clean === "border-collapse" || clean === "border-separate") {
     return { group: "border-collapse" };
   }
-  if (/^border-spacing-/.test(clean)) return { group: "border-spacing" };
-  if (clean === "border" || /^border-(0|2|4|8)$/.test(clean) || /^border-\[(length:|\d)/.test(clean)) {
+  if (clean.startsWith("border-spacing-")) return { group: "border-spacing" };
+  if (
+    clean === "border" ||
+    /^border-(0|2|4|8)$/.test(clean) ||
+    /^border-\[(length:|\d)/.test(clean)
+  ) {
     return {
       group: "border-width",
       clears: [
@@ -161,7 +165,7 @@ function getConflictGroups(base: string): { group: string; clears?: string[] } |
   if (/^border-r(-(0|2|4|8|\[(length:|\d).*\]))?$/.test(clean)) return { group: "border-r-width" };
   if (/^border-b(-(0|2|4|8|\[(length:|\d).*\]))?$/.test(clean)) return { group: "border-b-width" };
   if (/^border-l(-(0|2|4|8|\[(length:|\d).*\]))?$/.test(clean)) return { group: "border-l-width" };
-  if (/^border-/.test(clean) && !/^border-(t|r|b|l|x|y|s|e)-/.test(clean)) {
+  if (clean.startsWith("border-") && !/^border-(t|r|b|l|x|y|s|e)-/.test(clean)) {
     return { group: "border-color" };
   }
 
@@ -169,15 +173,15 @@ function getConflictGroups(base: string): { group: string; clears?: string[] } |
     return { group: "text-size" };
   }
   if (/^text-shadow(-|$)/.test(clean)) return { group: "text-shadow" };
-  if (/^text-/.test(clean)) return { group: "text-color" };
+  if (clean.startsWith("text-")) return { group: "text-color" };
 
-  if (/^p-/.test(clean)) return { group: "p", clears: ["px", "py", "pt", "pr", "pb", "pl"] };
-  if (/^px-/.test(clean)) return { group: "px", clears: ["pl", "pr"] };
-  if (/^py-/.test(clean)) return { group: "py", clears: ["pt", "pb"] };
-  if (/^pt-/.test(clean)) return { group: "pt" };
-  if (/^pr-/.test(clean)) return { group: "pr" };
-  if (/^pb-/.test(clean)) return { group: "pb" };
-  if (/^pl-/.test(clean)) return { group: "pl" };
+  if (clean.startsWith("p-")) return { group: "p", clears: ["px", "py", "pt", "pr", "pb", "pl"] };
+  if (clean.startsWith("px-")) return { group: "px", clears: ["pl", "pr"] };
+  if (clean.startsWith("py-")) return { group: "py", clears: ["pt", "pb"] };
+  if (clean.startsWith("pt-")) return { group: "pt" };
+  if (clean.startsWith("pr-")) return { group: "pr" };
+  if (clean.startsWith("pb-")) return { group: "pb" };
+  if (clean.startsWith("pl-")) return { group: "pl" };
 
   if (/^-?m-/.test(clean)) return { group: "m", clears: ["mx", "my", "mt", "mr", "mb", "ml"] };
   if (/^-?mx-/.test(clean)) return { group: "mx", clears: ["ml", "mr"] };
@@ -187,46 +191,47 @@ function getConflictGroups(base: string): { group: string; clears?: string[] } |
   if (/^-?mb-/.test(clean)) return { group: "mb" };
   if (/^-?ml-/.test(clean)) return { group: "ml" };
 
-  if (/^w-/.test(clean)) return { group: "w" };
-  if (/^min-w-/.test(clean)) return { group: "min-w" };
-  if (/^max-w-/.test(clean)) return { group: "max-w" };
-  if (/^h-/.test(clean)) return { group: "h" };
-  if (/^min-h-/.test(clean)) return { group: "min-h" };
-  if (/^max-h-/.test(clean)) return { group: "max-h" };
+  if (clean.startsWith("w-")) return { group: "w" };
+  if (clean.startsWith("min-w-")) return { group: "min-w" };
+  if (clean.startsWith("max-w-")) return { group: "max-w" };
+  if (clean.startsWith("h-")) return { group: "h" };
+  if (clean.startsWith("min-h-")) return { group: "min-h" };
+  if (clean.startsWith("max-h-")) return { group: "max-h" };
 
-  if (/^gap-x-/.test(clean)) return { group: "gap-x" };
-  if (/^gap-y-/.test(clean)) return { group: "gap-y" };
-  if (/^gap-/.test(clean)) return { group: "gap", clears: ["gap-x", "gap-y"] };
+  if (clean.startsWith("gap-x-")) return { group: "gap-x" };
+  if (clean.startsWith("gap-y-")) return { group: "gap-y" };
+  if (clean.startsWith("gap-")) return { group: "gap", clears: ["gap-x", "gap-y"] };
 
-  if (/^overflow-x-/.test(clean)) return { group: "overflow-x" };
-  if (/^overflow-y-/.test(clean)) return { group: "overflow-y" };
-  if (/^overflow-/.test(clean)) return { group: "overflow", clears: ["overflow-x", "overflow-y"] };
+  if (clean.startsWith("overflow-x-")) return { group: "overflow-x" };
+  if (clean.startsWith("overflow-y-")) return { group: "overflow-y" };
+  if (clean.startsWith("overflow-"))
+    return { group: "overflow", clears: ["overflow-x", "overflow-y"] };
 
   if (/^rounded(-|$)/.test(clean) && !/^rounded-(t|r|b|l|tl|tr|br|bl|s|e)-/.test(clean)) {
     return { group: "rounded" };
   }
-  if (BG_SIZE_TOKENS.has(clean) || /^bg-\[length:/.test(clean)) return { group: "bg-size" };
-  if (BG_POSITION_TOKENS.has(clean) || /^bg-\[position:/.test(clean)) {
+  if (BG_SIZE_TOKENS.has(clean) || clean.startsWith("bg-[length:")) return { group: "bg-size" };
+  if (BG_POSITION_TOKENS.has(clean) || clean.startsWith("bg-[position:")) {
     return { group: "bg-position" };
   }
   if (/^bg-(no-repeat|repeat(-x|-y|-round|-space)?)$/.test(clean)) return { group: "bg-repeat" };
   if (BG_ATTACHMENT_TOKENS.has(clean)) return { group: "bg-attachment" };
-  if (/^bg-clip-/.test(clean)) return { group: "bg-clip" };
-  if (/^bg-origin-/.test(clean)) return { group: "bg-origin" };
-  if (/^bg-blend-/.test(clean)) return { group: "bg-blend" };
+  if (clean.startsWith("bg-clip-")) return { group: "bg-clip" };
+  if (clean.startsWith("bg-origin-")) return { group: "bg-origin" };
+  if (clean.startsWith("bg-blend-")) return { group: "bg-blend" };
   if (
     clean === "bg-none" ||
     /^bg-(gradient|linear|radial|conic)-/.test(clean) ||
     /^bg-\[(url|image):/.test(clean) ||
-    /^bg-\[url\(/.test(clean)
+    clean.startsWith("bg-[url(")
   ) {
     return { group: "bg-image" };
   }
-  if (/^bg-/.test(clean)) return { group: "bg-color" };
-  if (/^z-/.test(clean)) return { group: "z" };
-  if (/^justify-/.test(clean)) return { group: "justify" };
-  if (/^items-/.test(clean)) return { group: "items" };
-  if (/^cursor-/.test(clean)) return { group: "cursor" };
+  if (clean.startsWith("bg-")) return { group: "bg-color" };
+  if (clean.startsWith("z-")) return { group: "z" };
+  if (clean.startsWith("justify-")) return { group: "justify" };
+  if (clean.startsWith("items-")) return { group: "items" };
+  if (clean.startsWith("cursor-")) return { group: "cursor" };
   if (/^shadow(-|$)/.test(clean)) return { group: "shadow" };
 
   return null;

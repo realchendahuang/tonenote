@@ -169,7 +169,7 @@ export function ToneAppShell({
 
   const mobileInspectorOpen =
     controlledInspectorOpen !== undefined
-      ? Boolean(controlledInspectorOpen && useSheetInspector)
+      ? controlledInspectorOpen && useSheetInspector
       : internalMobileInspectorOpen;
   const closeMobileInspector = React.useCallback(() => {
     if (controlledInspectorOpen === undefined) {
@@ -224,7 +224,11 @@ export function ToneAppShell({
     ) : null;
 
   const resolvedMobileHeaderLeft =
-    mobileHeaderLeft !== undefined ? mobileHeaderLeft : onMobileBack ? undefined : mobileMenuTrigger;
+    mobileHeaderLeft !== undefined
+      ? mobileHeaderLeft
+      : onMobileBack
+        ? undefined
+        : mobileMenuTrigger;
   const resolvedMobileHeaderRight =
     mobileHeaderRight !== undefined ? mobileHeaderRight : sheetInspectorTrigger;
 

@@ -62,7 +62,7 @@ import {
 } from "../primitives";
 
 function safePatternJsonStringify(value: unknown, maxChars = 64_000): string {
-  const seen = new WeakSet<object>();
+  const seen = new WeakSet();
   try {
     const result = JSON.stringify(
       value,
@@ -83,7 +83,9 @@ function safePatternJsonStringify(value: unknown, maxChars = 64_000): string {
   } catch {
     try {
       const fallback = String(value);
-      return fallback.length > maxChars ? `${fallback.slice(0, maxChars)}\n… [truncated]` : fallback;
+      return fallback.length > maxChars
+        ? `${fallback.slice(0, maxChars)}\n… [truncated]`
+        : fallback;
     } catch {
       return "[Unserializable payload]";
     }
@@ -376,7 +378,8 @@ export function ToneSplitPane({
   const canCollapseFirst =
     collapsible === true || collapsible === "first" || collapsible === "both";
   const canCollapseSecond = collapsible === "second" || collapsible === "both";
-  const canCollapseThird = hasThird && (collapsible === true || collapsible === "both" || collapsible === "second");
+  const canCollapseThird =
+    hasThird && (collapsible === true || collapsible === "both" || collapsible === "second");
 
   const handleKeyDown =
     (which: "primary" | "secondary") => (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -414,11 +417,7 @@ export function ToneSplitPane({
       : !hasThird && collapsed === "second"
         ? 100
         : Math.round(ratio * 1000) / 10;
-  const thirdPct = !hasThird
-    ? 0
-    : collapsed === "third"
-      ? 0
-      : Math.round(thirdRatio * 1000) / 10;
+  const thirdPct = !hasThird ? 0 : collapsed === "third" ? 0 : Math.round(thirdRatio * 1000) / 10;
   const secondPct = Math.max(0, Math.round((100 - firstPct - thirdPct) * 10) / 10);
   const isHoriz = effectiveDir === "horizontal";
 
@@ -659,11 +658,7 @@ export function ToneSplitPane({
 
 /* --- 2.3 ToneStatusView (extracted to modules/ui/status-view.tsx; re-exported for backward compatibility) --- */
 
-export {
-  ToneStatusView,
-  type ToneStatusKind,
-  type ToneStatusViewProps,
-} from "../primitives";
+export { ToneStatusView, type ToneStatusKind, type ToneStatusViewProps } from "../primitives";
 
 /* --- 2.4 ToneDateRangePicker (v2: minDate/maxDate/disabledDates + custom presets) --- */
 
@@ -787,8 +782,7 @@ export function ToneDateRangePicker({
   );
 
   const [view, setView] = React.useState<{ year: number; month: number }>(() => {
-    const dt =
-      parseIsoDate(value?.from ?? defaultValue?.from ?? referenceDate ?? "") ?? null;
+    const dt = parseIsoDate(value?.from ?? defaultValue?.from ?? referenceDate ?? "") ?? null;
     return dt ? { year: dt.getFullYear(), month: dt.getMonth() } : { year: 2026, month: 0 };
   });
 
@@ -985,7 +979,9 @@ export function ToneDateRangePicker({
                 const isStart = Boolean(!disabled && normFrom && iso === normFrom);
                 const isEnd = Boolean(!disabled && normTo && iso === normTo);
                 const isEndpoint = isStart || isEnd;
-                const inRange = Boolean(!disabled && normFrom && normTo && iso > normFrom && iso < normTo);
+                const inRange = Boolean(
+                  !disabled && normFrom && normTo && iso > normFrom && iso < normTo
+                );
                 const isToday = clientTodayIso === iso;
 
                 return (
@@ -1022,7 +1018,9 @@ export function ToneDateRangePicker({
                         "tone-focus tone-tabular tone-tap-highlight-none flex w-full items-center justify-center font-medium transition-colors",
                         disabled ? "cursor-not-allowed opacity-45 line-through" : "cursor-pointer",
                         fullWidth ? "h-11 min-h-[44px]" : "h-7",
-                        isToday && !isEndpoint ? "ring-1 ring-[var(--tone-border-strong)] ring-inset" : "",
+                        isToday && !isEndpoint
+                          ? "ring-1 ring-[var(--tone-border-strong)] ring-inset"
+                          : "",
                         isStart && isEnd
                           ? "rounded-[var(--tone-radius-sm)]"
                           : isStart
@@ -1273,7 +1271,13 @@ export type ToneFilterOperator =
   | "in"
   | "is_empty";
 
-export type ToneFilterFieldType = "text" | "select" | "multi-select" | "number" | "date" | "boolean";
+export type ToneFilterFieldType =
+  | "text"
+  | "select"
+  | "multi-select"
+  | "number"
+  | "date"
+  | "boolean";
 
 export interface ToneFilterFieldDef {
   id: string;
@@ -1332,7 +1336,9 @@ const OPERATOR_LABELS: Record<ToneFilterOperator, { zh: string; en: string }> = 
   is_empty: { zh: "为空", en: "is empty" },
 };
 
-function getDefaultOperatorsForField(field?: ToneFilterFieldDef): ReadonlyArray<ToneFilterOperator> {
+function getDefaultOperatorsForField(
+  field?: ToneFilterFieldDef
+): ReadonlyArray<ToneFilterOperator> {
   if (field?.operators && field.operators.length > 0) return field.operators;
   switch (field?.type) {
     case "number":
@@ -1382,8 +1388,8 @@ export function ToneFilterBar({
   const [editDraftMax, setEditDraftMax] = React.useState("");
 
   const [draftFieldId, setDraftFieldId] = React.useState<string>(fields[0]?.id ?? "");
-  const [draftOp, setDraftOp] = React.useState<ToneFilterOperator>(() =>
-    getDefaultOperatorsForField(fields[0])[0] ?? "is"
+  const [draftOp, setDraftOp] = React.useState<ToneFilterOperator>(
+    () => getDefaultOperatorsForField(fields[0])[0] ?? "is"
   );
   const [draftVal, setDraftVal] = React.useState("");
   const [draftValMax, setDraftValMax] = React.useState("");
@@ -1517,7 +1523,9 @@ export function ToneFilterBar({
     if (rule.operator === "in") {
       const vals = rule.value.split(",").filter(Boolean);
       const labels = vals.map((v) => field?.options?.find((o) => o.value === v)?.label ?? v);
-      return labels.length > 2 ? `${labels.slice(0, 2).join(", ")} +${labels.length - 2}` : labels.join(", ");
+      return labels.length > 2
+        ? `${labels.slice(0, 2).join(", ")} +${labels.length - 2}`
+        : labels.join(", ");
     }
     return field?.options?.find((o) => o.value === rule.value)?.label ?? rule.value;
   };
@@ -1663,7 +1671,11 @@ export function ToneFilterBar({
                 layout={reduced ? false : "position"}
                 initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.92, transition: { duration: 0.12 } }}
+                exit={
+                  reduced
+                    ? { opacity: 0 }
+                    : { opacity: 0, scale: 0.92, transition: { duration: 0.12 } }
+                }
                 transition={reduced ? { duration: 0.08 } : TONE_SPRING_SNAPPY}
                 style={{ fontSize: "var(--tone-text-xs)" }}
                 className="inline-flex h-7 items-center overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
@@ -1741,7 +1753,11 @@ export function ToneFilterBar({
                                 <span>{o.label}</span>
                               </span>
                               {checked && (
-                                <Check size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                                <Check
+                                  size={12}
+                                  strokeWidth={TONE_ICON_STROKE}
+                                  absoluteStrokeWidth
+                                />
                               )}
                             </button>
                           );
@@ -1778,13 +1794,25 @@ export function ToneFilterBar({
                       <div className="space-y-2">
                         <div className="grid grid-cols-2 gap-1.5">
                           <ToneInput
-                            type={field?.type === "date" ? "date" : field?.type === "number" ? "number" : "text"}
+                            type={
+                              field?.type === "date"
+                                ? "date"
+                                : field?.type === "number"
+                                  ? "number"
+                                  : "text"
+                            }
                             value={editDraft}
                             onChange={(e) => setEditDraft(e.target.value)}
                             placeholder={isZh ? "最小" : "Min"}
                           />
                           <ToneInput
-                            type={field?.type === "date" ? "date" : field?.type === "number" ? "number" : "text"}
+                            type={
+                              field?.type === "date"
+                                ? "date"
+                                : field?.type === "number"
+                                  ? "number"
+                                  : "text"
+                            }
                             value={editDraftMax}
                             onChange={(e) => setEditDraftMax(e.target.value)}
                             placeholder={isZh ? "最大" : "Max"}
@@ -1806,7 +1834,13 @@ export function ToneFilterBar({
                     ) : (
                       <div className="flex items-center gap-1.5">
                         <ToneInput
-                          type={field?.type === "date" ? "date" : field?.type === "number" ? "number" : "text"}
+                          type={
+                            field?.type === "date"
+                              ? "date"
+                              : field?.type === "number"
+                                ? "number"
+                                : "text"
+                          }
                           value={editDraft}
                           onChange={(e) => setEditDraft(e.target.value)}
                           placeholder={field?.placeholder ?? (isZh ? "编辑值..." : "Edit value...")}
@@ -1927,7 +1961,12 @@ export function ToneFilterBar({
             </div>
 
             {draftOp === "is_empty" ? (
-              <ToneButton variant="primary" size="sm" className="w-full" onClick={() => commitDraftRule("")}>
+              <ToneButton
+                variant="primary"
+                size="sm"
+                className="w-full"
+                onClick={() => commitDraftRule("")}
+              >
                 <Plus size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 <span>{isZh ? "添加为空条件" : "Add empty rule"}</span>
               </ToneButton>
@@ -1943,13 +1982,25 @@ export function ToneFilterBar({
                   <div className="space-y-2">
                     <div className="grid grid-cols-2 gap-1.5">
                       <ToneInput
-                        type={selectedField?.type === "date" ? "date" : selectedField?.type === "number" ? "number" : "text"}
+                        type={
+                          selectedField?.type === "date"
+                            ? "date"
+                            : selectedField?.type === "number"
+                              ? "number"
+                              : "text"
+                        }
                         value={draftVal}
                         onChange={(e) => setDraftVal(e.target.value)}
                         placeholder={isZh ? "起点" : "From"}
                       />
                       <ToneInput
-                        type={selectedField?.type === "date" ? "date" : selectedField?.type === "number" ? "number" : "text"}
+                        type={
+                          selectedField?.type === "date"
+                            ? "date"
+                            : selectedField?.type === "number"
+                              ? "number"
+                              : "text"
+                        }
                         value={draftValMax}
                         onChange={(e) => setDraftValMax(e.target.value)}
                         placeholder={isZh ? "终点" : "To"}
@@ -1966,7 +2017,9 @@ export function ToneFilterBar({
                       <span>{isZh ? "应用区间" : "Add range"}</span>
                     </ToneButton>
                   </div>
-                ) : selectedField?.options && selectedField.options.length > 0 && draftOp === "in" ? (
+                ) : selectedField?.options &&
+                  selectedField.options.length > 0 &&
+                  draftOp === "in" ? (
                   <div className="space-y-2">
                     <div className="tone-scrollbar max-h-40 space-y-0.5 overflow-y-auto">
                       {selectedField.options.map((opt) => {
@@ -2032,7 +2085,13 @@ export function ToneFilterBar({
                 ) : (
                   <div className="flex items-center gap-1.5">
                     <ToneInput
-                      type={selectedField?.type === "date" ? "date" : selectedField?.type === "number" ? "number" : "text"}
+                      type={
+                        selectedField?.type === "date"
+                          ? "date"
+                          : selectedField?.type === "number"
+                            ? "number"
+                            : "text"
+                      }
                       value={draftVal}
                       onChange={(e) => setDraftVal(e.target.value)}
                       placeholder={
@@ -2465,7 +2524,6 @@ export function ToneShortcutSheet({
   );
 }
 
-
 /* --- 2.7 ToneShortcutRecorder (Interactive Physical Keycap Recorder) --- */
 
 export interface ToneShortcutRecorderProps {
@@ -2550,7 +2608,9 @@ export function ToneShortcutRecorder({
 
       const normalizedLower = normalized.toLowerCase();
       const hasCollision = conflictKeys.some(
-        (k) => k.trim().toLowerCase() === normalizedLower && normalizedLower !== currentValue.toLowerCase()
+        (k) =>
+          k.trim().toLowerCase() === normalizedLower &&
+          normalizedLower !== currentValue.toLowerCase()
       );
       if (hasCollision) {
         setConflict(normalized);
@@ -2607,7 +2667,11 @@ export function ToneShortcutRecorder({
             size={14}
             strokeWidth={TONE_ICON_STROKE}
             absoluteStrokeWidth
-            className={recording ? "shrink-0 text-[var(--tone-accent-ink)]" : "shrink-0 text-[var(--tone-ink-faint)]"}
+            className={
+              recording
+                ? "shrink-0 text-[var(--tone-accent-ink)]"
+                : "shrink-0 text-[var(--tone-ink-faint)]"
+            }
           />
           {recording ? (
             <span
@@ -2834,7 +2898,14 @@ export function TonePropertyInspector({
                 <dl className="space-y-0.5 px-3 pb-3">
                   {section.fields.map((field) => {
                     const isEditing = editingId === field.id;
-                    const strVal = field.value === undefined || field.value === null ? "" : String(field.value);
+                    const strVal =
+                      field.value === undefined || field.value === null
+                        ? ""
+                        : typeof field.value === "string" ||
+                            typeof field.value === "number" ||
+                            typeof field.value === "boolean"
+                          ? String(field.value)
+                          : (JSON.stringify(field.value) ?? "");
                     const tags = Array.isArray(field.value) ? (field.value as string[]) : [];
 
                     return (
@@ -2921,7 +2992,11 @@ export function TonePropertyInspector({
                                       <span>{opt.label}</span>
                                     </span>
                                     {opt.value === strVal && (
-                                      <Check size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                                      <Check
+                                        size={12}
+                                        strokeWidth={TONE_ICON_STROKE}
+                                        absoluteStrokeWidth
+                                      />
                                     )}
                                   </button>
                                 ))}
@@ -2948,7 +3023,11 @@ export function TonePropertyInspector({
                                       }
                                       className="cursor-pointer text-[var(--tone-ink-faint)] hover:text-[var(--tone-ink)]"
                                     >
-                                      <X size={9} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                                      <X
+                                        size={9}
+                                        strokeWidth={TONE_ICON_STROKE}
+                                        absoluteStrokeWidth
+                                      />
                                     </button>
                                   )}
                                 </span>
@@ -2963,7 +3042,11 @@ export function TonePropertyInspector({
                                       aria-label={isZh ? "添加标签" : "Add tag"}
                                       className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-dashed border-[var(--tone-border-strong)] text-[var(--tone-ink-faint)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
                                     >
-                                      <Plus size={10} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                                      <Plus
+                                        size={10}
+                                        strokeWidth={TONE_ICON_STROKE}
+                                        absoluteStrokeWidth
+                                      />
                                     </button>
                                   }
                                 >
@@ -3041,7 +3124,9 @@ export function TonePropertyInspector({
                               className="tone-focus tone-tabular flex w-full cursor-pointer items-center justify-between gap-1.5 rounded-[var(--tone-radius-sm)] px-2 py-1 text-left font-medium text-[var(--tone-ink)] transition-colors hover:bg-[var(--tone-bg-hover)]"
                             >
                               <span className="truncate">
-                                {strVal ? `${strVal}${field.unit ? ` ${field.unit}` : ""}` : (field.placeholder ?? "—")}
+                                {strVal
+                                  ? `${strVal}${field.unit ? ` ${field.unit}` : ""}`
+                                  : (field.placeholder ?? "—")}
                               </span>
                               <Pencil
                                 size={10}
@@ -3173,9 +3258,16 @@ export function ToneMasterDetail({
 
   const fallbackEmpty = (
     <div className="flex h-full min-h-[240px] flex-col items-center justify-center gap-2 p-8 text-center">
-      <Columns3 size={20} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="text-[var(--tone-ink-faint)]" />
+      <Columns3
+        size={20}
+        strokeWidth={TONE_ICON_STROKE}
+        absoluteStrokeWidth
+        className="text-[var(--tone-ink-faint)]"
+      />
       <p style={{ fontSize: "var(--tone-text-sm)" }} className="text-[var(--tone-ink-muted)]">
-        {isZh ? "选择左侧条目查看详情（支持 J / K 切换）" : "Select an item to inspect (use J / K to navigate)"}
+        {isZh
+          ? "选择左侧条目查看详情（支持 J / K 切换）"
+          : "Select an item to inspect (use J / K to navigate)"}
       </p>
     </div>
   );
@@ -3281,7 +3373,9 @@ export function ToneNotificationCenter({
     <button
       type="button"
       onClick={isMobile ? () => setOpen(true) : undefined}
-      aria-label={isZh ? `通知中心 (${unreadCount} 条未读)` : `Notifications (${unreadCount} unread)`}
+      aria-label={
+        isZh ? `通知中心 (${unreadCount} 条未读)` : `Notifications (${unreadCount} unread)`
+      }
       className={toneCn(
         "tone-focus tone-pressable relative inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
         className
@@ -3307,7 +3401,10 @@ export function ToneNotificationCenter({
     <div data-tone-glass-skip="" className="flex flex-col">
       <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-3.5 py-2.5">
         <div className="flex items-center gap-2">
-          <span style={{ fontSize: "var(--tone-text-sm)" }} className="font-semibold text-[var(--tone-ink)]">
+          <span
+            style={{ fontSize: "var(--tone-text-sm)" }}
+            className="font-semibold text-[var(--tone-ink)]"
+          >
             {isZh ? "通知中心" : "Notifications"}
           </span>
           {unreadCount > 0 && (
@@ -3561,7 +3658,9 @@ export function ToneActivityFeed({
           clearable
           onClear={() => setQuery("")}
           leadingIcon={<Search size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />}
-          placeholder={isZh ? "搜索操作人、动作或目标对象..." : "Filter by actor, action, or target..."}
+          placeholder={
+            isZh ? "搜索操作人、动作或目标对象..." : "Filter by actor, action, or target..."
+          }
         />
       )}
 
@@ -3610,7 +3709,9 @@ export function ToneActivityFeed({
                               className="flex flex-wrap items-center gap-1.5 text-[var(--tone-ink)]"
                             >
                               <span className="font-semibold">{item.actor}</span>
-                              <span className="text-[var(--tone-ink-secondary)]">{item.action}</span>
+                              <span className="text-[var(--tone-ink-secondary)]">
+                                {item.action}
+                              </span>
                               {item.target && (
                                 <code
                                   style={{
@@ -3646,7 +3747,9 @@ export function ToneActivityFeed({
                               style={{ fontSize: "var(--tone-text-xs)" }}
                               className="tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] px-2 py-0.5 text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
                             >
-                              <span>{isZh ? (isOpen ? "收起" : "详情") : isOpen ? "Hide" : "Diff"}</span>
+                              <span>
+                                {isZh ? (isOpen ? "收起" : "详情") : isOpen ? "Hide" : "Diff"}
+                              </span>
                               <ChevronDown
                                 size={11}
                                 strokeWidth={TONE_ICON_STROKE}
@@ -3685,37 +3788,38 @@ export function ToneActivityFeed({
                               ))}
                             </div>
                           )}
-                          {item.metadata && (() => {
-                            const serializedMeta = safePatternJsonStringify(item.metadata);
-                            return (
-                              <div className="space-y-1">
-                                <div className="flex items-center justify-between">
-                                  <span
-                                    style={{ fontSize: "var(--tone-text-2xs)" }}
-                                    className="font-semibold tracking-[0.04em] text-[var(--tone-ink-faint)] uppercase"
+                          {item.metadata &&
+                            (() => {
+                              const serializedMeta = safePatternJsonStringify(item.metadata);
+                              return (
+                                <div className="space-y-1">
+                                  <div className="flex items-center justify-between">
+                                    <span
+                                      style={{ fontSize: "var(--tone-text-2xs)" }}
+                                      className="font-semibold tracking-[0.04em] text-[var(--tone-ink-faint)] uppercase"
+                                    >
+                                      {isZh ? "JSON 上下文" : "JSON Context"}
+                                    </span>
+                                    <ToneCopyButton
+                                      value={serializedMeta}
+                                      label={isZh ? "复制" : "Copy"}
+                                      copiedLabel={isZh ? "已复制" : "Copied"}
+                                      size="sm"
+                                      variant="ghost"
+                                    />
+                                  </div>
+                                  <pre
+                                    style={{
+                                      fontFamily: "var(--tone-font-mono)",
+                                      fontSize: "var(--tone-text-2xs)",
+                                    }}
+                                    className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
                                   >
-                                    {isZh ? "JSON 上下文" : "JSON Context"}
-                                  </span>
-                                  <ToneCopyButton
-                                    value={serializedMeta}
-                                    label={isZh ? "复制" : "Copy"}
-                                    copiedLabel={isZh ? "已复制" : "Copied"}
-                                    size="sm"
-                                    variant="ghost"
-                                  />
+                                    {serializedMeta}
+                                  </pre>
                                 </div>
-                                <pre
-                                  style={{
-                                    fontFamily: "var(--tone-font-mono)",
-                                    fontSize: "var(--tone-text-2xs)",
-                                  }}
-                                  className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
-                                >
-                                  {serializedMeta}
-                                </pre>
-                              </div>
-                            );
-                          })()}
+                              );
+                            })()}
                         </div>
                       )}
                     </div>
@@ -3822,10 +3926,7 @@ export function ToneKanbanBoard({
 
   return (
     <div
-      className={toneCn(
-        "tone-scrollbar flex items-stretch gap-3 overflow-x-auto pb-2",
-        className
-      )}
+      className={toneCn("tone-scrollbar flex items-stretch gap-3 overflow-x-auto pb-2", className)}
     >
       {columns.map((col, colIdx) => {
         const colCards = cards.filter((c) => c.columnId === col.id);
@@ -4069,7 +4170,11 @@ export function ToneKanbanBoard({
                                 onClick={() => moveByDelta(card, -1)}
                                 className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                               >
-                                <ChevronLeft size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                                <ChevronLeft
+                                  size={11}
+                                  strokeWidth={TONE_ICON_STROKE}
+                                  absoluteStrokeWidth
+                                />
                               </button>
                             )}
                             {colIdx < columns.length - 1 && (
@@ -4079,7 +4184,11 @@ export function ToneKanbanBoard({
                                 onClick={() => moveByDelta(card, 1)}
                                 className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                               >
-                                <ChevronRight size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                                <ChevronRight
+                                  size={11}
+                                  strokeWidth={TONE_ICON_STROKE}
+                                  absoluteStrokeWidth
+                                />
                               </button>
                             )}
                           </div>
@@ -4181,9 +4290,9 @@ export function TonePermissionMatrix({
 
   const activeMap = onSave ? draft : value;
 
-  const isInherited = (roleId: string, resId: string) => Boolean(inherited?.[roleId]?.[resId]);
+  const isInherited = (roleId: string, resId: string) => inherited?.[roleId]?.[resId] ?? false;
   const isAllowed = (roleId: string, resId: string) =>
-    isInherited(roleId, resId) || Boolean(activeMap[roleId]?.[resId]);
+    isInherited(roleId, resId) || (activeMap[roleId]?.[resId] ?? false);
 
   const dirtyCount = React.useMemo(() => {
     if (!onSave) return 0;
@@ -4191,7 +4300,7 @@ export function TonePermissionMatrix({
     for (const r of roles) {
       for (const res of resources) {
         if (isInherited(r.id, res.id)) continue;
-        if (Boolean(draft[r.id]?.[res.id]) !== Boolean(value[r.id]?.[res.id])) count += 1;
+        if ((draft[r.id]?.[res.id] ?? false) !== (value[r.id]?.[res.id] ?? false)) count += 1;
       }
     }
     return count;
@@ -4214,7 +4323,7 @@ export function TonePermissionMatrix({
   };
 
   const toggleRoleColumn = (roleId: string, checked: boolean) => {
-    const prevRole = { ...(activeMap[roleId] ?? {}) };
+    const prevRole = { ...activeMap[roleId] };
     for (const res of resources) {
       if (!isInherited(roleId, res.id)) prevRole[res.id] = checked;
     }
@@ -4251,7 +4360,7 @@ export function TonePermissionMatrix({
                         <ToneCheckbox
                           ariaLabel={isZh ? `全选 ${role.label}` : `Toggle all for ${role.label}`}
                           checked={allChecked ? true : someChecked ? "indeterminate" : false}
-                          onCheckedChange={(checked) => toggleRoleColumn(role.id, Boolean(checked))}
+                          onCheckedChange={(checked) => toggleRoleColumn(role.id, checked)}
                         />
                       )}
                     </div>
@@ -4285,7 +4394,7 @@ export function TonePermissionMatrix({
                   const isDirty =
                     Boolean(onSave) &&
                     !locked &&
-                    Boolean(draft[role.id]?.[res.id]) !== Boolean(value[role.id]?.[res.id]);
+                    (draft[role.id]?.[res.id] ?? false) !== (value[role.id]?.[res.id] ?? false);
                   return (
                     <td
                       key={`${role.id}-${res.id}`}
@@ -4297,7 +4406,9 @@ export function TonePermissionMatrix({
                       <div className="inline-flex items-center justify-center">
                         {locked ? (
                           <span
-                            title={isZh ? "继承自组织策略，不可局部修改" : "Inherited from org policy"}
+                            title={
+                              isZh ? "继承自组织策略，不可局部修改" : "Inherited from org policy"
+                            }
                             className="inline-flex h-6 w-6 items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-faint)]"
                           >
                             <Lock size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -4328,11 +4439,7 @@ export function TonePermissionMatrix({
             onClear={() => setDraft(value)}
             locale={localeProp}
           >
-            <ToneButton
-              variant="ghost"
-              size="sm"
-              onClick={() => setDraft(value)}
-            >
+            <ToneButton variant="ghost" size="sm" onClick={() => setDraft(value)}>
               <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               <span>{isZh ? "撤销" : "Discard"}</span>
             </ToneButton>
@@ -4430,17 +4537,14 @@ export function ToneApiKeyList({
             <ToneInput
               value={name}
               onChange={(e) => setName(e.target.value)}
-              leadingIcon={<KeyRound size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />}
+              leadingIcon={
+                <KeyRound size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              }
               placeholder={isZh ? "输入密钥用途，例如 Edge CI..." : "Key name, e.g. Edge CI..."}
             />
           </div>
           <div className="w-36">
-            <ToneSelect
-              size="sm"
-              value={scope}
-              onValueChange={setScope}
-              options={resolvedScopes}
-            />
+            <ToneSelect size="sm" value={scope} onValueChange={setScope} options={resolvedScopes} />
           </div>
           <ToneButton type="submit" variant="primary" size="md" disabled={!name.trim()}>
             <Plus size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -4538,9 +4642,7 @@ export function ToneApiKeyList({
                     {item.expiresAt && (
                       <>
                         <span>·</span>
-                        <span>
-                          {isZh ? `到期 ${item.expiresAt}` : `Exp ${item.expiresAt}`}
-                        </span>
+                        <span>{isZh ? `到期 ${item.expiresAt}` : `Exp ${item.expiresAt}`}</span>
                       </>
                     )}
                   </div>
@@ -4550,7 +4652,9 @@ export function ToneApiKeyList({
                   <ToneButton
                     variant="ghost"
                     size="icon"
-                    aria-label={revealed ? (isZh ? "隐藏密钥" : "Hide key") : isZh ? "显示密钥" : "Reveal key"}
+                    aria-label={
+                      revealed ? (isZh ? "隐藏密钥" : "Hide key") : isZh ? "显示密钥" : "Reveal key"
+                    }
                     onClick={() => toggleReveal(item.id)}
                   >
                     {revealed ? (
@@ -4567,11 +4671,7 @@ export function ToneApiKeyList({
                     size="sm"
                   />
                   {onRotate && (
-                    <ToneButton
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => onRotate(item.id)}
-                    >
+                    <ToneButton variant="ghost" size="sm" onClick={() => onRotate(item.id)}>
                       <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                       <span>{isZh ? "轮换" : "Rotate"}</span>
                     </ToneButton>
@@ -4664,7 +4764,9 @@ export function TonePricingTable({
   className = "",
 }: TonePricingTableProps) {
   const isZh = useToneLocale(localeProp) === "zh";
-  const [internalBilling, setInternalBilling] = React.useState<"monthly" | "yearly">(defaultBilling);
+  const [internalBilling, setInternalBilling] = React.useState<"monthly" | "yearly">(
+    defaultBilling
+  );
   const billing = controlledBilling ?? internalBilling;
 
   const setBilling = (next: "monthly" | "yearly") => {
@@ -4775,7 +4877,11 @@ export function TonePricingTable({
                         absoluteStrokeWidth
                         className="shrink-0 opacity-80"
                       />
-                      <span className={tier.featured ? "opacity-90" : "text-[var(--tone-ink-secondary)]"}>
+                      <span
+                        className={
+                          tier.featured ? "opacity-90" : "text-[var(--tone-ink-secondary)]"
+                        }
+                      >
                         {feat}
                       </span>
                     </li>

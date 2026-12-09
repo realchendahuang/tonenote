@@ -361,7 +361,7 @@ export function buildToneTailwindBridgeCss(tokensCss: string): string {
 
   const lines: string[] = [
     "/* ==========================================================================",
-    " * Tone UI — Physical WebGL2 Liquid Glass + Architectural Studio Tailwind CSS v4 `@theme inline` Bridge",
+    " * Tone UI — Pure CSS Refined Glass + Architectural Studio Tailwind CSS v4 `@theme inline` Bridge",
     ' * Usage: Import after `@import "tailwindcss";` and `@import "./tone-tokens.css";`',
     " * ========================================================================== */",
     "",

@@ -47,7 +47,7 @@ export interface ToneKpiCardProps {
   href?: string;
   /** Visual emphasis: `"default"` dashboard card or `"hero"` architectural light-weight telemetry readout. */
   appearance?: "default" | "hero";
-  /** Optional card surface variant (pass `"glass"` for WebGL2 radial Liquid Glass over backdrops). */
+  /** Optional card surface variant (pass `"glass"` for pure CSS refined glass over backdrops). */
   variant?: ToneCardVariant;
   /** @deprecated Legacy optical layer prop retained as a no-op for backward compatibility. */
   live?: boolean;
@@ -217,7 +217,12 @@ export function ToneKpiCard({
             )}
           >
             {animateNumber ? (
-              <ToneRollingNumber value={value} prefix={prefix} suffix={suffix} decimals={decimals} />
+              <ToneRollingNumber
+                value={value}
+                prefix={prefix}
+                suffix={suffix}
+                decimals={decimals}
+              />
             ) : (
               `${prefix ?? ""}${value}${suffix ?? ""}`
             )}
@@ -274,7 +279,8 @@ export function ToneKpiCard({
         <div className="mt-3 space-y-1.5">
           <div className="tone-tabular flex items-baseline justify-between gap-2 text-[length:var(--tone-text-xs)]">
             <span className="truncate text-[var(--tone-ink-muted)]">
-              {target?.label ?? `${formatToneNumber(targetMetrics.current, { locale: "en" })} / ${formatToneNumber(targetMetrics.goal, { locale: "en" })}`}
+              {target?.label ??
+                `${formatToneNumber(targetMetrics.current, { locale: "en" })} / ${formatToneNumber(targetMetrics.goal, { locale: "en" })}`}
             </span>
             <span className="shrink-0 font-medium text-[var(--tone-ink-secondary)]">
               {target?.label && (

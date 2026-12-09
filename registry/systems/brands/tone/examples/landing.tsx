@@ -284,7 +284,12 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
       cta: isZh ? "免费开始" : "Start free",
       features: isZh
         ? ["全部开源基础组件", "亮/暗色语义 Token", "shadcn CLI 按需安装", "MIT 开源许可"]
-        : ["All open-source primitives", "Light & dark semantic tokens", "shadcn CLI on-demand install", "MIT license"],
+        : [
+            "All open-source primitives",
+            "Light & dark semantic tokens",
+            "shadcn CLI on-demand install",
+            "MIT license",
+          ],
     },
     {
       id: "pro",
@@ -293,8 +298,18 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
       featured: true,
       cta: isZh ? "升级 Pro" : "Upgrade to Pro",
       features: isZh
-        ? ["全部高级业务模板与 Blocks", "虚拟数据表与 AI 流式套件", "SwiftUI / Compose 原生导出", "团队多主题变量同步"]
-        : ["All production blocks & scenes", "Virtual grid & AI stream suite", "SwiftUI & Compose token sync", "Team multi-theme variables"],
+        ? [
+            "全部高级业务模板与 Blocks",
+            "虚拟数据表与 AI 流式套件",
+            "SwiftUI / Compose 原生导出",
+            "团队多主题变量同步",
+          ]
+        : [
+            "All production blocks & scenes",
+            "Virtual grid & AI stream suite",
+            "SwiftUI & Compose token sync",
+            "Team multi-theme variables",
+          ],
     },
     {
       id: "enterprise",
@@ -303,8 +318,18 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
       featured: false,
       cta: isZh ? "联系团队" : "Contact sales",
       features: isZh
-        ? ["专属私有 Registry 镜像", "定制品牌色阶与设计审校", "SSO / SAML 与审计日志", "SLA 99.99% 专属支持"]
-        : ["Private Registry mirror", "Custom brand tokens & audit", "SSO / SAML & audit logs", "99.99% SLA dedicated support"],
+        ? [
+            "专属私有 Registry 镜像",
+            "定制品牌色阶与设计审校",
+            "SSO / SAML 与审计日志",
+            "SLA 99.99% 专属支持",
+          ]
+        : [
+            "Private Registry mirror",
+            "Custom brand tokens & audit",
+            "SSO / SAML & audit logs",
+            "99.99% SLA dedicated support",
+          ],
     },
   ] as const;
 
@@ -393,8 +418,10 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                 <span>{isZh ? "Radix Sand · Apple G²" : "Radix Sand · Apple G²"}</span>
               </div>
 
-              <h1 className="tone-display-heading text-balance text-3xl font-semibold tracking-[-0.03em] text-[var(--tone-ink)] @2xl:text-[44px] @2xl:leading-[1.12]">
-                {isZh ? "统一多产品的设计与交付工作台" : "One workspace for design systems and delivery"}
+              <h1 className="tone-display-heading text-3xl font-semibold tracking-[-0.03em] text-balance text-[var(--tone-ink)] @2xl:text-[44px] @2xl:leading-[1.12]">
+                {isZh
+                  ? "统一多产品的设计与交付工作台"
+                  : "One workspace for design systems and delivery"}
               </h1>
 
               <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
@@ -446,9 +473,21 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                       onChange={setHeroTab}
                       ariaLabel={isZh ? "切换预览视图" : "Switch preview tab"}
                       options={[
-                        { value: "metrics", label: isZh ? "渲染延迟" : "Latency", icon: <Activity size={12} /> },
-                        { value: "regions", label: isZh ? "主题变量" : "Tokens", icon: <Globe size={12} /> },
-                        { value: "deploys", label: isZh ? "构建队列" : "Builds", icon: <Rocket size={12} /> },
+                        {
+                          value: "metrics",
+                          label: isZh ? "渲染延迟" : "Latency",
+                          icon: <Activity size={12} />,
+                        },
+                        {
+                          value: "regions",
+                          label: isZh ? "主题变量" : "Tokens",
+                          icon: <Globe size={12} />,
+                        },
+                        {
+                          value: "deploys",
+                          label: isZh ? "构建队列" : "Builds",
+                          icon: <Rocket size={12} />,
+                        },
                       ]}
                     />
 
@@ -527,7 +566,9 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                         <span
                           className={[
                             "tone-tabular font-mono text-[11px]",
-                            stat.accent ? "text-[var(--tone-accent-ink)]" : "text-[var(--tone-ink-faint)]",
+                            stat.accent
+                              ? "text-[var(--tone-accent-ink)]"
+                              : "text-[var(--tone-ink-faint)]",
                           ].join(" ")}
                         >
                           {stat.meta}
@@ -596,9 +637,24 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                   {heroTab === "deploys" && (
                     <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
                       {[
-                        { id: "JOB-904", svc: "tone-theme.build", ver: "312 vars", status: "ready" as const },
-                        { id: "JOB-903", svc: "registry/blocks.json", ver: "v4.0", status: "ready" as const },
-                        { id: "JOB-902", svc: "apps/web · next build", ver: "edge", status: "running" as const },
+                        {
+                          id: "JOB-904",
+                          svc: "tone-theme.build",
+                          ver: "312 vars",
+                          status: "ready" as const,
+                        },
+                        {
+                          id: "JOB-903",
+                          svc: "registry/blocks.json",
+                          ver: "v4.0",
+                          status: "ready" as const,
+                        },
+                        {
+                          id: "JOB-902",
+                          svc: "apps/web · next build",
+                          ver: "edge",
+                          status: "running" as const,
+                        },
                       ].map((d) => (
                         <div
                           key={d.id}
@@ -734,7 +790,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
 
                   <ToneCheckbox
                     checked={preCheck}
-                    onCheckedChange={(v) => setPreCheck(v === true)}
+                    onCheckedChange={(v) => setPreCheck(v)}
                     label={isZh ? "导出前校验 WCAG 对比度门禁" : "Enforce WCAG contrast gate"}
                   />
 
@@ -846,7 +902,10 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                 locale={locale}
                 onApprove={() => {
                   setApprovalStatus("approved");
-                  toast({ title: isZh ? "已批准合并 Token 重构" : "Token refactor approved", tone: "success" });
+                  toast({
+                    title: isZh ? "已批准合并 Token 重构" : "Token refactor approved",
+                    tone: "success",
+                  });
                 }}
                 onReject={() => {
                   setApprovalStatus("rejected");
@@ -956,10 +1015,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
         </section>
 
         {/* Canonical CLI Install Strip */}
-        <section
-          ref={cliRef}
-          className="border-t border-[var(--tone-border)] px-5 py-12 @3xl:px-8"
-        >
+        <section ref={cliRef} className="border-t border-[var(--tone-border)] px-5 py-12 @3xl:px-8">
           <div className="mx-auto max-w-6xl">
             <ToneCard className="flex flex-col gap-3 p-5 @3xl:flex-row @3xl:items-center @3xl:justify-between">
               <div className="flex items-center gap-2.5">
@@ -1001,7 +1057,9 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
           {[
             {
               title: isZh ? "产品" : "Product",
-              links: isZh ? ["组件库", "设计系统", "定价", "更新日志"] : ["Components", "Foundations", "Pricing", "Changelog"],
+              links: isZh
+                ? ["组件库", "设计系统", "定价", "更新日志"]
+                : ["Components", "Foundations", "Pricing", "Changelog"],
             },
             {
               title: isZh ? "开发者" : "Developers",
@@ -1009,7 +1067,9 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
             },
             {
               title: isZh ? "关于" : "Company",
-              links: isZh ? ["状态页", "安全", "隐私", "MIT 许可"] : ["Status", "Security", "Privacy", "MIT"],
+              links: isZh
+                ? ["状态页", "安全", "隐私", "MIT 许可"]
+                : ["Status", "Security", "Privacy", "MIT"],
             },
           ].map((col) => (
             <div key={col.title} className="space-y-2.5">

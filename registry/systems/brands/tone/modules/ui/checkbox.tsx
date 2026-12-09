@@ -96,7 +96,7 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
     const boxSize = size === "sm" ? 16 : size === "lg" ? 22 : 18;
     const activeBg = hasError
       ? "var(--tone-danger-solid)"
-      : accentColor ?? "var(--tone-accent-solid)";
+      : (accentColor ?? "var(--tone-accent-solid)");
 
     const box = (
       <BaseCheckbox.Root
@@ -141,10 +141,7 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
           !label && className
         )}
       >
-        <BaseCheckbox.Indicator
-          keepMounted
-          className="flex items-center justify-center"
-        >
+        <BaseCheckbox.Indicator keepMounted className="flex items-center justify-center">
           {isIndeterminate ? (
             <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
               <motion.path

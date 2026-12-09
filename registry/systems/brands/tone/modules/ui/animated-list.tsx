@@ -2,11 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
-import {
-  TONE_EASE_OUT,
-  TONE_REDUCED_TRANSITION,
-  TONE_SPRING_GENTLE,
-} from "../motion-tokens";
+import { TONE_EASE_OUT, TONE_REDUCED_TRANSITION, TONE_SPRING_GENTLE } from "../motion-tokens";
 import { useReducedMotion } from "../portal";
 
 /**

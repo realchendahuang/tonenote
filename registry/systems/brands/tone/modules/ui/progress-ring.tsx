@@ -10,13 +10,7 @@ import { ToneRollingNumber } from "./rolling-number";
 
 export type ToneProgressRingSize = "xs" | "sm" | "md" | "lg";
 
-export type ToneProgressRingTone =
-  | "default"
-  | "accent"
-  | "success"
-  | "warning"
-  | "danger"
-  | "auto";
+export type ToneProgressRingTone = "default" | "accent" | "success" | "warning" | "danger" | "auto";
 
 export interface ToneProgressRingProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Current progress value (ignored when `indeterminate` is `true`). */
@@ -114,19 +108,19 @@ export const ToneProgressRing = React.forwardRef<HTMLDivElement, ToneProgressRin
     const stroke = strokeWidthProp ?? metric.stroke;
     const radius = Math.max(1, (px - stroke) / 2);
     const circumference = 2 * Math.PI * radius;
-    const targetOffset = indeterminate
-      ? circumference * 0.72
-      : circumference * (1 - pct / 100);
+    const targetOffset = indeterminate ? circumference * 0.72 : circumference * (1 - pct / 100);
 
     const strokeColor = resolveProgressRingStrokeColor(tone, pct);
     const centerNode =
-      children !== undefined
-        ? children
-        : showValue && !indeterminate
-          ? formatValue
-            ? formatValue(pct, clampedValue, safeMax)
-            : <ToneRollingNumber value={roundedPct} suffix="%" decimals={0} locale={localeProp} />
-          : null;
+      children !== undefined ? (
+        children
+      ) : showValue && !indeterminate ? (
+        formatValue ? (
+          formatValue(pct, clampedValue, safeMax)
+        ) : (
+          <ToneRollingNumber value={roundedPct} suffix="%" decimals={0} locale={localeProp} />
+        )
+      ) : null;
 
     return (
       <div
@@ -136,9 +130,7 @@ export const ToneProgressRing = React.forwardRef<HTMLDivElement, ToneProgressRin
         aria-valuemin={0}
         aria-valuemax={safeMax}
         aria-valuenow={indeterminate ? undefined : clampedValue}
-        aria-valuetext={
-          indeterminate ? (isZh ? "进行中" : "In progress") : `${roundedPct}%`
-        }
+        aria-valuetext={indeterminate ? (isZh ? "进行中" : "In progress") : `${roundedPct}%`}
         style={{
           width: px,
           height: px,
@@ -190,9 +182,7 @@ export const ToneProgressRing = React.forwardRef<HTMLDivElement, ToneProgressRin
               strokeDasharray={circumference}
               initial={reduced ? false : { strokeDashoffset: circumference }}
               animate={{ strokeDashoffset: targetOffset }}
-              transition={
-                reduced ? { duration: 0 } : { duration: 0.48, ease: TONE_EASE_DRAWER }
-              }
+              transition={reduced ? { duration: 0 } : { duration: 0.48, ease: TONE_EASE_DRAWER }}
               className="transition-[stroke] duration-300"
               transform={`rotate(-90 ${px / 2} ${px / 2})`}
             />

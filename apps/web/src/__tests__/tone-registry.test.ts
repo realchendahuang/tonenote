@@ -74,7 +74,46 @@ const NEW_WAVE1_UI_COMPONENT_ITEMS = [
   "carousel",
 ] as const;
 
-const SINGLE_UI_LIB_ITEMS = ["utils", "portal", "format", "motion"] as const;
+const SINGLE_UI_LIB_ITEMS = ["utils", "portal", "format", "motion", "visual-viewport"] as const;
+
+const MODULAR_SLICE_ITEMS = [
+  "glass",
+  "avatar",
+  "empty-state",
+  "icons",
+  "charts",
+  "mobile",
+  "shells",
+  "patterns",
+  "ai",
+  "fluid",
+  "editorial",
+  "ai-stream",
+  "data-grid",
+  "blocks",
+] as const;
+
+const SPLIT_CORE_UI_ITEMS = [
+  "approval-card",
+  "chat-message",
+  "data-table",
+  "density-toggle",
+  "floating-bar",
+  "font-size-control",
+  "hover-highlight",
+  "mark",
+  "model-switcher",
+  "morph-card",
+  "motion-root",
+  "presence",
+  "prompt-composer",
+  "prose",
+  "sidebar-nav",
+  "sound",
+  "stateful-button",
+  "thinking-shimmer",
+  "tool-trace",
+] as const;
 
 const NATIVE_FILES = ["ToneTokens.swift", "ToneTheme.kt", "tone.wxss"] as const;
 
@@ -133,7 +172,63 @@ interface ManifestDoc {
     compose: string;
     miniprogram: string;
   };
+  items: Record<
+    string,
+    {
+      layer: string;
+      repoPath: string;
+      docUrl: string;
+      githubUrl: string;
+      githubRawUrl: string;
+    }
+  >;
   components: ManifestComponentEntry[];
+}
+
+function extractAstExternalDeps(code: string, fileName: string): string[] {
+  const sf = ts.createSourceFile(fileName, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const deps = new Set<string>();
+  for (const stmt of sf.statements) {
+    if (!ts.isImportDeclaration(stmt) || !ts.isStringLiteral(stmt.moduleSpecifier)) continue;
+    const spec = stmt.moduleSpecifier.text;
+    if (
+      spec.startsWith(".") ||
+      spec.startsWith("/") ||
+      spec.startsWith("@/") ||
+      spec.startsWith("node:") ||
+      spec === "react" ||
+      spec.startsWith("react/") ||
+      spec === "react-dom" ||
+      spec.startsWith("react-dom/")
+    ) {
+      continue;
+    }
+    if (spec.startsWith("@")) {
+      const parts = spec.split("/");
+      deps.add(parts.length >= 2 ? `${parts[0]}/${parts[1]}` : spec);
+    } else {
+      deps.add(spec.split("/")[0] ?? spec);
+    }
+  }
+  return [...deps].sort((a, b) => a.localeCompare(b));
+}
+
+function extractAstAliasImports(code: string, fileName: string): string[] {
+  const sf = ts.createSourceFile(fileName, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const specs = new Set<string>();
+  for (const stmt of sf.statements) {
+    if (
+      (ts.isImportDeclaration(stmt) || ts.isExportDeclaration(stmt)) &&
+      stmt.moduleSpecifier &&
+      ts.isStringLiteral(stmt.moduleSpecifier)
+    ) {
+      const spec = stmt.moduleSpecifier.text;
+      if (spec.startsWith("@/")) {
+        specs.add(spec.slice(2));
+      }
+    }
+  }
+  return [...specs];
 }
 
 function readRegistryText(relPath: string): string {
@@ -187,26 +282,7 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
     );
   });
 
-  it('starts every TSX registry item with `"use client";` and declares accurate dependencies', () => {
-    const expectedDeps: Record<(typeof TSX_REGISTRY_ITEMS)[number], string[]> = {
-      primitives: ["@base-ui/react", "@react-symbols/icons", "lucide-react", "motion"],
-      extensions: ["@react-symbols/icons", "lucide-react", "motion"],
-      glass: [],
-      avatar: [],
-      "empty-state": [],
-      icons: ["motion"],
-      charts: ["motion"],
-      mobile: ["lucide-react", "motion"],
-      shells: ["lucide-react"],
-      patterns: ["lucide-react", "motion"],
-      ai: ["@react-symbols/icons", "lucide-react", "motion"],
-      fluid: ["lucide-react", "motion"],
-      editorial: ["lucide-react"],
-      "ai-stream": ["lucide-react", "motion", "streamdown"],
-      "data-grid": ["@tanstack/react-table", "@tanstack/react-virtual", "lucide-react"],
-      blocks: ["lucide-react"],
-    };
-
+  it('starts every TSX registry item with `"use client";`, matches AST npm deps, and decouples L2–L4 slices from monolith bundles', () => {
     for (const itemName of TSX_REGISTRY_ITEMS) {
       const doc = readRegistryJson<RegistryItemDoc>(`${itemName}.json`);
       const content = getTsxContent(itemName);
@@ -218,21 +294,59 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
         "@radix-ui"
       );
       expect(doc.dependencies ?? [], `${itemName}.json dependencies mismatch`).toEqual(
-        expectedDeps[itemName]
+        extractAstExternalDeps(content, `${itemName}.tsx`)
       );
+      for (const file of doc.files) {
+        if (
+          file.type === "registry:ui" ||
+          file.type === "registry:lib" ||
+          file.type === "registry:component"
+        ) {
+          expect(
+            file.target,
+            `${itemName}.json (${file.path}) must not hardcode target: "src/..."`
+          ).toBeUndefined();
+        }
+      }
     }
 
-    // Blocks slice must wire registryDependencies across base, primitives, extensions, ai-stream, data-grid
+    // All 14 modular slices must use atomic @/* imports and never depend on primitives.json / extensions.json
+    for (const sliceName of MODULAR_SLICE_ITEMS) {
+      const sliceDoc = readRegistryJson<RegistryItemDoc>(`${sliceName}.json`);
+      const content = getTsxContent(sliceName);
+      expect(content, `${sliceName}.json must not import ./primitives`).not.toMatch(
+        /from\s+["']\.\/primitives["']/
+      );
+      expect(content, `${sliceName}.json must not import ./extensions`).not.toMatch(
+        /from\s+["']\.\/extensions["']/
+      );
+      for (const dep of sliceDoc.registryDependencies ?? []) {
+        expect(dep, `${sliceName}.json must not depend on primitives.json`).not.toMatch(
+          /\/primitives\.json$/
+        );
+        expect(dep, `${sliceName}.json must not depend on extensions.json`).not.toMatch(
+          /\/extensions\.json$/
+        );
+      }
+    }
+
+    // Blocks slice must wire atomic slice registryDependencies directly (zero primitives.json / extensions.json)
     const blocksDoc = readRegistryJson<RegistryItemDoc>("blocks.json");
     expect(blocksDoc.registryDependencies).toEqual(
       expect.arrayContaining([
         expect.stringContaining("/r/tone/base.json"),
-        expect.stringContaining("/r/tone/primitives.json"),
-        expect.stringContaining("/r/tone/extensions.json"),
+        expect.stringContaining("/r/tone/shells.json"),
+        expect.stringContaining("/r/tone/patterns.json"),
+        expect.stringContaining("/r/tone/ai.json"),
         expect.stringContaining("/r/tone/ai-stream.json"),
         expect.stringContaining("/r/tone/data-grid.json"),
       ])
     );
+
+    // utils.json must install to lib/tone-cn.ts so it never overwrites host lib/utils.ts
+    const utilsDoc = readRegistryJson<RegistryItemDoc>("utils.json");
+    expect(utilsDoc.files[0]?.path).toBe("lib/tone-cn.ts");
+    expect(utilsDoc.files[0]?.target).toBeUndefined();
   });
 
   it("keeps base.json zero-dependency and maps shadcn --accent to a neutral hover/surface token", () => {
@@ -367,6 +481,39 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
     expect(manifest.version).toBe("12.0.0");
     expect(manifest.components.length).toBeGreaterThanOrEqual(400);
 
+    // Zero dangling "primitives" / "extensions" registryItems and 100% FK integrity with manifest.items + docs/*.md
+    for (const comp of manifest.components) {
+      expect(
+        comp.registryItem,
+        `${comp.name} must map to an atomic registryItem, not "${comp.registryItem}"`
+      ).not.toBe("primitives");
+      expect(
+        manifest.items[comp.registryItem],
+        `manifest.items missing "${comp.registryItem}" referenced by ${comp.name}`
+      ).toBeDefined();
+      expect(
+        existsSync(join(TONE_REGISTRY_DIR, "docs", `${comp.registryItem}.md`)),
+        `Missing AI doc docs/${comp.registryItem}.md for ${comp.name}`
+      ).toBe(true);
+    }
+
+    // Alias & HTML pass-through AST props extraction (zero empty-props component regressions)
+    for (const aliasName of ["Button", "Input", "Card", "Dialog", "RadioGroup", "ModelSwitcher"]) {
+      const entry = byName.get(aliasName);
+      expect(entry, `manifest.json missing alias ${aliasName}`).toBeDefined();
+      expect(
+        entry?.props.length ?? 0,
+        `${aliasName} must inherit AST props from its target component`
+      ).toBeGreaterThan(0);
+    }
+    const emptyPropComponents = manifest.components.filter(
+      (c) => c.kind === "component" && c.props.length === 0
+    );
+    expect(
+      emptyPropComponents.map((c) => c.name),
+      "All manifest components should expose extracted AST props"
+    ).toEqual([]);
+
     for (const [componentName, expectedPkgFile] of expectedModularMap) {
       const entry = byName.get(componentName);
       expect(entry, `manifest.json missing component ${componentName}`).toBeDefined();
@@ -374,6 +521,29 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
         entry?.installCommand,
         `${componentName} installCommand should reference ${expectedPkgFile}`
       ).toContain(`/r/tone/${expectedPkgFile}`);
+    }
+
+    // All 9 previously-primitives catalog components now point to atomic items
+    const expectedSplitCoreMap: ReadonlyArray<[string, string]> = [
+      ["ToneStatefulButton", "stateful-button.json"],
+      ["ToneSidebarNav", "sidebar-nav.json"],
+      ["ToneDataTable", "data-table.json"],
+      ["ToneProse", "prose.json"],
+      ["TonePromptComposer", "prompt-composer.json"],
+      ["ToneChatMessage", "chat-message.json"],
+      ["ToneToolTrace", "tool-trace.json"],
+      ["ToneApprovalCard", "approval-card.json"],
+      ["ToneModelSwitcher", "model-switcher.json"],
+      ["ToneMotionRoot", "motion-root.json"],
+      ["ToneMark", "mark.json"],
+      ["ToneFloatingBar", "floating-bar.json"],
+      ["ToneSoundProvider", "sound.json"],
+      ["ToneDensityToggle", "density-toggle.json"],
+    ];
+    for (const [componentName, expectedPkgFile] of expectedSplitCoreMap) {
+      const entry = byName.get(componentName);
+      expect(entry, `manifest.json missing split component ${componentName}`).toBeDefined();
+      expect(entry?.installCommand).toContain(`/r/tone/${expectedPkgFile}`);
     }
   });
 
@@ -424,98 +594,74 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
     expect(wxss).toContain(".tone-progressive-blur-bottom");
   });
 
-  it("strictly compiles all 17 extracted TSX registry items via TypeScript with 0 diagnostics", () => {
+  it("strictly compiles all atomic registry items and modular slices with @/* mapping and verifies per-item transitive dependency closures", () => {
     const tmpDir = realpathSync(mkdtempSync(join(tmpdir(), "tone-registry-tsc-")));
     try {
       symlinkSync(WEB_NODE_MODULES, join(tmpDir, "node_modules"), "dir");
 
-      const entryFiles: string[] = [];
-      for (const itemName of TSX_REGISTRY_ITEMS) {
-        const doc = readRegistryJson<RegistryItemDoc>(`${itemName}.json`);
-        for (const file of doc.files) {
-          if (!file.path.endsWith(".tsx") || typeof file.content !== "string") continue;
-          const outPath = join(tmpDir, file.path);
-          mkdirSync(dirname(outPath), { recursive: true });
-          writeFileSync(outPath, file.content, "utf-8");
-          entryFiles.push(outPath);
+      const registryIndex = readRegistryJson<RegistryIndexDoc>("registry.json");
+      const allItemDocs = new Map<string, RegistryItemDoc>();
+      const singleUiComponentItems: string[] = [];
+
+      for (const entry of registryIndex.items) {
+        const doc = readRegistryJson<RegistryItemDoc>(`${entry.name}.json`);
+        allItemDocs.set(entry.name, doc);
+        if (
+          entry.type === "registry:ui" &&
+          entry.files.some((f) => f.path.startsWith("components/ui/"))
+        ) {
+          singleUiComponentItems.push(entry.name);
         }
       }
 
-      expect(entryFiles).toHaveLength(TSX_REGISTRY_ITEMS.length);
-
-      const compilerOptions: ts.CompilerOptions = {
-        target: ts.ScriptTarget.ES2022,
-        module: ts.ModuleKind.ESNext,
-        moduleResolution: ts.ModuleResolutionKind.Bundler,
-        jsx: ts.JsxEmit.ReactJSX,
-        strict: true,
-        skipLibCheck: true,
-        noEmit: true,
-        esModuleInterop: true,
-        isolatedModules: true,
-        lib: ["lib.es2022.d.ts", "lib.dom.d.ts", "lib.dom.iterable.d.ts"],
-        typeRoots: [join(tmpDir, "node_modules/@types")],
-      };
-
-      const program = ts.createProgram(entryFiles, compilerOptions);
-      const diagnostics = ts.getPreEmitDiagnostics(program);
-
-      const formatted = diagnostics.map((diag) => {
-        const message = ts.flattenDiagnosticMessageText(diag.messageText, "\n");
-        if (diag.file && diag.start !== undefined) {
-          const { line, character } = diag.file.getLineAndCharacterOfPosition(diag.start);
-          const relFile = diag.file.fileName.replace(`${tmpDir}/`, "");
-          return `${relFile}:${line + 1}:${character + 1} TS${diag.code}: ${message}`;
-        }
-        return `TS${diag.code}: ${message}`;
-      });
-
-      expect(formatted, `TypeScript diagnostics:\n${formatted.join("\n")}`).toEqual([]);
-    } finally {
-      rmSync(tmpDir, { recursive: true, force: true });
-    }
-  }, 30_000);
-
-  it("emits all 79+ single-component UI JSON items and strictly compiles them with @/* path mapping", () => {
-    const tmpDir = realpathSync(mkdtempSync(join(tmpdir(), "tone-single-ui-tsc-")));
-    try {
-      symlinkSync(WEB_NODE_MODULES, join(tmpDir, "node_modules"), "dir");
-
-      const registryIndex = readRegistryJson<RegistryIndexDoc>("registry.json");
-      const modularUiPrereqs = ["glass", "icons", "avatar", "empty-state"] as const;
-      const singleUiComponentItems = registryIndex.items
-        .filter(
-          (item) =>
-            item.type === "registry:ui" &&
-            item.files.some((f) => f.path.startsWith("components/ui/"))
-        )
-        .map((item) => item.name);
-
-      expect(singleUiComponentItems.length).toBeGreaterThanOrEqual(79);
-      for (const newItem of NEW_WAVE1_UI_COMPONENT_ITEMS) {
+      expect(singleUiComponentItems.length).toBeGreaterThanOrEqual(100);
+      for (const newItem of [...NEW_WAVE1_UI_COMPONENT_ITEMS, ...SPLIT_CORE_UI_ITEMS]) {
         expect(
           singleUiComponentItems,
-          `registry.json missing new Wave 1 atomic UI item: ${newItem}`
+          `registry.json missing atomic UI item: ${newItem}`
         ).toContain(newItem);
       }
 
+      // Per-item transitive dependency closure check: every @/* import/re-export in every item
+      // must be satisfied strictly by that item's own transitive registryDependencies closure.
+      for (const [itemName, doc] of allItemDocs) {
+        const closurePaths = new Set<string>();
+        const visited = new Set<string>();
+        const walk = (name: string) => {
+          if (visited.has(name)) return;
+          visited.add(name);
+          const cur = allItemDocs.get(name);
+          if (!cur) return;
+          for (const f of cur.files) {
+            closurePaths.add(f.path.replace(/\.(?:tsx?|mts|cts)$/, ""));
+          }
+          for (const dep of cur.registryDependencies ?? []) {
+            const m = dep.match(/\/r\/tone\/([a-z0-9_-]+)\.json$/i);
+            if (m) walk(m[1]!);
+          }
+        };
+        walk(itemName);
+
+        for (const f of doc.files) {
+          if (
+            (!f.path.endsWith(".ts") && !f.path.endsWith(".tsx")) ||
+            typeof f.content !== "string"
+          ) {
+            continue;
+          }
+          for (const aliasTarget of extractAstAliasImports(f.content, f.path)) {
+            expect(
+              closurePaths.has(aliasTarget),
+              `${itemName}.json (${f.path}) imports "@/${aliasTarget}" which is NOT covered by its transitive registryDependencies`
+            ).toBe(true);
+          }
+        }
+      }
+
+      // Write all TS/TSX registry items to tmpDir and compile strictly with @/* path mapping
       const entryFiles: string[] = [];
-      const allSingleItems = [
-        ...SINGLE_UI_LIB_ITEMS,
-        ...modularUiPrereqs,
-        ...singleUiComponentItems,
-      ];
       const singleUiSet = new Set(singleUiComponentItems);
-
-      for (const itemName of allSingleItems) {
-        const raw = readRegistryText(`${itemName}.json`);
-        expect(raw.trim().length, `${itemName}.json must not be empty`).toBeGreaterThan(0);
-        const doc = JSON.parse(raw) as RegistryItemDoc;
-        expect(doc.name).toBe(itemName);
-        expect(doc.files.length, `${itemName}.json must contain at least one file`).toBeGreaterThan(
-          0
-        );
-
+      for (const [itemName, doc] of allItemDocs) {
         for (const file of doc.files) {
           if (typeof file.content !== "string") continue;
           if (singleUiSet.has(itemName)) {
@@ -529,6 +675,9 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
             expect(file.content, `${itemName}.json must not reference @radix-ui`).not.toContain(
               "@radix-ui"
             );
+            expect(doc.dependencies ?? [], `${itemName}.json dependencies mismatch`).toEqual(
+              extractAstExternalDeps(file.content, file.path)
+            );
           }
           if (!file.path.endsWith(".ts") && !file.path.endsWith(".tsx")) continue;
           const outPath = join(tmpDir, file.path);
@@ -538,7 +687,9 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
         }
       }
 
-      expect(entryFiles.length).toBeGreaterThanOrEqual(allSingleItems.length);
+      expect(entryFiles.length).toBeGreaterThanOrEqual(
+        SINGLE_UI_LIB_ITEMS.length + TSX_REGISTRY_ITEMS.length + singleUiComponentItems.length
+      );
 
       const compilerOptions: ts.CompilerOptions = {
         target: ts.ScriptTarget.ES2022,
@@ -571,7 +722,7 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
         return `TS${diag.code}: ${message}`;
       });
 
-      expect(formatted, `Single-component TS diagnostics:\n${formatted.join("\n")}`).toEqual([]);
+      expect(formatted, `Registry TS diagnostics:\n${formatted.join("\n")}`).toEqual([]);
     } finally {
       rmSync(tmpDir, { recursive: true, force: true });
     }
@@ -581,10 +732,10 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
     const baseItem = readRegistryJson<RegistryItemDoc>("base.json");
     const tokensCss = baseItem.files.find((f) => f.path.endsWith("tone-tokens.css"))?.content ?? "";
 
-    // 1. Universal Apple G² superellipse(1.75) default with no stale rectangular overrides in corner-shape: round
+    // 1. Scoped Apple G² superellipse(1.75) on UI/rounded/form surfaces (no universal `*` selector bloat)
     expect(tokensCss).toMatch(/@supports\s*\(corner-shape:\s*squircle\)/);
     expect(tokensCss).toMatch(
-      /\*,\s*\*::before,\s*\*::after\s*\{\s*corner-shape:\s*var\(--tone-corner-shape,\s*superellipse\(1\.75\)\)/
+      /:where\(\[class\*="tone-"\],\s*\[class\*="rounded-"\][^)]*\)[\s\S]*?corner-shape:\s*var\(--tone-corner-shape,\s*superellipse\(1\.75\)\)/
     );
     const cornerSupportStart = tokensCss.indexOf("@supports (corner-shape: squircle)");
     const cornerSupportEnd = tokensCss.indexOf("/* High-Contrast", cornerSupportStart);
@@ -612,7 +763,6 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
       "dialog",
       "input",
       "menubar",
-      "segmented-control",
       "select",
       "toggle",
       "toggle-group",
@@ -629,6 +779,15 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
         "--tone-radius-pill"
       );
     }
+
+    // segmented-control defaults to concentric rectangular radii with opt-in `rounded="pill"`
+    const segCode = readRegistryJson<RegistryItemDoc>("segmented-control.json")
+      .files.map((f) => f.content)
+      .join("\n");
+    expect(segCode).toContain('rounded === "pill"');
+    expect(segCode).toContain("rounded-[var(--tone-radius-md)]");
+    expect(segCode).toContain("rounded-[var(--tone-radius-sm)]");
+    expect(segCode).not.toMatch(/\brounded(?:-[trblxy]{1,2})?-full\b/);
 
     // Also guard split-button against directional rounded-l-full / rounded-r-full
     const splitBtnCode = readRegistryJson<RegistryItemDoc>("split-button.json")

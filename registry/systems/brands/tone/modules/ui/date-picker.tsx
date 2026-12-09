@@ -84,14 +84,11 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
     const errorId = React.useId();
     const reduced = useReducedMotion();
     const isMobile = useToneIsMobile();
-    const useSheet = Boolean(forceMobileSheet || (isMobile && mobileSheet));
+    const useSheet = forceMobileSheet || (isMobile && mobileSheet);
     const sheetTitle = mobileTitle ?? placeholder ?? (isZh ? "选择日期" : "Select date");
     const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
     const hasError =
-      Boolean(error) ||
-      isAriaInvalid ||
-      Boolean(fieldCtx?.invalid) ||
-      Boolean(inheritedError);
+      Boolean(error) || isAriaInvalid || Boolean(fieldCtx?.invalid) || Boolean(inheritedError);
     const errorMessage =
       typeof error === "string" && error.length > 0
         ? error

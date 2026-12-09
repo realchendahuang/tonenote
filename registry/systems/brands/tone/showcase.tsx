@@ -336,11 +336,46 @@ interface DeployRow {
 }
 
 const TABLE_ROWS: ReadonlyArray<DeployRow> = [
-  { id: "HKG-01", service: "edge-router", region: "香港", regionEn: "Hong Kong", status: "healthy", p95Ms: 34 },
-  { id: "SIN-02", service: "auth-gateway", region: "新加坡", regionEn: "Singapore", status: "healthy", p95Ms: 39 },
-  { id: "NRT-03", service: "media-proxy", region: "东京", regionEn: "Tokyo", status: "degraded", p95Ms: 84 },
-  { id: "SJC-04", service: "sync-worker", region: "圣何塞", regionEn: "San Jose", status: "healthy", p95Ms: 36 },
-  { id: "FRA-05", service: "billing-api", region: "法兰克福", regionEn: "Frankfurt", status: "healthy", p95Ms: 41 },
+  {
+    id: "HKG-01",
+    service: "edge-router",
+    region: "香港",
+    regionEn: "Hong Kong",
+    status: "healthy",
+    p95Ms: 34,
+  },
+  {
+    id: "SIN-02",
+    service: "auth-gateway",
+    region: "新加坡",
+    regionEn: "Singapore",
+    status: "healthy",
+    p95Ms: 39,
+  },
+  {
+    id: "NRT-03",
+    service: "media-proxy",
+    region: "东京",
+    regionEn: "Tokyo",
+    status: "degraded",
+    p95Ms: 84,
+  },
+  {
+    id: "SJC-04",
+    service: "sync-worker",
+    region: "圣何塞",
+    regionEn: "San Jose",
+    status: "healthy",
+    p95Ms: 36,
+  },
+  {
+    id: "FRA-05",
+    service: "billing-api",
+    region: "法兰克福",
+    regionEn: "Frankfurt",
+    status: "healthy",
+    p95Ms: 41,
+  },
 ];
 
 const CHART_MONTHS = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"];
@@ -1065,9 +1100,7 @@ function LiquidGlassClarityStudio({
               {
                 k: isZh ? "色散" : "Split",
                 v:
-                  reduceTransparency || optics.dispersionPx < 0.4
-                    ? "—"
-                    : `±${optics.dispersionPx}`,
+                  reduceTransparency || optics.dispersionPx < 0.4 ? "—" : `±${optics.dispersionPx}`,
               },
             ].map((item) => (
               <div key={item.k} className="flex flex-col items-center gap-0.5 px-1.5 text-center">
@@ -1277,10 +1310,7 @@ function LiquidGlassClarityStudio({
                   { k: isZh ? "表面层级" : "Chrome Layer", v: "Liquid Glass" },
                   { k: isZh ? "内容基底" : "Content Plane", v: "WCAG AAA" },
                 ].map((row) => (
-                  <div
-                    key={row.k}
-                    className="flex items-center justify-between px-3 py-2 text-xs"
-                  >
+                  <div key={row.k} className="flex items-center justify-between px-3 py-2 text-xs">
                     <span className="text-[var(--tone-ink-muted)]">{row.k}</span>
                     <span
                       style={{ fontFamily: "var(--tone-font-mono)" }}
@@ -1454,10 +1484,46 @@ const V12_SOUND_KINDS: ReadonlyArray<ToneSoundKind> = [
   "pop",
 ];
 
+function renderShowcaseNodeIdCell(r: DeployRow) {
+  return (
+    <span style={{ fontFamily: "var(--tone-font-mono)" }} className="text-[var(--tone-ink-muted)]">
+      {r.id}
+    </span>
+  );
+}
+
+function renderShowcaseNodeServiceCell(r: DeployRow) {
+  return <span className="font-medium text-[var(--tone-ink)]">{r.service}</span>;
+}
+
+function renderShowcaseNodeRegionCell(r: DeployRow, isZh: boolean) {
+  return <span>{isZh ? r.region : r.regionEn}</span>;
+}
+
+function renderShowcaseNodeStatusCell(r: DeployRow, isZh: boolean) {
+  return (
+    <ToneBadge variant="plain" tone={r.status === "healthy" ? "success" : "warning"} dot>
+      {r.status === "healthy" ? (isZh ? "正常" : "Healthy") : isZh ? "波动" : "Degraded"}
+    </ToneBadge>
+  );
+}
+
+function renderShowcaseNodeP95Cell(r: DeployRow) {
+  return <span className="tone-tabular text-[var(--tone-ink)]">{r.p95Ms} ms</span>;
+}
+
+function renderShowcaseV12StatusCell(row: V12GridRow, isZh: boolean) {
+  return (
+    <ToneBadge variant="plain" tone={row.status === "healthy" ? "success" : "warning"} dot>
+      {row.status === "healthy" ? (isZh ? "正常" : "Healthy") : isZh ? "降级" : "Degraded"}
+    </ToneBadge>
+  );
+}
+
 function buildV12VirtualRows(count: number): V12GridRow[] {
   const regions = ["HKG", "SIN", "NRT", "SJC", "FRA", "LHR"] as const;
   const nodes = ["edge-router", "auth-gw", "media-proxy", "sync-wal", "billing-api"] as const;
-  const rows: V12GridRow[] = new Array(count);
+  const rows: V12GridRow[] = Array.from({ length: count });
   for (let i = 0; i < count; i++) {
     const region = regions[(i * 5 + 1) % regions.length];
     const degraded = i % 23 === 0;
@@ -1552,11 +1618,7 @@ function V12CraftSection({
         accessorKey: "status",
         header: isZh ? "状态" : "Status",
         size: 112,
-        cell: (row) => (
-          <ToneBadge variant="plain" tone={row.status === "healthy" ? "success" : "warning"} dot>
-            {row.status === "healthy" ? (isZh ? "正常" : "Healthy") : isZh ? "降级" : "Degraded"}
-          </ToneBadge>
-        ),
+        cell: (row) => renderShowcaseV12StatusCell(row, isZh),
       },
       {
         id: "p95Ms",
@@ -1608,11 +1670,7 @@ function V12CraftSection({
         <div className="space-y-5">
           <div className="flex flex-wrap items-center gap-2.5">
             <ToneDropdownMenu
-              trigger={
-                <ToneButton variant="outline">
-                  {isZh ? "级联菜单" : "Submenu"}
-                </ToneButton>
-              }
+              trigger={<ToneButton variant="outline">{isZh ? "级联菜单" : "Submenu"}</ToneButton>}
               items={[
                 {
                   id: "v12-copy",
@@ -2460,8 +2518,8 @@ function EditorialShowcaseSection({
         : "Floating overlays default to neutral CSS backdrop-filter with a 45° Fresnel rim",
       status: "open",
       suggestion: isZh
-        ? "常规浮层默认采用零 RGB 色散的中性液态玻璃，可选 optical=\"refraction\" 渐进增强"
-        : "Floating overlays default to zero-dispersion neutral glass with opt-in optical=\"refraction\"",
+        ? '常规浮层默认采用零 RGB 色散的中性液态玻璃，可选 optical="refraction" 渐进增强'
+        : 'Floating overlays default to zero-dispersion neutral glass with opt-in optical="refraction"',
       comments: [
         {
           id: "c-1",
@@ -2674,9 +2732,24 @@ function EditorialShowcaseSection({
                       title={isZh ? "模块占比" : "Coverage"}
                       total={120}
                       segments={[
-                        { id: "b1", label: isZh ? "基础" : "Core", value: 48, colorVar: "var(--tone-chart-1)" },
-                        { id: "b2", label: isZh ? "门户" : "Editorial", value: 28, colorVar: "var(--tone-chart-4)" },
-                        { id: "b3", label: isZh ? "原生" : "Native", value: 24, colorVar: "var(--tone-chart-2)" },
+                        {
+                          id: "b1",
+                          label: isZh ? "基础" : "Core",
+                          value: 48,
+                          colorVar: "var(--tone-chart-1)",
+                        },
+                        {
+                          id: "b2",
+                          label: isZh ? "门户" : "Editorial",
+                          value: 28,
+                          colorVar: "var(--tone-chart-4)",
+                        },
+                        {
+                          id: "b3",
+                          label: isZh ? "原生" : "Native",
+                          value: 24,
+                          colorVar: "var(--tone-chart-2)",
+                        },
                       ]}
                       onSelect={() => onToast("info")}
                     />
@@ -2795,7 +2868,13 @@ function EditorialShowcaseSection({
         </div>
       </Exhibit>
 
-      <Exhibit title={isZh ? "文档头、斜杠菜单与批注协作 (L3)" : "Document Header, Slash Menu & Annotations (L3)"}>
+      <Exhibit
+        title={
+          isZh
+            ? "文档头、斜杠菜单与批注协作 (L3)"
+            : "Document Header, Slash Menu & Annotations (L3)"
+        }
+      >
         <div className="space-y-6">
           <ToneDocumentHeader
             title={docTitle}
@@ -2878,7 +2957,11 @@ function EditorialShowcaseSection({
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <ToneBookmarkCard
-              title={isZh ? "Tone UI 空间工艺规范与原生 Token 桥接" : "Tone UI Spatial Craft & Native Token Bridge"}
+              title={
+                isZh
+                  ? "Tone UI 空间工艺规范与原生 Token 桥接"
+                  : "Tone UI Spatial Craft & Native Token Bridge"
+              }
               url="https://tonenote.chendahuang.com/foundations"
               domain="tonenote.chendahuang.com"
               description={
@@ -2891,7 +2974,11 @@ function EditorialShowcaseSection({
             />
             <ToneBookmarkCard
               compact
-              title={isZh ? "单写者 SQLite WAL 边缘延迟基准报告" : "Single-Writer SQLite WAL Edge Latency Benchmark"}
+              title={
+                isZh
+                  ? "单写者 SQLite WAL 边缘延迟基准报告"
+                  : "Single-Writer SQLite WAL Edge Latency Benchmark"
+              }
               url="https://tonenote.chendahuang.com/docs/wal-edge"
               domain="tonenote.chendahuang.com"
               description={
@@ -2962,7 +3049,12 @@ function FoundationsExtendedExhibits({
   const tocItems = React.useMemo<ToneTocItem[]>(
     () => [
       { id: "toc-overview", title: isZh ? "架构概览" : "Architecture Overview", depth: 0 },
-      { id: "toc-optics", title: isZh ? "中性液态玻璃光学" : "Neutral Liquid Glass", depth: 1, badge: "v12" },
+      {
+        id: "toc-optics",
+        title: isZh ? "中性液态玻璃光学" : "Neutral Liquid Glass",
+        depth: 1,
+        badge: "v12",
+      },
       { id: "toc-cjk", title: isZh ? "CJK 排印微调" : "CJK Micro-Typography", depth: 1 },
       { id: "toc-native", title: isZh ? "原生平台桥接" : "Native Bridges", depth: 0 },
     ],
@@ -2995,7 +3087,9 @@ function FoundationsExtendedExhibits({
 
   return (
     <>
-      <Exhibit title={isZh ? "按钮变体矩阵、分裂按钮与工具栏" : "Button Matrix, Split Button & Toolbar"}>
+      <Exhibit
+        title={isZh ? "按钮变体矩阵、分裂按钮与工具栏" : "Button Matrix, Split Button & Toolbar"}
+      >
         <div className="space-y-5">
           {/* Soft variants & sizes + disabled/loading */}
           <div className="flex flex-wrap items-center gap-2">
@@ -3157,17 +3251,23 @@ function FoundationsExtendedExhibits({
                     {
                       value: "left",
                       ariaLabel: "Left",
-                      icon: <AlignLeft size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
+                      icon: (
+                        <AlignLeft size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                      ),
                     },
                     {
                       value: "center",
                       ariaLabel: "Center",
-                      icon: <AlignCenter size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
+                      icon: (
+                        <AlignCenter size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                      ),
                     },
                     {
                       value: "right",
                       ariaLabel: "Right",
-                      icon: <AlignRight size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
+                      icon: (
+                        <AlignRight size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                      ),
                     },
                   ]}
                 />
@@ -3248,7 +3348,9 @@ function FoundationsExtendedExhibits({
                 {
                   value: "wal",
                   label: isZh ? "单写者 WAL 池" : "Single-Writer WAL",
-                  description: isZh ? "隔离读通道，避免写事务阻塞" : "Isolates reader pools from writes",
+                  description: isZh
+                    ? "隔离读通道，避免写事务阻塞"
+                    : "Isolates reader pools from writes",
                   meta: "P99 34ms",
                 },
                 {
@@ -3269,7 +3371,9 @@ function FoundationsExtendedExhibits({
         </div>
       </Exhibit>
 
-      <Exhibit title={isZh ? "光学圆环、刻槽量表与加载指示" : "Progress Ring, Segmented Meter & Spinner"}>
+      <Exhibit
+        title={isZh ? "光学圆环、刻槽量表与加载指示" : "Progress Ring, Segmented Meter & Spinner"}
+      >
         <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
           <div className="space-y-4 md:col-span-6">
             <div className="flex flex-wrap items-center gap-4">
@@ -3321,14 +3425,20 @@ function FoundationsExtendedExhibits({
         </div>
       </Exhibit>
 
-      <Exhibit title={isZh ? "容器、滚动区、比例框与微动效" : "Cards, Scroll Area, Aspect Ratio & Motion"}>
+      <Exhibit
+        title={isZh ? "容器、滚动区、比例框与微动效" : "Cards, Scroll Area, Aspect Ratio & Motion"}
+      >
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-6">
             <ToneCard variant="subtle">
               <ToneCardHeader>
-                <ToneCardTitle>{isZh ? "组合式卡片 (ToneCard)" : "Compound ToneCard"}</ToneCardTitle>
+                <ToneCardTitle>
+                  {isZh ? "组合式卡片 (ToneCard)" : "Compound ToneCard"}
+                </ToneCardTitle>
                 <ToneCardDescription>
-                  {isZh ? "同心圆角容器，支持头部动作槽与底部对齐。" : "Concentric radius card with action & footer slots."}
+                  {isZh
+                    ? "同心圆角容器，支持头部动作槽与底部对齐。"
+                    : "Concentric radius card with action & footer slots."}
                 </ToneCardDescription>
                 <ToneCardAction>
                   <ToneBadge tone="accent">v12</ToneBadge>
@@ -3415,7 +3525,9 @@ function FoundationsExtendedExhibits({
                     <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 py-1.5 text-[length:var(--tone-text-xs)]">
                       <span className="font-mono text-[var(--tone-ink)]">{item.name}</span>
                       <div className="flex items-center gap-2">
-                        <span className="tone-tabular text-[var(--tone-ink-faint)]">{item.meta}</span>
+                        <span className="tone-tabular text-[var(--tone-ink-faint)]">
+                          {item.meta}
+                        </span>
                         <button
                           type="button"
                           onClick={() =>
@@ -3470,7 +3582,9 @@ function FoundationsExtendedExhibits({
       </Exhibit>
 
       <Exhibit
-        title={isZh ? "语义标注、页内目录与原地编辑 (L1)" : "Callouts, ScrollSpy TOC & Inline Edit (L1)"}
+        title={
+          isZh ? "语义标注、页内目录与原地编辑 (L1)" : "Callouts, ScrollSpy TOC & Inline Edit (L1)"
+        }
         action={
           <ToneSegmentedControl<"rail" | "floating">
             size="sm"
@@ -3485,9 +3599,11 @@ function FoundationsExtendedExhibits({
       >
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="space-y-3 lg:col-span-8">
-            <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3.5 space-y-2">
-              <div className="text-[length:var(--tone-text-2xs)] font-medium uppercase tracking-[var(--tone-tracking-wide)] text-[var(--tone-ink-faint)]">
-                {isZh ? "点击即改 · 零基线抖动 (ToneInlineEdit)" : "Click-to-edit · Zero baseline shift"}
+            <div className="space-y-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3.5">
+              <div className="text-[length:var(--tone-text-2xs)] font-medium tracking-[var(--tone-tracking-wide)] text-[var(--tone-ink-faint)] uppercase">
+                {isZh
+                  ? "点击即改 · 零基线抖动 (ToneInlineEdit)"
+                  : "Click-to-edit · Zero baseline shift"}
               </div>
               <ToneInlineEdit
                 value={inlineTitle}
@@ -3512,26 +3628,38 @@ function FoundationsExtendedExhibits({
 
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               <ToneCallout variant="note" locale={locale}>
-                {isZh ? "中性纸面承载正文与表单，液态玻璃仅用于浮空操控。" : "Paper carries content; glass floats on controls."}
+                {isZh
+                  ? "中性纸面承载正文与表单，液态玻璃仅用于浮空操控。"
+                  : "Paper carries content; glass floats on controls."}
               </ToneCallout>
               <ToneCallout variant="tip" locale={locale}>
-                {isZh ? "等宽数字自动启用 tabular-nums 与 Geist Mono ss09 斜杠零。" : "Monospace digits enable tabular-nums & ss09 slashed zero."}
+                {isZh
+                  ? "等宽数字自动启用 tabular-nums 与 Geist Mono ss09 斜杠零。"
+                  : "Monospace digits enable tabular-nums & ss09 slashed zero."}
               </ToneCallout>
               <ToneCallout variant="important" collapsible defaultOpen locale={locale}>
-                {isZh ? "所有交互组件均内置 useReducedMotion() 与中文 IME 守卫。" : "Every interactive primitive enforces reduced-motion & IME guards."}
+                {isZh
+                  ? "所有交互组件均内置 useReducedMotion() 与中文 IME 守卫。"
+                  : "Every interactive primitive enforces reduced-motion & IME guards."}
               </ToneCallout>
               <ToneCallout variant="warning" locale={locale}>
-                {isZh ? "浅色背景上的强调文字请使用 --tone-accent-ink 以满足 AA 对比度。" : "Use --tone-accent-ink for accent text on light paper."}
+                {isZh
+                  ? "浅色背景上的强调文字请使用 --tone-accent-ink 以满足 AA 对比度。"
+                  : "Use --tone-accent-ink for accent text on light paper."}
               </ToneCallout>
               <ToneCallout variant="caution" locale={locale}>
-                {isZh ? "删除主写者节点前请先将租约切换至备用区域。" : "Fail over the primary writer lease before removing nodes."}
+                {isZh
+                  ? "删除主写者节点前请先将租约切换至备用区域。"
+                  : "Fail over the primary writer lease before removing nodes."}
               </ToneCallout>
               <ToneCallout
                 variant="quote"
                 cite={isZh ? "Tone UI 空间工艺守则 §1" : "Tone UI Spatial Craft §1"}
                 locale={locale}
               >
-                {isZh ? "克制不是删减功能，而是让每一像素的层次都有物理依据。" : "Restraint is giving every pixel of elevation a physical reason."}
+                {isZh
+                  ? "克制不是删减功能，而是让每一像素的层次都有物理依据。"
+                  : "Restraint is giving every pixel of elevation a physical reason."}
               </ToneCallout>
             </div>
           </div>
@@ -3590,7 +3718,9 @@ function FormsExtendedExhibits({
 
   const [pinCode, setPinCode] = React.useState("A94K20");
   const [mentionText, setMentionText] = React.useState(
-    isZh ? "请 @林知夏 复核 #edge-wal 并执行 /verify " : "Ask @Alex to review #edge-wal and run /verify "
+    isZh
+      ? "请 @林知夏 复核 #edge-wal 并执行 /verify "
+      : "Ask @Alex to review #edge-wal and run /verify "
   );
   const [lastMention, setLastMention] = React.useState("");
   const [pickedColor, setPickedColor] = React.useState("oklch(0.606 0.214 256.4)");
@@ -3658,12 +3788,48 @@ function FormsExtendedExhibits({
 
   const mentionItems = React.useMemo<ToneMentionItem[]>(
     () => [
-      { id: "u1", trigger: "@", label: isZh ? "林知夏" : "Lin Zhixia", description: "Design Systems", group: isZh ? "成员" : "People" },
-      { id: "u2", trigger: "@", label: isZh ? "周明远" : "Zhou Mingyuan", description: "Edge Runtime", group: isZh ? "成员" : "People" },
-      { id: "t1", trigger: "#", label: "edge-wal", description: isZh ? "单写者连接池" : "Single-writer WAL", group: isZh ? "话题" : "Topics" },
-      { id: "t2", trigger: "#", label: "liquid-glass", description: isZh ? "中性玻璃光学" : "Neutral glass optics", group: isZh ? "话题" : "Topics" },
-      { id: "c1", trigger: "/", label: "verify", description: isZh ? "运行回归校验套件" : "Run regression suite", group: isZh ? "指令" : "Commands" },
-      { id: "c2", trigger: "/", label: "deploy", description: isZh ? "推送灰度发布" : "Trigger canary deploy", group: isZh ? "指令" : "Commands" },
+      {
+        id: "u1",
+        trigger: "@",
+        label: isZh ? "林知夏" : "Lin Zhixia",
+        description: "Design Systems",
+        group: isZh ? "成员" : "People",
+      },
+      {
+        id: "u2",
+        trigger: "@",
+        label: isZh ? "周明远" : "Zhou Mingyuan",
+        description: "Edge Runtime",
+        group: isZh ? "成员" : "People",
+      },
+      {
+        id: "t1",
+        trigger: "#",
+        label: "edge-wal",
+        description: isZh ? "单写者连接池" : "Single-writer WAL",
+        group: isZh ? "话题" : "Topics",
+      },
+      {
+        id: "t2",
+        trigger: "#",
+        label: "liquid-glass",
+        description: isZh ? "中性玻璃光学" : "Neutral glass optics",
+        group: isZh ? "话题" : "Topics",
+      },
+      {
+        id: "c1",
+        trigger: "/",
+        label: "verify",
+        description: isZh ? "运行回归校验套件" : "Run regression suite",
+        group: isZh ? "指令" : "Commands",
+      },
+      {
+        id: "c2",
+        trigger: "/",
+        label: "deploy",
+        description: isZh ? "推送灰度发布" : "Trigger canary deploy",
+        group: isZh ? "指令" : "Commands",
+      },
     ],
     [isZh]
   );
@@ -3746,15 +3912,25 @@ function FormsExtendedExhibits({
             >
               <ToneFieldset
                 variant="card"
-                legend={isZh ? "告警联系人 (ToneForm + ToneFieldset)" : "Alert Contact (Form & Fieldset)"}
-                description={isZh ? "提交时自动同步 ToneField 错误上下文。" : "Syncs validation errors through ToneField context."}
+                legend={
+                  isZh ? "告警联系人 (ToneForm + ToneFieldset)" : "Alert Contact (Form & Fieldset)"
+                }
+                description={
+                  isZh
+                    ? "提交时自动同步 ToneField 错误上下文。"
+                    : "Syncs validation errors through ToneField context."
+                }
               >
                 <div className="space-y-3">
                   <ToneField
                     name="contactEmail"
                     label={isZh ? "值班邮箱" : "On-call Email"}
                     required
-                    description={isZh ? "清空 @ 符号提交可验证错误态" : "Remove @ and submit to test error state"}
+                    description={
+                      isZh
+                        ? "清空 @ 符号提交可验证错误态"
+                        : "Remove @ and submit to test error state"
+                    }
                   >
                     <ToneInput
                       name="contactEmail"
@@ -3790,7 +3966,11 @@ function FormsExtendedExhibits({
       </Exhibit>
 
       <Exhibit
-        title={isZh ? "独立日历、时间/日期时间与层级选择 (L1 + v2)" : "Calendar, Time/DateTime & Hierarchy Pickers (L1 + v2)"}
+        title={
+          isZh
+            ? "独立日历、时间/日期时间与层级选择 (L1 + v2)"
+            : "Calendar, Time/DateTime & Hierarchy Pickers (L1 + v2)"
+        }
         action={
           <ToneSegmentedControl<"single" | "range">
             size="sm"
@@ -3808,7 +3988,12 @@ function FormsExtendedExhibits({
             {calMode === "single" ? (
               <ToneCalendar value={calDate} onChange={setCalDate} locale={locale} />
             ) : (
-              <ToneCalendar mode="range" rangeValue={calRange} onRangeChange={setCalRange} locale={locale} />
+              <ToneCalendar
+                mode="range"
+                rangeValue={calRange}
+                onRangeChange={setCalRange}
+                locale={locale}
+              />
             )}
           </div>
 
@@ -3836,7 +4021,9 @@ function FormsExtendedExhibits({
               </div>
 
               <div className="space-y-1.5">
-                <ToneLabel>{isZh ? "日期时间 (ToneDateTimePicker)" : "Date & Time Picker"}</ToneLabel>
+                <ToneLabel>
+                  {isZh ? "日期时间 (ToneDateTimePicker)" : "Date & Time Picker"}
+                </ToneLabel>
                 <ToneDateTimePicker
                   value={dateTimeVal}
                   onChange={setDateTimeVal}
@@ -3872,7 +4059,9 @@ function FormsExtendedExhibits({
             </div>
 
             <div className="space-y-1.5">
-              <ToneLabel>{isZh ? "分组 + 可创建组合框 (Combobox v2)" : "Grouped & Creatable Combobox v2"}</ToneLabel>
+              <ToneLabel>
+                {isZh ? "分组 + 可创建组合框 (Combobox v2)" : "Grouped & Creatable Combobox v2"}
+              </ToneLabel>
               <ToneCombobox
                 multiple
                 creatable
@@ -3882,7 +4071,10 @@ function FormsExtendedExhibits({
                 onChange={(v) => setComboV2Val(Array.isArray(v) ? v : [v])}
                 onCreate={(label) => {
                   const slug = label.toLowerCase().replace(/\s+/g, "-");
-                  setComboOptions((prev) => [...prev, { value: slug, label, group: "Custom", count: 1 }]);
+                  setComboOptions((prev) => [
+                    ...prev,
+                    { value: slug, label, group: "Custom", count: 1 },
+                  ]);
                   setComboV2Val((prev) => (prev.includes(slug) ? prev : [...prev, slug]));
                   onToast("success");
                 }}
@@ -3894,10 +4086,18 @@ function FormsExtendedExhibits({
         </div>
       </Exhibit>
 
-      <Exhibit title={isZh ? "提及输入、广色域取色、掩码 PIN 与录键 (L1 + L3)" : "Mentions, OKLCH Color, Masked PIN & Shortcut Recorder"}>
+      <Exhibit
+        title={
+          isZh
+            ? "提及输入、广色域取色、掩码 PIN 与录键 (L1 + L3)"
+            : "Mentions, OKLCH Color, Masked PIN & Shortcut Recorder"
+        }
+      >
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="space-y-2 lg:col-span-6">
-            <ToneLabel>{isZh ? "实时提及输入 (键入 @ / # / /)" : "Mention Input (Type @, #, or /)"}</ToneLabel>
+            <ToneLabel>
+              {isZh ? "实时提及输入 (键入 @ / # / /)" : "Mention Input (Type @, #, or /)"}
+            </ToneLabel>
             <ToneMentionInput
               value={mentionText}
               onChange={setMentionText}
@@ -3916,7 +4116,9 @@ function FormsExtendedExhibits({
           <div className="space-y-4 lg:col-span-6">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <ToneLabel>{isZh ? "广色域取色器 (OKLCH / HEX)" : "Wide-Gamut Color Picker"}</ToneLabel>
+                <ToneLabel>
+                  {isZh ? "广色域取色器 (OKLCH / HEX)" : "Wide-Gamut Color Picker"}
+                </ToneLabel>
                 <ToneColorPicker
                   value={pickedColor}
                   onChange={setPickedColor}
@@ -3926,7 +4128,9 @@ function FormsExtendedExhibits({
               </div>
 
               <div className="space-y-1.5">
-                <ToneLabel>{isZh ? "快捷键录制器 (ToneShortcutRecorder)" : "Shortcut Recorder"}</ToneLabel>
+                <ToneLabel>
+                  {isZh ? "快捷键录制器 (ToneShortcutRecorder)" : "Shortcut Recorder"}
+                </ToneLabel>
                 <ToneShortcutRecorder
                   value={shortcutVal}
                   onChange={setShortcutVal}
@@ -3938,7 +4142,11 @@ function FormsExtendedExhibits({
             </div>
 
             <div className="space-y-1.5">
-              <ToneLabel>{isZh ? "掩码字母数字 PIN (ToneOtpInput mask + separator)" : "Masked Alphanumeric PIN"}</ToneLabel>
+              <ToneLabel>
+                {isZh
+                  ? "掩码字母数字 PIN (ToneOtpInput mask + separator)"
+                  : "Masked Alphanumeric PIN"}
+              </ToneLabel>
               <ToneOtpInput
                 length={6}
                 type="alphanumeric"
@@ -3974,7 +4182,9 @@ function OverlaysExtendedExhibits({
     {
       id: "n1",
       title: isZh ? "林知夏在 RFC-012 提及了你" : "Maya Lin mentioned you in RFC-012",
-      body: isZh ? "确认中性液态玻璃默认关闭 RGB 色散。" : "Confirmed zero-dispersion neutral glass default.",
+      body: isZh
+        ? "确认中性液态玻璃默认关闭 RGB 色散。"
+        : "Confirmed zero-dispersion neutral glass default.",
       category: "mention",
       timestamp: isZh ? "2 分钟前" : "2m ago",
       read: false,
@@ -4024,7 +4234,11 @@ function OverlaysExtendedExhibits({
 
   return (
     <>
-      <Exhibit title={isZh ? "应用菜单栏、导航菜单与通知中心" : "Menubar, Navigation Menu & Notification Center"}>
+      <Exhibit
+        title={
+          isZh ? "应用菜单栏、导航菜单与通知中心" : "Menubar, Navigation Menu & Notification Center"
+        }
+      >
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <ToneMenubar
@@ -4033,16 +4247,35 @@ function OverlaysExtendedExhibits({
                   id: "file",
                   label: isZh ? "文件" : "File",
                   items: [
-                    { id: "f-new", label: isZh ? "新建规范" : "New Spec", shortcut: "⌘N", onSelect: () => onToast("info") },
-                    { id: "f-exp", label: isZh ? "导出原生 Token" : "Export Native Tokens", shortcut: "⌘E", onSelect: () => onToast("success") },
+                    {
+                      id: "f-new",
+                      label: isZh ? "新建规范" : "New Spec",
+                      shortcut: "⌘N",
+                      onSelect: () => onToast("info"),
+                    },
+                    {
+                      id: "f-exp",
+                      label: isZh ? "导出原生 Token" : "Export Native Tokens",
+                      shortcut: "⌘E",
+                      onSelect: () => onToast("success"),
+                    },
                   ],
                 },
                 {
                   id: "view",
                   label: isZh ? "视图" : "View",
                   items: [
-                    { id: "v-grid", label: isZh ? "显示精密网格" : "Show Precision Grid", shortcut: "⌘'", onSelect: () => onToast("info") },
-                    { id: "v-solid", label: isZh ? "减弱透明度模式" : "Solid Paper Mode", onSelect: () => onToast("info") },
+                    {
+                      id: "v-grid",
+                      label: isZh ? "显示精密网格" : "Show Precision Grid",
+                      shortcut: "⌘'",
+                      onSelect: () => onToast("info"),
+                    },
+                    {
+                      id: "v-solid",
+                      label: isZh ? "减弱透明度模式" : "Solid Paper Mode",
+                      onSelect: () => onToast("info"),
+                    },
                   ],
                 },
               ]}
@@ -4057,7 +4290,9 @@ function OverlaysExtendedExhibits({
                   links: [
                     {
                       title: isZh ? "L0 令牌层" : "L0 Foundations",
-                      description: isZh ? "14 阶中性色与 Geist 排版" : "14-step Zinc & Geist typography",
+                      description: isZh
+                        ? "14 阶中性色与 Geist 排版"
+                        : "14-step Zinc & Geist typography",
                       onSelect: () => onToast("info"),
                     },
                     {
@@ -4067,12 +4302,16 @@ function OverlaysExtendedExhibits({
                     },
                     {
                       title: isZh ? "L3 垂直套件" : "L3 Vertical Suites",
-                      description: isZh ? "AI Studio · 图表 · SaaS · 门户" : "AI Studio · Charts · SaaS · Editorial",
+                      description: isZh
+                        ? "AI Studio · 图表 · SaaS · 门户"
+                        : "AI Studio · Charts · SaaS · Editorial",
                       onSelect: () => onToast("info"),
                     },
                     {
                       title: isZh ? "L4 业务区块" : "L4 Blocks",
-                      description: isZh ? "10 套数据驱动生产级模板" : "10 production interactive templates",
+                      description: isZh
+                        ? "10 套数据驱动生产级模板"
+                        : "10 production interactive templates",
                       onSelect: () => onToast("info"),
                     },
                   ],
@@ -4081,9 +4320,21 @@ function OverlaysExtendedExhibits({
                   id: "nav-native",
                   label: isZh ? "原生桥接" : "Native Bridges",
                   links: [
-                    { title: "SwiftUI · iOS 26", description: "ToneTokens.swift · .glassEffect()", onSelect: () => onToast("info") },
-                    { title: "Compose · Android", description: "ToneTheme.kt · RenderEffect", onSelect: () => onToast("info") },
-                    { title: isZh ? "微信小程序" : "WeChat MiniProgram", description: "tone.wxss · Design Tokens", onSelect: () => onToast("info") },
+                    {
+                      title: "SwiftUI · iOS 26",
+                      description: "ToneTokens.swift · .glassEffect()",
+                      onSelect: () => onToast("info"),
+                    },
+                    {
+                      title: "Compose · Android",
+                      description: "ToneTheme.kt · RenderEffect",
+                      onSelect: () => onToast("info"),
+                    },
+                    {
+                      title: isZh ? "微信小程序" : "WeChat MiniProgram",
+                      description: "tone.wxss · Design Tokens",
+                      onSelect: () => onToast("info"),
+                    },
                   ],
                 },
               ]}
@@ -4094,7 +4345,9 @@ function OverlaysExtendedExhibits({
               quietHours={quietHours}
               onQuietHoursChange={setQuietHours}
               onMarkRead={(id) =>
-                setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)))
+                setNotifications((prev) =>
+                  prev.map((n) => (n.id === id ? { ...n, read: true } : n))
+                )
               }
               onMarkAllRead={() =>
                 setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
@@ -4110,7 +4363,11 @@ function OverlaysExtendedExhibits({
           {bannerVisible ? (
             <ToneBanner
               tone="info"
-              title={isZh ? "Tone UI v12.0 空间工艺规范已就绪" : "Tone UI v12.0 Spatial Craft Standard is live"}
+              title={
+                isZh
+                  ? "Tone UI v12.0 空间工艺规范已就绪"
+                  : "Tone UI v12.0 Spatial Craft Standard is live"
+              }
               dismissible
               onDismiss={() => setBannerVisible(false)}
               action={
@@ -4120,7 +4377,9 @@ function OverlaysExtendedExhibits({
               }
               locale={locale}
             >
-              {isZh ? "默认中性液态玻璃 + 79 个原子 UI + 10 套生产级 Blocks。" : "Neutral Liquid Glass + 79 atomic UIs + 10 production Blocks."}
+              {isZh
+                ? "默认中性液态玻璃 + 79 个原子 UI + 10 套生产级 Blocks。"
+                : "Neutral Liquid Glass + 79 atomic UIs + 10 production Blocks."}
             </ToneBanner>
           ) : (
             <ToneButton variant="outline" size="xs" onClick={() => setBannerVisible(true)}>
@@ -4138,11 +4397,18 @@ function OverlaysExtendedExhibits({
             <ToneAlert tone="warning" title={isZh ? "接近配额" : "Near Quota"}>
               {isZh ? "本月边缘带宽已使用 82%。" : "Monthly edge bandwidth at 82%."}
             </ToneAlert>
-            <ToneAlert tone="destructive" title={isZh ? "连接超时" : "Timeout"} dismissible locale={locale}>
+            <ToneAlert
+              tone="destructive"
+              title={isZh ? "连接超时" : "Timeout"}
+              dismissible
+              locale={locale}
+            >
               {isZh ? "NRT-03 回源延迟超过 5,000 ms。" : "NRT-03 origin timeout exceeded 5,000 ms."}
             </ToneAlert>
             <ToneAlert tone="ai" title="Agent Digest">
-              {isZh ? "已自动汇总 4 份 PR 变更与风险等级。" : "Summarized 4 PR diffs with risk scores."}
+              {isZh
+                ? "已自动汇总 4 份 PR 变更与风险等级。"
+                : "Summarized 4 PR diffs with risk scores."}
             </ToneAlert>
             <ToneAlert
               tone="info"
@@ -4160,7 +4426,9 @@ function OverlaysExtendedExhibits({
       </Exhibit>
 
       <Exhibit
-        title={isZh ? "垂直选项卡、多态步骤条与折叠原语" : "Vertical Tabs, Stepper Matrix & Collapsible"}
+        title={
+          isZh ? "垂直选项卡、多态步骤条与折叠原语" : "Vertical Tabs, Stepper Matrix & Collapsible"
+        }
         action={
           <ToneSegmentedControl<"horizontal" | "vertical">
             size="sm"
@@ -4187,14 +4455,29 @@ function OverlaysExtendedExhibits({
                   { value: "a11y", label: isZh ? "无障碍" : "A11y" },
                 ]}
               >
-                <ToneTabPanel value="tokens" className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3.5 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-secondary)]">
-                  {isZh ? "14 阶 Zinc 中性梯队，亮暗双态通过 WCAG AA/AAA 对比度校准。" : "14-step Zinc neutral ladder verified for WCAG AA/AAA across light & dark."}
+                <ToneTabPanel
+                  value="tokens"
+                  className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3.5 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-secondary)]"
+                >
+                  {isZh
+                    ? "14 阶 Zinc 中性梯队，亮暗双态通过 WCAG AA/AAA 对比度校准。"
+                    : "14-step Zinc neutral ladder verified for WCAG AA/AAA across light & dark."}
                 </ToneTabPanel>
-                <ToneTabPanel value="glass" className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3.5 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-secondary)]">
-                  {isZh ? "默认零 RGB 色散的中性玻璃，支持 prefers-reduced-transparency 一键退回实色。" : "Zero-dispersion neutral glass with solid fallback under reduced transparency."}
+                <ToneTabPanel
+                  value="glass"
+                  className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3.5 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-secondary)]"
+                >
+                  {isZh
+                    ? "默认零 RGB 色散的中性玻璃，支持 prefers-reduced-transparency 一键退回实色。"
+                    : "Zero-dispersion neutral glass with solid fallback under reduced transparency."}
                 </ToneTabPanel>
-                <ToneTabPanel value="a11y" className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3.5 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-secondary)]">
-                  {isZh ? "全套基于 @base-ui/react 键盘导航、焦点陷阱与模态栈顶层 Esc 仲裁。" : "Built on @base-ui/react keyboard navigation, focus traps, and modal stack Escape arbitration."}
+                <ToneTabPanel
+                  value="a11y"
+                  className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3.5 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-secondary)]"
+                >
+                  {isZh
+                    ? "全套基于 @base-ui/react 键盘导航、焦点陷阱与模态栈顶层 Esc 仲裁。"
+                    : "Built on @base-ui/react keyboard navigation, focus traps, and modal stack Escape arbitration."}
                 </ToneTabPanel>
               </ToneTabs>
             </div>
@@ -4202,7 +4485,11 @@ function OverlaysExtendedExhibits({
             <div className="space-y-3 lg:col-span-6">
               <ToneCollapsible
                 defaultOpen
-                trigger={isZh ? "独立折叠原语 (ToneCollapsible) · 边缘缓存说明" : "Standalone Collapsible · Edge Cache Notes"}
+                trigger={
+                  isZh
+                    ? "独立折叠原语 (ToneCollapsible) · 边缘缓存说明"
+                    : "Standalone Collapsible · Edge Cache Notes"
+                }
                 className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]"
               >
                 <p className="text-[length:var(--tone-text-xs)] leading-relaxed text-[var(--tone-ink-muted)]">
@@ -4265,7 +4552,13 @@ function OverlaysExtendedExhibits({
         </div>
       </Exhibit>
 
-      <Exhibit title={isZh ? "看图灯箱、对比滑块与原生轮播 (L1)" : "Lightbox, Image Compare & Scroll-Snap Carousel (L1)"}>
+      <Exhibit
+        title={
+          isZh
+            ? "看图灯箱、对比滑块与原生轮播 (L1)"
+            : "Lightbox, Image Compare & Scroll-Snap Carousel (L1)"
+        }
+      >
         <div className="space-y-6">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <div className="space-y-2.5 lg:col-span-6">
@@ -4340,17 +4633,23 @@ function OverlaysExtendedExhibits({
                 {
                   tag: "01 · SURFACE",
                   title: isZh ? "纸面与液态玻璃二元律" : "Paper × Liquid Glass Duality",
-                  desc: isZh ? "内容留在高对比实色纸面，控制浮于中性玻璃层。" : "Content stays on crisp paper; controls float on neutral glass.",
+                  desc: isZh
+                    ? "内容留在高对比实色纸面，控制浮于中性玻璃层。"
+                    : "Content stays on crisp paper; controls float on neutral glass.",
                 },
                 {
                   tag: "02 · TYPOGRAPHY",
                   title: isZh ? "Geist Variable + Tone CJK Sans" : "Geist Variable + Tone CJK Sans",
-                  desc: isZh ? "96% 视高缩放对齐与 ss09 斜杠零等宽数字。" : "96% CJK metric alignment with ss09 slashed-zero tabular numerals.",
+                  desc: isZh
+                    ? "96% 视高缩放对齐与 ss09 斜杠零等宽数字。"
+                    : "96% CJK metric alignment with ss09 slashed-zero tabular numerals.",
                 },
                 {
                   tag: "03 · ADAPTIVE",
                   title: isZh ? "跨端原生 Token 与触控降级" : "Native Tokens & Touch Fallback",
-                  desc: isZh ? "一套真源覆盖 Web、iOS 26 SwiftUI、Compose 与小程序。" : "One source of truth spanning Web, SwiftUI, Compose, and MiniProgram.",
+                  desc: isZh
+                    ? "一套真源覆盖 Web、iOS 26 SwiftUI、Compose 与小程序。"
+                    : "One source of truth spanning Web, SwiftUI, Compose, and MiniProgram.",
                 },
               ].map((slide) => (
                 <div
@@ -4509,16 +4808,29 @@ function DataExtendedExhibits({
 
   return (
     <>
-      <Exhibit title={isZh ? "高阶分析图表与图卡容器 (L3 Charts)" : "Advanced Analytics & Chart Card (L3)"}>
+      <Exhibit
+        title={isZh ? "高阶分析图表与图卡容器 (L3 Charts)" : "Advanced Analytics & Chart Card (L3)"}
+      >
         <div className="space-y-6">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <ToneKpiCard
-              label={isZh ? "年度续费率 (v2 目标进度 + 钻取)" : "Net Retention (Target + Drill-down)"}
+              label={
+                isZh ? "年度续费率 (v2 目标进度 + 钻取)" : "Net Retention (Target + Drill-down)"
+              }
               value="118.4%"
               delta="+4.2%"
               deltaTone="success"
-              status={<ToneBadge tone="success" variant="soft">{isZh ? "达标" : "On Track"}</ToneBadge>}
-              target={{ current: 118.4, goal: 120, label: isZh ? "年度目标 120%" : "Annual target 120%", showPercent: true }}
+              status={
+                <ToneBadge tone="success" variant="soft">
+                  {isZh ? "达标" : "On Track"}
+                </ToneBadge>
+              }
+              target={{
+                current: 118.4,
+                goal: 120,
+                label: isZh ? "年度目标 120%" : "Annual target 120%",
+                showPercent: true,
+              }}
               secondaryMetric={{ label: isZh ? "上季度" : "Prev Qtr", value: "114.2%" }}
               onClick={() => onToast("info")}
             />
@@ -4527,22 +4839,43 @@ function DataExtendedExhibits({
               value="¥42,180"
               delta="−14.6%"
               deltaTone="success"
-              status={<ToneBadge tone="accent" variant="soft">WAL Cache</ToneBadge>}
-              target={{ current: 42180, goal: 60000, label: isZh ? "月度预算 ¥60k" : "Budget ¥60k", showPercent: true }}
+              status={
+                <ToneBadge tone="accent" variant="soft">
+                  WAL Cache
+                </ToneBadge>
+              }
+              target={{
+                current: 42180,
+                goal: 60000,
+                label: isZh ? "月度预算 ¥60k" : "Budget ¥60k",
+                showPercent: true,
+              }}
               secondaryMetric={{ label: isZh ? "缓存命中" : "Cache Hit", value: "86.4%" }}
               onClick={() => onToast("info")}
             />
           </div>
 
           <ToneChartCard
-            title={isZh ? "吞吐量与缓存命中率 (ToneComboChart)" : "Throughput vs Cache Hit Rate (ComboChart)"}
-            subtitle={isZh ? "支持一键切换图表与底层明细表、导出 CSV" : "Toggle Chart ↔ Table view or export CSV"}
+            title={
+              isZh
+                ? "吞吐量与缓存命中率 (ToneComboChart)"
+                : "Throughput vs Cache Hit Rate (ComboChart)"
+            }
+            subtitle={
+              isZh
+                ? "支持一键切换图表与底层明细表、导出 CSV"
+                : "Toggle Chart ↔ Table view or export CSV"
+            }
             metric="118.4k"
             delta="+18.2%"
             deltaTone="success"
             onExportCsv={() => onToast("success")}
             tableData={{
-              headers: [isZh ? "月份" : "Month", isZh ? "请求 (k)" : "Req (k)", isZh ? "命中率" : "Hit %"],
+              headers: [
+                isZh ? "月份" : "Month",
+                isZh ? "请求 (k)" : "Req (k)",
+                isZh ? "命中率" : "Hit %",
+              ],
               rows: [
                 ["Q1", "48.2k", "82.1%"],
                 ["Q2", "72.4k", "85.6%"],
@@ -4556,10 +4889,20 @@ function DataExtendedExhibits({
               labels={["Jan", "Feb", "Mar", "Apr", "May", "Jun"]}
               height={220}
               barSeries={[
-                { id: "req", label: isZh ? "边缘请求 (k)" : "Edge Req (k)", data: [42, 54, 68, 79, 96, 118], colorVar: "var(--tone-chart-1)" },
+                {
+                  id: "req",
+                  label: isZh ? "边缘请求 (k)" : "Edge Req (k)",
+                  data: [42, 54, 68, 79, 96, 118],
+                  colorVar: "var(--tone-chart-1)",
+                },
               ]}
               lineSeries={[
-                { id: "hit", label: isZh ? "命中率 (%)" : "Hit Rate (%)", data: [76, 80, 83, 86, 89, 91], colorVar: "var(--tone-chart-4)" },
+                {
+                  id: "hit",
+                  label: isZh ? "命中率 (%)" : "Hit Rate (%)",
+                  data: [76, 80, 83, 86, 89, 91],
+                  colorVar: "var(--tone-chart-4)",
+                },
               ]}
               leftValueFormatter={(v) => `${v}k`}
               rightValueFormatter={(v) => `${v}%`}
@@ -4574,9 +4917,24 @@ function DataExtendedExhibits({
               </div>
               <ToneFunnelChart
                 stages={[
-                  { id: "f1", label: isZh ? "访问文档" : "Docs Visit", value: 18400, compareValue: 15200 },
-                  { id: "f2", label: isZh ? "安装 CLI" : "CLI Install", value: 6420, compareValue: 5100 },
-                  { id: "f3", label: isZh ? "接入生产" : "Production Ship", value: 2180, compareValue: 1640 },
+                  {
+                    id: "f1",
+                    label: isZh ? "访问文档" : "Docs Visit",
+                    value: 18400,
+                    compareValue: 15200,
+                  },
+                  {
+                    id: "f2",
+                    label: isZh ? "安装 CLI" : "CLI Install",
+                    value: 6420,
+                    compareValue: 5100,
+                  },
+                  {
+                    id: "f3",
+                    label: isZh ? "接入生产" : "Production Ship",
+                    value: 2180,
+                    compareValue: 1640,
+                  },
                 ]}
                 onStageClick={() => onToast("info")}
                 locale={locale}
@@ -4615,7 +4973,9 @@ function DataExtendedExhibits({
 
           <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
             <div className="mb-3 text-[length:var(--tone-text-xs)] font-semibold text-[var(--tone-ink)]">
-              {isZh ? "区域 × 时段延迟矩阵热力图 (ToneMatrixHeatmap)" : "Region × Hour Latency Matrix (ToneMatrixHeatmap)"}
+              {isZh
+                ? "区域 × 时段延迟矩阵热力图 (ToneMatrixHeatmap)"
+                : "Region × Hour Latency Matrix (ToneMatrixHeatmap)"}
             </div>
             <ToneMatrixHeatmap
               xLabels={["00:00", "04:00", "08:00", "12:00", "16:00", "20:00"]}
@@ -4631,7 +4991,13 @@ function DataExtendedExhibits({
         </div>
       </Exhibit>
 
-      <Exhibit title={isZh ? "语义表格、键值元数据与 SaaS 工作台 (ToneTable / Descriptions / Kanban / Inspector)" : "Semantic Table, Descriptions, Kanban & Inspector"}>
+      <Exhibit
+        title={
+          isZh
+            ? "语义表格、键值元数据与 SaaS 工作台 (ToneTable / Descriptions / Kanban / Inspector)"
+            : "Semantic Table, Descriptions, Kanban & Inspector"
+        }
+      >
         <div className="space-y-6">
           <ToneDescriptions
             title={isZh ? "集群摘要 (ToneDescriptions)" : "Cluster Summary"}
@@ -4641,14 +5007,21 @@ function DataExtendedExhibits({
               { label: isZh ? "集群标识" : "Cluster ID", value: "tone-edge-prod-12", mono: true },
               { label: isZh ? "主写区域" : "Primary Writer", value: "HKG-01" },
               { label: isZh ? "只读副本" : "Read Replicas", value: "11 Regions", mono: true },
-              { label: isZh ? "当前版本" : "Release", value: "v2.8.1 (sha256:9f2a)", mono: true, span: 2 },
+              {
+                label: isZh ? "当前版本" : "Release",
+                value: "v2.8.1 (sha256:9f2a)",
+                mono: true,
+                span: 2,
+              },
               { label: "SLA", value: "99.98%", mono: true },
             ]}
           />
 
           <ToneTable bordered striped>
             <ToneTableCaption>
-              {isZh ? "轻量语义 HTML 表格家族 (ToneTable) · 点击 P95 表头排序" : "Lightweight Semantic HTML Table · Click P95 to sort"}
+              {isZh
+                ? "轻量语义 HTML 表格家族 (ToneTable) · 点击 P95 表头排序"
+                : "Lightweight Semantic HTML Table · Click P95 to sort"}
             </ToneTableCaption>
             <ToneTableHeader>
               <ToneTableRow>
@@ -4676,7 +5049,9 @@ function DataExtendedExhibits({
             </ToneTableBody>
             <ToneTableFooter>
               <ToneTableRow>
-                <ToneTableCell colSpan={3}>{isZh ? "平均 P95 延迟" : "Mean P95 Latency"}</ToneTableCell>
+                <ToneTableCell colSpan={3}>
+                  {isZh ? "平均 P95 延迟" : "Mean P95 Latency"}
+                </ToneTableCell>
                 <ToneTableCell className="tone-tabular font-mono">46.8 ms</ToneTableCell>
               </ToneTableRow>
             </ToneTableFooter>
@@ -4757,10 +5132,42 @@ function AiExtendedExhibits({
   });
   const [branchIdx, setBranchIdx] = React.useState(2);
   const [contextItems, setContextItems] = React.useState<ToneContextItem[]>([
-    { id: "ctx-1", category: "system", label: "TONE_SPEC.md", detail: "System prompt", tokens: 6400, enabled: true, pinned: true, priority: "high" },
-    { id: "ctx-2", category: "file", label: "src/pool/sqlite-wal.ts", detail: "184 lines", tokens: 12800, enabled: true, priority: "high" },
-    { id: "ctx-3", category: "tool", label: "trace_coldstart.json", detail: "1,240 samples", tokens: 18400, enabled: true, priority: "normal" },
-    { id: "ctx-4", category: "history", label: isZh ? "较早对话历史 (14 轮)" : "Earlier chat history (14 turns)", tokens: 9600, enabled: true, priority: "low" },
+    {
+      id: "ctx-1",
+      category: "system",
+      label: "TONE_SPEC.md",
+      detail: "System prompt",
+      tokens: 6400,
+      enabled: true,
+      pinned: true,
+      priority: "high",
+    },
+    {
+      id: "ctx-2",
+      category: "file",
+      label: "src/pool/sqlite-wal.ts",
+      detail: "184 lines",
+      tokens: 12800,
+      enabled: true,
+      priority: "high",
+    },
+    {
+      id: "ctx-3",
+      category: "tool",
+      label: "trace_coldstart.json",
+      detail: "1,240 samples",
+      tokens: 18400,
+      enabled: true,
+      priority: "normal",
+    },
+    {
+      id: "ctx-4",
+      category: "history",
+      label: isZh ? "较早对话历史 (14 轮)" : "Earlier chat history (14 turns)",
+      tokens: 9600,
+      enabled: true,
+      priority: "low",
+    },
   ]);
 
   const modelOptions = React.useMemo<ToneModelOption[]>(
@@ -4772,7 +5179,9 @@ function AiExtendedExhibits({
         provider: "Tone",
         contextWindow: "256K",
         badge: isZh ? "推荐" : "Default",
-        description: isZh ? "代码架构与长上下文深度推理" : "Deep architecture & long-context reasoning",
+        description: isZh
+          ? "代码架构与长上下文深度推理"
+          : "Deep architecture & long-context reasoning",
       },
       {
         value: "claude-sonnet",
@@ -4881,10 +5290,46 @@ function AiExtendedExhibits({
 
   const dagNodes = React.useMemo<ToneAgentGraphNode[]>(
     () => [
-      { id: "plan", name: "planner", role: "orchestrator", status: "done", layer: 0, durationMs: 240, tokens: 1820, output: { tasks: 2 } },
-      { id: "prof", name: "edge-profiler", role: "analyzer", status: "done", layer: 1, durationMs: 620, tokens: 5120, output: { bottleneck: "route-compile" } },
-      { id: "sec", name: "policy-auditor", role: "security", status: "done", layer: 1, durationMs: 410, tokens: 2940, output: { mtls: "pass" } },
-      { id: "ship", name: "patch-verifier", role: "runner", status: "done", layer: 2, durationMs: 580, tokens: 3400, output: { passed: "30/30" } },
+      {
+        id: "plan",
+        name: "planner",
+        role: "orchestrator",
+        status: "done",
+        layer: 0,
+        durationMs: 240,
+        tokens: 1820,
+        output: { tasks: 2 },
+      },
+      {
+        id: "prof",
+        name: "edge-profiler",
+        role: "analyzer",
+        status: "done",
+        layer: 1,
+        durationMs: 620,
+        tokens: 5120,
+        output: { bottleneck: "route-compile" },
+      },
+      {
+        id: "sec",
+        name: "policy-auditor",
+        role: "security",
+        status: "done",
+        layer: 1,
+        durationMs: 410,
+        tokens: 2940,
+        output: { mtls: "pass" },
+      },
+      {
+        id: "ship",
+        name: "patch-verifier",
+        role: "runner",
+        status: "done",
+        layer: 2,
+        durationMs: 580,
+        tokens: 3400,
+        output: { passed: "30/30" },
+      },
     ],
     []
   );
@@ -4902,7 +5347,11 @@ function AiExtendedExhibits({
   return (
     <>
       <Exhibit
-        title={isZh ? "模型选择器、对话流分支与工具调用卡 (L3 AI Studio)" : "Model Switcher, Chat Thread & Tool Call Cards (L3)"}
+        title={
+          isZh
+            ? "模型选择器、对话流分支与工具调用卡 (L3 AI Studio)"
+            : "Model Switcher, Chat Thread & Tool Call Cards (L3)"
+        }
         action={
           <ToneModelSwitcher
             models={modelOptions}
@@ -4967,7 +5416,13 @@ function AiExtendedExhibits({
         </div>
       </Exhibit>
 
-      <Exhibit title={isZh ? "Artifact 分屏画布、上下文预算与多 Agent DAG 拓扑" : "Artifact Canvas, Context Tray & Agent DAG Graph"}>
+      <Exhibit
+        title={
+          isZh
+            ? "Artifact 分屏画布、上下文预算与多 Agent DAG 拓扑"
+            : "Artifact Canvas, Context Tray & Agent DAG Graph"
+        }
+      >
         <div className="space-y-6">
           <ToneArtifactCanvas
             title={isZh ? "浮空液态玻璃操作栏" : "Floating Liquid Glass Bar"}
@@ -5055,7 +5510,8 @@ function ToneShowcaseInner({
   React.useEffect(() => {
     return () => {
       if (statefulTimerRef.current !== null) window.clearTimeout(statefulTimerRef.current);
-      if (statefulResetTimerRef.current !== null) window.clearTimeout(statefulResetTimerRef.current);
+      if (statefulResetTimerRef.current !== null)
+        window.clearTimeout(statefulResetTimerRef.current);
     };
   }, []);
   const [segVal, setSegVal] = React.useState("overview");
@@ -5222,35 +5678,24 @@ function ToneShowcaseInner({
         header: "ID",
         sortable: true,
         sortValue: (r) => r.id,
-        cell: (r) => (
-          <span
-            style={{ fontFamily: "var(--tone-font-mono)" }}
-            className="text-[var(--tone-ink-muted)]"
-          >
-            {r.id}
-          </span>
-        ),
+        cell: renderShowcaseNodeIdCell,
       },
       {
         id: "service",
         header: isZh ? "服务" : "Service",
         sortable: true,
         sortValue: (r) => r.service,
-        cell: (r) => <span className="font-medium text-[var(--tone-ink)]">{r.service}</span>,
+        cell: renderShowcaseNodeServiceCell,
       },
       {
         id: "region",
         header: isZh ? "区域" : "Region",
-        cell: (r) => <span>{isZh ? r.region : r.regionEn}</span>,
+        cell: (r) => renderShowcaseNodeRegionCell(r, isZh),
       },
       {
         id: "status",
         header: isZh ? "状态" : "Status",
-        cell: (r) => (
-          <ToneBadge variant="plain" tone={r.status === "healthy" ? "success" : "warning"} dot>
-            {r.status === "healthy" ? (isZh ? "正常" : "Healthy") : isZh ? "波动" : "Degraded"}
-          </ToneBadge>
-        ),
+        cell: (r) => renderShowcaseNodeStatusCell(r, isZh),
       },
       {
         id: "p95",
@@ -5258,7 +5703,7 @@ function ToneShowcaseInner({
         sortable: true,
         sortValue: (r) => r.p95Ms,
         align: "right",
-        cell: (r) => <span className="tone-tabular text-[var(--tone-ink)]">{r.p95Ms} ms</span>,
+        cell: renderShowcaseNodeP95Cell,
       },
     ],
     [isZh]
@@ -5444,7 +5889,7 @@ function ToneShowcaseInner({
                   />
                   <ToneCheckbox
                     checked={chk1}
-                    onCheckedChange={(v) => setChk1(v === true)}
+                    onCheckedChange={(v) => setChk1(v)}
                     label={isZh ? "发布前执行校验" : "Pre-deploy check"}
                   />
                   <div className="w-full pt-1">
@@ -5489,7 +5934,7 @@ function ToneShowcaseInner({
                 <ToneAvatar name="Tone UI" size="md" showInitials={false} />
               </div>
 
-              <div className="flex items-center pt-5 md:col-span-3 md:justify-end md:pl-6 md:pt-0">
+              <div className="flex items-center pt-5 md:col-span-3 md:justify-end md:pt-0 md:pl-6">
                 <ToneAvatarGroup
                   size="md"
                   max={4}
@@ -5600,7 +6045,7 @@ function ToneShowcaseInner({
                       { id: "layers", icon: Layers, label: isZh ? "层级" : "Layers" },
                     ] as const
                   ).map((item) => {
-                    const on = Boolean(activeAnimIcons[item.id]);
+                    const on = activeAnimIcons[item.id] ?? false;
                     return (
                       <button
                         key={item.id}
@@ -5616,11 +6061,7 @@ function ToneShowcaseInner({
                             : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
                         ].join(" ")}
                       >
-                        <ToneIcon
-                          icon={item.icon}
-                          size="md"
-                          weight={on ? iconWeight : "outline"}
-                        />
+                        <ToneIcon icon={item.icon} size="md" weight={on ? iconWeight : "outline"} />
                         <span>{item.label}</span>
                       </button>
                     );
@@ -5631,7 +6072,7 @@ function ToneShowcaseInner({
               {/* 24 Spring Animated Icons */}
               <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8">
                 {TONE_ANIMATED_ICONS.map(({ name, component: IconComp }) => {
-                  const isOn = Boolean(activeAnimIcons[name]);
+                  const isOn = activeAnimIcons[name] ?? false;
                   return (
                     <button
                       key={name}
@@ -5979,11 +6420,14 @@ function ToneShowcaseInner({
                   variant="outline"
                   size="sm"
                   onClick={() => {
-                    toneToast.promise(new Promise<void>((res) => window.setTimeout(res, 900)), {
-                      loading: isZh ? "部署中..." : "Deploying...",
-                      success: isZh ? "部署完成" : "Deployed",
-                      error: isZh ? "部署失败" : "Failed",
-                    });
+                    void toneToast.promise(
+                      new Promise<void>((res) => window.setTimeout(res, 900)),
+                      {
+                        loading: isZh ? "部署中..." : "Deploying...",
+                        success: isZh ? "部署完成" : "Deployed",
+                        error: isZh ? "部署失败" : "Failed",
+                      }
+                    );
                   }}
                 >
                   Promise
@@ -6434,7 +6878,13 @@ function ToneShowcaseInner({
                 onReject={() => setApprovalStatus("rejected")}
               />
               <ToneCodeBlock
-                tabs={[{ id: "floating", label: "floating-bar.tsx", code: isZh ? CODE_SAMPLE_ZH : CODE_SAMPLE_EN }]}
+                tabs={[
+                  {
+                    id: "floating",
+                    label: "floating-bar.tsx",
+                    code: isZh ? CODE_SAMPLE_ZH : CODE_SAMPLE_EN,
+                  },
+                ]}
                 locale={locale}
               />
             </div>

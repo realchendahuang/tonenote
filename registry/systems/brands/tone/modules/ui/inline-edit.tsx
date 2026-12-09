@@ -253,9 +253,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
       ]
     );
 
-    const handleKeyDown = (
-      e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>
-    ) => {
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       if (isImeComposing(e)) return;
       if (e.key === "Escape") {
         e.preventDefault();
@@ -273,7 +271,8 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
       }
     };
 
-    const resolvedEmpty = emptyText ?? placeholder ?? (isZh ? "点击输入内容..." : "Click to edit...");
+    const resolvedEmpty =
+      emptyText ?? placeholder ?? (isZh ? "点击输入内容..." : "Click to edit...");
     const hasValue = committedValue.length > 0;
     const describedBy =
       [ariaDescribedbyProp, errorMessage ? errorId : undefined].filter(Boolean).join(" ") ||
@@ -302,7 +301,9 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
         {name && <input type="hidden" name={name} value={committedValue} disabled={disabled} />}
 
         {editing ? (
-          <div className={toneCn("relative min-w-0", multiline ? "w-full" : "inline-grid max-w-full")}>
+          <div
+            className={toneCn("relative min-w-0", multiline ? "w-full" : "inline-grid max-w-full")}
+          >
             {multiline ? (
               <div className="grid w-full min-w-0">
                 <div

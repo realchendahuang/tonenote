@@ -27,7 +27,12 @@ function normalizeStreamPct(value: number): number {
 
 function sanitizeStreamSafeHref(raw?: string): string | undefined {
   if (!raw) return undefined;
-  const cleaned = raw.replace(/[\u0000-\u001F\u007F]+/g, "").trim();
+  let cleaned = "";
+  for (let i = 0; i < raw.length; i++) {
+    const code = raw.charCodeAt(i);
+    if (code >= 0x20 && code !== 0x7f) cleaned += raw[i];
+  }
+  cleaned = cleaned.trim();
   if (!cleaned) return undefined;
   if (
     cleaned.startsWith("#") ||
@@ -40,7 +45,11 @@ function sanitizeStreamSafeHref(raw?: string): string | undefined {
   }
   try {
     const parsed = new URL(cleaned);
-    if (parsed.protocol === "http:" || parsed.protocol === "https:" || parsed.protocol === "mailto:") {
+    if (
+      parsed.protocol === "http:" ||
+      parsed.protocol === "https:" ||
+      parsed.protocol === "mailto:"
+    ) {
       return cleaned;
     }
   } catch {
@@ -333,7 +342,10 @@ const TONE_STREAMDOWN_COMPONENTS: NonNullable<StreamdownProps["components"]> = {
     </blockquote>
   ),
   hr: ({ node: _node, className, ...props }) => (
-    <hr className={toneCn("my-4 border-0 border-t border-[var(--tone-border)]", className)} {...props} />
+    <hr
+      className={toneCn("my-4 border-0 border-t border-[var(--tone-border)]", className)}
+      {...props}
+    />
   ),
 };
 

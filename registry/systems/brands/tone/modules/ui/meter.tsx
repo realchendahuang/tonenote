@@ -68,13 +68,7 @@ export const ToneMeter = React.forwardRef<HTMLDivElement, ToneMeterProps>(functi
   const pct = Math.round(((clamped - min) / safeSpan) * 100);
 
   const resolvedTone: Exclude<ToneMeterTone, "auto"> =
-    tone === "auto"
-      ? pct >= 90
-        ? "danger"
-        : pct >= 70
-          ? "warning"
-          : "success"
-      : tone;
+    tone === "auto" ? (pct >= 90 ? "danger" : pct >= 70 ? "warning" : "success") : tone;
 
   const fillVar: Record<Exclude<ToneMeterTone, "auto">, string> = {
     neutral: "var(--tone-primary)",
@@ -150,7 +144,9 @@ export const ToneMeter = React.forwardRef<HTMLDivElement, ToneMeterProps>(functi
               "h-full",
               !reduced &&
                 "transition-[width,background-color] duration-[var(--tone-dur-panel)] ease-[var(--tone-ease-out)]",
-              segmentCount > 0 ? "rounded-[var(--tone-radius-sm)]" : "rounded-[var(--tone-radius-pill)]"
+              segmentCount > 0
+                ? "rounded-[var(--tone-radius-sm)]"
+                : "rounded-[var(--tone-radius-pill)]"
             )}
           />
           {segmentCount > 0 && (

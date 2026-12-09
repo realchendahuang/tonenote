@@ -97,10 +97,7 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
     const inheritedError = fieldCtx ? null : formError;
     const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
     const hasError =
-      Boolean(error) ||
-      isAriaInvalid ||
-      Boolean(fieldCtx?.invalid) ||
-      Boolean(inheritedError);
+      Boolean(error) || isAriaInvalid || Boolean(fieldCtx?.invalid) || Boolean(inheritedError);
     const errorMessage =
       typeof error === "string" && error.length > 0
         ? error
@@ -132,8 +129,7 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
           ? "text-left"
           : "text-center";
     const isInline = layout === "inline";
-    const inlineBtnSize =
-      size === "sm" ? "h-6 w-6" : size === "lg" ? "h-8 w-8" : "h-7 w-7";
+    const inlineBtnSize = size === "sm" ? "h-6 w-6" : size === "lg" ? "h-8 w-8" : "h-7 w-7";
 
     return (
       <div className={toneCn("min-w-0 space-y-1.5", className)}>

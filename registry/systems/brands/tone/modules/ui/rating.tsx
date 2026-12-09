@@ -19,8 +19,10 @@ export type ToneRatingSize = "sm" | "md" | "lg";
 export type ToneRatingShape = "star" | "circle";
 export type ToneRatingTone = "default" | "accent" | "warning";
 
-export interface ToneRatingProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange"> {
+export interface ToneRatingProps extends Omit<
+  React.HTMLAttributes<HTMLDivElement>,
+  "defaultValue" | "onChange"
+> {
   /** Controlled rating value (`0..max`, supports `.5` increments when `allowHalf` is `true`). */
   value?: number;
   /** Uncontrolled initial rating value (default `0`). */
@@ -404,7 +406,9 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
   };
 
   const activeTierLabel =
-    labels && displayValue > 0 ? labels[Math.min(labels.length - 1, Math.ceil(displayValue) - 1)] : undefined;
+    labels && displayValue > 0
+      ? labels[Math.min(labels.length - 1, Math.ceil(displayValue) - 1)]
+      : undefined;
   const activeTabIndex = Math.max(1, Math.min(safeMax, Math.ceil(currentValue) || 1));
   const resolvedLabelledBy = ariaLabelledbyProp ?? (!ariaLabelProp ? field?.labelId : undefined);
   const resolvedGroupAriaLabel =
@@ -427,14 +431,7 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
       className={toneCn("inline-flex flex-col gap-1", className)}
       {...rest}
     >
-      {name && (
-        <input
-          type="hidden"
-          name={name}
-          value={String(currentValue)}
-          disabled={disabled}
-        />
-      )}
+      {name && <input type="hidden" name={name} value={String(currentValue)} disabled={disabled} />}
       <div className="inline-flex items-center gap-2.5">
         <div
           role={readOnly ? "img" : "radiogroup"}
@@ -460,8 +457,7 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
                 : allowHalf && displayValue >= index - 0.5
                   ? "half"
                   : "empty";
-            const isChecked =
-              currentValue === index || (allowHalf && currentValue === index - 0.5);
+            const isChecked = currentValue === index || (allowHalf && currentValue === index - 0.5);
             const isTabStop = interactive && index === activeTabIndex;
             const pulseCount = Math.ceil(commitPulse.target);
             const isPulsed = commitPulse.id > 0 && index <= pulseCount;

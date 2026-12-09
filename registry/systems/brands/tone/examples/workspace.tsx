@@ -38,10 +38,7 @@ import {
   type ToneStatusKind,
   ToneStatusView,
 } from "../extensions";
-import {
-  ToneVirtualDataGrid,
-  type ToneVirtualGridColumn,
-} from "../modules/data-grid";
+import { ToneVirtualDataGrid, type ToneVirtualGridColumn } from "../modules/data-grid";
 import {
   ToneMark,
   ToneAvatar,
@@ -105,9 +102,23 @@ interface TelemetryRow extends Record<string, unknown> {
   version: string;
 }
 
-const VIRTUAL_SERVICES = ["api-gateway", "agent-router", "search-index", "billing-sync", "webhook-relay", "wal-proxy"] as const;
+const VIRTUAL_SERVICES = [
+  "api-gateway",
+  "agent-router",
+  "search-index",
+  "billing-sync",
+  "webhook-relay",
+  "wal-proxy",
+] as const;
 const VIRTUAL_REGIONS = ["HKG", "SIN", "NRT", "FRA", "IAD", "SJC"] as const;
-const VIRTUAL_STATUSES: ReadonlyArray<TelemetryRow["status"]> = ["200 OK", "200 OK", "200 OK", "201 OK", "429 Limit", "502 Edge"];
+const VIRTUAL_STATUSES: ReadonlyArray<TelemetryRow["status"]> = [
+  "200 OK",
+  "200 OK",
+  "200 OK",
+  "201 OK",
+  "429 Limit",
+  "502 Edge",
+];
 
 const VIRTUAL_TELEMETRY_ROWS: readonly TelemetryRow[] = Array.from({ length: 2000 }, (_, i) => {
   const status = VIRTUAL_STATUSES[(i * 7 + (i % 5)) % VIRTUAL_STATUSES.length]!;
@@ -152,12 +163,66 @@ interface AuditEntry {
 }
 
 const EDGE_NODES: ReadonlyArray<EdgeNodeRecord> = [
-  { code: "HKG", cityZh: "香港", cityEn: "Hong Kong", status: "healthy", p95Ms: 34, rps: "14.2k", loadPct: 62, version: "v2.8.1" },
-  { code: "SIN", cityZh: "新加坡", cityEn: "Singapore", status: "healthy", p95Ms: 39, rps: "11.8k", loadPct: 54, version: "v2.8.1" },
-  { code: "NRT", cityZh: "东京", cityEn: "Tokyo", status: "degraded", p95Ms: 84, rps: "9.6k", loadPct: 78, version: "v2.8.0" },
-  { code: "FRA", cityZh: "法兰克福", cityEn: "Frankfurt", status: "healthy", p95Ms: 41, rps: "10.5k", loadPct: 48, version: "v2.8.1" },
-  { code: "IAD", cityZh: "弗吉尼亚", cityEn: "Virginia", status: "healthy", p95Ms: 32, rps: "18.4k", loadPct: 67, version: "v2.8.1" },
-  { code: "SJC", cityZh: "圣何塞", cityEn: "San Jose", status: "healthy", p95Ms: 36, rps: "12.9k", loadPct: 58, version: "v2.8.1" },
+  {
+    code: "HKG",
+    cityZh: "香港",
+    cityEn: "Hong Kong",
+    status: "healthy",
+    p95Ms: 34,
+    rps: "14.2k",
+    loadPct: 62,
+    version: "v2.8.1",
+  },
+  {
+    code: "SIN",
+    cityZh: "新加坡",
+    cityEn: "Singapore",
+    status: "healthy",
+    p95Ms: 39,
+    rps: "11.8k",
+    loadPct: 54,
+    version: "v2.8.1",
+  },
+  {
+    code: "NRT",
+    cityZh: "东京",
+    cityEn: "Tokyo",
+    status: "degraded",
+    p95Ms: 84,
+    rps: "9.6k",
+    loadPct: 78,
+    version: "v2.8.0",
+  },
+  {
+    code: "FRA",
+    cityZh: "法兰克福",
+    cityEn: "Frankfurt",
+    status: "healthy",
+    p95Ms: 41,
+    rps: "10.5k",
+    loadPct: 48,
+    version: "v2.8.1",
+  },
+  {
+    code: "IAD",
+    cityZh: "弗吉尼亚",
+    cityEn: "Virginia",
+    status: "healthy",
+    p95Ms: 32,
+    rps: "18.4k",
+    loadPct: 67,
+    version: "v2.8.1",
+  },
+  {
+    code: "SJC",
+    cityZh: "圣何塞",
+    cityEn: "San Jose",
+    status: "healthy",
+    p95Ms: 36,
+    rps: "12.9k",
+    loadPct: 58,
+    version: "v2.8.1",
+  },
 ];
 
 const EDGE_LATENCY_LABELS = ["00:00", "04:00", "08:00", "12:00", "16:00", "20:00", "24:00"];
@@ -659,7 +724,9 @@ function buildWorkspaceColumns(
             size="sm"
             tone={r.status === "blocked" ? "danger" : "primary"}
           />
-          <span className="tone-tabular text-[11px] text-[var(--tone-ink-muted)]">{r.progress}%</span>
+          <span className="tone-tabular text-[11px] text-[var(--tone-ink-muted)]">
+            {r.progress}%
+          </span>
         </div>
       ),
     },
@@ -786,9 +853,7 @@ function buildEdgeNodeColumns(isZh: boolean): ReadonlyArray<ToneDataTableColumn<
           >
             {n.code}
           </span>
-          <span className="text-[var(--tone-ink-muted)]">
-            {isZh ? n.cityZh : n.cityEn}
-          </span>
+          <span className="text-[var(--tone-ink-muted)]">{isZh ? n.cityZh : n.cityEn}</span>
         </div>
       ),
     },
@@ -799,13 +864,7 @@ function buildEdgeNodeColumns(isZh: boolean): ReadonlyArray<ToneDataTableColumn<
       sortValue: (n) => n.status,
       cell: (n) => (
         <ToneBadge variant="plain" dot tone={n.status === "healthy" ? "success" : "warning"}>
-          {n.status === "healthy"
-            ? isZh
-              ? "健康"
-              : "Healthy"
-            : isZh
-              ? "抖动"
-              : "Degraded"}
+          {n.status === "healthy" ? (isZh ? "健康" : "Healthy") : isZh ? "抖动" : "Degraded"}
         </ToneBadge>
       ),
     },
@@ -856,11 +915,7 @@ function buildEdgeNodeColumns(isZh: boolean): ReadonlyArray<ToneDataTableColumn<
       sortValue: (n) => n.loadPct,
       cell: (n) => (
         <div className="flex w-24 items-center gap-2">
-          <ToneProgress
-            value={n.loadPct}
-            size="sm"
-            tone={n.loadPct > 75 ? "warning" : "primary"}
-          />
+          <ToneProgress value={n.loadPct} size="sm" tone={n.loadPct > 75 ? "warning" : "primary"} />
           <span className="tone-tabular text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
             {n.loadPct}%
           </span>
@@ -880,7 +935,11 @@ function createBulkActionsRenderer(
       <ToneButton variant="primary" size="sm" onClick={() => onApprove(selectedIds, clear)}>
         {isZh ? "批量发布" : "Publish"}
       </ToneButton>
-      <ToneButton variant="destructive" size="sm" onClick={() => onRequestDelete(selectedIds, clear)}>
+      <ToneButton
+        variant="destructive"
+        size="sm"
+        onClick={() => onRequestDelete(selectedIds, clear)}
+      >
         <Trash2 size={12} />
         <span>{isZh ? "删除" : "Delete"}</span>
       </ToneButton>
@@ -1537,7 +1596,9 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                     destructive: true,
                     onSelect: () =>
                       toast({
-                        title: isZh ? "已启用只读安全锁（可随时撤销）" : "Session locked (read-only)",
+                        title: isZh
+                          ? "已启用只读安全锁（可随时撤销）"
+                          : "Session locked (read-only)",
                         tone: "warning",
                         action: {
                           label: isZh ? "解锁" : "Unlock",
@@ -1618,18 +1679,17 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                       : workspaceName}
                 </ToneBadge>
               </div>
-              <ToneButton
-                variant="outline"
-                size="sm"
-                onClick={() => handleSelectNav("overview")}
-              >
+              <ToneButton variant="outline" size="sm" onClick={() => handleSelectNav("overview")}>
                 {isZh ? "返回总览" : "Overview"}
               </ToneButton>
             </div>
           )}
 
           {/* Clean Separated Views via ToneTransitionPanel (Zero Stacking) */}
-          <ToneTransitionPanel activeKey={activeView} direction={activeView === "overview" ? -1 : 1}>
+          <ToneTransitionPanel
+            activeKey={activeView}
+            direction={activeView === "overview" ? -1 : 1}
+          >
             {activeView === "overview" && (
               <div className="space-y-5">
                 {/* 4 Rich KPI Cards (Density + Font-Size Responsive) */}
@@ -1877,11 +1937,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                     >
                       {isZh ? "仅看评审中" : "In Review only"}
                     </span>
-                    <ToneButton
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleSelectNav("tasks")}
-                    >
+                    <ToneButton variant="ghost" size="sm" onClick={() => handleSelectNav("tasks")}>
                       {isZh ? "查看全部" : "Show all"}
                     </ToneButton>
                   </div>
@@ -1939,7 +1995,9 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                 <div className="grid grid-cols-1 gap-4 @4xl:grid-cols-12">
                   <ToneCard className="@4xl:col-span-7">
                     <ToneCardHeader className="items-center">
-                      <ToneCardTitle>{isZh ? "24h 边缘节点延迟" : "24h Edge Latency"}</ToneCardTitle>
+                      <ToneCardTitle>
+                        {isZh ? "24h 边缘节点延迟" : "24h Edge Latency"}
+                      </ToneCardTitle>
                       <ToneBadge variant="plain" dot tone="success">
                         SLO 99.98%
                       </ToneBadge>
@@ -2070,7 +2128,9 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                               style={{ fontSize: "var(--tone-text-xs)" }}
                               className="flex flex-wrap items-center gap-1.5 text-[var(--tone-ink-muted)]"
                             >
-                              <span style={{ fontFamily: "var(--tone-font-mono)" }}>{entry.id}</span>
+                              <span style={{ fontFamily: "var(--tone-font-mono)" }}>
+                                {entry.id}
+                              </span>
                               <span>·</span>
                               <span>{isZh ? entry.actor : entry.actorEn}</span>
                               <span>·</span>

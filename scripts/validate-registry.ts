@@ -1023,18 +1023,72 @@ function main() {
     const toneRegDir = join(ROOT, "apps/web/public/_r/tone");
     if (existsSync(toneRegDir)) {
       const skippedMetaFiles = new Set(["registry.json", "manifest.json", "base.json", "all.json"]);
-      const toneJsonItems = readdirSync(toneRegDir, { withFileTypes: true })
-        .filter((e) => e.isFile() && e.name.endsWith(".json") && !skippedMetaFiles.has(e.name))
+      const modularSliceFiles = new Set([
+        "glass.json",
+        "avatar.json",
+        "empty-state.json",
+        "icons.json",
+        "charts.json",
+        "mobile.json",
+        "shells.json",
+        "patterns.json",
+        "ai.json",
+        "fluid.json",
+        "editorial.json",
+        "ai-stream.json",
+        "data-grid.json",
+        "blocks.json",
+      ]);
+      const allToneJsonFiles = readdirSync(toneRegDir, { withFileTypes: true })
+        .filter((e) => e.isFile() && e.name.endsWith(".json"))
         .map((e) => e.name)
         .sort();
+      for (const jsonFile of allToneJsonFiles) {
+        const rawJson = readFileSync(join(toneRegDir, jsonFile), "utf-8");
+        if (/\bwebgl2\b/i.test(rawJson)) {
+          fail(
+            `Registry "_r/tone/${jsonFile}": contains stale WebGL2 copy/reference (pure CSS glass architecture only)`
+          );
+        }
+      }
+
+      const toneJsonItems = allToneJsonFiles.filter((name) => !skippedMetaFiles.has(name));
       for (const itemFile of toneJsonItems) {
         const itemPath = join(toneRegDir, itemFile);
         if (!existsSync(itemPath)) continue;
         try {
           const parsed = JSON.parse(readFileSync(itemPath, "utf-8")) as {
-            files?: Array<{ path?: string; content?: string }>;
+            type?: string;
+            registryDependencies?: string[];
+            files?: Array<{ path?: string; type?: string; target?: string; content?: string }>;
           };
+          if (modularSliceFiles.has(itemFile)) {
+            const badDeps = (parsed.registryDependencies ?? []).filter(
+              (d) => d.endsWith("/primitives.json") || d.endsWith("/extensions.json")
+            );
+            if (badDeps.length > 0) {
+              fail(
+                `Registry "_r/tone/${itemFile}": modular slice must not depend on monolith aggregate(s) (${badDeps.join(", ")})`
+              );
+            }
+          }
           for (const file of parsed.files ?? []) {
+            if (
+              (file.type === "registry:ui" ||
+                file.type === "registry:lib" ||
+                file.type === "registry:component") &&
+              typeof file.target === "string" &&
+              file.target.startsWith("src/")
+            ) {
+              fail(
+                `Registry "_r/tone/${itemFile}" (${file.path}): must not hardcode target "${file.target}" on ${file.type} (let shadcn components.json aliases resolve paths)`
+              );
+            }
+            if (itemFile === "utils.json" && file.path !== "lib/tone-cn.ts") {
+              fail(
+                `Registry "_r/tone/utils.json": must target "lib/tone-cn.ts" instead of "${file.path ?? ""}" to avoid overwriting host lib/utils.ts`
+              );
+            }
             if (!file.path?.endsWith(".tsx") || typeof file.content !== "string") continue;
             if (!/^["']use client["'];/.test(file.content.trimStart())) {
               fail(
@@ -1044,6 +1098,14 @@ function main() {
             if (/\btransition-all\b/.test(file.content)) {
               fail(
                 `Registry "_r/tone/${itemFile}" (${file.path}): prohibited "transition-all" utility`
+              );
+            }
+            if (
+              modularSliceFiles.has(itemFile) &&
+              /from\s+["']\.\/(?:primitives|extensions)["']/.test(file.content)
+            ) {
+              fail(
+                `Registry "_r/tone/${itemFile}" (${file.path}): modular slice must use atomic @/ imports instead of ./primitives or ./extensions`
               );
             }
           }
@@ -1066,8 +1128,21 @@ function main() {
               string,
               { repoPath?: string; docUrl?: string; githubUrl?: string; githubRawUrl?: string }
             >;
+            components?: Array<{ name?: string; registryItem?: string }>;
           };
           const llmsText = readFileSync(toneLlmsPath, "utf-8");
+          if (/\bwebgl2\b/i.test(llmsText)) {
+            fail('Registry "_r/tone/llms.txt": contains stale WebGL2 reference');
+          }
+          const buildHashPath = join(ROOT, "packages/core/src/generated/.build-hash");
+          if (existsSync(buildHashPath) && parsedManifest.contentHash) {
+            const liveBuildHash = readFileSync(buildHashPath, "utf-8").trim();
+            if (liveBuildHash && parsedManifest.contentHash !== liveBuildHash) {
+              fail(
+                `Registry "_r/tone/manifest.json": stale contentHash (${parsedManifest.contentHash} !== ${liveBuildHash}; run pnpm run build:registry)`
+              );
+            }
+          }
           const items = parsedManifest.items ?? {};
           const itemNames = Object.keys(items);
           if (itemNames.length === 0) {
@@ -1090,6 +1165,9 @@ function main() {
               continue;
             }
             const docText = readFileSync(docPath, "utf-8");
+            if (/\bwebgl2\b/i.test(docText)) {
+              fail(`Registry "_r/tone/docs/${itemName}.md": contains stale WebGL2 reference`);
+            }
             if (parsedManifest.contentHash && !docText.includes(parsedManifest.contentHash)) {
               fail(
                 `Registry "_r/tone/docs/${itemName}.md": stale contentHash (expected ${parsedManifest.contentHash}; run pnpm run build:registry)`
@@ -1101,8 +1179,39 @@ function main() {
               );
             }
           }
+
+          // Reverse foreign-key check: every manifest.components[].registryItem must exist in manifest.items and docs/*.md
+          const components = parsedManifest.components ?? [];
+          if (components.length === 0) {
+            fail('Registry "_r/tone/manifest.json": missing "components" export inventory');
+          }
+          const danglingItems = new Map<string, string[]>();
+          for (const comp of components) {
+            const regItem = comp.registryItem ?? "";
+            const compName = comp.name ?? "<unnamed>";
+            if (!regItem || !items[regItem] || !existsSync(join(toneDocsDir, `${regItem}.md`))) {
+              const list = danglingItems.get(regItem) ?? [];
+              list.push(compName);
+              danglingItems.set(regItem, list);
+            }
+          }
+          for (const [missingItem, symNames] of danglingItems) {
+            fail(
+              `Registry "_r/tone/manifest.json": ${symNames.length} component export(s) reference missing registryItem/doc "${missingItem}" (${symNames.slice(0, 6).join(", ")}${symNames.length > 6 ? ", ..." : ""})`
+            );
+          }
         } catch (err) {
           fail(`Registry "_r/tone/manifest.json": invalid JSON (${String(err)})`);
+        }
+      }
+
+      const packPrimitivesPath = join(ROOT, "apps/web/public/_packs/tone/primitives.tsx");
+      if (existsSync(packPrimitivesPath)) {
+        const packPrimSrc = readFileSync(packPrimitivesPath, "utf-8");
+        if (/import\(\s*["']\.\/showcase["']\s*\)/.test(packPrimSrc)) {
+          fail(
+            'Pack "_packs/tone/primitives.tsx": contains broken lazy import("./showcase") (must assemble with includeShowcaseDefault: false)'
+          );
         }
       }
 

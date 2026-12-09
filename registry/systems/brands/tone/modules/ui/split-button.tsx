@@ -7,12 +7,7 @@ import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
 import { ToneGlassSurfaceContext, useToneGlassContext, useToneGlassGlint } from "../glass";
 import { TONE_ICON_STROKE } from "../icons";
-import {
-  triggerToneHaptic,
-  useToneBasePortal,
-  useToneIsMobile,
-  useToneLocale,
-} from "../portal";
+import { triggerToneHaptic, useToneBasePortal, useToneIsMobile, useToneLocale } from "../portal";
 import { ToneKbd } from "./kbd";
 import { ToneSheet } from "./sheet";
 
@@ -53,8 +48,10 @@ export interface ToneSplitButtonItem {
   children?: ReadonlyArray<ToneSplitButtonItem>;
 }
 
-export interface ToneSplitButtonProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
+export interface ToneSplitButtonProps extends Omit<
+  React.HTMLAttributes<HTMLDivElement>,
+  "children"
+> {
   /** Primary action button label/content. */
   children: React.ReactNode;
   /** Secondary dropdown menu actions. */
@@ -434,7 +431,9 @@ function renderSplitButtonSheetItems(
               {item.label}
             </div>
           )}
-          <div className="pl-2">{renderSplitButtonSheetItems(item.children, onDismiss, depth + 1)}</div>
+          <div className="pl-2">
+            {renderSplitButtonSheetItems(item.children, onDismiss, depth + 1)}
+          </div>
         </div>
       );
     }
@@ -515,7 +514,7 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
     const isZh = locale === "zh";
     const portal = useToneBasePortal();
     const isMobile = useToneIsMobile();
-    const useSheet = Boolean(forceMobileSheet || (isMobile && mobileSheet));
+    const useSheet = forceMobileSheet || (isMobile && mobileSheet);
 
     const [menuOpen, setMenuOpen] = React.useState(false);
 

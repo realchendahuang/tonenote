@@ -104,7 +104,8 @@ export function ToneTabs<T extends string>({
 
   const hasChildren = React.Children.count(children) > 0;
   const rootLayoutClass = toneCn(
-    hasChildren && (isVertical ? "flex flex-col gap-4 sm:flex-row sm:items-start" : "flex flex-col gap-3"),
+    hasChildren &&
+      (isVertical ? "flex flex-col gap-4 sm:flex-row sm:items-start" : "flex flex-col gap-3"),
     rootClassName
   );
 

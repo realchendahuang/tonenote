@@ -30,7 +30,11 @@ const CHART_SEQ_VARS = [
   "var(--tone-chart-seq-5)",
 ] as const;
 
-function resolveHeatmapCellInk(colorVar: string | undefined, seqBucket: number, fillOpacity: number): string {
+function resolveHeatmapCellInk(
+  colorVar: string | undefined,
+  seqBucket: number,
+  fillOpacity: number
+): string {
   // Default sequential palette (--tone-chart-seq-1..5):
   // Steps 0..2 guarantee >=5.5:1 against --tone-ink in both light & dark modes;
   // Step 4 guarantees >=5.5:1 against --tone-ink-on-primary in both light & dark modes.
@@ -260,10 +264,7 @@ function useToneChart<T extends ChartSeriesBase>(
     (next: React.SetStateAction<number | null>) => {
       const resolved = typeof next === "function" ? next(hoverIdxRef.current) : next;
       if (useSync) {
-        sync.setActiveIndex(
-          resolved,
-          resolved !== null ? labels[resolved] : undefined
-        );
+        sync.setActiveIndex(resolved, resolved !== null ? labels[resolved] : undefined);
       } else {
         setLocalHoverIdx(resolved);
       }
@@ -274,7 +275,7 @@ function useToneChart<T extends ChartSeriesBase>(
   const bar = Boolean(opts?.bar);
   const isHoriz = Boolean(opts?.horiz);
   const isNormalized = Boolean(opts?.normalized);
-  const isStacked = Boolean(opts?.stacked || isNormalized);
+  const isStacked = Boolean(opts?.stacked) || isNormalized;
   const colored = series.map((s, idx) => ({ ...s, color: getChartColorVar(idx, s.colorVar) }));
   const visible = colored.filter((s) => !hiddenIds.has(s.id));
   const toggle = (id: string) =>
@@ -462,7 +463,10 @@ function ChartFrame({
   const reduced = useReducedMotion();
   const lbl = c.hoverIdx !== null ? c.labels[c.hoverIdx] : undefined;
   const resolvedTipWidth = Math.min(tipWidth, Math.max(120, c.width - 16));
-  const resolvedTipLeft = Math.max(8, Math.min(Math.max(8, c.width - resolvedTipWidth - 8), tipLeft));
+  const resolvedTipLeft = Math.max(
+    8,
+    Math.min(Math.max(8, c.width - resolvedTipWidth - 8), tipLeft)
+  );
   const resolvedTipTop = Math.max(6, Math.min(tipTop, Math.max(6, c.height - 72)));
   const resolvedTipMaxH = Math.max(72, c.height - 16);
   const readout =
@@ -723,7 +727,7 @@ function buildCurvePath(pts: ReadonlyArray<Point2D>, curve: ToneChartCurve): str
   }
   const dx = Array.from({ length: n - 1 }, (_, i) => pts[i + 1].x - pts[i].x);
   const m = dx.map((d, i) => (d !== 0 ? (pts[i + 1].y - pts[i].y) / d : 0));
-  const t = new Array<number>(n).fill(0);
+  const t = Array.from<number>({ length: n }).fill(0);
   t[0] = m[0];
   t[n - 1] = m[n - 2];
   for (let i = 1; i < n - 1; i++) t[i] = m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2;
@@ -840,8 +844,8 @@ export function ToneLineAreaChart({
 
   const stackedBounds = React.useMemo(() => {
     if (!stacked) return null;
-    const posAcc = new Array<number>(labels.length).fill(0);
-    const negAcc = new Array<number>(labels.length).fill(0);
+    const posAcc = Array.from<number>({ length: labels.length }).fill(0);
+    const negAcc = Array.from<number>({ length: labels.length }).fill(0);
     return visible.map((s) => {
       const bases: number[] = [];
       const tops: number[] = [];
@@ -1077,9 +1081,7 @@ export function ToneSparkline({
 
   const finiteEntries = React.useMemo(
     () =>
-      data
-        .map((v, i) => ({ v, label: labels?.[i] }))
-        .filter((entry) => Number.isFinite(entry.v)),
+      data.map((v, i) => ({ v, label: labels?.[i] })).filter((entry) => Number.isFinite(entry.v)),
     [data, labels]
   );
 
@@ -1123,7 +1125,8 @@ export function ToneSparkline({
     y: getYForValue(v),
   }));
 
-  const activeIdx = interactive && hoverIdx !== null && hoverIdx < safeData.length ? hoverIdx : null;
+  const activeIdx =
+    interactive && hoverIdx !== null && hoverIdx < safeData.length ? hoverIdx : null;
   const activePt = activeIdx !== null ? pts[activeIdx] : null;
 
   let content: React.ReactNode;
@@ -1408,22 +1411,34 @@ export function ToneDonutChart({
   const circ = 2 * Math.PI * r;
   const c = size / 2;
   const gap = segments.length > 1 ? 3 : 0;
-  let cum = 0;
-  const arcs = segments.map((seg, idx) => {
-    const val = Number.isFinite(seg.value) ? Math.max(0, seg.value) : 0;
-    const share = total > 0 ? val / total : 0;
-    const raw = share * circ;
-    const offset = -cum;
-    cum += raw;
-    return {
-      ...seg,
-      value: val,
-      share,
-      drawLen: Math.max(0, raw - gap),
-      offset,
-      color: getChartColorVar(idx, seg.colorVar),
-    };
-  });
+  const arcs = React.useMemo(() => {
+    const list: Array<
+      ToneDonutSegment & {
+        share: number;
+        drawLen: number;
+        offset: number;
+        color: string;
+      }
+    > = [];
+    let cum = 0;
+    for (let idx = 0; idx < segments.length; idx++) {
+      const seg = segments[idx]!;
+      const val = Number.isFinite(seg.value) ? Math.max(0, seg.value) : 0;
+      const share = total > 0 ? val / total : 0;
+      const raw = share * circ;
+      const offset = -cum;
+      cum += raw;
+      list.push({
+        ...seg,
+        value: val,
+        share,
+        drawLen: Math.max(0, raw - gap),
+        offset,
+        color: getChartColorVar(idx, seg.colorVar),
+      });
+    }
+    return list;
+  }, [segments, total, circ, gap]);
   const active = arcs.find((a) => a.id === hoveredId) ?? null;
 
   return (
@@ -1727,7 +1742,7 @@ export function ToneBarChart({
   const isZh = useToneLocale(localeProp) === "zh";
   const reduced = useReducedMotion();
   const isHoriz = orientation === "horizontal";
-  const isStacked = Boolean(stacked || normalized);
+  const isStacked = stacked || normalized;
   const chartHeight = heightProp ?? (isHoriz ? Math.max(180, labels.length * 40 + 40) : 224);
   const chart = useToneChart(series, labels, chartHeight, {
     bar: true,
@@ -1921,7 +1936,9 @@ export function ToneBarChart({
                       barSize >= 18 && (
                         <g className="pointer-events-none">
                           <rect
-                            x={isHoriz ? seg.start + seg.len / 2 - 14 : groupStart + barSize / 2 - 14}
+                            x={
+                              isHoriz ? seg.start + seg.len / 2 - 14 : groupStart + barSize / 2 - 14
+                            }
                             y={isHoriz ? groupStart + barSize / 2 - 7 : seg.start + seg.len / 2 - 7}
                             width={28}
                             height={14}
@@ -1931,7 +1948,11 @@ export function ToneBarChart({
                           />
                           <text
                             x={isHoriz ? seg.start + seg.len / 2 : groupStart + barSize / 2}
-                            y={isHoriz ? groupStart + barSize / 2 + 3.5 : seg.start + seg.len / 2 + 3.5}
+                            y={
+                              isHoriz
+                                ? groupStart + barSize / 2 + 3.5
+                                : seg.start + seg.len / 2 + 3.5
+                            }
                             textAnchor="middle"
                             fill="var(--tone-ink)"
                             fontSize="9.5"
@@ -2007,13 +2028,7 @@ export function ToneBarChart({
                   />
                   {showValues && (
                     <text
-                      x={
-                        isHoriz
-                          ? val >= 0
-                            ? start + len + 5
-                            : start - 5
-                          : offset + barSize / 2
-                      }
+                      x={isHoriz ? (val >= 0 ? start + len + 5 : start - 5) : offset + barSize / 2}
                       y={
                         isHoriz
                           ? offset + barSize / 2 + 3.5
@@ -2101,8 +2116,7 @@ export function ToneBreakdownBar({
   const [uncontrolledActiveId, setUncontrolledActiveId] = React.useState<string | null>(null);
   const segmentRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
 
-  const selectedId =
-    controlledActiveId !== undefined ? controlledActiveId : uncontrolledActiveId;
+  const selectedId = controlledActiveId !== undefined ? controlledActiveId : uncontrolledActiveId;
   const highlightedId = hoveredId ?? selectedId;
 
   const fmt = React.useCallback(
@@ -2194,10 +2208,7 @@ export function ToneBreakdownBar({
   const showHeader = Boolean(title || showTotal || activeSegment);
 
   return (
-    <div
-      className={`w-full space-y-3 ${className}`}
-      onMouseLeave={() => setHoveredId(null)}
-    >
+    <div className={`w-full space-y-3 ${className}`} onMouseLeave={() => setHoveredId(null)}>
       {showHeader && (
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div
@@ -2303,7 +2314,7 @@ export function ToneBreakdownBar({
                 className={`tone-focus tone-tap-highlight-none inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2 py-1 transition-colors ${
                   isSelected
                     ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
-                    : "hover:bg-[var(--tone-bg-hover)] text-[var(--tone-ink-secondary)]"
+                    : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)]"
                 } ${isDimmed ? "opacity-55" : "opacity-100"}`}
               >
                 <span
@@ -2362,19 +2373,10 @@ export interface ToneComboChartProps {
 
 function computeAxisScale(values: ReadonlyArray<number>, includeZero: boolean) {
   const finite = values.filter((v) => Number.isFinite(v));
-  const rawMax = finite.length
-    ? includeZero
-      ? Math.max(0, ...finite)
-      : Math.max(...finite)
-    : 100;
-  const rawMin = finite.length
-    ? includeZero
-      ? Math.min(0, ...finite)
-      : Math.min(...finite)
-    : 0;
+  const rawMax = finite.length ? (includeZero ? Math.max(0, ...finite) : Math.max(...finite)) : 100;
+  const rawMin = finite.length ? (includeZero ? Math.min(0, ...finite) : Math.min(...finite)) : 0;
   const sp = rawMax - rawMin || Math.abs(rawMax) || 1;
-  const minVal =
-    finite.length && (rawMin < 0 || !includeZero) ? rawMin - sp * 0.08 : rawMin;
+  const minVal = finite.length && (rawMin < 0 || !includeZero) ? rawMin - sp * 0.08 : rawMin;
   const pMax = finite.length ? (rawMax > 0 ? rawMax + sp * 0.1 : Math.max(0, rawMax)) : 100;
   const maxVal = pMax === minVal ? minVal + 1 : pMax;
   const span = Math.abs(maxVal - minVal) || 1;
@@ -2444,10 +2446,7 @@ export function ToneComboChart({
   const coloredLines = lineSeries.map((s, idx) => ({
     ...s,
     kind: "line" as const,
-    color: getChartColorVar(
-      barSeries.length + idx === 1 ? 3 : barSeries.length + idx,
-      s.colorVar
-    ),
+    color: getChartColorVar(barSeries.length + idx === 1 ? 3 : barSeries.length + idx, s.colorVar),
   }));
   const visibleBars = coloredBars.filter((s) => !hiddenIds.has(s.id));
   const visibleLines = coloredLines.filter((s) => !hiddenIds.has(s.id));
@@ -2524,10 +2523,7 @@ export function ToneComboChart({
     ? Math.max(8, Math.min(40, slotW * 0.56))
     : Math.max(
         4,
-        Math.min(
-          28,
-          (slotW - Math.min(12, slotW * 0.2) * 2 - barGap * (barCount - 1)) / barCount
-        )
+        Math.min(28, (slotW - Math.min(12, slotW * 0.2) * 2 - barGap * (barCount - 1)) / barCount)
       );
   const barGroupSpan = stackedBars ? barW : barW * barCount + barGap * (barCount - 1);
   const labelStep = Math.max(1, Math.ceil(labels.length / Math.max(3, Math.floor(plotW / 64))));
@@ -2838,7 +2834,11 @@ export function ToneComboChart({
                 strokeDasharray={s.dashed ? "4 4" : undefined}
                 initial={reduced ? { pathLength: 1 } : { pathLength: 0 }}
                 animate={{ pathLength: 1 }}
-                transition={reduced ? { duration: 0 } : { duration: 0.6, ease: TONE_EASE_OUT, delay: idx * 0.06 }}
+                transition={
+                  reduced
+                    ? { duration: 0 }
+                    : { duration: 0.6, ease: TONE_EASE_OUT, delay: idx * 0.06 }
+                }
               />
             );
           })}
@@ -3048,7 +3048,7 @@ export function ToneMatrixHeatmap({
   const hi = maxValue ?? (vals.length ? Math.max(...vals) : 1);
   const range = hi - lo || 1;
 
-  const activeCell = hovered ? cellMap.get(`${hovered.x}:${hovered.y}`) ?? null : null;
+  const activeCell = hovered ? (cellMap.get(`${hovered.x}:${hovered.y}`) ?? null) : null;
   const activeXLabel = hovered ? xLabels[hovered.x] : undefined;
   const activeYLabel = hovered ? yLabels[hovered.y] : undefined;
   const rowGridTemplate = `minmax(56px, 84px) repeat(${xLabels.length}, minmax(36px, 1fr))`;
@@ -3592,11 +3592,7 @@ export function ToneRadialGauge({
             strokeWidth={thickness}
             strokeLinecap="round"
             strokeDasharray={circ}
-            initial={
-              reduced
-                ? { strokeDashoffset: targetOffset }
-                : { strokeDashoffset: circ }
-            }
+            initial={reduced ? { strokeDashoffset: targetOffset } : { strokeDashoffset: circ }}
             animate={{ strokeDashoffset: targetOffset }}
             transition={reduced ? { duration: 0 } : TONE_SPRING_GENTLE}
           />
@@ -3660,11 +3656,7 @@ export function ToneRadialGauge({
           strokeWidth={thickness}
           strokeLinecap="round"
           strokeDasharray={semiLen}
-          initial={
-            reduced
-              ? { strokeDashoffset: targetOffset }
-              : { strokeDashoffset: semiLen }
-          }
+          initial={reduced ? { strokeDashoffset: targetOffset } : { strokeDashoffset: semiLen }}
           animate={{ strokeDashoffset: targetOffset }}
           transition={reduced ? { duration: 0 } : TONE_SPRING_GENTLE}
         />
@@ -3866,11 +3858,7 @@ export function ToneChartCard({
                       stroke="currentColor"
                       strokeWidth="1.5"
                     />
-                    <path
-                      d="M2.25 6.5H13.75M6.5 6.5V13"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                    />
+                    <path d="M2.25 6.5H13.75M6.5 6.5V13" stroke="currentColor" strokeWidth="1.5" />
                   </svg>
                 </button>
               </div>

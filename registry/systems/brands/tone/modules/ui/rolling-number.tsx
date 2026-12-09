@@ -124,7 +124,10 @@ function parseComparableNumeric(raw: number | string): number | null {
   if (typeof raw === "number") {
     return Number.isFinite(raw) ? raw : null;
   }
-  const normalized = raw.replace(/\u2212/g, "-").replace(/,/g, "").trim();
+  const normalized = raw
+    .replace(/\u2212/g, "-")
+    .replace(/,/g, "")
+    .trim();
   const match = normalized.match(/([+-]?\d+(?:\.\d+)?)\s*([kKmMbBtT万亿])?/);
   if (!match) return null;
   const base = Number(match[1]);
@@ -256,7 +259,19 @@ export function ToneRollingNumber({
     ? { opacity: 0 }
     : { opacity: 0, y: exitY, scale: 0.92, filter: "blur(2px)" };
 
-  let seenDigits = 0;
+  const tokenDigitRanks = React.useMemo(() => {
+    const ranks: number[] = [];
+    let seen = 0;
+    for (const tok of bodyTokens) {
+      if (tok.digit === undefined) {
+        ranks.push(-1);
+      } else {
+        ranks.push(Math.max(0, digitCount - 1 - seen));
+        seen += 1;
+      }
+    }
+    return ranks;
+  }, [bodyTokens, digitCount]);
 
   return (
     <span
@@ -292,7 +307,7 @@ export function ToneRollingNumber({
       )}
       <span className="inline-flex items-baseline" aria-hidden="true">
         <AnimatePresence initial={false} mode="popLayout">
-          {bodyTokens.map((tok) => {
+          {bodyTokens.map((tok, tokIdx) => {
             if (tok.digit === undefined) {
               return (
                 <motion.span
@@ -309,14 +324,10 @@ export function ToneRollingNumber({
               );
             }
             const digit = tok.digit;
-            const rankFromRight = Math.max(0, digitCount - 1 - seenDigits);
-            seenDigits += 1;
-            const columnDelay =
-              !reduced && stagger ? Math.min(rankFromRight * 0.016, 0.08) : 0;
+            const rankFromRight = tokenDigitRanks[tokIdx] ?? 0;
+            const columnDelay = !reduced && stagger ? Math.min(rankFromRight * 0.016, 0.08) : 0;
             const drumTransition =
-              columnDelay > 0
-                ? { ...springTransition, delay: columnDelay }
-                : springTransition;
+              columnDelay > 0 ? { ...springTransition, delay: columnDelay } : springTransition;
             return (
               <motion.span
                 key={tok.key}

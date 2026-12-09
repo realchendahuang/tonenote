@@ -107,22 +107,10 @@ export default function Cover({
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-2 top-3.5 flex items-center justify-between gap-1.5 opacity-95"
           >
-            <span
-              style={{ backgroundColor: "#0090ff" }}
-              className="h-3.5 w-11 rounded-full"
-            />
-            <span
-              style={{ backgroundColor: "#e54d2e" }}
-              className="h-3.5 w-9 rounded-full"
-            />
-            <span
-              style={{ backgroundColor: "#29a383" }}
-              className="h-3.5 w-10 rounded-full"
-            />
-            <span
-              style={{ backgroundColor: "#5b5bd6" }}
-              className="h-3.5 w-8 rounded-full"
-            />
+            <span style={{ backgroundColor: "#0090ff" }} className="h-3.5 w-11 rounded-full" />
+            <span style={{ backgroundColor: "#e54d2e" }} className="h-3.5 w-9 rounded-full" />
+            <span style={{ backgroundColor: "#29a383" }} className="h-3.5 w-10 rounded-full" />
+            <span style={{ backgroundColor: "#5b5bd6" }} className="h-3.5 w-8 rounded-full" />
           </div>
 
           {/* Two Sculptural Color-Refracting Mini Frosted Glass Cards */}
@@ -210,10 +198,7 @@ export default function Cover({
               >
                 Clear Glass
               </span>
-              <span
-                style={{ color: muted }}
-                className="font-mono text-[6.5px] tracking-[0.06em]"
-              >
+              <span style={{ color: muted }} className="font-mono text-[6.5px] tracking-[0.06em]">
                 0px
               </span>
             </div>

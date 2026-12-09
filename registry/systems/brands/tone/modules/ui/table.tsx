@@ -165,11 +165,7 @@ export const ToneTableHead = React.forwardRef<HTMLTableCellElement, ToneTableHea
   ) {
     const { density } = React.useContext(ToneTableContext);
     const padClass =
-      density === "compact"
-        ? "px-3 py-2"
-        : density === "relaxed"
-          ? "px-4 py-3"
-          : "px-3.5 py-2.5";
+      density === "compact" ? "px-3 py-2" : density === "relaxed" ? "px-4 py-3" : "px-3.5 py-2.5";
 
     const ariaSort = sortable
       ? sortDirection === "asc"

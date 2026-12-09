@@ -1241,10 +1241,10 @@ export function Example() {
     nameZh: "侧边导航",
     exportName: "ToneSidebarNav",
     category: "navigation",
-    registryItem: "primitives",
+    registryItem: "sidebar-nav",
     keywords: ["sidebar", "menu", "workspace", "nav", "侧边栏"],
     code: `import * as React from "react";
-import { ToneSidebarNav } from "@/components/tone/primitives";
+import { ToneSidebarNav } from "@/components/ui/sidebar-nav";
 
 export function Example() {
   const [active, setActive] = React.useState("inbox");

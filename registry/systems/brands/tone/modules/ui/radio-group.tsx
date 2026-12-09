@@ -87,16 +87,9 @@ function ToneRadioGroupInner<T extends string = string>(
 
   const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
   const hasError =
-    Boolean(error) ||
-    isAriaInvalid ||
-    Boolean(fieldCtx?.invalid) ||
-    Boolean(inheritedError);
+    Boolean(error) || isAriaInvalid || Boolean(fieldCtx?.invalid) || Boolean(inheritedError);
   const errorMessage =
-    typeof error === "string" && error.length > 0
-      ? error
-      : error === false
-        ? null
-        : inheritedError;
+    typeof error === "string" && error.length > 0 ? error : error === false ? null : inheritedError;
   const showInlineError = Boolean(errorMessage && errorMessage !== fieldCtx?.errorMessage);
   const resolvedLabelledBy =
     ariaLabelledbyProp ?? (fieldCtx?.hasLabel ? fieldCtx.labelId : undefined);
@@ -197,7 +190,10 @@ function ToneRadioGroupInner<T extends string = string>(
                           : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)]"
                     )}
                   >
-                    <Radio.Indicator keepMounted className="inline-flex items-center justify-center">
+                    <Radio.Indicator
+                      keepMounted
+                      className="inline-flex items-center justify-center"
+                    >
                       <motion.span
                         initial={false}
                         animate={{ scale: checked ? 1 : 0, opacity: checked ? 1 : 0 }}

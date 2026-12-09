@@ -46,6 +46,13 @@ interface ToastTimerEntry {
   startedAt: number;
 }
 
+function playToneToastCue(tone?: ToneToastItem["tone"], sound?: boolean, loading?: boolean) {
+  if (sound === false || loading) return;
+  if (tone === "success") triggerToneSound("confirm");
+  else if (tone === "destructive") triggerToneSound("error");
+  else triggerToneSound("pop");
+}
+
 function createToneToastStore() {
   let toasts: InternalToast[] = [];
   let paused = false;
@@ -105,13 +112,6 @@ function createToneToastStore() {
     timers.set(id, { timeoutId, remaining: ms, startedAt: Date.now() });
   };
 
-  const playToastCue = (tone?: ToneToastItem["tone"], sound?: boolean, loading?: boolean) => {
-    if (sound === false || loading) return;
-    if (tone === "success") triggerToneSound("confirm");
-    else if (tone === "destructive") triggerToneSound("error");
-    else triggerToneSound("pop");
-  };
-
   const add = (item: Omit<ToneToastItem, "id">): string => {
     const id = `tone-t-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     const nextList = [{ ...item, id, mounted: false, removing: false }, ...toasts];
@@ -126,7 +126,7 @@ function createToneToastStore() {
       }
     }
     toasts = nextList.slice(0, 6);
-    playToastCue(item.tone, item.sound, item.loading);
+    playToneToastCue(item.tone, item.sound, item.loading);
     emit();
     if (typeof window !== "undefined") {
       window.requestAnimationFrame(() => {
@@ -155,7 +155,7 @@ function createToneToastStore() {
     if (!found) return;
     if (patch.loading === false && updatedItem) {
       const nextToast = updatedItem as InternalToast;
-      playToastCue(nextToast.tone, nextToast.sound, false);
+      playToneToastCue(nextToast.tone, nextToast.sound, false);
     }
     emit();
     if (patch.duration !== undefined) {
@@ -282,8 +282,7 @@ export const toneToast: ToneToastCallable = Object.assign(
           });
         },
         (err) => {
-          const title =
-            typeof messages.error === "function" ? messages.error(err) : messages.error;
+          const title = typeof messages.error === "function" ? messages.error(err) : messages.error;
           globalToastStore.update(id, {
             title,
             tone: "destructive",
@@ -456,13 +455,7 @@ function ToneToastRow({
         const dismissDir = isLeft ? -1 : 1;
         const aligned = rawDx * dismissDir;
         const dx = aligned < 0 ? Math.max(-20, aligned * 0.22) * dismissDir : rawDx;
-        const yOffset = isTop
-          ? expanded
-            ? offset
-            : index * 10
-          : expanded
-            ? -offset
-            : index * -10;
+        const yOffset = isTop ? (expanded ? offset : index * 10) : expanded ? -offset : index * -10;
         const fade = aligned > 0 ? Math.max(0.25, 1 - aligned / 220) : 1;
         ref.current.style.transition = "none";
         ref.current.style.opacity = String(fade);
@@ -606,11 +599,7 @@ export function ToneToaster({
   }
   const store = position === "inline" ? localStoreRef.current! : globalToastStore;
 
-  const toasts = React.useSyncExternalStore(
-    store.subscribe,
-    store.getSnapshot,
-    () => EMPTY_TOASTS
-  );
+  const toasts = React.useSyncExternalStore(store.subscribe, store.getSnapshot, () => EMPTY_TOASTS);
   const [expanded, setExpanded] = React.useState(false);
   const [heights, setHeights] = React.useState<Record<string, number>>({});
   const stackWrapRef = React.useRef<HTMLDivElement | null>(null);
@@ -689,7 +678,9 @@ export function ToneToaster({
         }
       }}
       className={
-        position === "inline" ? "tone-toast-stack isolate h-16 w-full max-w-sm" : "tone-toast-stack isolate h-14 w-full"
+        position === "inline"
+          ? "tone-toast-stack isolate h-16 w-full max-w-sm"
+          : "tone-toast-stack isolate h-14 w-full"
       }
     >
       {expanded && toasts.length > 1 && position !== "inline" && (

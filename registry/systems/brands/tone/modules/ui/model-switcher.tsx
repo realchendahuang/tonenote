@@ -1,0 +1,246 @@
+"use client";
+
+import { Check, ChevronDown, Search } from "lucide-react";
+import * as React from "react";
+import { toneCn } from "../cn";
+import type { ToneLocale } from "../format";
+import { TONE_ICON_STROKE } from "../icons";
+import { useToneLocale } from "../portal";
+import { ToneInput } from "./input";
+import { TonePopover } from "./popover";
+import { ToneSlider } from "./slider";
+import { ToneSwitch } from "./switch";
+
+export interface ToneModelOption {
+  value: string;
+  label: string;
+  group?: string;
+  provider?: string;
+  description?: string;
+  contextWindow?: string;
+  badge?: string;
+  disabled?: boolean;
+}
+
+export interface ToneModelParams {
+  temperature?: number;
+  reasoning?: boolean;
+}
+
+export interface ToneModelSwitcherProps {
+  models: ReadonlyArray<ToneModelOption>;
+  value: string;
+  onValueChange: (value: string) => void;
+  params?: ToneModelParams;
+  onParamsChange?: (next: ToneModelParams) => void;
+  showParams?: boolean;
+  searchable?: boolean;
+  size?: "sm" | "md";
+  side?: "top" | "bottom";
+  ariaLabel?: string;
+  locale?: ToneLocale;
+  className?: string;
+}
+
+/**
+ * Searchable, grouped AI model selector with optional parameter tuning (temperature & reasoning toggle).
+ */
+export function ToneModelSwitcher({
+  models,
+  value,
+  onValueChange,
+  params,
+  onParamsChange,
+  showParams,
+  searchable,
+  size = "md",
+  side = "bottom",
+  ariaLabel,
+  locale: localeProp,
+  className = "",
+}: ToneModelSwitcherProps) {
+  const locale = useToneLocale(localeProp);
+  const isZh = locale === "zh";
+  const [open, setOpen] = React.useState(false);
+  const [query, setQuery] = React.useState("");
+
+  const activeModel = models.find((m) => m.value === value) ?? models[0];
+  const enableSearch = searchable ?? models.length > 5;
+  const enableParams = showParams ?? Boolean(onParamsChange);
+
+  const filtered = React.useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return models;
+    return models.filter(
+      (m) =>
+        m.label.toLowerCase().includes(q) ||
+        m.value.toLowerCase().includes(q) ||
+        (m.group ?? "").toLowerCase().includes(q) ||
+        (m.provider ?? "").toLowerCase().includes(q) ||
+        (m.description ?? "").toLowerCase().includes(q)
+    );
+  }, [models, query]);
+
+  const grouped = React.useMemo(() => {
+    const map = new Map<string, ToneModelOption[]>();
+    for (const item of filtered) {
+      const key = item.group ?? item.provider ?? "";
+      const bucket = map.get(key);
+      if (bucket) bucket.push(item);
+      else map.set(key, [item]);
+    }
+    return Array.from(map.entries());
+  }, [filtered]);
+
+  return (
+    <TonePopover
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) setQuery("");
+      }}
+      side={side}
+      align="start"
+      className="w-72 p-2"
+      trigger={
+        <button
+          type="button"
+          aria-label={ariaLabel ?? (isZh ? "选择模型" : "Select model")}
+          className={toneCn(
+            "tone-focus tone-pressable inline-flex max-w-full cursor-pointer items-center justify-between gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
+            size === "sm"
+              ? "h-[calc(var(--tone-control-h)-6px)] px-2.5 text-[length:var(--tone-text-xs)]"
+              : "h-[var(--tone-control-h)] px-3 text-[length:var(--tone-text-sm)]",
+            className
+          )}
+        >
+          <span className="truncate font-medium">{activeModel?.label ?? value}</span>
+          {activeModel?.badge && (
+            <span className="inline-flex shrink-0 items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
+              {activeModel.badge}
+            </span>
+          )}
+          <ChevronDown
+            size={12}
+            strokeWidth={TONE_ICON_STROKE}
+            absoluteStrokeWidth
+            className={`shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] ${
+              open ? "rotate-180" : ""
+            }`}
+          />
+        </button>
+      }
+    >
+      <div className="space-y-2">
+        {enableSearch && (
+          <ToneInput
+            size="sm"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            leadingIcon={<Search size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />}
+            placeholder={isZh ? "搜索模型..." : "Search models..."}
+            clearable
+            onClear={() => setQuery("")}
+            locale={locale}
+          />
+        )}
+
+        <div className="tone-scrollbar max-h-60 space-y-2 overflow-y-auto pr-0.5">
+          {grouped.length === 0 ? (
+            <div className="px-2 py-4 text-center text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+              {isZh ? "无匹配模型" : "No matching models"}
+            </div>
+          ) : (
+            grouped.map(([groupName, groupItems]) => (
+              <div key={groupName || "__default"} className="space-y-0.5">
+                {groupName && (
+                  <div className="px-2 pt-1 pb-0.5 text-[length:var(--tone-text-2xs)] font-semibold tracking-[0.04em] text-[var(--tone-ink-faint)] uppercase">
+                    {groupName}
+                  </div>
+                )}
+                {groupItems.map((item) => {
+                  const selected = item.value === value;
+                  return (
+                    <button
+                      key={item.value}
+                      type="button"
+                      disabled={item.disabled}
+                      onClick={() => {
+                        onValueChange(item.value);
+                        setOpen(false);
+                      }}
+                      className={toneCn(
+                        "tone-focus flex w-full cursor-pointer items-start justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-45",
+                        selected
+                          ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
+                          : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                      )}
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          <span className="truncate text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]">
+                            {item.label}
+                          </span>
+                          {item.badge && (
+                            <span className="inline-flex shrink-0 items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
+                              {item.badge}
+                            </span>
+                          )}
+                        </div>
+                        {item.description && (
+                          <div className="mt-0.5 line-clamp-1 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
+                            {item.description}
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1.5 pt-0.5">
+                        {item.contextWindow && (
+                          <span
+                            style={{ fontFamily: "var(--tone-font-mono)" }}
+                            className="tone-tabular text-[length:var(--tone-text-2xs)] text-[var(--tone-ink-faint)]"
+                          >
+                            {item.contextWindow}
+                          </span>
+                        )}
+                        {selected && (
+                          <Check
+                            size={13}
+                            strokeWidth={TONE_ICON_STROKE}
+                            absoluteStrokeWidth
+                            className="text-[var(--tone-ink)]"
+                          />
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            ))
+          )}
+        </div>
+
+        {enableParams && onParamsChange && (
+          <div className="space-y-2.5 border-t border-[var(--tone-border-subtle)] pt-2.5">
+            <ToneSlider
+              label={isZh ? "温度 (Temperature)" : "Temperature"}
+              min={0}
+              max={2}
+              step={0.1}
+              value={params?.temperature ?? 0.7}
+              onValueChange={(nextTemp) =>
+                onParamsChange({ ...params, temperature: Number(nextTemp.toFixed(1)) })
+              }
+            />
+            <ToneSwitch
+              label={isZh ? "深度思考" : "Extended reasoning"}
+              checked={Boolean(params?.reasoning)}
+              onCheckedChange={(checked) => onParamsChange({ ...params, reasoning: checked })}
+            />
+          </div>
+        )}
+      </div>
+    </TonePopover>
+  );
+}
+
+export const ModelSwitcher = ToneModelSwitcher;

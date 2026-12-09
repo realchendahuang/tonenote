@@ -54,7 +54,12 @@ export function formatToneNumber(
   options?: ToneNumberFormatOptions
 ): string {
   const fallback = options?.fallback ?? "—";
-  if (value === null || value === undefined || typeof value !== "number" || !Number.isFinite(value)) {
+  if (
+    value === null ||
+    value === undefined ||
+    typeof value !== "number" ||
+    !Number.isFinite(value)
+  ) {
     return fallback;
   }
 
@@ -119,13 +124,7 @@ export function formatToneNumber(
     // Carry over rounding boundaries (e.g. 999.96 -> 1K, 9999.9 -> 1万, 999,990 -> 1M)
     let scaled = abs / tiers[tierIdx]!.threshold;
     let maxFrac =
-      decimals !== undefined
-        ? decimals
-        : tiers[tierIdx]!.suffix
-          ? scaled >= 100
-            ? 0
-            : 1
-          : 2;
+      decimals !== undefined ? decimals : tiers[tierIdx]!.suffix ? (scaled >= 100 ? 0 : 1) : 2;
 
     while (tierIdx < tiers.length - 1) {
       const nextRatio = tiers[tierIdx + 1]!.threshold / tiers[tierIdx]!.threshold;
@@ -146,7 +145,9 @@ export function formatToneNumber(
         ? { minimumFractionDigits: decimals, maximumFractionDigits: decimals }
         : { maximumFractionDigits: maxFrac };
     const body = `${getFormatter(intlLocale, numOpts).format(scaled)}${suffix}`;
-    formatted = options.currency ? `${resolveCurrencySymbol(intlLocale, options.currency)}${body}` : body;
+    formatted = options.currency
+      ? `${resolveCurrencySymbol(intlLocale, options.currency)}${body}`
+      : body;
   } else if (options?.currency) {
     try {
       const curOpts: Intl.NumberFormatOptions = {
@@ -204,7 +205,7 @@ export function isToneSoundEnabled(): boolean {
 
 /** Globally toggles Tone UI Web Audio micro-acoustics (strict opt-in; default `false`). */
 export function setToneSoundEnabled(enabled: boolean): void {
-  toneSoundEnabled = Boolean(enabled);
+  toneSoundEnabled = enabled;
 }
 
 const TONE_SOUND_PROFILES: Record<
@@ -234,14 +235,18 @@ function playToneAudioCue(ctx: AudioContext, kind: ToneSoundKind, vol: number): 
   gain.gain.linearRampToValueAtTime(peak, now + 0.002);
   gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
-  osc.onended = () => {
-    try {
-      osc.disconnect();
-      gain.disconnect();
-    } catch {
-      // Ignore already-disconnected nodes.
-    }
-  };
+  osc.addEventListener(
+    "ended",
+    () => {
+      try {
+        osc.disconnect();
+        gain.disconnect();
+      } catch {
+        // Ignore already-disconnected nodes.
+      }
+    },
+    { once: true }
+  );
 
   osc.connect(gain);
   gain.connect(ctx.destination);

@@ -102,8 +102,7 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
   const resolvedVariant =
     variant === "seal" ? "primary" : variant === "danger" ? "destructive" : variant;
   const isFloatingSecondary =
-    glassCtx.isInsideFloating &&
-    (resolvedVariant === "secondary" || resolvedVariant === "outline");
+    glassCtx.isInsideFloating && (resolvedVariant === "secondary" || resolvedVariant === "outline");
 
   const isIconSize = size === "icon" || size === "icon-sm" || size === "icon-lg";
 
@@ -156,8 +155,7 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
           "border-transparent bg-transparent text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
         ghost:
           "border-transparent bg-transparent text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-        soft:
-          "border-transparent bg-transparent text-[var(--tone-ink)] font-semibold",
+        soft: "border-transparent bg-transparent text-[var(--tone-ink)] font-semibold",
         "soft-accent":
           "border-transparent bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]",
         "soft-danger":
@@ -181,8 +179,7 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
           : "tone-pressable border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
         ghost:
           "tone-pressable bg-transparent text-[var(--tone-ink-secondary)] border-transparent hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
-        soft:
-          "tone-pressable border-transparent bg-[var(--tone-bg-muted)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-active)]",
+        soft: "tone-pressable border-transparent bg-[var(--tone-bg-muted)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-active)]",
         "soft-accent":
           "tone-pressable border border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)] hover:brightness-[0.97]",
         "soft-danger":
@@ -228,7 +225,9 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
     resolvedVariant !== "primary" &&
     resolvedVariant !== "accent";
 
-  const groupActiveClass = showGroupThumb ? "border-transparent bg-transparent text-[var(--tone-ink)]" : "";
+  const groupActiveClass = showGroupThumb
+    ? "border-transparent bg-transparent text-[var(--tone-ink)]"
+    : "";
 
   const groupRadiusClass =
     size === "lg" || size === "icon-lg"

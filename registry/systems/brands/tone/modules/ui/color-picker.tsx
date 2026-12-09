@@ -5,12 +5,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
-import {
-  isImeComposing,
-  triggerToneHaptic,
-  useToneIsMobile,
-  useToneLocale,
-} from "../portal";
+import { isImeComposing, triggerToneHaptic, useToneIsMobile, useToneLocale } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
 import { TonePopover } from "./popover";
 import { ToneSheet } from "./sheet";
@@ -213,7 +208,7 @@ function colorPickerOklchToRgba(oklch: ColorPickerOklch): ColorPickerRgba {
   const m = m_ * m_ * m_;
   const s = s_ * s_ * s_;
 
-  const lr = +4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
+  const lr = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
   const lg = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
   const lb = -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s;
 
@@ -372,7 +367,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
     const locale = useToneLocale(localeProp);
     const isZh = locale === "zh";
     const isMobile = useToneIsMobile();
-    const useSheet = Boolean(forceMobileSheet || (isMobile && mobileSheet));
+    const useSheet = forceMobileSheet || (isMobile && mobileSheet);
 
     const field = useToneFieldContext();
     const name = nameProp ?? field?.name;
@@ -410,10 +405,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
     const hsva: ColorPickerHsva = React.useMemo(() => {
       if (!isControlled) return uncontrolledHsva;
       const trimmed = controlledValue.trim().toLowerCase();
-      if (
-        lastEmittedRef.current &&
-        lastEmittedRef.current.value.toLowerCase() === trimmed
-      ) {
+      if (lastEmittedRef.current && lastEmittedRef.current.value.toLowerCase() === trimmed) {
         return lastEmittedRef.current.hsva;
       }
       return parseColorPickerString(controlledValue) ?? DEFAULT_COLOR_PICKER_HSVA;
@@ -513,8 +505,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
 
     const handleEyeDropper = async () => {
       if (typeof window === "undefined") return;
-      const EyeDropperClass = (window as unknown as { EyeDropper?: ToneEyeDropperCtor })
-        .EyeDropper;
+      const EyeDropperClass = (window as unknown as { EyeDropper?: ToneEyeDropperCtor }).EyeDropper;
       if (!EyeDropperClass) return;
       try {
         const dropper = new EyeDropperClass();
@@ -614,10 +605,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
             style={COLOR_PICKER_CHECKERBOARD_STYLE}
             className="relative h-5 w-5 shrink-0 overflow-hidden rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)]"
           >
-            <span
-              style={{ backgroundColor: previewCss }}
-              className="absolute inset-0 block"
-            />
+            <span style={{ backgroundColor: previewCss }} className="absolute inset-0 block" />
           </span>
           <span
             style={{ fontFamily: "var(--tone-font-mono)" }}
@@ -960,13 +948,15 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                 }
               }}
               style={{ fontFamily: "var(--tone-font-mono)" }}
-              className="tone-tabular h-8 min-w-0 flex-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3 text-[length:var(--tone-text-xs)] text-[var(--tone-ink)] outline-none transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] focus:border-[var(--tone-accent)] focus:shadow-[var(--tone-shadow-focus)]"
+              className="tone-tabular h-8 min-w-0 flex-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3 text-[length:var(--tone-text-xs)] text-[var(--tone-ink)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] outline-none focus:border-[var(--tone-accent)] focus:shadow-[var(--tone-shadow-focus)]"
             />
             {showCopy && (
               <button
                 type="button"
                 onClick={() => void handleCopy()}
-                aria-label={copied ? (isZh ? "已复制" : "Copied") : isZh ? "复制色值" : "Copy color"}
+                aria-label={
+                  copied ? (isZh ? "已复制" : "Copied") : isZh ? "复制色值" : "Copy color"
+                }
                 className="tone-pressable tone-focus inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
                 {copied ? (

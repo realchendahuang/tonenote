@@ -177,7 +177,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
     const isZh = locale === "zh";
     const reduced = useReducedMotion();
     const isMobile = useToneIsMobile();
-    const useSheet = Boolean(forceMobileSheet || (isMobile && mobileSheet));
+    const useSheet = forceMobileSheet || (isMobile && mobileSheet);
 
     const field = useToneFieldContext();
     const name = nameProp ?? field?.name;
@@ -205,8 +205,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
     );
     const activeValue = isControlled ? controlledValue : uncontrolledValue;
     const selectedValues = React.useMemo(
-      () =>
-        Array.isArray(activeValue) ? activeValue : activeValue ? [activeValue] : [],
+      () => (Array.isArray(activeValue) ? activeValue : activeValue ? [activeValue] : []),
       [activeValue]
     );
 
@@ -241,11 +240,16 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
       }
     }, []);
     const { zIndex } = useModalStack(open && !useSheet, closeAndRestoreFocus, "floating");
-    const { floatingRef, style: floatingStyle, actualPlacement } = useFloatingPosition(
-      triggerAnchorRef,
-      open && !useSheet,
-      { placement: "bottom", align: "start", offset: 6, matchWidth: true }
-    );
+    const {
+      floatingRef,
+      style: floatingStyle,
+      actualPlacement,
+    } = useFloatingPosition(triggerAnchorRef, open && !useSheet, {
+      placement: "bottom",
+      align: "start",
+      offset: 6,
+      matchWidth: true,
+    });
 
     React.useEffect(() => {
       if (!open) {
@@ -255,10 +259,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
       if (useSheet) return;
       const onOutside = (e: MouseEvent) => {
         const target = e.target as Node;
-        if (
-          triggerAnchorRef.current?.contains(target) ||
-          floatingRef.current?.contains(target)
-        ) {
+        if (triggerAnchorRef.current?.contains(target) || floatingRef.current?.contains(target)) {
           return;
         }
         setOpen(false);
@@ -277,7 +278,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
       ) => {
         for (const node of list) {
           out.push({ node, depth, parentValue });
-          const isOpen = trimmedQuery.length > 0 || Boolean(expanded[node.value]);
+          const isOpen = trimmedQuery.length > 0 || (expanded[node.value] ?? false);
           if (isOpen && node.children && node.children.length > 0) {
             walk(node.children, depth + 1, node.value);
           }
@@ -288,7 +289,10 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
     }, [filteredNodes, expanded, trimmedQuery]);
 
     const tabStopVal = React.useMemo(() => {
-      if (focusedVal && visibleEntries.some((e) => e.node.value === focusedVal && !e.node.disabled)) {
+      if (
+        focusedVal &&
+        visibleEntries.some((e) => e.node.value === focusedVal && !e.node.disabled)
+      ) {
         return focusedVal;
       }
       const firstSelected = selectedValues.find((v) =>
@@ -359,6 +363,11 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
       return -1;
     };
 
+    const focusRow = (val: string) => {
+      setFocusedVal(val);
+      rowRefs.current[val]?.focus();
+    };
+
     const handleTreeKeyDown = (
       e: React.KeyboardEvent<HTMLDivElement>,
       node: ToneTreeSelectNode,
@@ -368,13 +377,8 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
       const idx = visibleEntries.findIndex((entry) => entry.node.value === node.value);
       if (idx < 0) return;
 
-      const focusRow = (val: string) => {
-        setFocusedVal(val);
-        rowRefs.current[val]?.focus();
-      };
-
       const hasKids = Boolean(node.children && node.children.length > 0);
-      const isOpen = trimmedQuery.length > 0 || Boolean(expanded[node.value]);
+      const isOpen = trimmedQuery.length > 0 || (expanded[node.value] ?? false);
 
       if (e.key === "ArrowDown") {
         e.preventDefault();
@@ -439,7 +443,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
     ) =>
       list.map((node) => {
         const hasKids = Boolean(node.children && node.children.length > 0);
-        const isOpen = trimmedQuery.length > 0 || Boolean(expanded[node.value]);
+        const isOpen = trimmedQuery.length > 0 || (expanded[node.value] ?? false);
         const isSelected = selectedValues.includes(node.value);
         const isBranchOnly = node.selectable === false;
 
@@ -503,7 +507,10 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                   />
                 </span>
               ) : (
-                <span aria-hidden="true" className={touch ? "inline-block w-8 shrink-0" : "inline-block w-5 shrink-0"} />
+                <span
+                  aria-hidden="true"
+                  className={touch ? "inline-block w-8 shrink-0" : "inline-block w-5 shrink-0"}
+                />
               )}
 
               <div
@@ -964,7 +971,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
     const isZh = locale === "zh";
     const reduced = useReducedMotion();
     const isMobile = useToneIsMobile();
-    const useSheet = Boolean(forceMobileSheet || (isMobile && mobileSheet));
+    const useSheet = forceMobileSheet || (isMobile && mobileSheet);
 
     const field = useToneFieldContext();
     const name = nameProp ?? field?.name;
@@ -1019,20 +1026,21 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
       }
     }, []);
     const { zIndex } = useModalStack(open && !useSheet, closeAndRestoreFocus, "floating");
-    const { floatingRef, style: floatingStyle, actualPlacement } = useFloatingPosition(
-      triggerAnchorRef,
-      open && !useSheet,
-      { placement: "bottom", align: "start", offset: 6 }
-    );
+    const {
+      floatingRef,
+      style: floatingStyle,
+      actualPlacement,
+    } = useFloatingPosition(triggerAnchorRef, open && !useSheet, {
+      placement: "bottom",
+      align: "start",
+      offset: 6,
+    });
 
     React.useEffect(() => {
       if (!open || useSheet) return;
       const onOutside = (e: MouseEvent) => {
         const target = e.target as Node;
-        if (
-          triggerAnchorRef.current?.contains(target) ||
-          floatingRef.current?.contains(target)
-        ) {
+        if (triggerAnchorRef.current?.contains(target) || floatingRef.current?.contains(target)) {
           return;
         }
         setOpen(false);
@@ -1138,11 +1146,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
       }
     };
 
-    const handleOptionSelect = (
-      colIndex: number,
-      option: ToneCascaderOption,
-      viaHover = false
-    ) => {
+    const handleOptionSelect = (colIndex: number, option: ToneCascaderOption, viaHover = false) => {
       if (disabled || option.disabled) return;
       const nextPath = [...activePath.slice(0, colIndex), option.value];
       const hasChildren = Boolean(option.children && option.children.length > 0);
@@ -1345,7 +1349,10 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                 ))}
               </div>
 
-              <div role="listbox" className="tone-scrollbar max-h-[46vh] space-y-0.5 overflow-y-auto">
+              <div
+                role="listbox"
+                className="tone-scrollbar max-h-[46vh] space-y-0.5 overflow-y-auto"
+              >
                 {mobileCurrentOptions.length === 0 ? (
                   <div className="py-6 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                     {resolvedEmpty}
@@ -1450,102 +1457,114 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                     <div className="relative z-10 overflow-x-auto rounded-[inherit]">
                       <ToneGlassSurfaceContext.Provider value={true}>
                         <div className="flex divide-x divide-[var(--tone-border-subtle)]">
-                        {columns.map((colOptions, colIdx) => {
-                          const colTabStop =
-                            focusedCell?.col === colIdx &&
-                            colOptions.some((o) => o.value === focusedCell.value && !o.disabled)
-                              ? focusedCell.value
-                              : activePath[colIdx] &&
-                                  colOptions.some((o) => o.value === activePath[colIdx] && !o.disabled)
-                                ? activePath[colIdx]
-                                : colOptions.find((o) => !o.disabled)?.value;
-                          return (
-                          <motion.div
-                            key={`col-${colIdx}-${activePath[colIdx - 1] ?? "root"}`}
-                            role="listbox"
-                            aria-label={isZh ? `第 ${colIdx + 1} 级选项` : `Level ${colIdx + 1} options`}
-                            initial={reduced ? false : { opacity: 0, x: 6 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={
-                              reduced
-                                ? { duration: 0 }
-                                : { duration: 0.16, ease: TONE_EASE_DRAWER }
-                            }
-                            className="tone-scrollbar max-h-60 min-w-[164px] shrink-0 space-y-0.5 overflow-y-auto p-1"
-                          >
-                            {colOptions.length === 0 ? (
-                              <div className="px-2 py-5 text-center text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
-                                {resolvedEmpty}
-                              </div>
-                            ) : (
-                              colOptions.map((opt) => {
-                                const hasKids = Boolean(opt.children && opt.children.length > 0);
-                                const isActive = activePath[colIdx] === opt.value;
-                                const isLeafSelected =
-                                  !hasKids &&
-                                  committedPath.length === colIdx + 1 &&
-                                  committedPath[colIdx] === opt.value;
-                                const isTabStop = !opt.disabled && opt.value === colTabStop;
-                                return (
-                                  <button
-                                    key={opt.value}
-                                    ref={(el) => {
-                                      cascaderOptionRefs.current[`${colIdx}:${opt.value}`] = el;
-                                    }}
-                                    type="button"
-                                    role="option"
-                                    tabIndex={isTabStop ? 0 : -1}
-                                    aria-selected={isActive}
-                                    aria-expanded={hasKids ? isActive : undefined}
-                                    disabled={opt.disabled}
-                                    onFocus={() => setFocusedCell({ col: colIdx, value: opt.value })}
-                                    onKeyDown={(e) =>
-                                      handleCascaderOptionKeyDown(e, colIdx, colOptions, opt)
-                                    }
-                                    onMouseEnter={() => {
-                                      if (expandTrigger === "hover" && hasKids && !opt.disabled) {
-                                        handleOptionSelect(colIdx, opt, true);
-                                      }
-                                    }}
-                                    onClick={() => handleOptionSelect(colIdx, opt, false)}
-                                    className={toneCn(
-                                      "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-instant)]",
-                                      isActive
-                                        ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
-                                        : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
-                                      opt.disabled
-                                        ? "cursor-not-allowed opacity-45"
-                                        : "cursor-pointer"
-                                    )}
-                                  >
-                                    <span className="flex min-w-0 items-center gap-2">
-                                      {opt.icon && (
-                                        <span className="shrink-0 opacity-75">{opt.icon}</span>
-                                      )}
-                                      <span className="truncate">{opt.label}</span>
-                                    </span>
-                                    {hasKids ? (
-                                      <ChevronRight
-                                        size={13}
-                                        strokeWidth={TONE_ICON_STROKE}
-                                        absoluteStrokeWidth
-                                        className="shrink-0 text-[var(--tone-ink-faint)]"
-                                      />
-                                    ) : isLeafSelected ? (
-                                      <Check
-                                        size={13}
-                                        strokeWidth={TONE_ICON_STROKE}
-                                        absoluteStrokeWidth
-                                        className="shrink-0 text-[var(--tone-ink)]"
-                                      />
-                                    ) : null}
-                                  </button>
-                                );
-                              })
-                            )}
-                          </motion.div>
-                          );
-                        })}
+                          {columns.map((colOptions, colIdx) => {
+                            const colTabStop =
+                              focusedCell?.col === colIdx &&
+                              colOptions.some((o) => o.value === focusedCell.value && !o.disabled)
+                                ? focusedCell.value
+                                : activePath[colIdx] &&
+                                    colOptions.some(
+                                      (o) => o.value === activePath[colIdx] && !o.disabled
+                                    )
+                                  ? activePath[colIdx]
+                                  : colOptions.find((o) => !o.disabled)?.value;
+                            return (
+                              <motion.div
+                                key={`col-${colIdx}-${activePath[colIdx - 1] ?? "root"}`}
+                                role="listbox"
+                                aria-label={
+                                  isZh ? `第 ${colIdx + 1} 级选项` : `Level ${colIdx + 1} options`
+                                }
+                                initial={reduced ? false : { opacity: 0, x: 6 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={
+                                  reduced
+                                    ? { duration: 0 }
+                                    : { duration: 0.16, ease: TONE_EASE_DRAWER }
+                                }
+                                className="tone-scrollbar max-h-60 min-w-[164px] shrink-0 space-y-0.5 overflow-y-auto p-1"
+                              >
+                                {colOptions.length === 0 ? (
+                                  <div className="px-2 py-5 text-center text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                                    {resolvedEmpty}
+                                  </div>
+                                ) : (
+                                  colOptions.map((opt) => {
+                                    const hasKids = Boolean(
+                                      opt.children && opt.children.length > 0
+                                    );
+                                    const isActive = activePath[colIdx] === opt.value;
+                                    const isLeafSelected =
+                                      !hasKids &&
+                                      committedPath.length === colIdx + 1 &&
+                                      committedPath[colIdx] === opt.value;
+                                    const isTabStop = !opt.disabled && opt.value === colTabStop;
+                                    return (
+                                      <button
+                                        key={opt.value}
+                                        ref={(el) => {
+                                          cascaderOptionRefs.current[`${colIdx}:${opt.value}`] = el;
+                                        }}
+                                        type="button"
+                                        role="option"
+                                        tabIndex={isTabStop ? 0 : -1}
+                                        aria-selected={isActive}
+                                        aria-expanded={hasKids ? isActive : undefined}
+                                        disabled={opt.disabled}
+                                        onFocus={() =>
+                                          setFocusedCell({ col: colIdx, value: opt.value })
+                                        }
+                                        onKeyDown={(e) =>
+                                          handleCascaderOptionKeyDown(e, colIdx, colOptions, opt)
+                                        }
+                                        onMouseEnter={() => {
+                                          if (
+                                            expandTrigger === "hover" &&
+                                            hasKids &&
+                                            !opt.disabled
+                                          ) {
+                                            handleOptionSelect(colIdx, opt, true);
+                                          }
+                                        }}
+                                        onClick={() => handleOptionSelect(colIdx, opt, false)}
+                                        className={toneCn(
+                                          "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-instant)]",
+                                          isActive
+                                            ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
+                                            : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                                          opt.disabled
+                                            ? "cursor-not-allowed opacity-45"
+                                            : "cursor-pointer"
+                                        )}
+                                      >
+                                        <span className="flex min-w-0 items-center gap-2">
+                                          {opt.icon && (
+                                            <span className="shrink-0 opacity-75">{opt.icon}</span>
+                                          )}
+                                          <span className="truncate">{opt.label}</span>
+                                        </span>
+                                        {hasKids ? (
+                                          <ChevronRight
+                                            size={13}
+                                            strokeWidth={TONE_ICON_STROKE}
+                                            absoluteStrokeWidth
+                                            className="shrink-0 text-[var(--tone-ink-faint)]"
+                                          />
+                                        ) : isLeafSelected ? (
+                                          <Check
+                                            size={13}
+                                            strokeWidth={TONE_ICON_STROKE}
+                                            absoluteStrokeWidth
+                                            className="shrink-0 text-[var(--tone-ink)]"
+                                          />
+                                        ) : null}
+                                      </button>
+                                    );
+                                  })
+                                )}
+                              </motion.div>
+                            );
+                          })}
                         </div>
                       </ToneGlassSurfaceContext.Provider>
                     </div>

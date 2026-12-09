@@ -235,9 +235,7 @@ export function ToneToggleGroup<T extends string = string>({
                           : { scale: 1 }
                     }
                     transition={
-                      reduced
-                        ? TONE_REDUCED_TRANSITION
-                        : { duration: 0.24, ease: TONE_EASE_OUT }
+                      reduced ? TONE_REDUCED_TRANSITION : { duration: 0.24, ease: TONE_EASE_OUT }
                     }
                     className="relative z-10 inline-flex items-center justify-center gap-1.5"
                   >

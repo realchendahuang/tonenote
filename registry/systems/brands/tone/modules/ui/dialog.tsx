@@ -139,10 +139,7 @@ export function ToneDialogHeader({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={toneCn(
-        "flex items-start justify-between gap-3 px-6 pt-6 pb-2",
-        className
-      )}
+      className={toneCn("flex items-start justify-between gap-3 px-6 pt-6 pb-2", className)}
       {...rest}
     >
       {children}
@@ -158,7 +155,10 @@ export function ToneDialogBody({
   return (
     <div
       data-tone-dialog-body=""
-      className={toneCn("tone-scrollbar max-h-[min(75vh,640px)] overflow-y-auto px-6 py-3", className)}
+      className={toneCn(
+        "tone-scrollbar max-h-[min(75vh,640px)] overflow-y-auto px-6 py-3",
+        className
+      )}
       {...rest}
     >
       {children}
@@ -209,13 +209,12 @@ export function ToneDialog({
     children !== null &&
     children !== undefined &&
     children !== false &&
-    (!Array.isArray(children) || children.some((c) => c !== null && c !== undefined && c !== false));
+    (!Array.isArray(children) ||
+      children.some((c) => c !== null && c !== undefined && c !== false));
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
   const isMobile = useToneIsMobile();
-  const useSheet = Boolean(
-    role !== "alertdialog" && (forceMobileSheet || (mobileSheet && isMobile))
-  );
+  const useSheet = role !== "alertdialog" && (forceMobileSheet || (mobileSheet && isMobile));
   const panelRef = React.useRef<HTMLDivElement | null>(null);
   const portal = useToneBasePortal();
   const dialogId = React.useId();
@@ -243,10 +242,7 @@ export function ToneDialog({
     : "tone-glass-floating border";
 
   const handleOpenChange = React.useCallback(
-    (
-      nextOpen: boolean,
-      details: { reason: string; cancel: () => void }
-    ) => {
+    (nextOpen: boolean, details: { reason: string; cancel: () => void }) => {
       if (nextOpen) return;
       if (closeDisabled) {
         details.cancel();

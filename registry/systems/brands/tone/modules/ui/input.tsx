@@ -78,19 +78,15 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
   const effectiveId = rest.id ?? fieldCtx?.controlId;
   const inheritedError = fieldCtx ? null : formError;
   const hasError =
-    Boolean(error) ||
-    isAriaInvalid ||
-    Boolean(fieldCtx?.invalid) ||
-    Boolean(inheritedError);
+    Boolean(error) || isAriaInvalid || Boolean(fieldCtx?.invalid) || Boolean(inheritedError);
   const errorMessage =
-    typeof error === "string" && error.length > 0
-      ? error
-      : error === false
-        ? null
-        : inheritedError;
+    typeof error === "string" && error.length > 0 ? error : error === false ? null : inheritedError;
   const effectiveType = togglePassword ? (showPwd ? "text" : "password") : type;
   const canClear =
-    clearable && !effectiveDisabled && currentValueStr.length > 0 && (Boolean(onClear) || !isControlled);
+    clearable &&
+    !effectiveDisabled &&
+    currentValueStr.length > 0 &&
+    (Boolean(onClear) || !isControlled);
 
   const describedBy =
     [

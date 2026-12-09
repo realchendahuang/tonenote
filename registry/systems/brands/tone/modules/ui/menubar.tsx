@@ -90,43 +90,43 @@ export const ToneMenubar = React.forwardRef<HTMLDivElement, ToneMenubarProps>(fu
                   )}
                   <span className="relative z-10">{menu.label}</span>
                 </BaseMenu.Trigger>
-            <BaseMenu.Portal container={portal.container}>
-              <div
-                data-tone-portal-layer="true"
-                data-tone-glass-skip=""
-                {...portal.attrs}
-                className={portal.className || undefined}
-                style={{
-                  display: "contents",
-                  ...(portal.inlineVars as React.CSSProperties),
-                }}
-              >
-                <BaseMenu.Positioner
-                  side="bottom"
-                  align="start"
-                  sideOffset={6}
-                  collisionPadding={8}
-                  data-tone-glass-skip=""
-                  style={{ zIndex: "var(--tone-z-popover, 60)" }}
-                >
-                  <BaseMenu.Popup
+                <BaseMenu.Portal container={portal.container}>
+                  <div
+                    data-tone-portal-layer="true"
                     data-tone-glass-skip=""
-                    data-tone-glass-host=""
-                    data-tone-glass-shadow="css"
-                    data-tone-glass-preset="dialog"
-                    data-tone-glass-surface="true"
-                    style={{ fontFamily: "var(--tone-font-sans)" }}
-                    className="tone-glass-floating tone-popup-motion relative min-w-[192px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 outline-none"
+                    {...portal.attrs}
+                    className={portal.className || undefined}
+                    style={{
+                      display: "contents",
+                      ...(portal.inlineVars as React.CSSProperties),
+                    }}
                   >
-                    <div className="relative z-10">
-                      <ToneGlassSurfaceContext.Provider value={true}>
-                        {renderToneBaseMenuItems(menu.items, portal)}
-                      </ToneGlassSurfaceContext.Provider>
-                    </div>
-                  </BaseMenu.Popup>
-                </BaseMenu.Positioner>
-              </div>
-            </BaseMenu.Portal>
+                    <BaseMenu.Positioner
+                      side="bottom"
+                      align="start"
+                      sideOffset={6}
+                      collisionPadding={8}
+                      data-tone-glass-skip=""
+                      style={{ zIndex: "var(--tone-z-popover, 60)" }}
+                    >
+                      <BaseMenu.Popup
+                        data-tone-glass-skip=""
+                        data-tone-glass-host=""
+                        data-tone-glass-shadow="css"
+                        data-tone-glass-preset="dialog"
+                        data-tone-glass-surface="true"
+                        style={{ fontFamily: "var(--tone-font-sans)" }}
+                        className="tone-glass-floating tone-popup-motion relative min-w-[192px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 outline-none"
+                      >
+                        <div className="relative z-10">
+                          <ToneGlassSurfaceContext.Provider value={true}>
+                            {renderToneBaseMenuItems(menu.items, portal)}
+                          </ToneGlassSurfaceContext.Provider>
+                        </div>
+                      </BaseMenu.Popup>
+                    </BaseMenu.Positioner>
+                  </div>
+                </BaseMenu.Portal>
               </BaseMenu.Root>
             );
           })}

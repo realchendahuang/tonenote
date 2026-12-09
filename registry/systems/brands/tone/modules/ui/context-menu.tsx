@@ -38,7 +38,7 @@ export function ToneContextMenu({
   const isMobile = useToneIsMobile();
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
-  const useSheet = Boolean(forceMobileSheet || (mobileSheet && isMobile));
+  const useSheet = forceMobileSheet || (mobileSheet && isMobile);
   const [sheetOpen, setSheetOpen] = React.useState(false);
   const longPressTimerRef = React.useRef<number | null>(null);
 

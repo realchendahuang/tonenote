@@ -970,10 +970,10 @@ export const AI_ENTRIES: readonly ComponentDocEntry[] = [
     nameZh: "AI 提示输入框",
     exportName: "TonePromptComposer",
     category: "blocks",
-    registryItem: "primitives",
+    registryItem: "prompt-composer",
     keywords: ["chat", "input", "llm", "mention", "composer", "对话框输入"],
     code: `import * as React from "react";
-import { TonePromptComposer } from "@/components/tone/primitives";
+import { TonePromptComposer } from "@/components/ui/prompt-composer";
 
 export function Example() {
   const [val, setVal] = React.useState("");
@@ -1015,9 +1015,9 @@ export function Example() {
     nameZh: "对话气泡",
     exportName: "ToneChatMessage",
     category: "blocks",
-    registryItem: "primitives",
+    registryItem: "chat-message",
     keywords: ["message", "assistant", "user", "conversation", "对话消息"],
-    code: `import { ToneChatMessage } from "@/components/tone/primitives";
+    code: `import { ToneChatMessage } from "@/components/ui/chat-message";
 
 export function Example() {
   return (
@@ -1157,9 +1157,9 @@ export function Example() {
     nameZh: "工具调用轨迹",
     exportName: "ToneToolTrace",
     category: "blocks",
-    registryItem: "primitives",
+    registryItem: "tool-trace",
     keywords: ["tool", "agent", "mcp", "execution", "trace", "工具调用"],
-    code: `import { ToneToolTrace } from "@/components/tone/primitives";
+    code: `import { ToneToolTrace } from "@/components/ui/tool-trace";
 
 export function Example() {
   return (
@@ -1280,9 +1280,9 @@ export function Example() {
     nameZh: "权限审批卡",
     exportName: "ToneApprovalCard",
     category: "blocks",
-    registryItem: "primitives",
+    registryItem: "approval-card",
     keywords: ["hitl", "permission", "confirm", "agent", "审批", "授权"],
-    code: `import { ToneApprovalCard } from "@/components/tone/primitives";
+    code: `import { ToneApprovalCard } from "@/components/ui/approval-card";
 
 export function Example() {
   return (
@@ -1655,9 +1655,9 @@ export function Example() {
     nameZh: "模型切换器",
     exportName: "ToneModelSwitcher",
     category: "blocks",
-    registryItem: "primitives",
+    registryItem: "model-switcher",
     keywords: ["model", "llm", "selector", "temperature", "reasoning", "模型切换", "参数调节"],
-    code: `import { ToneModelSwitcher } from "@/components/tone/primitives";
+    code: `import { ToneModelSwitcher } from "@/components/ui/model-switcher";
 import * as React from "react";
 
 export function Example() {

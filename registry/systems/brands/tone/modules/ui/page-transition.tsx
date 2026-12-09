@@ -31,17 +31,19 @@ type ViewTransitionDocument = Document & {
  * - Shallower path segment -> `"back"` (hierarchical pop)
  * - Same depth -> `"sibling"` (peer tab / route switch)
  */
+function splitToneNavSegments(p: string): string[] {
+  return p
+    .replace(/^\/(zh|en)(?=\/|$)/, "")
+    .split("/")
+    .filter(Boolean);
+}
+
 export function resolveToneNavDirection(
   fromPath: string,
   toPath: string
 ): Exclude<TonePageTransitionKind, "fade" | "none"> {
-  const split = (p: string) =>
-    p
-      .replace(/^\/(zh|en)(?=\/|$)/, "")
-      .split("/")
-      .filter(Boolean);
-  const fromSegs = split(fromPath);
-  const toSegs = split(toPath);
+  const fromSegs = splitToneNavSegments(fromPath);
+  const toSegs = splitToneNavSegments(toPath);
   if (toSegs.length > fromSegs.length) return "forward";
   if (toSegs.length < fromSegs.length) return "back";
   return "sibling";
@@ -67,8 +69,7 @@ export function startToneViewTransition(
 
   const root = document.documentElement;
   const reduced =
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const instant = root.getAttribute("data-tone-motion") === "instant";
   const doc = document as ViewTransitionDocument;
 

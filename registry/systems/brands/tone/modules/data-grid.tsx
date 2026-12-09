@@ -211,6 +211,14 @@ function isUtilityColId(id: string): boolean {
   return id === SELECT_COL_ID || id === EXPAND_COL_ID;
 }
 
+function stringifyGridValue(value: unknown, fallback = ""): string {
+  if (value === null || value === undefined) return fallback;
+  if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
+    return String(value);
+  }
+  return JSON.stringify(value) ?? fallback;
+}
+
 export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
   data,
   columns,
@@ -259,7 +267,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
   const columnFiltersEnabled =
     enableColumnFilters ??
     columns.some((c) => c.filterable === true || Boolean(c.filterOptions?.length));
-  const hasFooter = Boolean(showFooter || columns.some((c) => c.footer !== undefined));
+  const hasFooter = showFooter || columns.some((c) => c.footer !== undefined);
 
   const [sorting, setSorting] = React.useState<SortingState>(() => initialSorting ?? []);
   const [globalFilter, setGlobalFilter] = React.useState("");
@@ -319,7 +327,11 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
       triggerToneHaptic("selection");
       triggerToneSound("tick");
       updateSelectedIds((prev) =>
-        checked ? (prev.includes(rowId) ? prev : [...prev, rowId]) : prev.filter((id) => id !== rowId)
+        checked
+          ? prev.includes(rowId)
+            ? prev
+            : [...prev, rowId]
+          : prev.filter((id) => id !== rowId)
       );
     },
     [updateSelectedIds]
@@ -366,8 +378,8 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
     return map;
   }, [columns]);
 
-  const tableColumns = React.useMemo<ColumnDef<GridFeatures, TData, unknown>[]>(() => {
-    const defs: ColumnDef<GridFeatures, TData, unknown>[] = [];
+  const tableColumns = React.useMemo<ColumnDef<GridFeatures, TData>[]>(() => {
+    const defs: ColumnDef<GridFeatures, TData>[] = [];
 
     if (selectable) {
       defs.push({
@@ -409,17 +421,13 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
         ? (row, columnId, filterValue) => {
             if (!Array.isArray(filterValue) || filterValue.length === 0) return true;
             const raw = row.getValue(columnId);
-            return filterValue.includes(String(raw ?? ""));
+            return filterValue.includes(stringifyGridValue(raw));
           }
         : (row, columnId, filterValue) => {
-            const q = String(filterValue ?? "")
-              .trim()
-              .toLowerCase();
+            const q = stringifyGridValue(filterValue).trim().toLowerCase();
             if (!q) return true;
             const raw = row.getValue(columnId);
-            return String(raw ?? "")
-              .toLowerCase()
-              .includes(q);
+            return stringifyGridValue(raw).toLowerCase().includes(q);
           };
 
       const canColFilter =
@@ -439,7 +447,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
         cell: (ctx) => {
           const val = ctx.getValue();
           if (col.cell) return col.cell(ctx.row.original, val);
-          return val === null || val === undefined ? "—" : String(val);
+          return stringifyGridValue(val, "—");
         },
         size: col.size ?? 150,
         minSize: col.minSize ?? 84,
@@ -511,6 +519,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
 
   const scrollContainerRef = React.useRef<HTMLDivElement | null>(null);
 
+  // oxlint-disable-next-line react/incompatible-library
   const rowVirtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => scrollContainerRef.current,
@@ -525,7 +534,15 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
 
   React.useEffect(() => {
     rowVirtualizer.measure();
-  }, [expandedIds, hasSubRows, isMobile, rowHeight, mobileCardHeight, subRowHeight, rowVirtualizer]);
+  }, [
+    expandedIds,
+    hasSubRows,
+    isMobile,
+    rowHeight,
+    mobileCardHeight,
+    subRowHeight,
+    rowVirtualizer,
+  ]);
 
   const clampedFocusedRowIdx = rows.length > 0 ? Math.min(focusedRowIdx, rows.length - 1) : 0;
 
@@ -654,11 +671,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
     [columns]
   );
   const hiddenColumnCount = React.useMemo(
-    () =>
-      toggleableColumns.reduce(
-        (acc, col) => acc + (columnVisibility[col.id] === false ? 1 : 0),
-        0
-      ),
+    () => toggleableColumns.reduce((acc, col) => acc + (!columnVisibility[col.id] ? 1 : 0), 0),
     [toggleableColumns, columnVisibility]
   );
 
@@ -697,15 +710,15 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
         ? labels.join(", ")
         : `${labels.slice(0, 2).join(", ")} +${labels.length - 2}`;
     }
-    return String(value ?? "");
+    return stringifyGridValue(value);
   };
 
   const showToolbar = Boolean(
     enableFiltering ||
-      enableColumnVisibility ||
-      (isMobile && columnFiltersEnabled && filterableColumns.length > 0) ||
-      toolbarRight ||
-      selectable
+    enableColumnVisibility ||
+    (isMobile && columnFiltersEnabled && filterableColumns.length > 0) ||
+    toolbarRight ||
+    selectable
   );
 
   const skeletonCount = Math.max(1, Math.min(24, Math.round(skeletonRows)));
@@ -824,9 +837,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                           ) : (
                             <ToneInput
                               value={typeof rawVal === "string" ? rawVal : ""}
-                              onChange={(e) =>
-                                tableCol.setFilterValue(e.target.value || undefined)
-                              }
+                              onChange={(e) => tableCol.setFilterValue(e.target.value || undefined)}
                               placeholder={isZh ? `筛选 ${label}...` : `Filter ${label}...`}
                               className="h-7 text-[length:var(--tone-text-xs)]"
                             />
@@ -901,7 +912,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                   </div>
                   <div className="max-h-60 space-y-0.5 overflow-y-auto">
                     {toggleableColumns.map((col) => {
-                      const isVisible = columnVisibility[col.id] !== false;
+                      const isVisible = columnVisibility[col.id];
                       const isLastVisible = isVisible && visibleDataColumns.length <= 1;
                       return (
                         <div
@@ -1011,7 +1022,8 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                   const pinned = col.getIsPinned();
                   const isLastLeftPin =
                     pinned === "start" &&
-                    effectiveColumnPinning.start[effectiveColumnPinning.start.length - 1] === col.id;
+                    effectiveColumnPinning.start[effectiveColumnPinning.start.length - 1] ===
+                      col.id;
                   const isFirstRightPin =
                     pinned === "end" && effectiveColumnPinning.end[0] === col.id;
                   return (
@@ -1227,29 +1239,28 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                                       ? `选择第 ${vRow.index + 1} 行`
                                       : `Select row ${vRow.index + 1}`
                                   }
-                                  onCheckedChange={(checked) =>
-                                    toggleRowSelection(row.id, checked)
-                                  }
+                                  onCheckedChange={(checked) => toggleRowSelection(row.id, checked)}
                                 />
                               </span>
                             )}
-                            {primaryCol && (() => {
-                              const primaryRaw = primaryCol.accessorFn
-                                ? primaryCol.accessorFn(row.original, vRow.index)
-                                : primaryCol.accessorKey
-                                  ? row.original[primaryCol.accessorKey]
-                                  : row.original[primaryCol.id];
-                              return (
-                                <span
-                                  style={{ fontSize: "var(--tone-text-sm)" }}
-                                  className="truncate font-semibold text-[var(--tone-ink)]"
-                                >
-                                  {primaryCol.cell
-                                    ? primaryCol.cell(row.original, primaryRaw)
-                                    : String(primaryRaw ?? "—")}
-                                </span>
-                              );
-                            })()}
+                            {primaryCol &&
+                              (() => {
+                                const primaryRaw = primaryCol.accessorFn
+                                  ? primaryCol.accessorFn(row.original, vRow.index)
+                                  : primaryCol.accessorKey
+                                    ? row.original[primaryCol.accessorKey]
+                                    : row.original[primaryCol.id];
+                                return (
+                                  <span
+                                    style={{ fontSize: "var(--tone-text-sm)" }}
+                                    className="truncate font-semibold text-[var(--tone-ink)]"
+                                  >
+                                    {primaryCol.cell
+                                      ? primaryCol.cell(row.original, primaryRaw)
+                                      : stringifyGridValue(primaryRaw, "—")}
+                                  </span>
+                                );
+                              })()}
                           </div>
                           <div className="flex shrink-0 items-center gap-1.5">
                             <span
@@ -1274,7 +1285,8 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                                   strokeWidth={TONE_ICON_STROKE}
                                   absoluteStrokeWidth
                                   className={toneCn(
-                                    !reduced && "transition-transform duration-[var(--tone-dur-micro)]",
+                                    !reduced &&
+                                      "transition-transform duration-[var(--tone-dur-micro)]",
                                     isExpanded && "rotate-90"
                                   )}
                                 />
@@ -1302,7 +1314,9 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                                   col.numeric && "tone-tabular font-mono"
                                 )}
                               >
-                                {col.cell ? col.cell(row.original, raw) : String(raw ?? "—")}
+                                {col.cell
+                                  ? col.cell(row.original, raw)
+                                  : stringifyGridValue(raw, "—")}
                               </div>
                             </div>
                           );
@@ -1503,9 +1517,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                                 aria-label={
                                   isZh ? `筛选列 ${colTextLabel}` : `Filter column ${colTextLabel}`
                                 }
-                                title={
-                                  isZh ? `筛选 ${colTextLabel}` : `Filter ${colTextLabel}`
-                                }
+                                title={isZh ? `筛选 ${colTextLabel}` : `Filter ${colTextLabel}`}
                                 className={toneCn(
                                   "tone-focus relative inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-opacity duration-[var(--tone-dur-micro)]",
                                   isColFiltered
@@ -1553,9 +1565,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                                             const next = checked
                                               ? [...selectedList, opt.value]
                                               : selectedList.filter((v) => v !== opt.value);
-                                            col.setFilterValue(
-                                              next.length > 0 ? next : undefined
-                                            );
+                                            col.setFilterValue(next.length > 0 ? next : undefined);
                                           }}
                                         />
                                       </div>
@@ -1566,9 +1576,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                                 <ToneInput
                                   autoFocus
                                   value={typeof rawFilterVal === "string" ? rawFilterVal : ""}
-                                  onChange={(e) =>
-                                    col.setFilterValue(e.target.value || undefined)
-                                  }
+                                  onChange={(e) => col.setFilterValue(e.target.value || undefined)}
                                   placeholder={
                                     isZh ? `筛选 ${colTextLabel}...` : `Filter ${colTextLabel}...`
                                   }
@@ -1645,8 +1653,12 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                               const maxS = col.columnDef.maxSize ?? 520;
                               if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
                                 e.preventDefault();
-                                const delta = (e.shiftKey ? 32 : 16) * (e.key === "ArrowRight" ? 1 : -1);
-                                const nextSize = Math.max(minS, Math.min(maxS, col.getSize() + delta));
+                                const delta =
+                                  (e.shiftKey ? 32 : 16) * (e.key === "ArrowRight" ? 1 : -1);
+                                const nextSize = Math.max(
+                                  minS,
+                                  Math.min(maxS, col.getSize() + delta)
+                                );
                                 setColumnSizing((prev) => ({ ...prev, [col.id]: nextSize }));
                               } else if (e.key === "Home" || e.key === "0") {
                                 e.preventDefault();

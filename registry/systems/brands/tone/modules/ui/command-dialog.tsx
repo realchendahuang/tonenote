@@ -80,9 +80,7 @@ export function ToneCommandDialog({
     const matched = items.filter((item) => {
       if (!q) return true;
       const kwText =
-        typeof item.keywords === "string"
-          ? item.keywords
-          : (item.keywords?.join(" ") ?? "");
+        typeof item.keywords === "string" ? item.keywords : (item.keywords?.join(" ") ?? "");
       return (
         item.label.toLowerCase().includes(q) ||
         item.group.toLowerCase().includes(q) ||
@@ -178,134 +176,139 @@ export function ToneCommandDialog({
   const commandBody = (
     <div className="relative z-10 overflow-hidden rounded-[inherit]">
       <ToneGlassSurfaceContext.Provider value={true}>
-      <div className="flex items-center gap-2.5 border-b border-[var(--tone-border-subtle)] px-4 py-3">
-        <ToneIconSearch
-          size={15}
-          active={query.length > 0}
-          className="text-[var(--tone-ink-muted)]"
-        />
-        <input
-          type="text"
-          role="combobox"
-          aria-expanded={open}
-          aria-autocomplete="list"
-          aria-controls={listboxId}
-          aria-activedescendant={activeOptionId}
-          aria-label={resolvedPlaceholder}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={resolvedPlaceholder}
-          autoFocus
-          className="w-full min-w-0 bg-transparent text-[16px] sm:text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)]"
-        />
-        <ToneKbd>ESC</ToneKbd>
-      </div>
-
-      <LayoutGroup id={cmdId}>
-        <div
-          id={listboxId}
-          role="listbox"
-          aria-label={isZh ? "指令列表" : "Command list"}
-          className="tone-scrollbar max-h-72 overflow-y-auto p-1.5"
-        >
-          {grouped.entries.length === 0 ? (
-            <div className="py-10 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
-              {isZh ? "未找到匹配的指令" : "No matching commands"}
-            </div>
-          ) : (
-            grouped.entries.map((entry) => (
-              <div key={entry.group} role="group" aria-label={entry.group} className="mb-1.5 last:mb-0">
-                <div className="px-2.5 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]">
-                  {entry.group}
-                </div>
-                {entry.items.map((item) => {
-                  const flatIdx = indexMap.get(item.id) ?? -1;
-                  const active = flatIdx === safeIndex;
-                  return (
-                    <button
-                      key={item.id}
-                      id={flatIdx >= 0 ? `${cmdId}-opt-${flatIdx}` : undefined}
-                      ref={(el) => {
-                        if (flatIdx >= 0) itemRefs.current[flatIdx] = el;
-                      }}
-                      type="button"
-                      role="option"
-                      tabIndex={-1}
-                      aria-selected={active}
-                      data-tone-cmd-option=""
-                      data-tone-cmd-index={flatIdx}
-                      data-tone-glass-item=""
-                      onMouseDown={(e) => e.preventDefault()}
-                      onMouseEnter={() => {
-                        if (flatIdx >= 0) setActiveIndex(flatIdx);
-                      }}
-                      onClick={() => {
-                        item.onSelect?.();
-                        onClose();
-                      }}
-                      className={toneCn(
-                        "tone-focus relative flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-3 py-2 text-left text-[length:var(--tone-text-caption)] transition-colors",
-                        active ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-secondary)]"
-                      )}
-                    >
-                      {active && (
-                        <motion.span
-                          layoutId={`${cmdId}-active`}
-                          transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
-                          className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-control-track)]"
-                        />
-                      )}
-                      <span className="relative z-10 flex min-w-0 flex-1 items-center gap-2">
-                        {item.icon && (
-                          <span className="inline-flex shrink-0 text-[var(--tone-ink-muted)]">
-                            {item.icon}
-                          </span>
-                        )}
-                        <span className="truncate font-medium">
-                          {renderCommandLabelMatch(item.label, query)}
-                        </span>
-                      </span>
-                      <span className="relative z-10 flex min-w-0 shrink items-center gap-2">
-                        {item.hint && (
-                          <span
-                            style={{ fontFamily: "var(--tone-font-mono)" }}
-                            className="tone-tabular max-w-[180px] truncate text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]"
-                          >
-                            {item.hint}
-                          </span>
-                        )}
-                        {item.shortcut && (
-                          <span className="shrink-0">
-                            <ToneKbd>{item.shortcut}</ToneKbd>
-                          </span>
-                        )}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            ))
-          )}
+        <div className="flex items-center gap-2.5 border-b border-[var(--tone-border-subtle)] px-4 py-3">
+          <ToneIconSearch
+            size={15}
+            active={query.length > 0}
+            className="text-[var(--tone-ink-muted)]"
+          />
+          <input
+            type="text"
+            role="combobox"
+            aria-expanded={open}
+            aria-autocomplete="list"
+            aria-controls={listboxId}
+            aria-activedescendant={activeOptionId}
+            aria-label={resolvedPlaceholder}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={resolvedPlaceholder}
+            autoFocus
+            className="w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
+          />
+          <ToneKbd>ESC</ToneKbd>
         </div>
-      </LayoutGroup>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] px-4 py-2.5 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
-        <span className="inline-flex items-center gap-2.5">
-          <span className="inline-flex items-center gap-1">
-            <ToneKbd>↑↓</ToneKbd>
-            <span>{isZh ? "选择" : "Move"}</span>
+        <LayoutGroup id={cmdId}>
+          <div
+            id={listboxId}
+            role="listbox"
+            aria-label={isZh ? "指令列表" : "Command list"}
+            className="tone-scrollbar max-h-72 overflow-y-auto p-1.5"
+          >
+            {grouped.entries.length === 0 ? (
+              <div className="py-10 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+                {isZh ? "未找到匹配的指令" : "No matching commands"}
+              </div>
+            ) : (
+              grouped.entries.map((entry) => (
+                <div
+                  key={entry.group}
+                  role="group"
+                  aria-label={entry.group}
+                  className="mb-1.5 last:mb-0"
+                >
+                  <div className="px-2.5 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]">
+                    {entry.group}
+                  </div>
+                  {entry.items.map((item) => {
+                    const flatIdx = indexMap.get(item.id) ?? -1;
+                    const active = flatIdx === safeIndex;
+                    return (
+                      <button
+                        key={item.id}
+                        id={flatIdx >= 0 ? `${cmdId}-opt-${flatIdx}` : undefined}
+                        ref={(el) => {
+                          if (flatIdx >= 0) itemRefs.current[flatIdx] = el;
+                        }}
+                        type="button"
+                        role="option"
+                        tabIndex={-1}
+                        aria-selected={active}
+                        data-tone-cmd-option=""
+                        data-tone-cmd-index={flatIdx}
+                        data-tone-glass-item=""
+                        onMouseDown={(e) => e.preventDefault()}
+                        onMouseEnter={() => {
+                          if (flatIdx >= 0) setActiveIndex(flatIdx);
+                        }}
+                        onClick={() => {
+                          item.onSelect?.();
+                          onClose();
+                        }}
+                        className={toneCn(
+                          "tone-focus relative flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-3 py-2 text-left text-[length:var(--tone-text-caption)] transition-colors",
+                          active ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-secondary)]"
+                        )}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId={`${cmdId}-active`}
+                            transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+                            className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-control-track)]"
+                          />
+                        )}
+                        <span className="relative z-10 flex min-w-0 flex-1 items-center gap-2">
+                          {item.icon && (
+                            <span className="inline-flex shrink-0 text-[var(--tone-ink-muted)]">
+                              {item.icon}
+                            </span>
+                          )}
+                          <span className="truncate font-medium">
+                            {renderCommandLabelMatch(item.label, query)}
+                          </span>
+                        </span>
+                        <span className="relative z-10 flex min-w-0 shrink items-center gap-2">
+                          {item.hint && (
+                            <span
+                              style={{ fontFamily: "var(--tone-font-mono)" }}
+                              className="tone-tabular max-w-[180px] truncate text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]"
+                            >
+                              {item.hint}
+                            </span>
+                          )}
+                          {item.shortcut && (
+                            <span className="shrink-0">
+                              <ToneKbd>{item.shortcut}</ToneKbd>
+                            </span>
+                          )}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ))
+            )}
+          </div>
+        </LayoutGroup>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] px-4 py-2.5 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
+          <span className="inline-flex items-center gap-2.5">
+            <span className="inline-flex items-center gap-1">
+              <ToneKbd>↑↓</ToneKbd>
+              <span>{isZh ? "选择" : "Move"}</span>
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <ToneKbd>
+                <CornerDownLeft size={10} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              </ToneKbd>
+              <span>{isZh ? "执行" : "Run"}</span>
+            </span>
           </span>
-          <span className="inline-flex items-center gap-1">
-            <ToneKbd>
-              <CornerDownLeft size={10} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            </ToneKbd>
-            <span>{isZh ? "执行" : "Run"}</span>
+          <span className="tone-tabular text-[length:var(--tone-text-xs)]">
+            {grouped.flat.length} {isZh ? "项" : "items"}
           </span>
-        </span>
-        <span className="tone-tabular text-[length:var(--tone-text-xs)]">
-          {grouped.flat.length} {isZh ? "项" : "items"}
-        </span>
-      </div>
+        </div>
       </ToneGlassSurfaceContext.Provider>
     </div>
   );

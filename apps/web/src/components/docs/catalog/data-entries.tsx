@@ -963,10 +963,10 @@ export function Example() {
     nameZh: "数据表格",
     exportName: "ToneDataTable",
     category: "data",
-    registryItem: "primitives",
+    registryItem: "data-table",
     keywords: ["sort", "filter", "search", "selection", "pagination", "数据表"],
     wideStage: true,
-    code: `import { ToneDataTable } from "@/components/tone/primitives";
+    code: `import { ToneDataTable } from "@/components/ui/data-table";
 
 const rows = [
   { id: "1", name: "@tone/button", version: "2.0.4", size: "2.1 KB" },
@@ -1427,9 +1427,9 @@ export function Example() {
     nameZh: "排版正文",
     exportName: "ToneProse",
     category: "data",
-    registryItem: "primitives",
+    registryItem: "prose",
     keywords: ["typography", "article", "markdown", "reading", "长文排版"],
-    code: `import { ToneProse } from "@/components/tone/primitives";
+    code: `import { ToneProse } from "@/components/ui/prose";
 
 export function Example() {
   return (

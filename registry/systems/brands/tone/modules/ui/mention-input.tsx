@@ -187,7 +187,8 @@ function measureMentionCaretCoords(
   mirror.appendChild(marker);
   document.body.appendChild(mirror);
 
-  const lineHeight = Number.parseFloat(computed.lineHeight) || Number.parseFloat(computed.fontSize) * 1.45 || 20;
+  const lineHeight =
+    Number.parseFloat(computed.lineHeight) || Number.parseFloat(computed.fontSize) * 1.45 || 20;
   const rawLeft = rect.left + marker.offsetLeft - el.scrollLeft;
   const rawTop = rect.top + marker.offsetTop - el.scrollTop;
   mirror.remove();
@@ -345,7 +346,10 @@ export const ToneMentionInput = React.forwardRef<
       const maxHeight = Math.min(idealListH, Math.max(88, availableSpace - headerChromeH));
       const top = flipped
         ? Math.max(padding + headerChromeH + maxHeight, coords.top - 6)
-        : Math.min(window.innerHeight - padding - headerChromeH - 88, coords.top + coords.lineHeight + 6);
+        : Math.min(
+            window.innerHeight - padding - headerChromeH - 88,
+            coords.top + coords.lineHeight + 6
+          );
       setPopupPos({
         left: Math.round(left),
         top: Math.round(top),
@@ -409,8 +413,7 @@ export const ToneMentionInput = React.forwardRef<
     };
   }, [popupOpen, match, updatePopupCoords]);
 
-  const safeActiveIdx =
-    suggestions.length > 0 ? Math.min(activeIdx, suggestions.length - 1) : -1;
+  const safeActiveIdx = suggestions.length > 0 ? Math.min(activeIdx, suggestions.length - 1) : -1;
 
   React.useEffect(() => {
     if (!popupOpen || safeActiveIdx < 0) return;
@@ -644,98 +647,94 @@ export const ToneMentionInput = React.forwardRef<
               >
                 <div className="relative z-10 overflow-hidden rounded-[inherit]">
                   <ToneGlassSurfaceContext.Provider value={true}>
-                  <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-2.5 py-1.5 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
-                    <span className="inline-flex items-center gap-1.5 font-medium text-[var(--tone-ink-muted)]">
-                      {renderMentionTriggerGlyph(match.trigger)}
-                      <span>
-                        {match.query
-                          ? match.query
-                          : isZh
-                            ? "选择联想项"
-                            : "Suggestions"}
+                    <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-2.5 py-1.5 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                      <span className="inline-flex items-center gap-1.5 font-medium text-[var(--tone-ink-muted)]">
+                        {renderMentionTriggerGlyph(match.trigger)}
+                        <span>
+                          {match.query ? match.query : isZh ? "选择联想项" : "Suggestions"}
+                        </span>
                       </span>
-                    </span>
-                    <span className="tone-tabular text-[length:var(--tone-text-2xs)]">
-                      ↑↓ · ↵
-                    </span>
-                  </div>
+                      <span className="tone-tabular text-[length:var(--tone-text-2xs)]">
+                        ↑↓ · ↵
+                      </span>
+                    </div>
 
-                  <div
-                    id={listboxId}
-                    role="listbox"
-                    aria-label={isZh ? "提及建议列表" : "Mention suggestions"}
-                    style={{ maxHeight: popupPos.maxHeight }}
-                    className="tone-scrollbar space-y-0.5 overflow-y-auto p-1"
-                  >
-                    {suggestions.length === 0 ? (
-                      <div className="py-5 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
-                        {resolvedEmpty}
-                      </div>
-                    ) : (
-                      suggestions.map((item, idx) => {
-                        const highlighted = idx === safeActiveIdx;
-                        const prevGroup = idx > 0 ? suggestions[idx - 1]?.group : undefined;
-                        const showGroupHeader = Boolean(item.group && item.group !== prevGroup);
+                    <div
+                      id={listboxId}
+                      role="listbox"
+                      aria-label={isZh ? "提及建议列表" : "Mention suggestions"}
+                      style={{ maxHeight: popupPos.maxHeight }}
+                      className="tone-scrollbar space-y-0.5 overflow-y-auto p-1"
+                    >
+                      {suggestions.length === 0 ? (
+                        <div className="py-5 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                          {resolvedEmpty}
+                        </div>
+                      ) : (
+                        suggestions.map((item, idx) => {
+                          const highlighted = idx === safeActiveIdx;
+                          const prevGroup = idx > 0 ? suggestions[idx - 1]?.group : undefined;
+                          const showGroupHeader = Boolean(item.group && item.group !== prevGroup);
 
-                        return (
-                          <React.Fragment key={`${item.id}-${idx}`}>
-                            {showGroupHeader && (
-                              <div className="px-2 pt-1.5 pb-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-faint)]">
-                                {item.group}
-                              </div>
-                            )}
-                            <button
-                              ref={(el) => {
-                                optionRefs.current[idx] = el;
-                              }}
-                              id={`${listboxId}-opt-${idx}`}
-                              type="button"
-                              role="option"
-                              aria-selected={highlighted}
-                              disabled={item.disabled}
-                              onMouseDown={(e) => e.preventDefault()}
-                              onMouseEnter={() => {
-                                if (!item.disabled) setActiveIdx(idx);
-                              }}
-                              onClick={() => applyMention(item)}
-                              className={toneCn(
-                                "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-instant)]",
-                                highlighted
-                                  ? "bg-[var(--tone-bg-hover)] text-[var(--tone-ink)]"
-                                  : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
-                                item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
+                          return (
+                            <React.Fragment key={`${item.id}-${idx}`}>
+                              {showGroupHeader && (
+                                <div className="px-2 pt-1.5 pb-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-faint)]">
+                                  {item.group}
+                                </div>
                               )}
-                            >
-                              <span className="flex min-w-0 items-center gap-2">
-                                {item.avatar ? (
-                                  <span className="shrink-0">{item.avatar}</span>
-                                ) : item.icon ? (
-                                  <span className="shrink-0 text-[var(--tone-ink-muted)]">
-                                    {item.icon}
-                                  </span>
-                                ) : null}
-                                <span className="min-w-0">
-                                  <span className="block truncate font-medium text-[var(--tone-ink)]">
-                                    {item.label}
-                                  </span>
-                                  {item.description && (
-                                    <span className="block truncate text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
-                                      {item.description}
+                              <button
+                                ref={(el) => {
+                                  optionRefs.current[idx] = el;
+                                }}
+                                id={`${listboxId}-opt-${idx}`}
+                                type="button"
+                                role="option"
+                                aria-selected={highlighted}
+                                disabled={item.disabled}
+                                onMouseDown={(e) => e.preventDefault()}
+                                onMouseEnter={() => {
+                                  if (!item.disabled) setActiveIdx(idx);
+                                }}
+                                onClick={() => applyMention(item)}
+                                className={toneCn(
+                                  "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-instant)]",
+                                  highlighted
+                                    ? "bg-[var(--tone-bg-hover)] text-[var(--tone-ink)]"
+                                    : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                                  item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
+                                )}
+                              >
+                                <span className="flex min-w-0 items-center gap-2">
+                                  {item.avatar ? (
+                                    <span className="shrink-0">{item.avatar}</span>
+                                  ) : item.icon ? (
+                                    <span className="shrink-0 text-[var(--tone-ink-muted)]">
+                                      {item.icon}
                                     </span>
-                                  )}
+                                  ) : null}
+                                  <span className="min-w-0">
+                                    <span className="block truncate font-medium text-[var(--tone-ink)]">
+                                      {item.label}
+                                    </span>
+                                    {item.description && (
+                                      <span className="block truncate text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                                        {item.description}
+                                      </span>
+                                    )}
+                                  </span>
                                 </span>
-                              </span>
-                              {item.meta && (
-                                <span className="shrink-0 text-[length:var(--tone-text-2xs)] text-[var(--tone-ink-faint)]">
-                                  {item.meta}
-                                </span>
-                              )}
-                            </button>
-                          </React.Fragment>
-                        );
-                      })
-                    )}
-                  </div>
+                                {item.meta && (
+                                  <span className="shrink-0 text-[length:var(--tone-text-2xs)] text-[var(--tone-ink-faint)]">
+                                    {item.meta}
+                                  </span>
+                                )}
+                              </button>
+                            </React.Fragment>
+                          );
+                        })
+                      )}
+                    </div>
                   </ToneGlassSurfaceContext.Provider>
                 </div>
               </motion.div>

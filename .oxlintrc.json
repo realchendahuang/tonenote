@@ -17,6 +17,7 @@
   },
   "rules": {
     "react/react-in-jsx-scope": "off",
+    "react/no-unstable-nested-components": ["warn", { "allowAsProps": true }],
     "react/set-state-in-effect": "off",
     "react/refs": "off",
     "react/purity": "off",
@@ -31,6 +32,7 @@
     "typescript/no-unnecessary-type-parameters": "off",
     "typescript/no-unnecessary-type-assertion": "off",
     "unicorn/no-array-sort": "off",
+    "unicorn/no-array-reverse": "off",
     "eslint/no-underscore-dangle": "off",
     "import/no-unassigned-import": "off",
     "oxc/no-async-endpoint-handlers": "off"
@@ -43,7 +45,8 @@
     "packages/core/src/generated/**",
     "apps/web/public/_packs/**",
     "apps/web/public/_r/**",
-    "registry/systems/**"
+    "registry/systems/brands/tone/primitives.tsx",
+    "registry/systems/brands/tone/extensions.tsx"
   ],
   "overrides": [
     {

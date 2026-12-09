@@ -55,7 +55,8 @@ export const ToneBanner = React.forwardRef<HTMLDivElement, ToneBannerProps>(func
   const resolvedTone = tone === "danger" ? "destructive" : tone;
   const palette = {
     neutral: {
-      surface: "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]",
+      surface:
+        "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]",
       titleColor: "var(--tone-ink)",
       defaultIcon: (
         <Info
@@ -67,7 +68,8 @@ export const ToneBanner = React.forwardRef<HTMLDivElement, ToneBannerProps>(func
       ),
     },
     info: {
-      surface: "border-[var(--tone-info-border)] bg-[var(--tone-info-soft)] text-[var(--tone-ink-secondary)]",
+      surface:
+        "border-[var(--tone-info-border)] bg-[var(--tone-info-soft)] text-[var(--tone-ink-secondary)]",
       titleColor: "var(--tone-info-ink)",
       defaultIcon: (
         <Info
@@ -79,7 +81,8 @@ export const ToneBanner = React.forwardRef<HTMLDivElement, ToneBannerProps>(func
       ),
     },
     success: {
-      surface: "border-[var(--tone-success-border)] bg-[var(--tone-success-soft)] text-[var(--tone-ink-secondary)]",
+      surface:
+        "border-[var(--tone-success-border)] bg-[var(--tone-success-soft)] text-[var(--tone-ink-secondary)]",
       titleColor: "var(--tone-success-ink)",
       defaultIcon: (
         <CheckCircle2
@@ -91,7 +94,8 @@ export const ToneBanner = React.forwardRef<HTMLDivElement, ToneBannerProps>(func
       ),
     },
     warning: {
-      surface: "border-[var(--tone-warning-border)] bg-[var(--tone-warning-soft)] text-[var(--tone-ink-secondary)]",
+      surface:
+        "border-[var(--tone-warning-border)] bg-[var(--tone-warning-soft)] text-[var(--tone-ink-secondary)]",
       titleColor: "var(--tone-warning-ink)",
       defaultIcon: (
         <AlertTriangle
@@ -103,7 +107,8 @@ export const ToneBanner = React.forwardRef<HTMLDivElement, ToneBannerProps>(func
       ),
     },
     destructive: {
-      surface: "border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)] text-[var(--tone-ink-secondary)]",
+      surface:
+        "border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)] text-[var(--tone-ink-secondary)]",
       titleColor: "var(--tone-danger-ink)",
       defaultIcon: (
         <AlertCircle
@@ -115,7 +120,8 @@ export const ToneBanner = React.forwardRef<HTMLDivElement, ToneBannerProps>(func
       ),
     },
     ai: {
-      surface: "border-[var(--tone-ai-border)] bg-[var(--tone-ai-soft)] text-[var(--tone-ink-secondary)]",
+      surface:
+        "border-[var(--tone-ai-border)] bg-[var(--tone-ai-soft)] text-[var(--tone-ink-secondary)]",
       titleColor: "var(--tone-ai-ink)",
       defaultIcon: (
         <Sparkles

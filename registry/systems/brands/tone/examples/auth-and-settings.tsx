@@ -109,10 +109,38 @@ const INITIAL_API_KEYS: readonly ApiKeyItem[] = [
 ];
 
 const INITIAL_MEMBERS: readonly MemberItem[] = [
-  { id: "m-1", name: "沈清音", nameEn: "Alex Chen", email: "alex@toneui.dev", role: "owner", status: "online" },
-  { id: "m-2", name: "林知夏", nameEn: "Maya Lin", email: "lin@toneui.dev", role: "admin", status: "online" },
-  { id: "m-3", name: "周明远", nameEn: "Daniel Zhou", email: "zhou@toneui.dev", role: "member", status: "away" },
-  { id: "m-4", name: "苏清禾", nameEn: "Claire Su", email: "su@toneui.dev", role: "member", status: "online" },
+  {
+    id: "m-1",
+    name: "沈清音",
+    nameEn: "Alex Chen",
+    email: "alex@toneui.dev",
+    role: "owner",
+    status: "online",
+  },
+  {
+    id: "m-2",
+    name: "林知夏",
+    nameEn: "Maya Lin",
+    email: "lin@toneui.dev",
+    role: "admin",
+    status: "online",
+  },
+  {
+    id: "m-3",
+    name: "周明远",
+    nameEn: "Daniel Zhou",
+    email: "zhou@toneui.dev",
+    role: "member",
+    status: "away",
+  },
+  {
+    id: "m-4",
+    name: "苏清禾",
+    nameEn: "Claire Su",
+    email: "su@toneui.dev",
+    role: "member",
+    status: "online",
+  },
 ];
 
 const INVOICES = [
@@ -168,9 +196,9 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
   const [quietHours, setQuietHours] = React.useState(false);
   const [sessionMinutes, setSessionMinutes] = React.useState(60);
   const [confirmOpen, setConfirmOpen] = React.useState(false);
-  const [actionSheetKind, setActionSheetKind] = React.useState<"reset" | "signout" | "revoke" | null>(
-    null
-  );
+  const [actionSheetKind, setActionSheetKind] = React.useState<
+    "reset" | "signout" | "revoke" | null
+  >(null);
   const isMobile = useToneIsMobile();
 
   React.useEffect(() => {
@@ -241,7 +269,10 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
     setApiKeys((prev) => [created, ...prev]);
     setRevealedKeyIds((prev) => new Set(prev).add(created.id));
     setNewKeyName("");
-    toast({ title: isZh ? `已生成密钥 ${created.prefix}…` : `Created key ${created.prefix}…`, tone: "success" });
+    toast({
+      title: isZh ? `已生成密钥 ${created.prefix}…` : `Created key ${created.prefix}…`,
+      tone: "success",
+    });
   };
 
   const handleInviteMember = (e: React.FormEvent) => {
@@ -298,7 +329,8 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
       tone: "destructive",
       action: {
         label: isZh ? "撤销" : "Undo",
-        onClick: () => toast({ title: isZh ? "已恢复设备会话" : "Sessions restored", tone: "neutral" }),
+        onClick: () =>
+          toast({ title: isZh ? "已恢复设备会话" : "Sessions restored", tone: "neutral" }),
       },
     });
   }, [isZh, toast]);
@@ -308,11 +340,19 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
     label: string;
     icon: React.ReactNode;
   }> = [
-    { id: "appearance", label: isZh ? "外观" : "Appearance", icon: <SlidersHorizontal size={14} /> },
+    {
+      id: "appearance",
+      label: isZh ? "外观" : "Appearance",
+      icon: <SlidersHorizontal size={14} />,
+    },
     { id: "account", label: isZh ? "账户" : "Account", icon: <User size={14} /> },
     { id: "api-keys", label: "API Keys", icon: <KeyRound size={14} /> },
     { id: "members", label: isZh ? "成员" : "Members", icon: <Users size={14} /> },
-    { id: "billing-security", label: isZh ? "账单与安全" : "Billing & Security", icon: <CreditCard size={14} /> },
+    {
+      id: "billing-security",
+      label: isZh ? "账单与安全" : "Billing & Security",
+      icon: <CreditCard size={14} />,
+    },
   ];
 
   return (
@@ -407,7 +447,9 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                         <span
                           className={[
                             "h-1.5 w-1.5 rounded-full",
-                            row.accent ? "bg-[var(--tone-accent)]" : "bg-[var(--tone-border-strong)]",
+                            row.accent
+                              ? "bg-[var(--tone-accent)]"
+                              : "bg-[var(--tone-border-strong)]",
                           ].join(" ")}
                         />
                         <span>{row.label}</span>
@@ -503,7 +545,10 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                           onClick={() => {
                             setOtp("482910");
                             setOtpError(false);
-                            toast({ title: isZh ? "已填入示例验证码 482910" : "Filled demo code 482910", tone: "info" });
+                            toast({
+                              title: isZh ? "已填入示例验证码 482910" : "Filled demo code 482910",
+                              tone: "info",
+                            });
                           }}
                         >
                           {isZh ? "发送并填入" : "Send code"}
@@ -644,9 +689,21 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                             value={layoutMode}
                             onValueChange={setLayoutMode}
                             options={[
-                              { value: "split", label: isZh ? "默认双栏" : "Split", icon: <Columns2 size={14} /> },
-                              { value: "compact-rail", label: isZh ? "窄侧栏" : "Rail", icon: <LayoutPanelLeft size={14} /> },
-                              { value: "focused", label: isZh ? "聚焦单栏" : "Focused", icon: <PanelTop size={14} /> },
+                              {
+                                value: "split",
+                                label: isZh ? "默认双栏" : "Split",
+                                icon: <Columns2 size={14} />,
+                              },
+                              {
+                                value: "compact-rail",
+                                label: isZh ? "窄侧栏" : "Rail",
+                                icon: <LayoutPanelLeft size={14} />,
+                              },
+                              {
+                                value: "focused",
+                                label: isZh ? "聚焦单栏" : "Focused",
+                                icon: <PanelTop size={14} />,
+                              },
                             ]}
                           />
                         </div>
@@ -661,7 +718,9 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
 
                         <ToneButton
                           variant="ghost"
-                          onClick={() => (isMobile ? setActionSheetKind("reset") : executeResetConfig())}
+                          onClick={() =>
+                            isMobile ? setActionSheetKind("reset") : executeResetConfig()
+                          }
                           className="h-auto min-h-[48px] w-full justify-between rounded-none px-5 py-3 text-left font-medium"
                         >
                           <span className="inline-flex items-center gap-2 text-sm">
@@ -707,7 +766,10 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
 
                       <div className="grid grid-cols-1 gap-4 @xl:grid-cols-2">
                         <div className="space-y-1.5">
-                          <label htmlFor="tone-acc-name" className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
+                          <label
+                            htmlFor="tone-acc-name"
+                            className="block text-xs font-medium text-[var(--tone-ink-secondary)]"
+                          >
                             {isZh ? "显示名称" : "Display Name"}
                           </label>
                           <ToneInput
@@ -720,7 +782,10 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                           />
                         </div>
                         <div className="space-y-1.5">
-                          <label htmlFor="tone-acc-handle" className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
+                          <label
+                            htmlFor="tone-acc-handle"
+                            className="block text-xs font-medium text-[var(--tone-ink-secondary)]"
+                          >
                             {isZh ? "用户名" : "Username"}
                           </label>
                           <ToneInput
@@ -743,7 +808,10 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                           ariaLabel={isZh ? "所属职能" : "Team role"}
                           className="[&_button]:rounded-[var(--tone-radius-md)]"
                           options={[
-                            { value: "engineering", label: isZh ? "产品工程" : "Product Engineering" },
+                            {
+                              value: "engineering",
+                              label: isZh ? "产品工程" : "Product Engineering",
+                            },
                             { value: "design", label: isZh ? "设计系统" : "Design Systems" },
                             { value: "infra", label: isZh ? "基础架构" : "Infrastructure" },
                           ]}
@@ -751,7 +819,10 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                       </div>
 
                       <div className="space-y-1.5">
-                        <label htmlFor="tone-acc-bio" className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
+                        <label
+                          htmlFor="tone-acc-bio"
+                          className="block text-xs font-medium text-[var(--tone-ink-secondary)]"
+                        >
                           {isZh ? "简介" : "Bio"}
                         </label>
                         <ToneTextarea
@@ -795,7 +866,9 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                             value={newKeyName}
                             onChange={(e) => setNewKeyName(e.target.value)}
                             className="rounded-[var(--tone-radius-md)]"
-                            placeholder={isZh ? "输入密钥用途名称，如 Edge CI..." : "Key name, e.g. Edge CI..."}
+                            placeholder={
+                              isZh ? "输入密钥用途名称，如 Edge CI..." : "Key name, e.g. Edge CI..."
+                            }
                           />
                         </div>
                         <ToneButton type="submit" variant="primary" size="md">
@@ -808,7 +881,10 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                         {apiKeys.map((k) => {
                           const revealed = revealedKeyIds.has(k.id);
                           return (
-                            <div key={k.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+                            <div
+                              key={k.id}
+                              className="flex flex-wrap items-center justify-between gap-3 p-4"
+                            >
                               <div className="min-w-0 space-y-1">
                                 <div className="flex items-center gap-2">
                                   <span className="truncate text-sm font-medium text-[var(--tone-ink)]">
@@ -854,7 +930,10 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                                   aria-label={isZh ? "吊销密钥" : "Revoke key"}
                                   onClick={() => {
                                     setApiKeys((prev) => prev.filter((item) => item.id !== k.id));
-                                    toast({ title: isZh ? `已吊销 ${k.name}` : `Revoked ${k.name}`, tone: "warning" });
+                                    toast({
+                                      title: isZh ? `已吊销 ${k.name}` : `Revoked ${k.name}`,
+                                      tone: "warning",
+                                    });
                                   }}
                                 >
                                   <ToneIconTrash size={14} />
@@ -898,42 +977,50 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                         {members.map((m) => {
                           const memberLabel = isZh ? m.name : (m.nameEn ?? m.name);
                           return (
-                          <div key={m.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
-                            <div className="flex min-w-0 items-center gap-3">
-                              <ToneAvatar name={memberLabel} size="sm" status={m.status} />
-                              <div className="min-w-0">
-                                <div className="truncate text-sm font-medium text-[var(--tone-ink)]">
-                                  {memberLabel}
-                                </div>
-                                <div className="truncate font-mono text-xs text-[var(--tone-ink-muted)]">
-                                  {m.email}
+                            <div
+                              key={m.id}
+                              className="flex flex-wrap items-center justify-between gap-3 p-4"
+                            >
+                              <div className="flex min-w-0 items-center gap-3">
+                                <ToneAvatar name={memberLabel} size="sm" status={m.status} />
+                                <div className="min-w-0">
+                                  <div className="truncate text-sm font-medium text-[var(--tone-ink)]">
+                                    {memberLabel}
+                                  </div>
+                                  <div className="truncate font-mono text-xs text-[var(--tone-ink-muted)]">
+                                    {m.email}
+                                  </div>
                                 </div>
                               </div>
-                            </div>
 
-                            <div className="w-32">
-                              <ToneSelect
-                                size="sm"
-                                value={m.role}
-                                className="[&_button]:rounded-[var(--tone-radius-md)]"
-                                onValueChange={(nextRole) => {
-                                  setMembers((prev) =>
-                                    prev.map((item) =>
-                                      item.id === m.id
-                                        ? { ...item, role: nextRole as MemberItem["role"] }
-                                        : item
-                                    )
-                                  );
-                                  toast({ title: isZh ? `已更新 ${memberLabel} 角色` : `Updated ${memberLabel}'s role`, tone: "info" });
-                                }}
-                                options={[
-                                  { value: "owner", label: "Owner" },
-                                  { value: "admin", label: "Admin" },
-                                  { value: "member", label: "Member" },
-                                ]}
-                              />
+                              <div className="w-32">
+                                <ToneSelect
+                                  size="sm"
+                                  value={m.role}
+                                  className="[&_button]:rounded-[var(--tone-radius-md)]"
+                                  onValueChange={(nextRole) => {
+                                    setMembers((prev) =>
+                                      prev.map((item) =>
+                                        item.id === m.id
+                                          ? { ...item, role: nextRole as MemberItem["role"] }
+                                          : item
+                                      )
+                                    );
+                                    toast({
+                                      title: isZh
+                                        ? `已更新 ${memberLabel} 角色`
+                                        : `Updated ${memberLabel}'s role`,
+                                      tone: "info",
+                                    });
+                                  }}
+                                  options={[
+                                    { value: "owner", label: "Owner" },
+                                    { value: "admin", label: "Admin" },
+                                    { value: "member", label: "Member" },
+                                  ]}
+                                />
+                              </div>
                             </div>
-                          </div>
                           );
                         })}
                       </ToneCard>
@@ -954,20 +1041,34 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                           <div>
                             <div className="text-sm font-semibold">Pro Plan · $96/mo</div>
                             <div className="text-xs text-[var(--tone-ink-muted)]">
-                              {isZh ? "本月边缘请求已用 7.4M / 10M" : "7.4M / 10M edge requests used"}
+                              {isZh
+                                ? "本月边缘请求已用 7.4M / 10M"
+                                : "7.4M / 10M edge requests used"}
                             </div>
                           </div>
                           <ToneBadge tone="success" dot>
                             {isZh ? "正常" : "Active"}
                           </ToneBadge>
                         </div>
-                        <ToneProgress value={74} size="sm" showValue label={isZh ? "月度配额" : "Monthly Quota"} />
+                        <ToneProgress
+                          value={74}
+                          size="sm"
+                          showValue
+                          label={isZh ? "月度配额" : "Monthly Quota"}
+                        />
 
                         <div className="divide-y divide-[var(--tone-border-subtle)] border-t border-[var(--tone-border-subtle)] pt-2">
                           {INVOICES.map((inv) => (
-                            <div key={inv.id} className="flex items-center justify-between py-2 text-xs">
-                              <span className="font-mono text-[var(--tone-ink-secondary)]">{inv.id}</span>
-                              <span className="tone-tabular text-[var(--tone-ink-faint)]">{inv.date}</span>
+                            <div
+                              key={inv.id}
+                              className="flex items-center justify-between py-2 text-xs"
+                            >
+                              <span className="font-mono text-[var(--tone-ink-secondary)]">
+                                {inv.id}
+                              </span>
+                              <span className="tone-tabular text-[var(--tone-ink-faint)]">
+                                {inv.date}
+                              </span>
                               <span className="tone-tabular font-medium">{inv.amount}</span>
                               <ToneBadge variant="plain" dot tone="success">
                                 {isZh ? "已付" : "Paid"}
@@ -979,7 +1080,11 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
 
                       <ToneAlert
                         tone="info"
-                        title={isZh ? "Webhook 实时推送已连接 · 3 订阅" : "Live webhooks active · 3 hooks"}
+                        title={
+                          isZh
+                            ? "Webhook 实时推送已连接 · 3 订阅"
+                            : "Live webhooks active · 3 hooks"
+                        }
                       />
 
                       {/* Security Controls */}
@@ -996,10 +1101,15 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                             <ShieldCheck size={14} className="text-[var(--tone-ink-muted)]" />
                             <span>{isZh ? "敏感操作二次确认" : "Confirm destructive actions"}</span>
                           </span>
-                          <ToneSwitch checked={confirmDestructive} onCheckedChange={setConfirmDestructive} />
+                          <ToneSwitch
+                            checked={confirmDestructive}
+                            onCheckedChange={setConfirmDestructive}
+                          />
                         </div>
                         <div className="flex items-center justify-between px-4 py-3.5">
-                          <span className="text-sm font-medium">{isZh ? "夜间静音" : "Quiet hours"}</span>
+                          <span className="text-sm font-medium">
+                            {isZh ? "夜间静音" : "Quiet hours"}
+                          </span>
                           <ToneSwitch checked={quietHours} onCheckedChange={setQuietHours} />
                         </div>
                       </ToneCard>
@@ -1024,7 +1134,9 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                         <ToneButton
                           variant="destructive"
                           size="sm"
-                          onClick={() => (isMobile ? setActionSheetKind("revoke") : setConfirmOpen(true))}
+                          onClick={() =>
+                            isMobile ? setActionSheetKind("revoke") : setConfirmOpen(true)
+                          }
                         >
                           <ToneIconTrash size={13} />
                           <span>{isZh ? "立即注销" : "Revoke all"}</span>

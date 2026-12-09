@@ -86,10 +86,7 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
 
     const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
     const hasError =
-      Boolean(error) ||
-      isAriaInvalid ||
-      Boolean(fieldCtx?.invalid) ||
-      Boolean(inheritedError);
+      Boolean(error) || isAriaInvalid || Boolean(fieldCtx?.invalid) || Boolean(inheritedError);
     const errorMessage =
       typeof error === "string" && error.length > 0
         ? error
@@ -172,7 +169,10 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                   itemDisabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                 )}
               >
-                <BaseCheckbox.Indicator keepMounted className="inline-flex items-center justify-center">
+                <BaseCheckbox.Indicator
+                  keepMounted
+                  className="inline-flex items-center justify-center"
+                >
                   <svg viewBox="0 0 16 16" fill="none" className="h-3 w-3" aria-hidden="true">
                     <path
                       d="M3.5 8.5L6.5 11.5L12.5 4.5"
