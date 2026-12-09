@@ -9,7 +9,7 @@ import {
   TONE_PAGE_TRAVEL,
   TONE_REDUCED_TRANSITION,
 } from "../motion-tokens";
-import { useReducedMotion } from "../portal";
+import { useReducedMotion, useToneInstantMotion } from "../portal";
 
 export type TonePageTransitionKind = "sibling" | "forward" | "back" | "fade" | "none";
 
@@ -107,9 +107,14 @@ export function startToneViewTransition(
  */
 export function useToneViewTransition() {
   const reduced = useReducedMotion();
-  const isSupported =
-    typeof document !== "undefined" &&
-    typeof (document as ViewTransitionDocument).startViewTransition === "function";
+  const [isSupported, setIsSupported] = React.useState(false);
+
+  React.useEffect(() => {
+    setIsSupported(
+      typeof document !== "undefined" &&
+        typeof (document as ViewTransitionDocument).startViewTransition === "function"
+    );
+  }, []);
 
   const start = React.useCallback(
     (
@@ -157,13 +162,14 @@ export function TonePageTransition({
   children,
 }: TonePageTransitionProps) {
   const reduced = useReducedMotion();
+  const instant = useToneInstantMotion();
   const isFirstRender = React.useRef(true);
 
   React.useEffect(() => {
     isFirstRender.current = false;
   }, []);
 
-  if (kind === "none") {
+  if (kind === "none" || instant) {
     return (
       <div
         className={toneCn("min-w-0", className)}

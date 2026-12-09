@@ -20,6 +20,7 @@ import {
   TONE_SPRING_SNAPPY,
   ToneGlass,
   ToneGlassSurfaceContext,
+  ToneGlassTierContext,
   TonePortal,
   isImeComposing,
   toneCn,
@@ -27,6 +28,7 @@ import {
   triggerToneSound,
   useDialogA11y,
   useReducedMotion,
+  useToneGlassContext,
   useToneLocale,
 } from "../primitives";
 
@@ -104,7 +106,8 @@ export function ToneFluidTray({
   const activeLocale = useToneLocale(locale);
   const isZh = activeLocale === "zh";
   const reduced = useReducedMotion();
-  const insideGlass = React.useContext(ToneGlassSurfaceContext);
+  const glassCtx = useToneGlassContext();
+  const insideGlass = glassCtx.insideGlass;
 
   const effectiveSurface: ToneFluidTraySurface = insideGlass ? "solid" : surface;
   const isFloating = placement !== "inline";
@@ -117,16 +120,27 @@ export function ToneFluidTray({
   const measureRef = React.useRef<HTMLDivElement | null>(null);
   const [measuredHeight, setMeasuredHeight] = React.useState<number | null>(null);
   const hasMeasuredRef = React.useRef(false);
+  const [portalActive, setPortalActive] = React.useState(open);
 
-  const prevViewKeyRef = React.useRef(viewKey);
+  if (open && !portalActive) {
+    setPortalActive(true);
+  }
+
   const directionRef = React.useRef<1 | -1>(1);
-  const [navDirection, setNavDirection] = React.useState<1 | -1>(1);
+  const [dirState, setDirState] = React.useState<{ key: string; dir: 1 | -1 }>({
+    key: viewKey,
+    dir: 1,
+  });
+  if (dirState.key !== viewKey) {
+    setDirState({ key: viewKey, dir: directionRef.current });
+    directionRef.current = 1;
+  }
+  const activeDir = dirState.dir;
 
+  const prevViewKeyEffectRef = React.useRef(viewKey);
   React.useEffect(() => {
-    if (prevViewKeyRef.current !== viewKey) {
-      prevViewKeyRef.current = viewKey;
-      setNavDirection(directionRef.current);
-      directionRef.current = 1;
+    if (prevViewKeyEffectRef.current !== viewKey) {
+      prevViewKeyEffectRef.current = viewKey;
       if (open) {
         triggerToneHaptic("selection");
         triggerToneSound("pop");
@@ -179,107 +193,118 @@ export function ToneFluidTray({
 
   const hasHeader = Boolean(title || subtitle || onBack || shouldShowClose);
 
+  const nextGlassTier = effectiveSurface === "glass" ? "floating" : glassCtx.tier;
+  const viewVariants = React.useMemo(
+    () => ({
+      enter: (dir: 1 | -1) => (reduced ? { opacity: 0 } : { opacity: 0, x: dir * 14 }),
+      center: { opacity: 1, x: 0 },
+      exit: (dir: 1 | -1) =>
+        reduced
+          ? { opacity: 0 }
+          : {
+              opacity: 0,
+              x: dir * -12,
+              transition: { duration: 0.12, ease: TONE_EASE_OUT },
+            },
+    }),
+    [reduced]
+  );
+
   const innerBody = (
-    <ToneGlassSurfaceContext.Provider value={effectiveSurface === "glass" || insideGlass}>
-      <motion.div
-        animate={measuredHeight !== null ? { height: measuredHeight } : undefined}
-        initial={false}
-        transition={
-          reduced || !hasMeasuredRef.current
-            ? { duration: 0.08, ease: TONE_EASE_OUT }
-            : TONE_SPRING_FLUID
-        }
-        className="overflow-hidden"
-      >
-        <div ref={measureRef} className={toneCn("p-5", showDragHandle && "pt-2.5", contentClassName)}>
-          {showDragHandle && (
-            <div
-              aria-hidden="true"
-              className="mb-3 flex touch-none justify-center py-1 select-none"
-            >
-              <span
-                style={{
-                  width: "var(--tone-sheet-handle-w, 36px)",
-                  height: "var(--tone-sheet-handle-h, 4px)",
-                }}
-                className="rounded-full bg-[var(--tone-border-strong)]"
-              />
-            </div>
-          )}
-          {hasHeader && (
-            <div className="mb-4 flex items-start justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-2">
-                {onBack && (
+    <ToneGlassTierContext.Provider value={nextGlassTier}>
+      <ToneGlassSurfaceContext.Provider value={effectiveSurface === "glass" || insideGlass}>
+        <motion.div
+          animate={measuredHeight !== null ? { height: measuredHeight } : undefined}
+          initial={false}
+          transition={
+            reduced || !hasMeasuredRef.current
+              ? { duration: 0.08, ease: TONE_EASE_OUT }
+              : TONE_SPRING_FLUID
+          }
+          className="overflow-hidden"
+        >
+          <div ref={measureRef} className={toneCn("p-5", showDragHandle && "pt-2.5", contentClassName)}>
+            {showDragHandle && (
+              <div
+                aria-hidden="true"
+                className="mb-3 flex touch-none justify-center py-1 select-none"
+              >
+                <span
+                  style={{
+                    width: "var(--tone-sheet-handle-w, 36px)",
+                    height: "var(--tone-sheet-handle-h, 4px)",
+                  }}
+                  className="rounded-full bg-[var(--tone-border-strong)]"
+                />
+              </div>
+            )}
+            {hasHeader && (
+              <div className="mb-4 flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-2">
+                  {onBack && (
+                    <button
+                      type="button"
+                      onClick={handleBack}
+                      aria-label={backLabel ?? (isZh ? "返回" : "Back")}
+                      className="tone-focus tone-tactile-bevel inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
+                    >
+                      <ChevronLeft size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    </button>
+                  )}
+                  {(title || subtitle) && (
+                    <div className="min-w-0">
+                      {title && (
+                        <h3
+                          style={{ fontSize: "var(--tone-text-base)" }}
+                          className="truncate font-semibold tracking-[-0.015em] text-[var(--tone-ink)]"
+                        >
+                          {title}
+                        </h3>
+                      )}
+                      {subtitle && (
+                        <p
+                          style={{ fontSize: "var(--tone-text-xs)" }}
+                          className="mt-0.5 truncate text-[var(--tone-ink-muted)]"
+                        >
+                          {subtitle}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {shouldShowClose && (
                   <button
                     type="button"
-                    data-tone-glass-item=""
-                    onClick={handleBack}
-                    aria-label={backLabel ?? (isZh ? "返回" : "Back")}
-                    className="tone-focus tone-tactile-bevel inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
+                    onClick={handleClose}
+                    aria-label={isZh ? "关闭" : "Close"}
+                    className="tone-focus inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   >
-                    <ChevronLeft size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    <X size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
                 )}
-                {(title || subtitle) && (
-                  <div className="min-w-0">
-                    {title && (
-                      <h3
-                        style={{ fontSize: "var(--tone-text-base)" }}
-                        className="truncate font-semibold tracking-[-0.015em] text-[var(--tone-ink)]"
-                      >
-                        {title}
-                      </h3>
-                    )}
-                    {subtitle && (
-                      <p
-                        style={{ fontSize: "var(--tone-text-xs)" }}
-                        className="mt-0.5 truncate text-[var(--tone-ink-muted)]"
-                      >
-                        {subtitle}
-                      </p>
-                    )}
-                  </div>
-                )}
               </div>
+            )}
 
-              {shouldShowClose && (
-                <button
-                  type="button"
-                  data-tone-glass-item=""
-                  onClick={handleClose}
-                  aria-label={isZh ? "关闭" : "Close"}
-                  className="tone-focus inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+            <div className="relative">
+              <AnimatePresence mode="popLayout" initial={false} custom={activeDir}>
+                <motion.div
+                  key={viewKey}
+                  custom={activeDir}
+                  variants={viewVariants}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={reduced ? { duration: 0.1 } : { duration: 0.2, ease: TONE_EASE_OUT }}
                 >
-                  <X size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                </button>
-              )}
+                  {children}
+                </motion.div>
+              </AnimatePresence>
             </div>
-          )}
-
-          <div className="relative">
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.div
-                key={viewKey}
-                initial={reduced ? { opacity: 0 } : { opacity: 0, x: navDirection * 14 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={
-                  reduced
-                    ? { opacity: 0 }
-                    : {
-                        opacity: 0,
-                        x: navDirection * -12,
-                        transition: { duration: 0.12, ease: TONE_EASE_OUT },
-                      }
-                }
-                transition={reduced ? { duration: 0.1 } : { duration: 0.2, ease: TONE_EASE_OUT }}
-              >
-                {children}
-              </motion.div>
-            </AnimatePresence>
           </div>
-        </div>
-      </motion.div>
-    </ToneGlassSurfaceContext.Provider>
+        </motion.div>
+      </ToneGlassSurfaceContext.Provider>
+    </ToneGlassTierContext.Provider>
   );
 
   const surfaceShell =
@@ -288,7 +313,6 @@ export function ToneFluidTray({
         preset="dialog"
         tone={glassTone}
         frost={frost}
-        data-tone-glass-skip=""
         className={toneCn("w-full rounded-[var(--tone-radius-xl)]", className)}
       >
         <div className="overflow-hidden rounded-[var(--tone-radius-xl)]">{innerBody}</div>
@@ -332,15 +356,16 @@ export function ToneFluidTray({
     );
   }
 
+  if (!open && !portalActive) return null;
+
   return (
     <TonePortal viewport>
-      <AnimatePresence>
+      <AnimatePresence onExitComplete={() => setPortalActive(false)}>
         {open && (
           <div
             role="dialog"
             aria-modal="true"
             aria-label={typeof title === "string" ? title : isZh ? "流体操作托盘" : "Fluid action tray"}
-            data-tone-glass-skip=""
             style={{ zIndex: stack.zIndex }}
             className={toneCn(
               "fixed inset-0 flex justify-center px-4",
@@ -351,7 +376,6 @@ export function ToneFluidTray({
           >
             <motion.div
               aria-hidden="true"
-              data-tone-glass-skip=""
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -721,7 +745,6 @@ export function ToneDynamicPill({
             interactive={!reduced}
             frost={frost}
             tone={glassTone}
-            data-tone-glass-skip=""
             className={toneCn(
               "relative",
               isExpanded ? "rounded-[var(--tone-radius-xl)]" : "rounded-[var(--tone-radius-lg)]"
@@ -744,7 +767,6 @@ export function ToneDynamicPill({
               <button
                 type="button"
                 disabled={!canExpand}
-                data-tone-glass-item={canExpand ? "" : undefined}
                 aria-expanded={canExpand ? isExpanded : undefined}
                 aria-label={
                   canExpand
@@ -812,7 +834,6 @@ export function ToneDynamicPill({
                   </span>
                   <button
                     type="button"
-                    data-tone-glass-item=""
                     onClick={() => selectQueueIndex(activeQueueIndex - 1)}
                     aria-label={isZh ? "上一个任务" : "Previous task"}
                     className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
@@ -821,7 +842,6 @@ export function ToneDynamicPill({
                   </button>
                   <button
                     type="button"
-                    data-tone-glass-item=""
                     onClick={() => selectQueueIndex(activeQueueIndex + 1)}
                     aria-label={isZh ? "下一个任务" : "Next task"}
                     className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
@@ -946,7 +966,6 @@ export function ToneDynamicPill({
                               <button
                                 key={item.id}
                                 type="button"
-                                data-tone-glass-item=""
                                 onClick={() => selectQueueIndex(idx)}
                                 className={toneCn(
                                   "tone-focus flex w-full cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] border px-2 py-1.5 text-left transition-colors duration-[var(--tone-dur-micro)]",
@@ -1009,7 +1028,6 @@ export function ToneDynamicPill({
   return (
     <TonePortal viewport>
       <div
-        data-tone-glass-skip=""
         className={toneCn(
           "pointer-events-none fixed inset-x-0 z-[var(--tone-z-toast)] flex justify-center px-4",
           position === "top"
@@ -1097,8 +1115,13 @@ export function ToneSelectionToolbar({
   const toolbarRef = React.useRef<HTMLDivElement | null>(null);
   const inlineInputRef = React.useRef<HTMLInputElement | null>(null);
   const [coords, setCoords] = React.useState<SelectionCoords | null>(null);
+  const [portalActive, setPortalActive] = React.useState(false);
   const [activeInputAction, setActiveInputAction] = React.useState<ToneSelectionAction | null>(null);
   const [inputValue, setInputValue] = React.useState("");
+
+  if (coords && !portalActive) {
+    setPortalActive(true);
+  }
 
   const activeInputActionRef = React.useRef<ToneSelectionAction | null>(null);
   activeInputActionRef.current = activeInputAction;
@@ -1160,6 +1183,9 @@ export function ToneSelectionToolbar({
     setCoords({ left: Math.round(clampedLeft), top: Math.round(clampedTop), placement, text });
   }, [disabled, containerRef, minLength, offset, actions.length]);
 
+  const isToolbarOpen = coords !== null;
+
+  // Selection discovery listeners (only lightweight selection/pointer/key triggers while idle)
   React.useEffect(() => {
     if (disabled || typeof document === "undefined") {
       setCoords(null);
@@ -1167,6 +1193,29 @@ export function ToneSelectionToolbar({
       setInputValue("");
       return;
     }
+
+    let rafId = 0;
+    const schedule = () => {
+      if (activeInputActionRef.current) return;
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(computeSelection);
+    };
+
+    document.addEventListener("selectionchange", schedule);
+    document.addEventListener("mouseup", schedule);
+    document.addEventListener("keyup", schedule);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      document.removeEventListener("selectionchange", schedule);
+      document.removeEventListener("mouseup", schedule);
+      document.removeEventListener("keyup", schedule);
+    };
+  }, [disabled, computeSelection]);
+
+  // Active viewport reposition & dismiss listeners (attached ONLY while toolbar is visible)
+  React.useEffect(() => {
+    if (disabled || !isToolbarOpen || typeof document === "undefined") return;
 
     let rafId = 0;
     const schedule = () => {
@@ -1189,7 +1238,7 @@ export function ToneSelectionToolbar({
       }
     };
 
-    const onMouseDownOutside = (e: MouseEvent) => {
+    const onPointerDownOutside = (e: Event) => {
       if (!activeInputActionRef.current) return;
       const target = e.target as Node | null;
       if (toolbarRef.current && target && toolbarRef.current.contains(target)) return;
@@ -1198,25 +1247,19 @@ export function ToneSelectionToolbar({
       setCoords(null);
     };
 
-    document.addEventListener("selectionchange", schedule);
-    document.addEventListener("mouseup", schedule);
-    document.addEventListener("keyup", schedule);
-    document.addEventListener("mousedown", onMouseDownOutside);
+    document.addEventListener("pointerdown", onPointerDownOutside);
     window.addEventListener("resize", schedule, { passive: true });
     window.addEventListener("scroll", schedule, { capture: true, passive: true });
     window.addEventListener("keydown", onKeyDown);
 
     return () => {
       cancelAnimationFrame(rafId);
-      document.removeEventListener("selectionchange", schedule);
-      document.removeEventListener("mouseup", schedule);
-      document.removeEventListener("keyup", schedule);
-      document.removeEventListener("mousedown", onMouseDownOutside);
+      document.removeEventListener("pointerdown", onPointerDownOutside);
       window.removeEventListener("resize", schedule);
       window.removeEventListener("scroll", schedule, true);
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [disabled, computeSelection]);
+  }, [disabled, isToolbarOpen, computeSelection]);
 
   // Focus inline input once morphed open
   React.useEffect(() => {
@@ -1257,202 +1300,198 @@ export function ToneSelectionToolbar({
     }
   }, [activeInputAction, coords, inputValue, onAction, clearOnAction]);
 
-  const floatingBar = (
-    <TonePortal viewport>
-      <AnimatePresence>
-        {coords && (
-          <motion.div
-            ref={toolbarRef}
-            layout={!reduced}
-            role="toolbar"
-            aria-label={isZh ? "文本选区快捷操作" : "Text selection actions"}
-            style={{
-              position: "fixed",
-              left: coords.left,
-              top: coords.top,
-            }}
-            initial={
-              reduced
-                ? { opacity: 0 }
-                : { opacity: 0, y: coords.placement === "top" ? 5 : -5, scale: 0.96 }
-            }
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={
-              reduced
-                ? { opacity: 0 }
-                : {
-                    opacity: 0,
-                    y: coords.placement === "top" ? 4 : -4,
-                    scale: 0.96,
-                    transition: { duration: 0.11, ease: TONE_EASE_OUT },
-                  }
-            }
-            transition={reduced ? { duration: 0.08 } : TONE_SPRING_SNAPPY}
-            onMouseDown={(e) => {
-              // Keep browser text selection alive until action fires, while allowing inline input focus
-              const target = e.target as HTMLElement | null;
-              if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) {
-                return;
+  const floatingBar =
+    coords || portalActive ? (
+      <TonePortal viewport>
+        <AnimatePresence onExitComplete={() => setPortalActive(false)}>
+          {coords && (
+            <motion.div
+              ref={toolbarRef}
+              layout={!reduced}
+              role="toolbar"
+              aria-label={isZh ? "文本选区快捷操作" : "Text selection actions"}
+              style={{
+                position: "fixed",
+                left: coords.left,
+                top: coords.top,
+              }}
+              initial={
+                reduced
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: coords.placement === "top" ? 5 : -5, scale: 0.96 }
               }
-              e.preventDefault();
-            }}
-            data-tone-glass-skip=""
-            className="z-[var(--tone-z-popover)]"
-          >
-            <ToneGlass
-              preset="pill"
-              interactive={!reduced}
-              frost={frost}
-              tone={glassTone}
-              data-tone-glass-skip=""
-              className="flex items-center gap-0.5 rounded-[var(--tone-radius-md)] p-1"
-            >
-              <AnimatePresence mode="wait" initial={false}>
-                {activeInputAction?.inlineInput ? (
-                  <motion.div
-                    key={`inline-input-${activeInputAction.id}`}
-                    initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={
-                      reduced
-                        ? { opacity: 0 }
-                        : { opacity: 0, scale: 0.96, transition: { duration: 0.09 } }
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={
+                reduced
+                  ? { opacity: 0 }
+                  : {
+                      opacity: 0,
+                      y: coords.placement === "top" ? 4 : -4,
+                      scale: 0.96,
+                      transition: { duration: 0.11, ease: TONE_EASE_OUT },
                     }
-                    transition={reduced ? { duration: 0.06 } : TONE_SPRING_SNAPPY}
-                    className="flex items-center gap-1.5 pr-0.5"
-                  >
-                    <button
-                      type="button"
-                      data-tone-glass-item=""
-                      onClick={() => {
-                        triggerToneSound("tick");
-                        setActiveInputAction(null);
-                        setInputValue("");
-                      }}
-                      aria-label={isZh ? "返回操作条" : "Back to actions"}
-                      className="tone-focus inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              }
+              transition={reduced ? { duration: 0.08 } : TONE_SPRING_SNAPPY}
+              onMouseDown={(e) => {
+                // Keep browser text selection alive until action fires, while allowing inline input focus
+                const target = e.target as HTMLElement | null;
+                if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) {
+                  return;
+                }
+                e.preventDefault();
+              }}
+              className="z-[var(--tone-z-popover)]"
+            >
+              <ToneGlass
+                preset="pill"
+                interactive={!reduced}
+                frost={frost}
+                tone={glassTone}
+                className="flex items-center gap-0.5 rounded-[var(--tone-radius-md)] p-1"
+              >
+                <AnimatePresence mode="wait" initial={false}>
+                  {activeInputAction?.inlineInput ? (
+                    <motion.div
+                      key={`inline-input-${activeInputAction.id}`}
+                      initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={
+                        reduced
+                          ? { opacity: 0 }
+                          : { opacity: 0, scale: 0.96, transition: { duration: 0.09 } }
+                      }
+                      transition={reduced ? { duration: 0.06 } : TONE_SPRING_SNAPPY}
+                      className="flex items-center gap-1.5 pr-0.5"
                     >
-                      <ArrowLeft size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                    </button>
-
-                    {activeInputAction.icon && (
-                      <span className="shrink-0 text-[var(--tone-accent-ink)]">
-                        {activeInputAction.icon}
-                      </span>
-                    )}
-
-                    <input
-                      ref={inlineInputRef}
-                      type="text"
-                      value={inputValue}
-                      onChange={(e) => setInputValue(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (isImeComposing(e)) return;
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          handleSubmitInlineInput();
-                        } else if (e.key === "Escape") {
-                          e.preventDefault();
-                          e.stopPropagation();
+                      <button
+                        type="button"
+                        onClick={() => {
                           triggerToneSound("tick");
                           setActiveInputAction(null);
                           setInputValue("");
-                        }
-                      }}
-                      placeholder={
-                        activeInputAction.inlineInput.placeholder ??
-                        (isZh ? `输入${activeInputAction.label}指令...` : `${activeInputAction.label}...`)
-                      }
-                      style={{ fontSize: "var(--tone-text-xs)" }}
-                      className="h-7 w-[200px] bg-transparent px-1 text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-faint)] focus:outline-none sm:w-[240px]"
-                    />
+                        }}
+                        aria-label={isZh ? "返回操作条" : "Back to actions"}
+                        className="tone-focus inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                      >
+                        <ArrowLeft size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                      </button>
 
-                    <button
-                      type="button"
-                      disabled={!inputValue.trim()}
-                      data-tone-glass-item=""
-                      onClick={handleSubmitInlineInput}
-                      style={{ fontSize: "var(--tone-text-xs)" }}
-                      className={toneCn(
-                        "tone-focus inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-2.5 font-medium whitespace-nowrap text-[var(--tone-ink-on-primary)] transition-opacity duration-[var(--tone-dur-micro)]",
-                        !inputValue.trim() && "cursor-not-allowed opacity-40"
+                      {activeInputAction.icon && (
+                        <span className="shrink-0 text-[var(--tone-accent-ink)]">
+                          {activeInputAction.icon}
+                        </span>
                       )}
-                    >
-                      <span>
-                        {activeInputAction.inlineInput.submitLabel ?? (isZh ? "发送" : "Apply")}
-                      </span>
-                      <CornerDownLeft size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                    </button>
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="selection-actions"
-                    initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={
-                      reduced
-                        ? { opacity: 0 }
-                        : { opacity: 0, scale: 0.97, transition: { duration: 0.08 } }
-                    }
-                    transition={reduced ? { duration: 0.06 } : TONE_SPRING_SNAPPY}
-                    className="flex items-center gap-0.5"
-                  >
-                    {actions.map((action) => (
-                      <React.Fragment key={action.id}>
-                        {action.dividerBefore && (
-                          <span
-                            aria-hidden="true"
-                            className="mx-0.5 h-4 w-px bg-[var(--tone-border)]"
-                          />
-                        )}
-                        <button
-                          type="button"
-                          disabled={action.disabled}
-                          data-tone-glass-item=""
-                          onClick={() => {
-                            if (action.disabled) return;
-                            triggerToneHaptic("selection");
+
+                      <input
+                        ref={inlineInputRef}
+                        type="text"
+                        value={inputValue}
+                        onChange={(e) => setInputValue(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (isImeComposing(e)) return;
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            handleSubmitInlineInput();
+                          } else if (e.key === "Escape") {
+                            e.preventDefault();
+                            e.stopPropagation();
                             triggerToneSound("tick");
-                            if (action.inlineInput) {
-                              setInputValue("");
-                              setActiveInputAction(action);
-                              return;
-                            }
-                            action.onSelect?.(coords.text);
-                            onAction?.(action.id, coords.text);
-                            if (clearOnAction && typeof window !== "undefined") {
-                              window.getSelection()?.removeAllRanges();
-                              setCoords(null);
-                            }
-                          }}
-                          style={{ fontSize: "var(--tone-text-xs)" }}
-                          className={toneCn(
-                            "tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2.5 font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
-                            action.destructive
-                              ? "text-[var(--tone-danger-ink)] hover:bg-[var(--tone-danger-soft)]"
-                              : "text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]",
-                            action.disabled && "cursor-not-allowed opacity-45"
+                            setActiveInputAction(null);
+                            setInputValue("");
+                          }
+                        }}
+                        placeholder={
+                          activeInputAction.inlineInput.placeholder ??
+                          (isZh ? `输入${activeInputAction.label}指令...` : `${activeInputAction.label}...`)
+                        }
+                        style={{ fontSize: "var(--tone-text-xs)" }}
+                        className="h-7 w-[200px] bg-transparent px-1 text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-faint)] focus:outline-none sm:w-[240px]"
+                      />
+
+                      <button
+                        type="button"
+                        disabled={!inputValue.trim()}
+                        onClick={handleSubmitInlineInput}
+                        style={{ fontSize: "var(--tone-text-xs)" }}
+                        className={toneCn(
+                          "tone-focus inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-2.5 font-medium whitespace-nowrap text-[var(--tone-ink-on-primary)] transition-opacity duration-[var(--tone-dur-micro)]",
+                          !inputValue.trim() && "cursor-not-allowed opacity-40"
+                        )}
+                      >
+                        <span>
+                          {activeInputAction.inlineInput.submitLabel ?? (isZh ? "发送" : "Apply")}
+                        </span>
+                        <CornerDownLeft size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                      </button>
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="selection-actions"
+                      initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={
+                        reduced
+                          ? { opacity: 0 }
+                          : { opacity: 0, scale: 0.97, transition: { duration: 0.08 } }
+                      }
+                      transition={reduced ? { duration: 0.06 } : TONE_SPRING_SNAPPY}
+                      className="flex items-center gap-0.5"
+                    >
+                      {actions.map((action) => (
+                        <React.Fragment key={action.id}>
+                          {action.dividerBefore && (
+                            <span
+                              aria-hidden="true"
+                              className="mx-0.5 h-4 w-px bg-[var(--tone-border)]"
+                            />
                           )}
-                        >
-                          {action.icon && <span className="shrink-0">{action.icon}</span>}
-                          <span>{action.label}</span>
-                          {action.shortcut && (
-                            <span className="ml-0.5 font-mono text-[length:var(--tone-text-2xs)] text-[var(--tone-ink-faint)]">
-                              {action.shortcut}
-                            </span>
-                          )}
-                        </button>
-                      </React.Fragment>
-                    ))}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </ToneGlass>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </TonePortal>
-  );
+                          <button
+                            type="button"
+                            disabled={action.disabled}
+                            onClick={() => {
+                              if (action.disabled) return;
+                              triggerToneHaptic("selection");
+                              triggerToneSound("tick");
+                              if (action.inlineInput) {
+                                setInputValue("");
+                                setActiveInputAction(action);
+                                return;
+                              }
+                              action.onSelect?.(coords.text);
+                              onAction?.(action.id, coords.text);
+                              if (clearOnAction && typeof window !== "undefined") {
+                                window.getSelection()?.removeAllRanges();
+                                setCoords(null);
+                              }
+                            }}
+                            style={{ fontSize: "var(--tone-text-xs)" }}
+                            className={toneCn(
+                              "tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2.5 font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                              action.destructive
+                                ? "text-[var(--tone-danger-ink)] hover:bg-[var(--tone-danger-soft)]"
+                                : "text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]",
+                              action.disabled && "cursor-not-allowed opacity-45"
+                            )}
+                          >
+                            {action.icon && <span className="shrink-0">{action.icon}</span>}
+                            <span>{action.label}</span>
+                            {action.shortcut && (
+                              <span className="ml-0.5 font-mono text-[length:var(--tone-text-2xs)] text-[var(--tone-ink-faint)]">
+                                {action.shortcut}
+                              </span>
+                            )}
+                          </button>
+                        </React.Fragment>
+                      ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </ToneGlass>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </TonePortal>
+    ) : null;
 
   if (containerRef && children === undefined) {
     return floatingBar;

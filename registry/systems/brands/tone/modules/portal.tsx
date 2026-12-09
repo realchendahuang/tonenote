@@ -82,19 +82,35 @@ const TONE_HAPTIC_PATTERNS: Record<ToneHapticKind, number | number[]> = {
 };
 
 /**
+ * Synchronously checks whether `<html data-tone-motion="instant">` is active.
+ */
+export function isToneInstantMotion(): boolean {
+  return (
+    typeof document !== "undefined" &&
+    document.documentElement.getAttribute("data-tone-motion") === "instant"
+  );
+}
+
+/**
+ * Synchronously checks whether reduced or instant motion is active (`prefers-reduced-motion: reduce`
+ * or `<html data-tone-motion="instant">`).
+ */
+export function isToneMotionReduced(): boolean {
+  if (isToneInstantMotion()) return true;
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/**
  * Tactile haptic feedback helper for touch devices.
- * SSR-safe, respects `prefers-reduced-motion: reduce`, and silently no-ops when unsupported.
+ * SSR-safe, respects `prefers-reduced-motion: reduce` & `data-tone-motion="instant"`,
+ * and silently no-ops when unsupported.
  */
 export function triggerToneHaptic(kind: ToneHapticKind = "selection"): void {
   if (typeof window === "undefined" || typeof navigator === "undefined") return;
   if (typeof navigator.vibrate !== "function") return;
   try {
-    if (
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
+    if (isToneMotionReduced()) return;
     navigator.vibrate(TONE_HAPTIC_PATTERNS[kind] ?? TONE_HAPTIC_PATTERNS.selection);
   } catch {
     // Ignore browser autoplay/permission restrictions on vibration API
@@ -102,10 +118,12 @@ export function triggerToneHaptic(kind: ToneHapticKind = "selection"): void {
 }
 
 const TONE_INHERITED_DATA_ATTRS = [
-  "data-tone-accent",
   "data-tone-surface",
   "data-tone-glass-clarity",
   "data-tone-mode",
+  "data-tone-density",
+  "data-tone-font-size",
+  "data-tone-motion",
 ] as const;
 
 const TONE_SCOPE_ROOT_DATA_ATTRS = [
@@ -117,6 +135,116 @@ const TONE_SCOPE_ROOT_DATA_ATTRS = [
 ] as const;
 
 const TONE_SCOPE_ROOT_CLASSES = ["dark", "tn-prose-cjk"] as const;
+
+const TONE_THEME_ATTR_FILTER: string[] = Array.from(
+  new Set([...TONE_INHERITED_DATA_ATTRS, ...TONE_SCOPE_ROOT_DATA_ATTRS, "class"])
+);
+const TONE_THEME_ROOT_ATTR_FILTER: string[] = [...TONE_THEME_ATTR_FILTER, "style"];
+
+/* Shared singleton MutationObserver for TonePortal / useToneBasePortal theme-scope sync.
+ * Avoids N observers watching `style` on every animated intermediate ancestor. */
+let toneThemeObserver: MutationObserver | null = null;
+const toneThemeSubscribers = new Set<() => void>();
+const toneThemeObservedCounts = new Map<HTMLElement, number>();
+let toneThemeFlushScheduled = false;
+
+function flushToneThemeSubscribers() {
+  toneThemeFlushScheduled = false;
+  toneThemeSubscribers.forEach((fn) => fn());
+}
+
+function scheduleToneThemeFlush() {
+  if (toneThemeFlushScheduled || toneThemeSubscribers.size === 0) return;
+  toneThemeFlushScheduled = true;
+  if (typeof queueMicrotask === "function") {
+    queueMicrotask(flushToneThemeSubscribers);
+  } else {
+    void Promise.resolve().then(flushToneThemeSubscribers);
+  }
+}
+
+function rebuildToneThemeObserver() {
+  if (toneThemeObserver) {
+    toneThemeObserver.disconnect();
+    toneThemeObserver = null;
+  }
+  if (
+    typeof MutationObserver === "undefined" ||
+    toneThemeSubscribers.size === 0 ||
+    toneThemeObservedCounts.size === 0
+  ) {
+    return;
+  }
+  toneThemeObserver = new MutationObserver(scheduleToneThemeFlush);
+  toneThemeObservedCounts.forEach((_count, node) => {
+    if (!node.isConnected) return;
+    const isRootLike =
+      node === document.documentElement ||
+      node === document.body ||
+      node.hasAttribute("data-tn-brand") ||
+      node.hasAttribute("data-tone-portal-root");
+    toneThemeObserver?.observe(node, {
+      attributes: true,
+      attributeFilter: isRootLike ? TONE_THEME_ROOT_ATTR_FILTER : TONE_THEME_ATTR_FILTER,
+    });
+  });
+}
+
+function isToneThemeScopeElement(el: HTMLElement): boolean {
+  for (const attr of TONE_INHERITED_DATA_ATTRS) {
+    if (el.hasAttribute(attr)) return true;
+  }
+  for (const attr of TONE_SCOPE_ROOT_DATA_ATTRS) {
+    if (el.hasAttribute(attr)) return true;
+  }
+  if (el.hasAttribute("data-tone-portal-root")) return true;
+  for (const cls of TONE_SCOPE_ROOT_CLASSES) {
+    if (el.classList.contains(cls)) return true;
+  }
+  return false;
+}
+
+function subscribeToneThemeScope(source: HTMLElement | null, onChange: () => void): () => void {
+  if (typeof MutationObserver === "undefined" || typeof document === "undefined" || !source) {
+    return () => {};
+  }
+
+  const targets = new Set<HTMLElement>([document.documentElement, document.body]);
+  let el: HTMLElement | null = source;
+  while (el && el !== document.body && el !== document.documentElement) {
+    if (isToneThemeScopeElement(el)) {
+      targets.add(el);
+    }
+    if (el.hasAttribute("data-tn-brand")) break;
+    el = el.parentElement;
+  }
+
+  let needsRebuild = !toneThemeObserver;
+  targets.forEach((node) => {
+    const prev = toneThemeObservedCounts.get(node) ?? 0;
+    toneThemeObservedCounts.set(node, prev + 1);
+    if (prev === 0) needsRebuild = true;
+  });
+  toneThemeSubscribers.add(onChange);
+  if (needsRebuild) rebuildToneThemeObserver();
+
+  return () => {
+    toneThemeSubscribers.delete(onChange);
+    let shrunk = false;
+    targets.forEach((node) => {
+      const next = (toneThemeObservedCounts.get(node) ?? 1) - 1;
+      if (next <= 0) {
+        toneThemeObservedCounts.delete(node);
+        shrunk = true;
+      } else {
+        toneThemeObservedCounts.set(node, next);
+      }
+    });
+    if (toneThemeSubscribers.size === 0 || shrunk) {
+      rebuildToneThemeObserver();
+    }
+  };
+}
 
 interface ToneInheritedThemeState {
   attrs: Record<string, string>;
@@ -277,28 +405,7 @@ export function useToneBasePortal(anchorRef?: React.RefObject<HTMLElement | null
       );
     };
     sync();
-
-    if (typeof MutationObserver === "undefined" || !source) return;
-    const observed: HTMLElement[] = [];
-    let el: HTMLElement | null = source;
-    while (el && el !== document.body && el !== document.documentElement) {
-      observed.push(el);
-      if (el.hasAttribute("data-tn-brand")) break;
-      el = el.parentElement;
-    }
-    observed.push(document.body, document.documentElement);
-
-    const observer = new MutationObserver(sync);
-    const attrFilter = [
-      ...TONE_INHERITED_DATA_ATTRS,
-      ...TONE_SCOPE_ROOT_DATA_ATTRS,
-      "class",
-      "style",
-    ];
-    for (const node of observed) {
-      observer.observe(node, { attributes: true, attributeFilter: attrFilter });
-    }
-    return () => observer.disconnect();
+    return subscribeToneThemeScope(source, sync);
   }, [ctxContainer, anchorRef]);
 
   return {
@@ -377,28 +484,7 @@ export function TonePortal({
       );
     };
     sync();
-
-    if (typeof MutationObserver === "undefined" || !source) return;
-    const observed: HTMLElement[] = [];
-    let el: HTMLElement | null = source;
-    while (el && el !== document.body && el !== document.documentElement) {
-      observed.push(el);
-      if (el.hasAttribute("data-tn-brand")) break;
-      el = el.parentElement;
-    }
-    observed.push(document.body, document.documentElement);
-
-    const observer = new MutationObserver(sync);
-    const attrFilter = [
-      ...TONE_INHERITED_DATA_ATTRS,
-      ...TONE_SCOPE_ROOT_DATA_ATTRS,
-      "class",
-      "style",
-    ];
-    for (const node of observed) {
-      observer.observe(node, { attributes: true, attributeFilter: attrFilter });
-    }
-    return () => observer.disconnect();
+    return subscribeToneThemeScope(source, sync);
   }, [container, ctxContainer, anchorRef, viewport]);
 
   const hasScopeMirror =
@@ -602,10 +688,17 @@ export function useModalStack(
   }, [open, id]);
 
   const pos = getStackPosition(id);
-  const baseZ = React.useMemo(
-    () => (open ? resolveToneStackBaseZ(kind) : kind === "floating" ? TONE_Z_POPOVER_BASE : TONE_Z_MODAL_BASE),
-    [open, kind]
-  );
+  const fallbackBaseZ = kind === "floating" ? TONE_Z_POPOVER_BASE : TONE_Z_MODAL_BASE;
+  const [baseZ, setBaseZ] = React.useState<number>(fallbackBaseZ);
+
+  useIsomorphicLayoutEffect(() => {
+    if (!open) {
+      setBaseZ(fallbackBaseZ);
+      return;
+    }
+    setBaseZ(resolveToneStackBaseZ(kind));
+  }, [open, kind, fallbackBaseZ]);
+
   const zIndex = pos.index >= 0 ? baseZ + pos.index * 2 : baseZ;
 
   return { id, isTop: pos.isTop, zIndex };
@@ -739,22 +832,68 @@ export function useDialogA11y(
   return stack;
 }
 
+/* Shared singleton observer for `<html data-tone-motion="instant">` */
+let toneInstantMotionObserver: MutationObserver | null = null;
+const toneInstantMotionListeners = new Set<(instant: boolean) => void>();
+
+function subscribeToneInstantMotion(listener: (instant: boolean) => void): () => void {
+  if (typeof document === "undefined") return () => {};
+  toneInstantMotionListeners.add(listener);
+  if (!toneInstantMotionObserver && typeof MutationObserver !== "undefined") {
+    toneInstantMotionObserver = new MutationObserver(() => {
+      const next = isToneInstantMotion();
+      toneInstantMotionListeners.forEach((fn) => fn(next));
+    });
+    toneInstantMotionObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-tone-motion"],
+    });
+  }
+  return () => {
+    toneInstantMotionListeners.delete(listener);
+    if (toneInstantMotionListeners.size === 0 && toneInstantMotionObserver) {
+      toneInstantMotionObserver.disconnect();
+      toneInstantMotionObserver = null;
+    }
+  };
+}
+
 /**
- * SSR-safe prefers-reduced-motion observer.
+ * SSR-safe observer for `<html data-tone-motion="instant">`.
  */
-export function useReducedMotion(): boolean {
-  const [reduced, setReduced] = React.useState(false);
+export function useToneInstantMotion(): boolean {
+  const [instant, setInstant] = React.useState(false);
 
   React.useEffect(() => {
-    if (typeof window === "undefined" || !window.matchMedia) return;
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduced(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
+    setInstant(isToneInstantMotion());
+    return subscribeToneInstantMotion(setInstant);
   }, []);
 
-  return reduced;
+  return instant;
+}
+
+/**
+ * SSR-safe reduced-motion observer: honors BOTH OS `prefers-reduced-motion: reduce`
+ * (including Safari <14 `addListener` fallback) AND `<html data-tone-motion="instant">`.
+ */
+export function useReducedMotion(): boolean {
+  const [prefersReduced, setPrefersReduced] = React.useState(false);
+  const instant = useToneInstantMotion();
+
+  React.useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setPrefersReduced(mq.matches);
+    update();
+    if (typeof mq.addEventListener === "function") {
+      mq.addEventListener("change", update);
+      return () => mq.removeEventListener("change", update);
+    }
+    mq.addListener(update);
+    return () => mq.removeListener(update);
+  }, []);
+
+  return prefersReduced || instant;
 }
 
 export function mergeRefs<T>(
@@ -927,18 +1066,26 @@ export function useFloatingPosition(
       return;
     }
     update();
-    const raf1 = window.requestAnimationFrame(update);
-    const onRelayout = () => update();
-    window.addEventListener("scroll", onRelayout, true);
-    window.addEventListener("resize", onRelayout);
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(onRelayout) : null;
+    const initRafId = window.requestAnimationFrame(update);
+    let relayoutRafId: number | null = null;
+    const scheduleRelayout = () => {
+      if (relayoutRafId !== null) return;
+      relayoutRafId = window.requestAnimationFrame(() => {
+        relayoutRafId = null;
+        update();
+      });
+    };
+    window.addEventListener("scroll", scheduleRelayout, { capture: true, passive: true });
+    window.addEventListener("resize", scheduleRelayout, { passive: true });
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(scheduleRelayout) : null;
     if (triggerRef.current) ro?.observe(triggerRef.current);
     if (floatingRef.current) ro?.observe(floatingRef.current);
 
     return () => {
-      window.cancelAnimationFrame(raf1);
-      window.removeEventListener("scroll", onRelayout, true);
-      window.removeEventListener("resize", onRelayout);
+      window.cancelAnimationFrame(initRafId);
+      if (relayoutRafId !== null) window.cancelAnimationFrame(relayoutRafId);
+      window.removeEventListener("scroll", scheduleRelayout, true);
+      window.removeEventListener("resize", scheduleRelayout);
       ro?.disconnect();
     };
   }, [open, update, triggerRef]);

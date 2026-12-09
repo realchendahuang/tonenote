@@ -132,12 +132,52 @@ function iconSw(size: number, sw: number, abs = true): number {
 
 const ICON_INSTANT_TRANSITION = { duration: 0 } as const;
 
+let iconInstantObserver: MutationObserver | null = null;
+const iconInstantListeners = new Set<(instant: boolean) => void>();
+
+function readIconInstantMotion(): boolean {
+  return (
+    typeof document !== "undefined" &&
+    document.documentElement.getAttribute("data-tone-motion") === "instant"
+  );
+}
+
+function useIconInstantMotion(): boolean {
+  const [instant, setInstant] = React.useState(false);
+
+  React.useEffect(() => {
+    if (typeof document === "undefined") return;
+    setInstant(readIconInstantMotion());
+    iconInstantListeners.add(setInstant);
+    if (!iconInstantObserver && typeof MutationObserver !== "undefined") {
+      iconInstantObserver = new MutationObserver(() => {
+        const next = readIconInstantMotion();
+        iconInstantListeners.forEach((fn) => fn(next));
+      });
+      iconInstantObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-tone-motion"],
+      });
+    }
+    return () => {
+      iconInstantListeners.delete(setInstant);
+      if (iconInstantListeners.size === 0 && iconInstantObserver) {
+        iconInstantObserver.disconnect();
+        iconInstantObserver = null;
+      }
+    };
+  }, []);
+
+  return instant;
+}
+
 function useIconActive(hovered?: boolean, active?: boolean) {
   const [selfHover, setSelfHover] = React.useState(false);
-  const reduced = Boolean(useMotionReducedMotion());
+  const motionReduced = Boolean(useMotionReducedMotion());
+  const instant = useIconInstantMotion();
   return {
     isOn: Boolean(active || hovered || selfHover),
-    reduced,
+    reduced: motionReduced || instant,
     handlers: {
       onMouseEnter: () => setSelfHover(true),
       onMouseLeave: () => setSelfHover(false),

@@ -80,3 +80,8 @@ export const TONE_REDUCED_TRANSITION: Transition = {
   duration: 0.12,
   ease: "easeOut",
 };
+
+/** Zero-latency instant cut under `data-tone-motion="instant"` (0ms). */
+export const TONE_INSTANT_TRANSITION: Transition = {
+  duration: 0,
+};

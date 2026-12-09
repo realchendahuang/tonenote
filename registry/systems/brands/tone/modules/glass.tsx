@@ -14,8 +14,20 @@ import { toneCn } from "./cn";
 
 export type ToneGlassGlintMode = "press" | "hover" | "both";
 
+function isGlassMotionReduced(): boolean {
+  if (typeof document !== "undefined" && document.documentElement.getAttribute("data-tone-motion") === "instant") {
+    return true;
+  }
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
 /**
  * Zero-rerender CSS custom property press-glint handler for tactile surfaces.
+ * Caches element bounds on pointer enter/down and coalesces pointermove writes via rAF.
  */
 export function useToneGlassGlint(
   enabled = true,
@@ -25,34 +37,70 @@ export function useToneGlassGlint(
   const allowHover = mode === "hover" || mode === "both";
   const allowPress = mode === "press" || mode === "both";
 
-  const setPoint = React.useCallback((el: HTMLElement, clientX: number, clientY: number) => {
-    const rect = el.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
-    const x = Math.round(((clientX - rect.left) / rect.width) * 1000) / 10;
-    const y = Math.round(((clientY - rect.top) / rect.height) * 1000) / 10;
-    el.style.setProperty("--tone-glint-x", `${x}%`);
-    el.style.setProperty("--tone-glint-y", `${y}%`);
+  const rectRef = React.useRef<DOMRect | null>(null);
+  const rafRef = React.useRef<number | null>(null);
+  const pendingMoveRef = React.useRef<{ el: HTMLElement; clientX: number; clientY: number } | null>(
+    null
+  );
+
+  const cancelPendingMove = React.useCallback(() => {
+    if (rafRef.current !== null && typeof window !== "undefined") {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    pendingMoveRef.current = null;
   }, []);
+
+  React.useEffect(() => cancelPendingMove, [cancelPendingMove]);
+
+  const applyPoint = React.useCallback(
+    (el: HTMLElement, clientX: number, clientY: number, forceMeasure = false) => {
+      const rect = !forceMeasure && rectRef.current ? rectRef.current : el.getBoundingClientRect();
+      rectRef.current = rect;
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const x = Math.round(((clientX - rect.left) / rect.width) * 1000) / 10;
+      const y = Math.round(((clientY - rect.top) / rect.height) * 1000) / 10;
+      el.style.setProperty("--tone-glint-x", `${x}%`);
+      el.style.setProperty("--tone-glint-y", `${y}%`);
+    },
+    []
+  );
+
+  const onPointerEnter = React.useCallback(
+    (e: React.PointerEvent<HTMLElement>) => {
+      if (!enabled || !allowHover || e.pointerType !== "mouse") return;
+      rectRef.current = e.currentTarget.getBoundingClientRect();
+    },
+    [enabled, allowHover]
+  );
 
   const onPointerMove = React.useCallback(
     (e: React.PointerEvent<HTMLElement>) => {
       if (!enabled || !allowHover || e.pointerType !== "mouse") return;
-      const el = e.currentTarget;
-      setPoint(el, e.clientX, e.clientY);
-      el.style.setProperty("--tone-glint-o", "0.55");
+      pendingMoveRef.current = { el: e.currentTarget, clientX: e.clientX, clientY: e.clientY };
+      if (rafRef.current !== null || typeof window === "undefined") return;
+      rafRef.current = window.requestAnimationFrame(() => {
+        rafRef.current = null;
+        const pending = pendingMoveRef.current;
+        pendingMoveRef.current = null;
+        if (!pending) return;
+        applyPoint(pending.el, pending.clientX, pending.clientY, false);
+        pending.el.style.setProperty("--tone-glint-o", "0.55");
+      });
     },
-    [enabled, allowHover, setPoint]
+    [enabled, allowHover, applyPoint]
   );
 
   const onPointerDown = React.useCallback(
     (e: React.PointerEvent<HTMLElement>) => {
       if (!enabled || !allowPress || e.button !== 0) return;
+      cancelPendingMove();
       const el = e.currentTarget;
-      setPoint(el, e.clientX, e.clientY);
+      applyPoint(el, e.clientX, e.clientY, true);
       el.dataset.toneGlassPress = "true";
       el.style.setProperty("--tone-glint-o", "1");
     },
-    [enabled, allowPress, setPoint]
+    [enabled, allowPress, applyPoint, cancelPendingMove]
   );
 
   const releasePress = React.useCallback(
@@ -69,14 +117,23 @@ export function useToneGlassGlint(
   );
 
   const onPointerCancel = React.useCallback(
-    (e: React.PointerEvent<HTMLElement>) => releasePress(e.currentTarget),
-    [releasePress]
+    (e: React.PointerEvent<HTMLElement>) => {
+      cancelPendingMove();
+      rectRef.current = null;
+      releasePress(e.currentTarget);
+    },
+    [cancelPendingMove, releasePress]
   );
 
-  const onPointerLeave = React.useCallback((e: React.PointerEvent<HTMLElement>) => {
-    delete e.currentTarget.dataset.toneGlassPress;
-    e.currentTarget.style.setProperty("--tone-glint-o", "0");
-  }, []);
+  const onPointerLeave = React.useCallback(
+    (e: React.PointerEvent<HTMLElement>) => {
+      cancelPendingMove();
+      rectRef.current = null;
+      delete e.currentTarget.dataset.toneGlassPress;
+      e.currentTarget.style.setProperty("--tone-glint-o", "0");
+    },
+    [cancelPendingMove]
+  );
 
   const onKeyDown = React.useCallback(
     (e: React.KeyboardEvent<HTMLElement>) => {
@@ -105,6 +162,7 @@ export function useToneGlassGlint(
   }, []);
 
   return {
+    onPointerEnter,
     onPointerMove,
     onPointerDown,
     onPointerUp,
@@ -171,69 +229,6 @@ export interface ToneGlassOptics {
   dispersionPx: number;
 }
 
-export const TONE_GLASS_CLARITY_STOPS: ReadonlyArray<ToneGlassOptics & { id: ToneGlassClarity }> = [
-  {
-    id: "clear",
-    frost: 10,
-    clarity: "clear",
-    blurPx: 6,
-    saturate: 1.79,
-    tintPercent: 21,
-    darkTintPercent: 19,
-    rimOpacity: 0.88,
-    barBlurPx: 10,
-    barTintPercent: 35,
-    sheenPercent: 34,
-    refractionScale: 0,
-    dispersionPx: 0,
-  },
-  {
-    id: "regular",
-    frost: 35,
-    clarity: "regular",
-    blurPx: 12,
-    saturate: 2.05,
-    tintPercent: 39,
-    darkTintPercent: 36,
-    rimOpacity: 0.79,
-    barBlurPx: 16,
-    barTintPercent: 52,
-    sheenPercent: 28,
-    refractionScale: 0,
-    dispersionPx: 0,
-  },
-  {
-    id: "frosted",
-    frost: 68,
-    clarity: "frosted",
-    blurPx: 20,
-    saturate: 2.03,
-    tintPercent: 63,
-    darkTintPercent: 58,
-    rimOpacity: 0.68,
-    barBlurPx: 24,
-    barTintPercent: 74,
-    sheenPercent: 20,
-    refractionScale: 0,
-    dispersionPx: 0,
-  },
-  {
-    id: "tinted",
-    frost: 92,
-    clarity: "tinted",
-    blurPx: 26,
-    saturate: 1.76,
-    tintPercent: 80,
-    darkTintPercent: 75,
-    rimOpacity: 0.59,
-    barBlurPx: 28,
-    barTintPercent: 88,
-    sheenPercent: 14,
-    refractionScale: 0,
-    dispersionPx: 0,
-  },
-];
-
 export function resolveToneGlassOptics(frostInput: number): ToneGlassOptics {
   const frost = Math.max(0, Math.min(100, Math.round(frostInput)));
   const t = frost / 100;
@@ -256,6 +251,16 @@ export function resolveToneGlassOptics(frostInput: number): ToneGlassOptics {
     dispersionPx: 0,
   };
 }
+
+/** Single-source clarity stop table derived directly from `resolveToneGlassOptics` (1:1 parity with tokens.css). */
+export const TONE_GLASS_CLARITY_STOPS: ReadonlyArray<ToneGlassOptics & { id: ToneGlassClarity }> = (
+  [
+    ["clear", 10],
+    ["regular", 35],
+    ["frosted", 68],
+    ["tinted", 92],
+  ] as const
+).map(([id, frost]) => ({ id, ...resolveToneGlassOptics(frost) }));
 
 export interface ToneGlassProps extends React.HTMLAttributes<HTMLElement> {
   /** Render host HTML element (default `"div"`). */
@@ -288,12 +293,15 @@ const RADIUS_CLASS: Record<ToneGlassRadius, string> = {
   pill: "rounded-full",
 };
 
-const PRESET_DEFAULTS: Record<ToneGlassPreset, { frost: number; tier: ToneGlassTier }> = {
-  clear: { frost: 14, tier: "lens" },
-  tinted: { frost: 42, tier: "lens" },
-  card: { frost: 32, tier: "vessel" },
-  dialog: { frost: 68, tier: "floating" },
-  pill: { frost: 38, tier: "floating" },
+const PRESET_DEFAULTS: Record<
+  ToneGlassPreset,
+  { tier: ToneGlassTier; clarity?: ToneGlassClarity }
+> = {
+  clear: { tier: "lens", clarity: "clear" },
+  tinted: { tier: "lens", clarity: "tinted" },
+  card: { tier: "vessel" },
+  dialog: { tier: "floating" },
+  pill: { tier: "floating" },
 };
 
 export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function ToneGlass(
@@ -313,6 +321,7 @@ export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function 
     cursorLight: _cursorLight,
     className = "",
     style,
+    onPointerEnter,
     onPointerMove,
     onPointerDown,
     onPointerUp,
@@ -331,15 +340,15 @@ export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function 
   void _refraction;
   void _optical;
   void _cursorLight;
-  const resolvedFrost =
-    frost ??
-    presetSpec?.frost ??
-    (variant === "clear" ? 14 : variant === "elevated" ? 64 : 36);
+  const hasExplicitFrost = frost !== undefined;
   const resolvedTier: ToneGlassTier =
     tier ??
     presetSpec?.tier ??
     (variant === "elevated" ? "floating" : variant === "clear" ? "lens" : "vessel");
-  const optics = resolveToneGlassOptics(resolvedFrost);
+  const implicitClarity: ToneGlassClarity | undefined = hasExplicitFrost
+    ? undefined
+    : (presetSpec?.clarity ?? (variant === "clear" ? "clear" : undefined));
+  const optics = hasExplicitFrost ? resolveToneGlassOptics(frost) : null;
   const glint = useToneGlassGlint(interactive, { mode: glintMode });
 
   const tierClass =
@@ -355,17 +364,70 @@ export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function 
     tone === "dark"
       ? "text-white"
       : tone === "light"
-        ? "text-[#09090b]"
+        ? "text-[var(--tone-neutral-950)]"
         : "text-[var(--tone-ink)]";
 
-  const mergedStyle: React.CSSProperties = {
-    "--tone-glass-blur-local": `${optics.blurPx}px`,
-    "--tone-glass-saturate-local": String(optics.saturate),
-    "--tone-glass-tint-local": `${optics.tintPercent}%`,
-    "--tone-glass-tint-dark-local": `${optics.darkTintPercent}%`,
-    "--tone-glass-rim-local": String(optics.rimOpacity),
-    ...style,
-  } as React.CSSProperties;
+  const mergedStyle: React.CSSProperties | undefined = optics
+    ? ({
+        "--tone-glass-blur-local": `${optics.blurPx}px`,
+        "--tone-glass-saturate-local": String(optics.saturate),
+        "--tone-glass-tint-local": `${optics.tintPercent}%`,
+        "--tone-glass-tint-dark-local": `${optics.darkTintPercent}%`,
+        "--tone-glass-rim-local": String(optics.rimOpacity),
+        ...style,
+      } as React.CSSProperties)
+    : style;
+
+  const interactiveHandlers = interactive
+    ? {
+        onPointerEnter: (e: React.PointerEvent<HTMLElement>) => {
+          glint.onPointerEnter(e);
+          onPointerEnter?.(e);
+        },
+        onPointerMove: (e: React.PointerEvent<HTMLElement>) => {
+          glint.onPointerMove(e);
+          onPointerMove?.(e);
+        },
+        onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
+          glint.onPointerDown(e);
+          onPointerDown?.(e);
+        },
+        onPointerUp: (e: React.PointerEvent<HTMLElement>) => {
+          glint.onPointerUp(e);
+          onPointerUp?.(e);
+        },
+        onPointerCancel: (e: React.PointerEvent<HTMLElement>) => {
+          glint.onPointerCancel(e);
+          onPointerCancel?.(e);
+        },
+        onPointerLeave: (e: React.PointerEvent<HTMLElement>) => {
+          glint.onPointerLeave(e);
+          onPointerLeave?.(e);
+        },
+        onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => {
+          glint.onKeyDown(e);
+          onKeyDown?.(e);
+        },
+        onKeyUp: (e: React.KeyboardEvent<HTMLElement>) => {
+          glint.onKeyUp(e);
+          onKeyUp?.(e);
+        },
+        onBlur: (e: React.FocusEvent<HTMLElement>) => {
+          glint.onBlur(e);
+          onBlur?.(e);
+        },
+      }
+    : {
+        onPointerEnter,
+        onPointerMove,
+        onPointerDown,
+        onPointerUp,
+        onPointerCancel,
+        onPointerLeave,
+        onKeyDown,
+        onKeyUp,
+        onBlur,
+      };
 
   const Component = as as React.ElementType;
 
@@ -375,42 +437,12 @@ export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function 
         <Component
           ref={forwardedRef}
           data-tone-glass-surface="true"
-          data-tone-glass-optics="true"
+          data-tone-glass-optics={hasExplicitFrost ? "true" : undefined}
           data-tone-glass-tier={resolvedTier}
+          data-tone-glass-clarity={implicitClarity}
           data-tone-glass-tone={tone !== "auto" ? tone : undefined}
           style={mergedStyle}
-          onPointerMove={(e: React.PointerEvent<HTMLElement>) => {
-            glint.onPointerMove(e);
-            onPointerMove?.(e);
-          }}
-          onPointerDown={(e: React.PointerEvent<HTMLElement>) => {
-            glint.onPointerDown(e);
-            onPointerDown?.(e);
-          }}
-          onPointerUp={(e: React.PointerEvent<HTMLElement>) => {
-            glint.onPointerUp(e);
-            onPointerUp?.(e);
-          }}
-          onPointerCancel={(e: React.PointerEvent<HTMLElement>) => {
-            glint.onPointerCancel(e);
-            onPointerCancel?.(e);
-          }}
-          onPointerLeave={(e: React.PointerEvent<HTMLElement>) => {
-            glint.onPointerLeave(e);
-            onPointerLeave?.(e);
-          }}
-          onKeyDown={(e: React.KeyboardEvent<HTMLElement>) => {
-            glint.onKeyDown(e);
-            onKeyDown?.(e);
-          }}
-          onKeyUp={(e: React.KeyboardEvent<HTMLElement>) => {
-            glint.onKeyUp(e);
-            onKeyUp?.(e);
-          }}
-          onBlur={(e: React.FocusEvent<HTMLElement>) => {
-            glint.onBlur(e);
-            onBlur?.(e);
-          }}
+          {...interactiveHandlers}
           className={toneCn(
             "relative overflow-hidden border",
             tierClass,
@@ -454,7 +486,7 @@ export function ToneGlassPill({
       variant={variant}
       tier="floating"
       rounded="pill"
-      frost={frost ?? (variant === "clear" ? 16 : 32)}
+      frost={frost}
       tone={tone}
       interactive={interactive}
       className={toneCn("inline-flex items-center gap-2 px-3.5 py-1.5", className)}
@@ -572,6 +604,7 @@ export function ToneScrollHeader({
       )}
       {...rest}
     >
+      {progressiveBlur && scrolled && <div aria-hidden="true" className="tone-edge-blur-top" />}
       {children}
     </header>
   );
@@ -588,7 +621,7 @@ export function ToneGlassSwap({ children, swapKey, className = "" }: ToneGlassSw
     <span
       key={swapKey}
       className={toneCn(
-        "inline-flex items-center justify-center animate-[tone-swap-in_180ms_var(--tone-ease-out)_both]",
+        "tone-glass-swap inline-flex items-center justify-center animate-[tone-swap-in_180ms_var(--tone-ease-out)_both]",
         className
       )}
     >
@@ -607,6 +640,7 @@ export function ToneGlassReveal({ open, children, className = "", ...rest }: Ton
     <div
       data-open={open ? "true" : "false"}
       aria-hidden={!open}
+      inert={!open}
       className={toneCn(
         "grid transition-[grid-template-rows,opacity] duration-[var(--tone-dur-surface)] ease-[var(--tone-ease-out)]",
         open ? "grid-rows-[1fr] opacity-100" : "pointer-events-none grid-rows-[0fr] opacity-0",
@@ -727,6 +761,8 @@ export interface ToneSlideToConfirmProps {
   onConfirm?: () => void | Promise<unknown>;
   pendingLabel?: React.ReactNode;
   successLabel?: React.ReactNode;
+  ariaLabel?: string;
+  locale?: "zh" | "en";
   size?: "md" | "lg" | "xl" | "hero";
   fill?: boolean;
   disabled?: boolean;
@@ -737,13 +773,28 @@ export function ToneSlideToConfirm({
   children,
   label,
   onConfirm,
-  pendingLabel = "Confirming…",
-  successLabel = "Confirmed",
+  pendingLabel,
+  successLabel,
+  ariaLabel,
+  locale,
   size = "md",
   fill = true,
   disabled = false,
   className = "",
 }: ToneSlideToConfirmProps) {
+  const isZh = locale === "zh";
+  const resolvedPendingLabel = pendingLabel ?? (isZh ? "确认中…" : "Confirming…");
+  const resolvedSuccessLabel = successLabel ?? (isZh ? "已确认" : "Confirmed");
+  const resolvedAriaLabel =
+    ariaLabel ??
+    (typeof label === "string"
+      ? label
+      : typeof children === "string"
+        ? children
+        : isZh
+          ? "滑动确认"
+          : "Slide to confirm");
+
   const trackRef = React.useRef<HTMLDivElement | null>(null);
   const thumbRef = React.useRef<HTMLDivElement | null>(null);
   const fillRef = React.useRef<HTMLDivElement | null>(null);
@@ -752,7 +803,9 @@ export function ToneSlideToConfirm({
   const [dragging, setDragging] = React.useState(false);
   const [armed, setArmed] = React.useState(false);
   const [status, setStatus] = React.useState<"idle" | "pending" | "success">("idle");
+  const [ariaValueNow, setAriaValueNow] = React.useState(0);
 
+  const mountedRef = React.useRef(true);
   const statusRef = React.useRef<"idle" | "pending" | "success">("idle");
   const armedRef = React.useRef(false);
   const maxTravelRef = React.useRef(0);
@@ -816,6 +869,7 @@ export function ToneSlideToConfirm({
       if (nextArmed !== armedRef.current) {
         armedRef.current = nextArmed;
         setArmed(nextArmed);
+        setAriaValueNow(Math.round(progress * 100));
       }
     },
     [dims.pad, dims.thumb, measureMaxTravel]
@@ -831,15 +885,14 @@ export function ToneSlideToConfirm({
   const animateTo = React.useCallback(
     (target: number, opts?: { stiffness?: number; damping?: number; mass?: number }) => {
       stopSpring();
+      if (!mountedRef.current) return;
 
-      const prefersReduced =
-        typeof window !== "undefined" &&
-        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-
-      if (prefersReduced) {
+      if (isGlassMotionReduced()) {
         xRef.current = target;
         velocityRef.current = 0;
         applyFrame(target, false);
+        const maxTravel = maxTravelRef.current || measureMaxTravel();
+        setAriaValueNow(maxTravel > 0 ? Math.round(Math.max(0, Math.min(1, target / maxTravel)) * 100) : 0);
         return;
       }
 
@@ -849,6 +902,10 @@ export function ToneSlideToConfirm({
       let lastTime = performance.now();
 
       const step = (now: number) => {
+        if (!mountedRef.current) {
+          rafRef.current = null;
+          return;
+        }
         const dt = Math.min(0.032, Math.max(0.001, (now - lastTime) / 1000));
         lastTime = now;
 
@@ -873,6 +930,10 @@ export function ToneSlideToConfirm({
           xRef.current = target;
           velocityRef.current = 0;
           applyFrame(target, false);
+          const maxTravel = maxTravelRef.current || measureMaxTravel();
+          setAriaValueNow(
+            maxTravel > 0 ? Math.round(Math.max(0, Math.min(1, target / maxTravel)) * 100) : 0
+          );
           rafRef.current = null;
           return;
         }
@@ -882,7 +943,7 @@ export function ToneSlideToConfirm({
 
       rafRef.current = window.requestAnimationFrame(step);
     },
-    [applyFrame, stopSpring]
+    [applyFrame, measureMaxTravel, stopSpring]
   );
 
   React.useEffect(() => {
@@ -913,10 +974,13 @@ export function ToneSlideToConfirm({
   }, [applyFrame, measureMaxTravel]);
 
   React.useEffect(() => {
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
       stopSpring();
       if (resetTimerRef.current !== null) {
         window.clearTimeout(resetTimerRef.current);
+        resetTimerRef.current = null;
       }
     };
   }, [stopSpring]);
@@ -927,12 +991,15 @@ export function ToneSlideToConfirm({
     setStatus("pending");
     armedRef.current = false;
     setArmed(false);
+    setAriaValueNow(100);
     animateTo(maxTravel, { stiffness: 520, damping: 38, mass: 0.9 });
 
     try {
       await onConfirm?.();
+      if (!mountedRef.current) return;
       statusRef.current = "success";
       setStatus("success");
+      setAriaValueNow(100);
       applyFrame(xRef.current, false);
 
       if (resetTimerRef.current !== null) {
@@ -940,14 +1007,18 @@ export function ToneSlideToConfirm({
       }
       resetTimerRef.current = window.setTimeout(() => {
         resetTimerRef.current = null;
+        if (!mountedRef.current) return;
         statusRef.current = "idle";
         setStatus("idle");
+        setAriaValueNow(0);
         velocityRef.current = 0;
         animateTo(0, { stiffness: 320, damping: 34, mass: 1 });
       }, 1500);
     } catch {
+      if (!mountedRef.current) return;
       statusRef.current = "idle";
       setStatus("idle");
+      setAriaValueNow(0);
       velocityRef.current = 0;
       animateTo(0, { stiffness: 420, damping: 34, mass: 0.85 });
     }
@@ -1049,9 +1120,10 @@ export function ToneSlideToConfirm({
       ref={trackRef}
       role="slider"
       tabIndex={disabled ? -1 : 0}
+      aria-label={resolvedAriaLabel}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-valuenow={0}
+      aria-valuenow={ariaValueNow}
       aria-disabled={disabled}
       data-tone-slide-size={size}
       data-tone-slide-fill={fill ? "true" : "false"}
@@ -1083,9 +1155,9 @@ export function ToneSlideToConfirm({
         )}
       >
         {status === "pending"
-          ? pendingLabel
+          ? resolvedPendingLabel
           : status === "success"
-            ? successLabel
+            ? resolvedSuccessLabel
             : (children ?? label)}
       </span>
 
@@ -1156,6 +1228,7 @@ export interface ToneActionButtonProps extends React.ButtonHTMLAttributes<HTMLBu
   state?: ToneActionButtonState;
   pendingLabel?: React.ReactNode;
   successLabel?: React.ReactNode;
+  locale?: "zh" | "en";
   variant?: "primary" | "glass" | "secondary";
 }
 
@@ -1163,8 +1236,9 @@ export const ToneActionButton = React.forwardRef<HTMLButtonElement, ToneActionBu
   function ToneActionButton(
     {
       state = "idle",
-      pendingLabel = "Working…",
-      successLabel = "Done",
+      pendingLabel,
+      successLabel,
+      locale,
       variant = "glass",
       disabled,
       className = "",
@@ -1173,9 +1247,12 @@ export const ToneActionButton = React.forwardRef<HTMLButtonElement, ToneActionBu
     },
     ref
   ) {
+    const isZh = locale === "zh";
+    const resolvedPending = pendingLabel ?? (isZh ? "处理中…" : "Working…");
+    const resolvedSuccess = successLabel ?? (isZh ? "已完成" : "Done");
     const isBusy = state === "pending";
     const label =
-      state === "pending" ? pendingLabel : state === "success" ? successLabel : children;
+      state === "pending" ? resolvedPending : state === "success" ? resolvedSuccess : children;
 
     return (
       <button

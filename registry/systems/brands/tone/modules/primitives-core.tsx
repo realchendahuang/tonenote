@@ -10,7 +10,7 @@ import { isToneSoundEnabled, setToneSoundEnabled, type ToneLocale, type ToneSoun
 import { ToneGlassSurfaceContext, useToneGlassContext } from "./glass";
 import { TONE_ICON_STROKE, ToneIconCheck, ToneIconSend } from "./icons";
 import { TONE_EASE_DRAWER, TONE_EASE_OUT, TONE_REDUCED_TRANSITION, TONE_SPRING_GENTLE, TONE_SPRING_SNAPPY, TONE_SPRING_TACTILE } from "./motion-tokens";
-import { isImeComposing, TonePortal, useDialogA11y, useIsomorphicLayoutEffect, useReducedMotion, useToneIsMobile, useToneLocale } from "./portal";
+import { isImeComposing, TonePortal, useDialogA11y, useIsomorphicLayoutEffect, useReducedMotion, useToneInstantMotion, useToneIsMobile, useToneLocale } from "./portal";
 import { ToneBadge } from "./ui/badge";
 import { ToneButton } from "./ui/button";
 import { ToneCheckbox } from "./ui/checkbox";
@@ -130,9 +130,11 @@ export interface ToneVisualViewportState {
   isKeyboardOpen: boolean;
 }
 
+let toneKeyboardInsetWriterCount = 0;
+
 /**
  * Tracks `window.visualViewport` resize/scroll events to compute mobile soft-keyboard inset
- * and publishes `--tone-keyboard-inset` onto `document.documentElement` (SSR-safe).
+ * and publishes `--tone-keyboard-inset` onto `document.documentElement` (SSR-safe, ref-counted).
  */
 export function useToneVisualViewport(options?: {
   enabled?: boolean;
@@ -151,6 +153,8 @@ export function useToneVisualViewport(options?: {
     if (!enabled || typeof window === "undefined") return;
     const vv = window.visualViewport;
     if (!vv) return;
+
+    if (writeCssVar) toneKeyboardInsetWriterCount += 1;
 
     const sync = () => {
       const rawInset = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
@@ -180,8 +184,11 @@ export function useToneVisualViewport(options?: {
     return () => {
       vv.removeEventListener("resize", sync);
       vv.removeEventListener("scroll", sync);
-      if (writeCssVar && typeof document !== "undefined") {
-        document.documentElement.style.setProperty("--tone-keyboard-inset", "0px");
+      if (writeCssVar) {
+        toneKeyboardInsetWriterCount = Math.max(0, toneKeyboardInsetWriterCount - 1);
+        if (toneKeyboardInsetWriterCount === 0 && typeof document !== "undefined") {
+          document.documentElement.style.setProperty("--tone-keyboard-inset", "0px");
+        }
       }
     };
   }, [enabled, writeCssVar]);
@@ -194,7 +201,8 @@ export function useToneVisualViewport(options?: {
  * ========================================================================== */
 
 export function ToneMotionRoot({ children }: { children: React.ReactNode }) {
-  return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
+  const instant = useToneInstantMotion();
+  return <MotionConfig reducedMotion={instant ? "always" : "user"}>{children}</MotionConfig>;
 }
 
 const TONE_MARK_SQUIRCLE_PATH =
@@ -273,6 +281,8 @@ export function usePresence(
   const reduced = useReducedMotion();
   const [present, setPresent] = React.useState(open);
   const [state, setState] = React.useState<TonePresenceState>(open ? "open" : "exiting");
+  const presentRef = React.useRef(present);
+  presentRef.current = present;
   const timerRef = React.useRef<number | null>(null);
   const rafRef = React.useRef<number | null>(null);
 
@@ -288,6 +298,7 @@ export function usePresence(
 
     if (open) {
       setPresent(true);
+      presentRef.current = true;
       if (reduced) {
         setState("open");
         return;
@@ -298,13 +309,15 @@ export function usePresence(
           setState("open");
         });
       });
-    } else if (present) {
+    } else if (presentRef.current) {
       setState("exiting");
       const delay = reduced ? 0 : exitMs;
       if (delay <= 0) {
+        presentRef.current = false;
         setPresent(false);
       } else {
         timerRef.current = window.setTimeout(() => {
+          presentRef.current = false;
           setPresent(false);
         }, delay);
       }
@@ -314,7 +327,7 @@ export function usePresence(
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
       if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
     };
-  }, [open, exitMs, reduced, present]);
+  }, [open, exitMs, reduced]);
 
   return { present, state };
 }
@@ -623,6 +636,7 @@ export function ToneHoverHighlight({
   className?: string;
 }) {
   const groupId = React.useId();
+  const reduced = useReducedMotion();
   const [hoveredId, setHoveredId] = React.useState<string | null>(null);
 
   return (
@@ -654,15 +668,15 @@ export function ToneHoverHighlight({
             >
               {isActive && (
                 <motion.span
-                  layoutId={`${groupId}-active`}
-                  transition={TONE_SPRING_SNAPPY}
+                  layoutId={reduced ? undefined : `${groupId}-active`}
+                  transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
                   className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-selected)]"
                 />
               )}
               {isHovered && !isActive && (
                 <motion.span
-                  layoutId={`${groupId}-hover`}
-                  transition={TONE_SPRING_SNAPPY}
+                  layoutId={reduced ? undefined : `${groupId}-hover`}
+                  transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
                   className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-hover)]"
                 />
               )}
@@ -742,6 +756,7 @@ export function ToneStatefulButton({
 }) {
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
+  const reduced = useReducedMotion();
   const label =
     status === "loading"
       ? (loadingLabel ?? idleLabel)
@@ -773,12 +788,26 @@ export function ToneStatefulButton({
       ? "h-[var(--tone-control-h-sm)] px-3.5 text-[length:var(--tone-text-sm)]"
       : "h-[var(--tone-control-h-md)] px-4 text-[length:var(--tone-text-caption)]";
 
+  const iconMotion = reduced
+    ? {
+        initial: { opacity: 0 },
+        animate: { opacity: 1, width: 14 },
+        exit: { opacity: 0 },
+        transition: TONE_REDUCED_TRANSITION,
+      }
+    : {
+        initial: { opacity: 0, scale: 0.6, width: 0 },
+        animate: { opacity: 1, scale: 1, width: 14 },
+        exit: { opacity: 0, scale: 0.6, width: 0 },
+        transition: { duration: 0.16, ease: TONE_EASE_OUT },
+      };
+
   return (
     <motion.button
       type="button"
-      layout
-      animate={status === "error" ? { x: [0, -4, 4, -3, 3, 0] } : { x: 0 }}
-      transition={TONE_SPRING_SNAPPY}
+      layout={!reduced}
+      animate={!reduced && status === "error" ? { x: [0, -4, 4, -3, 3, 0] } : { x: 0 }}
+      transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
       disabled={status === "loading"}
       onClick={onClick}
       style={{ fontFamily: "var(--tone-font-sans)" }}
@@ -793,10 +822,7 @@ export function ToneStatefulButton({
         {status === "loading" && (
           <motion.span
             key="spin"
-            initial={{ opacity: 0, scale: 0.6, width: 0 }}
-            animate={{ opacity: 1, scale: 1, width: 14 }}
-            exit={{ opacity: 0, scale: 0.6, width: 0 }}
-            transition={{ duration: 0.16, ease: TONE_EASE_OUT }}
+            {...iconMotion}
             className="inline-flex shrink-0 items-center justify-center"
           >
             <Loader2 size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="tone-spinner" />
@@ -805,10 +831,7 @@ export function ToneStatefulButton({
         {status === "success" && (
           <motion.span
             key="ok"
-            initial={{ opacity: 0, scale: 0.6, width: 0 }}
-            animate={{ opacity: 1, scale: 1, width: 14 }}
-            exit={{ opacity: 0, scale: 0.6, width: 0 }}
-            transition={{ duration: 0.16, ease: TONE_EASE_OUT }}
+            {...iconMotion}
             className="inline-flex shrink-0 items-center justify-center"
           >
             <ToneIconCheck size={14} active />
@@ -817,10 +840,7 @@ export function ToneStatefulButton({
         {status === "error" && (
           <motion.span
             key="err"
-            initial={{ opacity: 0, scale: 0.6, width: 0 }}
-            animate={{ opacity: 1, scale: 1, width: 14 }}
-            exit={{ opacity: 0, scale: 0.6, width: 0 }}
-            transition={{ duration: 0.16, ease: TONE_EASE_OUT }}
+            {...iconMotion}
             className="inline-flex shrink-0 items-center justify-center"
           >
             <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -876,6 +896,10 @@ export function ToneMorphCard({
   );
   const scope = React.useId();
   const reduced = useReducedMotion();
+  const [portalActive, setPortalActive] = React.useState(open);
+  if (open && !portalActive) {
+    setPortalActive(true);
+  }
   const triggerRef = React.useRef<HTMLDivElement | null>(null);
   const panelRef = React.useRef<HTMLDivElement | null>(null);
   const handleClose = React.useCallback(() => setOpen(false), [setOpen]);
@@ -968,36 +992,33 @@ export function ToneMorphCard({
         )}
       </div>
 
-      <TonePortal anchorRef={triggerRef}>
-        <AnimatePresence>
-          {open && (
-            <motion.div
-              key="morph-backdrop"
-              role="dialog"
-              aria-modal="true"
-              aria-label={title}
-              data-tone-glass-skip=""
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={reduced ? TONE_REDUCED_TRANSITION : { duration: 0.18, ease: TONE_EASE_OUT }}
-              onClick={handleClose}
-              style={{
-                backgroundColor: "var(--tone-scrim)",
-                fontFamily: "var(--tone-font-sans)",
-                zIndex,
-              }}
-              className="tone-modal-scrim fixed inset-0 flex items-center justify-center p-4"
-            >
+      {(open || portalActive) && (
+        <TonePortal anchorRef={triggerRef}>
+          <AnimatePresence onExitComplete={() => setPortalActive(false)}>
+            {open && (
               <motion.div
-                ref={panelRef}
-                tabIndex={-1}
-                data-tone-glass-skip=""
-                data-tone-glass-host=""
-                data-tone-glass-shadow="css"
-                data-tone-glass-preset="dialog"
-                data-tone-glass-surface="true"
-                layoutId={reduced ? undefined : `${scope}-${id}-card`}
+                key="morph-backdrop"
+                role="dialog"
+                aria-modal="true"
+                aria-label={title}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={reduced ? TONE_REDUCED_TRANSITION : { duration: 0.18, ease: TONE_EASE_OUT }}
+                onClick={handleClose}
+                style={{
+                  backgroundColor: "var(--tone-scrim)",
+                  fontFamily: "var(--tone-font-sans)",
+                  zIndex,
+                }}
+                className="tone-modal-scrim fixed inset-0 flex items-center justify-center p-4"
+              >
+                <motion.div
+                  ref={panelRef}
+                  tabIndex={-1}
+                  data-tone-glass-host=""
+                  data-tone-glass-surface="true"
+                  layoutId={reduced ? undefined : `${scope}-${id}-card`}
                 onClick={(e) => e.stopPropagation()}
                 transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_GENTLE}
                 className={`tone-glass-floating relative w-full ${maxWidthClass} overflow-visible rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] outline-none`}
@@ -1052,6 +1073,7 @@ export function ToneMorphCard({
           )}
         </AnimatePresence>
       </TonePortal>
+      )}
     </LayoutGroup>
   );
 }
@@ -1162,14 +1184,19 @@ export function ToneSidebarNav({
   activeId,
   onSelect,
   collapsed = false,
+  ariaLabel,
+  locale: localeProp,
   className = "",
 }: {
   groups: ReadonlyArray<ToneSidebarNavGroup>;
   activeId: string;
   onSelect: (id: string) => void;
   collapsed?: boolean;
+  ariaLabel?: string;
+  locale?: ToneLocale;
   className?: string;
 }) {
+  const isZh = useToneLocale(localeProp) === "zh";
   const [expanded, setExpanded] = React.useState<Record<string, boolean>>({});
   const [hoveredId, setHoveredId] = React.useState<string | null>(null);
   const [flyoutId, setFlyoutId] = React.useState<string | null>(null);
@@ -1179,7 +1206,7 @@ export function ToneSidebarNav({
   return (
     <LayoutGroup id={navId}>
       <nav
-        aria-label="Sidebar navigation"
+        aria-label={ariaLabel ?? (isZh ? "侧边栏导航" : "Sidebar navigation")}
         onMouseLeave={() => setHoveredId(null)}
         className={toneCn("space-y-4", className)}
       >
@@ -1373,30 +1400,50 @@ export function ToneSidebarNav({
   );
 }
 
-export function ToneDensityToggle({
+export type ToneDensity = "compact" | "default" | "spacious";
+export type ToneDensityValue = ToneDensity | "comfortable";
+
+export function ToneDensityToggle<T extends ToneDensityValue = ToneDensity>({
   density,
   onChange,
+  showSpacious,
   locale: localeProp,
   className = "",
 }: {
-  density: "comfortable" | "compact";
-  onChange: (d: "comfortable" | "compact") => void;
+  density: T;
+  onChange: (d: T) => void;
+  showSpacious?: boolean;
   locale?: ToneLocale;
   className?: string;
 }) {
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
+  const isLegacyComfortable = density === "comfortable";
+  const includeSpacious = showSpacious ?? !isLegacyComfortable;
+  const normalizedValue = isLegacyComfortable ? "default" : density;
+
+  const options = includeSpacious
+    ? [
+        { value: "compact", label: isZh ? "紧凑" : "Compact" },
+        { value: "default", label: isZh ? "标准" : "Default" },
+        { value: "spacious", label: isZh ? "舒展" : "Spacious" },
+      ]
+    : [
+        { value: "default", label: isZh ? "标准" : "Default" },
+        { value: "compact", label: isZh ? "紧凑" : "Compact" },
+      ];
+
   return (
     <ToneSegmentedControl
       ariaLabel={isZh ? "界面密度" : "Interface density"}
       size="sm"
-      value={density}
-      onChange={(v) => onChange(v as "comfortable" | "compact")}
+      value={normalizedValue}
+      onChange={(v) => {
+        const next = isLegacyComfortable && v === "default" ? "comfortable" : v;
+        onChange(next as T);
+      }}
       className={className}
-      options={[
-        { value: "comfortable", label: isZh ? "舒展" : "Comfort" },
-        { value: "compact", label: isZh ? "紧凑" : "Compact" },
-      ]}
+      options={options}
     />
   );
 }
@@ -1954,7 +2001,7 @@ export function ToneDataTable<T>({
                           onClick={(e) => e.stopPropagation()}
                         >
                           <ToneCheckbox
-                            ariaLabel={`Select ${rowId}`}
+                            ariaLabel={isZh ? `选择 ${rowId}` : `Select ${rowId}`}
                             checked={isSelected}
                             onCheckedChange={(checked) =>
                               updateSelectedIds((prev) =>
@@ -2165,7 +2212,7 @@ export function ToneDataTable<T>({
                           onClick={(e) => e.stopPropagation()}
                         >
                           <ToneCheckbox
-                            ariaLabel={`Select ${rowId}`}
+                            ariaLabel={isZh ? `选择 ${rowId}` : `Select ${rowId}`}
                             checked={isSelected}
                             onCheckedChange={(checked) =>
                               updateSelectedIds((prev) =>
@@ -2684,8 +2731,6 @@ export function TonePromptComposer({
   return (
     <div
       data-tone-glass-host=""
-      data-tone-glass-shadow="css"
-      data-tone-glass-preset="card"
       data-tone-glass-surface="true"
       style={
         keyboardInset > 0
@@ -2720,10 +2765,8 @@ export function TonePromptComposer({
             className="absolute right-0 bottom-full left-0 z-[var(--tone-z-popover)] mb-2"
           >
             <div
-              data-tone-glass-skip=""
               data-tone-glass-host=""
-              data-tone-glass-shadow="css"
-              data-tone-glass-preset="dialog"
+              data-tone-glass-overlay="true"
               className="tone-glass-floating relative overflow-visible rounded-[var(--tone-radius-lg)] border"
             >
               <div className="tone-scrollbar relative z-10 max-h-56 overflow-y-auto rounded-[inherit] p-1.5">
@@ -2884,7 +2927,7 @@ export function TonePromptComposer({
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.18, ease: TONE_EASE_OUT }}
+            transition={reduced ? TONE_REDUCED_TRANSITION : { duration: 0.18, ease: TONE_EASE_OUT }}
             className="mb-2 flex flex-wrap items-center gap-1.5 overflow-hidden"
           >
             <AnimatePresence mode="popLayout" initial={false}>
@@ -3152,7 +3195,7 @@ export function ToneToolTrace({
         </span>
         <motion.span
           animate={{ rotate: open ? 90 : 0 }}
-          transition={TONE_SPRING_SNAPPY}
+          transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
           className="inline-flex shrink-0 text-[var(--tone-ink-faint)] opacity-70 group-hover:opacity-100"
         >
           <ChevronRight size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -3165,7 +3208,11 @@ export function ToneToolTrace({
             key="trace-body"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0, transition: { duration: 0.16, ease: TONE_EASE_OUT } }}
+            exit={{
+              height: 0,
+              opacity: 0,
+              transition: reduced ? TONE_REDUCED_TRANSITION : { duration: 0.16, ease: TONE_EASE_OUT },
+            }}
             transition={reduced ? TONE_REDUCED_TRANSITION : { duration: 0.28, ease: TONE_EASE_DRAWER }}
             className="overflow-hidden"
           >
