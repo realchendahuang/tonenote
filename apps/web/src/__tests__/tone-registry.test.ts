@@ -617,10 +617,18 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
     for (const uiName of strictRectangularUiItems) {
       const item = readRegistryJson<RegistryItemDoc>(`${uiName}.json`);
       const code = item.files.map((f) => f.content).join("\n");
-      expect(code, `${uiName}.json must not use rounded-full`).not.toContain("rounded-full");
+      expect(code, `${uiName}.json must not use rounded-full`).not.toMatch(
+        /\brounded(?:-[trblxy]{1,2})?-full\b/
+      );
       expect(code, `${uiName}.json must not use --tone-radius-pill`).not.toContain(
         "--tone-radius-pill"
       );
     }
+
+    // Also guard split-button against directional rounded-l-full / rounded-r-full
+    const splitBtnCode = readRegistryJson<RegistryItemDoc>("split-button.json")
+      .files.map((f) => f.content)
+      .join("\n");
+    expect(splitBtnCode).not.toMatch(/\brounded-[trblxy]{1,2}-full\b/);
   });
 });

@@ -16996,7 +16996,7 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
             : undefined
         }
         className={toneCn(
-          "tone-focus relative z-10 inline-flex shrink-0 items-center justify-center rounded-r-full transition-colors duration-[var(--tone-dur-micro)]",
+          "tone-focus relative z-10 inline-flex shrink-0 items-center justify-center rounded-r-[var(--tone-radius-md)] transition-colors duration-[var(--tone-dur-micro)]",
           SPLIT_BUTTON_TRIGGER_SIZE[size],
           SPLIT_BUTTON_SEGMENT_INTERACTION[resolvedVariant],
           isTriggerDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
@@ -17076,7 +17076,7 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
             onPrimaryClick?.(e);
           }}
           className={toneCn(
-            "tone-focus relative z-10 inline-flex items-center justify-center rounded-l-full whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+            "tone-focus relative z-10 inline-flex items-center justify-center rounded-l-[var(--tone-radius-md)] whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
             SPLIT_BUTTON_PRIMARY_SIZE[size],
             SPLIT_BUTTON_SEGMENT_INTERACTION[resolvedVariant],
             isPrimaryDisabled ? "cursor-not-allowed opacity-60" : "cursor-pointer",
