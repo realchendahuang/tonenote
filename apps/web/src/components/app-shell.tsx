@@ -1,7 +1,7 @@
 import { useDialogA11y } from "@registry/systems/brands/tone/modules/portal";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { TONE_BRAND_HOUSE } from "@tonenote/core";
-import { Menu, Moon, Palette, Search, Sun, X } from "lucide-react";
+import { Menu, Moon, Palette, Search, Sparkles, Sun, X } from "lucide-react";
 import * as React from "react";
 import { FrameRivets, column } from "@/components/site/frame";
 import { LIQUID_GLASS_SHOWCASE } from "@/components/site/liquid-glass-catalog";
@@ -78,7 +78,7 @@ function GitHubMark({ className = "size-4" }: { className?: string }) {
 }
 
 /* ==========================================================================
- * Header Dock — Flat 3-Pillar Pill (首页 | 组件 | 系统 + 给 AI 用)
+ * Header Dock — Pure 3-Page Navigation Pill (Home | Components | System)
  * ========================================================================== */
 
 type HighlightBox = { x: number; w: number; instant: boolean };
@@ -91,7 +91,7 @@ function dockTriggerCls(active: boolean): string {
   }`;
 }
 
-function HeaderDock({ section, onOpenAi }: { section: SectionId; onOpenAi: () => void }) {
+function HeaderDock({ section }: { section: SectionId }) {
   const { locale } = useGallery();
   const isZh = locale === "zh";
   const [hl, setHl] = React.useState<HighlightBox | null>(null);
@@ -207,26 +207,63 @@ function HeaderDock({ section, onOpenAi }: { section: SectionId; onOpenAi: () =>
               {isZh ? "系统" : "System"}
             </Link>
           </li>
-
-          <li aria-hidden="true" className="mx-0.5 h-4 w-px bg-[var(--site-border)]" />
-
-          {/* For AI */}
-          <li>
-            <button
-              type="button"
-              onPointerEnter={(e) => {
-                if (e.pointerType === "mouse") moveTo(e.currentTarget);
-              }}
-              onFocus={(e) => moveTo(e.currentTarget)}
-              onClick={onOpenAi}
-              className={dockTriggerCls(false)}
-            >
-              {isZh ? "给 AI 用" : "For AI"}
-            </button>
-          </li>
         </ul>
       </nav>
     </div>
+  );
+}
+
+function HeaderLangSwitch() {
+  const { locale, setLocale } = useGallery();
+  const isZh = locale === "zh";
+
+  return (
+    <>
+      {/* Desktop / Tablet: Segmented EN | 中 switcher */}
+      <div
+        role="group"
+        aria-label={isZh ? "语言切换" : "Language"}
+        className="hidden h-8 items-center rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--site-surface)] p-0.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:inline-flex"
+      >
+        {(
+          [
+            { id: "en", label: "EN", aria: "English" },
+            { id: "zh", label: "中文", aria: "简体中文" },
+          ] as const
+        ).map((item) => {
+          const active = locale === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              lang={item.id === "zh" ? "zh-CN" : "en"}
+              aria-label={item.aria}
+              aria-pressed={active}
+              onClick={() => {
+                if (!active) setLocale(item.id);
+              }}
+              className={`tone-focus inline-flex h-[26px] press cursor-pointer items-center rounded-[calc(var(--tone-radius-md)-3px)] px-2 text-[12px] leading-none whitespace-nowrap transition-colors duration-150 ${
+                active
+                  ? "bg-[var(--site-muted)] font-medium text-[var(--site-fg)]"
+                  : "text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
+              }`}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Mobile: Compact 1-tap toggle directly in top header */}
+      <button
+        type="button"
+        onClick={() => setLocale(isZh ? "en" : "zh")}
+        aria-label={isZh ? "Switch to English" : "切换到简体中文"}
+        className="tone-touch-target tone-focus inline-flex h-8 press cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--site-surface)] px-2 text-[12px] font-medium text-[var(--site-fg)] hover:bg-[var(--site-muted)] sm:hidden"
+      >
+        <span lang={isZh ? "en" : "zh-CN"}>{isZh ? "EN" : "中"}</span>
+      </button>
+    </>
   );
 }
 
@@ -347,8 +384,8 @@ function MobileMenu({ onOpenAi }: { onOpenAi: () => void }) {
                 >
                   {(
                     [
-                      { id: "zh", label: "中文" },
                       { id: "en", label: "English" },
+                      { id: "zh", label: "中文" },
                     ] as const
                   ).map((item) => {
                     const active = locale === item.id;
@@ -451,8 +488,8 @@ function FooterLangSwitch() {
     >
       {(
         [
-          { id: "zh", label: "中文" },
           { id: "en", label: "English" },
+          { id: "zh", label: "中文" },
         ] as const
       ).map((item) => {
         const active = locale === item.id;
@@ -563,15 +600,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Independent -z-10 blur layer so fixed/portal overlays aren't trapped */}
         <div
           aria-hidden="true"
-          data-tone-glass-skip=""
-          data-glass-skip=""
           className={`absolute inset-0 -z-10 transition-[background-color] duration-200 ${
             solidHeader
               ? "bg-[var(--site-bg)]/80 backdrop-blur-xl backdrop-saturate-150"
               : "bg-transparent"
           }`}
         />
-        <div className={`${column} flex h-16 items-center gap-6 px-4 sm:px-6`}>
+        <div className={`${column} flex h-16 items-center gap-4 px-4 sm:px-6`}>
           <FrameRivets at={["bl", "br"]} />
 
           {/* Left: Architectural Mark + Wordmark */}
@@ -586,13 +621,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
           </div>
 
-          {/* Center: Flat 3-Pillar Pill Dock (首页 | 组件 | 系统 + 给 AI 用) */}
+          {/* Center: Pure 3-Page Navigation Pill (Home | Components | System) */}
           <div className="absolute left-1/2 hidden w-max -translate-x-1/2 md:block">
-            <HeaderDock section={section} onOpenAi={() => openDeliveryFor("tone")} />
+            <HeaderDock section={section} />
           </div>
 
-          {/* Right: Quiet Minimal Icon Utilities (Language toggle lives in Footer) */}
-          <div className="ml-auto flex items-center gap-1">
+          {/* Right: Utilities (Search · Theme · Language · Mode · GitHub) + Right-Aligned For AI CTA */}
+          <div className="ml-auto flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleOpenCommand}
+              aria-label={isZh ? "快捷搜索 (⌘K)" : "Search (⌘K)"}
+              title={isZh ? "搜索 (⌘K)" : "Search (⌘K)"}
+              className="tone-focus inline-flex size-8 press cursor-pointer items-center justify-center rounded-lg text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]"
+            >
+              <Search className="size-4" strokeWidth={1.75} />
+            </button>
+
             <button
               type="button"
               data-theme-studio-trigger=""
@@ -601,36 +646,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               title={
                 isZh ? "全局调色台 · 70 套开源色 (⌘⇧T)" : "Global Theme Studio · 70 Palettes (⌘⇧T)"
               }
-              className="inline-flex h-8 press cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--site-surface)] px-2.5 text-[12.5px] font-medium text-[var(--site-fg)] shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--site-muted)]"
+              className="tone-focus inline-flex h-8 press cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--site-surface)] px-2 text-[12.5px] font-medium text-[var(--site-fg)] shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--site-muted)] xl:px-2.5"
             >
               <span
                 className="size-2.5 rounded-full ring-1 ring-black/15 dark:ring-white/20"
                 style={{ backgroundColor: "var(--tone-accent)" }}
               />
-              <Palette className="size-3.5 text-[var(--site-muted-fg)] sm:hidden" />
-              <span className="hidden sm:inline">{isZh ? "调色台" : "Themes"}</span>
+              <Palette className="size-3.5 text-[var(--site-muted-fg)] xl:hidden" />
+              <span className="hidden xl:inline">{isZh ? "调色台" : "Themes"}</span>
             </button>
 
-            <button
-              type="button"
-              onClick={handleOpenCommand}
-              aria-label={isZh ? "快捷搜索 (⌘K)" : "Search (⌘K)"}
-              title={isZh ? "搜索 (⌘K)" : "Search (⌘K)"}
-              className="inline-flex size-9 press cursor-pointer items-center justify-center rounded-lg text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]"
-            >
-              <Search className="size-4" strokeWidth={1.75} />
-            </button>
-
-            <a
-              href={REPO_URL}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="GitHub"
-              title="GitHub"
-              className="hidden size-9 press items-center justify-center rounded-lg text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)] sm:inline-flex"
-            >
-              <GitHubMark />
-            </a>
+            <HeaderLangSwitch />
 
             <button
               ref={themeBtnRef}
@@ -645,13 +671,39 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     ? "切换到深色模式"
                     : "Switch to dark mode"
               }
-              className="inline-flex size-9 press cursor-pointer items-center justify-center rounded-lg text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]"
+              className="tone-focus inline-flex size-8 press cursor-pointer items-center justify-center rounded-lg text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]"
             >
               {mode === "dark" ? (
                 <Sun className="size-4" strokeWidth={1.75} />
               ) : (
                 <Moon className="size-4" strokeWidth={1.75} />
               )}
+            </button>
+
+            <a
+              href={REPO_URL}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="GitHub"
+              title="GitHub"
+              className="tone-focus hidden size-8 press items-center justify-center rounded-lg text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)] lg:inline-flex"
+            >
+              <GitHubMark />
+            </a>
+
+            <span
+              aria-hidden="true"
+              className="mx-0.5 hidden h-4 w-px bg-[var(--site-border)] md:block"
+            />
+
+            <button
+              type="button"
+              data-for-ai-trigger=""
+              onClick={() => openDeliveryFor("tone")}
+              className="tone-focus hidden h-8 press cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-3 text-[12.5px] font-medium whitespace-nowrap text-[var(--tone-ink-on-primary)] transition-[background-color,opacity,scale] duration-150 hover:bg-[var(--tone-primary-hover)] md:inline-flex"
+            >
+              <Sparkles className="size-3.5 shrink-0" strokeWidth={1.75} />
+              <span>{isZh ? "给 AI 用" : "For AI"}</span>
             </button>
 
             <MobileMenu onOpenAi={() => openDeliveryFor("tone")} />

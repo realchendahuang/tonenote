@@ -166,7 +166,7 @@ function createStorefrontBranch<TParent extends AnyRoute>(
   branchId: "bare" | Locale,
   fixedLang?: Locale
 ) {
-  const defaultTargetLang: Locale = fixedLang ?? "zh";
+  const defaultTargetLang: Locale = fixedLang ?? "en";
 
   const galleryLayout = createRoute({
     getParentRoute: () => parentRoute,

@@ -1716,8 +1716,10 @@ function TypographyTopic({ locale }: { locale: Locale }) {
     },
     {
       token: "--tone-font-sans",
-      value: "Geist + Tone CJK Sans",
-      note: isZh ? "零阻塞本地 CJK 指标校准栈" : "Metric-calibrated zero-webfont CJK stack",
+      value: "Geist + Tone CJK Sans (95.5%)",
+      note: isZh
+        ? "英文 Geist 配 95.5% 指标校准本地中文黑体"
+        : "Geist Latin paired with 95.5% metric-calibrated CJK sans",
     },
     {
       token: "--tone-font-mono",
@@ -1787,16 +1789,18 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                   <>
                     <h3>中英混排</h3>
                     <p>
-                      正文基准字号为 <code>{fontScale}px</code>，英文用 <code>Geist</code>，中文用{" "}
-                      <code>Tone CJK Sans</code>，行高 <code>1.65</code>。
+                      正文基准字号为 <code>{fontScale}px</code>，英文用 <code>Geist</code>（行高{" "}
+                      <code>1.62</code>），中文用 <code>Tone CJK Sans</code>（<code>95.5%</code>{" "}
+                      光学缩放，行高 <code>1.76</code>）。
                     </p>
                   </>
                 ) : (
                   <>
                     <h3>Latin and CJK</h3>
                     <p>
-                      Body copy sits at <code>{fontScale}px</code>. Latin uses <code>Geist</code>{" "}
-                      and CJK falls back to <code>Tone CJK Sans</code> at <code>1.65</code> leading.
+                      Body copy sits at <code>{fontScale}px</code>. Latin uses <code>Geist</code> at{" "}
+                      <code>1.62</code> leading while CJK pairs with <code>Tone CJK Sans</code> at{" "}
+                      <code>95.5%</code> optical scale and <code>1.76</code> leading.
                     </p>
                   </>
                 )}

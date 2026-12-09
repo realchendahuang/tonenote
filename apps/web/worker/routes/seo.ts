@@ -587,7 +587,7 @@ export function resolvePageMeta(url: URL): PageMeta {
   const queryLang = url.searchParams.get("lang");
   const prefixMatch = url.pathname.match(/^\/(zh|en)(?=\/|$)/);
   const locale: "zh" | "en" =
-    queryLang === "en" || queryLang === "zh" ? queryLang : prefixMatch?.[1] === "en" ? "en" : "zh";
+    queryLang === "en" || queryLang === "zh" ? queryLang : prefixMatch?.[1] === "zh" ? "zh" : "en";
   const htmlLang = locale === "en" ? "en" : "zh-CN";
   const ogLocale = locale === "en" ? "en_US" : "zh_CN";
   const strippedRaw = url.pathname.replace(/^\/(zh|en)(?=\/|$)/, "") || "/";
@@ -836,7 +836,7 @@ function resolveLegacyRedirect(url: URL): string | null {
   const queryLang = url.searchParams.get("lang");
   const prefixMatch = url.pathname.match(/^\/(zh|en)(?=\/|$)/);
   const locale: "zh" | "en" =
-    queryLang === "en" || queryLang === "zh" ? queryLang : prefixMatch?.[1] === "en" ? "en" : "zh";
+    queryLang === "en" || queryLang === "zh" ? queryLang : prefixMatch?.[1] === "zh" ? "zh" : "en";
   const strippedRaw = url.pathname.replace(/^\/(zh|en)(?=\/|$)/, "") || "/";
   const normalized = strippedRaw.replace(/\/+$/, "") || "/";
   if (
@@ -865,7 +865,7 @@ function buildWebSiteJsonLd(meta: PageMeta, origin: string): string {
 
 function rewriteHtmlFallback(html: string, meta: PageMeta, origin: string): string {
   let out = html;
-  const hreflangLinks = `\n    <link rel="alternate" hreflang="zh-CN" href="${escapeXml(meta.zhAlternateUrl)}" />\n    <link rel="alternate" hreflang="en" href="${escapeXml(meta.enAlternateUrl)}" />\n    <link rel="alternate" hreflang="x-default" href="${escapeXml(meta.zhAlternateUrl)}" />`;
+  const hreflangLinks = `\n    <link rel="alternate" hreflang="en" href="${escapeXml(meta.enAlternateUrl)}" />\n    <link rel="alternate" hreflang="zh-CN" href="${escapeXml(meta.zhAlternateUrl)}" />\n    <link rel="alternate" hreflang="x-default" href="${escapeXml(meta.enAlternateUrl)}" />`;
 
   out = out.replace(/<html\b[^>]*>/i, `<html lang="${escapeXml(meta.htmlLang)}">`);
   out = out.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeXml(meta.title)}</title>`);
@@ -1050,18 +1050,18 @@ seoRouter.get("/sitemap.xml", (c) => {
   const localizedEntries = localizedPages.flatMap(({ path, priority }) => {
     const zhHref = `${seoOrigin}/zh${path}`;
     const enHref = `${seoOrigin}/en${path}`;
-    const alternates = `    <xhtml:link rel="alternate" hreflang="zh-CN" href="${zhHref}" />
-    <xhtml:link rel="alternate" hreflang="en" href="${enHref}" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="${zhHref}" />`;
+    const alternates = `    <xhtml:link rel="alternate" hreflang="en" href="${enHref}" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="${zhHref}" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${enHref}" />`;
     return [
       `  <url>
-    <loc>${zhHref}</loc>
+    <loc>${enHref}</loc>
     <lastmod>${lastmod}</lastmod>
     <priority>${priority}</priority>
 ${alternates}
   </url>`,
       `  <url>
-    <loc>${enHref}</loc>
+    <loc>${zhHref}</loc>
     <lastmod>${lastmod}</lastmod>
     <priority>${priority}</priority>
 ${alternates}

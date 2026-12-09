@@ -80,7 +80,7 @@ _Radix Sand × Flexoki 90/9/1 · Apple G² 连续圆角 · Base UI + Tailwind CS
    - 容器级 `[data-tone-density="compact" | "default" | "spacious"]` 统一调节控件高、行距与卡片留白，配 6 档响应式断点与 8 阶 Z-Index 体系。
    - 布局面板坚守实色零模糊（亮色 Shadow-Border 轮廓影 + 暗色 `1px` 顶部漫反射高光）；4 阶纯 CSS 精工玻璃（`Substrate / Vessel / Lens / Floating`）严格限定于浮层，并自动降级适配 `data-tone-surface="solid"`、`prefers-reduced-motion`、`prefers-reduced-transparency`、`prefers-contrast: more`、`forced-colors` 与 `@media print`。
 4. **现代双语无衬线排印、空间路由转场与微感官工艺**
-   - `Geist Variable` + `Tone CJK Sans`（`size-adjust: 100%` 自然缩放，零巨型中文 Webfont 阻塞，禁用宋体与 `Cal Sans`）+ `Geist Mono Variable`（`ss09` 斜杠零与 `2ch` 对齐），严格锁定 `400 / 500 / 600` 字重与 `15px` 默认正文基准（支持 `data-tone-font-size="13|14|15|16"`）。
+   - `Geist Variable` + `Tone CJK Sans`（`size-adjust: 95.5%` 中英等高光学缩放、`1.62 EN / 1.76–1.82 ZH` 分语种行距与字距，零阻塞巨型中文 Webfont，禁用宋体与 `Cal Sans`）+ `Geist Mono Variable`（`ss09` 斜杠零与 `2ch` 对齐），严格锁定 `400 / 500 / 600` 字重与 `15px` 默认正文基准（支持 `data-tone-font-size="13|14|15|16"`）。
    - 按钮锁宽防抖 Loading、双层 `:focus-visible` 焦点环、View Transitions 空间路由转场（`TonePageTransition`：`180ms / 120ms`，同级 `0px` / 层级 `14px` 位移）、中文 IME `isComposing` 护栏、`formatToneNumber`（真排版减号 `−`、缺失值 `—`、本地化 `万`/`亿`）以及默认静音 Opt-in 的 6 种 Web Audio 合成微声学。
 5. **人机双轨同源交付（Human + AI-Native）**
    - **人类读**：5 大分组、**39 个交互式单点特性规范** [系统（/zh/system）](https://tonenote.chendahuang.com/zh/system) 与 **180 项活体演示** [组件台（/zh/components）](https://tonenote.chendahuang.com/zh/components)。

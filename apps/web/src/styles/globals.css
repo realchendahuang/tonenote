@@ -54,14 +54,15 @@
 @import "../../../../registry/systems/brands/tone/tokens.css" layer(components);
 
 @theme {
+  /* Keep "Tone CJK Sans" ahead of -apple-system so metric-calibrated CJK (95.5%) never gets bypassed on macOS/iOS */
   --font-sans:
-    "Geist Variable", "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Tone CJK Sans",
-    "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI",
-    sans-serif;
+    "Geist Variable", "Geist", "Tone CJK Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont,
+    "SF Pro Text", "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB",
+    "Microsoft YaHei UI", sans-serif;
   --font-display:
-    "Geist Variable", "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Tone CJK Sans",
-    "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI",
-    sans-serif;
+    "Geist Variable", "Geist", "Tone CJK Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont,
+    "SF Pro Display", "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB",
+    "Microsoft YaHei UI", sans-serif;
   --font-mono:
     "Geist Mono Variable", "Geist Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
 
@@ -197,6 +198,8 @@
     background-color: var(--site-bg);
     color: var(--site-fg);
     font-family: var(--font-sans);
+    font-optical-sizing: auto;
+    font-kerning: normal;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss03";
     text-autospace: normal;
     text-spacing-trim: trim-start;
@@ -211,7 +214,32 @@
     color: var(--site-fg);
     font-family: var(--font-sans);
     font-size: var(--tone-text-base);
-    line-height: 1.65;
+    line-height: 1.62;
+    letter-spacing: -0.006em;
+  }
+
+  /* Language-calibrated rhythm: crisp neo-grotesque for English, airy optical cadence for Chinese */
+  html:lang(zh) body {
+    line-height: 1.76;
+    letter-spacing: 0.012em;
+    line-break: strict;
+  }
+
+  html:lang(zh) header :is(a, button) {
+    letter-spacing: 0.015em;
+  }
+
+  html:lang(en) header :is(a, button) {
+    letter-spacing: -0.005em;
+  }
+
+  code,
+  pre,
+  kbd {
+    font-feature-settings:
+      "ss09" 1,
+      "zero" 1;
+    font-variant-ligatures: none;
   }
 
   ::selection {
@@ -279,11 +307,19 @@
   pointer-events: none;
 }
 
-/* Display heading helper: crisp semibold modern sans with tight optical tracking. */
+/* Display heading helper: crisp semibold modern sans with language-calibrated optical tracking. */
 .site-display {
   font-family: var(--font-display);
   font-weight: 600;
-  letter-spacing: -0.028em;
+  letter-spacing: -0.032em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+:lang(zh) .site-display,
+.site-display:lang(zh) {
+  letter-spacing: -0.008em;
+  line-height: 1.24;
 }
 
 /* Pure CSS once-per-session landing entrance (turned off once <html data-entered> is set). */

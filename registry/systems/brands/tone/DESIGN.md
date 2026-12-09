@@ -40,7 +40,7 @@
    - **Pure CSS Refined Glass Strictly on Overlays (4 Tiers)**: `Substrate` (sticky bars), `Vessel` (showcase media), `Lens` (floating pill controls), `Floating` (dialogs, popovers, command palettes, docks) — with automatic solid degradation under `data-tone-surface="solid"`, `prefers-reduced-transparency`, `prefers-contrast: more`, `forced-colors`, and `@media print`.
    - **Light Shadow-Border & Dark 1px Top Specular Rim**: Warm ink outline shadows (`--tone-shadow-border`, `--tone-shadow-xs`, `--tone-shadow-card`) in Light; `--tone-specular-top` (`inset 0 1px 0 0 rgba(255, 255, 255, 0.075)`) in Dark.
 4. **Modern Bilingual Sans-Serif Typography (Zero Serif UI, Zero `Cal Sans`)**:
-   - `Geist Variable` + `-apple-system` / `SF Pro` + `Tone CJK Sans` (`PingFang SC` / `HarmonyOS Sans SC` / `MiSans` / `Noto Sans SC`, `size-adjust: 100%`) + `Geist Mono Variable` (`ss09` slashed zero, `2ch` alignment) + `--tone-font-kbd`.
+   - `Geist Variable` + `Tone CJK Sans` (`PingFang SC` / `HarmonyOS Sans SC` / `MiSans` / `Source Han Sans SC` / `Noto Sans SC`, `size-adjust: 95.5%`, `ascent-override: 93%`, `descent-override: 22%`, language-calibrated leading `1.62 EN` / `1.76–1.82 ZH`) + `Geist Mono Variable` (`ss09` slashed zero, `2ch` alignment) + `--tone-font-kbd`.
    - Disciplined **`400 / 500 / 600` weights** (avoid `700–900` bloat), tight display tracking (`--tone-tracking-tighter: -0.028em`), **`15px` default body** (`--tone-ui-font-size`, scoped overrides via `[data-tone-font-size="13"|"14"|"15"|"16"]`), `1.65–1.75` CJK line height, OpenType `"cv02", "cv03", "cv04", "cv11", "ss03"`, and `tabular-nums` for all metrics, tables, and timestamps.
 
 ---

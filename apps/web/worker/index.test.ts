@@ -252,9 +252,12 @@ describe("Tone UI Hono Edge Worker", () => {
     expect(sitemap).not.toContain("/brands/");
     expect(sitemap).not.toContain("/themes/");
 
-    // resolvePageMeta checks (PNG ogImageUrl, /system & /system/$topic, 404 on removed & invalid routes)
+    // resolvePageMeta checks (default bare "/" resolves to English, PNG ogImageUrl, /system & /system/$topic)
     const homeMeta = resolvePageMeta(new URL("https://tonenote.chendahuang.com/"));
     expect(homeMeta.status).toBe(200);
+    expect(homeMeta.htmlLang).toBe("en");
+    expect(homeMeta.ogLocale).toBe("en_US");
+    expect(homeMeta.canonicalUrl).toBe("https://tonenote.chendahuang.com/en");
     expect(homeMeta.ogImageUrl).toMatch(/\.png$/);
 
     const systemMeta = resolvePageMeta(new URL("https://tonenote.chendahuang.com/zh/system"));
@@ -392,12 +395,16 @@ describe("Tone UI Hono Edge Worker", () => {
     expect(auditBody.checks.advisories.items[0]?.ruleId).toBe("TONE-007");
   });
 
-  it("resolves and rewrites URL locales cleanly across path prefixes and ?lang= fallback", () => {
+  it("resolves and rewrites URL locales cleanly across path prefixes and ?lang= fallback (English default)", () => {
+    expect(resolveLocaleFromLocation("/", "")).toBe("en");
+    expect(resolveLocaleFromLocation("/components", "")).toBe("en");
     expect(resolveLocaleFromLocation("/en/components", "")).toBe("en");
     expect(resolveLocaleFromLocation("/zh/system", "")).toBe("zh");
+    expect(resolveLocaleFromLocation("/components", "?lang=zh")).toBe("zh");
     expect(resolveLocaleFromLocation("/components", "?lang=en")).toBe("en");
     expect(stripLocalePrefix("/zh/system/materials")).toBe("/system/materials");
     expect(buildLocalizedHref("/system", "en")).toBe("/en/system");
+    expect(buildLocalizedHref("/en/system", "zh")).toBe("/zh/system");
   });
 
   it("keeps Tone UI SKILL.md free of forbidden monolith/MCP links and ?cjk=1 compliant with TONE-002", async () => {
@@ -476,10 +483,11 @@ describe("Tone UI Hono Edge Worker", () => {
     const systemsRes = await app.request("https://tonenote.chendahuang.com/api/systems.json");
     expect(systemsRes.status).toBe(200);
     const systemsJson = (await systemsRes.json()) as {
-      systems: Array<{ slug: string; pageUrl: string; enPageUrl?: string }>;
+      systems: Array<{ slug: string; pageUrl: string; enPageUrl?: string; zhPageUrl?: string }>;
     };
-    expect(systemsJson.systems[0].pageUrl).toBe("https://tonenote.chendahuang.com/zh/system");
+    expect(systemsJson.systems[0].pageUrl).toBe("https://tonenote.chendahuang.com/en/system");
     expect(systemsJson.systems[0].enPageUrl).toBe("https://tonenote.chendahuang.com/en/system");
+    expect(systemsJson.systems[0].zhPageUrl).toBe("https://tonenote.chendahuang.com/zh/system");
     expect(systemsJson.systems[0].pageUrl).not.toContain("/brands/tone");
   });
 
@@ -688,7 +696,7 @@ describe("Tone UI Hono Edge Worker", () => {
       '<link rel="alternate" hreflang="en" href="https://tonenote.chendahuang.com/en/components/button" />'
     );
     expect(enBtnHtml).toContain(
-      '<link rel="alternate" hreflang="x-default" href="https://tonenote.chendahuang.com/zh/components/button" />'
+      '<link rel="alternate" hreflang="x-default" href="https://tonenote.chendahuang.com/en/components/button" />'
     );
 
     const jsonLdMatch = enBtnHtml.match(

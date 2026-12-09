@@ -1,7 +1,7 @@
 import type { Locale, SystemKind } from "@tonenote/core";
 
-export const SUPPORTED_LOCALES: readonly Locale[] = ["zh", "en"] as const;
-export const DEFAULT_LOCALE: Locale = "zh";
+export const SUPPORTED_LOCALES: readonly Locale[] = ["en", "zh"] as const;
+export const DEFAULT_LOCALE: Locale = "en";
 
 export type LocalizedHomeRoute = "/zh" | "/en";
 export type LocalizedComponentsRoute = "/zh/components" | "/en/components";

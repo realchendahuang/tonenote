@@ -340,6 +340,23 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     document.documentElement.lang = locale === "zh" ? "zh-CN" : "en";
+    setCjkEnabled(locale === "zh");
+
+    // On non-Apple desktops (Windows/Linux lacking native PingFang SC), lazily load unicode-range
+    // sliced Noto Sans SC (400/500/600) only when viewing Chinese so English & macOS pay 0 KB / 0 ms.
+    if (locale === "zh" && typeof document !== "undefined" && typeof navigator !== "undefined") {
+      const ua = navigator.userAgent || "";
+      const isApple = /Mac OS X|Macintosh|iPhone|iPad|iPod/i.test(ua);
+      const linkId = "tone-cjk-webfont";
+      if (!isApple && !document.getElementById(linkId)) {
+        const link = document.createElement("link");
+        link.id = linkId;
+        link.rel = "stylesheet";
+        link.href =
+          "https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&display=swap";
+        document.head.appendChild(link);
+      }
+    }
   }, [locale]);
 
   React.useEffect(() => {
