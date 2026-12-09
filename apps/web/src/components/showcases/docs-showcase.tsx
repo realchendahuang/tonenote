@@ -31,7 +31,6 @@ import {
   PanelLeft,
   Search,
   Sparkles,
-  Users,
 } from "lucide-react";
 import * as React from "react";
 
@@ -452,15 +451,12 @@ function DocsShowcaseInner({ locale }: { locale: Locale }) {
     >
       {/* Left Docs Tree Sidebar — Architectural Neutral */}
       {sidebarOpen && (
-        <aside className="hidden w-[236px] shrink-0 flex-col gap-3 border-r border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 @3xl:flex">
-          <div className="flex items-center justify-between px-1 py-0.5">
-            <div className="flex items-center gap-2">
-              <ToneMark className="h-5 w-5" />
-              <span className="text-xs font-semibold tracking-[-0.015em]">
-                {isZh ? "Tone 研发文档" : "Tone Engineering"}
-              </span>
-            </div>
-            <ToneBadge tone="secondary">RFC</ToneBadge>
+        <aside className="hidden w-[228px] shrink-0 flex-col gap-3 border-r border-[var(--tone-border)] bg-[var(--tone-bg-sidebar,var(--tone-bg-subtle))] p-3 @3xl:flex">
+          <div className="flex items-center gap-2 px-1 py-0.5">
+            <ToneMark className="h-4.5 w-4.5 shrink-0" />
+            <span className="text-xs font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
+              {isZh ? "Tone 研发文档" : "Tone Docs"}
+            </span>
           </div>
 
           <ToneInput
@@ -490,35 +486,33 @@ function DocsShowcaseInner({ locale }: { locale: Locale }) {
       {/* Main Editor & Outline Area */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Clean Sticky Top Bar */}
-        <ToneScrollHeader className="z-20 px-4 py-2.5 @3xl:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <ToneScrollHeader className="z-20 px-4 py-2 @3xl:px-6">
+          <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2">
               <ToneButton
                 variant="ghost"
                 size="icon"
                 aria-label={isZh ? "切换目录树" : "Toggle sidebar"}
                 onClick={() => setSidebarOpen((v) => !v)}
-                className="hidden @3xl:inline-flex"
+                className="hidden shrink-0 @3xl:inline-flex"
               >
                 <PanelLeft size={14} />
               </ToneButton>
-              <ToneBreadcrumb
-                items={[
-                  { label: isZh ? activeDoc.sectionZh : activeDoc.sectionEn },
-                  { label: isZh ? activeDoc.titleZh : activeDoc.titleEn },
-                ]}
-              />
+              <div className="min-w-0 truncate">
+                <ToneBreadcrumb
+                  items={[
+                    { label: isZh ? activeDoc.sectionZh : activeDoc.sectionEn },
+                    { label: isZh ? activeDoc.navTitleZh : activeDoc.navTitleEn },
+                  ]}
+                />
+              </div>
             </div>
 
-            <div className="flex items-center gap-2">
-              <span className="hidden items-center gap-1 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--tone-ink-secondary)] @3xl:inline-flex">
-                <Users size={11} />
-                <span>{isZh ? "3 位协作者" : "3 editors"}</span>
-              </span>
+            <div className="flex shrink-0 items-center gap-2">
               <ToneBadge
                 variant="plain"
                 dot
-                tone={activeDoc.id === "crdt-sync" ? "info" : "success"}
+                tone={activeDoc.id === "crdt-sync" ? "neutral" : "success"}
               >
                 {isZh ? activeDoc.statusZh : activeDoc.statusEn}
               </ToneBadge>
@@ -550,23 +544,23 @@ function DocsShowcaseInner({ locale }: { locale: Locale }) {
                 type="button"
                 onClick={() => setActiveDocId(doc.id)}
                 className={[
-                  "shrink-0 cursor-pointer rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors",
+                  "shrink-0 cursor-pointer rounded-[var(--tone-radius-md)] px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors",
                   active
-                    ? "bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
+                    ? "bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] ring-1 ring-[var(--tone-border)] ring-inset"
                     : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
                 ].join(" ")}
               >
-                {isZh ? doc.titleZh : doc.titleEn}
+                {isZh ? doc.navTitleZh : doc.navTitleEn}
               </button>
             );
           })}
         </div>
 
         {/* Content Grid: Center Clean Reading Surface + Right Outline & Comments Rail */}
-        <div className="grid flex-1 grid-cols-1 @5xl:grid-cols-[minmax(0,1fr)_240px]">
-          <article className="min-w-0 px-4 py-4 @3xl:px-6 @3xl:py-5">
-            <div className="mx-auto max-w-[68ch] space-y-5 rounded-[20px] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 @3xl:p-7">
-              <header className="space-y-2 border-b border-[var(--tone-border)] pb-4">
+        <div className="grid flex-1 grid-cols-1 @5xl:grid-cols-[minmax(0,1fr)_224px]">
+          <article className="min-w-0 px-4 py-5 @3xl:px-8 @3xl:py-7">
+            <div className="mx-auto max-w-[66ch] space-y-6 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 @3xl:p-8">
+              <header className="space-y-2.5 border-b border-[var(--tone-border-subtle)] pb-5">
                 <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--tone-ink-faint)]">
                   <span className="inline-flex items-center gap-1">
                     <FileEdit size={12} />
@@ -575,7 +569,7 @@ function DocsShowcaseInner({ locale }: { locale: Locale }) {
                   <span>·</span>
                   <span style={{ fontFamily: "var(--tone-font-mono)" }}>{activeDoc.codeFile}</span>
                 </div>
-                <h1 className="tone-display-heading text-2xl text-[var(--tone-ink)] @3xl:text-[26px]">
+                <h1 className="tone-display-heading text-2xl leading-tight tracking-[-0.02em] text-[var(--tone-ink)] @3xl:text-[26px]">
                   {isZh ? activeDoc.titleZh : activeDoc.titleEn}
                 </h1>
               </header>
@@ -619,10 +613,14 @@ function DocsShowcaseInner({ locale }: { locale: Locale }) {
                     className="not-prose scroll-mt-20 space-y-2.5 pt-1"
                   >
                     <div className="flex items-center justify-between">
-                      <h2 className="text-xs font-semibold tracking-wide text-[var(--tone-ink-muted)] uppercase">
+                      <h2 className="text-xs font-semibold text-[var(--tone-ink-muted)]">
                         {isZh ? "行内评审建议" : "Inline Review"}
                       </h2>
-                      <ToneBadge tone={currentReviewStatus === "accepted" ? "success" : "ai"} dot>
+                      <ToneBadge
+                        variant="plain"
+                        tone={currentReviewStatus === "accepted" ? "success" : "neutral"}
+                        dot
+                      >
                         {currentReviewStatus === "accepted"
                           ? isZh
                             ? "已采纳"
@@ -711,10 +709,11 @@ function DocsShowcaseInner({ locale }: { locale: Locale }) {
               </ToneSelectionToolbar>
 
               {/* Syntax-Highlighted Code Reference */}
-              <section id="doc-code-ref" className="scroll-mt-20">
+              <section id="doc-code-ref" className="scroll-mt-20 pt-1">
                 <ToneCodeBlock
                   key={activeDoc.id}
                   locale={locale}
+                  showLineNumbers
                   tabs={[{ id: activeDoc.id, label: activeDoc.codeFile, code: activeDoc.code }]}
                 />
               </section>
@@ -723,61 +722,63 @@ function DocsShowcaseInner({ locale }: { locale: Locale }) {
 
           {/* Right Interactive Outline & Comments Rail */}
           <aside className="hidden flex-col gap-5 border-l border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 @5xl:flex">
-            <div className="space-y-2">
-              <div className="text-[11px] font-semibold tracking-wider text-[var(--tone-ink-faint)] uppercase">
-                {isZh ? "大纲" : "On this page"}
-              </div>
-              <nav aria-label={isZh ? "文档大纲" : "Document outline"} className="space-y-1">
-                {outlineItems.map((item, i) => {
-                  const active = activeAnchor === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => scrollToHeading(item.id)}
-                      className={[
-                        "tone-focus flex w-full cursor-pointer items-center gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-xs transition-colors",
-                        active
-                          ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
-                          : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
-                      ].join(" ")}
-                    >
-                      <span className="tone-tabular font-mono text-[10px] text-[var(--tone-ink-faint)]">
-                        0{i + 1}
-                      </span>
-                      <span className="truncate">{item.label}</span>
-                    </button>
-                  );
-                })}
-              </nav>
-            </div>
-
-            <div className="space-y-2.5 border-t border-[var(--tone-border)] pt-4">
-              <div className="flex items-center justify-between text-[11px] font-semibold tracking-wider text-[var(--tone-ink-faint)] uppercase">
-                <span className="inline-flex items-center gap-1.5">
-                  <History size={12} />
-                  <span>{isZh ? "批注" : "Comments"}</span>
-                </span>
-                <span className="tone-tabular font-mono">{docComments.length}</span>
-              </div>
-              {docComments.length === 0 ? null : (
-                <div className="space-y-2">
-                  {docComments.map((c) => (
-                    <div
-                      key={c.id}
-                      className="space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-2.5 text-xs"
-                    >
-                      <div className="flex items-center justify-between text-[11px] text-[var(--tone-ink-faint)]">
-                        <span className="font-medium text-[var(--tone-ink)]">{c.author}</span>
-                        <span>{c.time}</span>
-                      </div>
-                      <p className="line-clamp-2 border-l-2 border-[var(--tone-border-strong)] pl-2 text-[11px] text-[var(--tone-ink-secondary)]">
-                        {c.quote}
-                      </p>
-                    </div>
-                  ))}
+            <div className="sticky top-14 space-y-5">
+              <div className="space-y-2">
+                <div className="px-2 text-[11px] font-medium text-[var(--tone-ink-faint)]">
+                  {isZh ? "本页目录" : "On this page"}
                 </div>
-              )}
+                <nav aria-label={isZh ? "文档大纲" : "Document outline"} className="space-y-0.5">
+                  {outlineItems.map((item, i) => {
+                    const active = activeAnchor === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => scrollToHeading(item.id)}
+                        className={[
+                          "tone-focus flex w-full cursor-pointer items-center gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-xs transition-colors",
+                          active
+                            ? "bg-[var(--tone-bg-subtle)] font-medium text-[var(--tone-ink)]"
+                            : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                        ].join(" ")}
+                      >
+                        <span className="tone-tabular font-mono text-[10px] text-[var(--tone-ink-faint)]">
+                          0{i + 1}
+                        </span>
+                        <span className="truncate">{item.label}</span>
+                      </button>
+                    );
+                  })}
+                </nav>
+              </div>
+
+              <div className="space-y-2.5 border-t border-[var(--tone-border-subtle)] pt-4">
+                <div className="flex items-center justify-between px-1 text-[11px] font-medium text-[var(--tone-ink-faint)]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <History size={12} />
+                    <span>{isZh ? "批注" : "Comments"}</span>
+                  </span>
+                  <span className="tone-tabular font-mono">{docComments.length}</span>
+                </div>
+                {docComments.length === 0 ? null : (
+                  <div className="space-y-2">
+                    {docComments.map((c) => (
+                      <div
+                        key={c.id}
+                        className="space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-2.5 text-xs"
+                      >
+                        <div className="flex items-center justify-between text-[11px] text-[var(--tone-ink-faint)]">
+                          <span className="font-medium text-[var(--tone-ink)]">{c.author}</span>
+                          <span>{c.time}</span>
+                        </div>
+                        <p className="line-clamp-2 border-l-2 border-[var(--tone-border-strong)] pl-2 text-[11px] text-[var(--tone-ink-secondary)]">
+                          {c.quote}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           </aside>
         </div>

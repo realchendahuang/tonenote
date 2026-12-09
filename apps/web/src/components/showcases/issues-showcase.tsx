@@ -1,21 +1,12 @@
 "use client";
 
-import {
-  ToneFilterBar,
-  type ToneFilterFieldDef,
-  type ToneFilterRule,
-  type ToneSavedView,
-  ToneSelectionToolbar,
-  ToneStatusView,
-} from "@registry/systems/brands/tone/extensions";
+import { ToneSelectionToolbar, ToneStatusView } from "@registry/systems/brands/tone/extensions";
 import {
   ToneVirtualDataGrid,
   type ToneVirtualGridColumn,
 } from "@registry/systems/brands/tone/modules/data-grid";
 import {
   ToneAvatar,
-  ToneBadge,
-  type ToneBadgeTone,
   ToneButton,
   ToneCard,
   ToneCheckbox,
@@ -25,6 +16,7 @@ import {
   ToneLocaleProvider,
   ToneMark,
   ToneMotionRoot,
+  TonePopover,
   ToneScrollHeader,
   ToneSegmentedControl,
   ToneSelect,
@@ -34,6 +26,7 @@ import {
   useToneToast,
 } from "@registry/systems/brands/tone/primitives";
 import {
+  AlertCircle,
   ArrowRight,
   CheckCircle2,
   Circle,
@@ -42,9 +35,12 @@ import {
   Kanban,
   List,
   Plus,
+  Search,
+  SlidersHorizontal,
   Sparkles,
   Tag,
   Trash2,
+  X,
 } from "lucide-react";
 import * as React from "react";
 
@@ -52,6 +48,7 @@ type Locale = "zh" | "en";
 type IssueStatus = "backlog" | "in_progress" | "review" | "done";
 type IssuePriority = "urgent" | "high" | "medium" | "low";
 type IssueView = "grid" | "board";
+type QuickPresetId = "all" | "in_progress" | "review" | "urgent" | "core";
 
 interface IssueRecord extends Record<string, unknown> {
   id: string;
@@ -70,42 +67,45 @@ interface IssueRecord extends Record<string, unknown> {
 }
 
 const ASSIGNEES = ["沈清音", "林知夏", "周明远", "苏清禾", "陆星辰", "Alex Chen"] as const;
-const TEAMS = ["Core", "Runtime", "Design", "AI", "Infra"] as const;
-const LABELS = ["UI", "Perf", "A11y", "API", "Tokens", "Mobile"] as const;
+const TEAMS = ["Core", "Infra", "Runtime", "Auth", "Billing"] as const;
 const STATUSES: readonly IssueStatus[] = ["in_progress", "review", "backlog", "done"];
+const PRIORITIES: readonly IssuePriority[] = ["urgent", "high", "medium", "low"];
 
 const ISSUE_AREAS: ReadonlyArray<{ zh: string; en: string; team: string; label: string }> = [
-  { zh: "光学渲染管线", en: "Optics shader pipeline", team: "Design", label: "UI" },
-  { zh: "虚拟网格视口", en: "Virtual grid viewport", team: "Runtime", label: "Perf" },
-  { zh: "手势回弹物理", en: "Sheet snap physics", team: "Design", label: "Mobile" },
-  { zh: "键盘命令面板", en: "Command palette fuzzy index", team: "Core", label: "A11y" },
-  { zh: "离线 CRDT 合并", en: "Offline CRDT merge engine", team: "Infra", label: "API" },
-  { zh: "流式语法高亮", en: "Streaming code highlighter", team: "AI", label: "UI" },
-  { zh: "色彩对比度门禁", en: "OKLCH contrast audit gate", team: "Design", label: "Tokens" },
-  { zh: "Webhook 签名轮换", en: "Webhook HMAC key rotation", team: "Infra", label: "API" },
-  { zh: "安全区底栏避让", en: "Safe-area floating tab bar", team: "Design", label: "Mobile" },
-  { zh: "弹层焦点栈仲裁", en: "Nested portal Escape stack", team: "Core", label: "A11y" },
-  { zh: "图表轴标抽稀", en: "Chart X-axis auto-stepping", team: "Runtime", label: "UI" },
-  { zh: "执行树火焰缩放", en: "Agent trace timeline zoom", team: "AI", label: "Perf" },
-  { zh: "增量快照压缩", en: "Incremental snapshot codec", team: "Infra", label: "Perf" },
-  { zh: "语音转写流对齐", en: "Realtime transcript cursor", team: "AI", label: "API" },
+  { zh: "工作区权限引擎", en: "Workspace RBAC engine", team: "Auth", label: "Security" },
+  { zh: "Webhook 投递队列", en: "Webhook delivery queue", team: "Infra", label: "API" },
+  { zh: "全文检索引擎", en: "Full-text search index", team: "Core", label: "Perf" },
+  { zh: "账单用量计量", en: "Usage metering pipeline", team: "Billing", label: "API" },
+  { zh: "单点登录集成", en: "SAML SSO integration", team: "Auth", label: "Security" },
+  { zh: "远程构建缓存", en: "Remote build cache", team: "Infra", label: "Perf" },
+  { zh: "审计日志归档", en: "Audit log retention", team: "Core", label: "Data" },
+  { zh: "API 速率限制器", en: "Sliding-window rate limiter", team: "Infra", label: "API" },
+  { zh: "实时通知分发", en: "Realtime notification fanout", team: "Runtime", label: "API" },
+  { zh: "异步导出任务", en: "Async CSV export worker", team: "Runtime", label: "Data" },
+  { zh: "命令面板路由", en: "Keyboard command routing", team: "Core", label: "A11y" },
+  { zh: "多区数据库连接池", en: "Regional DB connection pool", team: "Infra", label: "Perf" },
 ];
 
 const ISSUE_ACTIONS: ReadonlyArray<{ zh: string; en: string }> = [
-  { zh: "消除 Safari 下亚像素边缘闪烁", en: "Fix subpixel border flicker on WebKit" },
-  { zh: "优化高频拖拽下的帧时间抖动", en: "Eliminate frame jitter during drag resize" },
-  { zh: "补齐键盘漫游焦点与屏幕朗读标签", en: "Wire roving tabindex and aria labels" },
-  { zh: "收紧暗色高对比模式下的文字反差", en: "Calibrate dark high-contrast ink tokens" },
-  { zh: "减少首次水合阶段的重排与样式重算", en: "Reduce hydration layout thrashing" },
-  { zh: "支持批量操作撤回与乐观更新回滚", en: "Support optimistic undo on bulk actions" },
-  { zh: "修复高倍缩放视口下的水平滚动穿帮", en: "Prevent horizontal overflow at 200% zoom" },
-  { zh: "补齐异常断网重连时的幂等重试保护", en: "Add idempotent retry on reconnect" },
-  { zh: "收敛超大列表内存峰值与对象回收", en: "Lower peak heap on 10k-row datasets" },
+  { zh: "补齐并发冲突时的幂等重试与退避策略", en: "Add idempotent retry with exponential backoff" },
+  { zh: "将高峰期 P99 响应延迟收敛至 45ms 以内", en: "Bring P99 response latency under 45ms" },
+  { zh: "补全租户级配额超限告警与审计记录", en: "Emit tenant quota alerts and audit events" },
+  {
+    zh: "优化批量写入事务的锁粒度与吞吐量",
+    en: "Reduce lock contention on bulk write transactions",
+  },
+  { zh: "支持字段级变更对比与一键回滚", en: "Support field-level diffing and one-click rollback" },
+  { zh: "补齐键盘焦点回退与无障碍语义标注", en: "Wire keyboard focus restoration and ARIA labels" },
+  { zh: "修复跨时区账期切分导致的统计偏差", en: "Fix timezone boundary drift in billing rollups" },
+  { zh: "收敛长连接断线重连时的内存驻留峰值", en: "Cap memory spikes during reconnect storms" },
+  {
+    zh: "增加灰度开关与零停机配置热更新",
+    en: "Add feature-flag rollout with zero-downtime reload",
+  },
 ];
 
-const ISSUE_SCOPES = ["macOS", "WebKit", "Chromium", "iOS 26", "Worker", "CLI", "SSR"] as const;
+const ISSUE_SCOPES = ["Production", "Edge", "Worker", "CLI", "SDK", "API"] as const;
 
-// Realistic weighted distribution (never equal 250/250/250/250 splits!)
 function pickWeightedStatus(idx: number): IssueStatus {
   const bucket = (idx * 37 + ((idx * idx) % 19)) % 100;
   if (bucket < 18) return "in_progress";
@@ -140,7 +140,7 @@ function generateIssues(count: number): IssueRecord[] {
     const hasScope = idx >= ISSUE_AREAS.length * ISSUE_ACTIONS.length;
     return {
       id: `iss-${num}`,
-      key: `TON-${num}`,
+      key: `ENG-${num}`,
       titleZh: hasScope ? `${area.zh}：${action.zh} (${scope})` : `${area.zh}：${action.zh}`,
       titleEn: hasScope ? `${area.en}: ${action.en} (${scope})` : `${area.en}: ${action.en}`,
       status,
@@ -178,60 +178,59 @@ function priorityLabel(priority: IssuePriority, isZh: boolean): string {
   return isZh ? map[priority].zh : map[priority].en;
 }
 
-function statusTone(status: IssueStatus): ToneBadgeTone {
-  switch (status) {
-    case "done":
-      return "success";
-    case "review":
-      return "info";
-    case "in_progress":
-      return "warning";
-    case "backlog":
-      return "neutral";
-  }
-}
-
-function priorityTone(priority: IssuePriority): ToneBadgeTone {
-  switch (priority) {
-    case "urgent":
-      return "destructive";
-    case "high":
-      return "warning";
-    case "medium":
-      return "info";
-    case "low":
-      return "neutral";
-  }
-}
-
 function StatusIcon({ status }: { status: IssueStatus }) {
-  if (status === "done") return <CheckCircle2 size={13} className="text-[var(--tone-success)]" />;
-  if (status === "review") return <Clock size={13} className="text-[var(--tone-info)]" />;
+  if (status === "done")
+    return <CheckCircle2 size={13} className="shrink-0 text-[var(--tone-success-ink)]" />;
+  if (status === "review")
+    return <Clock size={13} className="shrink-0 text-[var(--tone-ink-secondary)]" />;
   if (status === "in_progress")
-    return <CircleDot size={13} className="text-[var(--tone-warning)]" />;
-  return <Circle size={13} className="text-[var(--tone-ink-faint)]" />;
+    return <CircleDot size={13} className="shrink-0 text-[var(--tone-accent-ink)]" />;
+  return <Circle size={13} className="shrink-0 text-[var(--tone-ink-faint)]" />;
+}
+
+/** Restrained Linear-style priority bars: neutral monochrome by default, subtle Flexoki accent only for urgent/high */
+function PriorityIndicator({ priority, isZh }: { priority: IssuePriority; isZh: boolean }) {
+  if (priority === "urgent") {
+    return (
+      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--tone-danger-ink)]">
+        <AlertCircle size={13} className="shrink-0" />
+        <span>{priorityLabel(priority, isZh)}</span>
+      </span>
+    );
+  }
+
+  const activeBars = priority === "high" ? 3 : priority === "medium" ? 2 : 1;
+  const barColor =
+    priority === "high" ? "bg-[var(--tone-accent-ink)]" : "bg-[var(--tone-ink-secondary)]";
+  const textColor =
+    priority === "high"
+      ? "font-medium text-[var(--tone-ink)]"
+      : priority === "medium"
+        ? "text-[var(--tone-ink-secondary)]"
+        : "text-[var(--tone-ink-muted)]";
+
+  return (
+    <span className={`inline-flex items-center gap-1.5 text-xs ${textColor}`}>
+      <span className="inline-flex h-3 items-end gap-[2px]" aria-hidden="true">
+        {[5, 8, 11].map((h, i) => (
+          <span
+            key={h}
+            style={{ height: `${h}px` }}
+            className={[
+              "w-[2.5px] rounded-[1px]",
+              i < activeBars ? barColor : "bg-[var(--tone-border-strong)]",
+            ].join(" ")}
+          />
+        ))}
+      </span>
+      <span>{priorityLabel(priority, isZh)}</span>
+    </span>
+  );
 }
 
 function nextStatus(status: IssueStatus): IssueStatus {
   const order: readonly IssueStatus[] = ["backlog", "in_progress", "review", "done"];
   return order[(order.indexOf(status) + 1) % order.length]!;
-}
-
-function getIssueFieldText(item: IssueRecord, fieldId: string): string {
-  switch (fieldId) {
-    case "status":
-      return item.status;
-    case "priority":
-      return item.priority;
-    case "team":
-      return item.team;
-    case "label":
-      return item.label;
-    case "assignee":
-      return item.assignee;
-    default:
-      return "";
-  }
 }
 
 function buildIssueColumns(
@@ -244,9 +243,9 @@ function buildIssueColumns(
     {
       id: "select",
       header: "",
-      size: 44,
-      minSize: 40,
-      maxSize: 48,
+      size: 42,
+      minSize: 38,
+      maxSize: 46,
       sortable: false,
       resizable: false,
       pinnable: false,
@@ -264,12 +263,12 @@ function buildIssueColumns(
       id: "key",
       accessorKey: "key",
       header: "ID",
-      size: 100,
-      minSize: 88,
+      size: 96,
+      minSize: 84,
       cell: (row) => (
         <span
           style={{ fontFamily: "var(--tone-font-mono)" }}
-          className="tone-tabular text-xs font-medium text-[var(--tone-ink-muted)]"
+          className="tone-tabular text-xs text-[var(--tone-ink-muted)]"
         >
           {row.key}
         </span>
@@ -279,8 +278,8 @@ function buildIssueColumns(
       id: "title",
       accessorFn: (row) => (isZh ? row.titleZh : row.titleEn),
       header: isZh ? "议题" : "Issue",
-      size: 292,
-      minSize: 200,
+      size: 320,
+      minSize: 210,
       cell: (row) => (
         <div className="flex min-w-0 items-center gap-2">
           <button
@@ -290,7 +289,7 @@ function buildIssueColumns(
               e.stopPropagation();
               onCycleStatus(row.id, nextStatus(row.status));
             }}
-            className="tone-focus inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-[var(--tone-bg-hover)]"
+            className="tone-focus inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors hover:bg-[var(--tone-bg-hover)]"
           >
             <StatusIcon status={row.status} />
           </button>
@@ -304,35 +303,38 @@ function buildIssueColumns(
       id: "status",
       accessorKey: "status",
       header: isZh ? "状态" : "Status",
-      size: 112,
+      size: 108,
       cell: (row) => (
-        <ToneBadge variant="plain" dot tone={statusTone(row.status)}>
-          {statusLabel(row.status, isZh)}
-        </ToneBadge>
+        <span className="inline-flex items-center gap-1.5 text-xs text-[var(--tone-ink-secondary)]">
+          <StatusIcon status={row.status} />
+          <span>{statusLabel(row.status, isZh)}</span>
+        </span>
       ),
     },
     {
       id: "priority",
       accessorKey: "priority",
       header: isZh ? "优先级" : "Priority",
-      size: 104,
-      cell: (row) => (
-        <ToneBadge tone={priorityTone(row.priority)}>{priorityLabel(row.priority, isZh)}</ToneBadge>
-      ),
+      size: 98,
+      cell: (row) => <PriorityIndicator priority={row.priority} isZh={isZh} />,
     },
     {
       id: "label",
       accessorKey: "label",
-      header: isZh ? "标签" : "Label",
-      size: 92,
+      header: isZh ? "模块" : "Label",
+      size: 94,
       hideOnMobile: true,
-      cell: (row) => <ToneBadge tone="secondary">{row.label}</ToneBadge>,
+      cell: (row) => (
+        <span className="inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--tone-ink-secondary)]">
+          {row.label}
+        </span>
+      ),
     },
     {
       id: "assignee",
       accessorKey: "assignee",
       header: isZh ? "负责人" : "Assignee",
-      size: 128,
+      size: 124,
       hideOnMobile: true,
       cell: (row) => (
         <div className="flex items-center gap-2">
@@ -345,8 +347,8 @@ function buildIssueColumns(
       id: "cycle",
       accessorKey: "cycle",
       header: isZh ? "迭代" : "Cycle",
-      size: 96,
-      minSize: 88,
+      size: 80,
+      minSize: 72,
       align: "right",
       numeric: true,
       hideOnMobile: true,
@@ -368,11 +370,18 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
 
   const [issues, setIssues] = React.useState<IssueRecord[]>(() => [...INITIAL_ISSUES]);
   const [view, setView] = React.useState<IssueView>("grid");
-  const [rules, setRules] = React.useState<ToneFilterRule[]>([]);
-  const [activeViewId, setActiveViewId] = React.useState<string | null>(null);
+  const [preset, setPreset] = React.useState<QuickPresetId>("all");
+  const [searchQuery, setSearchQuery] = React.useState("");
+  const [priorityFilter, setPriorityFilter] = React.useState<IssuePriority | "all">("all");
+  const [teamFilter, setTeamFilter] = React.useState<string>("all");
   const [selectedIds, setSelectedIds] = React.useState<Set<string>>(() => new Set());
   const [activeIssueId, setActiveIssueId] = React.useState<string | null>(null);
-  const [quickTitle, setQuickTitle] = React.useState("");
+
+  const [createOpen, setCreateOpen] = React.useState(false);
+  const [draftTitle, setDraftTitle] = React.useState("");
+  const [draftPriority, setDraftPriority] = React.useState<IssuePriority>("high");
+  const [draftTeam, setDraftTeam] = React.useState<string>("Core");
+
   const [boardLimits, setBoardLimits] = React.useState<Record<IssueStatus, number>>({
     backlog: 8,
     in_progress: 8,
@@ -380,110 +389,54 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
     done: 8,
   });
 
-  const filterFields: ReadonlyArray<ToneFilterFieldDef> = React.useMemo(
+  const presets: ReadonlyArray<{ id: QuickPresetId; label: string }> = React.useMemo(
     () => [
-      {
-        id: "status",
-        label: isZh ? "状态" : "Status",
-        operators: ["is", "is_not"],
-        options: [
-          { value: "backlog", label: statusLabel("backlog", isZh) },
-          {
-            value: "in_progress",
-            label: statusLabel("in_progress", isZh),
-            dotColor: "var(--tone-warning)",
-          },
-          { value: "review", label: statusLabel("review", isZh), dotColor: "var(--tone-info)" },
-          { value: "done", label: statusLabel("done", isZh), dotColor: "var(--tone-success)" },
-        ],
-      },
-      {
-        id: "priority",
-        label: isZh ? "优先级" : "Priority",
-        operators: ["is", "is_not"],
-        options: [
-          { value: "urgent", label: priorityLabel("urgent", isZh), dotColor: "var(--tone-danger)" },
-          { value: "high", label: priorityLabel("high", isZh), dotColor: "var(--tone-warning)" },
-          { value: "medium", label: priorityLabel("medium", isZh), dotColor: "var(--tone-info)" },
-          { value: "low", label: priorityLabel("low", isZh) },
-        ],
-      },
-      {
-        id: "team",
-        label: isZh ? "团队" : "Team",
-        operators: ["is", "is_not"],
-        options: TEAMS.map((t) => ({ value: t, label: t })),
-      },
-      {
-        id: "label",
-        label: isZh ? "标签" : "Label",
-        operators: ["is", "is_not"],
-        options: LABELS.map((l) => ({ value: l, label: l })),
-      },
-    ],
-    [isZh]
-  );
-
-  const savedViews: ReadonlyArray<ToneSavedView> = React.useMemo(
-    () => [
-      {
-        id: "in_progress",
-        label: isZh ? "进行中" : "In Progress",
-        rules: [{ id: "sv-prog", fieldId: "status", operator: "is", value: "in_progress" }],
-      },
-      {
-        id: "urgent",
-        label: isZh ? "紧急优先" : "Urgent",
-        rules: [{ id: "sv-urg", fieldId: "priority", operator: "is", value: "urgent" }],
-      },
-      {
-        id: "review",
-        label: isZh ? "待审校" : "In Review",
-        rules: [{ id: "sv-rev", fieldId: "status", operator: "is", value: "review" }],
-      },
-      {
-        id: "core",
-        label: "Core",
-        rules: [{ id: "sv-core", fieldId: "team", operator: "is", value: "Core" }],
-      },
+      { id: "all", label: isZh ? "全部" : "All" },
+      { id: "in_progress", label: isZh ? "进行中" : "In Progress" },
+      { id: "review", label: isZh ? "待审校" : "In Review" },
+      { id: "urgent", label: isZh ? "紧急优先" : "Urgent" },
+      { id: "core", label: "Core" },
     ],
     [isZh]
   );
 
   const filteredIssues = React.useMemo(() => {
-    if (rules.length === 0) return issues;
+    const q = searchQuery.trim().toLowerCase();
     return issues.filter((item) => {
-      for (const rule of rules) {
-        const raw = getIssueFieldText(item, rule.fieldId).toLowerCase();
-        const target = rule.value.toLowerCase();
-        if (rule.operator === "is" && raw !== target) return false;
-        if (rule.operator === "is_not" && raw === target) return false;
-        if (rule.operator === "contains" && !raw.includes(target)) return false;
+      if (preset === "in_progress" && item.status !== "in_progress") return false;
+      if (preset === "review" && item.status !== "review") return false;
+      if (preset === "urgent" && item.priority !== "urgent") return false;
+      if (preset === "core" && item.team !== "Core") return false;
+      if (priorityFilter !== "all" && item.priority !== priorityFilter) return false;
+      if (teamFilter !== "all" && item.team !== teamFilter) return false;
+      if (q) {
+        const hay =
+          `${item.key} ${item.titleZh} ${item.titleEn} ${item.assignee} ${item.team} ${item.label}`.toLowerCase();
+        if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [issues, rules]);
+  }, [issues, preset, priorityFilter, searchQuery, teamFilter]);
 
-  const counts = React.useMemo(() => {
-    let backlog = 0;
-    let inProgress = 0;
-    let review = 0;
-    let done = 0;
-    for (const item of filteredIssues) {
-      if (item.status === "done") done += 1;
-      else if (item.status === "in_progress") inProgress += 1;
-      else if (item.status === "review") review += 1;
-      else backlog += 1;
-    }
-    const total = Math.max(1, filteredIssues.length);
-    const donePct = Math.round((done / total) * 100);
-    return { backlog, inProgress, review, done, donePct };
+  const activeExtraFilters = (priorityFilter !== "all" ? 1 : 0) + (teamFilter !== "all" ? 1 : 0);
+  const hasAnyFilter = preset !== "all" || activeExtraFilters > 0 || searchQuery.trim().length > 0;
+
+  const donePct = React.useMemo(() => {
+    const done = filteredIssues.filter((item) => item.status === "done").length;
+    return Math.round((done / Math.max(1, filteredIssues.length)) * 100);
   }, [filteredIssues]);
 
   const activeIssue = React.useMemo(
     () => issues.find((i) => i.id === activeIssueId) ?? null,
     [issues, activeIssueId]
   );
+
+  const resetAllFilters = React.useCallback(() => {
+    setPreset("all");
+    setPriorityFilter("all");
+    setTeamFilter("all");
+    setSearchQuery("");
+  }, []);
 
   const toggleSelect = React.useCallback((id: string) => {
     setSelectedIds((prev) => {
@@ -551,28 +504,29 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
     });
   }, [isZh, issues, selectedIds, toast]);
 
-  const handleQuickAdd = (e: React.FormEvent) => {
+  const handleCreateIssue = (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmed = quickTitle.trim();
+    const trimmed = draftTitle.trim();
     if (!trimmed) return;
     const num = 1481 + (issues.length - INITIAL_ISSUES.length);
     const created: IssueRecord = {
       id: `iss-${num}`,
-      key: `TON-${num}`,
+      key: `ENG-${num}`,
       titleZh: trimmed,
       titleEn: trimmed,
       status: "in_progress",
-      priority: "high",
+      priority: draftPriority,
       assignee: "沈清音",
-      team: "Core",
-      label: "UI",
+      team: draftTeam,
+      label: draftTeam === "Auth" ? "Security" : "API",
       cycle: "C24",
       updatedZh: "刚刚",
       updatedEn: "Just now",
       estimate: 2,
     };
     setIssues((prev) => [created, ...prev]);
-    setQuickTitle("");
+    setDraftTitle("");
+    setCreateOpen(false);
     toast({
       title: isZh ? `已创建 ${created.key}` : `Created ${created.key}`,
       tone: "success",
@@ -593,46 +547,60 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
       }}
       className="@container relative flex min-h-full w-full flex-col overflow-x-clip bg-[var(--tone-bg)] antialiased"
     >
-      {/* Scroll-Aware Header with Inline Cycle Progress */}
-      <ToneScrollHeader className="z-20 px-4 py-2 @3xl:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <ToneMark className="h-5 w-5 shrink-0" />
-            <span className="text-sm font-semibold tracking-[-0.015em]">Tone Tracker</span>
-            <span className="text-[var(--tone-border-strong)]">/</span>
-            <ToneBadge tone="secondary" className="tone-tabular">
-              {isZh
-                ? `${filteredIssues.length.toLocaleString()} 项`
-                : `${filteredIssues.length.toLocaleString()} issues`}
-            </ToneBadge>
+      {/* Row 1: Single-Line Linear Header */}
+      <ToneScrollHeader className="z-20 px-4 py-2 @3xl:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 @3xl:flex-nowrap">
+          <div className="flex min-w-0 items-center gap-2">
+            <ToneMark className="h-4.5 w-4.5 shrink-0" />
+            <span className="truncate text-sm font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
+              {isZh ? "研发议题" : "Issues"}
+            </span>
+            <span
+              style={{ fontFamily: "var(--tone-font-mono)" }}
+              className="tone-tabular text-xs text-[var(--tone-ink-faint)]"
+            >
+              {filteredIssues.length.toLocaleString()}
+            </span>
             <div className="hidden items-center gap-2 border-l border-[var(--tone-border)] pl-2.5 text-[11px] text-[var(--tone-ink-muted)] @4xl:inline-flex">
               <span>Cycle 24</span>
-              <div className="h-1.5 w-16 overflow-hidden rounded-full bg-[var(--tone-bg-muted)]">
+              <div className="h-1 w-14 overflow-hidden rounded-full bg-[var(--tone-bg-muted)]">
                 <div
-                  style={{ width: `${counts.donePct}%` }}
-                  className="h-full rounded-full bg-[var(--tone-success)] transition-[width] duration-300"
+                  style={{ width: `${donePct}%` }}
+                  className="h-full rounded-full bg-[var(--tone-ink)] transition-[width] duration-300"
                 />
               </div>
-              <span className="tone-tabular font-mono font-medium text-[var(--tone-ink)]">
-                {counts.donePct}%
+              <span
+                style={{ fontFamily: "var(--tone-font-mono)" }}
+                className="tone-tabular text-[var(--tone-ink-secondary)]"
+              >
+                {donePct}%
               </span>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <form onSubmit={handleQuickAdd} className="flex items-center gap-1.5">
-              <div className="w-40 @3xl:w-56">
-                <ToneInput
-                  value={quickTitle}
-                  onChange={(e) => setQuickTitle(e.target.value)}
-                  placeholder={isZh ? "快速新建议题..." : "Quick create issue..."}
-                />
-              </div>
-              <ToneButton type="submit" variant="primary" size="sm">
-                <Plus size={13} />
-                <span className="hidden @xl:inline">{isZh ? "新建" : "New"}</span>
-              </ToneButton>
-            </form>
+          <div className="flex shrink-0 items-center gap-2">
+            <div className="w-40 @2xl:w-52">
+              <ToneInput
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                leadingIcon={<Search size={13} />}
+                clearable
+                onClear={() => setSearchQuery("")}
+                placeholder={isZh ? "搜索议题..." : "Search issues..."}
+                aria-label={isZh ? "搜索议题" : "Search issues"}
+                className="h-8 text-xs"
+              />
+            </div>
+
+            <ToneButton
+              type="button"
+              variant="primary"
+              size="sm"
+              onClick={() => setCreateOpen(true)}
+            >
+              <Plus size={13} />
+              <span className="hidden @xl:inline">{isZh ? "新建" : "New"}</span>
+            </ToneButton>
 
             <ToneSegmentedControl<IssueView>
               size="sm"
@@ -640,7 +608,7 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
               onChange={setView}
               ariaLabel={isZh ? "视图切换" : "View mode"}
               options={[
-                { value: "grid", label: isZh ? "虚拟表" : "Grid", icon: <List size={12} /> },
+                { value: "grid", label: isZh ? "列表" : "List", icon: <List size={12} /> },
                 { value: "board", label: isZh ? "看板" : "Board", icon: <Kanban size={12} /> },
               ]}
             />
@@ -648,35 +616,100 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
         </div>
       </ToneScrollHeader>
 
-      <main className="flex flex-1 flex-col gap-3 p-4 pb-12 @3xl:px-6 @3xl:py-3.5">
-        {/* Streamlined Filter Bar */}
-        <ToneFilterBar
-          fields={filterFields}
-          rules={rules}
-          onChange={(next) => {
-            setRules(next);
-            const matched = savedViews.find(
-              (sv) =>
-                sv.rules.length === next.length &&
-                sv.rules.every(
-                  (r, idx) =>
-                    next[idx]?.fieldId === r.fieldId &&
-                    next[idx]?.operator === r.operator &&
-                    next[idx]?.value === r.value
-                )
+      {/* Row 2: Single Lightweight View & Filter Strip */}
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] px-4 py-1.5 @3xl:px-5">
+        <div
+          role="tablist"
+          aria-label={isZh ? "快捷视图" : "Quick views"}
+          className="tone-no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto"
+        >
+          {presets.map((item) => {
+            const active = preset === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setPreset(item.id)}
+                className={[
+                  "tone-focus inline-flex h-7 shrink-0 cursor-pointer items-center rounded-[var(--tone-radius-md)] px-2.5 text-xs font-medium whitespace-nowrap transition-colors",
+                  active
+                    ? "bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] ring-1 ring-[var(--tone-border)] ring-inset"
+                    : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                ].join(" ")}
+              >
+                {item.label}
+              </button>
             );
-            setActiveViewId(matched?.id ?? null);
-          }}
-          savedViews={savedViews}
-          activeViewId={activeViewId}
-          onSelectView={(sv) => {
-            setActiveViewId(sv?.id ?? null);
-            setRules(sv ? [...sv.rules] : []);
-          }}
-          locale={locale}
-        />
+          })}
+        </div>
 
-        {/* Selection Toolbar hint + Content */}
+        <div className="flex shrink-0 items-center gap-2">
+          <TonePopover
+            side="bottom"
+            align="end"
+            className="w-60 space-y-3 p-3"
+            trigger={
+              <ToneButton variant="outline" size="sm">
+                <SlidersHorizontal size={12} />
+                <span>{isZh ? "筛选" : "Filter"}</span>
+                {activeExtraFilters > 0 && (
+                  <span
+                    style={{ fontFamily: "var(--tone-font-mono)" }}
+                    className="tone-tabular text-[11px] text-[var(--tone-accent-ink)]"
+                  >
+                    {activeExtraFilters}
+                  </span>
+                )}
+              </ToneButton>
+            }
+          >
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="text-[11px] font-medium text-[var(--tone-ink-muted)]">
+                  {isZh ? "优先级" : "Priority"}
+                </div>
+                <ToneSelect
+                  value={priorityFilter}
+                  onValueChange={(v) => setPriorityFilter(v as IssuePriority | "all")}
+                  options={[
+                    { value: "all", label: isZh ? "全部优先级" : "All priorities" },
+                    ...PRIORITIES.map((p) => ({ value: p, label: priorityLabel(p, isZh) })),
+                  ]}
+                />
+              </div>
+              <div className="space-y-1">
+                <div className="text-[11px] font-medium text-[var(--tone-ink-muted)]">
+                  {isZh ? "团队" : "Team"}
+                </div>
+                <ToneSelect
+                  value={teamFilter}
+                  onValueChange={setTeamFilter}
+                  options={[
+                    { value: "all", label: isZh ? "全部团队" : "All teams" },
+                    ...TEAMS.map((t) => ({ value: t, label: t })),
+                  ]}
+                />
+              </div>
+            </div>
+          </TonePopover>
+
+          {hasAnyFilter && (
+            <button
+              type="button"
+              onClick={resetAllFilters}
+              className="tone-focus inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-2 text-xs text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+            >
+              <X size={12} />
+              <span className="hidden @xl:inline">{isZh ? "重置" : "Reset"}</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Main Table / Board Content — Maximum Vertical Real Estate */}
+      <main className="flex flex-1 flex-col p-3.5 pb-10 @3xl:px-5 @3xl:py-4">
         <ToneSelectionToolbar
           locale={locale}
           actions={[
@@ -685,11 +718,8 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
               label: isZh ? "转为议题" : "Create Issue",
               icon: <Sparkles size={12} />,
               onSelect: (text) => {
-                setQuickTitle(text.slice(0, 60));
-                toast({
-                  title: isZh ? "已填入新建输入框" : "Copied to quick create",
-                  tone: "info",
-                });
+                setDraftTitle(text.slice(0, 64));
+                setCreateOpen(true);
               },
             },
             {
@@ -711,10 +741,7 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
               locale={locale}
               primaryAction={{
                 label: isZh ? "重置筛选" : "Reset filters",
-                onClick: () => {
-                  setRules([]);
-                  setActiveViewId(null);
-                },
+                onClick: resetAllFilters,
               }}
             />
           ) : view === "grid" ? (
@@ -722,15 +749,15 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
               data={filteredIssues}
               columns={columns}
               getRowId={(r) => r.id}
-              height={520}
-              rowHeight={42}
+              height={580}
+              rowHeight={40}
+              enableFiltering={false}
               initialPinning={{ left: ["select", "key"] }}
-              searchPlaceholder={isZh ? "搜索议题..." : "Search issues..."}
               onRowClick={(row) => setActiveIssueId(row.id)}
               locale={locale}
             />
           ) : (
-            <div className="grid grid-cols-1 gap-3.5 @2xl:grid-cols-2 @5xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3 @2xl:grid-cols-2 @5xl:grid-cols-4">
               {STATUSES.map((st) => {
                 const allColItems = filteredIssues.filter((i) => i.status === st);
                 const limit = boardLimits[st];
@@ -739,7 +766,7 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
                 return (
                   <div
                     key={st}
-                    className="flex flex-col gap-2.5 rounded-[20px] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3"
+                    className="flex flex-col gap-2.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3"
                   >
                     <div className="flex items-center justify-between px-1">
                       <div className="flex items-center gap-2">
@@ -748,7 +775,10 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
                           {statusLabel(st, isZh)}
                         </span>
                       </div>
-                      <span className="tone-tabular font-mono text-[11px] text-[var(--tone-ink-faint)]">
+                      <span
+                        style={{ fontFamily: "var(--tone-font-mono)" }}
+                        className="tone-tabular text-[11px] text-[var(--tone-ink-faint)]"
+                      >
                         {allColItems.length}
                       </span>
                     </div>
@@ -767,16 +797,16 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
                             >
                               {item.key}
                             </span>
-                            <ToneBadge tone={priorityTone(item.priority)}>
-                              {priorityLabel(item.priority, isZh)}
-                            </ToneBadge>
+                            <PriorityIndicator priority={item.priority} isZh={isZh} />
                           </div>
                           <p className="line-clamp-2 text-xs leading-snug font-medium text-[var(--tone-ink)]">
                             {isZh ? item.titleZh : item.titleEn}
                           </p>
                           <div className="flex items-center justify-between gap-2 pt-0.5">
                             <div className="flex items-center gap-1.5">
-                              <ToneBadge tone="secondary">{item.label}</ToneBadge>
+                              <span className="inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[10.5px] font-medium text-[var(--tone-ink-secondary)]">
+                                {item.label}
+                              </span>
                               <button
                                 type="button"
                                 title={isZh ? "推进到下一状态" : "Advance status"}
@@ -812,12 +842,11 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
         </ToneSelectionToolbar>
       </main>
 
-      {/* Floating Liquid Glass Bulk Action Bar */}
+      {/* Floating Bulk Action Bar */}
       {selectedIds.size > 0 && (
         <ToneGlass
           interactive
-          frost={20}
-          rounded="pill"
+          rounded="xl"
           className="sticky bottom-4 z-30 mx-auto flex w-fit flex-wrap items-center gap-2 px-3.5 py-2"
         >
           <span className="tone-tabular text-xs font-semibold text-[var(--tone-ink)]">
@@ -840,6 +869,76 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
           </ToneButton>
         </ToneGlass>
       )}
+
+      {/* Quick Create Issue Sheet */}
+      <ToneSheet
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        title={isZh ? "新建研发议题" : "New Issue"}
+        subtitle="Cycle 24"
+        locale={locale}
+        footer={
+          <>
+            <ToneButton variant="outline" size="sm" onClick={() => setCreateOpen(false)}>
+              {isZh ? "取消" : "Cancel"}
+            </ToneButton>
+            <ToneButton
+              variant="primary"
+              size="sm"
+              type="submit"
+              form="tone-create-issue-form"
+              disabled={!draftTitle.trim()}
+            >
+              {isZh ? "创建议题" : "Create Issue"}
+            </ToneButton>
+          </>
+        }
+      >
+        <form id="tone-create-issue-form" onSubmit={handleCreateIssue} className="space-y-4">
+          <div className="space-y-1.5">
+            <label
+              htmlFor="tone-issue-title"
+              className="text-xs font-medium text-[var(--tone-ink-secondary)]"
+            >
+              {isZh ? "议题标题" : "Title"}
+            </label>
+            <ToneInput
+              id="tone-issue-title"
+              value={draftTitle}
+              onChange={(e) => setDraftTitle(e.target.value)}
+              placeholder={
+                isZh
+                  ? "例如：Webhook 投递队列补齐指数退避重试"
+                  : "e.g. Add exponential backoff to webhook delivery queue"
+              }
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <div className="text-xs font-medium text-[var(--tone-ink-secondary)]">
+                {isZh ? "优先级" : "Priority"}
+              </div>
+              <ToneSelect
+                value={draftPriority}
+                onValueChange={(v) => setDraftPriority(v as IssuePriority)}
+                options={PRIORITIES.map((p) => ({ value: p, label: priorityLabel(p, isZh) }))}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="text-xs font-medium text-[var(--tone-ink-secondary)]">
+                {isZh ? "所属团队" : "Team"}
+              </div>
+              <ToneSelect
+                value={draftTeam}
+                onValueChange={setDraftTeam}
+                options={TEAMS.map((t) => ({ value: t, label: t }))}
+              />
+            </div>
+          </div>
+        </form>
+      </ToneSheet>
 
       {/* Inspector Sheet */}
       <ToneSheet
@@ -882,8 +981,8 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
                 <div className="text-[11px] text-[var(--tone-ink-faint)]">
                   {isZh ? "优先级" : "Priority"}
                 </div>
-                <div className="mt-1 text-xs font-medium">
-                  {priorityLabel(activeIssue.priority, isZh)}
+                <div className="mt-1">
+                  <PriorityIndicator priority={activeIssue.priority} isZh={isZh} />
                 </div>
               </div>
               <div className="px-3 py-2.5">

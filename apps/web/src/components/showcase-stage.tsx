@@ -77,18 +77,18 @@ export const SHOWCASE_SCENES: readonly ShowcaseSceneMeta[] = [
     title: { zh: "AI 对话", en: "AI Chat" },
   },
   {
-    id: "auth-and-settings",
-    kind: "registry",
-    file: "examples/auth-and-settings.tsx",
-    urlPath: "app.tone.ui/account",
-    title: { zh: "登录与设置", en: "Auth & Settings" },
-  },
-  {
     id: "issues",
     kind: "local",
     file: "showcases/issues-showcase.tsx",
     urlPath: "app.tone.ui/issues",
     title: { zh: "任务列表", en: "Issues" },
+  },
+  {
+    id: "auth-and-settings",
+    kind: "registry",
+    file: "examples/auth-and-settings.tsx",
+    urlPath: "app.tone.ui/account",
+    title: { zh: "登录与设置", en: "Auth & Settings" },
   },
   {
     id: "docs",
@@ -114,7 +114,7 @@ export const SHOWCASE_SCENES: readonly ShowcaseSceneMeta[] = [
 ];
 
 const VISIBLE_SHOWCASE_SCENES: readonly ShowcaseSceneMeta[] = SHOWCASE_SCENES.filter(
-  (item) => item.id !== "spatial"
+  (item) => item.id !== "spatial" && item.id !== "mobile"
 );
 
 export const SHOWCASE_SCENE_ICONS: Record<
@@ -168,10 +168,12 @@ export function getShowcaseSceneMeta(sceneId: ShowcaseSceneId): ShowcaseSceneMet
   return SHOWCASE_SCENES.find((item) => item.id === sceneId) ?? SHOWCASE_SCENES[0]!;
 }
 
-const HUD_SCENES: readonly HudSceneItem<ShowcaseSceneId>[] = SHOWCASE_SCENES.map((scene) => ({
-  id: scene.id,
-  title: scene.title,
-}));
+const HUD_SCENES: readonly HudSceneItem<ShowcaseSceneId>[] = VISIBLE_SHOWCASE_SCENES.map(
+  (scene) => ({
+    id: scene.id,
+    title: scene.title,
+  })
+);
 
 function LocalSceneHost({
   scene,
@@ -327,9 +329,9 @@ export function ShowcaseStage({
         return;
       }
       const idx = Number(event.key) - 1;
-      if (idx >= 0 && idx < SHOWCASE_SCENES.length) {
+      if (idx >= 0 && idx < VISIBLE_SHOWCASE_SCENES.length) {
         event.preventDefault();
-        onSelectScene(SHOWCASE_SCENES[idx]!.id);
+        onSelectScene(VISIBLE_SHOWCASE_SCENES[idx]!.id);
       }
     };
 
@@ -438,10 +440,10 @@ export function ShowcaseStage({
 
   return (
     <section aria-label={isZh ? "示例预览" : "Example stage"} className="space-y-3">
-      {/* Single-Row Restrained Architectural Stage Bar (Stacks cleanly on narrow mobile screens) */}
-      <div className="overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)]">
-        <div className="flex flex-col gap-2 bg-[var(--tone-bg-subtle)] px-2.5 py-2 md:flex-row md:items-center md:justify-between">
-          <div className="flex w-full min-w-0 items-center gap-1.5 md:w-auto md:flex-1">
+      {/* Single-Row Restrained Architectural Stage Bar (Never wraps on desktop >= 768px) */}
+      <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
+        <div className="flex flex-col gap-2 px-2 py-2 md:flex-row md:flex-nowrap md:items-center md:justify-between md:gap-3 md:px-2.5 md:py-1.5">
+          <div className="flex w-full min-w-0 items-center gap-1.5 border-b border-[var(--tone-border-subtle)] pb-2 md:w-auto md:flex-1 md:border-b-0 md:pb-0">
             {onBackToIndex ? (
               <>
                 <button
@@ -461,7 +463,7 @@ export function ShowcaseStage({
               ref={tablistRef}
               role="tablist"
               aria-label={isZh ? "场景切换" : "Scene switcher"}
-              className="tone-no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto"
+              className="tone-no-scrollbar flex min-w-0 flex-1 flex-nowrap items-center gap-1 overflow-x-auto"
             >
               {VISIBLE_SHOWCASE_SCENES.map((item) => {
                 const active = item.id === scene;
@@ -474,9 +476,9 @@ export function ShowcaseStage({
                     aria-selected={active}
                     onClick={() => onSelectScene(item.id)}
                     className={[
-                      "tone-focus tone-pressable inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-pill)] px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                      "tone-focus tone-pressable inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2.5 text-xs font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
                       active
-                        ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                        ? "bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] ring-1 ring-[var(--tone-border)] ring-inset"
                         : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
                     ].join(" ")}
                   >
@@ -488,25 +490,25 @@ export function ShowcaseStage({
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex w-full shrink-0 flex-nowrap items-center justify-between gap-1.5 md:w-auto md:justify-end">
             {/* Preview / Source */}
             <div
               role="group"
               aria-label={isZh ? "视图切换" : "View mode"}
-              className="inline-flex items-center rounded-full border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)]/70 p-0.5"
+              className="inline-flex shrink-0 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5"
             >
               <button
                 type="button"
                 onClick={() => setActiveTab("preview")}
                 aria-pressed={activeTab === "preview"}
                 className={[
-                  "tone-focus inline-flex h-6 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                  "tone-focus inline-flex h-6 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2.5 text-xs font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
                   activeTab === "preview"
-                    ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                    ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                     : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
                 ].join(" ")}
               >
-                <Eye className="h-3 w-3" />
+                <Eye className="h-3 w-3 shrink-0" />
                 <span>{isZh ? "预览" : "Preview"}</span>
               </button>
               <button
@@ -514,66 +516,68 @@ export function ShowcaseStage({
                 onClick={() => setActiveTab("source")}
                 aria-pressed={activeTab === "source"}
                 className={[
-                  "tone-focus inline-flex h-6 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                  "tone-focus inline-flex h-6 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2.5 text-xs font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
                   activeTab === "source"
-                    ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                    ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                     : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
                 ].join(" ")}
               >
-                <Code2 className="h-3 w-3" />
+                <Code2 className="h-3 w-3 shrink-0" />
                 <span>{isZh ? "源码" : "Source"}</span>
               </button>
             </div>
 
-            {/* Desktop / Mobile Viewport Toggle */}
-            {activeTab === "preview" ? (
-              <div
-                role="group"
-                aria-label={isZh ? "视口尺寸" : "Viewport size"}
-                className="hidden items-center rounded-full border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)]/70 p-0.5 sm:inline-flex"
-              >
-                {(
-                  [
-                    { id: "desktop", icon: Monitor, label: isZh ? "桌面端" : "Desktop" },
-                    { id: "mobile", icon: Smartphone, label: isZh ? "移动端" : "Mobile" },
-                  ] as const
-                ).map(({ id, icon: Icon, label }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setViewport(id)}
-                    aria-label={label}
-                    aria-pressed={viewport === id}
-                    title={label}
-                    className={[
-                      "tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full transition-colors duration-[var(--tone-dur-micro)]",
-                      viewport === id
-                        ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                        : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-                    ].join(" ")}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                  </button>
-                ))}
-              </div>
-            ) : null}
+            <div className="flex shrink-0 items-center gap-1.5">
+              {/* Desktop / Mobile Viewport Toggle */}
+              {activeTab === "preview" ? (
+                <div
+                  role="group"
+                  aria-label={isZh ? "视口尺寸" : "Viewport size"}
+                  className="hidden shrink-0 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5 sm:inline-flex"
+                >
+                  {(
+                    [
+                      { id: "desktop", icon: Monitor, label: isZh ? "桌面端" : "Desktop" },
+                      { id: "mobile", icon: Smartphone, label: isZh ? "移动端" : "Mobile" },
+                    ] as const
+                  ).map(({ id, icon: Icon, label }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setViewport(id)}
+                      aria-label={label}
+                      aria-pressed={viewport === id}
+                      title={label}
+                      className={[
+                        "tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors duration-[var(--tone-dur-micro)]",
+                        viewport === id
+                          ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                          : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                      ].join(" ")}
+                    >
+                      <Icon className="h-3.5 w-3.5" />
+                    </button>
+                  ))}
+                </div>
+              ) : null}
 
-            {/* Fullscreen Trigger */}
-            {onFullscreenChange ? (
-              <button
-                type="button"
-                onClick={() => onFullscreenChange(!fullscreen)}
-                aria-label={isZh ? "全屏" : "Fullscreen"}
-                title={isZh ? "全屏" : "Fullscreen"}
-                className="tone-focus tone-pressable inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)]"
-              >
-                {fullscreen ? (
-                  <Minimize2 className="h-3.5 w-3.5" />
-                ) : (
-                  <Maximize2 className="h-3.5 w-3.5" />
-                )}
-              </button>
-            ) : null}
+              {/* Fullscreen Trigger */}
+              {onFullscreenChange ? (
+                <button
+                  type="button"
+                  onClick={() => onFullscreenChange(!fullscreen)}
+                  aria-label={isZh ? "全屏" : "Fullscreen"}
+                  title={isZh ? "全屏" : "Fullscreen"}
+                  className="tone-focus tone-pressable inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                >
+                  {fullscreen ? (
+                    <Minimize2 className="h-3.5 w-3.5" />
+                  ) : (
+                    <Maximize2 className="h-3.5 w-3.5" />
+                  )}
+                </button>
+              ) : null}
+            </div>
           </div>
         </div>
       </div>
@@ -600,7 +604,7 @@ export function ShowcaseStage({
 
                   <div
                     style={{ fontFamily: "var(--tone-font-mono)" }}
-                    className="flex h-5 max-w-[240px] flex-1 items-center justify-center truncate rounded-full border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] px-2.5 text-[10.5px] text-[var(--tone-ink-muted)]"
+                    className="flex h-5 max-w-[240px] flex-1 items-center justify-center truncate rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] px-2.5 text-[10.5px] text-[var(--tone-ink-muted)]"
                   >
                     {activeMeta.urlPath}
                   </div>

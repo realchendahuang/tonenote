@@ -11,7 +11,6 @@ import {
   ToneSwipeRow,
 } from "@registry/systems/brands/tone/extensions";
 import {
-  resolveToneGlassOptics,
   ToneBadge,
   ToneButton,
   ToneCard,
@@ -29,7 +28,6 @@ import {
 } from "@registry/systems/brands/tone/primitives";
 import {
   Archive,
-  ArrowDownUp,
   Bell,
   Camera,
   CheckCircle2,
@@ -68,7 +66,7 @@ interface PhotoJournalItem {
   metaEn: string;
   time: string;
   pinned?: boolean;
-  swatch: string;
+  swatchToken: string;
   tag: string;
 }
 
@@ -81,17 +79,17 @@ const INITIAL_JOURNAL: readonly PhotoJournalItem[] = [
     metaEn: "f/1.8 · 1/1600s · ISO 64 · Display P3",
     time: "06:42",
     pinned: true,
-    swatch: "linear-gradient(135deg, #334155 0%, #64748b 55%, #cbd5e1 100%)",
+    swatchToken: "var(--tone-neutral-600)",
     tag: "RAW",
   },
   {
     id: "p2",
-    titleZh: "东京表参道雨夜光影",
-    titleEn: "Omotesando Rain Reflections",
-    metaZh: "35mm · 空间景深 · 暗光融合",
-    metaEn: "35mm · Spatial Depth · Night Fusion",
+    titleZh: "东京表参道雨夜街景",
+    titleEn: "Omotesando Rain Street",
+    metaZh: "35mm · 景深合成 · 暗光校准",
+    metaEn: "35mm · Depth Fusion · Night",
     time: "21:18",
-    swatch: "linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #60a5fa 100%)",
+    swatchToken: "var(--tone-neutral-800)",
     tag: "35mm",
   },
   {
@@ -101,7 +99,7 @@ const INITIAL_JOURNAL: readonly PhotoJournalItem[] = [
     metaZh: "24mm · 建筑几何 · 影调校准",
     metaEn: "24mm · Architectural Geometry",
     time: "14:05",
-    swatch: "linear-gradient(135deg, #44403c 0%, #78716c 55%, #d6d3d1 100%)",
+    swatchToken: "var(--tone-neutral-500)",
     tag: "HDR",
   },
   {
@@ -111,7 +109,7 @@ const INITIAL_JOURNAL: readonly PhotoJournalItem[] = [
     metaZh: "4K 60fps · ProRes Log · 海岸线",
     metaEn: "4K 60fps · ProRes Log · Coastline",
     time: "昨天",
-    swatch: "linear-gradient(135deg, #18181b 0%, #3f3f46 58%, #94a3b8 100%)",
+    swatchToken: "var(--tone-neutral-700)",
     tag: "4K",
   },
   {
@@ -121,16 +119,9 @@ const INITIAL_JOURNAL: readonly PhotoJournalItem[] = [
     metaZh: "14mm · 240 帧合成 · 空间音频",
     metaEn: "14mm · 240 frames · Spatial Audio",
     time: "周三",
-    swatch: "linear-gradient(135deg, #0c4a6e 0%, #1e293b 58%, #475569 100%)",
+    swatchToken: "var(--tone-neutral-400)",
     tag: "P3",
   },
-];
-
-const FROST_PRESETS: ReadonlyArray<{ id: string; frost: number; zh: string; en: string }> = [
-  { id: "clear", frost: 0, zh: "清透 0%", en: "Clear 0%" },
-  { id: "regular", frost: 22, zh: "标准 22%", en: "Regular 22%" },
-  { id: "frosted", frost: 62, zh: "磨砂 62%", en: "Frosted 62%" },
-  { id: "tinted", frost: 92, zh: "实雾 92%", en: "Tinted 92%" },
 ];
 
 function useResolvedDarkMode(
@@ -169,109 +160,57 @@ function useResolvedDarkMode(
   return explicitMode ? explicitMode === "dark" : domDark;
 }
 
-/** Restrained architectural concrete & atmospheric sky backdrop — adapts seamlessly between light & dark mode */
-function ArchitecturalHeroBackdrop({ isDark }: { isDark: boolean }) {
+/** Token-driven architectural concrete pavilion backdrop — adapts cleanly across Light & Dark */
+function ArchitecturalHeroBackdrop() {
   return (
     <svg
-      viewBox="0 0 360 220"
+      viewBox="0 0 360 196"
       fill="none"
       className="h-full w-full object-cover"
       preserveAspectRatio="xMidYMid slice"
       aria-hidden="true"
     >
-      <defs>
-        <linearGradient id="tn-arch-sky" x1="0" y1="0" x2="0.2" y2="1">
-          <stop offset="0%" stopColor={isDark ? "#0d1320" : "#e7edf4"} />
-          <stop offset="48%" stopColor={isDark ? "#172235" : "#c5d3e3"} />
-          <stop offset="100%" stopColor={isDark ? "#11141c" : "#64748b"} />
-        </linearGradient>
-        <radialGradient id="tn-arch-glow" cx="76%" cy="32%" r="48%">
-          <stop
-            offset="0%"
-            stopColor={isDark ? "#3b9eff" : "#ffffff"}
-            stopOpacity={isDark ? "0.24" : "0.78"}
-          />
-          <stop offset="100%" stopColor={isDark ? "#0d1320" : "#c5d3e3"} stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id="tn-arch-wing" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor={isDark ? "#1e293b" : "#334155"} stopOpacity="0.92" />
-          <stop offset="100%" stopColor={isDark ? "#090b10" : "#0f172a"} stopOpacity="0.96" />
-        </linearGradient>
-        <linearGradient id="tn-arch-water" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={isDark ? "#0f172a" : "#475569"} />
-          <stop offset="100%" stopColor={isDark ? "#07090d" : "#1e293b"} />
-        </linearGradient>
-      </defs>
+      <rect width="360" height="196" fill="var(--tone-bg-recessed)" />
 
-      <rect width="360" height="220" fill="url(#tn-arch-sky)" />
-      <circle cx="278" cy="64" r="118" fill="url(#tn-arch-glow)" />
-
-      {/* Subtle architectural concrete pavilion planes & refined hairline perspective grid */}
-      <g
-        stroke={isDark ? "#ffffff" : "#0f172a"}
-        strokeOpacity={isDark ? "0.08" : "0.09"}
-        strokeWidth="1"
-      >
-        <line x1="0" y1="54" x2="360" y2="54" />
-        <line x1="0" y1="96" x2="360" y2="96" />
-        <line x1="90" y1="0" x2="90" y2="156" />
-        <line x1="180" y1="0" x2="180" y2="156" />
-        <line x1="270" y1="0" x2="270" y2="156" />
+      {/* Subtle architectural hairline elevation grid */}
+      <g stroke="var(--tone-border-strong)" strokeOpacity="0.45" strokeWidth="1">
+        <line x1="0" y1="48" x2="360" y2="48" />
+        <line x1="0" y1="92" x2="360" y2="92" />
+        <line x1="90" y1="0" x2="90" y2="144" />
+        <line x1="180" y1="0" x2="180" y2="144" />
+        <line x1="270" y1="0" x2="270" y2="144" />
       </g>
 
-      {/* Monolithic architectural roof slab & column rhythm (crisp high-contrast edge behind glass header on scroll) */}
-      <polygon points="0,148 164,104 360,126 360,158 0,158" fill="url(#tn-arch-wing)" />
-      <rect x="0" y="148" width="360" height="72" fill="url(#tn-arch-water)" />
+      {/* Monolithic architectural pavilion slab & terrace */}
+      <polygon points="0,132 168,92 360,114 360,144 0,144" fill="var(--tone-neutral-800)" />
+      <rect x="0" y="138" width="360" height="58" fill="var(--tone-neutral-900)" />
 
-      {/* Subtle silver architectural reflection bands & single functional blue horizon cue */}
+      {/* Single subtle Flexoki horizon rule */}
+      <rect x="24" y="138" width="312" height="1.5" fill="var(--tone-accent)" fillOpacity="0.7" />
       <rect
-        x="24"
-        y="148"
-        width="312"
-        height="1.2"
-        fill={isDark ? "#60a5fa" : "#e2e8f0"}
-        fillOpacity={isDark ? "0.55" : "0.75"}
+        x="32"
+        y="156"
+        width="124"
+        height="2"
+        rx="1"
+        fill="var(--tone-neutral-400)"
+        fillOpacity="0.28"
       />
-      <rect x="32" y="166" width="128" height="2" rx="1" fill="#ffffff" fillOpacity="0.16" />
-      <rect x="216" y="176" width="96" height="2" rx="1" fill="#ffffff" fillOpacity="0.12" />
+      <rect
+        x="216"
+        y="164"
+        width="92"
+        height="2"
+        rx="1"
+        fill="var(--tone-neutral-400)"
+        fillOpacity="0.2"
+      />
     </svg>
   );
 }
 
-/** Authentic Apple Maps Daylight & Night architectural cartography — ZERO white flashbang in dark mode, ZERO neon slop */
-function AppleMapsVectorBackdrop({ isDark, zoom }: { isDark: boolean; zoom: number }) {
-  const palette = isDark
-    ? {
-        land: "#0e1015",
-        block: "#171a22",
-        blockStroke: "#232834",
-        park: "#13221d",
-        parkSoft: "#162822",
-        water: "#112236",
-        waterDeep: "#152b44",
-        roadMinor: "#1c202a",
-        roadMajor: "#282e3c",
-        roadCasing: "#353c4e",
-        routeHalo: "#0b111c",
-        routeLine: "#3b9eff",
-        beaconOuter: "#3b9eff",
-      }
-    : {
-        land: "#f2f2f4",
-        block: "#ffffff",
-        blockStroke: "#e4e4e7",
-        park: "#dcebe1",
-        parkSoft: "#d0e4d7",
-        water: "#cde0f2",
-        waterDeep: "#bcd5ec",
-        roadMinor: "#e8e8ec",
-        roadMajor: "#ffffff",
-        roadCasing: "#d4d4d8",
-        routeHalo: "#ffffff",
-        routeLine: "var(--tone-accent)",
-        beaconOuter: "var(--tone-accent)",
-      };
-
+/** Token-driven architectural cartography — zero hardcoded hex, adapts seamlessly to Light & Dark */
+function ArchitecturalMapBackdrop({ zoom }: { zoom: number }) {
   return (
     <div
       style={{
@@ -287,11 +226,10 @@ function AppleMapsVectorBackdrop({ isDark, zoom }: { isDark: boolean; zoom: numb
         className="h-full w-full"
         preserveAspectRatio="xMidYMid slice"
       >
-        {/* Base architectural land surface */}
-        <rect width="360" height="600" fill={palette.land} />
+        <rect width="360" height="600" fill="var(--tone-bg-stage)" />
 
-        {/* Subtle urban city blocks */}
-        <g fill={palette.block} stroke={palette.blockStroke} strokeWidth="0.8">
+        {/* Urban architectural city blocks */}
+        <g fill="var(--tone-bg-surface)" stroke="var(--tone-border)" strokeWidth="0.9">
           <rect x="16" y="18" width="92" height="72" rx="10" />
           <rect x="248" y="24" width="96" height="84" rx="10" />
           <rect x="18" y="188" width="104" height="74" rx="10" />
@@ -301,37 +239,33 @@ function AppleMapsVectorBackdrop({ isDark, zoom }: { isDark: boolean; zoom: numb
           <rect x="142" y="284" width="66" height="58" rx="8" />
         </g>
 
-        {/* Muted botanical parks (Apple Maps restraint) */}
+        {/* Muted botanical parks */}
         <path
           d="M126 10C172 4 214 26 224 66C232 98 192 126 148 118C108 110 102 32 126 10Z"
-          fill={palette.park}
+          fill="var(--tone-success-soft)"
         />
         <path
           d="M14 286C58 274 108 298 116 336C122 366 80 384 36 372C6 364 -4 298 14 286Z"
-          fill={palette.parkSoft}
+          fill="var(--tone-success-soft)"
+          fillOpacity="0.82"
         />
         <path
           d="M214 484C262 468 324 488 340 536C352 574 304 598 250 588C204 578 186 500 214 484Z"
-          fill={palette.park}
+          fill="var(--tone-success-soft)"
         />
 
-        {/* Serene river winding beneath glass header, Dynamic Pill & Fluid Tray */}
+        {/* Quiet river */}
         <path
           d="M-24 134C56 112 114 196 196 178C272 162 304 104 390 124L390 168C310 152 276 210 194 222C104 236 48 158 -24 180Z"
-          fill={palette.water}
-        />
-        <path
-          d="M-24 146C56 124 114 208 196 190C272 174 304 116 390 136L390 158C310 142 276 200 194 212C104 226 48 148 -24 170Z"
-          fill={palette.waterDeep}
-          fillOpacity="0.45"
+          fill="var(--tone-info-soft)"
         />
         <path
           d="M-20 452C62 430 128 498 226 478C296 464 332 422 388 434L388 474C328 462 292 508 220 520C118 538 54 470 -20 492Z"
-          fill={palette.water}
+          fill="var(--tone-info-soft)"
         />
 
-        {/* Fine secondary neighborhood grid */}
-        <g stroke={palette.roadMinor} strokeWidth="3">
+        {/* Secondary neighborhood street grid */}
+        <g stroke="var(--tone-border)" strokeWidth="2.5">
           <line x1="-10" y1="98" x2="370" y2="98" />
           <line x1="-10" y1="268" x2="370" y2="268" />
           <line x1="-10" y1="352" x2="370" y2="352" />
@@ -339,71 +273,58 @@ function AppleMapsVectorBackdrop({ isDark, zoom }: { isDark: boolean; zoom: numb
           <line x1="230" y1="-10" x2="230" y2="610" />
         </g>
 
-        {/* Primary architectural boulevards with crisp casings (ZERO neon colors) */}
-        <g stroke={palette.roadCasing} strokeLinecap="round">
-          <path d="M-12 78L374 238" strokeWidth="11" />
-          <path d="M84 -10L264 610" strokeWidth="12" />
-          <path d="M288 -10L106 610" strokeWidth="9" />
-          <path d="M-12 336L376 314" strokeWidth="8.5" />
+        {/* Primary boulevards */}
+        <g stroke="var(--tone-border-strong)" strokeLinecap="round">
+          <path d="M-12 78L374 238" strokeWidth="10" />
+          <path d="M84 -10L264 610" strokeWidth="11" />
+          <path d="M288 -10L106 610" strokeWidth="8.5" />
+          <path d="M-12 336L376 314" strokeWidth="8" />
         </g>
-        <g stroke={palette.roadMajor} strokeLinecap="round">
-          <path d="M-12 78L374 238" strokeWidth="8.5" />
-          <path d="M84 -10L264 610" strokeWidth="9.5" />
-          <path d="M288 -10L106 610" strokeWidth="6.5" />
-          <path d="M-12 336L376 314" strokeWidth="6" />
+        <g stroke="var(--tone-bg-surface)" strokeLinecap="round">
+          <path d="M-12 78L374 238" strokeWidth="7.5" />
+          <path d="M84 -10L264 610" strokeWidth="8.5" />
+          <path d="M288 -10L106 610" strokeWidth="6" />
+          <path d="M-12 336L376 314" strokeWidth="5.5" />
         </g>
 
-        {/* Single Functional Accent (var(--tone-accent)) Walking Route Polyline */}
+        {/* Single Functional Accent Walking Route */}
         <path
           d="M126 512C142 438 176 392 194 334C210 284 188 242 214 192"
-          stroke={palette.routeHalo}
-          strokeWidth="10"
+          stroke="var(--tone-bg-surface)"
+          strokeWidth="9.5"
           strokeLinecap="round"
         />
         <path
           d="M126 512C142 438 176 392 194 334C210 284 188 242 214 192"
-          stroke={palette.routeLine}
-          strokeWidth="5.5"
+          stroke="var(--tone-accent)"
+          strokeWidth="5"
           strokeLinecap="round"
         />
 
         {/* Destination Beacon */}
-        <circle cx="214" cy="192" r="22" fill={palette.beaconOuter} fillOpacity="0.2" />
-        <circle cx="214" cy="192" r="8.5" fill={palette.routeHalo} />
-        <circle cx="214" cy="192" r="5" fill={palette.routeLine} />
+        <circle cx="214" cy="192" r="20" fill="var(--tone-accent)" fillOpacity="0.18" />
+        <circle cx="214" cy="192" r="8" fill="var(--tone-bg-surface)" />
+        <circle cx="214" cy="192" r="4.5" fill="var(--tone-accent)" />
 
         {/* Origin Marker */}
-        <circle cx="126" cy="512" r="8" fill={palette.routeHalo} />
-        <circle cx="126" cy="512" r="4.5" fill={palette.routeLine} />
+        <circle cx="126" cy="512" r="7.5" fill="var(--tone-bg-surface)" />
+        <circle cx="126" cy="512" r="4" fill="var(--tone-accent)" />
       </svg>
     </div>
   );
 }
 
-function PhoneBezel({
-  label,
-  isDark,
-  children,
-}: {
-  label: string;
-  isDark: boolean;
-  children: React.ReactNode;
-}) {
+function PhoneBezel({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex w-full max-w-[372px] flex-col items-center gap-2">
-      <div className="w-full rounded-[42px] border border-[var(--tone-border-strong)] bg-[#0c0c0f] p-[7px] shadow-[var(--tone-shadow-lg)] dark:border-white/14">
-        <div className="relative flex h-[584px] w-full flex-col overflow-hidden rounded-[35px] bg-[var(--tone-bg)] text-[var(--tone-ink)]">
-          {/* Transparent Overlay iOS Status Bar + Dynamic Island */}
-          <div
-            className={[
-              "pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-between px-6 pt-2.5 pb-1 text-[11px] font-semibold",
-              isDark ? "text-white/95" : "text-[#09090b]",
-            ].join(" ")}
-          >
+      <div className="w-full rounded-[42px] border border-[var(--tone-border-strong)] bg-[var(--tone-neutral-950)] p-[7px] shadow-[var(--tone-shadow-lg)]">
+        <div className="relative flex h-[600px] w-full flex-col overflow-hidden rounded-[35px] bg-[var(--tone-bg)] text-[var(--tone-ink)]">
+          {/* Status Bar + Dynamic Island */}
+          <div className="pointer-events-none relative z-30 flex shrink-0 items-center justify-between bg-transparent px-6 pt-2.5 pb-1 text-[11px] font-semibold text-[var(--tone-ink)]">
             <span className="tone-tabular">9:41</span>
             <span
               aria-hidden="true"
-              className="h-[20px] w-[84px] rounded-full bg-[#09090b] ring-1 ring-white/15"
+              className="h-[20px] w-[84px] rounded-full bg-[var(--tone-neutral-950)] ring-1 ring-[var(--tone-border)]"
             />
             <span className="inline-flex items-center gap-1.5">
               <Wifi size={12} />
@@ -413,16 +334,12 @@ function PhoneBezel({
             </span>
           </div>
 
-          {/* Full-Bleed Interactive Screen Container */}
+          {/* Interactive Screen Container */}
           <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">{children}</div>
 
-          {/* Floating Transparent Home Indicator */}
+          {/* Home Indicator */}
           <div className="pointer-events-none absolute inset-x-0 bottom-1.5 z-30 flex justify-center">
-            <span
-              className={["h-1 w-28 rounded-full", isDark ? "bg-white/30" : "bg-black/25"].join(
-                " "
-              )}
-            />
+            <span className="h-1 w-28 rounded-full bg-[var(--tone-border-strong)]" />
           </div>
         </div>
       </div>
@@ -443,18 +360,13 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
   const isDark = useResolvedDarkMode(rootRef, mode);
   const mapGlassTone = isDark ? "dark" : "light";
 
-  // Unified live optical state shared across BOTH phones & Settings tab
-  const [frost, setFrost] = React.useState<number>(22);
-  const [hapticCue, setHapticCue] = React.useState<boolean>(true);
-  const optics = React.useMemo(() => resolveToneGlassOptics(frost), [frost]);
-
   // Phone 1 state
   const [phoneTab, setPhoneTab] = React.useState<PhoneTab>("gallery");
   const [journal, setJournal] = React.useState<PhotoJournalItem[]>(() => [...INITIAL_JOURNAL]);
   const [isPlaying, setIsPlaying] = React.useState<boolean>(true);
+  const [hapticCue, setHapticCue] = React.useState<boolean>(true);
+  const [autoSyncRaw, setAutoSyncRaw] = React.useState<boolean>(true);
   const [sheetOpen, setSheetOpen] = React.useState<boolean>(false);
-  const phone1ScrollRef = React.useRef<HTMLDivElement | null>(null);
-  const scrollDirectionRef = React.useRef<1 | -1>(1);
 
   // Phone 2 state
   const [activity, setActivity] = React.useState<LiveActivityId>("route");
@@ -482,28 +394,10 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
         icon: <Bell size={17} />,
         badge: journal.length,
       },
-      { id: "settings", label: isZh ? "光学" : "Optics", icon: <Settings size={17} /> },
+      { id: "settings", label: isZh ? "设置" : "Settings", icon: <Settings size={17} /> },
     ],
     [isZh, journal.length]
   );
-
-  const handleAutoScrollOptics = () => {
-    setPhoneTab("gallery");
-    window.requestAnimationFrame(() => {
-      const el = phone1ScrollRef.current;
-      if (!el) return;
-      const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight);
-      if (maxScroll <= 0) return;
-      const nextTop =
-        el.scrollTop < maxScroll * 0.45
-          ? Math.round(maxScroll * 0.7)
-          : el.scrollTop < maxScroll * 0.85 && scrollDirectionRef.current === 1
-            ? maxScroll
-            : 0;
-      scrollDirectionRef.current = nextTop === 0 ? 1 : -1;
-      el.scrollTo({ top: nextTop, behavior: "smooth" });
-    });
-  };
 
   const removeJournalItem = (id: string) => {
     const snapshot = journal;
@@ -538,7 +432,7 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
       detail: "5m",
       icon: <Navigation size={13} className="text-[var(--tone-accent)]" />,
       body: isZh
-        ? "沿青山通直行 120m 右转，预计 09:46 抵达表参道光影展馆。"
+        ? "沿青山通直行 120m 右转，预计 09:46 抵达表参道展馆。"
         : "Continue 120m on Aoyama-dori, then turn right. ETA 09:46.",
     },
     audio: {
@@ -547,8 +441,8 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
       detail: "01:42",
       icon: <Headphones size={13} />,
       body: isZh
-        ? "头部追踪已开启 · 无损 24-bit / 96kHz 空间声场输出。"
-        : "Head tracking active · Lossless 24-bit / 96kHz spatial stage.",
+        ? "头部追踪已开启 · 无损 24-bit / 96kHz 输出。"
+        : "Head tracking active · Lossless 24-bit / 96kHz output.",
     },
     airdrop: {
       status: "loading",
@@ -556,17 +450,12 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
       detail: "84%",
       icon: <Send size={13} />,
       body: isZh
-        ? "正在向 MacBook Studio 传输 3 张 ProRAW 样片（预计剩余 2 秒）。"
-        : "Sending 3 ProRAW captures to MacBook Studio (~2s remaining).",
+        ? "正在向 MacBook Studio 传输 3 张 ProRAW 样片（约 2 秒）。"
+        : "Sending 3 ProRAW captures to MacBook Studio (~2s left).",
     },
   };
 
   const currentPill = pillMeta[activity];
-  const mapInkClass = isDark ? "text-white" : "text-[#09090b]";
-  const mapMutedClass = isDark ? "text-white/65" : "text-[#52525b]";
-  const mapTileClass = isDark
-    ? "border-white/12 bg-white/8 text-white"
-    : "border-black/8 bg-white/70 text-[#09090b]";
 
   return (
     <div
@@ -576,137 +465,58 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
         fontFamily: "var(--tone-font-sans)",
         fontSize: "var(--tone-text-base)",
       }}
-      className="tone-stage-canvas @container flex min-h-full w-full flex-col items-center gap-3.5 px-4 py-3.5 antialiased @3xl:px-6 @3xl:py-4"
+      className="tone-stage-canvas @container flex min-h-full w-full flex-col items-center justify-center px-4 py-6 antialiased @3xl:px-6"
     >
-      {/* Ultra-Compact Single-Row Optical Control Bar */}
-      <div className="flex w-full max-w-[860px] flex-wrap items-center justify-between gap-2.5 rounded-[20px] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2">
-        <div className="flex flex-wrap items-center gap-1 rounded-full bg-[var(--tone-bg-subtle)] p-0.5">
-          {FROST_PRESETS.map((preset) => {
-            const active = frost === preset.frost;
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => setFrost(preset.frost)}
-                aria-pressed={active}
-                className={[
-                  "tone-focus tone-pressable cursor-pointer rounded-full px-2.5 py-1 text-[11.5px] font-medium transition-colors",
-                  active
-                    ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-                ].join(" ")}
-              >
-                {isZh ? preset.zh : preset.en}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="flex min-w-[140px] flex-1 items-center gap-2.5 px-1 @3xl:max-w-[210px]">
-          <ToneSlider
-            value={frost}
-            onValueChange={setFrost}
-            min={0}
-            max={100}
-            showValue={false}
-            showDragTooltip={false}
-            aria-label={isZh ? "全局液态玻璃雾度" : "Global Liquid Glass frost"}
-            formatValue={(v) => `${v}%`}
-          />
-        </div>
-
-        <div className="flex items-center gap-2">
-          <span
-            style={{ fontFamily: "var(--tone-font-mono)" }}
-            className="tone-tabular hidden rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 text-[10.5px] text-[var(--tone-ink-secondary)] @4xl:inline-block"
-          >
-            blur {optics.blurPx}px · {frost}%
-          </span>
-          <ToneButton variant="glass" size="sm" onClick={handleAutoScrollOptics}>
-            <ArrowDownUp size={12} />
-            <span>{isZh ? "滚动预览" : "Scroll"}</span>
-          </ToneButton>
-        </div>
-      </div>
-
-      {/* Side-by-Side Dual iPhone 26 Showcase — Both Complete Phones Visible Above the Fold at 1440×900 */}
-      <div className="grid w-full max-w-[860px] grid-cols-1 place-items-center gap-6 @3xl:grid-cols-2">
-        {/* PHONE 1: Architectural Gallery & Spatial Audio — Restrained Editorial Aesthetics */}
-        <PhoneBezel isDark={isDark} label={isZh ? "画廊" : "Gallery"}>
-          {/* Floating Liquid Glass Header Positioned Cleanly Below Status Bar (y=32..80px) */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-20 pt-[32px]">
-            <div className="pointer-events-auto">
-              <ToneMobileHeader
-                title={
-                  phoneTab === "gallery"
+      {/* Side-by-Side Dual Mobile Preview */}
+      <div className="grid w-full max-w-[840px] grid-cols-1 place-items-center gap-6 @3xl:grid-cols-2">
+        {/* PHONE 1: Editorial Gallery & Swipe List */}
+        <PhoneBezel label={isZh ? "画廊" : "Gallery"}>
+          <div className="shrink-0 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)]">
+            <ToneMobileHeader
+              title={
+                phoneTab === "gallery"
+                  ? isZh
+                    ? "摄影画廊"
+                    : "Gallery"
+                  : phoneTab === "alerts"
                     ? isZh
-                      ? "光影画廊"
-                      : "Gallery"
-                    : phoneTab === "alerts"
-                      ? isZh
-                        ? "今日精选"
-                        : "Picks"
-                      : isZh
-                        ? "光学偏好"
-                        : "Optics"
-                }
-                align="left"
-                sticky={false}
-                bordered={false}
-                glass
-                frost={frost}
-                left={<ToneMark className="h-5 w-5" />}
-                right={
-                  <ToneButton
-                    variant="ghost"
-                    size="icon"
-                    aria-label={isZh ? "相册操作" : "Gallery actions"}
-                    onClick={() => setSheetOpen(true)}
-                  >
-                    <MoreHorizontal size={16} />
-                  </ToneButton>
-                }
-              />
-            </div>
+                      ? "今日精选"
+                      : "Picks"
+                    : isZh
+                      ? "偏好设置"
+                      : "Settings"
+              }
+              align="left"
+              sticky={false}
+              bordered={false}
+              left={<ToneMark className="h-5 w-5" />}
+              right={
+                <ToneButton
+                  variant="ghost"
+                  size="icon"
+                  aria-label={isZh ? "相册操作" : "Gallery actions"}
+                  onClick={() => setSheetOpen(true)}
+                >
+                  <MoreHorizontal size={16} />
+                </ToneButton>
+              }
+            />
           </div>
 
-          {/* Full-Bleed Scrollable Canvas Running Behind Both Header & Floating Bottom TabBar */}
-          <div
-            ref={phone1ScrollRef}
-            className="tone-scrollbar h-full w-full overflow-y-auto bg-[var(--tone-bg)]"
-          >
+          {/* Scrollable Content with Generous Bottom Clearance (pb-20) */}
+          <div className="tone-scrollbar min-h-0 flex-1 overflow-y-auto bg-[var(--tone-bg)]">
             {phoneTab === "settings" ? (
-              <div className="space-y-3 px-3.5 pt-[92px] pb-24">
-                <div className="relative h-36 overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)]">
-                  <ArchitecturalHeroBackdrop isDark={isDark} />
-                  <div className="absolute inset-x-3 bottom-3">
-                    <ToneGlass
-                      frost={frost}
-                      interactive
-                      rounded="pill"
-                      className="flex items-center justify-between px-3.5 py-2 text-xs font-medium"
-                    >
-                      <span>{isZh ? "实时浮层玻璃" : "Live Overlay Glass"}</span>
-                      <span className="tone-tabular font-mono text-[11px]">{frost}%</span>
-                    </ToneGlass>
-                  </div>
-                </div>
-
+              <div className="space-y-3 px-3.5 pt-3.5 pb-20">
                 <ToneCard className="divide-y divide-[var(--tone-border-subtle)]">
-                  <div className="space-y-2 px-3.5 py-3">
-                    <ToneSlider
-                      label={isZh ? "玻璃雾度" : "Glass frost"}
-                      value={frost}
-                      onValueChange={setFrost}
-                      min={0}
-                      max={100}
-                      formatValue={(v) => `${v}%`}
-                    />
-                  </div>
                   <div className="flex items-center justify-between px-3.5 py-3">
-                    <span className="text-xs font-medium">
-                      {isZh ? "操作提示反馈" : "Tactile toast cues"}
-                    </span>
+                    <div>
+                      <div className="text-xs font-medium text-[var(--tone-ink)]">
+                        {isZh ? "操作提示反馈" : "Tactile toast cues"}
+                      </div>
+                      <div className="text-[11px] text-[var(--tone-ink-muted)]">
+                        {isZh ? "切换与置顶时提示" : "Show confirmation on actions"}
+                      </div>
+                    </div>
                     <ToneSwitch
                       checked={hapticCue}
                       onCheckedChange={(checked) => {
@@ -724,6 +534,17 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
                       }}
                     />
                   </div>
+                  <div className="flex items-center justify-between px-3.5 py-3">
+                    <div>
+                      <div className="text-xs font-medium text-[var(--tone-ink)]">
+                        {isZh ? "Wi-Fi 自动同步 RAW" : "Auto-sync RAW on Wi-Fi"}
+                      </div>
+                      <div className="text-[11px] text-[var(--tone-ink-muted)]">
+                        {isZh ? "原图归档至工作区" : "Archive originals to workspace"}
+                      </div>
+                    </div>
+                    <ToneSwitch checked={autoSyncRaw} onCheckedChange={setAutoSyncRaw} />
+                  </div>
                 </ToneCard>
 
                 <ToneButton
@@ -732,18 +553,17 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
                   className="w-full"
                   onClick={() => setSheetOpen(true)}
                 >
-                  {isZh ? "在屏内打开操作表" : "Open Contained Action Sheet"}
+                  {isZh ? "打开快捷操作表" : "Open Action Sheet"}
                 </ToneButton>
               </div>
             ) : (
-              <div className="pb-24">
-                {/* Edge-to-Edge Architectural Hero — Content Anchored at Bottom (90px Below Header: ZERO Overlap!) */}
-                <div className="relative h-[228px] w-full overflow-hidden">
-                  <ArchitecturalHeroBackdrop isDark={isDark} />
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/75 via-black/35 to-transparent" />
-                  <div className="absolute inset-x-3.5 bottom-3.5 flex items-end justify-between gap-2 text-white">
+              <div className="space-y-3 pb-20">
+                {/* Architectural Hero */}
+                <div className="relative h-[184px] w-full overflow-hidden border-b border-[var(--tone-border)]">
+                  <ArchitecturalHeroBackdrop />
+                  <div className="absolute inset-x-3.5 bottom-3 flex items-end justify-between gap-2 text-[var(--tone-neutral-0)]">
                     <div>
-                      <div className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/30 px-2 py-0.5 text-[10px] font-medium backdrop-blur-sm">
+                      <div className="inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-neutral-700)] bg-[var(--tone-neutral-950)]/80 px-2 py-0.5 text-[10px] font-medium">
                         <Camera size={10} />
                         <span>Display P3 · RAW</span>
                       </div>
@@ -751,64 +571,45 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
                         {isZh ? "巴塞罗那展馆 · 午后光影" : "Barcelona Pavilion · Sunlight"}
                       </h3>
                     </div>
-                    <ToneGlass
-                      frost={frost}
-                      tone="dark"
-                      interactive
-                      rounded="pill"
-                      className="shrink-0 px-2.5 py-1 text-[10.5px] font-medium"
-                    >
+                    <span className="shrink-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-neutral-700)] bg-[var(--tone-neutral-950)]/80 px-2 py-0.5 font-mono text-[10.5px] font-medium">
                       24mm
-                    </ToneGlass>
+                    </span>
                   </div>
                 </div>
 
-                <div className="space-y-3 px-3.5 pt-3">
-                  {/* Restrained 2-Col Editorial Cards (Zero Rainbow Stripes) */}
+                <div className="space-y-3 px-3.5">
+                  {/* 2-Col Editorial Cards (100% Token-Driven Neutral Surfaces) */}
                   <div className="grid grid-cols-2 gap-2.5">
-                    <div
-                      style={{
-                        background: isDark
-                          ? "linear-gradient(155deg, #162336 0%, #1c293d 58%, #2d2c32 100%)"
-                          : "linear-gradient(155deg, #2b4566 0%, #496380 58%, #8f7e70 100%)",
-                      }}
-                      className="relative overflow-hidden rounded-[var(--tone-radius-xl)] p-3 text-white shadow-[var(--tone-shadow-xs)]"
-                    >
-                      <div className="flex items-center justify-between text-[11px] text-white/80">
+                    <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3">
+                      <div className="flex items-center justify-between text-[11px] text-[var(--tone-ink-muted)]">
                         <span>{isZh ? "镰仓海岸" : "Kamakura"}</span>
-                        <SunMedium size={13} />
+                        <SunMedium size={13} className="text-[var(--tone-accent)]" />
                       </div>
-                      <div className="tone-tabular mt-2.5 text-2xl leading-none font-semibold tracking-[-0.03em]">
+                      <div className="tone-tabular mt-2 text-2xl leading-none font-semibold tracking-[-0.03em] text-[var(--tone-ink)]">
                         19°
                       </div>
-                      <div className="mt-1.5 text-[10px] text-white/75">
+                      <div className="mt-1.5 text-[10.5px] text-[var(--tone-ink-muted)]">
                         {isZh ? "晴朗 · 能见度 18km" : "Clear · Vis 18km"}
                       </div>
                     </div>
 
-                    <div
-                      style={{
-                        backgroundColor: isDark ? "#13161e" : "#18181b",
-                        backgroundImage:
-                          "radial-gradient(circle at 85% 20%, rgba(188,82,21,0.28), transparent 62%)",
-                      }}
-                      className="relative flex flex-col justify-between overflow-hidden rounded-[var(--tone-radius-xl)] border border-white/10 p-3 text-white shadow-[var(--tone-shadow-xs)]"
-                    >
-                      <div className="flex items-center justify-between text-[10px] text-white/65">
+                    <div className="flex flex-col justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3">
+                      <div className="flex items-center justify-between text-[10px] text-[var(--tone-ink-faint)]">
                         <span className="font-mono">LENS</span>
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#3b9eff]" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--tone-accent)]" />
                       </div>
                       <div>
-                        <div className="tone-tabular font-mono text-sm font-semibold tracking-tight">
+                        <div className="tone-tabular font-mono text-sm font-semibold tracking-tight text-[var(--tone-ink)]">
                           35mm f/1.8
                         </div>
-                        <div className="mt-1 flex items-end gap-1" aria-hidden="true">
+                        <div className="mt-1.5 flex items-end gap-1" aria-hidden="true">
                           {[28, 44, 36, 60, 48, 84, 56].map((h, i) => (
                             <span
                               key={i}
                               style={{
                                 height: `${Math.round(h * 0.22)}px`,
-                                backgroundColor: i === 5 ? "#3b9eff" : "rgba(255,255,255,0.28)",
+                                backgroundColor:
+                                  i === 5 ? "var(--tone-accent)" : "var(--tone-border-strong)",
                               }}
                               className="flex-1 rounded-t-[1.5px]"
                             />
@@ -818,29 +619,18 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
                     </div>
                   </div>
 
-                  {/* Restrained Matte Obsidian Spatial Audio Card */}
-                  <div
-                    style={{
-                      background: isDark
-                        ? "linear-gradient(145deg, #14161c 0%, #1a1d26 100%)"
-                        : "linear-gradient(145deg, #18181b 0%, #27272a 100%)",
-                    }}
-                    className="rounded-[var(--tone-radius-xl)] border border-white/10 p-3 text-white shadow-[var(--tone-shadow-sm)]"
-                  >
+                  {/* Token-Driven Audio Playback Card */}
+                  <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3">
                     <div className="flex items-center justify-between gap-2.5">
                       <div className="flex min-w-0 items-center gap-2.5">
-                        <div
-                          style={{
-                            background:
-                              "linear-gradient(135deg, #0f172a 0%, #1d4ed8 65%, #93c5fd 100%)",
-                          }}
-                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] ring-1 ring-white/15"
-                        >
-                          <Headphones size={16} className="text-white" />
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]">
+                          <Headphones size={16} />
                         </div>
                         <div className="min-w-0">
-                          <div className="truncate text-xs font-semibold">Aqua · Spatial Audio</div>
-                          <div className="truncate text-[10.5px] text-white/65">
+                          <div className="truncate text-xs font-semibold text-[var(--tone-ink)]">
+                            Aqua · Spatial Audio
+                          </div>
+                          <div className="truncate text-[10.5px] text-[var(--tone-ink-muted)]">
                             Ryuichi Sakamoto · 24-bit
                           </div>
                         </div>
@@ -860,19 +650,19 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
                                 : "Playback paused"
                           );
                         }}
-                        className="tone-pressable inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/14 text-white backdrop-blur-md transition-colors hover:bg-white/24"
+                        className="tone-focus tone-pressable inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] transition-colors hover:bg-[var(--tone-bg-hover)]"
                       >
                         {isPlaying ? <Pause size={13} /> : <Play size={13} />}
                       </button>
                     </div>
                     <div className="mt-2.5 space-y-1">
-                      <div className="h-1 w-full overflow-hidden rounded-full bg-white/16">
+                      <div className="h-1 w-full overflow-hidden rounded-full bg-[var(--tone-bg-muted)]">
                         <div
                           style={{ width: isPlaying ? "44%" : "40%" }}
-                          className="h-full rounded-full bg-white transition-[width] duration-300"
+                          className="h-full rounded-full bg-[var(--tone-ink)] transition-[width] duration-300"
                         />
                       </div>
-                      <div className="tone-tabular flex justify-between font-mono text-[9.5px] text-white/60">
+                      <div className="tone-tabular flex justify-between font-mono text-[10px] text-[var(--tone-ink-faint)]">
                         <span>01:42</span>
                         <span>04:28</span>
                       </div>
@@ -926,8 +716,8 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
                           <div className="flex items-center justify-between gap-2.5 px-3 py-2.5">
                             <div className="flex min-w-0 items-center gap-2.5">
                               <span
-                                style={{ background: item.swatch }}
-                                className="h-8 w-8 shrink-0 rounded-[8px] ring-1 ring-black/10 ring-inset dark:ring-white/10"
+                                style={{ backgroundColor: item.swatchToken }}
+                                className="h-8 w-8 shrink-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)]"
                               />
                               <div className="min-w-0">
                                 <div className="flex items-center gap-1.5">
@@ -959,37 +749,34 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
             )}
           </div>
 
-          {/* Floating Liquid Glass Bottom TabBar Hovering Directly Over Scrollable Content */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-3 z-20 px-3">
-            <div className="pointer-events-auto">
-              <ToneBottomTabBar
-                items={tabItems}
-                activeId={phoneTab}
-                onChange={(id) => {
-                  setPhoneTab(id as PhoneTab);
-                  notifyHaptic(
-                    id === "gallery"
+          {/* Docked Bottom TabBar — Never Occludes Scrollable List Items */}
+          <div className="shrink-0 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] pb-3">
+            <ToneBottomTabBar
+              items={tabItems}
+              activeId={phoneTab}
+              onChange={(id) => {
+                setPhoneTab(id as PhoneTab);
+                notifyHaptic(
+                  id === "gallery"
+                    ? isZh
+                      ? "切换到摄影画廊"
+                      : "Switched to Gallery"
+                    : id === "alerts"
                       ? isZh
-                        ? "切换到光影画廊"
-                        : "Switched to Gallery"
-                      : id === "alerts"
-                        ? isZh
-                          ? "切换到今日精选"
-                          : "Switched to Picks"
-                        : isZh
-                          ? "切换到光学偏好"
-                          : "Switched to Optics"
-                  );
-                }}
-                position="static"
-                variant="floating"
-                frost={frost}
-                locale={locale}
-              />
-            </div>
+                        ? "切换到今日精选"
+                        : "Switched to Picks"
+                      : isZh
+                        ? "切换到偏好设置"
+                        : "Switched to Settings"
+                );
+              }}
+              position="static"
+              variant="bar"
+              locale={locale}
+            />
           </div>
 
-          {/* Contained Action Sheet — Strictly Inside Phone 1 Bezel */}
+          {/* Contained Action Sheet */}
           <ToneActionSheet
             contained
             open={sheetOpen}
@@ -997,12 +784,6 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
             title={isZh ? "相册快捷操作" : "Gallery Actions"}
             locale={locale}
             actions={[
-              {
-                id: "scroll",
-                label: isZh ? "演示滚动浮层玻璃" : "Demo Scroll Overlay Glass",
-                icon: <ArrowDownUp size={16} />,
-                onSelect: handleAutoScrollOptics,
-              },
               {
                 id: "restore",
                 label: isZh ? "恢复全部样片" : "Restore all captures",
@@ -1029,39 +810,30 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
           />
         </PhoneBezel>
 
-        {/* PHONE 2: Apple Maps Daylight / Night Adaptive Explorer + Dynamic Pill + Fluid Glass Tray */}
-        <PhoneBezel isDark={isDark} label={isZh ? "地图" : "Maps"}>
-          {/* Native Light/Dark Adaptive Apple Maps Cartography */}
-          <AppleMapsVectorBackdrop isDark={isDark} zoom={mapZoom} />
+        {/* PHONE 2: Token-Driven Map Explorer + Dynamic Pill + Fluid Tray */}
+        <PhoneBezel label={isZh ? "地图" : "Maps"}>
+          <ArchitecturalMapBackdrop zoom={mapZoom} />
 
-          {/* Adaptive Liquid Glass Header */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-20 pt-[32px]">
-            <div className="pointer-events-auto">
-              <ToneMobileHeader
-                title={isZh ? "表参道探索" : "Omotesando"}
-                align="center"
-                sticky={false}
-                bordered={false}
-                glass
-                frost={frost}
-                glassTone={mapGlassTone}
-                left={<Compass size={16} className={mapInkClass} />}
-                right={
-                  <span
-                    className={[
-                      "tone-tabular rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold",
-                      isDark ? "bg-white/12 text-white" : "bg-black/8 text-[#09090b]",
-                    ].join(" ")}
-                  >
-                    350m
-                  </span>
-                }
-              />
-            </div>
+          {/* Header Overlay */}
+          <div className="relative z-20 shrink-0">
+            <ToneMobileHeader
+              title={isZh ? "表参道探索" : "Omotesando"}
+              align="center"
+              sticky={false}
+              bordered={false}
+              glass
+              glassTone={mapGlassTone}
+              left={<Compass size={16} className="text-[var(--tone-ink)]" />}
+              right={
+                <span className="tone-tabular rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--tone-ink)]">
+                  350m
+                </span>
+              }
+            />
           </div>
 
-          {/* Overlay Dynamic Pill + Map Controls + Height-Morphing Fluid Glass Tray */}
-          <div className="relative z-20 flex flex-1 flex-col justify-between px-3 pt-[88px] pb-4">
+          {/* Overlay Controls + Inline Fluid Tray */}
+          <div className="relative z-20 flex min-h-0 flex-1 flex-col justify-between px-3 pt-2 pb-6">
             <div className="space-y-2">
               <div className="flex justify-center">
                 <ToneDynamicPill
@@ -1071,11 +843,10 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
                   icon={currentPill.icon}
                   expanded={pillExpanded}
                   onExpandedChange={setPillExpanded}
-                  frost={frost}
                   glassTone={mapGlassTone}
                   locale={locale}
                   expandedContent={
-                    <p className={["text-xs leading-relaxed", mapInkClass].join(" ")}>
+                    <p className="text-xs leading-relaxed text-[var(--tone-ink)]">
                       {currentPill.body}
                     </p>
                   }
@@ -1084,10 +855,9 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
 
               <div className="flex items-start justify-between gap-2 pt-0.5">
                 <ToneGlass
-                  frost={frost}
                   tone={mapGlassTone}
                   interactive
-                  rounded="pill"
+                  rounded="lg"
                   className="inline-flex items-center gap-0.5 p-1"
                 >
                   {(
@@ -1104,14 +874,10 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
                         type="button"
                         onClick={() => setActivity(item.id)}
                         className={[
-                          "tone-focus cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors",
+                          "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-0.5 text-[11px] font-medium transition-colors",
                           active
-                            ? isDark
-                              ? "bg-white text-[#09090b]"
-                              : "bg-[#09090b] text-white"
-                            : isDark
-                              ? "text-white/75 hover:bg-white/10"
-                              : "text-[#3f3f46] hover:bg-black/8",
+                            ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                            : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
                         ].join(" ")}
                       >
                         {item.label}
@@ -1121,23 +887,16 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
                 </ToneGlass>
 
                 <ToneGlass
-                  frost={frost}
                   tone={mapGlassTone}
                   interactive
-                  rounded="xl"
-                  className={[
-                    "flex flex-col divide-y p-0.5",
-                    isDark ? "divide-white/12" : "divide-black/8",
-                  ].join(" ")}
+                  rounded="lg"
+                  className="flex flex-col divide-y divide-[var(--tone-border)] p-0.5"
                 >
                   <button
                     type="button"
                     aria-label={isZh ? "放大地图" : "Zoom in map"}
                     onClick={() => setMapZoom((z) => Math.min(1.28, Number((z + 0.14).toFixed(2))))}
-                    className={[
-                      "tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[8px]",
-                      isDark ? "text-white hover:bg-white/12" : "text-[#09090b] hover:bg-black/8",
-                    ].join(" ")}
+                    className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
                   >
                     <Plus size={12} />
                   </button>
@@ -1145,10 +904,7 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
                     type="button"
                     aria-label={isZh ? "缩小地图" : "Zoom out map"}
                     onClick={() => setMapZoom((z) => Math.max(1, Number((z - 0.14).toFixed(2))))}
-                    className={[
-                      "tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[8px]",
-                      isDark ? "text-white hover:bg-white/12" : "text-[#09090b] hover:bg-black/8",
-                    ].join(" ")}
+                    className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
                   >
                     <Minus size={12} />
                   </button>
@@ -1156,18 +912,16 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
               </div>
             </div>
 
-            {/* Inline Height-Morphing Liquid Glass Fluid Tray Adapting to Light & Dark Maps */}
             <ToneFluidTray
               open
               placement="inline"
               surface="glass"
-              frost={frost}
               glassTone={mapGlassTone}
               viewKey={trayStep}
               title={
                 trayStep === "spot"
                   ? isZh
-                    ? "表参道光影展馆"
+                    ? "表参道展馆"
                     : "Omotesando Pavilion"
                   : trayStep === "route"
                     ? isZh
@@ -1202,32 +956,20 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
               {trayStep === "spot" && (
                 <div className="space-y-2.5">
                   <div className="grid grid-cols-3 gap-1.5 text-xs">
-                    <div
-                      className={["rounded-[var(--tone-radius-md)] border p-2", mapTileClass].join(
-                        " "
-                      )}
-                    >
-                      <div className={["text-[10px]", mapMutedClass].join(" ")}>
+                    <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink)]">
+                      <div className="text-[10px] text-[var(--tone-ink-muted)]">
                         {isZh ? "距离" : "Dist"}
                       </div>
                       <div className="tone-tabular mt-0.5 font-semibold">350m</div>
                     </div>
-                    <div
-                      className={["rounded-[var(--tone-radius-md)] border p-2", mapTileClass].join(
-                        " "
-                      )}
-                    >
-                      <div className={["text-[10px]", mapMutedClass].join(" ")}>
+                    <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink)]">
+                      <div className="text-[10px] text-[var(--tone-ink-muted)]">
                         {isZh ? "耗时" : "ETA"}
                       </div>
                       <div className="tone-tabular mt-0.5 font-semibold">5 min</div>
                     </div>
-                    <div
-                      className={["rounded-[var(--tone-radius-md)] border p-2", mapTileClass].join(
-                        " "
-                      )}
-                    >
-                      <div className={["text-[10px]", mapMutedClass].join(" ")}>
+                    <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink)]">
+                      <div className="text-[10px] text-[var(--tone-ink-muted)]">
                         {isZh ? "评分" : "Rating"}
                       </div>
                       <div className="tone-tabular mt-0.5 font-semibold">4.9 ★</div>
@@ -1266,12 +1008,7 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
                     max={8}
                     formatValue={(v) => `${v} km/h`}
                   />
-                  <div
-                    className={[
-                      "flex items-center justify-between rounded-[var(--tone-radius-md)] border px-3 py-1.5",
-                      mapTileClass,
-                    ].join(" ")}
-                  >
+                  <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-1.5 text-[var(--tone-ink)]">
                     <span className="inline-flex items-center gap-1.5 text-xs font-medium">
                       <Footprints size={13} className="text-[var(--tone-accent)]" />
                       <span>{isZh ? "优先林荫步道" : "Prefer shaded walkway"}</span>
@@ -1299,12 +1036,7 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
 
               {trayStep === "nav" && (
                 <div className="space-y-2.5">
-                  <div
-                    className={[
-                      "flex items-center gap-2.5 rounded-[var(--tone-radius-md)] border p-2",
-                      mapTileClass,
-                    ].join(" ")}
-                  >
+                  <div className="flex items-center gap-2.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink)]">
                     <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--tone-accent-soft)] text-[var(--tone-accent)]">
                       <CheckCircle2 size={15} />
                     </span>
@@ -1312,7 +1044,7 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
                       <div className="font-semibold">
                         {isZh ? "沿林荫大道直行 120m" : "Walk straight 120m"}
                       </div>
-                      <div className={["text-[10.5px]", mapMutedClass].join(" ")}>
+                      <div className="text-[10.5px] text-[var(--tone-ink-muted)]">
                         {isZh ? "预计 09:46 抵达北侧入口" : "Arrive North Entrance 09:46"}
                       </div>
                     </div>
