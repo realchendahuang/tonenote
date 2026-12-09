@@ -50,6 +50,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import * as React from "react";
+import { DocsToc, type TocItem } from "@/components/site/docs-shell";
 import { column } from "@/components/site/frame";
 import {
   formatTopicIndex,
@@ -387,7 +388,14 @@ export function SystemShell({
   const [openGroups, setOpenGroups] = React.useState<Record<SystemGroupId, boolean>>(() =>
     buildInitialGroupState(activeTopic?.group)
   );
+  const [tocItems, setTocItems] = React.useState<TocItem[]>([]);
   const activeMobilePillRef = React.useRef<HTMLAnchorElement | null>(null);
+  const mobileTriggerRef = React.useRef<HTMLButtonElement | null>(null);
+  const mobileDrawerRef = React.useRef<HTMLDivElement | null>(null);
+  const mobileCloseRef = React.useRef<HTMLButtonElement | null>(null);
+  const previouslyFocusedRef = React.useRef<HTMLElement | null>(null);
+  const wasMobileOpenRef = React.useRef(false);
+  const contentRef = React.useRef<HTMLDivElement | null>(null);
 
   // Auto-expand the active topic's group when switching topics.
   React.useEffect(() => {
@@ -407,20 +415,118 @@ export function SystemShell({
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  // Lock body scroll and listen for Esc while mobile drawer is open.
+  // Lock body scroll, trap focus, handle Esc, and restore focus on mobile drawer close.
   React.useEffect(() => {
-    if (!mobileOpen) return;
+    if (!mobileOpen) {
+      if (wasMobileOpenRef.current) {
+        wasMobileOpenRef.current = false;
+        const target =
+          previouslyFocusedRef.current && previouslyFocusedRef.current.isConnected
+            ? previouslyFocusedRef.current
+            : mobileTriggerRef.current;
+        previouslyFocusedRef.current = null;
+        target?.focus();
+      }
+      return;
+    }
+
+    wasMobileOpenRef.current = true;
+    previouslyFocusedRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+
+    const rafId = window.requestAnimationFrame(() => {
+      mobileCloseRef.current?.focus();
+    });
+
+    const getFocusableElements = (): HTMLElement[] => {
+      const drawer = mobileDrawerRef.current;
+      if (!drawer) return [];
+      const selector =
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+      return Array.from(drawer.querySelectorAll<HTMLElement>(selector)).filter(
+        (el) => el.getClientRects().length > 0
+      );
+    };
+
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMobileOpen(false);
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setMobileOpen(false);
+        return;
+      }
+      if (e.key === "Tab") {
+        const focusables = getFocusableElements();
+        if (focusables.length === 0) {
+          e.preventDefault();
+          return;
+        }
+        const first = focusables[0]!;
+        const last = focusables[focusables.length - 1]!;
+        const current = document.activeElement;
+        if (e.shiftKey) {
+          if (current === first || !mobileDrawerRef.current?.contains(current)) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (current === last || !mobileDrawerRef.current?.contains(current)) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => {
+      window.cancelAnimationFrame(rafId);
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKey);
     };
   }, [mobileOpen]);
+
+  // Collect section anchors for desktop DocsToc whenever the active topic or locale changes.
+  React.useEffect(() => {
+    if (!activeTopic) {
+      setTocItems([]);
+      return;
+    }
+    const root = contentRef.current;
+    if (!root) return;
+
+    const collect = () => {
+      const nodes = root.querySelectorAll<HTMLElement>("[data-system-toc][id]");
+      const next: TocItem[] = [];
+      const seen = new Set<string>();
+      for (const el of nodes) {
+        const id = el.id.trim();
+        const label = el.dataset.systemToc?.trim() ?? "";
+        if (!id || !label || seen.has(id)) continue;
+        seen.add(id);
+        next.push({ id, label });
+      }
+      setTocItems((prev) => {
+        if (
+          prev.length === next.length &&
+          prev.every((item, idx) => item.id === next[idx]?.id && item.label === next[idx]?.label)
+        ) {
+          return prev;
+        }
+        return next;
+      });
+    };
+
+    collect();
+    if (typeof MutationObserver === "undefined") return;
+    const observer = new MutationObserver(collect);
+    observer.observe(root, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["id", "data-system-toc"],
+    });
+    return () => observer.disconnect();
+  }, [activeTopic, locale]);
 
   // Keep active mobile tab pill visible in horizontal scroll bar.
   React.useEffect(() => {
@@ -482,10 +588,13 @@ export function SystemShell({
       <div className="sticky top-16 z-30 border-b border-[var(--site-rail)] bg-[var(--site-bg)]/92 backdrop-blur-md lg:hidden">
         <div className={`${column} flex h-12 items-center gap-2 px-3 sm:px-4`}>
           <button
+            ref={mobileTriggerRef}
             type="button"
             onClick={() => setMobileOpen(true)}
+            aria-expanded={mobileOpen}
+            aria-controls="system-mobile-drawer"
             aria-label={isZh ? "打开系统目录" : "Open system directory"}
-            className="tone-focus inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[12.5px] font-medium text-[var(--site-fg)]"
+            className="tone-focus tone-touch-target inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[12.5px] font-medium text-[var(--site-fg)]"
           >
             <PanelLeft className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
             <span>{isZh ? "目录" : "Specs"}</span>
@@ -493,7 +602,7 @@ export function SystemShell({
 
           <span aria-hidden="true" className="h-4 w-px shrink-0 bg-[var(--site-border)]" />
 
-          <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-1">
+          <div className="no-scrollbar flex h-11 min-w-0 flex-1 items-center gap-1.5 overflow-x-auto">
             {activeTopic ? (
               activeGroupSiblings.map((sibling) => {
                 const isCurrent = sibling.slug === activeTopic.slug;
@@ -505,7 +614,7 @@ export function SystemShell({
                     params={{ topic: sibling.slug }}
                     aria-current={isCurrent ? "page" : undefined}
                     className={[
-                      "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 text-[12.5px] whitespace-nowrap transition-colors",
+                      "tone-touch-target inline-flex h-7 shrink-0 items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 text-[12.5px] whitespace-nowrap transition-colors",
                       isCurrent
                         ? "border-[var(--tone-border-strong)] bg-[var(--site-muted)] font-medium text-[var(--site-fg)]"
                         : "border-transparent text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]",
@@ -526,7 +635,7 @@ export function SystemShell({
               <>
                 <Link
                   to={getLocalizedSystemRoute(locale)}
-                  className="inline-flex h-7 shrink-0 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--site-muted)] px-2.5 text-[12.5px] font-medium whitespace-nowrap text-[var(--site-fg)]"
+                  className="tone-touch-target inline-flex h-7 shrink-0 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--site-muted)] px-2.5 text-[12.5px] font-medium whitespace-nowrap text-[var(--site-fg)]"
                 >
                   {isZh ? "总览" : "Overview"}
                 </Link>
@@ -534,7 +643,7 @@ export function SystemShell({
                   <a
                     key={group.id}
                     href={`#group-${group.id}`}
-                    className="inline-flex h-7 shrink-0 items-center rounded-[var(--tone-radius-md)] px-2.5 text-[12.5px] whitespace-nowrap text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
+                    className="tone-touch-target inline-flex h-7 shrink-0 items-center rounded-[var(--tone-radius-md)] px-2.5 text-[12.5px] whitespace-nowrap text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
                   >
                     {isZh ? group.shortZh : group.shortEn}
                   </a>
@@ -548,6 +657,7 @@ export function SystemShell({
       {/* Mobile Slide-Over Drawer */}
       {mobileOpen ? (
         <div
+          id="system-mobile-drawer"
           role="dialog"
           aria-modal="true"
           aria-label={isZh ? "设计系统目录" : "Design system directory"}
@@ -558,16 +668,20 @@ export function SystemShell({
             onClick={() => setMobileOpen(false)}
             className="fixed inset-0 bg-[var(--tone-scrim)] backdrop-blur-[2px]"
           />
-          <div className="relative z-10 flex h-full w-[min(310px,86vw)] flex-col border-r border-[var(--site-border)] bg-[var(--site-bg)] p-4 shadow-[var(--tone-shadow-popover)]">
+          <div
+            ref={mobileDrawerRef}
+            className="relative z-10 flex h-full w-[min(310px,86vw)] flex-col border-r border-[var(--site-border)] bg-[var(--site-bg)] p-4 shadow-[var(--tone-shadow-popover)]"
+          >
             <div className="mb-3 flex items-center justify-between gap-2 border-b border-[var(--site-border)] pb-3">
               <span className="text-[13.5px] font-semibold text-[var(--site-fg)]">
                 {isZh ? "设计系统" : "Design System"}
               </span>
               <button
+                ref={mobileCloseRef}
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label={isZh ? "关闭目录" : "Close directory"}
-                className="tone-focus inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]"
+                className="tone-focus tone-touch-target inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]"
               >
                 <X className="size-4" strokeWidth={1.75} />
               </button>
@@ -587,7 +701,7 @@ export function SystemShell({
       {/* Main 2-Column Architectural Shell */}
       <div className={`${column} flex flex-1`}>
         {/* Desktop 260px Sticky Sidebar */}
-        <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-[260px] shrink-0 flex-col border-r border-[var(--site-rail)] px-4 py-6 lg:flex">
+        <aside className="tone-vt-persist-sidebar sticky top-16 hidden h-[calc(100dvh-4rem)] w-[260px] shrink-0 flex-col border-r border-[var(--site-rail)] px-4 py-6 lg:flex">
           <SidebarTree
             activeTopic={activeTopic}
             filterQuery={filterQuery}
@@ -597,9 +711,12 @@ export function SystemShell({
           />
         </aside>
 
-        {/* Right Content Column (Max 960px focused stage) */}
-        <main className="min-w-0 flex-1 px-4 py-8 sm:px-8 lg:px-10 lg:py-10">
-          <div className="mx-auto w-full max-w-[960px] min-w-0">
+        {/* Right Content Column (Max 960px focused stage + wide-screen DocsToc) */}
+        <main className="tone-vt-main flex min-w-0 flex-1 gap-8 px-4 sm:px-8 lg:px-10 xl:gap-10">
+          <div
+            ref={contentRef}
+            className="mx-auto w-full max-w-[960px] min-w-0 flex-1 py-8 lg:py-10"
+          >
             {children}
 
             {/* Bottom Prev / Next Chapter Pager */}
@@ -698,6 +815,7 @@ export function SystemShell({
               </nav>
             ) : null}
           </div>
+          {activeTopic ? <DocsToc items={tocItems} locale={locale} /> : null}
         </main>
       </div>
     </div>

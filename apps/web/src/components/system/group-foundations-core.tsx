@@ -38,7 +38,7 @@ import {
   Sun,
 } from "lucide-react";
 import * as React from "react";
-import { InstallCommand } from "@/components/docs/install-command";
+import { SiteInstallCommand } from "@/components/site/code";
 import {
   SystemControlBar,
   SystemSpecFooter,
@@ -559,7 +559,10 @@ function TokensTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemControlBar>
 
-      <SystemStageFrame>
+      <SystemStageFrame
+        id="token-chain"
+        tocLabel={isZh ? "三层链路与实时预览" : "Token chain & live stage"}
+      >
         <div className="space-y-5" style={activeVars as React.CSSProperties}>
           {/* 3-Tier Interactive Reference Chain */}
           <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-3">
@@ -568,23 +571,27 @@ function TokensTopic({ locale }: { locale: Locale }) {
               return (
                 <div
                   key={tier.id}
-                  onClick={() => setActiveTier(tier.id)}
                   className={[
-                    "relative flex min-w-0 cursor-pointer flex-col justify-between gap-2.5 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-3.5 transition-shadow",
+                    "relative flex min-w-0 flex-col justify-between gap-2.5 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-3.5 transition-shadow",
                     selected
                       ? "shadow-[var(--tone-shadow-sm)] ring-1 ring-[var(--tone-accent)]"
                       : "shadow-[var(--tone-shadow-xs)] hover:shadow-[var(--tone-shadow-sm)]",
                   ].join(" ")}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="min-w-0">
+                  <button
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setActiveTier(tier.id)}
+                    className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] text-left"
+                  >
+                    <span className="min-w-0">
                       <span className="block font-mono text-[10px] font-medium text-[var(--tone-accent-ink)] uppercase">
                         {tier.step}
                       </span>
                       <span className="block truncate text-xs font-semibold text-[var(--tone-ink)]">
                         {isZh ? tier.titleZh : tier.titleEn}
                       </span>
-                    </div>
+                    </span>
                     {idx < 2 ? (
                       <ArrowRight
                         size={13}
@@ -592,7 +599,7 @@ function TokensTopic({ locale }: { locale: Locale }) {
                         className="hidden shrink-0 text-[var(--tone-ink-faint)] md:block"
                       />
                     ) : null}
-                  </div>
+                  </button>
 
                   <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-md)] bg-[var(--tone-bg)]">
                     {tier.rows.map((row) => {
@@ -602,8 +609,8 @@ function TokensTopic({ locale }: { locale: Locale }) {
                         <button
                           key={row.k}
                           type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
+                          onClick={() => {
+                            setActiveTier(tier.id);
                             copy(key, row.k.startsWith("--") ? `var(${row.k})` : row.v);
                           }}
                           className="tone-focus flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 px-2.5 py-1.5 text-left hover:bg-[var(--tone-bg-hover)]"
@@ -653,6 +660,7 @@ function TokensTopic({ locale }: { locale: Locale }) {
               <ToneCardContent className="space-y-4">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <ToneInput
+                    locale={locale}
                     value={projectName}
                     onChange={(e) => setProjectName(e.target.value)}
                     placeholder={isZh ? "输入工作区名称..." : "Workspace name..."}
@@ -698,7 +706,7 @@ function TokensTopic({ locale }: { locale: Locale }) {
           </div>
 
           {/* Dynamic Theme CLI Install Command */}
-          <InstallCommand registryUrl={themeUrl} locale={locale} />
+          <SiteInstallCommand registryUrl={themeUrl} locale={locale} />
         </div>
       </SystemStageFrame>
 
@@ -979,7 +987,10 @@ function ColorTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemControlBar>
 
-      <SystemStageFrame>
+      <SystemStageFrame
+        id="color-workspace"
+        tocLabel={isZh ? "色彩层级与 14 阶色板" : "Color layers & 14-step scale"}
+      >
         <div className="space-y-6">
           {/* Composed 90/9/1 Workspace: Sidebar + Card + List + Buttons + 5 Semantic Status Strips */}
           <div className="grid min-w-0 grid-cols-1 gap-3 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg)] p-3 shadow-[var(--tone-shadow-xs)] md:grid-cols-12">
@@ -1435,6 +1446,7 @@ function DualPolarityPane({
 
         {/* Synced Input */}
         <ToneInput
+          locale={locale}
           size="sm"
           value={titleInput}
           onChange={(e) => onTitleChange(e.target.value)}
@@ -1515,10 +1527,17 @@ function DarkModeTopic({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const { mode } = useGallery();
   const isDark = mode === "dark";
+  const defaultReleaseTitle = isZh ? "2025 春季版本 2.4" : "Spring Release 2.4";
   const [accentId, setAccentId] = React.useState<string>("terracotta");
-  const [titleInput, setTitleInput] = React.useState("2025 春季版本 2.4");
+  const [titleInput, setTitleInput] = React.useState(defaultReleaseTitle);
   const [autoDeploy, setAutoDeploy] = React.useState(true);
   const [deployCount, setDeployCount] = React.useState(4);
+
+  React.useEffect(() => {
+    setTitleInput((prev) =>
+      prev === "2025 春季版本 2.4" || prev === "Spring Release 2.4" ? defaultReleaseTitle : prev
+    );
+  }, [defaultReleaseTitle]);
 
   const derived = React.useMemo(() => deriveToneOklchTheme({ accent: accentId }), [accentId]);
 
@@ -1599,7 +1618,10 @@ function DarkModeTopic({ locale }: { locale: Locale }) {
         </ToneBadge>
       </SystemControlBar>
 
-      <SystemStageFrame>
+      <SystemStageFrame
+        id="dual-polarity"
+        tocLabel={isZh ? "明暗双极实时对照" : "Live light & dark comparison"}
+      >
         <div className="space-y-4">
           <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
             <DualPolarityPane
@@ -1749,7 +1771,10 @@ function TypographyTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemControlBar>
 
-      <SystemStageFrame>
+      <SystemStageFrame
+        id="type-specimen"
+        tocLabel={isZh ? "字号、等宽与字重" : "Type scale, tabular & weights"}
+      >
         <div
           data-tone-font-size={fontScale}
           className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12"
@@ -2074,7 +2099,10 @@ function LayoutTopic({ locale }: { locale: Locale }) {
         />
       </SystemControlBar>
 
-      <SystemStageFrame>
+      <SystemStageFrame
+        id="layout-blueprint"
+        tocLabel={isZh ? "断点栅格与间距刻度" : "Breakpoints & spacing scale"}
+      >
         <div className="space-y-5">
           {/* Interactive Page Wireframe Skeleton with Blueprint Columns & Live Spacing Guides */}
           <div className="relative overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg)] p-4 shadow-[var(--tone-shadow-xs)] sm:p-5">
@@ -2114,7 +2142,7 @@ function LayoutTopic({ locale }: { locale: Locale }) {
               {/* Section Gap Ruler (24px) */}
               <div
                 className={[
-                  "flex items-center justify-center transition-all",
+                  "flex items-center justify-center transition-[height,margin,background-color,border-color]",
                   showGuides
                     ? "my-1 h-6 rounded border border-dashed border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)]/60"
                     : "h-6",
@@ -2172,7 +2200,7 @@ function LayoutTopic({ locale }: { locale: Locale }) {
               {/* Gutter / Field Gap Ruler (16px) */}
               <div
                 className={[
-                  "flex items-center justify-center transition-all",
+                  "flex items-center justify-center transition-[height,margin,background-color,border-color]",
                   showGuides
                     ? "my-1 h-5 rounded border border-dashed border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)]/50"
                     : "h-4",
@@ -2192,6 +2220,7 @@ function LayoutTopic({ locale }: { locale: Locale }) {
                   </div>
                   <div className="space-y-3">
                     <ToneInput
+                      locale={locale}
                       size="sm"
                       readOnly
                       value="tonenote.chendahuang.com"
@@ -2416,7 +2445,10 @@ function DensityTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemControlBar>
 
-      <SystemStageFrame>
+      <SystemStageFrame
+        id="density-workspace"
+        tocLabel={isZh ? "信息密度实时预览" : "Live density workspace"}
+      >
         <div className="space-y-4">
           {/* Live Readout Strip */}
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -2454,6 +2486,7 @@ function DensityTopic({ locale }: { locale: Locale }) {
               className="flex flex-wrap items-center transition-[gap] duration-[var(--tone-dur-control)]"
             >
               <ToneInput
+                locale={locale}
                 value={filterText}
                 onChange={(e) => setFilterText(e.target.value)}
                 leadingIcon={<Search className="size-3.5" />}
@@ -2538,6 +2571,7 @@ function DensityTopic({ locale }: { locale: Locale }) {
                     {isZh ? "通知设置" : "Notifications"}
                   </div>
                   <ToneInput
+                    locale={locale}
                     value={webhookUrl}
                     onChange={(e) => setWebhookUrl(e.target.value)}
                     aria-label={isZh ? "通知地址" : "Notification URL"}

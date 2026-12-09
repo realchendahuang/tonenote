@@ -52,6 +52,7 @@ function PromptComposerDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-lg">
       <TonePromptComposer
+        locale={locale}
         value={val}
         onChange={setVal}
         streaming={streaming}
@@ -240,20 +241,29 @@ function DiffViewerDemo({ locale }: { locale: Locale }) {
   );
 }
 
-function AgentPlanCardDemo({ locale }: { locale: Locale }) {
-  const [steps, setSteps] = React.useState<ToneAgentPlanStep[]>([
-    { id: "1", title: locale === "zh" ? "扫描组件接口" : "Scan component exports", status: "done" },
+function createInitialPlanSteps(isZh: boolean): ToneAgentPlanStep[] {
+  return [
+    { id: "1", title: isZh ? "扫描组件接口" : "Scan component exports", status: "done" },
     {
       id: "2",
-      title: locale === "zh" ? "生成文档示例" : "Generate interactive demos",
+      title: isZh ? "生成文档示例" : "Generate interactive demos",
       status: "in_progress",
     },
     {
       id: "3",
-      title: locale === "zh" ? "运行类型检查" : "Run typecheck & lint",
+      title: isZh ? "运行类型检查" : "Run typecheck & lint",
       status: "pending",
     },
-  ]);
+  ];
+}
+
+function AgentPlanCardDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [steps, setSteps] = React.useState<ToneAgentPlanStep[]>(() => createInitialPlanSteps(isZh));
+
+  React.useEffect(() => {
+    setSteps(createInitialPlanSteps(isZh));
+  }, [isZh]);
 
   return (
     <div className="w-full max-w-md">
@@ -962,7 +972,8 @@ export const AI_ENTRIES: readonly ComponentDocEntry[] = [
     category: "blocks",
     registryItem: "primitives",
     keywords: ["chat", "input", "llm", "mention", "composer", "对话框输入"],
-    code: `import { TonePromptComposer } from "@/components/tone/primitives";
+    code: `import * as React from "react";
+import { TonePromptComposer } from "@/components/tone/primitives";
 
 export function Example() {
   const [val, setVal] = React.useState("");
@@ -1515,8 +1526,8 @@ export function Example() {
         locale={locale}
       />
     ),
-    renderThumbnail: () => (
-      <ToneTokenMeter usedTokens={48200} maxTokens={128000} model="tone-4.5" />
+    renderThumbnail: (locale) => (
+      <ToneTokenMeter locale={locale} usedTokens={48200} maxTokens={128000} model="tone-4.5" />
     ),
   },
   {

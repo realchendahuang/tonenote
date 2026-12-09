@@ -64,11 +64,13 @@ import type { ComponentDocEntry } from "./types";
 function GlassShowcaseDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const [frost, setFrost] = React.useState(18);
-  const [planeMode, setPlaneMode] = React.useState<OpticalPlaneMode>("architectural");
+  const [planeModeOverride, setPlaneModeOverride] = React.useState<OpticalPlaneMode | null>(null);
   const dragBoxRef = React.useRef<HTMLDivElement | null>(null);
   const isHostDark = useHostDarkMode(dragBoxRef);
   const optics = React.useMemo(() => resolveToneGlassOptics(frost), [frost]);
-  const isObsidian = planeMode === "obsidian" || isHostDark;
+  const planeMode: OpticalPlaneMode =
+    planeModeOverride ?? (isHostDark ? "obsidian" : "architectural");
+  const isObsidian = planeMode === "obsidian";
 
   return (
     <div className="w-full max-w-xl min-w-0 space-y-3">
@@ -83,7 +85,7 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
             <button
               key={opt.id}
               type="button"
-              onClick={() => setPlaneMode(opt.id)}
+              onClick={() => setPlaneModeOverride(opt.id)}
               className={[
                 "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                 planeMode === opt.id
@@ -101,9 +103,21 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
           className="tone-tabular inline-flex items-baseline gap-1 text-[11px] text-[var(--tone-ink-muted)]"
         >
           <span>blur</span>
-          <ToneRollingNumber value={optics.blurPx} decimals={0} suffix="px" stagger={false} />
+          <ToneRollingNumber
+            locale={locale}
+            value={optics.blurPx}
+            decimals={0}
+            suffix="px"
+            stagger={false}
+          />
           <span>·</span>
-          <ToneRollingNumber value={frost} decimals={0} suffix="%" stagger={false} />
+          <ToneRollingNumber
+            locale={locale}
+            value={frost}
+            decimals={0}
+            suffix="%"
+            stagger={false}
+          />
         </span>
       </div>
 
@@ -513,6 +527,7 @@ function FluidTrayDemo({ locale }: { locale: Locale }) {
           >
             <div className="w-full max-w-sm">
               <ToneFluidTray
+                locale={locale}
                 open
                 placement="inline"
                 surface="glass"
@@ -571,11 +586,7 @@ function FluidTrayDemo({ locale }: { locale: Locale }) {
                           setCopied(true);
                           window.setTimeout(() => setCopied(false), 1200);
                         }}
-                        className={`cursor-pointer font-sans font-medium ${
-                          isDarkGlass
-                            ? "text-sky-300 hover:text-sky-200"
-                            : "text-[var(--tone-accent-ink)]"
-                        }`}
+                        className="cursor-pointer font-sans font-medium text-[var(--tone-accent-ink)] hover:opacity-80"
                       >
                         {copied ? "✓" : isZh ? "复制" : "Copy"}
                       </button>
@@ -667,6 +678,7 @@ function DynamicPillDemo({ locale }: { locale: Locale }) {
           <div className="pointer-events-none absolute inset-x-4 top-4 z-20 flex justify-center">
             <div className="pointer-events-auto">
               <ToneDynamicPill
+                locale={locale}
                 position="inline"
                 frost={frost}
                 glassTone={tone}
@@ -718,6 +730,7 @@ function SelectionToolbarDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-lg space-y-3">
       <ToneSelectionToolbar
+        locale={locale}
         onAction={(id, text) => {
           setLastAction(`${id} → "${text.slice(0, 28)}"`);
           if (id === "highlight") setHighlighted(text);
@@ -1020,6 +1033,7 @@ function MobileHeaderDemo({ locale }: { locale: Locale }) {
       <div className="relative h-[260px] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg)] shadow-[var(--tone-shadow-sm)]">
         <div className="absolute inset-x-0 top-0 z-20">
           <ToneMobileHeader
+            locale={locale}
             title={isZh ? "节点监控" : "Edge Nodes"}
             subtitle="12 regions"
             frost={18}
@@ -1393,7 +1407,7 @@ function PullRefreshDemo({ locale }: { locale: Locale }) {
           <span>{isZh ? "刷新" : "Sync"}</span>
         </ToneButton>
       </div>
-      <TonePullRefresh onRefresh={runRefresh}>
+      <TonePullRefresh locale={locale} onRefresh={runRefresh}>
         <div className="divide-y divide-[var(--tone-border-subtle)]">
           {items.map((item) => (
             <div key={item.id} className="flex items-center justify-between px-4 py-3 text-xs">
@@ -1417,6 +1431,7 @@ function DesktopTitlebarDemo({ locale }: { locale: Locale }) {
   return (
     <div className="tone-glass-vessel w-full max-w-2xl overflow-hidden rounded-[var(--tone-radius-xl)]">
       <ToneDesktopTitlebar
+        locale={locale}
         title="Tone Studio"
         subtitle="main"
         searchPlaceholder={
@@ -1494,12 +1509,12 @@ function LiquidActionButtonDemo({ locale }: { locale: Locale }) {
         {isZh ? (
           <>
             <span>已完成</span>
-            <ToneRollingNumber value={count} decimals={0} />
+            <ToneRollingNumber locale={locale} value={count} decimals={0} />
             <span>次异步动作闭环</span>
           </>
         ) : (
           <>
-            <ToneRollingNumber value={count} decimals={0} />
+            <ToneRollingNumber locale={locale} value={count} decimals={0} />
             <span>async cycle(s) completed</span>
           </>
         )}
@@ -1528,13 +1543,13 @@ function SlideToConfirmDemo({ locale }: { locale: Locale }) {
           {isZh ? (
             <>
               <span>已确认</span>
-              <ToneRollingNumber value={confirmed} decimals={0} />
+              <ToneRollingNumber locale={locale} value={confirmed} decimals={0} />
               <span>次</span>
             </>
           ) : (
             <>
               <span>Confirmed</span>
-              <ToneRollingNumber value={confirmed} decimals={0} suffix="x" />
+              <ToneRollingNumber locale={locale} value={confirmed} decimals={0} suffix="x" />
             </>
           )}
         </span>
@@ -1734,7 +1749,8 @@ export function Example() {
     registryItem: "glass",
     keywords: ["sticky", "navbar", "scroll", "blur", "吸顶栏"],
     wideStage: true,
-    code: `import { ToneScrollHeader } from "@/components/tone/glass";
+    code: `import * as React from "react";
+import { ToneScrollHeader } from "@/components/tone/glass";
 
 export function Example() {
   const scrollRef = React.useRef<HTMLDivElement>(null);
@@ -1789,7 +1805,8 @@ export function Example() {
     registryItem: "fluid",
     keywords: ["family", "morph", "sheet", "drawer", "spring", "流体托盘"],
     wideStage: true,
-    code: `import { ToneFluidTray } from "@/components/tone/fluid";
+    code: `import * as React from "react";
+import { ToneFluidTray } from "@/components/tone/fluid";
 import { ToneButton } from "@/components/ui/button";
 
 export function Example() {
@@ -1967,7 +1984,8 @@ export function Example() {
     category: "core",
     registryItem: "transition-panel",
     keywords: ["motion", "animate", "swap", "panel", "过渡面板"],
-    code: `import { ToneTransitionPanel } from "@/components/ui/transition-panel";
+    code: `import * as React from "react";
+import { ToneTransitionPanel } from "@/components/ui/transition-panel";
 
 export function Example() {
   const [step, setStep] = React.useState(0);
@@ -2181,16 +2199,22 @@ export function Example() {
     category: "core",
     registryItem: "glass",
     keywords: ["action", "async", "pending", "button", "confirm", "异步按钮", "焦点动作"],
-    code: `import { ToneActionButton } from "@/components/ui/action-button";
+    code: `import * as React from "react";
+import { ToneActionButton } from "@/components/tone/glass";
 
 export function Example() {
+  const [state, setState] = React.useState<"idle" | "pending" | "success">("idle");
+  const handleDeploy = () => {
+    setState("pending");
+    window.setTimeout(() => setState("success"), 900);
+  };
   return (
     <ToneActionButton
       variant="primary"
-      state="idle"
+      state={state}
       pendingLabel="Deploying…"
       successLabel="Deployed"
-      onClick={() => deploy()}
+      onClick={handleDeploy}
     >
       Deploy Edge
     </ToneActionButton>
@@ -2260,7 +2284,7 @@ export function Example() {
     category: "core",
     registryItem: "glass",
     keywords: ["slide", "confirm", "gesture", "tactile", "drag", "滑动确认", "高危确认"],
-    code: `import { ToneSlideToConfirm } from "@/components/ui/slide-to-confirm";
+    code: `import { ToneSlideToConfirm } from "@/components/tone/glass";
 
 export function Example() {
   return (
@@ -2381,7 +2405,8 @@ export function Example() {
     category: "navigation",
     registryItem: "mobile",
     keywords: ["tabbar", "mobile", "ios", "navigation", "底部导航"],
-    code: `import { ToneBottomTabBar } from "@/components/tone/mobile";
+    code: `import * as React from "react";
+import { ToneBottomTabBar } from "@/components/tone/mobile";
 import { Home, Compass, User } from "lucide-react";
 
 export function Example() {
@@ -2441,7 +2466,8 @@ export function Example() {
     registryItem: "mobile",
     keywords: ["dock", "ios26", "glass", "floating", "search", "悬浮坞"],
     wideStage: true,
-    code: `import { ToneFloatingDock } from "@/components/tone/mobile";
+    code: `import * as React from "react";
+import { ToneFloatingDock } from "@/components/tone/mobile";
 import { Home, Compass, Bell } from "lucide-react";
 
 export function Example() {
@@ -2502,7 +2528,8 @@ export function Example() {
     category: "overlay",
     registryItem: "mobile",
     keywords: ["ios", "sheet", "menu", "mobile", "底部菜单"],
-    code: `import { ToneActionSheet } from "@/components/tone/mobile";
+    code: `import * as React from "react";
+import { ToneActionSheet } from "@/components/tone/mobile";
 import { ToneButton } from "@/components/ui/button";
 
 export function Example() {
@@ -2592,10 +2619,10 @@ export function Example() {
         <div className="flex flex-1 items-center bg-[var(--tone-glass-vessel-bg)] px-2.5 font-medium text-[var(--tone-ink)]">
           Release v12.0
         </div>
-        <div className="flex items-center bg-[var(--tone-accent)] px-2 font-medium text-white">
+        <div className="flex items-center bg-[var(--tone-accent)] px-2 font-medium text-[var(--tone-ink-on-accent)]">
           Arc
         </div>
-        <div className="flex items-center bg-[var(--tone-danger)] px-2 font-medium text-white">
+        <div className="flex items-center bg-[var(--tone-danger)] px-2 font-medium text-[var(--tone-ink-on-danger)]">
           Del
         </div>
       </div>

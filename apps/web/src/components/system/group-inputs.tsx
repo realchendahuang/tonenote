@@ -10,7 +10,6 @@ import {
   TONE_SPRING_TACTILE,
   ToneBadge,
   ToneButton,
-  ToneCheckbox,
   ToneContextMenu,
   ToneDropdownMenu,
   ToneInput,
@@ -213,6 +212,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
     <div className="min-w-0 space-y-5">
       {/* Live Width-Locked Loading + Real 8-State Control Matrix */}
       <SystemStageFrame
+        id="state-matrix"
         label={isZh ? "状态矩阵" : "State matrix"}
         actions={
           <ToneButton
@@ -249,7 +249,13 @@ function StatesTopic({ locale }: { locale: Locale }) {
                   </ToneButton>
                 </td>
                 <td className="px-3 py-2.5">
-                  <ToneInput size="sm" readOnly value="tone-ui" aria-label="Rest input" />
+                  <ToneInput
+                    locale={locale}
+                    size="sm"
+                    readOnly
+                    value="tone-ui"
+                    aria-label="Rest input"
+                  />
                 </td>
                 <td className="px-3 py-2.5">
                   <div className="rounded-[var(--tone-radius-md)] border border-transparent px-2.5 py-1.5 text-xs text-[var(--tone-ink)]">
@@ -277,6 +283,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
                 </td>
                 <td className="px-3 py-2.5">
                   <ToneInput
+                    locale={locale}
                     size="sm"
                     readOnly
                     value="tone-ui"
@@ -306,6 +313,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
                 </td>
                 <td className="px-3 py-2.5">
                   <ToneInput
+                    locale={locale}
                     size="sm"
                     readOnly
                     value="tone-ui"
@@ -345,6 +353,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
                 </td>
                 <td className="px-3 py-2.5">
                   <ToneInput
+                    locale={locale}
                     size="sm"
                     readOnly
                     value="tone-ui"
@@ -392,6 +401,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
                 </td>
                 <td className="px-3 py-2.5">
                   <ToneInput
+                    locale={locale}
                     size="sm"
                     readOnly
                     value="editing..."
@@ -420,7 +430,14 @@ function StatesTopic({ locale }: { locale: Locale }) {
                   </ToneButton>
                 </td>
                 <td className="px-3 py-2.5">
-                  <ToneInput size="sm" readOnly value="invalid@" error aria-label="Error input" />
+                  <ToneInput
+                    locale={locale}
+                    size="sm"
+                    readOnly
+                    value="invalid@"
+                    error
+                    aria-label="Error input"
+                  />
                 </td>
                 <td className="px-3 py-2.5">
                   <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)] px-2.5 py-1.5 text-xs text-[var(--tone-danger-ink)]">
@@ -444,6 +461,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
                 </td>
                 <td className="px-3 py-2.5">
                   <ToneInput
+                    locale={locale}
                     size="sm"
                     readOnly
                     value={isZh ? "校验中..." : "Checking..."}
@@ -473,7 +491,13 @@ function StatesTopic({ locale }: { locale: Locale }) {
                   </ToneButton>
                 </td>
                 <td className="px-3 py-2.5">
-                  <ToneInput size="sm" disabled value="read-only" aria-label="Disabled input" />
+                  <ToneInput
+                    locale={locale}
+                    size="sm"
+                    disabled
+                    value="read-only"
+                    aria-label="Disabled input"
+                  />
                 </td>
                 <td className="px-3 py-2.5">
                   <div className="cursor-not-allowed rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-xs text-[var(--tone-ink-faint)] opacity-50">
@@ -490,6 +514,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
       </SystemStageFrame>
 
       <SystemStageFrame
+        id="state-priority"
         label={isZh ? "优先级" : "Priority"}
         actions={
           <ToneBadge variant="soft" tone="accent">
@@ -588,6 +613,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
 
               <div className="min-w-[140px] flex-1">
                 <ToneInput
+                  locale={locale}
                   size="sm"
                   readOnly
                   value={isZh ? `当前生效：${winningState}` : `state: ${winningState}`}
@@ -651,7 +677,29 @@ function FocusPointerTopic({ locale }: { locale: Locale }) {
   const [forceFocusRing, setForceFocusRing] = React.useState(false);
   const [selectedIds, setSelectedIds] = React.useState<string[]>(["doc-1", "doc-3"]);
   const [lastClickedIdx, setLastClickedIdx] = React.useState<number | null>(2);
-  const [contextLog, setContextLog] = React.useState<string>(isZh ? "未触发" : "idle");
+  const [contextLogKey, setContextLogKey] = React.useState<
+    "idle" | "open" | "copy" | "share" | "archive"
+  >("idle");
+  const contextLog =
+    contextLogKey === "open"
+      ? isZh
+        ? "已在新标签页打开"
+        : "Opened in new tab"
+      : contextLogKey === "copy"
+        ? isZh
+          ? "已复制规范链接"
+          : "Spec link copied"
+        : contextLogKey === "share"
+          ? isZh
+            ? "已打开分享面板"
+            : "Share sheet opened"
+          : contextLogKey === "archive"
+            ? isZh
+              ? "已归档，可撤销"
+              : "Archived (undoable)"
+            : isZh
+              ? "未触发"
+              : "idle";
 
   const handleRowSelect = (id: string, idx: number, shiftKey: boolean) => {
     if (shiftKey && lastClickedIdx !== null) {
@@ -673,20 +721,20 @@ function FocusPointerTopic({ locale }: { locale: Locale }) {
       label: isZh ? "在新标签页打开" : "Open in new tab",
       icon: <Edit3 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
       shortcut: "↵",
-      onSelect: () => setContextLog(isZh ? "已在新标签页打开" : "Opened in new tab"),
+      onSelect: () => setContextLogKey("open"),
     },
     {
       id: "ctx-copy",
       label: isZh ? "复制规范链接" : "Copy spec link",
       icon: <Copy size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
       shortcut: "⇧⌘C",
-      onSelect: () => setContextLog(isZh ? "已复制规范链接" : "Spec link copied"),
+      onSelect: () => setContextLogKey("copy"),
     },
     {
       id: "ctx-share",
       label: isZh ? "分享给协作者" : "Share with team",
       icon: <Share2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
-      onSelect: () => setContextLog(isZh ? "已打开分享面板" : "Share sheet opened"),
+      onSelect: () => setContextLogKey("share"),
     },
     { type: "separator" },
     {
@@ -694,7 +742,7 @@ function FocusPointerTopic({ locale }: { locale: Locale }) {
       label: isZh ? "归档条目" : "Archive item",
       icon: <Archive size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
       destructive: true,
-      onSelect: () => setContextLog(isZh ? "已归档，可撤销" : "Archived (undoable)"),
+      onSelect: () => setContextLogKey("archive"),
     },
   ];
 
@@ -749,7 +797,7 @@ function FocusPointerTopic({ locale }: { locale: Locale }) {
       </SystemControlBar>
 
       {/* 1. Interactive Keyboard Tab Traversal Strip */}
-      <SystemStageFrame label={isZh ? "键盘焦点" : "Keyboard focus"}>
+      <SystemStageFrame id="keyboard-focus" label={isZh ? "键盘焦点" : "Keyboard focus"}>
         <div
           onKeyDownCapture={(e) => {
             if (e.key === "Tab") setLastModality("keyboard");
@@ -773,6 +821,7 @@ function FocusPointerTopic({ locale }: { locale: Locale }) {
           </ToneButton>
           <div className="w-44 max-w-full">
             <ToneInput
+              locale={locale}
               size="sm"
               placeholder={isZh ? "搜索令牌" : "Search tokens"}
               aria-label={isZh ? "焦点测试输入框" : "Focus test input"}
@@ -799,6 +848,7 @@ function FocusPointerTopic({ locale }: { locale: Locale }) {
       <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="min-w-0 lg:col-span-7">
           <SystemStageFrame
+            id="multi-select"
             label={isZh ? "多选列表" : "Multi-select"}
             actions={
               <div className="flex items-center gap-2">
@@ -829,40 +879,38 @@ function FocusPointerTopic({ locale }: { locale: Locale }) {
               {SELECTABLE_DOCS.map((doc, idx) => {
                 const selected = selectedIds.includes(doc.id);
                 return (
-                  <div
+                  <button
                     key={doc.id}
+                    type="button"
+                    aria-pressed={selected}
                     onClick={(e) => handleRowSelect(doc.id, idx, e.shiftKey)}
-                    role="option"
-                    aria-selected={selected}
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === " " || e.key === "Enter") {
-                        e.preventDefault();
-                        handleRowSelect(doc.id, idx, e.shiftKey);
-                      }
-                    }}
                     className={[
-                      "tone-focus flex cursor-pointer items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-3 py-2 text-xs transition-colors select-none",
+                      "tone-focus flex w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-3 py-2 text-left text-xs transition-colors select-none",
                       selected
                         ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)] ring-1 ring-[var(--tone-accent)]/25"
                         : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)]",
                     ].join(" ")}
                   >
                     <span className="flex min-w-0 items-center gap-2.5">
-                      <span onClick={(e) => e.stopPropagation()} className="inline-flex shrink-0">
-                        <ToneCheckbox
-                          size="sm"
-                          checked={selected}
-                          onCheckedChange={() => handleRowSelect(doc.id, idx, false)}
-                          ariaLabel={isZh ? doc.zh : doc.en}
-                        />
+                      <span
+                        aria-hidden="true"
+                        className={[
+                          "inline-flex size-4 shrink-0 items-center justify-center rounded-[4px] border transition-colors",
+                          selected
+                            ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                            : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-input)]",
+                        ].join(" ")}
+                      >
+                        {selected ? (
+                          <Check size={11} strokeWidth={2.25} absoluteStrokeWidth />
+                        ) : null}
                       </span>
                       <span className="truncate">{isZh ? doc.zh : doc.en}</span>
                     </span>
                     <span className="shrink-0 font-mono text-[10px] text-[var(--tone-ink-faint)]">
                       {doc.tag}
                     </span>
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -871,7 +919,7 @@ function FocusPointerTopic({ locale }: { locale: Locale }) {
 
         {/* Real Context Menu + Pointer Cursor Semantics */}
         <div className="flex min-w-0 flex-col justify-between gap-4 lg:col-span-5">
-          <SystemStageFrame label={isZh ? "右键菜单" : "Context menu"}>
+          <SystemStageFrame id="context-menu" label={isZh ? "右键菜单" : "Context menu"}>
             <div className="space-y-3.5">
               <ToneContextMenu
                 items={contextItems}
@@ -1155,6 +1203,7 @@ function KeyboardsTopic({ locale }: { locale: Locale }) {
     <div className="min-w-0 space-y-5">
       {/* 1. CJK IME Composition Guard Live Input */}
       <SystemStageFrame
+        id="ime-composition"
         label={isZh ? "输入法" : "IME composition"}
         actions={
           <ToneSwitch
@@ -1168,6 +1217,7 @@ function KeyboardsTopic({ locale }: { locale: Locale }) {
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
             <div className="min-w-0 flex-1">
               <ToneInput
+                locale={locale}
                 ref={searchInputRef}
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
@@ -1213,7 +1263,7 @@ function KeyboardsTopic({ locale }: { locale: Locale }) {
       </SystemStageFrame>
 
       {/* 2. Interactive ToneKbd Shortcut Cheat Sheet & Live Focused Test Area */}
-      <SystemStageFrame label={isZh ? "快捷键" : "Shortcuts"}>
+      <SystemStageFrame id="shortcuts" label={isZh ? "快捷键" : "Shortcuts"}>
         <div
           tabIndex={0}
           onKeyDown={handleSandboxKeyDown}
@@ -1396,7 +1446,7 @@ function TouchGesturesTopic({ locale }: { locale: Locale }) {
       </SystemControlBar>
 
       {/* 1. Compact Icon Toolbar with 44x44 X-Ray Overlay */}
-      <SystemStageFrame label={isZh ? "触控热区" : "Touch target"}>
+      <SystemStageFrame id="touch-target" label={isZh ? "触控热区" : "Touch target"}>
         <div className="flex flex-col items-center justify-center gap-4 rounded-[var(--tone-radius-lg)] px-4 py-7">
           <div className="inline-flex flex-wrap items-center justify-center gap-5 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] px-5 py-3 shadow-[var(--tone-shadow-sm)]">
             {toolbarActions.map((act) => {
@@ -1432,6 +1482,7 @@ function TouchGesturesTopic({ locale }: { locale: Locale }) {
       <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="min-w-0 lg:col-span-6">
           <SystemStageFrame
+            id="slide-to-confirm"
             label={isZh ? "滑动确认" : "Slide to confirm"}
             actions={
               slideConfirmed ? (
@@ -1464,7 +1515,7 @@ function TouchGesturesTopic({ locale }: { locale: Locale }) {
         </div>
 
         <div className="min-w-0 lg:col-span-6">
-          <SystemStageFrame label={isZh ? "拖拽排序" : "Reorder"}>
+          <SystemStageFrame id="reorder" label={isZh ? "拖拽排序" : "Reorder"}>
             <div className="space-y-1.5">
               {queue.map((item, idx) => (
                 <div
@@ -1606,7 +1657,7 @@ function MotionTopic({ locale }: { locale: Locale }) {
       </SystemControlBar>
 
       {/* 4 Real Interactive Spring Curve Pairings */}
-      <SystemStageFrame label={isZh ? "弹簧手感" : "Spring feel"}>
+      <SystemStageFrame id="spring-feel" label={isZh ? "弹簧手感" : "Spring feel"}>
         <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
           {/* 1. Snappy (520 / 38) -> ToneSegmentedControl */}
           <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
@@ -1766,6 +1817,7 @@ function MotionTopic({ locale }: { locale: Locale }) {
 
       {/* Side-by-Side 0ms Command Cursor vs 400ms Sluggish Contrast */}
       <SystemStageFrame
+        id="instant-vs-sluggish"
         label={isZh ? "快慢对照" : "Instant vs sluggish"}
         actions={
           <div className="flex items-center gap-1.5">
@@ -2024,7 +2076,7 @@ function SoundHapticsTopic({ locale }: { locale: Locale }) {
       </SystemControlBar>
 
       {/* 1. Real Interactive Controls Wired to Micro-Acoustics */}
-      <SystemStageFrame label={isZh ? "提示音" : "Cues"}>
+      <SystemStageFrame id="acoustic-cues" label={isZh ? "提示音" : "Cues"}>
         <div className="grid min-w-0 grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">
           {/* Slider -> tick */}
           <div className="flex flex-col justify-between gap-2.5 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-3.5 shadow-[var(--tone-shadow-xs)]">
@@ -2105,6 +2157,7 @@ function SoundHapticsTopic({ locale }: { locale: Locale }) {
             <div className="flex flex-wrap items-center gap-2.5">
               <div className="min-w-[160px] flex-1">
                 <ToneInput
+                  locale={locale}
                   size="sm"
                   value={quotaVal}
                   error={
@@ -2153,7 +2206,7 @@ function SoundHapticsTopic({ locale }: { locale: Locale }) {
       </SystemStageFrame>
 
       {/* 2. 6 Playable Acoustic Pads + iOS UIKit / Android Compose Haptics Mapping */}
-      <SystemStageFrame label={isZh ? "触感映射" : "Haptic mapping"}>
+      <SystemStageFrame id="haptic-mapping" label={isZh ? "触感映射" : "Haptic mapping"}>
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
             {ACOUSTIC_PADS.map((pad) => {
@@ -2242,7 +2295,8 @@ interface TransitionTopologyRow {
   web: string;
   ios: string;
   android: string;
-  mini: string;
+  miniZh: string;
+  miniEn: string;
 }
 
 const TRANSITION_TOPOLOGY: readonly TransitionTopologyRow[] = [
@@ -2254,7 +2308,8 @@ const TRANSITION_TOPOLOGY: readonly TransitionTopologyRow[] = [
     web: "View Transition cross-fade",
     ios: "TabView / .opacity",
     android: "fadeIn(180ms) + fadeOut(120ms)",
-    mini: "wx.switchTab (0ms)",
+    miniZh: "wx.switchTab (0ms)",
+    miniEn: "wx.switchTab (0ms)",
   },
   {
     kind: "forward",
@@ -2264,7 +2319,8 @@ const TRANSITION_TOPOLOGY: readonly TransitionTopologyRow[] = [
     web: 'data-tone-nav-dir="forward"',
     ios: "NavigationStack push",
     android: "slideInHorizontally + fadeIn",
-    mini: "wx.navigateTo",
+    miniZh: "wx.navigateTo",
+    miniEn: "wx.navigateTo",
   },
   {
     kind: "back",
@@ -2274,7 +2330,8 @@ const TRANSITION_TOPOLOGY: readonly TransitionTopologyRow[] = [
     web: 'data-tone-nav-dir="back"',
     ios: "Interactive edge-swipe pop",
     android: "Predictive Back gesture",
-    mini: "wx.navigateBack",
+    miniZh: "wx.navigateBack",
+    miniEn: "wx.navigateBack",
   },
   {
     kind: "none",
@@ -2284,7 +2341,8 @@ const TRANSITION_TOPOLOGY: readonly TransitionTopologyRow[] = [
     web: 'kind="none"',
     ios: ".transaction { animation = nil }",
     android: "EnterTransition.None",
-    mini: "直接更新列表",
+    miniZh: "直接更新列表",
+    miniEn: "Update list directly (0ms)",
   },
 ];
 
@@ -2425,6 +2483,7 @@ function TransitionsTopic({ locale }: { locale: Locale }) {
 
       {/* Interactive Spatial Navigation Sandbox */}
       <SystemStageFrame
+        id="page-transitions"
         label={isZh ? "页面转场" : "Page transitions"}
         actions={
           <span className="font-mono text-[11px] text-[var(--tone-ink-faint)]">
@@ -2591,7 +2650,7 @@ function TransitionsTopic({ locale }: { locale: Locale }) {
       </SystemStageFrame>
 
       {/* Cross-Platform Spatial Transition Matrix */}
-      <SystemStageFrame label={isZh ? "转场映射" : "Transition mapping"}>
+      <SystemStageFrame id="transition-mapping" label={isZh ? "转场映射" : "Transition mapping"}>
         <div className="overflow-x-auto rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg)]">
           <table className="w-full border-collapse text-left text-xs">
             <thead>
@@ -2614,7 +2673,9 @@ function TransitionsTopic({ locale }: { locale: Locale }) {
                   <td className="px-3 py-2 text-[var(--tone-ink-secondary)]">{row.web}</td>
                   <td className="px-3 py-2 text-[var(--tone-ink-secondary)]">{row.ios}</td>
                   <td className="px-3 py-2 text-[var(--tone-ink-secondary)]">{row.android}</td>
-                  <td className="px-3 py-2 text-[var(--tone-ink-muted)]">{row.mini}</td>
+                  <td className="px-3 py-2 text-[var(--tone-ink-muted)]">
+                    {isZh ? row.miniZh : row.miniEn}
+                  </td>
                 </tr>
               ))}
             </tbody>

@@ -28,21 +28,42 @@ export function useCopyToken(): {
   return { copiedKey, copy };
 }
 
+function slugifyAnchor(input: string): string {
+  return input
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 export function SystemStageFrame({
+  id,
   label,
+  tocLabel,
   actions,
   children,
   className,
   bare = false,
 }: {
+  id?: string;
   label?: string;
+  tocLabel?: string;
   actions?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
   bare?: boolean;
 }): React.ReactElement {
+  const fallbackId = React.useId().replace(/:/g, "");
+  const resolvedId =
+    id ?? (label ? slugifyAnchor(label) || `stage-${fallbackId}` : `stage-${fallbackId}`);
+  const resolvedTocLabel = tocLabel ?? label;
+
   return (
-    <section className="min-w-0 space-y-3">
+    <section
+      id={resolvedId}
+      data-system-toc={resolvedTocLabel || undefined}
+      className="min-w-0 scroll-mt-24 space-y-3"
+    >
       {(label || actions) && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           {label ? (
@@ -99,10 +120,12 @@ export interface SystemTokenItem {
 }
 
 export function SystemTokenGrid({
+  id = "reference-tokens",
   title,
   items,
   defaultOpen = false,
 }: {
+  id?: string;
   title: string;
   items: readonly SystemTokenItem[];
   defaultOpen?: boolean;
@@ -111,7 +134,11 @@ export function SystemTokenGrid({
   const [open, setOpen] = React.useState(defaultOpen);
 
   return (
-    <section className="min-w-0 border-t border-[var(--tone-border-subtle)] pt-5">
+    <section
+      id={id}
+      data-system-toc={title}
+      className="min-w-0 scroll-mt-24 border-t border-[var(--tone-border-subtle)] pt-5"
+    >
       <button
         type="button"
         aria-expanded={open}
@@ -197,11 +224,13 @@ export function SystemTokenGrid({
 }
 
 export function SystemSpecFooter({
+  id,
   tokensTitle,
   tokens,
 }: {
+  id?: string;
   tokensTitle: string;
   tokens: readonly SystemTokenItem[];
 }): React.ReactElement {
-  return <SystemTokenGrid title={tokensTitle} items={tokens} />;
+  return <SystemTokenGrid id={id} title={tokensTitle} items={tokens} />;
 }

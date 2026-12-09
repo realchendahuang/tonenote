@@ -286,6 +286,7 @@ function BannerDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-lg space-y-2.5">
       <ToneBanner
+        locale={locale}
         tone="info"
         title={locale === "zh" ? "新版本可用" : "Update available"}
         dismissible
@@ -295,7 +296,11 @@ function BannerDemo({ locale }: { locale: Locale }) {
           ? "新一批组件已上线，点击即可预览并复制代码。"
           : "New components are live — preview and copy them anytime."}
       </ToneBanner>
-      <ToneBanner tone="warning" title={locale === "zh" ? "配额提醒" : "Quota notice"}>
+      <ToneBanner
+        locale={locale}
+        tone="warning"
+        title={locale === "zh" ? "配额提醒" : "Quota notice"}
+      >
         {locale === "zh" ? "本月 API 用量已达 85%。" : "Monthly API usage reached 85%."}
       </ToneBanner>
     </div>
@@ -447,8 +452,8 @@ function ProgressRingDemo({ locale }: { locale: Locale }) {
         </div>
 
         <div className="flex items-center gap-2">
-          <ToneProgressRing value={value} size="sm" tone="accent" />
-          <ToneProgressRing value={value} size="xs" tone="default" />
+          <ToneProgressRing locale={locale} value={value} size="sm" tone="accent" />
+          <ToneProgressRing locale={locale} value={value} size="xs" tone="default" />
         </div>
       </div>
 
@@ -619,17 +624,17 @@ export function Example() {
     ],
     renderDemo: (locale) => (
       <div className="w-full max-w-md space-y-3">
-        <ToneAlert tone="info" title={locale === "zh" ? "提示" : "Info"}>
+        <ToneAlert locale={locale} tone="info" title={locale === "zh" ? "提示" : "Info"}>
           {locale === "zh" ? "设置保存后立即生效。" : "Changes take effect after saving."}
         </ToneAlert>
-        <ToneAlert tone="warning" title={locale === "zh" ? "注意" : "Warning"}>
+        <ToneAlert locale={locale} tone="warning" title={locale === "zh" ? "注意" : "Warning"}>
           {locale === "zh" ? "此操作不可撤销。" : "This action cannot be undone."}
         </ToneAlert>
       </div>
     ),
-    renderThumbnail: () => (
+    renderThumbnail: (locale) => (
       <div className="w-44 scale-90">
-        <ToneAlert tone="info" title="Synced">
+        <ToneAlert locale={locale} tone="info" title="Synced">
           Tokens active.
         </ToneAlert>
       </div>
@@ -832,10 +837,10 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <SpinnerDemo locale={locale} />,
-    renderThumbnail: () => (
+    renderThumbnail: (locale) => (
       <div className="flex w-44 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
         <div className="flex items-center gap-2">
-          <ToneSpinner size="sm" />
+          <ToneSpinner locale={locale} size="sm" />
           <span className="text-[11px] font-medium text-[var(--tone-ink)]">Syncing…</span>
         </div>
         <span className="font-mono text-[10px] text-[var(--tone-ink-faint)]">87</span>
@@ -1046,9 +1051,9 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ProgressRingDemo locale={locale} />,
-    renderThumbnail: () => (
+    renderThumbnail: (locale) => (
       <div className="flex items-center gap-3 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 py-2">
-        <ToneProgressRing value={78} size="md" tone="auto" showValue />
+        <ToneProgressRing locale={locale} value={78} size="md" tone="auto" showValue />
         <div className="text-left">
           <div className="text-[10px] font-semibold text-[var(--tone-ink)]">Health</div>
           <div className="font-mono text-[10px] text-[var(--tone-ink-faint)]">auto tone</div>

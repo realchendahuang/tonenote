@@ -187,6 +187,8 @@ function ChartingTopic({ locale }: { locale: Locale }) {
       </SystemControlBar>
 
       <SystemStageFrame
+        id="charting-stage"
+        tocLabel={isZh ? "图表色阶与双编码" : "Chart palettes & dual encoding"}
         actions={
           <span className="tone-tabular font-mono text-[11px] text-[var(--tone-ink-muted)]">
             {isZh ? activePoint.zh : activePoint.en} ·{" "}
@@ -557,7 +559,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                                   ? "repeating-linear-gradient(-45deg, transparent 0 4px, rgba(255,255,255,0.22) 4px 6px)"
                                   : undefined,
                               }}
-                              className="h-3 rounded-l-[3px] transition-[width] duration-[var(--tone-dur-normal)]"
+                              className="h-3 rounded-l-[3px] transition-[width] duration-[var(--tone-dur-control)]"
                             />
                           )}
                         </div>
@@ -569,7 +571,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                                 width: `${widthPct}%`,
                                 backgroundColor: "var(--tone-chart-div-pos)",
                               }}
-                              className="h-3 rounded-r-[3px] transition-[width] duration-[var(--tone-dur-normal)]"
+                              className="h-3 rounded-r-[3px] transition-[width] duration-[var(--tone-dur-control)]"
                             />
                           )}
                         </div>
@@ -761,7 +763,10 @@ function EnteringDataTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemControlBar>
 
-      <SystemStageFrame>
+      <SystemStageFrame
+        id="data-entry-form"
+        tocLabel={isZh ? "表单校验与录入" : "Validation & data entry"}
+      >
         <form onSubmit={handleSubmit} noValidate className="mx-auto max-w-xl space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <ToneField
@@ -1098,6 +1103,8 @@ function FeedbackStageInner({ locale }: { locale: Locale }) {
       </SystemControlBar>
 
       <SystemStageFrame
+        id="feedback-tiers"
+        tocLabel={isZh ? "反馈层级与通知" : "Feedback tiers & notifications"}
         actions={
           <div className="flex items-center gap-2">
             <ToneBadge
@@ -1461,7 +1468,10 @@ function LoadingTopic({ locale }: { locale: Locale }) {
         </ToneButton>
       </SystemControlBar>
 
-      <SystemStageFrame>
+      <SystemStageFrame
+        id="loading-thresholds"
+        tocLabel={isZh ? "加载阈值与骨架屏" : "Loading tiers & skeletons"}
+      >
         <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
           {/* Tier 1: <150ms Optimistic UI */}
           <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
@@ -1669,13 +1679,23 @@ type ReleaseStatus = "draft" | "review" | "ready";
 
 function ModalityTopic({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
+  const defaultReviewer = isZh ? "陈舟" : "Chen Zhou";
+  const defaultNotes = isZh
+    ? "已完成明暗双模式对比度审计与移动端 390px 验收。"
+    : "Light/dark contrast audit and 390px mobile pass complete.";
   const [status, setStatus] = React.useState<ReleaseStatus>("review");
-  const [reviewer, setReviewer] = React.useState(isZh ? "陈舟" : "Chen Zhou");
-  const [notes, setNotes] = React.useState(
-    isZh
-      ? "已完成明暗双模式对比度审计与移动端 390px 验收。"
-      : "Light/dark contrast audit and 390px mobile pass complete."
-  );
+  const [reviewer, setReviewer] = React.useState(defaultReviewer);
+  const [notes, setNotes] = React.useState(defaultNotes);
+
+  React.useEffect(() => {
+    setReviewer((prev) => (prev === "陈舟" || prev === "Chen Zhou" ? defaultReviewer : prev));
+    setNotes((prev) =>
+      prev === "已完成明暗双模式对比度审计与移动端 390px 验收。" ||
+      prev === "Light/dark contrast audit and 390px mobile pass complete."
+        ? defaultNotes
+        : prev
+    );
+  }, [defaultReviewer, defaultNotes]);
 
   const [popoverOpen, setPopoverOpen] = React.useState(false);
   const [sheetOpen, setSheetOpen] = React.useState(false);
@@ -1754,6 +1774,8 @@ function ModalityTopic({ locale }: { locale: Locale }) {
   return (
     <div className="min-w-0 space-y-5">
       <SystemStageFrame
+        id="modality-spectrum"
+        tocLabel={isZh ? "模态层级沙盒" : "Modality spectrum"}
         actions={
           lastEvent ? (
             <span className="text-[11px] text-[var(--tone-ink-muted)]">{lastEvent}</span>
@@ -2280,6 +2302,8 @@ function SearchingTopic({ locale }: { locale: Locale }) {
       </SystemControlBar>
 
       <SystemStageFrame
+        id="search-command"
+        tocLabel={isZh ? "搜索与命令面板" : "Search & command palette"}
         actions={
           <span className="tone-tabular text-[11px] text-[var(--tone-ink-muted)]">
             {isZh ? `${filtered.length} 项` : `${filtered.length} results`}

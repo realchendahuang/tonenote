@@ -694,6 +694,7 @@ function SelectDemo({ locale }: { locale: Locale }) {
             {isZh ? "主部署区域" : "Primary region"}
           </label>
           <ToneSelect
+            locale={locale}
             value={region}
             onValueChange={setRegion}
             size="md"
@@ -782,10 +783,20 @@ function ButtonGroupDemo({ locale }: { locale: Locale }) {
 
 function DialogDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
+  const defaultWorkspaceName = isZh ? "核心产品组" : "Core Platform";
   const [open, setOpen] = React.useState(false);
-  const [workspaceName, setWorkspaceName] = React.useState(isZh ? "核心产品组" : "Core Platform");
-  const [draft, setDraft] = React.useState(workspaceName);
+  const [workspaceName, setWorkspaceName] = React.useState(defaultWorkspaceName);
+  const [draft, setDraft] = React.useState(defaultWorkspaceName);
   const [savedNotice, setSavedNotice] = React.useState(false);
+
+  React.useEffect(() => {
+    setWorkspaceName((prev) =>
+      prev === "核心产品组" || prev === "Core Platform" ? defaultWorkspaceName : prev
+    );
+    setDraft((prev) =>
+      prev === "核心产品组" || prev === "Core Platform" ? defaultWorkspaceName : prev
+    );
+  }, [defaultWorkspaceName]);
 
   const handleSave = () => {
     const trimmed = draft.trim();
@@ -817,6 +828,7 @@ function DialogDemo({ locale }: { locale: Locale }) {
             {isZh ? "工作区名称" : "Workspace name"}
           </label>
           <ToneInput
+            locale={locale}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder={isZh ? "输入工作区名称" : "Enter workspace name"}
@@ -863,6 +875,7 @@ function DialogDemo({ locale }: { locale: Locale }) {
       </div>
 
       <ToneDialog
+        locale={locale}
         open={open}
         surface="solid"
         maxWidth="sm"
@@ -889,6 +902,7 @@ function DialogDemo({ locale }: { locale: Locale }) {
             {isZh ? "工作区名称" : "Workspace name"}
           </label>
           <ToneInput
+            locale={locale}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             className="rounded-[var(--tone-radius-md)]"
@@ -973,6 +987,7 @@ function InputDemo({ locale }: { locale: Locale }) {
             {isZh ? "自定义域名" : "Custom domain"}
           </label>
           <ToneInput
+            locale={locale}
             id="demo-domain"
             value={domain}
             onChange={(e) => setDomain(e.target.value)}
@@ -990,6 +1005,7 @@ function InputDemo({ locale }: { locale: Locale }) {
             {isZh ? "快速检索" : "Quick search"}
           </label>
           <ToneInput
+            locale={locale}
             id="demo-search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -1006,6 +1022,7 @@ function InputDemo({ locale }: { locale: Locale }) {
             {isZh ? "工作区标识" : "Workspace slug"}
           </label>
           <ToneInput
+            locale={locale}
             id="demo-slug"
             value={slug}
             onChange={(e) => setSlug(e.target.value)}
@@ -1030,6 +1047,7 @@ function InputDemo({ locale }: { locale: Locale }) {
             {isZh ? "组织 ID（只读）" : "Organization ID"}
           </label>
           <ToneInput
+            locale={locale}
             id="demo-org-id"
             value="org_01j9x7k2m4"
             disabled
@@ -1095,6 +1113,7 @@ function PopoverDemo({ locale }: { locale: Locale }) {
   return (
     <div className="flex flex-col items-center gap-3">
       <TonePopover
+        locale={locale}
         surface="solid"
         trigger={
           <ToneButton variant="outline" size="md">
@@ -1155,6 +1174,7 @@ function DropdownMenuDemo({ locale }: { locale: Locale }) {
   return (
     <div className="flex flex-col items-center gap-3">
       <ToneDropdownMenu
+        locale={locale}
         trigger={
           <ToneButton variant="secondary" size="md">
             <span>{isZh ? "项目操作" : "Project actions"}</span>
@@ -1413,7 +1433,7 @@ export function ButtonMatrixDemo() {
   },
   "liquid-action-button": {
     Component: ActionButtonDemo,
-    source: `import { ToneActionButton } from "@/components/ui/action-button";
+    source: `import { ToneActionButton } from "@/components/tone/glass";
 import { useState } from "react";
 
 export function DeployActionDemo() {
@@ -1464,7 +1484,7 @@ export function WorkspaceTabsDemo() {
   },
   "slide-to-confirm": {
     Component: SlideToConfirmDemo,
-    source: `import { ToneSlideToConfirm } from "@/components/ui/slide-to-confirm";
+    source: `import { ToneSlideToConfirm } from "@/components/tone/glass";
 
 export function ReleaseConfirmDemo() {
   return (

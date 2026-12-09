@@ -64,7 +64,11 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
   return (
     <div className="min-w-0 space-y-16">
       {/* 01 — Let content lead */}
-      <section className="space-y-5">
+      <section
+        id="let-content-lead"
+        data-system-toc={isZh ? "把画面还给内容" : "Let content lead"}
+        className="scroll-mt-24 space-y-5"
+      >
         <h2 className="site-display text-[22px] leading-[1.2] tracking-[-0.022em] text-[var(--tone-ink)] sm:text-[26px]">
           {isZh ? "把画面还给内容" : "Let content lead"}
         </h2>
@@ -108,7 +112,11 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
       </section>
 
       {/* 02 — Space over borders */}
-      <section className="space-y-5">
+      <section
+        id="space-over-borders"
+        data-system-toc={isZh ? "留白代替边框" : "Space over borders"}
+        className="scroll-mt-24 space-y-5"
+      >
         <h2 className="site-display text-[22px] leading-[1.2] tracking-[-0.022em] text-[var(--tone-ink)] sm:text-[26px]">
           {isZh ? "留白代替边框" : "Space over borders"}
         </h2>
@@ -179,7 +187,11 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
       </section>
 
       {/* 03 — Showcase, and work */}
-      <section className="space-y-5">
+      <section
+        id="showcase-and-work"
+        data-system-toc={isZh ? "展示与工作分开" : "Showcase, and work"}
+        className="scroll-mt-24 space-y-5"
+      >
         <h2 className="site-display text-[22px] leading-[1.2] tracking-[-0.022em] text-[var(--tone-ink)] sm:text-[26px]">
           {isZh ? "展示与工作分开" : "Showcase, and work"}
         </h2>
@@ -446,6 +458,8 @@ function IdentityTopic({ locale }: { locale: Locale }) {
       </SystemControlBar>
 
       <SystemStageFrame
+        id="brand-lockup"
+        tocLabel={isZh ? "标志与留白" : "Mark & clearspace"}
         actions={
           <button
             type="button"
@@ -478,12 +492,12 @@ function IdentityTopic({ locale }: { locale: Locale }) {
               <div className="flex items-center">
                 <div
                   className={[
-                    "relative inline-flex items-center justify-center rounded-[var(--tone-radius-sm)] transition-all",
-                    showGuides ? "border border-dashed border-[#da702c] p-1.5" : "p-0",
+                    "relative inline-flex items-center justify-center rounded-[var(--tone-radius-sm)] transition-[padding,border-color]",
+                    showGuides ? "border border-dashed border-[var(--tone-accent)] p-1.5" : "p-0",
                   ].join(" ")}
                 >
                   {showGuides ? (
-                    <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded bg-[#bc5215] px-1 font-mono text-[9px] text-white">
+                    <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded bg-[var(--tone-accent)] px-1 font-mono text-[9px] text-[var(--tone-ink-on-accent)]">
                       0.25×
                     </span>
                   ) : null}
@@ -500,7 +514,7 @@ function IdentityTopic({ locale }: { locale: Locale }) {
                   className={[
                     "inline-flex h-6 items-center justify-center font-mono text-[9px]",
                     showGuides
-                      ? "w-3 bg-[#da702c]/25 text-[#da702c]"
+                      ? "w-3 bg-[var(--tone-accent-soft)] text-[var(--tone-accent)]"
                       : "w-[10.5px] bg-transparent text-transparent",
                   ].join(" ")}
                   title="0.375× gap"
@@ -564,12 +578,12 @@ function IdentityTopic({ locale }: { locale: Locale }) {
                   >
                     <div
                       className={[
-                        "relative inline-flex items-center justify-center rounded-[var(--tone-radius-md)] transition-all",
-                        showGuides ? "border border-dashed border-[#da702c] p-3" : "p-3",
+                        "relative inline-flex items-center justify-center rounded-[var(--tone-radius-md)] transition-[border-color]",
+                        showGuides ? "border border-dashed border-[var(--tone-accent)] p-3" : "p-3",
                       ].join(" ")}
                     >
                       {showGuides ? (
-                        <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded bg-[#bc5215] px-1 font-mono text-[8.5px] leading-tight text-white">
+                        <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded bg-[var(--tone-accent)] px-1 font-mono text-[8.5px] leading-tight text-[var(--tone-ink-on-accent)]">
                           0.25×
                         </span>
                       ) : null}
@@ -752,7 +766,10 @@ function GraphicsTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemControlBar>
 
-      <SystemStageFrame>
+      <SystemStageFrame
+        id="graphics-framing"
+        tocLabel={isZh ? "截图框架与空态" : "Screenshot frame & empty state"}
+      >
         <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12">
           {/* Left: Product Screenshot Frame on Configurable Grid & Reticle Stage */}
           <div
@@ -1089,8 +1106,8 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
       category: "type",
       titleZh: "数字要能对齐",
       titleEn: "Numbers that line up",
-      doLabel: "等宽",
-      dontLabel: "比例",
+      doLabel: isZh ? "等宽" : "Tabular",
+      dontLabel: isZh ? "比例" : "Proportional",
       locale,
       doNode: (
         <div className="tone-tabular text-right font-mono text-[11px] text-[var(--tone-ink)]">
@@ -1337,7 +1354,7 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
         </ToneButton>
       </SystemControlBar>
 
-      <SystemStageFrame>
+      <SystemStageFrame id="redline-pairs" tocLabel={isZh ? "红线对照" : "Do / Don't pairs"}>
         <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
           {visibleCards.map((card) => (
             <RedlinePairCard key={card.index} {...card} />

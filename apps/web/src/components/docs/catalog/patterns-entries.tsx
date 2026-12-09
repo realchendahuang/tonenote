@@ -504,10 +504,8 @@ function ActivityFeedDemo({ locale }: { locale: Locale }) {
   );
 }
 
-function KanbanBoardDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
-  const [selectedId, setSelectedId] = React.useState<string | null>("k2");
-  const [cards, setCards] = React.useState<ToneKanbanCard[]>(() => [
+function createInitialKanbanCards(isZh: boolean): ToneKanbanCard[] {
+  return [
     {
       id: "k1",
       columnId: "todo",
@@ -544,7 +542,17 @@ function KanbanBoardDemo({ locale }: { locale: Locale }) {
       assignee: "Sam Liu",
       tags: ["qa"],
     },
-  ]);
+  ];
+}
+
+function KanbanBoardDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [selectedId, setSelectedId] = React.useState<string | null>("k2");
+  const [cards, setCards] = React.useState<ToneKanbanCard[]>(() => createInitialKanbanCards(isZh));
+
+  React.useEffect(() => {
+    setCards(createInitialKanbanCards(isZh));
+  }, [isZh]);
 
   const columns: ToneKanbanColumn[] = [
     { id: "todo", title: isZh ? "待规划" : "Backlog", dotColor: "var(--tone-ink-faint)" },
@@ -687,9 +695,8 @@ function PermissionMatrixDemo({ locale }: { locale: Locale }) {
   );
 }
 
-function ApiKeyListDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
-  const [keys, setKeys] = React.useState<ToneApiKeyItem[]>([
+function createInitialApiKeys(isZh: boolean): ToneApiKeyItem[] {
+  return [
     {
       id: "key-1",
       name: "Production Edge CI",
@@ -720,7 +727,16 @@ function ApiKeyListDemo({ locale }: { locale: Locale }) {
       expiresAt: "2026-11-01",
       status: "expired",
     },
-  ]);
+  ];
+}
+
+function ApiKeyListDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [keys, setKeys] = React.useState<ToneApiKeyItem[]>(() => createInitialApiKeys(isZh));
+
+  React.useEffect(() => {
+    setKeys(createInitialApiKeys(isZh));
+  }, [isZh]);
 
   return (
     <div className="w-full">
@@ -1150,7 +1166,7 @@ export function Example() {
           <div className="text-[10px] font-medium text-[var(--tone-ink)]">Notifications</div>
           <div className="text-[10px] text-[var(--tone-ink-faint)]">All · Unread · Mentions</div>
         </div>
-        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--tone-accent)] px-1 font-mono text-[10px] font-semibold text-white">
+        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--tone-accent)] px-1 font-mono text-[10px] font-semibold text-[var(--tone-ink-on-accent)]">
           2
         </span>
       </div>

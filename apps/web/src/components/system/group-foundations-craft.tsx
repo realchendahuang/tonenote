@@ -153,10 +153,17 @@ const BORDER_STEPS = [
 function ShapeTopic({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const { copiedKey, copy } = useCopyToken();
+  const defaultDraftName = isZh ? "生产环境密钥" : "Production API key";
   const [curveMode, setCurveMode] = React.useState<"g2" | "g1">("g2");
   const [activeLayer, setActiveLayer] = React.useState<ShapeLayerId>("lg");
-  const [draftName, setDraftName] = React.useState(isZh ? "生产环境密钥" : "Production API key");
+  const [draftName, setDraftName] = React.useState(defaultDraftName);
   const [autoRotate, setAutoRotate] = React.useState(true);
+
+  React.useEffect(() => {
+    setDraftName((prev) =>
+      prev === "生产环境密钥" || prev === "Production API key" ? defaultDraftName : prev
+    );
+  }, [defaultDraftName]);
 
   const activeSpec = SHAPE_LAYERS.find((item) => item.id === activeLayer) ?? SHAPE_LAYERS[1]!;
   const smoothing = curveMode === "g2" ? 0.6 : 0;
@@ -252,7 +259,7 @@ function ShapeTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemControlBar>
 
-      <SystemStageFrame label={isZh ? "四层圆角" : "Nested radii"}>
+      <SystemStageFrame id="nested-radii" label={isZh ? "四层圆角" : "Nested radii"}>
         <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-12">
           {/* 4-Layer Real Nested Component Composition */}
           <div className="min-w-0 lg:col-span-8">
@@ -344,6 +351,7 @@ function ShapeTopic({ locale }: { locale: Locale }) {
                 >
                   <div className="min-w-0 flex-1">
                     <ToneInput
+                      locale={locale}
                       size="sm"
                       value={draftName}
                       onChange={(e) => setDraftName(e.target.value)}
@@ -498,7 +506,7 @@ function ShapeTopic({ locale }: { locale: Locale }) {
       </SystemStageFrame>
 
       {/* 4-Step Border Token Strip */}
-      <SystemStageFrame label={isZh ? "四档描边" : "Border weights"}>
+      <SystemStageFrame id="border-weights" label={isZh ? "四档描边" : "Border weights"}>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {BORDER_STEPS.map((b) => {
             const copied = copiedKey === b.token;
@@ -606,7 +614,7 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
       </SystemControlBar>
 
       {/* Main Comparison Stage: Solid Neutral Layout Panel vs 4 Glass Tiers */}
-      <SystemStageFrame label={isZh ? "四层玻璃" : "Glass tiers"}>
+      <SystemStageFrame id="glass-tiers" label={isZh ? "四层玻璃" : "Glass tiers"}>
         <div
           data-tone-surface={solidFallback ? "solid" : undefined}
           className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12"
@@ -797,7 +805,7 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
       </SystemStageFrame>
 
       {/* Input trough & primary button bevel */}
-      <SystemStageFrame label={isZh ? "控件" : "Controls"}>
+      <SystemStageFrame id="material-controls" label={isZh ? "控件" : "Controls"}>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="flex flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
             <div className="flex items-center justify-between gap-2">
@@ -809,6 +817,7 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
               </code>
             </div>
             <ToneInput
+              locale={locale}
               value={troughValue}
               onChange={(e) => setTroughValue(e.target.value)}
               aria-label={isZh ? "输入框" : "Input field"}
@@ -1022,7 +1031,7 @@ function ElevationTopic({ locale }: { locale: Locale }) {
         </span>
       </SystemControlBar>
 
-      <SystemStageFrame label={isZh ? "五档阴影" : "Shadow steps"}>
+      <SystemStageFrame id="shadow-steps" label={isZh ? "五档阴影" : "Shadow steps"}>
         <div
           style={stageStyle}
           data-tone-mode={previewPolarity === "dark" ? "dark" : undefined}
@@ -1310,7 +1319,7 @@ function LayeringTopic({ locale }: { locale: Locale }) {
         </span>
       </SystemControlBar>
 
-      <SystemStageFrame label={isZh ? "层级顺序" : "Stacking order"}>
+      <SystemStageFrame id="stacking-order" label={isZh ? "层级顺序" : "Stacking order"}>
         <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-12">
           {/* Left Rail: 8 Semantic Z-Index Tiers */}
           <div className="space-y-1 lg:col-span-5">
@@ -1357,11 +1366,13 @@ function LayeringTopic({ locale }: { locale: Locale }) {
           <div className="min-w-0 lg:col-span-7">
             <div className="relative h-[368px] overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)] shadow-[var(--tone-shadow-xs)] select-none">
               {/* z=30 Global Sticky Glass Header */}
-              <div
+              <button
+                type="button"
+                aria-pressed={activeLayer === "header"}
                 onClick={() => setActiveLayer("header")}
                 style={{ zIndex: 30 }}
                 className={[
-                  "tone-glass-substrate absolute inset-x-0 top-0 flex h-10 cursor-pointer items-center justify-between border-b border-[var(--tone-border)] px-3.5 transition-all",
+                  "tone-focus tone-glass-substrate absolute inset-x-0 top-0 flex h-10 w-full cursor-pointer items-center justify-between border-b border-[var(--tone-border)] px-3.5 text-left transition-[opacity,box-shadow,border-color]",
                   layerHighlight("header"),
                 ].join(" ")}
               >
@@ -1369,14 +1380,16 @@ function LayeringTopic({ locale }: { locale: Locale }) {
                   {isZh ? "全局顶栏" : "Global Header"}
                 </span>
                 <span className="font-mono text-[10px] text-[var(--tone-ink-muted)]">z=30</span>
-              </div>
+              </button>
 
               {/* z=20 Sticky Table Sub-header */}
-              <div
+              <button
+                type="button"
+                aria-pressed={activeLayer === "sticky"}
                 onClick={() => setActiveLayer("sticky")}
                 style={{ zIndex: 20 }}
                 className={[
-                  "absolute inset-x-3 top-12 flex h-7 cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 transition-all",
+                  "tone-focus absolute inset-x-3 top-12 flex h-7 cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 text-left transition-[opacity,box-shadow,border-color]",
                   layerHighlight("sticky"),
                 ].join(" ")}
               >
@@ -1384,34 +1397,38 @@ function LayeringTopic({ locale }: { locale: Locale }) {
                   {isZh ? "表格吸顶表头" : "Sticky Table Header"}
                 </span>
                 <span className="font-mono text-[10px] text-[var(--tone-ink-faint)]">z=20</span>
-              </div>
+              </button>
 
               {/* z=0 Base Document Flow */}
-              <div
+              <button
+                type="button"
+                aria-pressed={activeLayer === "base"}
                 onClick={() => setActiveLayer("base")}
                 style={{ zIndex: 0 }}
                 className={[
-                  "absolute inset-x-3 top-21 bottom-14 cursor-pointer space-y-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] p-3 transition-all",
+                  "tone-focus absolute inset-x-3 top-21 bottom-14 block cursor-pointer space-y-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] p-3 text-left align-top transition-[opacity,box-shadow,border-color]",
                   layerHighlight("base"),
                 ].join(" ")}
               >
-                <div className="flex items-center justify-between text-[10px] text-[var(--tone-ink-faint)]">
+                <span className="flex items-center justify-between text-[10px] text-[var(--tone-ink-faint)]">
                   <span>{isZh ? "正文内容" : "Base Content"}</span>
                   <span className="font-mono">z=0</span>
-                </div>
-                <div className="space-y-2 pt-1">
-                  <div className="h-2.5 w-3/4 rounded-full bg-[var(--tone-bg-stage)]" />
-                  <div className="h-2.5 w-1/2 rounded-full bg-[var(--tone-bg-subtle)]" />
-                  <div className="h-2.5 w-2/3 rounded-full bg-[var(--tone-bg-stage)]" />
-                </div>
-              </div>
+                </span>
+                <span className="block space-y-2 pt-1">
+                  <span className="block h-2.5 w-3/4 rounded-full bg-[var(--tone-bg-stage)]" />
+                  <span className="block h-2.5 w-1/2 rounded-full bg-[var(--tone-bg-subtle)]" />
+                  <span className="block h-2.5 w-2/3 rounded-full bg-[var(--tone-bg-stage)]" />
+                </span>
+              </button>
 
               {/* z=40 Floating Bottom Dock */}
-              <div
+              <button
+                type="button"
+                aria-pressed={activeLayer === "dock"}
                 onClick={() => setActiveLayer("dock")}
                 style={{ zIndex: 40 }}
                 className={[
-                  "absolute bottom-3 left-3 flex cursor-pointer items-center gap-2 rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-elevated)] px-3 py-1.5 shadow-[var(--tone-shadow-md)] transition-all",
+                  "tone-focus absolute bottom-3 left-3 flex cursor-pointer items-center gap-2 rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-elevated)] px-3 py-1.5 text-left shadow-[var(--tone-shadow-md)] transition-[opacity,box-shadow,border-color]",
                   layerHighlight("dock"),
                 ].join(" ")}
               >
@@ -1419,7 +1436,7 @@ function LayeringTopic({ locale }: { locale: Locale }) {
                   {isZh ? "底部操作栏" : "Bottom Action Bar"}
                 </span>
                 <span className="font-mono text-[9.5px] text-[var(--tone-ink-muted)]">z=40</span>
-              </div>
+              </button>
 
               {/* z=50 Modal Scrim + Dialog Shell */}
               <div
@@ -1428,24 +1445,27 @@ function LayeringTopic({ locale }: { locale: Locale }) {
                 className="pointer-events-none absolute inset-0 bg-black/18 backdrop-blur-[1px]"
               />
               <div
-                onClick={() => setActiveLayer("modal")}
                 style={{ zIndex: 50 }}
                 className={[
-                  "absolute top-[86px] left-1/2 w-[238px] -translate-x-1/2 cursor-pointer rounded-[var(--tone-radius-xl)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-3.5 shadow-[var(--tone-shadow-lg)] transition-all sm:w-[264px]",
+                  "absolute top-[86px] left-1/2 w-[238px] -translate-x-1/2 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-3.5 shadow-[var(--tone-shadow-lg)] transition-[opacity,box-shadow,border-color] sm:w-[264px]",
                   layerHighlight("modal"),
                 ].join(" ")}
               >
-                <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  aria-pressed={activeLayer === "modal"}
+                  onClick={() => setActiveLayer("modal")}
+                  className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] text-left"
+                >
                   <span className="text-xs font-semibold text-[var(--tone-ink)]">
                     {isZh ? "成员权限弹窗" : "Role Settings Modal"}
                   </span>
                   <span className="font-mono text-[10px] text-[var(--tone-ink-muted)]">z=50</span>
-                </div>
+                </button>
                 <div className="mt-2.5 space-y-2">
                   <button
                     type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
+                    onClick={() => {
                       setPopoverOpen((v) => !v);
                       setActiveLayer("popover");
                     }}
@@ -1467,44 +1487,48 @@ function LayeringTopic({ locale }: { locale: Locale }) {
 
               {/* z=60 menu opening above the modal without clipping */}
               {popoverOpen ? (
-                <div
+                <button
+                  type="button"
+                  aria-pressed={activeLayer === "popover"}
                   onClick={() => setActiveLayer("popover")}
                   style={{ zIndex: 60 }}
                   className={[
-                    "tone-glass-floating absolute top-[148px] left-[calc(50%+14px)] w-[166px] cursor-pointer rounded-[var(--tone-radius-lg)] p-1.5 shadow-[var(--tone-shadow-popover)] transition-all sm:left-[calc(50%+26px)]",
+                    "tone-focus tone-glass-floating absolute top-[148px] left-[calc(50%+14px)] block w-[166px] cursor-pointer rounded-[var(--tone-radius-lg)] p-1.5 text-left shadow-[var(--tone-shadow-popover)] transition-[opacity,box-shadow,border-color] sm:left-[calc(50%+26px)]",
                     layerHighlight("popover"),
                   ].join(" ")}
                 >
-                  <div className="flex items-center justify-between px-2 py-1 font-mono text-[9.5px] font-semibold text-[var(--tone-accent-ink)]">
+                  <span className="flex items-center justify-between px-2 py-1 font-mono text-[9.5px] font-semibold text-[var(--tone-accent-ink)]">
                     <span>{isZh ? "成员角色" : "Member role"}</span>
                     <span>z=60</span>
-                  </div>
+                  </span>
                   {[
                     isZh ? "维护者 (已选)" : "Maintainer (Active)",
                     isZh ? "仅查看" : "Viewer",
                     isZh ? "管理员" : "Admin",
                   ].map((item, idx) => (
-                    <div
+                    <span
                       key={item}
                       className={[
-                        "rounded-[var(--tone-radius-sm)] px-2 py-1 text-[10.5px]",
+                        "block rounded-[var(--tone-radius-sm)] px-2 py-1 text-[10.5px]",
                         idx === 0
                           ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
                           : "text-[var(--tone-ink-secondary)]",
                       ].join(" ")}
                     >
                       {item}
-                    </div>
+                    </span>
                   ))}
-                </div>
+                </button>
               ) : null}
 
               {/* z=70 Toast Notification */}
-              <div
+              <button
+                type="button"
+                aria-pressed={activeLayer === "toast"}
                 onClick={() => setActiveLayer("toast")}
                 style={{ zIndex: 70 }}
                 className={[
-                  "absolute right-3 bottom-3 flex cursor-pointer items-center gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3 py-2 shadow-[var(--tone-shadow-popover)] transition-all",
+                  "tone-focus absolute right-3 bottom-3 flex cursor-pointer items-center gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3 py-2 text-left shadow-[var(--tone-shadow-popover)] transition-[opacity,box-shadow,border-color]",
                   layerHighlight("toast"),
                 ].join(" ")}
               >
@@ -1513,20 +1537,22 @@ function LayeringTopic({ locale }: { locale: Locale }) {
                   {isZh ? "已保存权限" : "Role updated"}
                 </span>
                 <span className="font-mono text-[9.5px] text-[var(--tone-ink-faint)]">z=70</span>
-              </div>
+              </button>
 
               {/* z=80 Topmost Tooltip */}
-              <div
+              <button
+                type="button"
+                aria-pressed={activeLayer === "tooltip"}
                 onClick={() => setActiveLayer("tooltip")}
                 style={{ zIndex: 80 }}
                 className={[
-                  "absolute top-[52px] right-4 flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-2.5 py-1 text-[10.5px] font-medium text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-md)] transition-all",
+                  "tone-focus absolute top-[52px] right-4 flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-2.5 py-1 text-left text-[10.5px] font-medium text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-md)] transition-[opacity,box-shadow,border-color]",
                   layerHighlight("tooltip"),
                 ].join(" ")}
               >
                 <span>{isZh ? "复制成功" : "Copied"}</span>
                 <span className="font-mono text-[9.5px] opacity-80">z=80</span>
-              </div>
+              </button>
             </div>
           </div>
         </div>
@@ -1649,7 +1675,7 @@ function IconsTopic({ locale }: { locale: Locale }) {
       </SystemControlBar>
 
       {/* Sidebar + toolbar + buttons */}
-      <SystemStageFrame label={isZh ? "图标" : "Icons"}>
+      <SystemStageFrame id="icon-specimens" label={isZh ? "图标" : "Icons"}>
         <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12">
           {/* Mini Sidebar Nav */}
           <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-sidebar)] p-2.5 shadow-[var(--tone-shadow-xs)] lg:col-span-4">
@@ -1772,10 +1798,12 @@ function IconsTopic({ locale }: { locale: Locale }) {
 
       {/* Cross-platform icon map */}
       <SystemStageFrame
+        id="icon-map"
         label={isZh ? "图标对照" : "Icon map"}
         actions={
           <div className="w-full sm:w-56">
             <ToneInput
+              locale={locale}
               size="sm"
               value={mapQuery}
               onChange={(e) => setMapQuery(e.target.value)}
@@ -1961,7 +1989,7 @@ function WritingTopic({ locale }: { locale: Locale }) {
   return (
     <div className="min-w-0 space-y-5">
       {/* Empty state, error alert & button wording */}
-      <SystemStageFrame label={isZh ? "空状态" : "Empty state"}>
+      <SystemStageFrame id="empty-state" label={isZh ? "空状态" : "Empty state"}>
         <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12">
           {/* Left: Real ToneEmptyState */}
           <div className="flex min-w-0 flex-col justify-between gap-3 lg:col-span-5">
@@ -1994,6 +2022,7 @@ function WritingTopic({ locale }: { locale: Locale }) {
           <div className="flex min-w-0 flex-col justify-between gap-4 lg:col-span-7">
             {/* Error alert with a fix */}
             <ToneAlert
+              locale={locale}
               tone={calibrated ? "success" : "danger"}
               title={
                 calibrated
@@ -2127,6 +2156,7 @@ function WritingTopic({ locale }: { locale: Locale }) {
 
       {/* Number formatting playground */}
       <SystemStageFrame
+        id="number-format"
         label={isZh ? "数字格式" : "Number format"}
         actions={
           <div className="flex flex-wrap items-center gap-2">
@@ -2148,6 +2178,7 @@ function WritingTopic({ locale }: { locale: Locale }) {
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="min-w-[180px] flex-1">
               <ToneInput
+                locale={locale}
                 size="sm"
                 value={rawNum}
                 onChange={(e) => setRawNum(e.target.value)}

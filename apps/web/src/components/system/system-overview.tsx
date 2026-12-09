@@ -30,7 +30,7 @@ function TopicOverviewCard({ topic, locale }: { topic: SystemTopic; locale: Loca
       </div>
       <ArrowUpRight
         aria-hidden="true"
-        className="size-3.5 shrink-0 text-[var(--tone-ink-faint)] opacity-0 transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--tone-ink)] group-hover:opacity-100"
+        className="size-3.5 shrink-0 text-[var(--tone-ink-faint)] opacity-0 transition-[translate,transform,opacity,color] duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--tone-ink)] group-hover:opacity-100"
         strokeWidth={1.5}
         absoluteStrokeWidth
       />

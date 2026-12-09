@@ -198,9 +198,8 @@ function SlashMenuDemo({ locale }: { locale: Locale }) {
   );
 }
 
-function AnnotationThreadDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
-  const [threads, setThreads] = React.useState<ToneAnnotationThreadItem[]>(() => [
+function createInitialAnnotationThreads(isZh: boolean): ToneAnnotationThreadItem[] {
+  return [
     {
       id: "t-1",
       quote: isZh
@@ -228,7 +227,18 @@ function AnnotationThreadDemo({ locale }: { locale: Locale }) {
         },
       ],
     },
-  ]);
+  ];
+}
+
+function AnnotationThreadDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [threads, setThreads] = React.useState<ToneAnnotationThreadItem[]>(() =>
+    createInitialAnnotationThreads(isZh)
+  );
+
+  React.useEffect(() => {
+    setThreads(createInitialAnnotationThreads(isZh));
+  }, [isZh]);
 
   const handleReply = (threadId: string, text: string) => {
     setThreads((prev) =>
@@ -339,7 +349,7 @@ function BookmarkCardDemo({ locale }: { locale: Locale }) {
         title={isZh ? "shadcn v3 组件注册表索引" : "shadcn v3 Registry Index"}
         url="https://tonenote.chendahuang.com/r/tone/registry.json"
         domain="tonenote.chendahuang.com"
-        meta="101 items"
+        meta={isZh ? "104 项资产" : "104 items"}
         onClick={() => setClicked("registry.json")}
       />
       {clicked ? (
@@ -392,6 +402,7 @@ export function Example() {
     renderDemo: (locale) => (
       <div className="w-full">
         <ToneEditorialHero
+          locale={locale}
           eyebrow="Tone UI · v2.0"
           title={locale === "zh" ? "更干净的界面组件" : "Cleaner UI components"}
           lead={
@@ -633,7 +644,8 @@ export function Example() {
     registryItem: "editorial",
     keywords: ["filter", "chips", "search", "catalog", "分类筛选栏"],
     wideStage: true,
-    code: `import { ToneDirectoryBar } from "@/components/tone/editorial";
+    code: `import * as React from "react";
+import { ToneDirectoryBar } from "@/components/tone/editorial";
 
 export function Example() {
   const [cat, setCat] = React.useState("all");
@@ -664,7 +676,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <DirectoryBarDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex items-center gap-1 rounded-[var(--tone-radius-full)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-1 text-[10px]">
+      <div className="flex items-center gap-1 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-1 text-[10px]">
         <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 font-medium text-[var(--tone-ink)]">
           All 174
         </span>

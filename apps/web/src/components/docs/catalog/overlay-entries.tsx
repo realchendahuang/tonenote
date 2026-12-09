@@ -37,9 +37,17 @@ import type { ComponentDocEntry } from "./types";
 
 function DialogDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
+  const defaultBoardName = isZh ? "春季发布" : "Spring launch";
   const [open, setOpen] = React.useState(false);
-  const [boardName, setBoardName] = React.useState(isZh ? "春季发布" : "Spring launch");
-  const [draft, setDraft] = React.useState(boardName);
+  const [boardName, setBoardName] = React.useState(defaultBoardName);
+  const [draft, setDraft] = React.useState(defaultBoardName);
+
+  React.useEffect(() => {
+    setBoardName((prev) =>
+      prev === "春季发布" || prev === "Spring launch" ? defaultBoardName : prev
+    );
+    setDraft((prev) => (prev === "春季发布" || prev === "Spring launch" ? defaultBoardName : prev));
+  }, [defaultBoardName]);
 
   return (
     <div className="flex flex-col items-center py-6">
@@ -56,6 +64,7 @@ function DialogDemo({ locale }: { locale: Locale }) {
       </ToneButton>
 
       <ToneDialog
+        locale={locale}
         open={open}
         onClose={() => setOpen(false)}
         title={isZh ? "重命名画板" : "Rename Board"}
@@ -82,7 +91,7 @@ function DialogDemo({ locale }: { locale: Locale }) {
           </div>
         }
       >
-        <ToneInput value={draft} onChange={(e) => setDraft(e.target.value)} />
+        <ToneInput locale={locale} value={draft} onChange={(e) => setDraft(e.target.value)} />
       </ToneDialog>
     </div>
   );
@@ -258,6 +267,7 @@ function DropdownMenuDemo({ locale }: { locale: Locale }) {
   return (
     <div className="flex flex-col items-center gap-3">
       <ToneDropdownMenu
+        locale={locale}
         trigger={
           <ToneButton variant="glass" className="h-10 px-5">
             <MoreHorizontal className="h-4 w-4" />
@@ -302,6 +312,7 @@ function ContextMenuDemo({ locale }: { locale: Locale }) {
   return (
     <div className="space-y-2">
       <ToneContextMenu
+        locale={locale}
         items={[
           {
             id: "copy",
@@ -509,7 +520,7 @@ function buildNeutralLightboxPlates(): readonly [string, string, string] {
 function LightboxSpecimenPreview({ kind }: { kind: "grid" | "surface" | "tokens" }) {
   if (kind === "grid") {
     return (
-      <div className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[var(--tone-bg-canvas)]">
+      <div className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[var(--tone-bg)]">
         <div
           aria-hidden="true"
           className="absolute inset-0 opacity-60"
@@ -532,7 +543,7 @@ function LightboxSpecimenPreview({ kind }: { kind: "grid" | "surface" | "tokens"
         <div className="col-span-2 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]" />
         <div className="col-span-3 flex flex-col gap-1.5">
           <div className="flex-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]" />
-          <div className="flex-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-canvas)]" />
+          <div className="flex-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg)]" />
         </div>
       </div>
     );
@@ -734,7 +745,13 @@ function ImageCompareDemo({ locale }: { locale: Locale }) {
             );
           })}
           <span className="tone-tabular ml-1 inline-flex min-w-[3.2ch] justify-end font-mono text-[11px] text-[var(--tone-ink-muted)]">
-            <ToneRollingNumber value={Math.round(split)} decimals={0} suffix="%" stagger={false} />
+            <ToneRollingNumber
+              locale={locale}
+              value={Math.round(split)}
+              decimals={0}
+              suffix="%"
+              stagger={false}
+            />
           </span>
         </div>
       </div>
@@ -765,7 +782,8 @@ export const OVERLAY_ENTRIES: readonly ComponentDocEntry[] = [
     category: "overlay",
     registryItem: "dialog",
     keywords: ["modal", "popup", "window", "对话框", "弹窗"],
-    code: `import { ToneDialog, ToneDialogAction } from "@/components/ui/dialog";
+    code: `import * as React from "react";
+import { ToneDialog, ToneDialogAction } from "@/components/ui/dialog";
 import { ToneButton } from "@/components/ui/button";
 import { ToneInput } from "@/components/ui/input";
 
@@ -838,7 +856,8 @@ export function Example() {
     category: "overlay",
     registryItem: "confirm-dialog",
     keywords: ["alertdialog", "delete", "destructive", "confirm", "确认弹窗", "删除确认"],
-    code: `import { ToneConfirmDialog } from "@/components/ui/confirm-dialog";
+    code: `import * as React from "react";
+import { ToneConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ToneButton } from "@/components/ui/button";
 
 export function Example() {
@@ -878,7 +897,9 @@ export function Example() {
         <div className="mt-0.5 text-[10px] text-[var(--tone-ink-muted)]">Cannot be undone.</div>
         <div className="mt-2 flex justify-end gap-1 text-[10px]">
           <span className="rounded border border-[var(--tone-border)] px-1.5 py-0.5">Cancel</span>
-          <span className="rounded bg-[var(--tone-danger)] px-1.5 py-0.5 text-white">Revoke</span>
+          <span className="rounded bg-[var(--tone-danger)] px-1.5 py-0.5 text-[var(--tone-ink-on-danger)]">
+            Revoke
+          </span>
         </div>
       </div>
     ),
@@ -891,7 +912,8 @@ export function Example() {
     category: "overlay",
     registryItem: "sheet",
     keywords: ["drawer", "bottom", "side", "snap", "panel", "抽屉", "侧边面板"],
-    code: `import { ToneSheet } from "@/components/ui/sheet";
+    code: `import * as React from "react";
+import { ToneSheet } from "@/components/ui/sheet";
 import { ToneButton } from "@/components/ui/button";
 
 export function Example() {
@@ -948,7 +970,8 @@ export function Example() {
     category: "overlay",
     registryItem: "drawer",
     keywords: ["slideover", "panel", "aside", "侧滑", "面板"],
-    code: `import { ToneDrawer } from "@/components/ui/drawer";
+    code: `import * as React from "react";
+import { ToneDrawer } from "@/components/ui/drawer";
 import { ToneButton } from "@/components/ui/button";
 
 export function Example() {
@@ -1027,6 +1050,7 @@ export function Example() {
     ],
     renderDemo: (locale) => (
       <TonePopover
+        locale={locale}
         trigger={
           <ToneButton variant="glass" className="h-10 px-5">
             {locale === "zh" ? "构建详情" : "Build info"}
@@ -1310,7 +1334,8 @@ export function Example() {
     category: "overlay",
     registryItem: "command-dialog",
     keywords: ["cmdk", "palette", "spotlight", "search", "命令面板", "快捷检索"],
-    code: `import { ToneCommandDialog } from "@/components/ui/command-dialog";
+    code: `import * as React from "react";
+import { ToneCommandDialog } from "@/components/ui/command-dialog";
 import { ToneButton } from "@/components/ui/button";
 
 export function Example() {
@@ -1405,7 +1430,8 @@ export function Example() {
     category: "overlay",
     registryItem: "lightbox",
     keywords: ["gallery", "zoom", "preview", "viewer", "media", "图片预览", "灯箱"],
-    code: `import { ToneLightbox } from "@/components/ui/lightbox";
+    code: `import * as React from "react";
+import { ToneLightbox } from "@/components/ui/lightbox";
 import { ToneButton } from "@/components/ui/button";
 
 export function Example() {

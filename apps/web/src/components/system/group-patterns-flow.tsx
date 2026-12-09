@@ -170,7 +170,10 @@ function SettingsTopic({ locale }: { locale: Locale }) {
         </ToneButton>
       </SystemControlBar>
 
-      <SystemStageFrame>
+      <SystemStageFrame
+        id="settings-save-model"
+        tocLabel={isZh ? "即时保存与表单提交" : "Instant save & form commit"}
+      >
         <div className="space-y-5">
           {/* Section 1: Immediate-save Switches */}
           <ToneSettingsSection
@@ -507,7 +510,10 @@ function UndoDestructiveTopic({ locale }: { locale: Locale }) {
         </ToneButton>
       </SystemControlBar>
 
-      <SystemStageFrame>
+      <SystemStageFrame
+        id="undo-destructive-tiers"
+        tocLabel={isZh ? "可撤销与破坏性分级" : "Undo & destructive tiers"}
+      >
         <div className="space-y-4">
           {/* Tier 1: Low-risk Reversible -> Immediate + Undo Bar */}
           <div className="space-y-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
@@ -820,6 +826,8 @@ function OnboardingTopic({ locale }: { locale: Locale }) {
       </SystemControlBar>
 
       <SystemStageFrame
+        id="onboarding-progression"
+        tocLabel={isZh ? "渐进式引导与空态" : "Progressive onboarding"}
         actions={
           <span className="tone-tabular text-[11px] text-[var(--tone-ink-muted)]">
             {isZh ? `${stageItems.length} 份文档` : `${stageItems.length} docs`}
@@ -1089,6 +1097,8 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
   return (
     <div className="min-w-0 space-y-5">
       <SystemStageFrame
+        id="collaboration-workspace"
+        tocLabel={isZh ? "多人在线与权限协作" : "Presence & role collaboration"}
         actions={
           roleReceipt ? (
             <ToneBadge variant="soft" tone="success">
@@ -1491,7 +1501,10 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
         </ToneButton>
       </SystemControlBar>
 
-      <SystemStageFrame>
+      <SystemStageFrame
+        id="generative-ai-stream"
+        tocLabel={isZh ? "生成式 AI 流式与审阅" : "Generative AI stream & review"}
+      >
         <div className="mx-auto max-w-2xl space-y-3.5">
           {/* AI Trigger Header + Shimmer while Thinking */}
           <div className="flex flex-wrap items-center justify-between gap-2">

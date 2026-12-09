@@ -318,6 +318,7 @@ function AppShellDemo({ locale }: { locale: Locale }) {
   return (
     <div className="h-64 w-full overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]">
       <ToneAppShell
+        locale={locale}
         contained
         sidebarWidth={172}
         sidebarHeader={<span className="text-xs font-semibold">Tone Studio</span>}
@@ -689,7 +690,8 @@ export const NAVIGATION_ENTRIES: readonly ComponentDocEntry[] = [
     category: "navigation",
     registryItem: "tabs",
     keywords: ["tab", "panel", "navigation", "选项卡", "标签页"],
-    code: `import { ToneTabs } from "@/components/ui/tabs";
+    code: `import * as React from "react";
+import { ToneTabs } from "@/components/ui/tabs";
 
 export function Example() {
   const [tab, setTab] = React.useState("overview");
@@ -738,7 +740,8 @@ export function Example() {
     category: "navigation",
     registryItem: "segmented-control",
     keywords: ["segment", "switch", "spring", "view", "分段", "切换"],
-    code: `import { ToneSegmentedControl } from "@/components/ui/segmented-control";
+    code: `import * as React from "react";
+import { ToneSegmentedControl } from "@/components/ui/segmented-control";
 
 export function Example() {
   const [view, setView] = React.useState<"list" | "board">("board");
@@ -938,7 +941,8 @@ export function Example() {
     category: "navigation",
     registryItem: "pagination",
     keywords: ["pager", "page", "table", "分页器"],
-    code: `import { TonePagination } from "@/components/ui/pagination";
+    code: `import * as React from "react";
+import { TonePagination } from "@/components/ui/pagination";
 
 export function Example() {
   const [page, setPage] = React.useState(3);
@@ -1239,7 +1243,8 @@ export function Example() {
     category: "navigation",
     registryItem: "primitives",
     keywords: ["sidebar", "menu", "workspace", "nav", "侧边栏"],
-    code: `import { ToneSidebarNav } from "@/components/tone/primitives";
+    code: `import * as React from "react";
+import { ToneSidebarNav } from "@/components/tone/primitives";
 
 export function Example() {
   const [active, setActive] = React.useState("inbox");
@@ -1317,6 +1322,7 @@ export function Example() {
     ],
     renderDemo: (locale) => (
       <ToneSplitPane
+        locale={locale}
         defaultRatio={0.36}
         className="h-52 w-full rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]"
         first={

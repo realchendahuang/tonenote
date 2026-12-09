@@ -136,11 +136,17 @@ function RollingNumberDemo({ locale }: { locale: Locale }) {
           {isZh ? "月度经常性收入 (MRR)" : "Monthly Recurring Revenue"}
         </span>
         <ToneBadge tone={delta >= 0 ? "success" : "danger"} dot>
-          <ToneRollingNumber value={delta} decimals={1} suffix="%" signDisplay="always" />
+          <ToneRollingNumber
+            locale={locale}
+            value={delta}
+            decimals={1}
+            suffix="%"
+            signDisplay="always"
+          />
         </ToneBadge>
       </div>
       <div className="mt-2 text-3xl font-semibold tracking-tight text-[var(--tone-ink)]">
-        <ToneRollingNumber value={val} prefix="$" decimals={0} />
+        <ToneRollingNumber locale={locale} value={val} prefix="$" decimals={0} />
       </div>
       <div className="mt-4 flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-3">
         <span className="font-mono text-[11px] text-[var(--tone-ink-muted)]">USD · live</span>
@@ -265,6 +271,7 @@ function LineAreaChartDemo({ locale }: { locale: Locale }) {
         </div>
       </div>
       <ToneLineAreaChart
+        locale={locale}
         height={210}
         smooth={smooth}
         labels={["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]}
@@ -1236,7 +1243,8 @@ export function Example() {
     category: "data",
     registryItem: "rolling-number",
     keywords: ["counter", "odometer", "animate", "tabular", "数字动画"],
-    code: `import { ToneRollingNumber } from "@/components/ui/rolling-number";
+    code: `import * as React from "react";
+import { ToneRollingNumber } from "@/components/ui/rolling-number";
 
 export function Example() {
   const [value, setValue] = React.useState(12480);
@@ -1262,14 +1270,14 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <RollingNumberDemo locale={locale} />,
-    renderThumbnail: () => (
+    renderThumbnail: (locale) => (
       <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-left">
         <div className="flex items-center justify-between text-[10px] text-[var(--tone-ink-muted)]">
           <span>MRR</span>
           <span className="font-mono text-[var(--tone-success-ink)]">+12.4%</span>
         </div>
         <div className="tone-tabular mt-0.5 font-mono text-lg font-semibold tracking-tight text-[var(--tone-ink)]">
-          <ToneRollingNumber value={12480} prefix="$" />
+          <ToneRollingNumber locale={locale} value={12480} prefix="$" />
         </div>
       </div>
     ),
@@ -1840,6 +1848,7 @@ export function Example() {
     renderDemo: (locale) => (
       <div className="w-full max-w-md">
         <ToneBreakdownBar
+          locale={locale}
           title={locale === "zh" ? "资源占比" : "Storage Breakdown"}
           segments={[
             { id: "code", label: "Source", value: 46 },
@@ -1849,9 +1858,10 @@ export function Example() {
         />
       </div>
     ),
-    renderThumbnail: () => (
+    renderThumbnail: (locale) => (
       <div className="w-44">
         <ToneBreakdownBar
+          locale={locale}
           showLegend={false}
           showTotal={false}
           height={8}

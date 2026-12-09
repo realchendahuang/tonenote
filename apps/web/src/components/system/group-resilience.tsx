@@ -215,7 +215,7 @@ function AccessibilityTopic({ locale }: { locale: Locale }) {
         )}
       </SystemControlBar>
 
-      <SystemStageFrame label={isZh ? "偏好预览" : "Preferences"}>
+      <SystemStageFrame id="a11y-preferences" label={isZh ? "偏好预览" : "Preferences"}>
         <div
           data-tone-surface={effectiveSolid ? "solid" : undefined}
           style={previewVars}
@@ -325,6 +325,7 @@ function AccessibilityTopic({ locale }: { locale: Locale }) {
                     {isZh ? "通知地址" : "Notification URL"}
                   </label>
                   <ToneInput
+                    locale={locale}
                     id="a11y-webhook-input"
                     value={endpoint}
                     onChange={(e) => setEndpoint(e.target.value)}
@@ -387,6 +388,7 @@ function AccessibilityTopic({ locale }: { locale: Locale }) {
                 <div role="status" aria-live="polite" className="min-h-[20px]">
                   {liveMode === "polite" && (
                     <ToneAlert
+                      locale={locale}
                       tone="success"
                       title={
                         isZh
@@ -401,6 +403,7 @@ function AccessibilityTopic({ locale }: { locale: Locale }) {
                 <div role="alert" aria-live="assertive">
                   {liveMode === "alert" && (
                     <ToneAlert
+                      locale={locale}
                       tone="destructive"
                       title={
                         isZh
@@ -549,7 +552,7 @@ function RtlI18nTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemControlBar>
 
-      <SystemStageFrame label={isZh ? "双向排版" : "Bidi layout"}>
+      <SystemStageFrame id="bidi-layout" label={isZh ? "双向排版" : "Bidi layout"}>
         <div
           dir={isRtl ? "rtl" : "ltr"}
           className="min-w-0 space-y-4 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] sm:p-5"
@@ -773,7 +776,7 @@ function PrintingOfflineTopic({ locale }: { locale: Locale }) {
         />
       </SystemControlBar>
 
-      <SystemStageFrame label={isZh ? "月报" : "Report"}>
+      <SystemStageFrame id="print-report" label={isZh ? "月报" : "Report"}>
         <div
           className={[
             "relative min-w-0 space-y-3 rounded-[var(--tone-radius-xl)] border p-4 sm:p-5",
@@ -834,6 +837,7 @@ function PrintingOfflineTopic({ locale }: { locale: Locale }) {
           {/* Offline Degradation Banner */}
           {isOffline && (
             <ToneBanner
+              locale={locale}
               tone="warning"
               icon={<WifiOff size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />}
               title={
@@ -1098,7 +1102,7 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
         </span>
       </SystemControlBar>
 
-      <SystemStageFrame label={isZh ? "隐私" : "Privacy"}>
+      <SystemStageFrame id="privacy-redaction" label={isZh ? "隐私" : "Privacy"}>
         <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12">
           {/* 1. Masked API Key & Phone Card */}
           <div className="min-w-0 space-y-3 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] lg:col-span-7">
@@ -1627,7 +1631,7 @@ function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemControlBar>
 
-      <SystemStageFrame label={isZh ? "跨端接入" : "Delivery"}>
+      <SystemStageFrame id="platform-delivery" label={isZh ? "跨端接入" : "Delivery"}>
         <div className="space-y-4">
           <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12">
             {/* Left: Platform Native Adaptation Rules + Direct Endpoint Links */}

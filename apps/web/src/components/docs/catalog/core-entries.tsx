@@ -497,6 +497,7 @@ function StatefulButtonDemo({ locale }: { locale: Locale }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
       <ToneStatefulButton
+        locale={locale}
         status={status}
         onClick={trigger}
         idleLabel={locale === "zh" ? "发布版本" : "Publish release"}
@@ -604,6 +605,10 @@ function SplitButtonDemo({ locale }: { locale: Locale }) {
   const [loading, setLoading] = React.useState(false);
   const [lastAction, setLastAction] = React.useState(isZh ? "等待触发操作" : "Ready to publish");
 
+  React.useEffect(() => {
+    setLastAction(isZh ? "等待触发操作" : "Ready to publish");
+  }, [isZh]);
+
   const runPrimary = () => {
     setLoading(true);
     setLastAction(isZh ? "正在发布 v12.1.0..." : "Publishing v12.1.0...");
@@ -698,12 +703,24 @@ function SplitButtonDemo({ locale }: { locale: Locale }) {
 
 function InlineEditDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
-  const [title, setTitle] = React.useState(
-    isZh ? "空间设计系统 v12 规范" : "Spatial Design Spec v12"
-  );
-  const [summary, setSummary] = React.useState(
-    isZh ? "精工浮层玻璃与中性画布规范" : "Refined overlay glass and neutral canvas spec."
-  );
+  const defaultTitle = isZh ? "空间设计系统 v12 规范" : "Spatial Design Spec v12";
+  const defaultSummary = isZh
+    ? "精工浮层玻璃与中性画布规范"
+    : "Refined overlay glass and neutral canvas spec.";
+  const [title, setTitle] = React.useState(defaultTitle);
+  const [summary, setSummary] = React.useState(defaultSummary);
+
+  React.useEffect(() => {
+    setTitle((prev) =>
+      prev === "空间设计系统 v12 规范" || prev === "Spatial Design Spec v12" ? defaultTitle : prev
+    );
+    setSummary((prev) =>
+      prev === "精工浮层玻璃与中性画布规范" ||
+      prev === "Refined overlay glass and neutral canvas spec."
+        ? defaultSummary
+        : prev
+    );
+  }, [defaultTitle, defaultSummary]);
 
   return (
     <div className="w-full max-w-md space-y-1.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
@@ -793,7 +810,15 @@ function RatingDemo({ locale }: { locale: Locale }) {
         />
         <div className="flex w-full items-center justify-between border-t border-[var(--tone-border-subtle)] pt-3 text-xs text-[var(--tone-ink-muted)]">
           <span>{isZh ? "组件文档综合评分（只读）" : "Docs average (read-only)"}</span>
-          <ToneRating value={4.5} allowHalf readOnly size="sm" shape={shape} showValue />
+          <ToneRating
+            locale={locale}
+            value={4.5}
+            allowHalf
+            readOnly
+            size="sm"
+            shape={shape}
+            showValue
+          />
         </div>
       </div>
     </div>
@@ -1363,7 +1388,7 @@ export function Example() {
           <ToneLabel htmlFor="demo-label-email" required>
             {locale === "zh" ? "工作邮箱" : "Work email"}
           </ToneLabel>
-          <ToneInput id="demo-label-email" defaultValue="dev@tonenote.dev" />
+          <ToneInput locale={locale} id="demo-label-email" defaultValue="dev@tonenote.dev" />
         </div>
         <div className="space-y-1.5">
           <ToneLabel
@@ -1373,6 +1398,7 @@ export function Example() {
             {locale === "zh" ? "备注说明" : "Release note"}
           </ToneLabel>
           <ToneInput
+            locale={locale}
             id="demo-label-note"
             placeholder={locale === "zh" ? "仅团队成员可见" : "Visible to team members"}
           />
@@ -1382,7 +1408,7 @@ export function Example() {
     renderThumbnail: (locale) => (
       <div className="w-40 space-y-1.5 text-left">
         <ToneLabel required>{locale === "zh" ? "工作邮箱" : "Work email"}</ToneLabel>
-        <ToneInput defaultValue="dev@tone.dev" readOnly />
+        <ToneInput locale={locale} defaultValue="dev@tone.dev" readOnly />
       </div>
     ),
   },
@@ -1461,7 +1487,8 @@ export function Example() {
     category: "core",
     registryItem: "primitives",
     keywords: ["async", "loading", "success", "submit", "状态按钮", "异步"],
-    code: `import { ToneStatefulButton } from "@/components/tone/primitives";
+    code: `import * as React from "react";
+import { ToneStatefulButton } from "@/components/tone/primitives";
 
 export function Example() {
   const [status, setStatus] = React.useState<"idle" | "loading" | "success">("idle");
@@ -1496,7 +1523,11 @@ export function Example() {
     renderDemo: (locale) => <StatefulButtonDemo locale={locale} />,
     renderThumbnail: (locale) => (
       <div className="flex items-center gap-1.5">
-        <ToneStatefulButton status="idle" idleLabel={locale === "zh" ? "发布" : "Publish"} />
+        <ToneStatefulButton
+          locale={locale}
+          status="idle"
+          idleLabel={locale === "zh" ? "发布" : "Publish"}
+        />
       </div>
     ),
   },
@@ -2048,7 +2079,8 @@ export function Example() {
     category: "core",
     registryItem: "rating",
     keywords: ["stars", "score", "review", "feedback", "half-star", "评分", "星级"],
-    code: `import { ToneRating } from "@/components/ui/rating";
+    code: `import * as React from "react";
+import { ToneRating } from "@/components/ui/rating";
 
 export function Example() {
   const [score, setScore] = React.useState(4.5);
@@ -2113,9 +2145,9 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <RatingDemo locale={locale} />,
-    renderThumbnail: () => (
+    renderThumbnail: (locale) => (
       <div className="flex items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2">
-        <ToneRating value={4.5} allowHalf readOnly size="sm" showValue />
+        <ToneRating locale={locale} value={4.5} allowHalf readOnly size="sm" showValue />
       </div>
     ),
   },

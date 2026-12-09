@@ -79,6 +79,7 @@ function InputDemo({ locale }: { locale: Locale }) {
       <div className="flex items-center gap-2.5">
         <div className="min-w-0 flex-1">
           <ToneInput
+            locale={locale}
             surface="glass"
             type="email"
             value={email}
@@ -113,7 +114,12 @@ function InputGroupDemo({ locale }: { locale: Locale }) {
         <ToneInputGroupAddon align="inline-start">
           <ToneInputGroupText>https://</ToneInputGroupText>
         </ToneInputGroupAddon>
-        <ToneInput value={slug} onChange={(e) => setSlug(e.target.value)} aria-label="Subdomain" />
+        <ToneInput
+          locale={locale}
+          value={slug}
+          onChange={(e) => setSlug(e.target.value)}
+          aria-label="Subdomain"
+        />
         <ToneInputGroupAddon align="inline-end">
           <ToneInputGroupText>.app</ToneInputGroupText>
         </ToneInputGroupAddon>
@@ -122,7 +128,11 @@ function InputGroupDemo({ locale }: { locale: Locale }) {
         <ToneInputGroupAddon align="inline-start">
           <ToneInputGroupText>$</ToneInputGroupText>
         </ToneInputGroupAddon>
-        <ToneInput defaultValue="48.00" aria-label={locale === "zh" ? "金额" : "Amount"} />
+        <ToneInput
+          locale={locale}
+          defaultValue="48.00"
+          aria-label={locale === "zh" ? "金额" : "Amount"}
+        />
         <ToneInputGroupAddon align="inline-end">
           <ToneInputGroupText>USD</ToneInputGroupText>
         </ToneInputGroupAddon>
@@ -133,11 +143,19 @@ function InputGroupDemo({ locale }: { locale: Locale }) {
 
 function TextareaDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
-  const [text, setText] = React.useState(
-    isZh
-      ? "香港与新加坡边缘节点已切换至单写者 WAL 连接池，P99 稳定在 34 ms。"
-      : "HKG and SIN edge nodes migrated to single-writer WAL pools with 34 ms P99."
-  );
+  const defaultText = isZh
+    ? "香港与新加坡边缘节点已切换至单写者 WAL 连接池，P99 稳定在 34 ms。"
+    : "HKG and SIN edge nodes migrated to single-writer WAL pools with 34 ms P99.";
+  const [text, setText] = React.useState(defaultText);
+
+  React.useEffect(() => {
+    setText((prev) =>
+      prev === "香港与新加坡边缘节点已切换至单写者 WAL 连接池，P99 稳定在 34 ms。" ||
+      prev === "HKG and SIN edge nodes migrated to single-writer WAL pools with 34 ms P99."
+        ? defaultText
+        : prev
+    );
+  }, [defaultText]);
   return (
     <div className="w-full max-w-md space-y-2.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
       <div className="flex items-center justify-between text-xs">
@@ -283,7 +301,13 @@ function SliderDemo({ locale }: { locale: Locale }) {
       <div className="flex items-baseline justify-between text-sm">
         <span className="font-medium text-[var(--tone-ink)]">{isZh ? "亮度" : "Brightness"}</span>
         <span className="tone-tabular font-mono text-xs text-[var(--tone-ink-muted)]">
-          <ToneRollingNumber value={brightness} decimals={0} suffix="%" stagger={false} />
+          <ToneRollingNumber
+            locale={locale}
+            value={brightness}
+            decimals={0}
+            suffix="%"
+            stagger={false}
+          />
         </span>
       </div>
       <div className="flex items-center gap-3">
@@ -325,7 +349,7 @@ function ArcSliderDemo({ locale }: { locale: Locale }) {
   return (
     <div className="flex w-full max-w-xs flex-col items-center rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-5 py-6">
       <div className="tone-telemetry-num text-[44px] text-[var(--tone-ink)]">
-        <ToneRollingNumber value={level} decimals={0} suffix="%" stagger={false} />
+        <ToneRollingNumber locale={locale} value={level} decimals={0} suffix="%" stagger={false} />
       </div>
       <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-elevated)] px-2.5 py-0.5 text-[11px] text-[var(--tone-ink-muted)] shadow-[var(--tone-shadow-xs)]">
         <span
@@ -334,7 +358,13 @@ function ArcSliderDemo({ locale }: { locale: Locale }) {
           style={{ backgroundColor: "var(--tone-spectrum-warm)" }}
         />
         <span className="tone-tabular inline-flex items-baseline gap-1">
-          <ToneRollingNumber value={kelvin} decimals={0} suffix="K" stagger={false} />
+          <ToneRollingNumber
+            locale={locale}
+            value={kelvin}
+            decimals={0}
+            suffix="K"
+            stagger={false}
+          />
           <span>· {warmthLabel}</span>
         </span>
       </div>
@@ -397,6 +427,7 @@ function SelectDemo({ locale }: { locale: Locale }) {
         {isZh ? "配送方式" : "Delivery"}
       </span>
       <ToneSelect
+        locale={locale}
         value={speed}
         onValueChange={setSpeed}
         placeholder={isZh ? "选择配送速度" : "Choose a speed"}
@@ -436,6 +467,7 @@ function ComboboxDemo({ locale }: { locale: Locale }) {
         </span>
       </div>
       <ToneCombobox
+        locale={locale}
         value={val}
         onChange={setVal}
         placeholder={isZh ? "选择区域" : "Select region"}
@@ -548,6 +580,7 @@ function FileDropzoneDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-md">
       <ToneFileDropzone
+        locale={locale}
         files={files}
         onRemoveFile={(id) => setFiles((prev) => prev.filter((f) => f.id !== id))}
         onAddFiles={(names) => {
@@ -576,6 +609,21 @@ function FormDemo({ locale }: { locale: Locale }) {
   });
   const [saved, setSaved] = React.useState(false);
 
+  React.useEffect(() => {
+    setErrors((prev) => {
+      const next: Record<string, string> = {};
+      if (prev.project) {
+        next.project = isZh
+          ? "项目名至少需要 3 个字符"
+          : "Project name must be at least 3 characters";
+      }
+      if (prev.email) {
+        next.email = isZh ? "请输入有效邮箱地址" : "Enter a valid email";
+      }
+      return next;
+    });
+  }, [isZh]);
+
   const handleSubmit = (values: Record<string, unknown>) => {
     const nextErrors: Record<string, string> = {};
     const projVal = (typeof values.project === "string" ? values.project : project).trim();
@@ -596,6 +644,7 @@ function FormDemo({ locale }: { locale: Locale }) {
         <div className="space-y-3">
           <ToneField name="project" label={isZh ? "项目名称" : "Project name"} required>
             <ToneInput
+              locale={locale}
               name="project"
               value={project}
               onChange={(e) => {
@@ -613,6 +662,7 @@ function FormDemo({ locale }: { locale: Locale }) {
           </ToneField>
           <ToneField name="email" label={isZh ? "告警邮箱" : "Alert email"} required>
             <ToneInput
+              locale={locale}
               name="email"
               value={email}
               onChange={(e) => {
@@ -656,7 +706,7 @@ function FieldDemo({ locale }: { locale: Locale }) {
     <div className="w-full max-w-sm">
       <ToneField name="work-email" required invalid={Boolean(error)}>
         <ToneFieldLabel>{isZh ? "工作邮箱" : "Work email"}</ToneFieldLabel>
-        <ToneInput value={email} onChange={(e) => setEmail(e.target.value)} />
+        <ToneInput locale={locale} value={email} onChange={(e) => setEmail(e.target.value)} />
         <ToneFieldDescription>
           {isZh ? "用于接收构建完成与告警邮件" : "Used for build alerts and reports"}
         </ToneFieldDescription>
@@ -1009,11 +1059,19 @@ function CascaderDemo({ locale }: { locale: Locale }) {
 
 function MentionInputDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
-  const [text, setText] = React.useState(
-    isZh
-      ? "请 @lin 复核 #tokens 变更，输入 @ # 或 / 唤起联想菜单。"
-      : "Ask @lin to review #tokens changes — type @, #, or / to open suggestions."
-  );
+  const defaultMentionText = isZh
+    ? "请 @lin 复核 #tokens 变更，输入 @ # 或 / 唤起联想菜单。"
+    : "Ask @lin to review #tokens changes — type @, #, or / to open suggestions.";
+  const [text, setText] = React.useState(defaultMentionText);
+
+  React.useEffect(() => {
+    setText((prev) =>
+      prev === "请 @lin 复核 #tokens 变更，输入 @ # 或 / 唤起联想菜单。" ||
+      prev === "Ask @lin to review #tokens changes — type @, #, or / to open suggestions."
+        ? defaultMentionText
+        : prev
+    );
+  }, [defaultMentionText]);
   const [lastPick, setLastPick] = React.useState<ToneMentionSelection | null>(null);
 
   const items: ToneMentionItem[] = [
@@ -1190,6 +1248,7 @@ export function Example() {
     renderThumbnail: (locale) => (
       <div className="w-44">
         <ToneInput
+          locale={locale}
           leadingIcon={<Search className="h-3.5 w-3.5" />}
           trailing={<ToneKbd>⌘K</ToneKbd>}
           placeholder={locale === "zh" ? "搜索..." : "Search..."}
@@ -1239,13 +1298,13 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <InputGroupDemo locale={locale} />,
-    renderThumbnail: () => (
+    renderThumbnail: (locale) => (
       <div className="w-44">
         <ToneInputGroup size="sm">
           <ToneInputGroupAddon align="inline-start">
             <ToneInputGroupText>https://</ToneInputGroupText>
           </ToneInputGroupAddon>
-          <ToneInput defaultValue="tone" readOnly />
+          <ToneInput locale={locale} defaultValue="tone" readOnly />
         </ToneInputGroup>
       </div>
     ),
@@ -1326,9 +1385,9 @@ export function Example() {
       { name: "min", type: "number", descriptionZh: "最小值。", descriptionEn: "Minimum value." },
     ],
     renderDemo: (locale) => <NumberFieldDemo locale={locale} />,
-    renderThumbnail: () => (
+    renderThumbnail: (locale) => (
       <div className="w-36">
-        <ToneNumberField defaultValue={16} size="sm" aria-label="Workers" />
+        <ToneNumberField locale={locale} defaultValue={16} size="sm" aria-label="Workers" />
       </div>
     ),
   },
@@ -1735,7 +1794,8 @@ export function Example() {
     category: "form",
     registryItem: "combobox",
     keywords: ["autocomplete", "search", "select", "filter", "搜索选择", "联想框"],
-    code: `import { ToneCombobox } from "@/components/ui/combobox";
+    code: `import * as React from "react";
+import { ToneCombobox } from "@/components/ui/combobox";
 
 export function Example() {
   const [value, setValue] = React.useState<string | string[]>("tokyo");
@@ -1783,7 +1843,8 @@ export function Example() {
     category: "form",
     registryItem: "otp-input",
     keywords: ["pin", "code", "verification", "2fa", "验证码", "一次性密码"],
-    code: `import { ToneOtpInput } from "@/components/ui/otp-input";
+    code: `import * as React from "react";
+import { ToneOtpInput } from "@/components/ui/otp-input";
 
 export function Example() {
   const [code, setCode] = React.useState("482");
@@ -1826,7 +1887,8 @@ export function Example() {
     category: "form",
     registryItem: "tag-input",
     keywords: ["chips", "tokens", "keywords", "tags", "标签输入"],
-    code: `import { ToneTagInput } from "@/components/ui/tag-input";
+    code: `import * as React from "react";
+import { ToneTagInput } from "@/components/ui/tag-input";
 
 export function Example() {
   const [tags, setTags] = React.useState(["react", "base-ui"]);
@@ -1866,7 +1928,8 @@ export function Example() {
     category: "form",
     registryItem: "calendar",
     keywords: ["date", "month", "grid", "schedule", "日历", "日期选择"],
-    code: `import { ToneCalendar } from "@/components/ui/calendar";
+    code: `import * as React from "react";
+import { ToneCalendar } from "@/components/ui/calendar";
 
 export function Example() {
   const [date, setDate] = React.useState("2026-12-10");
@@ -1916,7 +1979,8 @@ export function Example() {
     category: "form",
     registryItem: "date-picker",
     keywords: ["date", "calendar", "popover", "日期", "选择器"],
-    code: `import { ToneDatePicker } from "@/components/ui/date-picker";
+    code: `import * as React from "react";
+import { ToneDatePicker } from "@/components/ui/date-picker";
 
 export function Example() {
   const [date, setDate] = React.useState("2026-12-10");
@@ -1992,7 +2056,8 @@ export function Example() {
     category: "form",
     registryItem: "file-dropzone",
     keywords: ["upload", "drag", "drop", "file", "上传", "文件拖拽"],
-    code: `import { ToneFileDropzone } from "@/components/ui/file-dropzone";
+    code: `import * as React from "react";
+import { ToneFileDropzone } from "@/components/ui/file-dropzone";
 
 export function Example() {
   const [files, setFiles] = React.useState([
@@ -2172,10 +2237,10 @@ export function Example() {
           columns={2}
         >
           <ToneField label={locale === "zh" ? "组织名称" : "Organization"} required>
-            <ToneInput defaultValue="Tone Labs" />
+            <ToneInput locale={locale} defaultValue="Tone Labs" />
           </ToneField>
           <ToneField label={locale === "zh" ? "税号" : "Tax ID"}>
-            <ToneInput defaultValue="US-94-2026" />
+            <ToneInput locale={locale} defaultValue="US-94-2026" />
           </ToneField>
         </ToneFieldGroup>
       </div>
@@ -2254,7 +2319,8 @@ export function Example() {
     category: "form",
     registryItem: "time-picker",
     keywords: ["time", "clock", "hour", "minute", "schedule", "时间选择", "时钟"],
-    code: `import { ToneTimePicker } from "@/components/ui/time-picker";
+    code: `import * as React from "react";
+import { ToneTimePicker } from "@/components/ui/time-picker";
 
 export function Example() {
   const [time, setTime] = React.useState("09:30");
@@ -2328,7 +2394,8 @@ export function Example() {
     category: "form",
     registryItem: "time-picker",
     keywords: ["datetime", "calendar", "timestamp", "schedule", "日期时间", "定时"],
-    code: `import { ToneDateTimePicker } from "@/components/ui/time-picker";
+    code: `import * as React from "react";
+import { ToneDateTimePicker } from "@/components/ui/time-picker";
 
 export function Example() {
   const [value, setValue] = React.useState("2026-12-10T14:30");
@@ -2649,7 +2716,8 @@ export function Example() {
     category: "form",
     registryItem: "color-picker",
     keywords: ["color", "swatch", "oklch", "hex", "rgb", "alpha", "取色器", "颜色选择"],
-    code: `import { ToneColorPicker } from "@/components/ui/color-picker";
+    code: `import * as React from "react";
+import { ToneColorPicker } from "@/components/ui/color-picker";
 
 export function Example() {
   const [color, setColor] = React.useState("oklch(0.606 0.214 256.4)");
