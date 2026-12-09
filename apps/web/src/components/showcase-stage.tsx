@@ -440,10 +440,10 @@ export function ShowcaseStage({
 
   return (
     <section aria-label={isZh ? "示例预览" : "Example stage"} className="space-y-3">
-      {/* Single-Row Restrained Architectural Stage Bar (Never wraps on desktop >= 768px) */}
+      {/* Single-Row Restrained Architectural Stage Bar (Desktop-first single row; stacks cleanly via max-md:) */}
       <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
-        <div className="flex flex-col gap-2 px-2 py-2 md:flex-row md:flex-nowrap md:items-center md:justify-between md:gap-3 md:px-2.5 md:py-1.5">
-          <div className="flex w-full min-w-0 items-center gap-1.5 border-b border-[var(--tone-border-subtle)] pb-2 md:w-auto md:flex-1 md:border-b-0 md:pb-0">
+        <div className="flex flex-row flex-nowrap items-center justify-between gap-3 px-2.5 py-1.5 max-md:flex-col max-md:items-stretch max-md:gap-2 max-md:px-2 max-md:py-2">
+          <div className="flex min-w-0 flex-1 items-center gap-1.5 max-md:w-full max-md:border-b max-md:border-[var(--tone-border-subtle)] max-md:pb-2">
             {onBackToIndex ? (
               <>
                 <button
@@ -453,7 +453,7 @@ export function ShowcaseStage({
                   className="tone-focus tone-pressable inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-2 text-xs font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">{isZh ? "示例" : "Examples"}</span>
+                  <span className="max-sm:hidden">{isZh ? "示例" : "Examples"}</span>
                 </button>
                 <span className="h-3.5 w-px shrink-0 bg-[var(--tone-border)]" aria-hidden="true" />
               </>
@@ -490,7 +490,7 @@ export function ShowcaseStage({
             </div>
           </div>
 
-          <div className="flex w-full shrink-0 flex-nowrap items-center justify-between gap-1.5 md:w-auto md:justify-end">
+          <div className="flex shrink-0 flex-nowrap items-center justify-end gap-1.5 max-md:w-full max-md:justify-between">
             {/* Preview / Source */}
             <div
               role="group"
@@ -533,7 +533,7 @@ export function ShowcaseStage({
                 <div
                   role="group"
                   aria-label={isZh ? "视口尺寸" : "Viewport size"}
-                  className="hidden shrink-0 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5 sm:inline-flex"
+                  className="inline-flex shrink-0 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5 max-sm:hidden"
                 >
                   {(
                     [

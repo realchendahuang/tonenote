@@ -465,6 +465,8 @@ function DocsShowcaseInner({ locale }: { locale: Locale }) {
             leadingIcon={<Search size={13} />}
             clearable
             onClear={() => setTreeQuery("")}
+            style={{ borderRadius: "var(--tone-radius-md)" }}
+            className="h-8 rounded-[var(--tone-radius-md)] text-xs"
             placeholder={isZh ? "筛选文档..." : "Filter docs..."}
           />
 

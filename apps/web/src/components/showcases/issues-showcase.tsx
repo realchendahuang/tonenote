@@ -303,7 +303,8 @@ function buildIssueColumns(
       id: "status",
       accessorKey: "status",
       header: isZh ? "状态" : "Status",
-      size: 108,
+      size: 116,
+      minSize: 108,
       cell: (row) => (
         <span className="inline-flex items-center gap-1.5 text-xs text-[var(--tone-ink-secondary)]">
           <StatusIcon status={row.status} />
@@ -315,14 +316,16 @@ function buildIssueColumns(
       id: "priority",
       accessorKey: "priority",
       header: isZh ? "优先级" : "Priority",
-      size: 98,
+      size: 120,
+      minSize: 114,
       cell: (row) => <PriorityIndicator priority={row.priority} isZh={isZh} />,
     },
     {
       id: "label",
       accessorKey: "label",
       header: isZh ? "模块" : "Label",
-      size: 94,
+      size: 100,
+      minSize: 92,
       hideOnMobile: true,
       cell: (row) => (
         <span className="inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--tone-ink-secondary)]">
@@ -334,7 +337,8 @@ function buildIssueColumns(
       id: "assignee",
       accessorKey: "assignee",
       header: isZh ? "负责人" : "Assignee",
-      size: 124,
+      size: 128,
+      minSize: 116,
       hideOnMobile: true,
       cell: (row) => (
         <div className="flex items-center gap-2">
@@ -347,8 +351,8 @@ function buildIssueColumns(
       id: "cycle",
       accessorKey: "cycle",
       header: isZh ? "迭代" : "Cycle",
-      size: 80,
-      minSize: 72,
+      size: 100,
+      minSize: 96,
       align: "right",
       numeric: true,
       hideOnMobile: true,
@@ -588,7 +592,8 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
                 onClear={() => setSearchQuery("")}
                 placeholder={isZh ? "搜索议题..." : "Search issues..."}
                 aria-label={isZh ? "搜索议题" : "Search issues"}
-                className="h-8 text-xs"
+                style={{ borderRadius: "var(--tone-radius-md)" }}
+                className="h-8 rounded-[var(--tone-radius-md)] text-xs"
               />
             </div>
 
@@ -906,6 +911,8 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
               id="tone-issue-title"
               value={draftTitle}
               onChange={(e) => setDraftTitle(e.target.value)}
+              style={{ borderRadius: "var(--tone-radius-md)" }}
+              className="rounded-[var(--tone-radius-md)]"
               placeholder={
                 isZh
                   ? "例如：Webhook 投递队列补齐指数退避重试"
