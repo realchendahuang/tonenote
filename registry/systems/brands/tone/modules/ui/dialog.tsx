@@ -8,8 +8,8 @@ import { toneCn } from "../cn";
 import { triggerToneSound } from "../format";
 import { ToneGlassSurfaceContext } from "../glass";
 import {
-  TONE_Z_MODAL_BASE,
   TonePortal,
+  useModalStack,
   useToneBasePortal,
   useToneIsMobile,
   useToneLocale,
@@ -127,6 +127,7 @@ export interface ToneDialogProps {
   closeOnEscape?: boolean;
   closeDisabled?: boolean;
   ariaDescribedby?: string;
+  "aria-describedby"?: string;
   locale?: "zh" | "en";
   className?: string;
 }
@@ -199,6 +200,7 @@ export function ToneDialog({
   closeOnEscape = true,
   closeDisabled = false,
   ariaDescribedby,
+  "aria-describedby": ariaDescribedbyKebab,
   locale: localeProp,
   className = "",
 }: ToneDialogProps) {
@@ -220,7 +222,11 @@ export function ToneDialog({
   const titleId = title ? `${dialogId}-title` : undefined;
   const descriptionId = description ? `${dialogId}-desc` : undefined;
   const resolvedDescribedBy =
-    [ariaDescribedby, descriptionId].filter(Boolean).join(" ") || undefined;
+    [ariaDescribedbyKebab, ariaDescribedby, descriptionId].filter(Boolean).join(" ") || undefined;
+  const handleStackEscape = React.useCallback(() => {
+    if (closeOnEscape && !closeDisabled) onClose();
+  }, [closeOnEscape, closeDisabled, onClose]);
+  const { isTop, zIndex } = useModalStack(open && !useSheet, handleStackEscape, "modal");
 
   const widthClass: Record<ToneDialogMaxWidth, string> = {
     sm: "max-w-sm",
@@ -260,7 +266,7 @@ export function ToneDialog({
   );
 
   React.useEffect(() => {
-    if (!open || !closeOnEscape || closeDisabled) return;
+    if (!open || useSheet || !isTop || !closeOnEscape || closeDisabled) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey && e.key === ".") {
         e.preventDefault();
@@ -269,7 +275,7 @@ export function ToneDialog({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, closeOnEscape, closeDisabled, onClose]);
+  }, [open, useSheet, isTop, closeOnEscape, closeDisabled, onClose]);
 
   const resolveInitialFocus = React.useCallback((): HTMLElement | null => {
     const panel = panelRef.current;
@@ -292,7 +298,8 @@ export function ToneDialog({
         role={role}
         closeOnBackdropClick={closeOnBackdropClick && !closeDisabled}
         closeOnEscape={closeOnEscape && !closeDisabled}
-        ariaDescribedby={ariaDescribedby}
+        closeDisabled={closeDisabled}
+        ariaDescribedby={ariaDescribedbyKebab ?? ariaDescribedby}
         locale={locale}
         className={className}
       >
@@ -434,7 +441,7 @@ export function ToneDialog({
             style={{
               backgroundColor: "var(--tone-scrim)",
               fontFamily: "var(--tone-font-sans)",
-              zIndex: TONE_Z_MODAL_BASE,
+              zIndex,
             }}
             className="tone-modal-scrim fixed inset-0 flex items-center justify-center p-4 antialiased"
           >
@@ -491,7 +498,7 @@ export function ToneDialog({
                 onClick={closeOnBackdropClick && !closeDisabled ? onClose : undefined}
                 style={{
                   backgroundColor: "var(--tone-scrim)",
-                  zIndex: "var(--tone-z-modal, 50)",
+                  zIndex,
                 }}
                 className="tone-modal-scrim tone-popup-motion fixed inset-0"
               />
@@ -499,7 +506,7 @@ export function ToneDialog({
                 data-tone-glass-skip=""
                 style={{
                   fontFamily: "var(--tone-font-sans)",
-                  zIndex: "var(--tone-z-modal, 50)",
+                  zIndex,
                 }}
                 className="pointer-events-none fixed inset-0 flex items-center justify-center p-4 antialiased"
               >
@@ -562,7 +569,7 @@ export function ToneDialog({
               data-tone-glass-skip=""
               style={{
                 backgroundColor: "var(--tone-scrim)",
-                zIndex: "var(--tone-z-modal, 50)",
+                zIndex,
               }}
               className="tone-modal-scrim tone-popup-motion fixed inset-0"
             />
@@ -570,7 +577,7 @@ export function ToneDialog({
               data-tone-glass-skip=""
               style={{
                 fontFamily: "var(--tone-font-sans)",
-                zIndex: "var(--tone-z-modal, 50)",
+                zIndex,
               }}
               className="pointer-events-none fixed inset-0 flex items-center justify-center p-4 antialiased"
             >

@@ -174,6 +174,8 @@ export function ToneLightbox({
   React.useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
+      // Never hijack browser shortcuts such as Cmd/Ctrl+R (reload), Cmd/Ctrl+0/+/- (zoom), or Alt+Arrow.
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === "ArrowLeft") {
         e.preventDefault();
         goTo(safeIdx - 1);
@@ -226,9 +228,11 @@ export function ToneLightbox({
               zIndex,
               fontFamily: "var(--tone-font-sans)",
               backgroundColor: "color-mix(in srgb, var(--tone-neutral-950) 88%, transparent)",
+              backdropFilter: "blur(var(--tone-blur-edge-md, 16px))",
+              WebkitBackdropFilter: "blur(var(--tone-blur-edge-md, 16px))",
             }}
             className={toneCn(
-              "dark fixed inset-0 flex flex-col justify-between backdrop-blur-md outline-none select-none",
+              "dark fixed inset-0 flex flex-col justify-between outline-none select-none",
               className
             )}
           >
@@ -497,7 +501,7 @@ export function ToneLightbox({
 
               {showThumbnails && hasMultiple && (
                 <div
-                  role="tablist"
+                  role="group"
                   aria-label={isZh ? "缩略图列表" : "Thumbnails"}
                   className="tone-no-scrollbar flex max-w-full items-center gap-1.5 overflow-x-auto px-2 py-0.5"
                 >
@@ -507,8 +511,8 @@ export function ToneLightbox({
                       <button
                         key={`${idx}-${item.src}`}
                         type="button"
-                        role="tab"
-                        aria-selected={active}
+                        tabIndex={active ? 0 : -1}
+                        aria-current={active ? "true" : undefined}
                         aria-label={
                           item.title ?? (isZh ? `第 ${idx + 1} 张图片` : `Image ${idx + 1}`)
                         }

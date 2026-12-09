@@ -4,19 +4,22 @@ import { Toolbar as BaseToolbar } from "@base-ui/react/toolbar";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import type { ToneLocale } from "../format";
 import { ToneGlassSurfaceContext, resolveToneGlassOptics } from "../glass";
 import {
   TONE_EASE_OUT,
   TONE_REDUCED_TRANSITION,
   TONE_SPRING_TACTILE,
 } from "../motion-tokens";
-import { useReducedMotion } from "../portal";
+import { useReducedMotion, useToneLocale } from "../portal";
 
 export interface ToneToolbarProps {
   orientation?: "horizontal" | "vertical";
   disabled?: boolean;
   loopFocus?: boolean;
   ariaLabel?: string;
+  "aria-label"?: string;
+  locale?: ToneLocale;
   surface?: "solid" | "glass";
   frost?: number;
   glassTone?: "auto" | "light" | "dark";
@@ -33,7 +36,9 @@ export const ToneToolbar = React.forwardRef<HTMLDivElement, ToneToolbarProps>(fu
     orientation = "horizontal",
     disabled = false,
     loopFocus = true,
-    ariaLabel = "Toolbar",
+    ariaLabel,
+    "aria-label": ariaLabelAttr,
+    locale: localeProp,
     surface = "glass",
     frost,
     glassTone = "auto",
@@ -43,6 +48,9 @@ export const ToneToolbar = React.forwardRef<HTMLDivElement, ToneToolbarProps>(fu
   },
   ref
 ) {
+  const locale = useToneLocale(localeProp);
+  const isZh = locale === "zh";
+  const resolvedAriaLabel = ariaLabelAttr ?? ariaLabel ?? (isZh ? "工具栏" : "Toolbar");
   const isVertical = orientation === "vertical";
   const hasCustomOptics = frost !== undefined || glassTone !== "auto";
   const toolbarOptics = React.useMemo(
@@ -80,7 +88,7 @@ export const ToneToolbar = React.forwardRef<HTMLDivElement, ToneToolbarProps>(fu
             orientation={orientation}
             disabled={disabled}
             loopFocus={loopFocus}
-            aria-label={ariaLabel}
+            aria-label={resolvedAriaLabel}
             style={{ fontFamily: "var(--tone-font-sans)" }}
             className={toneCn(
               "relative z-10 inline-flex items-center gap-1",
@@ -100,7 +108,7 @@ export const ToneToolbar = React.forwardRef<HTMLDivElement, ToneToolbarProps>(fu
       orientation={orientation}
       disabled={disabled}
       loopFocus={loopFocus}
-      aria-label={ariaLabel}
+      aria-label={resolvedAriaLabel}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
         "inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1 shadow-[var(--tone-shadow-xs)]",
@@ -191,7 +199,7 @@ export const ToneToolbarButton = React.forwardRef<HTMLButtonElement, ToneToolbar
               className={toneCn(
                 "pointer-events-none absolute inset-0 rounded-[inherit]",
                 isSolid
-                  ? "bg-[var(--tone-primary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),var(--tone-shadow-xs)]"
+                  ? "bg-[var(--tone-primary)] shadow-[var(--tone-bevel-primary)]"
                   : "tone-glass-pill-active"
               )}
             />

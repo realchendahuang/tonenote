@@ -6,7 +6,8 @@ import { motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { TONE_ICON_STROKE } from "../icons";
-import { TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { useReducedMotion } from "../portal";
 
 export interface ToneAccordionItem {
   id: string;
@@ -44,6 +45,7 @@ export const ToneAccordion = React.forwardRef<HTMLDivElement, ToneAccordionProps
     },
     ref
   ) {
+  const reduced = useReducedMotion();
   const [uncontrolledIds, setUncontrolledIds] = React.useState<string[]>(() => [...defaultValue]);
   const isControlled = controlledValue !== undefined;
   const openIds = isControlled ? [...controlledValue] : uncontrolledIds;
@@ -97,7 +99,7 @@ export const ToneAccordion = React.forwardRef<HTMLDivElement, ToneAccordionProps
                     variant === "flush"
                       ? "-mx-2 w-[calc(100%+1rem)] rounded-[var(--tone-radius-md)] px-2 hover:bg-[var(--tone-bg-hover)]"
                       : isGlass
-                        ? "px-5 hover:bg-black/[0.03] dark:hover:bg-white/[0.05]"
+                        ? "px-5 hover:bg-[var(--tone-bg-hover)]"
                         : "px-4 hover:bg-[var(--tone-bg-hover)]",
                     item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                   )}
@@ -118,7 +120,7 @@ export const ToneAccordion = React.forwardRef<HTMLDivElement, ToneAccordionProps
                     )}
                     <motion.span
                       animate={{ rotate: isOpen ? 180 : 0 }}
-                      transition={TONE_SPRING_SNAPPY}
+                      transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
                       className="inline-flex text-[var(--tone-ink-muted)]"
                     >
                       <ChevronDown size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />

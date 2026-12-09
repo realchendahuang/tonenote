@@ -13,11 +13,17 @@ export interface ToneCardProps extends React.HTMLAttributes<HTMLDivElement> {
   radius?: ToneCardRadius;
   elevated?: boolean;
   interactive?: boolean;
-  /** Repaint WebGL2 backdrop every frame when animated content moves behind `variant="glass"`. */
+  /**
+   * @deprecated Legacy optical layer prop retained as a no-op for backward compatibility.
+   */
   live?: boolean;
-  /** Optional CSS selector for bounded backdrop sampling behind `variant="glass"`. */
+  /**
+   * @deprecated Legacy optical layer prop retained as a no-op for backward compatibility.
+   */
   backdrop?: string;
-  /** Optional React ref for bounded backdrop container behind `variant="glass"`. */
+  /**
+   * @deprecated Legacy optical layer prop retained as a no-op for backward compatibility.
+   */
   backdropRef?: React.RefObject<HTMLElement | null>;
 }
 
@@ -55,9 +61,9 @@ export const ToneCard = React.forwardRef<HTMLDivElement, ToneCardProps>(function
 
   const radiusVar =
     radius === "3xl"
-      ? "var(--tone-radius-xl)"
+      ? "calc(var(--tone-radius-xl) + 8px)"
       : radius === "2xl"
-        ? "var(--tone-radius-xl)"
+        ? "calc(var(--tone-radius-xl) + 4px)"
         : radius === "xl"
           ? "var(--tone-radius-xl)"
           : isGlass
@@ -66,9 +72,9 @@ export const ToneCard = React.forwardRef<HTMLDivElement, ToneCardProps>(function
 
   const radiusClass =
     radius === "3xl"
-      ? "rounded-[var(--tone-radius-xl)]"
+      ? "rounded-[calc(var(--tone-radius-xl)+8px)]"
       : radius === "2xl"
-        ? "rounded-[var(--tone-radius-xl)]"
+        ? "rounded-[calc(var(--tone-radius-xl)+4px)]"
         : radius === "xl"
           ? "rounded-[var(--tone-radius-xl)]"
           : isGlass

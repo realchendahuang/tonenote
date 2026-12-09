@@ -219,7 +219,10 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
 
     const triggerAnchorRef = React.useRef<HTMLDivElement | null>(null);
     const triggerBtnRef = React.useRef<HTMLButtonElement | null>(null);
-    const rowRefs = React.useRef<Record<string, HTMLButtonElement | null>>({});
+    const searchInputRef = React.useRef<HTMLInputElement | null>(null);
+    const rowRefs = React.useRef<Record<string, HTMLDivElement | null>>({});
+    const [focusedVal, setFocusedVal] = React.useState<string | null>(null);
+    const resolvedLabelledBy = ariaLabelledbyProp ?? field?.labelId;
 
     const nodeMap = React.useMemo(() => indexTreeSelectNodes(nodes), [nodes]);
     const trimmedQuery = query.trim().toLowerCase();
@@ -229,7 +232,15 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
     );
 
     const closeMenu = React.useCallback(() => setOpen(false), []);
-    const { zIndex } = useModalStack(open && !useSheet, closeMenu, "floating");
+    const closeAndRestoreFocus = React.useCallback(() => {
+      setOpen(false);
+      if (typeof window !== "undefined") {
+        window.requestAnimationFrame(() => {
+          triggerBtnRef.current?.focus();
+        });
+      }
+    }, []);
+    const { zIndex } = useModalStack(open && !useSheet, closeAndRestoreFocus, "floating");
     const { floatingRef, style: floatingStyle, actualPlacement } = useFloatingPosition(
       triggerAnchorRef,
       open && !useSheet,
@@ -276,6 +287,33 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
       return out;
     }, [filteredNodes, expanded, trimmedQuery]);
 
+    const tabStopVal = React.useMemo(() => {
+      if (focusedVal && visibleEntries.some((e) => e.node.value === focusedVal && !e.node.disabled)) {
+        return focusedVal;
+      }
+      const firstSelected = selectedValues.find((v) =>
+        visibleEntries.some((e) => e.node.value === v && !e.node.disabled)
+      );
+      if (firstSelected) return firstSelected;
+      return visibleEntries.find((e) => !e.node.disabled)?.node.value ?? null;
+    }, [focusedVal, selectedValues, visibleEntries]);
+
+    React.useEffect(() => {
+      if (!open || useSheet || typeof window === "undefined") return;
+      const rafId = window.requestAnimationFrame(() => {
+        if (searchable && searchInputRef.current) {
+          searchInputRef.current.focus();
+          return;
+        }
+        const firstEnabled = tabStopVal ?? visibleEntries.find((e) => !e.node.disabled)?.node.value;
+        if (firstEnabled) {
+          setFocusedVal(firstEnabled);
+          rowRefs.current[firstEnabled]?.focus();
+        }
+      });
+      return () => window.cancelAnimationFrame(rafId);
+    }, [open, useSheet, searchable]);
+
     const toggleExpand = (val: string) => {
       setExpanded((prev) => ({ ...prev, [val]: !prev[val] }));
     };
@@ -312,16 +350,26 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
       emitNext(multiple ? [] : "");
     };
 
+    const findNextEnabledIndex = (startIdx: number, delta: 1 | -1): number => {
+      let i = startIdx + delta;
+      while (i >= 0 && i < visibleEntries.length) {
+        if (!visibleEntries[i]?.node.disabled) return i;
+        i += delta;
+      }
+      return -1;
+    };
+
     const handleTreeKeyDown = (
-      e: React.KeyboardEvent<HTMLButtonElement>,
+      e: React.KeyboardEvent<HTMLDivElement>,
       node: ToneTreeSelectNode,
       parentValue: string | null
     ) => {
-      if (isImeComposing(e)) return;
+      if (e.target !== e.currentTarget || isImeComposing(e)) return;
       const idx = visibleEntries.findIndex((entry) => entry.node.value === node.value);
       if (idx < 0) return;
 
       const focusRow = (val: string) => {
+        setFocusedVal(val);
         rowRefs.current[val]?.focus();
       };
 
@@ -330,34 +378,43 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
 
       if (e.key === "ArrowDown") {
         e.preventDefault();
-        const next = visibleEntries[Math.min(visibleEntries.length - 1, idx + 1)];
-        if (next) focusRow(next.node.value);
+        const nextIdx = findNextEnabledIndex(idx, 1);
+        if (nextIdx >= 0) focusRow(visibleEntries[nextIdx]!.node.value);
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
-        const prev = visibleEntries[Math.max(0, idx - 1)];
-        if (prev) focusRow(prev.node.value);
+        const prevIdx = findNextEnabledIndex(idx, -1);
+        if (prevIdx >= 0) focusRow(visibleEntries[prevIdx]!.node.value);
       } else if (e.key === "Home") {
         e.preventDefault();
-        const first = visibleEntries[0];
+        const first = visibleEntries.find((entry) => !entry.node.disabled);
         if (first) focusRow(first.node.value);
       } else if (e.key === "End") {
         e.preventDefault();
-        const last = visibleEntries[visibleEntries.length - 1];
-        if (last) focusRow(last.node.value);
+        for (let i = visibleEntries.length - 1; i >= 0; i -= 1) {
+          if (!visibleEntries[i]?.node.disabled) {
+            focusRow(visibleEntries[i]!.node.value);
+            break;
+          }
+        }
       } else if (e.key === "ArrowRight" && hasKids) {
         e.preventDefault();
         if (!isOpen) {
           setExpanded((prev) => ({ ...prev, [node.value]: true }));
-        } else if (node.children?.[0]) {
-          focusRow(node.children[0].value);
+        } else {
+          const firstEnabledChild = node.children?.find((child) => !child.disabled);
+          if (firstEnabledChild) focusRow(firstEnabledChild.value);
         }
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
         if (hasKids && isOpen && trimmedQuery.length === 0) {
           setExpanded((prev) => ({ ...prev, [node.value]: false }));
         } else if (parentValue) {
-          focusRow(parentValue);
+          const parentEntry = visibleEntries.find((entry) => entry.node.value === parentValue);
+          if (parentEntry && !parentEntry.node.disabled) focusRow(parentValue);
         }
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        selectNode(node);
       }
     };
 
@@ -386,37 +443,52 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
         const isSelected = selectedValues.includes(node.value);
         const isBranchOnly = node.selectable === false;
 
+        const isTabStop = !node.disabled && node.value === tabStopVal;
+
         return (
           <div
             key={node.value}
+            ref={(el) => {
+              rowRefs.current[node.value] = el;
+            }}
             role="treeitem"
+            tabIndex={isTabStop ? 0 : -1}
             aria-expanded={hasKids ? isOpen : undefined}
             aria-selected={isBranchOnly ? undefined : isSelected}
             aria-disabled={node.disabled || undefined}
             aria-level={depth + 1}
+            onFocus={(e) => {
+              if (e.target === e.currentTarget) setFocusedVal(node.value);
+            }}
+            onKeyDown={(e) => handleTreeKeyDown(e, node, parentValue)}
+            className="outline-none"
           >
             <div
               style={{ paddingLeft: `${depth * (touch ? 18 : 14) + 6}px` }}
+              onClick={() => {
+                if (node.disabled) return;
+                setFocusedVal(node.value);
+                rowRefs.current[node.value]?.focus();
+                selectNode(node);
+              }}
               className={toneCn(
-                "flex items-center gap-1 rounded-[var(--tone-radius-sm)] pr-2 transition-colors duration-[var(--tone-dur-instant)]",
+                "tone-focus flex items-center gap-1 rounded-[var(--tone-radius-sm)] pr-2 transition-colors duration-[var(--tone-dur-instant)]",
                 isSelected
                   ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
                   : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
-                node.disabled && "opacity-45"
+                node.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
               )}
             >
               {hasKids ? (
-                <button
-                  type="button"
-                  tabIndex={-1}
-                  aria-label={isOpen ? (isZh ? "折叠" : "Collapse") : isZh ? "展开" : "Expand"}
+                <span
+                  aria-hidden="true"
                   onClick={(e) => {
                     e.stopPropagation();
                     triggerToneHaptic("selection");
                     toggleExpand(node.value);
                   }}
                   className={toneCn(
-                    "tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-active)] hover:text-[var(--tone-ink)]",
+                    "inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-active)] hover:text-[var(--tone-ink)]",
                     touch ? "h-8 w-8" : "h-5 w-5"
                   )}
                 >
@@ -429,25 +501,17 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                       isOpen && "rotate-90"
                     )}
                   />
-                </button>
+                </span>
               ) : (
                 <span aria-hidden="true" className={touch ? "inline-block w-8 shrink-0" : "inline-block w-5 shrink-0"} />
               )}
 
-              <button
-                ref={(el) => {
-                  rowRefs.current[node.value] = el;
-                }}
-                type="button"
-                disabled={node.disabled}
-                onKeyDown={(e) => handleTreeKeyDown(e, node, parentValue)}
-                onClick={() => selectNode(node)}
+              <div
                 className={toneCn(
-                  "tone-focus flex min-w-0 flex-1 items-center justify-between gap-2 text-left",
+                  "flex min-w-0 flex-1 items-center justify-between gap-2 text-left",
                   touch
                     ? "min-h-[44px] py-2 text-[length:var(--tone-text-base)]"
                     : "py-1.5 text-[length:var(--tone-text-sm)]",
-                  node.disabled ? "cursor-not-allowed" : "cursor-pointer",
                   isSelected && "font-medium text-[var(--tone-ink)]"
                 )}
               >
@@ -482,7 +546,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                     />
                   )}
                 </span>
-              </button>
+              </div>
             </div>
 
             {hasKids && isOpen && node.children && (
@@ -512,14 +576,20 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
               className="shrink-0 text-[var(--tone-ink-faint)]"
             />
             <input
+              ref={searchInputRef}
               type="text"
               value={query}
+              aria-label={resolvedSearchPlaceholder}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => {
                 if (isImeComposing(e)) return;
-                if (e.key === "ArrowDown" && visibleEntries[0]) {
-                  e.preventDefault();
-                  rowRefs.current[visibleEntries[0].node.value]?.focus();
+                if (e.key === "ArrowDown") {
+                  const firstEnabled = visibleEntries.find((entry) => !entry.node.disabled);
+                  if (firstEnabled) {
+                    e.preventDefault();
+                    setFocusedVal(firstEnabled.node.value);
+                    rowRefs.current[firstEnabled.node.value]?.focus();
+                  }
                 }
               }}
               placeholder={resolvedSearchPlaceholder}
@@ -638,8 +708,14 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
               aria-controls={open ? treeId : undefined}
               aria-invalid={hasError ? true : ariaInvalidProp}
               aria-describedby={describedBy}
-              aria-labelledby={ariaLabelledbyProp}
+              aria-labelledby={resolvedLabelledBy}
               aria-required={required || ariaRequiredProp || undefined}
+              onKeyDown={(e) => {
+                if (!disabled && !open && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+                  e.preventDefault();
+                  setOpen(true);
+                }
+              }}
               onClick={() => {
                 if (!disabled) setOpen((v) => !v);
               }}
@@ -668,10 +744,9 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
             {clearable && selectedValues.length > 0 && !disabled && (
               <button
                 type="button"
-                tabIndex={-1}
                 aria-label={isZh ? "清除选择" : "Clear selection"}
                 onClick={clearSelection}
-                className="inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-focus inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
                 <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </button>
@@ -702,7 +777,22 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
           <TonePortal anchorRef={triggerAnchorRef}>
             <AnimatePresence>
               {open && !disabled && (
-                <div ref={floatingRef} data-tone-glass-skip="" style={{ ...floatingStyle, zIndex }}>
+                <div
+                  ref={floatingRef}
+                  data-tone-glass-skip=""
+                  style={{ ...floatingStyle, zIndex }}
+                  onBlur={(e) => {
+                    const nextTarget = e.relatedTarget as Node | null;
+                    if (
+                      nextTarget &&
+                      (floatingRef.current?.contains(nextTarget) ||
+                        triggerAnchorRef.current?.contains(nextTarget))
+                    ) {
+                      return;
+                    }
+                    setOpen(false);
+                  }}
+                >
                   <motion.div
                     data-side={actualPlacement}
                     data-tone-glass-skip=""
@@ -904,9 +994,14 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
 
     const [open, setOpen] = React.useState(false);
     const [activePath, setActivePath] = React.useState<string[]>(committedPath);
+    const [focusedCell, setFocusedCell] = React.useState<{ col: number; value: string } | null>(
+      null
+    );
 
     const triggerAnchorRef = React.useRef<HTMLDivElement | null>(null);
     const triggerBtnRef = React.useRef<HTMLButtonElement | null>(null);
+    const cascaderOptionRefs = React.useRef<Record<string, HTMLButtonElement | null>>({});
+    const resolvedLabelledBy = ariaLabelledbyProp ?? field?.labelId;
 
     React.useEffect(() => {
       if (open) {
@@ -915,7 +1010,15 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
     }, [open]);
 
     const closeMenu = React.useCallback(() => setOpen(false), []);
-    const { zIndex } = useModalStack(open && !useSheet, closeMenu, "floating");
+    const closeAndRestoreFocus = React.useCallback(() => {
+      setOpen(false);
+      if (typeof window !== "undefined") {
+        window.requestAnimationFrame(() => {
+          triggerBtnRef.current?.focus();
+        });
+      }
+    }, []);
+    const { zIndex } = useModalStack(open && !useSheet, closeAndRestoreFocus, "floating");
     const { floatingRef, style: floatingStyle, actualPlacement } = useFloatingPosition(
       triggerAnchorRef,
       open && !useSheet,
@@ -947,6 +1050,83 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
       () => buildCascaderColumns(options, activePath),
       [options, activePath]
     );
+
+    const focusCascaderOption = React.useCallback((colIdx: number, val: string) => {
+      setFocusedCell({ col: colIdx, value: val });
+      if (typeof window !== "undefined") {
+        window.requestAnimationFrame(() => {
+          cascaderOptionRefs.current[`${colIdx}:${val}`]?.focus();
+        });
+      }
+    }, []);
+
+    React.useEffect(() => {
+      if (!open || useSheet || typeof window === "undefined") return;
+      const col0 = options;
+      const targetVal =
+        (committedPath[0] && col0.some((o) => o.value === committedPath[0] && !o.disabled)
+          ? committedPath[0]
+          : col0.find((o) => !o.disabled)?.value) ?? null;
+      if (targetVal) {
+        focusCascaderOption(0, targetVal);
+      }
+    }, [open, useSheet]);
+
+    const handleCascaderOptionKeyDown = (
+      e: React.KeyboardEvent<HTMLButtonElement>,
+      colIdx: number,
+      colOptions: ReadonlyArray<ToneCascaderOption>,
+      opt: ToneCascaderOption
+    ) => {
+      if (isImeComposing(e)) return;
+      const enabledOpts = colOptions.filter((o) => !o.disabled);
+      const pos = enabledOpts.findIndex((o) => o.value === opt.value);
+
+      if (e.key === "ArrowDown") {
+        if (enabledOpts.length === 0) return;
+        e.preventDefault();
+        const next = enabledOpts[(pos + 1) % enabledOpts.length];
+        if (next) focusCascaderOption(colIdx, next.value);
+      } else if (e.key === "ArrowUp") {
+        if (enabledOpts.length === 0) return;
+        e.preventDefault();
+        const prev = enabledOpts[(pos - 1 + enabledOpts.length) % enabledOpts.length];
+        if (prev) focusCascaderOption(colIdx, prev.value);
+      } else if (e.key === "Home") {
+        if (enabledOpts[0]) {
+          e.preventDefault();
+          focusCascaderOption(colIdx, enabledOpts[0].value);
+        }
+      } else if (e.key === "End") {
+        const last = enabledOpts[enabledOpts.length - 1];
+        if (last) {
+          e.preventDefault();
+          focusCascaderOption(colIdx, last.value);
+        }
+      } else if (e.key === "ArrowRight") {
+        const kids = opt.children?.filter((child) => !child.disabled);
+        if (kids && kids.length > 0 && !opt.disabled) {
+          e.preventDefault();
+          const nextPath = [...activePath.slice(0, colIdx), opt.value];
+          setActivePath(nextPath);
+          focusCascaderOption(colIdx + 1, kids[0]!.value);
+        }
+      } else if (e.key === "ArrowLeft" && colIdx > 0) {
+        e.preventDefault();
+        const parentVal = activePath[colIdx - 1];
+        const prevCol = columns[colIdx - 1] ?? [];
+        const fallback = prevCol.find((o) => !o.disabled)?.value;
+        const target = parentVal ?? fallback;
+        if (target) focusCascaderOption(colIdx - 1, target);
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        handleOptionSelect(colIdx, opt, false);
+        const kids = opt.children?.filter((child) => !child.disabled);
+        if (kids && kids.length > 0) {
+          focusCascaderOption(colIdx + 1, kids[0]!.value);
+        }
+      }
+    };
 
     const commitPath = (nextPath: string[], closeAfter: boolean) => {
       const resolvedOpts = resolveCascaderPathOptions(options, nextPath);
@@ -1056,8 +1236,14 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
             aria-controls={open ? panelId : undefined}
             aria-invalid={hasError ? true : ariaInvalidProp}
             aria-describedby={describedBy}
-            aria-labelledby={ariaLabelledbyProp}
+            aria-labelledby={resolvedLabelledBy}
             aria-required={required || ariaRequiredProp || undefined}
+            onKeyDown={(e) => {
+              if (!disabled && !open && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+                e.preventDefault();
+                setOpen(true);
+              }
+            }}
             onClick={() => {
               if (!disabled) setOpen((v) => !v);
             }}
@@ -1080,10 +1266,9 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
             {clearable && committedPath.length > 0 && !disabled && (
               <button
                 type="button"
-                tabIndex={-1}
                 aria-label={isZh ? "清除选择" : "Clear selection"}
                 onClick={handleClear}
-                className="inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-focus inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
                 <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </button>
@@ -1215,7 +1400,22 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
           <TonePortal anchorRef={triggerAnchorRef}>
             <AnimatePresence>
               {open && !disabled && (
-                <div ref={floatingRef} data-tone-glass-skip="" style={{ ...floatingStyle, zIndex }}>
+                <div
+                  ref={floatingRef}
+                  data-tone-glass-skip=""
+                  style={{ ...floatingStyle, zIndex }}
+                  onBlur={(e) => {
+                    const nextTarget = e.relatedTarget as Node | null;
+                    if (
+                      nextTarget &&
+                      (floatingRef.current?.contains(nextTarget) ||
+                        triggerAnchorRef.current?.contains(nextTarget))
+                    ) {
+                      return;
+                    }
+                    setOpen(false);
+                  }}
+                >
                   <motion.div
                     id={panelId}
                     data-side={actualPlacement}
@@ -1250,10 +1450,20 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                     <div className="relative z-10 overflow-x-auto rounded-[inherit]">
                       <ToneGlassSurfaceContext.Provider value={true}>
                         <div className="flex divide-x divide-[var(--tone-border-subtle)]">
-                        {columns.map((colOptions, colIdx) => (
+                        {columns.map((colOptions, colIdx) => {
+                          const colTabStop =
+                            focusedCell?.col === colIdx &&
+                            colOptions.some((o) => o.value === focusedCell.value && !o.disabled)
+                              ? focusedCell.value
+                              : activePath[colIdx] &&
+                                  colOptions.some((o) => o.value === activePath[colIdx] && !o.disabled)
+                                ? activePath[colIdx]
+                                : colOptions.find((o) => !o.disabled)?.value;
+                          return (
                           <motion.div
                             key={`col-${colIdx}-${activePath[colIdx - 1] ?? "root"}`}
                             role="listbox"
+                            aria-label={isZh ? `第 ${colIdx + 1} 级选项` : `Level ${colIdx + 1} options`}
                             initial={reduced ? false : { opacity: 0, x: 6 }}
                             animate={{ opacity: 1, x: 0 }}
                             transition={
@@ -1275,13 +1485,23 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                                   !hasKids &&
                                   committedPath.length === colIdx + 1 &&
                                   committedPath[colIdx] === opt.value;
+                                const isTabStop = !opt.disabled && opt.value === colTabStop;
                                 return (
                                   <button
                                     key={opt.value}
+                                    ref={(el) => {
+                                      cascaderOptionRefs.current[`${colIdx}:${opt.value}`] = el;
+                                    }}
                                     type="button"
                                     role="option"
+                                    tabIndex={isTabStop ? 0 : -1}
                                     aria-selected={isActive}
+                                    aria-expanded={hasKids ? isActive : undefined}
                                     disabled={opt.disabled}
+                                    onFocus={() => setFocusedCell({ col: colIdx, value: opt.value })}
+                                    onKeyDown={(e) =>
+                                      handleCascaderOptionKeyDown(e, colIdx, colOptions, opt)
+                                    }
                                     onMouseEnter={() => {
                                       if (expandTrigger === "hover" && hasKids && !opt.disabled) {
                                         handleOptionSelect(colIdx, opt, true);
@@ -1324,7 +1544,8 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                               })
                             )}
                           </motion.div>
-                        ))}
+                          );
+                        })}
                         </div>
                       </ToneGlassSurfaceContext.Provider>
                     </div>

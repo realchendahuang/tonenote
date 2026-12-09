@@ -5,9 +5,10 @@ import { Check, ChevronRight, Minus } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE, ToneIconFolder } from "../icons";
 import { TONE_EASE_DRAWER, TONE_EASE_OUT, TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { useReducedMotion } from "../portal";
+import { useReducedMotion, useToneLocale } from "../portal";
 
 /**
  * 6. ToneTreeView — General-purpose & IDE file tree with custom icons, controlled expansion,
@@ -24,7 +25,7 @@ export interface ToneTreeNode {
   children?: ReadonlyArray<ToneTreeNode>;
 }
 
-export interface ToneTreeViewProps {
+export interface ToneTreeViewProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "onSelect"> {
   nodes: ReadonlyArray<ToneTreeNode>;
   selectedId?: string;
   onSelect?: (id: string) => void;
@@ -44,6 +45,7 @@ export interface ToneTreeViewProps {
     node: ToneTreeNode,
     state: { isBranch: boolean; isOpen: boolean }
   ) => React.ReactNode;
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -57,21 +59,28 @@ function collectTreeDescendantIds(node: ToneTreeNode): string[] {
   return ids;
 }
 
-export function ToneTreeView({
-  nodes,
-  selectedId,
-  onSelect,
-  variant,
-  expandedIds: controlledExpandedIds,
-  defaultExpanded = [],
-  onExpandedChange,
-  checkable = false,
-  checkedIds: controlledCheckedIds,
-  defaultCheckedIds = [],
-  onCheckedChange,
-  renderIcon,
-  className = "",
-}: ToneTreeViewProps) {
+export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(function ToneTreeView(
+  {
+    nodes,
+    selectedId,
+    onSelect,
+    variant,
+    expandedIds: controlledExpandedIds,
+    defaultExpanded = [],
+    onExpandedChange,
+    checkable = false,
+    checkedIds: controlledCheckedIds,
+    defaultCheckedIds = [],
+    onCheckedChange,
+    renderIcon,
+    locale: localeProp,
+    className = "",
+    "aria-label": ariaLabelProp,
+    ...rest
+  },
+  ref
+) {
+  const isZh = useToneLocale(localeProp) === "zh";
   const reduced = useReducedMotion();
   const springTx = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
 
@@ -120,7 +129,8 @@ export function ToneTreeView({
   );
 
   const [hoveredId, setHoveredId] = React.useState<string | null>(null);
-  const itemRefs = React.useRef<Record<string, HTMLButtonElement | null>>({});
+  const [focusedId, setFocusedId] = React.useState<string | null>(selectedId ?? null);
+  const itemRefs = React.useRef<Record<string, HTMLDivElement | null>>({});
   const treeId = React.useId();
 
   const isBranchNode = (node: ToneTreeNode) =>
@@ -140,41 +150,67 @@ export function ToneTreeView({
     return out;
   }, [nodes, expandedSet]);
 
+  const tabStopId = React.useMemo(() => {
+    if (focusedId && visibleEntries.some((e) => e.node.id === focusedId && !e.node.disabled)) {
+      return focusedId;
+    }
+    if (selectedId && visibleEntries.some((e) => e.node.id === selectedId && !e.node.disabled)) {
+      return selectedId;
+    }
+    return visibleEntries.find((e) => !e.node.disabled)?.node.id ?? null;
+  }, [focusedId, selectedId, visibleEntries]);
+
+  const focusNode = React.useCallback((id: string) => {
+    setFocusedId(id);
+    itemRefs.current[id]?.focus();
+  }, []);
+
+  const findNextEnabledIndex = (startIdx: number, delta: 1 | -1): number => {
+    let i = startIdx + delta;
+    while (i >= 0 && i < visibleEntries.length) {
+      if (!visibleEntries[i]?.node.disabled) return i;
+      i += delta;
+    }
+    return -1;
+  };
+
   const handleTreeKeyDown = (
-    e: React.KeyboardEvent<HTMLButtonElement>,
+    e: React.KeyboardEvent<HTMLDivElement>,
     node: ToneTreeNode,
     parentId: string | null
   ) => {
+    if (e.target !== e.currentTarget) return;
     const idx = visibleEntries.findIndex((entry) => entry.node.id === node.id);
     if (idx < 0) return;
 
-    const focusNode = (id: string) => {
-      itemRefs.current[id]?.focus();
-    };
-
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      const next = visibleEntries[Math.min(visibleEntries.length - 1, idx + 1)];
-      if (next) focusNode(next.node.id);
+      const nextIdx = findNextEnabledIndex(idx, 1);
+      if (nextIdx >= 0) focusNode(visibleEntries[nextIdx]!.node.id);
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      const prev = visibleEntries[Math.max(0, idx - 1)];
-      if (prev) focusNode(prev.node.id);
+      const prevIdx = findNextEnabledIndex(idx, -1);
+      if (prevIdx >= 0) focusNode(visibleEntries[prevIdx]!.node.id);
     } else if (e.key === "Home") {
       e.preventDefault();
-      const first = visibleEntries[0];
+      const first = visibleEntries.find((entry) => !entry.node.disabled);
       if (first) focusNode(first.node.id);
     } else if (e.key === "End") {
       e.preventDefault();
-      const last = visibleEntries[visibleEntries.length - 1];
-      if (last) focusNode(last.node.id);
+      for (let i = visibleEntries.length - 1; i >= 0; i -= 1) {
+        if (!visibleEntries[i]?.node.disabled) {
+          focusNode(visibleEntries[i]!.node.id);
+          break;
+        }
+      }
     } else if (e.key === "ArrowRight") {
       if (isBranchNode(node)) {
         e.preventDefault();
         if (!expandedSet.has(node.id)) {
           setExpandedFor(node.id, true);
         } else if (node.children && node.children.length > 0) {
-          focusNode(node.children[0]!.id);
+          const firstChild = node.children.find((child) => !child.disabled);
+          if (firstChild) focusNode(firstChild.id);
         }
       }
     } else if (e.key === "ArrowLeft") {
@@ -182,8 +218,21 @@ export function ToneTreeView({
       if (isBranchNode(node) && expandedSet.has(node.id)) {
         setExpandedFor(node.id, false);
       } else if (parentId) {
-        focusNode(parentId);
+        const parentEntry = visibleEntries.find((entry) => entry.node.id === parentId);
+        if (parentEntry && !parentEntry.node.disabled) {
+          focusNode(parentId);
+        }
       }
+    } else if (e.key === " " && checkable) {
+      e.preventDefault();
+      toggleCheckNode(node);
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (node.disabled) return;
+      if (isBranchNode(node)) {
+        setExpandedFor(node.id, !expandedSet.has(node.id));
+      }
+      onSelect?.(node.id);
     }
   };
 
@@ -206,12 +255,19 @@ export function ToneTreeView({
         else if (count > 0) checkState = "indeterminate";
       }
 
+      const isTabStop = !node.disabled && node.id === tabStopId;
+
       return (
         <div
           key={node.id}
+          ref={(el) => {
+            itemRefs.current[node.id] = el;
+          }}
           role="treeitem"
+          tabIndex={isTabStop ? 0 : -1}
           aria-expanded={isBranch ? isOpen : undefined}
           aria-selected={isSelected}
+          aria-disabled={node.disabled || undefined}
           aria-checked={
             checkable
               ? checkState === "checked"
@@ -222,19 +278,20 @@ export function ToneTreeView({
               : undefined
           }
           aria-level={depth + 1}
+          onFocus={(e) => {
+            if (e.target === e.currentTarget) setFocusedId(node.id);
+          }}
+          onKeyDown={(e) => handleTreeKeyDown(e, node, parentId)}
+          className="outline-none"
         >
-          <button
-            ref={(el) => {
-              itemRefs.current[node.id] = el;
-            }}
-            type="button"
-            disabled={node.disabled}
+          <div
             onMouseEnter={() => {
               if (!node.disabled) setHoveredId(node.id);
             }}
-            onKeyDown={(e) => handleTreeKeyDown(e, node, parentId)}
             onClick={() => {
               if (node.disabled) return;
+              setFocusedId(node.id);
+              itemRefs.current[node.id]?.focus();
               if (isBranch) {
                 setExpandedFor(node.id, !isOpen);
               }
@@ -278,14 +335,7 @@ export function ToneTreeView({
 
               {checkable && (
                 <span
-                  role="checkbox"
-                  aria-checked={
-                    checkState === "checked"
-                      ? true
-                      : checkState === "indeterminate"
-                        ? "mixed"
-                        : false
-                  }
+                  aria-hidden="true"
                   onClick={(e) => {
                     e.stopPropagation();
                     toggleCheckNode(node);
@@ -337,7 +387,7 @@ export function ToneTreeView({
                 {node.badge}
               </span>
             )}
-          </button>
+          </div>
 
           <AnimatePresence initial={false}>
             {isBranch && isOpen && node.children && node.children.length > 0 && (
@@ -378,19 +428,33 @@ export function ToneTreeView({
   return (
     <LayoutGroup id={treeId}>
       <div
+        ref={ref}
         role="tree"
+        aria-label={
+          ariaLabelProp ??
+          (resolvedVariant === "files"
+            ? isZh
+              ? "文件树"
+              : "File tree"
+            : isZh
+              ? "树形列表"
+              : "Tree view")
+        }
         aria-multiselectable={checkable || undefined}
         onMouseLeave={() => setHoveredId(null)}
         className={toneCn(
           "space-y-0.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1.5",
           className
         )}
+        {...rest}
       >
         {renderNodes(nodes, 0, null)}
       </div>
     </LayoutGroup>
   );
-}
+});
+
+ToneTreeView.displayName = "ToneTreeView";
 
 export const TreeView = ToneTreeView;
 export type TreeNode = ToneTreeNode;

@@ -28,6 +28,7 @@ export interface ToneSelectProps {
   size?: "sm" | "md" | "lg";
   surface?: "default" | "subtle" | "ghost";
   ariaLabel?: string;
+  "aria-label"?: string;
   mobileSheet?: boolean;
   mobileTitle?: string;
   forceMobileSheet?: boolean;
@@ -54,6 +55,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
     size = "md",
     surface = "default",
     ariaLabel,
+    "aria-label": ariaLabelKebab,
     mobileSheet = true,
     mobileTitle,
     forceMobileSheet = false,
@@ -80,7 +82,16 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
   const effectiveRequired = Boolean(requiredProp ?? fieldCtx?.required);
   const inheritedError = fieldCtx ? null : formError;
   const resolvedPlaceholder = placeholder ?? (isZh ? "请选择..." : "Select...");
-  const resolvedAriaLabel = ariaLabel ?? (isZh ? "选择选项" : "Select option");
+  const explicitAriaLabel = ariaLabelKebab ?? ariaLabel;
+  const resolvedLabelledBy =
+    ariaLabelledbyProp ?? (!explicitAriaLabel ? fieldCtx?.labelId : undefined);
+  const resolvedAriaLabel =
+    explicitAriaLabel ??
+    (resolvedLabelledBy || fieldCtx?.hasLabel
+      ? undefined
+      : isZh
+        ? "选择选项"
+        : "Select option");
 
   const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue);
   const isControlled = controlledValue !== undefined;
@@ -210,8 +221,8 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
             aria-expanded={open}
             aria-haspopup="dialog"
             aria-controls={open ? listboxId : undefined}
-            aria-label={ariaLabelledbyProp && !ariaLabel ? undefined : resolvedAriaLabel}
-            aria-labelledby={ariaLabelledbyProp}
+            aria-label={resolvedAriaLabel}
+            aria-labelledby={resolvedLabelledBy}
             aria-describedby={describedBy}
             aria-invalid={hasError ? true : ariaInvalidProp}
             aria-required={effectiveRequired || ariaRequiredProp || undefined}
@@ -303,8 +314,8 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
               id={effectiveId}
               data-tone-glass-host={useGlassTrigger && !isFloatingTrigger ? "" : undefined}
               data-tone-glass-tier={useGlassTrigger && !isFloatingTrigger ? "lens" : undefined}
-              aria-label={ariaLabelledbyProp && !ariaLabel ? undefined : resolvedAriaLabel}
-              aria-labelledby={ariaLabelledbyProp}
+              aria-label={resolvedAriaLabel}
+              aria-labelledby={resolvedLabelledBy}
               aria-describedby={describedBy}
               aria-invalid={hasError ? true : ariaInvalidProp}
               aria-required={effectiveRequired || ariaRequiredProp || undefined}
@@ -398,7 +409,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
         </>
       )}
 
-      {errorMessage && (
+      {errorMessage && !fieldCtx?.errorMessage && (
         <p
           id={errorId}
           role="alert"

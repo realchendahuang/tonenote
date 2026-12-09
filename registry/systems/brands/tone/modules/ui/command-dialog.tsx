@@ -8,8 +8,15 @@ import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { ToneGlassSurfaceContext } from "../glass";
 import { TONE_ICON_STROKE, ToneIconSearch } from "../icons";
-import { TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { isImeComposing, TONE_Z_MODAL_BASE, TonePortal, useToneBasePortal, useToneLocale } from "../portal";
+import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import {
+  isImeComposing,
+  TonePortal,
+  useModalStack,
+  useReducedMotion,
+  useToneBasePortal,
+  useToneLocale,
+} from "../portal";
 import { ToneKbd } from "./kbd";
 
 export interface ToneCommandItem {
@@ -47,6 +54,7 @@ export function ToneCommandDialog({
   locale: localeProp,
   triggerSource = "pointer",
   placeholder,
+  className = "",
 }: {
   open: boolean;
   onClose: () => void;
@@ -54,15 +62,18 @@ export function ToneCommandDialog({
   locale?: ToneLocale;
   triggerSource?: "keyboard" | "pointer";
   placeholder?: string;
+  className?: string;
 }) {
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
-  const isInstant = triggerSource === "keyboard";
+  const reduced = useReducedMotion();
+  const isInstant = triggerSource === "keyboard" || reduced;
   const [query, setQuery] = React.useState("");
   const [activeIndex, setActiveIndex] = React.useState(0);
   const panelRef = React.useRef<HTMLDivElement | null>(null);
   const itemRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const portal = useToneBasePortal();
+  const { isTop, zIndex } = useModalStack(open, onClose, "modal");
 
   const grouped = React.useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -115,7 +126,7 @@ export function ToneCommandDialog({
   }, [open, safeIndex]);
 
   React.useEffect(() => {
-    if (!open) return;
+    if (!open || !isTop) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (isImeComposing(e)) return;
       if (grouped.flat.length === 0) return;
@@ -125,9 +136,28 @@ export function ToneCommandDialog({
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
         setActiveIndex((idx) => (idx - 1 + grouped.flat.length) % grouped.flat.length);
-      } else if (e.key === "Enter") {
+      } else if (e.key === "Home") {
         e.preventDefault();
-        const chosen = grouped.flat[safeIndex];
+        setActiveIndex(0);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        setActiveIndex(grouped.flat.length - 1);
+      } else if (e.key === "Enter") {
+        const activeEl = typeof document !== "undefined" ? document.activeElement : null;
+        if (
+          activeEl instanceof HTMLButtonElement &&
+          panelRef.current?.contains(activeEl) &&
+          !activeEl.hasAttribute("data-tone-cmd-option")
+        ) {
+          return;
+        }
+        e.preventDefault();
+        const focusedOptIdx =
+          activeEl instanceof HTMLElement && activeEl.hasAttribute("data-tone-cmd-option")
+            ? Number(activeEl.getAttribute("data-tone-cmd-index"))
+            : Number.NaN;
+        const targetIdx = Number.isFinite(focusedOptIdx) ? focusedOptIdx : safeIndex;
+        const chosen = grouped.flat[targetIdx];
         if (chosen) {
           chosen.onSelect?.();
           onClose();
@@ -136,9 +166,12 @@ export function ToneCommandDialog({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose, grouped.flat, safeIndex]);
+  }, [open, isTop, onClose, grouped.flat, safeIndex]);
 
   const cmdId = React.useId();
+  const listboxId = `${cmdId}-listbox`;
+  const activeOptionId = safeIndex >= 0 ? `${cmdId}-opt-${safeIndex}` : undefined;
+  const resolvedPlaceholder = placeholder ?? (isZh ? "搜索指令..." : "Search commands...");
   const indexMap = new Map<string, number>();
   grouped.flat.forEach((item, idx) => indexMap.set(item.id, idx));
 
@@ -153,9 +186,15 @@ export function ToneCommandDialog({
         />
         <input
           type="text"
+          role="combobox"
+          aria-expanded={open}
+          aria-autocomplete="list"
+          aria-controls={listboxId}
+          aria-activedescendant={activeOptionId}
+          aria-label={resolvedPlaceholder}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={placeholder ?? (isZh ? "搜索指令..." : "Search commands...")}
+          placeholder={resolvedPlaceholder}
           autoFocus
           className="w-full min-w-0 bg-transparent text-[16px] sm:text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)]"
         />
@@ -163,14 +202,19 @@ export function ToneCommandDialog({
       </div>
 
       <LayoutGroup id={cmdId}>
-        <div className="tone-scrollbar max-h-72 overflow-y-auto p-1.5">
+        <div
+          id={listboxId}
+          role="listbox"
+          aria-label={isZh ? "指令列表" : "Command list"}
+          className="tone-scrollbar max-h-72 overflow-y-auto p-1.5"
+        >
           {grouped.entries.length === 0 ? (
             <div className="py-10 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
               {isZh ? "未找到匹配的指令" : "No matching commands"}
             </div>
           ) : (
             grouped.entries.map((entry) => (
-              <div key={entry.group} className="mb-1.5 last:mb-0">
+              <div key={entry.group} role="group" aria-label={entry.group} className="mb-1.5 last:mb-0">
                 <div className="px-2.5 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]">
                   {entry.group}
                 </div>
@@ -180,11 +224,18 @@ export function ToneCommandDialog({
                   return (
                     <button
                       key={item.id}
+                      id={flatIdx >= 0 ? `${cmdId}-opt-${flatIdx}` : undefined}
                       ref={(el) => {
                         if (flatIdx >= 0) itemRefs.current[flatIdx] = el;
                       }}
                       type="button"
+                      role="option"
+                      tabIndex={-1}
+                      aria-selected={active}
+                      data-tone-cmd-option=""
+                      data-tone-cmd-index={flatIdx}
                       data-tone-glass-item=""
+                      onMouseDown={(e) => e.preventDefault()}
                       onMouseEnter={() => {
                         if (flatIdx >= 0) setActiveIndex(flatIdx);
                       }}
@@ -200,7 +251,7 @@ export function ToneCommandDialog({
                       {active && (
                         <motion.span
                           layoutId={`${cmdId}-active`}
-                          transition={TONE_SPRING_SNAPPY}
+                          transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
                           className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-control-track)]"
                         />
                       )}
@@ -272,7 +323,7 @@ export function ToneCommandDialog({
             style={{
               backgroundColor: "var(--tone-scrim)",
               fontFamily: "var(--tone-font-sans)",
-              zIndex: TONE_Z_MODAL_BASE,
+              zIndex,
             }}
             className="tone-modal-scrim fixed inset-0 flex items-start justify-center p-4 pt-16 antialiased sm:pt-24"
           >
@@ -285,7 +336,10 @@ export function ToneCommandDialog({
               data-tone-glass-preset="dialog"
               data-tone-glass-surface="true"
               onClick={(e) => e.stopPropagation()}
-              className="tone-glass-floating relative w-full max-w-lg overflow-visible rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] outline-none"
+              className={toneCn(
+                "tone-glass-floating relative w-full max-w-lg overflow-visible rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] outline-none",
+                className
+              )}
             >
               {commandBody}
             </div>
@@ -320,7 +374,7 @@ export function ToneCommandDialog({
               data-tone-glass-skip=""
               style={{
                 backgroundColor: "var(--tone-scrim)",
-                zIndex: "var(--tone-z-modal, 50)",
+                zIndex,
               }}
               className={toneCn(
                 "tone-modal-scrim fixed inset-0",
@@ -331,7 +385,7 @@ export function ToneCommandDialog({
               data-tone-glass-skip=""
               style={{
                 fontFamily: "var(--tone-font-sans)",
-                zIndex: "var(--tone-z-modal, 50)",
+                zIndex,
               }}
               className="pointer-events-none fixed inset-0 flex items-start justify-center p-4 pt-16 antialiased sm:pt-24"
             >
@@ -344,7 +398,8 @@ export function ToneCommandDialog({
                 data-tone-glass-surface="true"
                 className={toneCn(
                   "tone-glass-floating pointer-events-auto relative w-full max-w-lg overflow-visible rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] outline-none",
-                  !isInstant && "tone-dialog-motion"
+                  !isInstant && "tone-dialog-motion",
+                  className
                 )}
               >
                 <BaseDialog.Title className="sr-only">

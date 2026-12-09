@@ -6,9 +6,9 @@ import { AlertCircle } from "lucide-react";
 import { motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { triggerToneSound } from "../format";
+import { type ToneLocale, triggerToneSound } from "../format";
 import { TONE_REDUCED_TRANSITION, TONE_SPRING_TACTILE } from "../motion-tokens";
-import { triggerToneHaptic, useReducedMotion } from "../portal";
+import { triggerToneHaptic, useReducedMotion, useToneLocale } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
 
 export interface ToneRadioOption<T extends string = string> {
@@ -28,6 +28,8 @@ export interface ToneRadioGroupProps<T extends string = string> {
   variant?: "list" | "cards";
   orientation?: "vertical" | "horizontal";
   ariaLabel?: string;
+  "aria-label"?: string;
+  locale?: ToneLocale;
   haptic?: boolean;
   sound?: boolean;
   id?: string;
@@ -49,7 +51,9 @@ function ToneRadioGroupInner<T extends string = string>(
     options,
     variant = "list",
     orientation = "vertical",
-    ariaLabel = "Radio group",
+    ariaLabel,
+    "aria-label": ariaLabelAttr,
+    locale: localeProp,
     haptic = true,
     sound = true,
     id: idProp,
@@ -64,6 +68,8 @@ function ToneRadioGroupInner<T extends string = string>(
   }: ToneRadioGroupProps<T>,
   forwardedRef: React.ForwardedRef<HTMLDivElement>
 ) {
+  const locale = useToneLocale(localeProp);
+  const isZh = locale === "zh";
   const fieldCtx = useToneFieldContext();
   const reduced = useReducedMotion();
   const resolvedName = name ?? fieldCtx?.name;
@@ -91,18 +97,25 @@ function ToneRadioGroupInner<T extends string = string>(
       : error === false
         ? null
         : inheritedError;
+  const showInlineError = Boolean(errorMessage && errorMessage !== fieldCtx?.errorMessage);
+  const resolvedLabelledBy =
+    ariaLabelledbyProp ?? (fieldCtx?.hasLabel ? fieldCtx.labelId : undefined);
+  const explicitAriaLabel = ariaLabelAttr ?? ariaLabel;
+  const resolvedAriaLabel = resolvedLabelledBy
+    ? undefined
+    : (explicitAriaLabel ?? (isZh ? "单选组" : "Radio group"));
   const describedBy =
     [
       ariaDescribedbyProp,
       fieldCtx?.descriptionId,
       fieldCtx?.errorId,
-      errorMessage ? errorId : undefined,
+      showInlineError ? errorId : undefined,
     ]
       .filter(Boolean)
       .join(" ") || undefined;
 
   return (
-    <div className={toneCn("min-w-0", errorMessage && "space-y-1.5", className)}>
+    <div className={toneCn("min-w-0", showInlineError && "space-y-1.5", className)}>
       <BaseRadioGroup
         ref={forwardedRef}
         id={effectiveId}
@@ -118,8 +131,8 @@ function ToneRadioGroupInner<T extends string = string>(
             onValueChange?.(next as T);
           }
         }}
-        aria-label={ariaLabelledbyProp ? undefined : ariaLabel}
-        aria-labelledby={ariaLabelledbyProp}
+        aria-label={resolvedAriaLabel}
+        aria-labelledby={resolvedLabelledBy}
         aria-describedby={describedBy}
         aria-invalid={hasError ? true : ariaInvalidProp}
         className={toneCn(
@@ -252,7 +265,7 @@ function ToneRadioGroupInner<T extends string = string>(
           );
         })}
       </BaseRadioGroup>
-      {errorMessage && (
+      {showInlineError && (
         <p
           id={errorId}
           role="alert"

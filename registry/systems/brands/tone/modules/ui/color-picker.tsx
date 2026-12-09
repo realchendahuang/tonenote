@@ -399,22 +399,25 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
     const activeFormat = isFormatControlled ? controlledFormat : uncontrolledFormat;
 
     const isControlled = controlledValue !== undefined;
-    const [hsva, setHsva] = React.useState<ColorPickerHsva>(() => {
+    const [uncontrolledHsva, setUncontrolledHsva] = React.useState<ColorPickerHsva>(() => {
       const initial = parseColorPickerString(controlledValue ?? defaultValue);
       return initial ?? DEFAULT_COLOR_PICKER_HSVA;
     });
+    // Preserves high-precision HSVA (e.g. hue while saturation/value is 0) only while the
+    // controlled prop matches the value just emitted by the user.
+    const lastEmittedRef = React.useRef<{ value: string; hsva: ColorPickerHsva } | null>(null);
 
-    React.useEffect(() => {
-      if (!isControlled) return;
-      const parsed = parseColorPickerString(controlledValue);
-      if (parsed) {
-        setHsva((prev) => {
-          const prevOut = formatColorPickerOutput(prev, activeFormat, showAlpha);
-          if (prevOut.toLowerCase() === controlledValue.trim().toLowerCase()) return prev;
-          return parsed;
-        });
+    const hsva: ColorPickerHsva = React.useMemo(() => {
+      if (!isControlled) return uncontrolledHsva;
+      const trimmed = controlledValue.trim().toLowerCase();
+      if (
+        lastEmittedRef.current &&
+        lastEmittedRef.current.value.toLowerCase() === trimmed
+      ) {
+        return lastEmittedRef.current.hsva;
       }
-    }, [controlledValue, isControlled, activeFormat, showAlpha]);
+      return parseColorPickerString(controlledValue) ?? DEFAULT_COLOR_PICKER_HSVA;
+    }, [isControlled, controlledValue, uncontrolledHsva]);
 
     const formattedValue = React.useMemo(
       () => formatColorPickerOutput(hsva, activeFormat, showAlpha),
@@ -452,11 +455,15 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
           v: clampColorNum(next.v, 0, 100),
           a: showAlpha ? clampColorNum(next.a, 0, 1) : 1,
         };
-        setHsva(sanitized);
         const out = formatColorPickerOutput(sanitized, fmt, showAlpha);
+        if (!isControlled) {
+          setUncontrolledHsva(sanitized);
+        } else {
+          lastEmittedRef.current = { value: out, hsva: sanitized };
+        }
         onChange?.(out);
       },
-      [activeFormat, showAlpha, onChange]
+      [activeFormat, showAlpha, isControlled, onChange]
     );
 
     const switchFormat = (nextFmt: ToneColorFormat) => {
@@ -464,7 +471,6 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
       triggerToneHaptic("selection");
       if (!isFormatControlled) setUncontrolledFormat(nextFmt);
       onFormatChange?.(nextFmt);
-      onChange?.(formatColorPickerOutput(hsva, nextFmt, showAlpha));
     };
 
     const handleSvPointer = (clientX: number, clientY: number) => {
@@ -562,18 +568,28 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
       }
     };
 
+    const formatRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
+    const resolvedLabelledBy = ariaLabelledbyProp ?? (ariaLabelProp ? undefined : field?.labelId);
+
     const triggerButton = (
       <button
         ref={forwardedRef}
         id={id}
         type="button"
         disabled={disabled}
-        aria-label={ariaLabelProp ?? (isZh ? `选择颜色：${formattedValue}` : `Pick color: ${formattedValue}`)}
+        aria-label={
+          ariaLabelProp ??
+          (resolvedLabelledBy || field?.hasLabel
+            ? undefined
+            : isZh
+              ? `选择颜色：${formattedValue}`
+              : `Pick color: ${formattedValue}`)
+        }
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-invalid={hasError ? true : ariaInvalidProp}
         aria-describedby={describedBy}
-        aria-labelledby={ariaLabelledbyProp}
+        aria-labelledby={resolvedLabelledBy}
         aria-required={required || ariaRequiredProp || undefined}
         onClick={
           useSheet
@@ -671,6 +687,18 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
             } else if (e.key === "ArrowDown") {
               e.preventDefault();
               updateColor({ ...hsva, v: hsva.v - delta });
+            } else if (e.key === "Home") {
+              e.preventDefault();
+              updateColor({ ...hsva, s: 0 });
+            } else if (e.key === "End") {
+              e.preventDefault();
+              updateColor({ ...hsva, s: 100 });
+            } else if (e.key === "PageUp") {
+              e.preventDefault();
+              updateColor({ ...hsva, v: hsva.v + 15 });
+            } else if (e.key === "PageDown") {
+              e.preventDefault();
+              updateColor({ ...hsva, v: hsva.v - 15 });
             }
           }}
           style={{ backgroundColor: `hsl(${hsva.h} 100% 50%)` }}
@@ -738,12 +766,24 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
               onDragStart={(e) => e.preventDefault()}
               onKeyDown={(e) => {
                 const delta = e.shiftKey ? 1 : 10;
-                if (e.key === "ArrowLeft") {
+                if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
                   e.preventDefault();
                   updateColor({ ...hsva, h: hsva.h - delta });
-                } else if (e.key === "ArrowRight") {
+                } else if (e.key === "ArrowRight" || e.key === "ArrowUp") {
                   e.preventDefault();
                   updateColor({ ...hsva, h: hsva.h + delta });
+                } else if (e.key === "Home") {
+                  e.preventDefault();
+                  updateColor({ ...hsva, h: 0 });
+                } else if (e.key === "End") {
+                  e.preventDefault();
+                  updateColor({ ...hsva, h: 360 });
+                } else if (e.key === "PageUp") {
+                  e.preventDefault();
+                  updateColor({ ...hsva, h: hsva.h + 30 });
+                } else if (e.key === "PageDown") {
+                  e.preventDefault();
+                  updateColor({ ...hsva, h: hsva.h - 30 });
                 }
               }}
               style={{
@@ -798,12 +838,24 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                 onDragStart={(e) => e.preventDefault()}
                 onKeyDown={(e) => {
                   const delta = e.shiftKey ? 0.01 : 0.05;
-                  if (e.key === "ArrowLeft") {
+                  if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
                     e.preventDefault();
                     updateColor({ ...hsva, a: hsva.a - delta });
-                  } else if (e.key === "ArrowRight") {
+                  } else if (e.key === "ArrowRight" || e.key === "ArrowUp") {
                     e.preventDefault();
                     updateColor({ ...hsva, a: hsva.a + delta });
+                  } else if (e.key === "Home") {
+                    e.preventDefault();
+                    updateColor({ ...hsva, a: 0 });
+                  } else if (e.key === "End") {
+                    e.preventDefault();
+                    updateColor({ ...hsva, a: 1 });
+                  } else if (e.key === "PageUp") {
+                    e.preventDefault();
+                    updateColor({ ...hsva, a: hsva.a + 0.1 });
+                  } else if (e.key === "PageDown") {
+                    e.preventDefault();
+                    updateColor({ ...hsva, a: hsva.a - 0.1 });
                   }
                 }}
                 style={COLOR_PICKER_CHECKERBOARD_STYLE}
@@ -840,22 +892,43 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
           )}
         </div>
 
-        {/* Format tabs + monospace editable value + copy */}
+        {/* Format selector + monospace editable value + copy */}
         <div className="space-y-1.5">
           <div
-            role="tablist"
+            role="radiogroup"
             aria-label={isZh ? "颜色格式" : "Color format"}
             className="grid grid-cols-3 gap-0.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-1"
           >
-            {(["hex", "rgb", "oklch"] as const).map((fmt) => {
+            {(["hex", "rgb", "oklch"] as const).map((fmt, fmtIdx, fmtList) => {
               const active = activeFormat === fmt;
               return (
                 <button
                   key={fmt}
+                  ref={(el) => {
+                    formatRefs.current[fmtIdx] = el;
+                  }}
                   type="button"
-                  role="tab"
-                  aria-selected={active}
+                  role="radio"
+                  tabIndex={active ? 0 : -1}
+                  aria-checked={active}
                   onClick={() => switchFormat(fmt)}
+                  onKeyDown={(e) => {
+                    let nextIdx: number | null = null;
+                    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+                      nextIdx = (fmtIdx + 1) % fmtList.length;
+                    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+                      nextIdx = (fmtIdx - 1 + fmtList.length) % fmtList.length;
+                    } else if (e.key === "Home") {
+                      nextIdx = 0;
+                    } else if (e.key === "End") {
+                      nextIdx = fmtList.length - 1;
+                    }
+                    if (nextIdx !== null) {
+                      e.preventDefault();
+                      switchFormat(fmtList[nextIdx]!);
+                      formatRefs.current[nextIdx]?.focus();
+                    }
+                  }}
                   style={{ fontFamily: "var(--tone-font-mono)" }}
                   className={toneCn(
                     "tone-focus h-6 cursor-pointer rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-2xs)] font-semibold uppercase transition-colors",

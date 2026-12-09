@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertCircle, Eye, EyeOff, X } from "lucide-react";
-import { motion } from "motion/react";
+import { useAnimate } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { mergeRefs, useIsomorphicLayoutEffect, useReducedMotion, useToneLocale } from "../portal";
@@ -150,13 +150,20 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
             : "pr-9";
 
   const prevErrorRef = React.useRef(hasError);
-  const [shakeTick, setShakeTick] = React.useState(0);
+  const [shakeScope, animateShake] = useAnimate();
   React.useEffect(() => {
-    if (hasError && !prevErrorRef.current) {
-      setShakeTick((n) => n + 1);
-    }
+    const triggered = hasError && !prevErrorRef.current;
     prevErrorRef.current = hasError;
-  }, [hasError]);
+    if (!triggered || reduced || !shakeScope.current) return;
+    const controls = animateShake(
+      shakeScope.current,
+      { x: [0, -5, 5, -3.5, 3.5, 0] },
+      { duration: 0.34, ease: [0.22, 1, 0.36, 1] }
+    );
+    return () => {
+      controls.stop();
+    };
+  }, [hasError, reduced, shakeScope, animateShake]);
 
   const isGlassSurface = surface === "glass";
   const useGlassClearDrop = isGlassSurface && clearable && !togglePassword && !resolvedTrailing;
@@ -170,10 +177,8 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
 
   return (
     <div data-tone-input-root="" className={toneCn("w-full min-w-0 space-y-1", wrapperClassName)}>
-      <motion.div
-        key={shakeTick > 0 ? `shake-${shakeTick}` : undefined}
-        animate={shakeTick > 0 && !reduced ? { x: [0, -5, 5, -3.5, 3.5, 0] } : undefined}
-        transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+      <div
+        ref={shakeScope}
         data-tone-glass-host={isGlassSurface ? "" : undefined}
         className={toneCn(
           "relative flex h-full items-center",
@@ -295,8 +300,8 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
             {resolvedTrailing}
           </span>
         )}
-      </motion.div>
-      {errorMessage && (
+      </div>
+      {errorMessage && !fieldCtx?.errorMessage && (
         <p
           id={errorId}
           role="alert"

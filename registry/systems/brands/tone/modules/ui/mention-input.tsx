@@ -294,7 +294,8 @@ export const ToneMentionInput = React.forwardRef<
     left: number;
     top: number;
     flipped: boolean;
-  }>({ left: 0, top: 0, flipped: false });
+    maxHeight: number;
+  }>({ left: 0, top: 0, flipped: false, maxHeight: 224 });
 
   const setInputRef = React.useCallback(
     (node: HTMLTextAreaElement | HTMLInputElement | null) => {
@@ -332,16 +333,25 @@ export const ToneMentionInput = React.forwardRef<
     (el: HTMLInputElement | HTMLTextAreaElement, caretPos: number) => {
       if (typeof window === "undefined") return;
       const coords = measureMentionCaretCoords(el, caretPos);
-      const menuW = 264;
-      const menuH = 240;
+      const menuW = 272;
+      const headerChromeH = 34;
+      const idealListH = 224;
       const padding = 8;
       const left = Math.max(padding, Math.min(window.innerWidth - menuW - padding, coords.left));
-      const spaceBelow = window.innerHeight - (coords.top + coords.lineHeight) - padding;
-      const flipped = spaceBelow < menuH && coords.top > spaceBelow;
+      const spaceBelow = window.innerHeight - (coords.top + coords.lineHeight + 6) - padding;
+      const spaceAbove = coords.top - 6 - padding;
+      const flipped = spaceBelow < idealListH + headerChromeH && spaceAbove > spaceBelow;
+      const availableSpace = Math.max(96, flipped ? spaceAbove : spaceBelow);
+      const maxHeight = Math.min(idealListH, Math.max(88, availableSpace - headerChromeH));
       const top = flipped
-        ? Math.max(padding, coords.top - 6)
-        : Math.min(window.innerHeight - padding, coords.top + coords.lineHeight + 6);
-      setPopupPos({ left: Math.round(left), top: Math.round(top), flipped });
+        ? Math.max(padding + headerChromeH + maxHeight, coords.top - 6)
+        : Math.min(window.innerHeight - padding - headerChromeH - 88, coords.top + coords.lineHeight + 6);
+      setPopupPos({
+        left: Math.round(left),
+        top: Math.round(top),
+        flipped,
+        maxHeight: Math.round(maxHeight),
+      });
     },
     []
   );
@@ -378,6 +388,26 @@ export const ToneMentionInput = React.forwardRef<
     document.addEventListener("mousedown", onOutside);
     return () => document.removeEventListener("mousedown", onOutside);
   }, [popupOpen]);
+
+  React.useEffect(() => {
+    if (!popupOpen || !match || typeof window === "undefined") return;
+    let rafId: number | null = null;
+    const scheduleReposition = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        const el = inputElRef.current;
+        if (el) updatePopupCoords(el, match.start);
+      });
+    };
+    window.addEventListener("scroll", scheduleReposition, { capture: true, passive: true });
+    window.addEventListener("resize", scheduleReposition, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", scheduleReposition, true);
+      window.removeEventListener("resize", scheduleReposition);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, [popupOpen, match, updatePopupCoords]);
 
   const safeActiveIdx =
     suggestions.length > 0 ? Math.min(activeIdx, suggestions.length - 1) : -1;
@@ -501,6 +531,7 @@ export const ToneMentionInput = React.forwardRef<
     placeholder: resolvedPlaceholder,
     role: "combobox" as const,
     "aria-label": ariaLabelProp,
+    "aria-haspopup": "listbox" as const,
     "aria-expanded": popupOpen,
     "aria-autocomplete": "list" as const,
     "aria-controls": popupOpen ? listboxId : undefined,
@@ -508,10 +539,15 @@ export const ToneMentionInput = React.forwardRef<
       popupOpen && safeActiveIdx >= 0 ? `${listboxId}-opt-${safeActiveIdx}` : undefined,
     "aria-invalid": hasError ? true : ariaInvalidProp,
     "aria-describedby": describedBy,
-    "aria-labelledby": ariaLabelledbyProp,
+    "aria-labelledby": ariaLabelledbyProp ?? (ariaLabelProp ? undefined : field?.labelId),
     "aria-required": required || ariaRequiredProp || undefined,
     onChange: handleChange,
     onKeyDown: handleKeyDown,
+    onScroll: (e: React.UIEvent<HTMLTextAreaElement | HTMLInputElement>) => {
+      if (popupOpen && match) {
+        updatePopupCoords(e.currentTarget, match.start);
+      }
+    },
     onClick: (e: React.MouseEvent<HTMLTextAreaElement | HTMLInputElement>) => {
       evaluateCaret(activeValue, e.currentTarget);
     },
@@ -627,7 +663,9 @@ export const ToneMentionInput = React.forwardRef<
                   <div
                     id={listboxId}
                     role="listbox"
-                    className="tone-scrollbar max-h-56 space-y-0.5 overflow-y-auto p-1"
+                    aria-label={isZh ? "提及建议列表" : "Mention suggestions"}
+                    style={{ maxHeight: popupPos.maxHeight }}
+                    className="tone-scrollbar space-y-0.5 overflow-y-auto p-1"
                   >
                     {suggestions.length === 0 ? (
                       <div className="py-5 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">

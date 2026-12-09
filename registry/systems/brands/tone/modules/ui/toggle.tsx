@@ -109,8 +109,8 @@ export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(f
 
   const useSolidSurface = isSolid && variant !== "default";
   const backdropClass = useSolidSurface
-    ? "bg-[var(--tone-primary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_1px_3px_rgba(0,0,0,0.16)]"
-    : "bg-[var(--tone-bg-selected)] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_1px_2px_rgba(0,0,0,0.06)]";
+    ? "bg-[var(--tone-primary)] shadow-[var(--tone-bevel-primary)]"
+    : "bg-[var(--tone-bg-selected)] shadow-[var(--tone-control-thumb-shadow)]";
 
   return (
     <BaseToggle

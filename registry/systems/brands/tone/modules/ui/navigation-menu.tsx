@@ -5,10 +5,11 @@ import { ChevronDown } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import type { ToneLocale } from "../format";
 import { ToneGlassSurfaceContext } from "../glass";
 import { TONE_ICON_STROKE } from "../icons";
 import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { useReducedMotion, useToneBasePortal } from "../portal";
+import { useReducedMotion, useToneBasePortal, useToneLocale } from "../portal";
 
 export interface ToneNavigationLinkItem {
   title: string;
@@ -32,29 +33,40 @@ export interface ToneNavigationMenuItem {
 export interface ToneNavigationMenuProps {
   items: ReadonlyArray<ToneNavigationMenuItem>;
   ariaLabel?: string;
+  "aria-label"?: string;
+  locale?: ToneLocale;
   className?: string;
 }
 
 /**
  * Rich desktop navigation menu powered by `@base-ui/react/navigation-menu` with Liquid Glass dropdown panels.
  */
-export function ToneNavigationMenu({
-  items,
-  ariaLabel = "Main navigation",
-  className = "",
-}: ToneNavigationMenuProps) {
-  const navId = React.useId();
-  const reduced = useReducedMotion();
-  const springTx = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
-  const [hoveredId, setHoveredId] = React.useState<string | null>(null);
-  const portal = useToneBasePortal();
+export const ToneNavigationMenu = React.forwardRef<HTMLDivElement, ToneNavigationMenuProps>(
+  function ToneNavigationMenu(
+    {
+      items,
+      ariaLabel,
+      "aria-label": ariaLabelAttr,
+      locale: localeProp,
+      className = "",
+    },
+    ref
+  ) {
+    const locale = useToneLocale(localeProp);
+    const isZh = locale === "zh";
+    const resolvedAriaLabel = ariaLabelAttr ?? ariaLabel ?? (isZh ? "主导航" : "Main navigation");
+    const navId = React.useId();
+    const reduced = useReducedMotion();
+    const springTx = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
+    const [hoveredId, setHoveredId] = React.useState<string | null>(null);
+    const portal = useToneBasePortal();
 
-  return (
-    <LayoutGroup id={navId}>
-      <div className={toneCn("relative inline-flex", className)}>
-        <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
-        <BaseNavigationMenu.Root
-          aria-label={ariaLabel}
+    return (
+      <LayoutGroup id={navId}>
+        <div ref={ref} className={toneCn("relative inline-flex", className)}>
+          <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
+          <BaseNavigationMenu.Root
+            aria-label={resolvedAriaLabel}
           style={{ fontFamily: "var(--tone-font-sans)" }}
         >
           <BaseNavigationMenu.List
@@ -209,9 +221,12 @@ export function ToneNavigationMenu({
         </BaseNavigationMenu.Portal>
       </BaseNavigationMenu.Root>
     </div>
-    </LayoutGroup>
-  );
-}
+      </LayoutGroup>
+    );
+  }
+);
+
+ToneNavigationMenu.displayName = "ToneNavigationMenu";
 
 export const NavigationMenu = ToneNavigationMenu;
 export type NavigationMenuItem = ToneNavigationMenuItem;

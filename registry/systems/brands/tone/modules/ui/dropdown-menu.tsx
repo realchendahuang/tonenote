@@ -367,7 +367,14 @@ export function renderToneBaseMenuItems(
       >
         <span className="flex min-w-0 items-center gap-2">
           {item.icon && <span className="shrink-0 opacity-75">{item.icon}</span>}
-          <span className="truncate">{item.label}</span>
+          <span className="min-w-0">
+            <span className="block truncate">{item.label}</span>
+            {item.description && (
+              <span className="block truncate text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
+                {item.description}
+              </span>
+            )}
+          </span>
         </span>
         {item.shortcut && <ToneKbd>{item.shortcut}</ToneKbd>}
       </Menu.Item>
@@ -380,6 +387,9 @@ export function ToneDropdownMenu({
   items,
   align = "end",
   side = "bottom",
+  open: controlledOpen,
+  defaultOpen = false,
+  onOpenChange,
   mobileSheet = true,
   mobileTitle,
   forceMobileSheet = false,
@@ -390,6 +400,9 @@ export function ToneDropdownMenu({
   items: ReadonlyArray<ToneDropdownMenuItem>;
   align?: "start" | "end";
   side?: "bottom" | "top";
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
   mobileSheet?: boolean;
   mobileTitle?: string;
   forceMobileSheet?: boolean;
@@ -401,7 +414,16 @@ export function ToneDropdownMenu({
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
   const useSheet = Boolean(forceMobileSheet || (mobileSheet && isMobile));
-  const [sheetOpen, setSheetOpen] = React.useState(false);
+  const isControlled = controlledOpen !== undefined;
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
+  const resolvedOpen = isControlled ? controlledOpen : uncontrolledOpen;
+  const setOpen = React.useCallback(
+    (next: boolean) => {
+      if (!isControlled) setUncontrolledOpen(next);
+      onOpenChange?.(next);
+    },
+    [isControlled, onOpenChange]
+  );
   const triggerSpec = resolveBaseUiButtonTrigger(trigger);
 
   if (useSheet) {
@@ -410,18 +432,18 @@ export function ToneDropdownMenu({
           onClick: (e: React.MouseEvent) => {
             const orig = (trigger.props as { onClick?: React.MouseEventHandler }).onClick;
             orig?.(e);
-            if (!e.defaultPrevented) setSheetOpen(true);
+            if (!e.defaultPrevented) setOpen(true);
           },
         })
       : (
           <span
             role="button"
             tabIndex={0}
-            onClick={() => setSheetOpen(true)}
+            onClick={() => setOpen(true)}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
-                setSheetOpen(true);
+                setOpen(true);
               }
             }}
             className="inline-flex cursor-pointer"
@@ -435,12 +457,12 @@ export function ToneDropdownMenu({
         {wrappedTrigger}
         <ToneSheet
           side="bottom"
-          open={sheetOpen}
-          onClose={() => setSheetOpen(false)}
+          open={resolvedOpen}
+          onClose={() => setOpen(false)}
           title={mobileTitle}
           locale={locale}
         >
-          {renderToneMobileMenuSheetItems(items, () => setSheetOpen(false), isZh)}
+          {renderToneMobileMenuSheetItems(items, () => setOpen(false), isZh)}
         </ToneSheet>
       </span>
     );
@@ -449,7 +471,15 @@ export function ToneDropdownMenu({
   return (
     <span className={toneCn("inline-flex", className)}>
       <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
-      <Menu.Root modal={false}>
+      <Menu.Root
+        modal={false}
+        open={isControlled ? controlledOpen : undefined}
+        defaultOpen={defaultOpen}
+        onOpenChange={(next) => {
+          if (!isControlled) setUncontrolledOpen(next);
+          onOpenChange?.(next);
+        }}
+      >
         <Menu.Trigger render={triggerSpec.render} nativeButton={triggerSpec.nativeButton}>
           {triggerSpec.children}
         </Menu.Trigger>

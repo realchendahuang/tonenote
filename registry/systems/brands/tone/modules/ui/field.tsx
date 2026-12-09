@@ -16,6 +16,8 @@ export interface ToneFieldContextValue {
   id: string;
   controlId: string;
   name?: string;
+  labelId?: string;
+  hasLabel?: boolean;
   descriptionId?: string;
   errorId?: string;
   describedBy?: string;
@@ -70,6 +72,7 @@ export const ToneFieldLabel = React.forwardRef<HTMLLabelElement, ToneFieldLabelP
     return (
       <BaseField.Label
         ref={ref}
+        id={rest.id ?? field?.labelId}
         htmlFor={htmlFor ?? field?.controlId}
         style={{ fontFamily: "var(--tone-font-sans)", ...style }}
         className={toneCn(
@@ -237,6 +240,8 @@ export const ToneField = React.forwardRef<HTMLDivElement, ToneFieldProps>(functi
   const resolvedError = explicitError ?? (error === false ? null : formError);
   const isInvalid = Boolean(invalidProp ?? (Boolean(error) || Boolean(resolvedError)));
 
+  const hasLabel = label !== undefined && label !== null;
+  const labelId = hasLabel ? `${controlId}-label` : undefined;
   const descriptionId = description ? `${controlId}-desc` : undefined;
   const errorId = resolvedError ? `${controlId}-err` : undefined;
   const describedBy = [descriptionId, errorId].filter(Boolean).join(" ") || undefined;
@@ -246,6 +251,8 @@ export const ToneField = React.forwardRef<HTMLDivElement, ToneFieldProps>(functi
       id: controlId,
       controlId,
       name,
+      labelId,
+      hasLabel,
       descriptionId,
       errorId,
       describedBy,
@@ -254,7 +261,7 @@ export const ToneField = React.forwardRef<HTMLDivElement, ToneFieldProps>(functi
       disabled,
       required,
     }),
-    [controlId, name, descriptionId, errorId, describedBy, resolvedError, isInvalid, disabled, required]
+    [controlId, name, labelId, hasLabel, descriptionId, errorId, describedBy, resolvedError, isInvalid, disabled, required]
   );
 
   // Enhance a single direct child control (e.g. ToneSelect, ToneCombobox, ToneDatePicker) with

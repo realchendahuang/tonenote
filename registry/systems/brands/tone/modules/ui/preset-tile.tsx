@@ -3,13 +3,13 @@
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { triggerToneSound } from "../format";
+import { type ToneLocale, triggerToneSound } from "../format";
 import {
   TONE_EASE_OUT,
   TONE_REDUCED_TRANSITION,
   TONE_SPRING_TACTILE,
 } from "../motion-tokens";
-import { triggerToneHaptic, useReducedMotion } from "../portal";
+import { triggerToneHaptic, useReducedMotion, useToneLocale } from "../portal";
 
 const TonePresetTileGroupContext = React.createContext<string | null>(null);
 
@@ -105,7 +105,7 @@ export const TonePresetTile = React.forwardRef<HTMLButtonElement, TonePresetTile
                   : { opacity: 0, scale: 0.95, transition: { duration: 0.13, ease: TONE_EASE_OUT } }
               }
               transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_TACTILE}
-              className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[var(--tone-bg-surface)] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),var(--tone-shadow-sm)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),var(--tone-shadow-sm)]"
+              className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[var(--tone-bg-surface)] shadow-[var(--tone-control-thumb-shadow)]"
             />
           )}
         </AnimatePresence>
@@ -152,6 +152,7 @@ export interface TonePresetTileOption<T extends string> {
 }
 
 export interface TonePresetTileGroupProps<T extends string> {
+  ref?: React.Ref<HTMLDivElement>;
   options: ReadonlyArray<TonePresetTileOption<T>>;
   value: T;
   onValueChange: (value: T) => void;
@@ -160,6 +161,8 @@ export interface TonePresetTileGroupProps<T extends string> {
   haptic?: boolean;
   sound?: boolean;
   ariaLabel?: string;
+  "aria-label"?: string;
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -167,6 +170,7 @@ export interface TonePresetTileGroupProps<T extends string> {
  * Keyboard-roving radiogroup of tactile preset tiles (2–4 columns).
  */
 export function TonePresetTileGroup<T extends string>({
+  ref,
   options,
   value,
   onValueChange,
@@ -174,9 +178,14 @@ export function TonePresetTileGroup<T extends string>({
   tone = "neutral",
   haptic = true,
   sound = false,
-  ariaLabel = "Presets",
+  ariaLabel,
+  "aria-label": ariaLabelAttr,
+  locale: localeProp,
   className = "",
 }: TonePresetTileGroupProps<T>) {
+  const locale = useToneLocale(localeProp);
+  const isZh = locale === "zh";
+  const resolvedAriaLabel = ariaLabelAttr ?? ariaLabel ?? (isZh ? "预设" : "Presets");
   const refs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const enabledIndices = options
     .map((o, i) => (o.disabled ? -1 : i))
@@ -221,8 +230,9 @@ export function TonePresetTileGroup<T extends string>({
     <LayoutGroup id={groupId}>
       <TonePresetTileGroupContext.Provider value={`${groupId}-active`}>
         <div
+          ref={ref}
           role="radiogroup"
-          aria-label={ariaLabel}
+          aria-label={resolvedAriaLabel}
           className={toneCn("grid gap-2", gridColsClass, className)}
         >
           {options.map((opt, idx) => {

@@ -3,7 +3,8 @@
 import { Meter as BaseMeter } from "@base-ui/react/meter";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { useReducedMotion } from "../portal";
+import type { ToneLocale } from "../format";
+import { useReducedMotion, useToneLocale } from "../portal";
 import { ToneRollingNumber } from "./rolling-number";
 
 export type ToneMeterTone = "neutral" | "accent" | "success" | "warning" | "danger" | "auto";
@@ -30,6 +31,8 @@ export interface ToneMeterProps {
   /** Optional threshold ticks (e.g. warning at 70%, hard quota at 90%) rendered with precision markers. */
   thresholds?: ReadonlyArray<ToneMeterThreshold>;
   ariaLabel?: string;
+  "aria-label"?: string;
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -51,10 +54,14 @@ export const ToneMeter = React.forwardRef<HTMLDivElement, ToneMeterProps>(functi
     segments,
     thresholds,
     ariaLabel,
+    "aria-label": ariaLabelAttr,
+    locale: localeProp,
     className = "",
   },
   ref
 ) {
+  const locale = useToneLocale(localeProp);
+  const isZh = locale === "zh";
   const reduced = useReducedMotion();
   const safeSpan = max > min ? max - min : 100;
   const clamped = Math.min(max, Math.max(min, value));
@@ -101,7 +108,7 @@ export const ToneMeter = React.forwardRef<HTMLDivElement, ToneMeterProps>(functi
       min={min}
       max={max}
       format={format}
-      aria-label={!label ? (ariaLabel ?? "Meter") : undefined}
+      aria-label={!label ? (ariaLabelAttr ?? ariaLabel ?? (isZh ? "仪表" : "Meter")) : undefined}
       style={{ fontFamily: "var(--tone-font-sans)" }}
       className={toneCn("w-full min-w-0 space-y-1.5", className)}
     >

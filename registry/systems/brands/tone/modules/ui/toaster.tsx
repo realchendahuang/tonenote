@@ -2,7 +2,8 @@
 
 import { Loader2, X } from "lucide-react";
 import * as React from "react";
-import { triggerToneSound } from "../format";
+import { toneCn } from "../cn";
+import { type ToneLocale, triggerToneSound } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { TonePortal, useIsomorphicLayoutEffect, useToneLocale } from "../portal";
 
@@ -113,7 +114,18 @@ function createToneToastStore() {
 
   const add = (item: Omit<ToneToastItem, "id">): string => {
     const id = `tone-t-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-    toasts = [{ ...item, id, mounted: false, removing: false }, ...toasts].slice(0, 6);
+    const nextList = [{ ...item, id, mounted: false, removing: false }, ...toasts];
+    if (nextList.length > 6) {
+      for (const evicted of nextList.slice(6)) {
+        clearTimer(evicted.id);
+        const rt = removeTimers.get(evicted.id);
+        if (rt !== undefined && typeof window !== "undefined") {
+          window.clearTimeout(rt);
+        }
+        removeTimers.delete(evicted.id);
+      }
+    }
+    toasts = nextList.slice(0, 6);
     playToastCue(item.tone, item.sound, item.loading);
     emit();
     if (typeof window !== "undefined") {
@@ -318,6 +330,7 @@ function ToneToastRow({
   expanded,
   isTop,
   isLeft,
+  locale,
   onMeasure,
   onDismiss,
 }: {
@@ -327,10 +340,11 @@ function ToneToastRow({
   expanded: boolean;
   isTop: boolean;
   isLeft: boolean;
+  locale?: ToneLocale;
   onMeasure: (id: string, height: number) => void;
   onDismiss: (id: string) => void;
 }) {
-  const isZh = useToneLocale() === "zh";
+  const isZh = useToneLocale(locale) === "zh";
   const ref = React.useRef<HTMLDivElement | null>(null);
   const dragRef = React.useRef<{
     pointerId: number;
@@ -405,10 +419,14 @@ function ToneToastRow({
       : {}),
   } as React.CSSProperties;
 
+  const isAlert = item.tone === "destructive";
+
   return (
     <div
       ref={ref}
-      role="status"
+      role={isAlert ? "alert" : "status"}
+      aria-live={isAlert ? "assertive" : "polite"}
+      aria-atomic="true"
       data-tone-glass-skip=""
       data-mounted={item.mounted ? "true" : "false"}
       data-expanded={expanded ? "true" : "false"}
@@ -572,10 +590,16 @@ const TONE_TOAST_POSITION_CLASS: Record<Exclude<ToneToastPosition, "inline">, st
 export function ToneToaster({
   children,
   position = "bottom-right",
+  locale: localeProp,
+  className = "",
 }: {
   children?: React.ReactNode;
   position?: ToneToastPosition;
+  locale?: ToneLocale;
+  className?: string;
 }) {
+  const locale = useToneLocale(localeProp);
+  const isZh = locale === "zh";
   const localStoreRef = React.useRef<ReturnType<typeof createToneToastStore> | null>(null);
   if (position === "inline" && !localStoreRef.current) {
     localStoreRef.current = createToneToastStore();
@@ -599,6 +623,22 @@ export function ToneToaster({
       localStoreRef.current?.cleanup();
     };
   }, [position]);
+
+  React.useEffect(() => {
+    setHeights((prev) => {
+      const activeIds = new Set(toasts.map((t) => t.id));
+      let changed = false;
+      const next: Record<string, number> = {};
+      for (const key of Object.keys(prev)) {
+        if (activeIds.has(key)) {
+          next[key] = prev[key]!;
+        } else {
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [toasts]);
 
   const dismiss = React.useCallback((id: string) => store.dismiss(id), [store]);
   const toast = React.useCallback((item: Omit<ToneToastItem, "id">) => store.add(item), [store]);
@@ -677,6 +717,7 @@ export function ToneToaster({
           expanded={expanded}
           isTop={isTop}
           isLeft={isLeft}
+          locale={locale}
           onMeasure={handleMeasure}
           onDismiss={dismiss}
         />
@@ -684,21 +725,37 @@ export function ToneToaster({
     </div>
   );
 
+  // Keep live region containers permanently mounted so assistive technologies register them
+  // before the first toast arrives (preventing dropped initial announcements).
   return (
     <ToastContext.Provider value={ctxValue}>
       {children}
-      {toasts.length > 0 &&
-        (position === "inline" ? (
-          stackEl
-        ) : (
-          <TonePortal>
-            <div
-              className={`fixed z-[var(--tone-z-toast)] w-[min(340px,calc(100vw-2rem))] ${TONE_TOAST_POSITION_CLASS[position]}`}
-            >
-              {stackEl}
-            </div>
-          </TonePortal>
-        ))}
+      {position === "inline" ? (
+        <div
+          role="region"
+          aria-label={isZh ? "通知消息" : "Notifications"}
+          aria-live="polite"
+          className={toneCn(toasts.length === 0 && "sr-only", className)}
+        >
+          {toasts.length > 0 ? stackEl : null}
+        </div>
+      ) : (
+        <TonePortal>
+          <div
+            role="region"
+            aria-label={isZh ? "通知消息" : "Notifications"}
+            aria-live="polite"
+            className={toneCn(
+              "fixed z-[var(--tone-z-toast)] w-[min(340px,calc(100vw-2rem))]",
+              TONE_TOAST_POSITION_CLASS[position],
+              toasts.length === 0 && "pointer-events-none h-0 overflow-hidden",
+              className
+            )}
+          >
+            {toasts.length > 0 ? stackEl : null}
+          </div>
+        </TonePortal>
+      )}
     </ToastContext.Provider>
   );
 }

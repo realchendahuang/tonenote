@@ -3,9 +3,9 @@
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { triggerToneSound } from "../format";
+import { type ToneLocale, triggerToneSound } from "../format";
 import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { triggerToneHaptic, useReducedMotion } from "../portal";
+import { triggerToneHaptic, useReducedMotion, useToneLocale } from "../portal";
 
 export interface ToneSegmentedOption<T extends string> {
   value: T;
@@ -15,8 +15,10 @@ export interface ToneSegmentedOption<T extends string> {
 }
 
 export function ToneSegmentedControl<T extends string>({
+  ref,
   options,
-  value,
+  value: controlledValue,
+  defaultValue,
   onChange,
   size = "sm",
   surface = "glass",
@@ -27,32 +29,57 @@ export function ToneSegmentedControl<T extends string>({
   glassTone: _glassTone = "auto",
   haptic = true,
   sound = true,
-  ariaLabel = "Segmented control",
+  ariaLabel,
+  "aria-label": ariaLabelAttr,
+  locale: localeProp,
   className = "",
 }: {
+  ref?: React.Ref<HTMLDivElement>;
   options: ReadonlyArray<ToneSegmentedOption<T>>;
-  value: T;
-  onChange: (value: T) => void;
+  value?: T;
+  defaultValue?: T;
+  onChange?: (value: T) => void;
   size?: "sm" | "md";
+  /** @deprecated Retained as a no-op for backward compatibility. */
   surface?: "default" | "glass";
   appearance?: "surface" | "solid";
-  /** Corner geometry: unified concentric Apple G² continuous corners (`md` 10px tray + `p-1` 4px + `sm` 6px thumb). */
+  /** Corner geometry: concentric continuous corners (`default`) or full pill (`pill`). */
   rounded?: "default" | "pill";
   fullWidth?: boolean;
+  /** @deprecated Retained as a no-op for backward compatibility. */
   frost?: number;
+  /** @deprecated Retained as a no-op for backward compatibility. */
   glassTone?: "auto" | "light" | "dark";
   haptic?: boolean;
   sound?: boolean;
   ariaLabel?: string;
+  "aria-label"?: string;
+  locale?: ToneLocale;
   className?: string;
 }) {
   void _frost;
   void _glassTone;
+  void surface;
+  const locale = useToneLocale(localeProp);
+  const isZh = locale === "zh";
+  const resolvedAriaLabel = ariaLabelAttr ?? ariaLabel ?? (isZh ? "分段控制" : "Segmented control");
   const segId = React.useId();
   const reduced = useReducedMotion();
-  void surface;
-  void rounded;
   const isSolid = appearance === "solid";
+  const isPill = rounded === "pill";
+  const trackRadiusClass = isPill
+    ? "rounded-[var(--tone-radius-pill)]"
+    : "rounded-[var(--tone-radius-md)]";
+  const itemRadiusClass = isPill
+    ? "rounded-[var(--tone-radius-pill)]"
+    : "rounded-[var(--tone-radius-sm)]";
+
+  const isControlled = controlledValue !== undefined;
+  const [uncontrolledValue, setUncontrolledValue] = React.useState<T | undefined>(
+    () => defaultValue ?? options[0]?.value
+  );
+  const value = isControlled ? controlledValue : (uncontrolledValue ?? options[0]?.value);
+
   const [hoveredVal, setHoveredVal] = React.useState<string | null>(null);
   const tabRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const selectValue = (nextVal: T) => {
@@ -60,7 +87,8 @@ export function ToneSegmentedControl<T extends string>({
       if (haptic) triggerToneHaptic("selection");
       if (sound) triggerToneSound("tick");
     }
-    onChange(nextVal);
+    if (!isControlled) setUncontrolledValue(nextVal);
+    onChange?.(nextVal);
   };
   const springTx = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
   const padClass =
@@ -99,7 +127,7 @@ export function ToneSegmentedControl<T extends string>({
   const hasActive = options.some((o) => o.value === value && !o.disabled);
   const firstEnabledIdx = enabledIndices[0] ?? 0;
 
-  const tabButtons = options.map((opt, idx) => {
+  const radioButtons = options.map((opt, idx) => {
     const active = opt.value === value;
     const hovered = hoveredVal === opt.value && !active && !opt.disabled;
     const isFocusable = active || (!hasActive && idx === firstEnabledIdx);
@@ -110,10 +138,10 @@ export function ToneSegmentedControl<T extends string>({
           tabRefs.current[idx] = el;
         }}
         type="button"
-        role="tab"
+        role="radio"
         tabIndex={opt.disabled ? -1 : isFocusable ? 0 : -1}
         disabled={opt.disabled}
-        aria-selected={active}
+        aria-checked={active}
         onMouseEnter={() => {
           if (!opt.disabled) setHoveredVal(opt.value);
         }}
@@ -122,7 +150,8 @@ export function ToneSegmentedControl<T extends string>({
           if (!opt.disabled) selectValue(opt.value);
         }}
         className={toneCn(
-          "tone-focus relative inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+          "tone-focus relative inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+          itemRadiusClass,
           fullWidth && "min-w-0 flex-1",
           active
             ? isSolid
@@ -138,7 +167,10 @@ export function ToneSegmentedControl<T extends string>({
             layoutId={`${segId}-hover`}
             layoutDependency={hoveredVal}
             transition={springTx}
-            className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)]"
+            className={toneCn(
+              "pointer-events-none absolute inset-0 bg-[var(--tone-bg-hover)]",
+              itemRadiusClass
+            )}
           />
         )}
         {active && (
@@ -150,7 +182,8 @@ export function ToneSegmentedControl<T extends string>({
             data-tone-glass-highlight=""
             aria-hidden="true"
             className={toneCn(
-              "pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)]",
+              "pointer-events-none absolute inset-0",
+              itemRadiusClass,
               isSolid
                 ? "bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]"
                 : "tone-glass-pill-active bg-[var(--tone-control-thumb)]"
@@ -168,18 +201,20 @@ export function ToneSegmentedControl<T extends string>({
   return (
     <LayoutGroup id={segId}>
       <div
-        role="tablist"
-        aria-label={ariaLabel}
+        ref={ref}
+        role="radiogroup"
+        aria-label={resolvedAriaLabel}
         data-tone-glass-host=""
         onMouseLeave={() => setHoveredVal(null)}
         style={{ fontFamily: "var(--tone-font-sans)" }}
         className={toneCn(
-          "relative max-w-full items-center gap-0.5 overflow-visible rounded-[var(--tone-radius-md)] bg-[var(--tone-control-track)] p-1 select-none",
+          "relative max-w-full items-center gap-0.5 overflow-visible bg-[var(--tone-control-track)] p-1 select-none",
+          trackRadiusClass,
           fullWidth ? "flex w-full" : "inline-flex",
           className
         )}
       >
-        {tabButtons}
+        {radioButtons}
       </div>
     </LayoutGroup>
   );

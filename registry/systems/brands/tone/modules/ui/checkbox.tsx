@@ -4,9 +4,9 @@ import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 import { motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { triggerToneSound } from "../format";
+import { type ToneLocale, triggerToneSound } from "../format";
 import { TONE_EASE_OUT, TONE_REDUCED_TRANSITION } from "../motion-tokens";
-import { triggerToneHaptic, useReducedMotion } from "../portal";
+import { triggerToneHaptic, useReducedMotion, useToneLocale } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
 
 export interface ToneCheckboxProps {
@@ -23,10 +23,12 @@ export interface ToneCheckboxProps {
   haptic?: boolean;
   sound?: boolean;
   ariaLabel?: string;
+  "aria-label"?: string;
   id?: string;
   name?: string;
   value?: string;
   required?: boolean;
+  locale?: ToneLocale;
   "aria-invalid"?: React.AriaAttributes["aria-invalid"];
   "aria-describedby"?: string;
   "aria-labelledby"?: string;
@@ -47,10 +49,12 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
       haptic = true,
       sound = true,
       ariaLabel,
+      "aria-label": ariaLabelKebab,
       id: idProp,
       name,
       value,
       required: requiredProp,
+      locale: localeProp,
       "aria-invalid": ariaInvalidProp,
       "aria-describedby": ariaDescribedbyProp,
       "aria-labelledby": ariaLabelledbyProp,
@@ -58,8 +62,16 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
     },
     forwardedRef
   ) {
+    const isZh = useToneLocale(localeProp) === "zh";
     const fieldCtx = useToneFieldContext();
     const reduced = useReducedMotion();
+    const explicitAriaLabel = ariaLabelKebab ?? ariaLabel;
+    const resolvedLabelledBy =
+      ariaLabelledbyProp ?? (!label && !explicitAriaLabel ? fieldCtx?.labelId : undefined);
+    const resolvedAriaLabel =
+      explicitAriaLabel ??
+      label ??
+      (resolvedLabelledBy || fieldCtx?.hasLabel ? undefined : isZh ? "复选框" : "Checkbox");
     const resolvedName = name ?? fieldCtx?.name;
     const formError = useToneFormError(resolvedName);
     const autoId = React.useId();
@@ -96,10 +108,10 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
         checked={isChecked}
         indeterminate={isIndeterminate}
         disabled={effectiveDisabled}
-        aria-label={ariaLabel ?? label ?? "Checkbox"}
+        aria-label={resolvedAriaLabel}
         aria-invalid={hasError || undefined}
         aria-describedby={describedBy}
-        aria-labelledby={ariaLabelledbyProp}
+        aria-labelledby={resolvedLabelledBy}
         onCheckedChange={(next) => {
           if (effectiveDisabled) return;
           if (haptic) triggerToneHaptic("selection");
@@ -121,7 +133,7 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
         className={toneCn(
           "tone-focus tone-pressable relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border transition-[background-color,border-color,box-shadow,transform] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-spring-snappy)]",
           isActive
-            ? "shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_2px_rgba(0,0,0,0.12)]"
+            ? "shadow-[var(--tone-bevel-primary)]"
             : hasError
               ? "border-[var(--tone-danger-solid)] bg-[var(--tone-bg-surface)]"
               : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)]",

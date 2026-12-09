@@ -24,18 +24,21 @@ export interface ToneAlertProps extends React.HTMLAttributes<HTMLDivElement> {
   locale?: "zh" | "en";
 }
 
-export function ToneAlert({
-  tone = "neutral",
-  title,
-  children,
-  action,
-  dismissible = false,
-  onDismiss,
-  locale: localeProp,
-  className = "",
-  style,
-  ...rest
-}: ToneAlertProps) {
+export const ToneAlert = React.forwardRef<HTMLDivElement, ToneAlertProps>(function ToneAlert(
+  {
+    tone = "neutral",
+    title,
+    children,
+    action,
+    dismissible = false,
+    onDismiss,
+    locale: localeProp,
+    className = "",
+    style,
+    ...rest
+  },
+  ref
+) {
   const isZh = useToneLocale(localeProp) === "zh";
   const [dismissed, setDismissed] = React.useState(false);
 
@@ -124,6 +127,7 @@ export function ToneAlert({
 
   return (
     <div
+      ref={ref}
       role={resolvedTone === "destructive" ? "alert" : "status"}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
@@ -161,7 +165,9 @@ export function ToneAlert({
       )}
     </div>
   );
-}
+});
+
+ToneAlert.displayName = "ToneAlert";
 
 export const Alert = ToneAlert;
 export type AlertTone = ToneAlertTone;

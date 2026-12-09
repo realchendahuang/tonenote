@@ -103,7 +103,9 @@ export function ToneSheet({
   role = "dialog",
   closeOnBackdropClick = true,
   closeOnEscape = true,
+  closeDisabled = false,
   ariaDescribedby,
+  "aria-describedby": ariaDescribedbyKebab,
   locale: localeProp,
   className = "",
 }: {
@@ -124,7 +126,9 @@ export function ToneSheet({
   role?: "dialog" | "alertdialog";
   closeOnBackdropClick?: boolean;
   closeOnEscape?: boolean;
+  closeDisabled?: boolean;
   ariaDescribedby?: string;
+  "aria-describedby"?: string;
   locale?: ToneLocale;
   className?: string;
 }) {
@@ -141,9 +145,9 @@ export function ToneSheet({
   const titleId = title ? `${sheetId}-title` : undefined;
   const subtitleId = subtitle ? `${sheetId}-desc` : undefined;
   const resolvedDescribedBy =
-    [ariaDescribedby, subtitleId].filter(Boolean).join(" ") || undefined;
+    [ariaDescribedbyKebab, ariaDescribedby, subtitleId].filter(Boolean).join(" ") || undefined;
   const { zIndex } = useDialogA11y(open, panelRef, onClose, {
-    closeOnEscape,
+    closeOnEscape: closeOnEscape && !closeDisabled,
     lockScroll: !contained,
   });
   const isBottom = side === "bottom";
@@ -282,7 +286,7 @@ export function ToneSheet({
             transition: reduced ? TONE_REDUCED_TRANSITION : { duration: 0.18, ease: TONE_EASE_OUT },
           }}
           transition={reduced ? TONE_REDUCED_TRANSITION : { duration: 0.22, ease: TONE_EASE_OUT }}
-          onClick={closeOnBackdropClick ? onClose : undefined}
+          onClick={closeOnBackdropClick && !closeDisabled ? onClose : undefined}
           style={{
             backgroundColor: "var(--tone-scrim)",
             fontFamily: "var(--tone-font-sans)",
@@ -375,7 +379,7 @@ export function ToneSheet({
                       className="h-1 w-9 rounded-full bg-[var(--tone-border-strong)]"
                     />
                     {sortedSnaps.length > 1 && (
-                      <div className="flex items-center gap-1" role="group" aria-label={isZh ? "抽屉高度档位" : "Sheet snap points"}>
+                      <div className="flex items-center gap-0.5" role="group" aria-label={isZh ? "抽屉高度档位" : "Sheet snap points"}>
                         {sortedSnaps.map((snap, idx) => (
                           <button
                             key={snap}
@@ -386,13 +390,18 @@ export function ToneSheet({
                             }}
                             aria-label={`${Math.round(snap * 100)}%`}
                             aria-pressed={idx === snapIdx}
-                            className={toneCn(
-                              "tone-focus h-1.5 cursor-pointer rounded-full transition-[width,background-color] duration-[var(--tone-dur-micro)]",
-                              idx === snapIdx
-                                ? "w-4 bg-[var(--tone-ink)]"
-                                : "w-1.5 bg-[var(--tone-border-strong)] hover:bg-[var(--tone-ink-muted)]"
-                            )}
-                          />
+                            className="tone-focus group inline-flex h-8 min-w-[32px] cursor-pointer items-center justify-center rounded-full"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={toneCn(
+                                "h-1.5 rounded-full transition-[width,background-color] duration-[var(--tone-dur-micro)]",
+                                idx === snapIdx
+                                  ? "w-5 bg-[var(--tone-ink)]"
+                                  : "w-1.5 bg-[var(--tone-border-strong)] group-hover:bg-[var(--tone-ink-muted)]"
+                              )}
+                            />
+                          </button>
                         ))}
                       </div>
                     )}
@@ -439,7 +448,10 @@ export function ToneSheet({
                     <ToneButton
                       variant="ghost"
                       size="icon-sm"
-                      onClick={onClose}
+                      disabled={closeDisabled}
+                      onClick={() => {
+                        if (!closeDisabled) onClose();
+                      }}
                       aria-label={isZh ? "关闭抽屉" : "Close drawer"}
                     >
                       <X size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />

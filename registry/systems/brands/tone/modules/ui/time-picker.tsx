@@ -224,6 +224,17 @@ function TimePickerWheelColumn({
   const listRef = React.useRef<HTMLDivElement | null>(null);
   const itemRefs = React.useRef<Record<number, HTMLButtonElement | null>>({});
 
+  const enabledOptions = React.useMemo(
+    () => options.filter((opt) => !opt.disabled),
+    [options]
+  );
+
+  const tabStopValue = React.useMemo(() => {
+    const selectedOpt = options.find((opt) => opt.value === selectedValue && !opt.disabled);
+    if (selectedOpt) return selectedOpt.value;
+    return enabledOptions[0]?.value ?? options[0]?.value;
+  }, [options, enabledOptions, selectedValue]);
+
   React.useEffect(() => {
     const activeEl = itemRefs.current[selectedValue];
     const container = listRef.current;
@@ -232,6 +243,40 @@ function TimePickerWheelColumn({
       activeEl.offsetTop - container.clientHeight / 2 + activeEl.clientHeight / 2;
     container.scrollTop = Math.max(0, targetTop);
   }, [selectedValue]);
+
+  const handleOptionKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, currentValue: number) => {
+    if (enabledOptions.length === 0) return;
+    const pos = enabledOptions.findIndex((opt) => opt.value === currentValue);
+    let nextIdx: number | null = null;
+
+    if (e.key === "ArrowDown") {
+      nextIdx = pos < 0 ? 0 : (pos + 1) % enabledOptions.length;
+    } else if (e.key === "ArrowUp") {
+      nextIdx =
+        pos < 0
+          ? enabledOptions.length - 1
+          : (pos - 1 + enabledOptions.length) % enabledOptions.length;
+    } else if (e.key === "Home") {
+      nextIdx = 0;
+    } else if (e.key === "End") {
+      nextIdx = enabledOptions.length - 1;
+    } else if (e.key === "PageDown") {
+      nextIdx = Math.min(enabledOptions.length - 1, (pos < 0 ? 0 : pos) + 5);
+    } else if (e.key === "PageUp") {
+      nextIdx = Math.max(0, (pos < 0 ? 0 : pos) - 5);
+    }
+
+    if (nextIdx !== null) {
+      e.preventDefault();
+      const target = enabledOptions[nextIdx];
+      if (target) {
+        triggerToneHaptic("selection");
+        triggerToneSound("tick");
+        onSelect(target.value);
+        itemRefs.current[target.value]?.focus();
+      }
+    }
+  };
 
   return (
     <div className="flex min-w-0 flex-1 flex-col">
@@ -250,6 +295,7 @@ function TimePickerWheelColumn({
         <div className="space-y-0.5">
           {options.map((opt) => {
             const active = opt.value === selectedValue;
+            const isTabStop = !opt.disabled && opt.value === tabStopValue;
             return (
               <button
                 key={opt.value}
@@ -258,8 +304,10 @@ function TimePickerWheelColumn({
                 }}
                 type="button"
                 role="option"
+                tabIndex={isTabStop ? 0 : -1}
                 aria-selected={active}
                 disabled={opt.disabled}
+                onKeyDown={(e) => handleOptionKeyDown(e, opt.value)}
                 onClick={() => {
                   if (opt.disabled) return;
                   triggerToneHaptic("selection");
@@ -332,6 +380,54 @@ function TimePickerPanelBody({
     },
     [minSec, maxSec]
   );
+
+  const clampPartsToRange = React.useCallback(
+    (candidate: TimePickerParts): TimePickerParts => {
+      let next = { ...candidate };
+      const sec = timePickerToSeconds(next);
+      if (minParts && minSec !== null && sec < minSec) {
+        const safeMinStep = Math.max(1, Math.floor(minuteStep));
+        const safeSecStep = Math.max(1, Math.floor(secondStep));
+        let m = Math.ceil(minParts.minute / safeMinStep) * safeMinStep;
+        let h = minParts.hour;
+        if (m >= 60) {
+          h = Math.min(23, h + 1);
+          m = 0;
+        }
+        let s = showSeconds
+          ? h === minParts.hour && m === minParts.minute
+            ? Math.ceil(minParts.second / safeSecStep) * safeSecStep
+            : 0
+          : 0;
+        if (s >= 60) {
+          s = 0;
+          m += safeMinStep;
+          if (m >= 60) {
+            h = Math.min(23, h + 1);
+            m = 0;
+          }
+        }
+        next = { hour: h, minute: m, second: s };
+      }
+      if (maxParts && maxSec !== null && timePickerToSeconds(next) > maxSec) {
+        const safeMinStep = Math.max(1, Math.floor(minuteStep));
+        const safeSecStep = Math.max(1, Math.floor(secondStep));
+        const h = maxParts.hour;
+        const m = Math.floor(maxParts.minute / safeMinStep) * safeMinStep;
+        const s = showSeconds
+          ? m === maxParts.minute
+            ? Math.floor(maxParts.second / safeSecStep) * safeSecStep
+            : Math.floor(59 / safeSecStep) * safeSecStep
+          : 0;
+        next = { hour: h, minute: m, second: s };
+      }
+      return next;
+    },
+    [minParts, minSec, maxParts, maxSec, minuteStep, secondStep, showSeconds]
+  );
+
+  const amBlocked = minSec !== null && 11 * 3600 + 3599 < minSec;
+  const pmBlocked = maxSec !== null && 12 * 3600 > maxSec;
 
   const isPm = parts.hour >= 12;
 
@@ -419,14 +515,14 @@ function TimePickerPanelBody({
           label={isZh ? "时" : "Hr"}
           options={hourOptions}
           selectedValue={parts.hour}
-          onSelect={(hour) => onUpdate({ ...parts, hour })}
+          onSelect={(hour) => onUpdate(clampPartsToRange({ ...parts, hour }))}
           touch={touch}
         />
         <TimePickerWheelColumn
           label={isZh ? "分" : "Min"}
           options={minuteOptions}
           selectedValue={parts.minute}
-          onSelect={(minute) => onUpdate({ ...parts, minute })}
+          onSelect={(minute) => onUpdate(clampPartsToRange({ ...parts, minute }))}
           touch={touch}
         />
         {showSeconds && (
@@ -434,7 +530,7 @@ function TimePickerPanelBody({
             label={isZh ? "秒" : "Sec"}
             options={secondOptions}
             selectedValue={parts.second}
-            onSelect={(second) => onUpdate({ ...parts, second })}
+            onSelect={(second) => onUpdate(clampPartsToRange({ ...parts, second }))}
             touch={touch}
           />
         )}
@@ -442,13 +538,13 @@ function TimePickerPanelBody({
           <TimePickerWheelColumn
             label={isZh ? "时段" : "AM/PM"}
             options={[
-              { value: 0, label: isZh ? "上午" : "AM" },
-              { value: 1, label: isZh ? "下午" : "PM" },
+              { value: 0, label: isZh ? "上午" : "AM", disabled: amBlocked },
+              { value: 1, label: isZh ? "下午" : "PM", disabled: pmBlocked },
             ]}
             selectedValue={isPm ? 1 : 0}
             onSelect={(period) => {
               const nextHour = period === 1 ? (parts.hour % 12) + 12 : parts.hour % 12;
-              onUpdate({ ...parts, hour: nextHour });
+              onUpdate(clampPartsToRange({ ...parts, hour: nextHour }));
             }}
             touch={touch}
           />
@@ -575,15 +671,19 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
       ? formatTimePickerDisplay(parsed, showSeconds, use12Hour, isZh)
       : (placeholder ?? (isZh ? "选择时间" : "Select time"));
     const sheetTitle = mobileTitle ?? (isZh ? "选择时间" : "Select time");
+    const showClear = Boolean(clearable && parsed && !disabled);
+    const resolvedLabelledBy = ariaLabelledbyProp ?? field?.labelId;
 
     const triggerButton = (
       <ToneButton
         ref={forwardedRef}
         id={id}
         disabled={disabled}
+        aria-expanded={open}
+        aria-haspopup="dialog"
         aria-invalid={hasError ? true : ariaInvalidProp}
         aria-describedby={describedBy}
-        aria-labelledby={ariaLabelledbyProp}
+        aria-labelledby={resolvedLabelledBy}
         aria-required={required || ariaRequiredProp || undefined}
         onClick={
           useSheet
@@ -596,6 +696,7 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
         size="md"
         className={toneCn(
           "w-full justify-between gap-2 font-normal",
+          showClear && "pr-11",
           hasError && "border-[var(--tone-danger)]",
           className
         )}
@@ -616,30 +717,28 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
             {displayLabel}
           </span>
         </span>
-        <span className="inline-flex shrink-0 items-center gap-1">
-          {clearable && parsed && !disabled && (
-            <span
-              role="button"
-              tabIndex={-1}
-              aria-label={isZh ? "清除时间" : "Clear time"}
-              onClick={handleClear}
-              className="inline-flex h-4 w-4 items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-            >
-              <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            </span>
+        <ChevronDown
+          size={13}
+          strokeWidth={TONE_ICON_STROKE}
+          absoluteStrokeWidth
+          className={toneCn(
+            "shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)]",
+            open && "rotate-180"
           )}
-          <ChevronDown
-            size={13}
-            strokeWidth={TONE_ICON_STROKE}
-            absoluteStrokeWidth
-            className={toneCn(
-              "text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)]",
-              open && "rotate-180"
-            )}
-          />
-        </span>
+        />
       </ToneButton>
     );
+
+    const clearButton = showClear ? (
+      <button
+        type="button"
+        aria-label={isZh ? "清除时间" : "Clear time"}
+        onClick={handleClear}
+        className="tone-focus absolute top-1/2 right-8 z-10 inline-flex h-5 w-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+      >
+        <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+      </button>
+    ) : null;
 
     const panelBody = (
       <TimePickerPanelBody
@@ -670,33 +769,36 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
             required={required}
           />
         )}
-        {useSheet ? (
-          <>
-            {triggerButton}
-            <ToneSheet
+        <div className="relative w-full min-w-0">
+          {useSheet ? (
+            <>
+              {triggerButton}
+              <ToneSheet
+                open={disabled ? false : open}
+                onClose={() => setOpen(false)}
+                side="bottom"
+                title={sheetTitle}
+                locale={locale}
+              >
+                {panelBody}
+              </ToneSheet>
+            </>
+          ) : (
+            <TonePopover
               open={disabled ? false : open}
-              onClose={() => setOpen(false)}
+              onOpenChange={(next) => {
+                if (!disabled) setOpen(next);
+              }}
               side="bottom"
-              title={sheetTitle}
-              locale={locale}
+              align="start"
+              className={toneCn("p-3", showSeconds || use12Hour ? "w-[272px]" : "w-[236px]")}
+              trigger={triggerButton}
             >
               {panelBody}
-            </ToneSheet>
-          </>
-        ) : (
-          <TonePopover
-            open={disabled ? false : open}
-            onOpenChange={(next) => {
-              if (!disabled) setOpen(next);
-            }}
-            side="bottom"
-            align="start"
-            className={toneCn("p-3", showSeconds || use12Hour ? "w-[272px]" : "w-[236px]")}
-            trigger={triggerButton}
-          >
-            {panelBody}
-          </TonePopover>
-        )}
+            </TonePopover>
+          )}
+          {clearButton}
+        </div>
         {errorMessage && !field?.errorMessage && (
           <p
             id={inlineErrorId}
@@ -781,6 +883,14 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
     const activeValue = isControlled ? controlledValue : uncontrolledValue;
     const [open, setOpen] = React.useState(false);
     const [mobileTab, setMobileTab] = React.useState<"date" | "time">("date");
+    const mobileTabRefs = React.useRef<Record<"date" | "time", HTMLButtonElement | null>>({
+      date: null,
+      time: null,
+    });
+    const dateTabId = `${id ?? autoId}-tab-date`;
+    const timeTabId = `${id ?? autoId}-tab-time`;
+    const datePanelId = `${id ?? autoId}-panel-date`;
+    const timePanelId = `${id ?? autoId}-panel-time`;
 
     const parsed = React.useMemo(() => parseDateTimePickerValue(activeValue), [activeValue]);
     const currentDate = parsed.date;
@@ -805,15 +915,19 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
       ? `${currentDate} ${formatTimePickerDisplay(currentTime, showSeconds, use12Hour, isZh)}`
       : (placeholder ?? (isZh ? "选择日期与时间" : "Select date & time"));
     const sheetTitle = mobileTitle ?? (isZh ? "选择日期与时间" : "Select date & time");
+    const showClear = Boolean(clearable && currentDate && !disabled);
+    const resolvedLabelledBy = ariaLabelledbyProp ?? field?.labelId;
 
     const triggerButton = (
       <ToneButton
         ref={forwardedRef}
         id={id}
         disabled={disabled}
+        aria-expanded={open}
+        aria-haspopup="dialog"
         aria-invalid={hasError ? true : ariaInvalidProp}
         aria-describedby={describedBy}
-        aria-labelledby={ariaLabelledbyProp}
+        aria-labelledby={resolvedLabelledBy}
         aria-required={required || ariaRequiredProp || undefined}
         onClick={
           useSheet
@@ -826,6 +940,7 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
         size="md"
         className={toneCn(
           "w-full justify-between gap-2 font-normal",
+          showClear && "pr-11",
           hasError && "border-[var(--tone-danger)]",
           className
         )}
@@ -846,30 +961,28 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
             {displayLabel}
           </span>
         </span>
-        <span className="inline-flex shrink-0 items-center gap-1">
-          {clearable && currentDate && !disabled && (
-            <span
-              role="button"
-              tabIndex={-1}
-              aria-label={isZh ? "清除日期时间" : "Clear date and time"}
-              onClick={handleClear}
-              className="inline-flex h-4 w-4 items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-            >
-              <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            </span>
+        <ChevronDown
+          size={13}
+          strokeWidth={TONE_ICON_STROKE}
+          absoluteStrokeWidth
+          className={toneCn(
+            "shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)]",
+            open && "rotate-180"
           )}
-          <ChevronDown
-            size={13}
-            strokeWidth={TONE_ICON_STROKE}
-            absoluteStrokeWidth
-            className={toneCn(
-              "text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)]",
-              open && "rotate-180"
-            )}
-          />
-        </span>
+        />
       </ToneButton>
     );
+
+    const clearButton = showClear ? (
+      <button
+        type="button"
+        aria-label={isZh ? "清除日期时间" : "Clear date and time"}
+        onClick={handleClear}
+        className="tone-focus absolute top-1/2 right-8 z-10 inline-flex h-5 w-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+      >
+        <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+      </button>
+    ) : null;
 
     const desktopContent = (
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
@@ -905,6 +1018,23 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
       </div>
     );
 
+    const handleMobileTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "Home" || e.key === "End") {
+        e.preventDefault();
+        const next: "date" | "time" =
+          e.key === "Home"
+            ? "date"
+            : e.key === "End"
+              ? "time"
+              : mobileTab === "date"
+                ? "time"
+                : "date";
+        triggerToneHaptic("selection");
+        setMobileTab(next);
+        mobileTabRefs.current[next]?.focus();
+      }
+    };
+
     const mobileContent = (
       <div className="space-y-3">
         <div
@@ -913,9 +1043,16 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
           className="grid grid-cols-2 gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-1"
         >
           <button
+            ref={(el) => {
+              mobileTabRefs.current.date = el;
+            }}
+            id={dateTabId}
             type="button"
             role="tab"
+            tabIndex={mobileTab === "date" ? 0 : -1}
             aria-selected={mobileTab === "date"}
+            aria-controls={datePanelId}
+            onKeyDown={handleMobileTabKeyDown}
             onClick={() => {
               triggerToneHaptic("selection");
               setMobileTab("date");
@@ -931,9 +1068,16 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
             <span>{currentDate || (isZh ? "日期" : "Date")}</span>
           </button>
           <button
+            ref={(el) => {
+              mobileTabRefs.current.time = el;
+            }}
+            id={timeTabId}
             type="button"
             role="tab"
+            tabIndex={mobileTab === "time" ? 0 : -1}
             aria-selected={mobileTab === "time"}
+            aria-controls={timePanelId}
+            onKeyDown={handleMobileTabKeyDown}
             onClick={() => {
               triggerToneHaptic("selection");
               setMobileTab("time");
@@ -951,35 +1095,39 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
         </div>
 
         {mobileTab === "date" ? (
-          <ToneCalendar
-            embedded
-            touch
-            value={currentDate}
-            onChange={(iso) => {
-              emitValue(iso, currentTime);
-              setMobileTab("time");
-            }}
-            minDate={minDate}
-            maxDate={maxDate}
-            isDateDisabled={isDateDisabled}
-            weekStartsOn={weekStartsOn}
-            locale={locale}
-            className="mx-auto max-w-[320px]"
-          />
+          <div id={datePanelId} role="tabpanel" aria-labelledby={dateTabId}>
+            <ToneCalendar
+              embedded
+              touch
+              value={currentDate}
+              onChange={(iso) => {
+                emitValue(iso, currentTime);
+                setMobileTab("time");
+              }}
+              minDate={minDate}
+              maxDate={maxDate}
+              isDateDisabled={isDateDisabled}
+              weekStartsOn={weekStartsOn}
+              locale={locale}
+              className="mx-auto max-w-[320px]"
+            />
+          </div>
         ) : (
-          <TimePickerPanelBody
-            parts={currentTime}
-            showSeconds={showSeconds}
-            minuteStep={minuteStep}
-            secondStep={secondStep}
-            use12Hour={use12Hour}
-            presets={presets}
-            showNowButton={showNowButton}
-            touch
-            isZh={isZh}
-            onUpdate={(nextTime) => emitValue(currentDate, nextTime)}
-            onConfirm={() => setOpen(false)}
-          />
+          <div id={timePanelId} role="tabpanel" aria-labelledby={timeTabId}>
+            <TimePickerPanelBody
+              parts={currentTime}
+              showSeconds={showSeconds}
+              minuteStep={minuteStep}
+              secondStep={secondStep}
+              use12Hour={use12Hour}
+              presets={presets}
+              showNowButton={showNowButton}
+              touch
+              isZh={isZh}
+              onUpdate={(nextTime) => emitValue(currentDate, nextTime)}
+              onConfirm={() => setOpen(false)}
+            />
+          </div>
         )}
       </div>
     );
@@ -995,56 +1143,59 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
             required={required}
           />
         )}
-        {useSheet ? (
-          <>
-            {triggerButton}
-            <ToneSheet
-              open={disabled ? false : open}
-              onClose={() => setOpen(false)}
-              side="bottom"
-              title={sheetTitle}
-              locale={locale}
-              footer={
-                <div className="flex w-full items-center justify-between gap-2">
-                  {showNowButton ? (
-                    <ToneButton
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        const nowDate = getTodayDateIso();
-                        const nowTime = getNowTimePickerParts(minuteStep, secondStep);
-                        triggerToneHaptic("selection");
-                        emitValue(nowDate, nowTime);
-                      }}
-                    >
-                      {isZh ? "设为此刻" : "Set to now"}
+        <div className="relative w-full min-w-0">
+          {useSheet ? (
+            <>
+              {triggerButton}
+              <ToneSheet
+                open={disabled ? false : open}
+                onClose={() => setOpen(false)}
+                side="bottom"
+                title={sheetTitle}
+                locale={locale}
+                footer={
+                  <div className="flex w-full items-center justify-between gap-2">
+                    {showNowButton ? (
+                      <ToneButton
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          const nowDate = getTodayDateIso();
+                          const nowTime = getNowTimePickerParts(minuteStep, secondStep);
+                          triggerToneHaptic("selection");
+                          emitValue(nowDate, nowTime);
+                        }}
+                      >
+                        {isZh ? "设为此刻" : "Set to now"}
+                      </ToneButton>
+                    ) : (
+                      <span />
+                    )}
+                    <ToneButton variant="primary" size="sm" onClick={() => setOpen(false)}>
+                      {isZh ? "完成" : "Done"}
                     </ToneButton>
-                  ) : (
-                    <span />
-                  )}
-                  <ToneButton variant="primary" size="sm" onClick={() => setOpen(false)}>
-                    {isZh ? "完成" : "Done"}
-                  </ToneButton>
-                </div>
-              }
+                  </div>
+                }
+              >
+                {mobileContent}
+              </ToneSheet>
+            </>
+          ) : (
+            <TonePopover
+              open={disabled ? false : open}
+              onOpenChange={(next) => {
+                if (!disabled) setOpen(next);
+              }}
+              side="bottom"
+              align="start"
+              className="w-auto max-w-[calc(100vw-16px)] p-3"
+              trigger={triggerButton}
             >
-              {mobileContent}
-            </ToneSheet>
-          </>
-        ) : (
-          <TonePopover
-            open={disabled ? false : open}
-            onOpenChange={(next) => {
-              if (!disabled) setOpen(next);
-            }}
-            side="bottom"
-            align="start"
-            className="w-auto max-w-[calc(100vw-16px)] p-3"
-            trigger={triggerButton}
-          >
-            {desktopContent}
-          </TonePopover>
-        )}
+              {desktopContent}
+            </TonePopover>
+          )}
+          {clearButton}
+        </div>
         {errorMessage && !field?.errorMessage && (
           <p
             id={inlineErrorId}

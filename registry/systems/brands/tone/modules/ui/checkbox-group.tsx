@@ -5,8 +5,8 @@ import { CheckboxGroup as BaseCheckboxGroup } from "@base-ui/react/checkbox-grou
 import { AlertCircle } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { triggerToneSound } from "../format";
-import { triggerToneHaptic } from "../portal";
+import { type ToneLocale, triggerToneSound } from "../format";
+import { triggerToneHaptic, useToneLocale } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
 
 export interface ToneCheckboxGroupOption {
@@ -31,7 +31,9 @@ export interface ToneCheckboxGroupProps {
   id?: string;
   name?: string;
   error?: string | boolean | null;
+  locale?: ToneLocale;
   ariaLabel?: string;
+  "aria-label"?: string;
   "aria-invalid"?: React.AriaAttributes["aria-invalid"];
   "aria-describedby"?: string;
   "aria-labelledby"?: string;
@@ -56,7 +58,9 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
       id: idProp,
       name,
       error,
+      locale: localeProp,
       ariaLabel,
+      "aria-label": ariaLabelKebab,
       "aria-invalid": ariaInvalidProp,
       "aria-describedby": ariaDescribedbyProp,
       "aria-labelledby": ariaLabelledbyProp,
@@ -64,7 +68,9 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
     },
     ref
   ) {
+    const isZh = useToneLocale(localeProp) === "zh";
     const fieldCtx = useToneFieldContext();
+    const explicitAriaLabel = ariaLabelKebab ?? ariaLabel;
     const resolvedName = name ?? fieldCtx?.name;
     const formError = useToneFormError(resolvedName);
     const groupId = React.useId();
@@ -100,6 +106,12 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
         .filter(Boolean)
         .join(" ") || undefined;
 
+    const resolvedLabelledBy =
+      ariaLabelledbyProp ?? labelId ?? (!explicitAriaLabel ? fieldCtx?.labelId : undefined);
+    const resolvedAriaLabel =
+      explicitAriaLabel ??
+      (resolvedLabelledBy || fieldCtx?.hasLabel ? undefined : isZh ? "复选框组" : "Checkbox group");
+
     return (
       <div className={toneCn("min-w-0 space-y-2", className)}>
         {label && (
@@ -117,8 +129,8 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
           value={activeValues}
           allValues={allValues}
           disabled={effectiveDisabled}
-          aria-label={ariaLabelledbyProp || labelId ? undefined : (ariaLabel ?? "Checkbox group")}
-          aria-labelledby={ariaLabelledbyProp ?? labelId}
+          aria-label={resolvedAriaLabel}
+          aria-labelledby={resolvedLabelledBy}
           aria-describedby={describedBy}
           aria-invalid={hasError ? true : ariaInvalidProp}
           onValueChange={(next) => {
@@ -153,7 +165,7 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                 className={toneCn(
                   "tone-pressable tone-focus tone-touch-target inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-[background-color,border-color,box-shadow,transform] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-tactile)]",
                   checked
-                    ? "border-[var(--tone-control-accent,var(--tone-accent))] bg-[var(--tone-control-accent,var(--tone-accent))] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_2px_rgba(0,0,0,0.12)]"
+                    ? "border-[var(--tone-control-accent,var(--tone-accent))] bg-[var(--tone-control-accent,var(--tone-accent))] text-[var(--tone-ink-on-accent)] shadow-[var(--tone-bevel-primary)]"
                     : hasError
                       ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
                       : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)]",
@@ -249,7 +261,7 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
             );
           })}
         </BaseCheckboxGroup>
-        {errorMessage && (
+        {errorMessage && !fieldCtx?.errorMessage && (
           <p
             id={errorId}
             role="alert"

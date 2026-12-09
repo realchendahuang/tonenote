@@ -4,14 +4,15 @@ import { AlertCircle } from "lucide-react";
 import { motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { triggerToneSound } from "../format";
-import { triggerToneHaptic } from "../portal";
+import { type ToneLocale, triggerToneSound } from "../format";
+import { triggerToneHaptic, useReducedMotion, useToneLocale } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
 
 export interface ToneOtpInputProps {
   length?: number;
-  value: string;
-  onChange: (val: string) => void;
+  value?: string;
+  defaultValue?: string;
+  onChange?: (val: string) => void;
   onComplete?: (val: string) => void;
   /** Character set allowed: `"numeric"` (default 0–9) or `"alphanumeric"` (A–Z, 0–9). */
   type?: "numeric" | "alphanumeric";
@@ -24,7 +25,9 @@ export interface ToneOtpInputProps {
   disabled?: boolean;
   error?: string | boolean | null;
   autoFocus?: boolean;
+  locale?: ToneLocale;
   ariaLabel?: string;
+  "aria-label"?: string;
   "aria-invalid"?: React.AriaAttributes["aria-invalid"];
   "aria-describedby"?: string;
   "aria-labelledby"?: string;
@@ -35,7 +38,8 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
   function ToneOtpInput(
     {
       length = 6,
-      value,
+      value: controlledValue,
+      defaultValue = "",
       onChange,
       onComplete,
       type = "numeric",
@@ -46,7 +50,9 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
       disabled: disabledProp,
       error,
       autoFocus = false,
-      ariaLabel = "One-time verification code",
+      locale: localeProp,
+      ariaLabel,
+      "aria-label": ariaLabelKebab,
       "aria-invalid": ariaInvalidProp,
       "aria-describedby": ariaDescribedbyProp,
       "aria-labelledby": ariaLabelledbyProp,
@@ -54,7 +60,22 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
     },
     forwardedRef
   ) {
+    const isZh = useToneLocale(localeProp) === "zh";
+    const reduced = useReducedMotion();
     const fieldCtx = useToneFieldContext();
+    const isControlled = controlledValue !== undefined;
+    const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue);
+    const value = isControlled ? controlledValue : uncontrolledValue;
+    const explicitAriaLabel = ariaLabelKebab ?? ariaLabel;
+    const resolvedLabelledBy =
+      ariaLabelledbyProp ?? (!explicitAriaLabel ? fieldCtx?.labelId : undefined);
+    const resolvedAriaLabel =
+      explicitAriaLabel ??
+      (resolvedLabelledBy || fieldCtx?.hasLabel
+        ? undefined
+        : isZh
+          ? "一次性验证码"
+          : "One-time verification code");
     const resolvedName = name ?? fieldCtx?.name;
     const formError = useToneFormError(resolvedName);
     const effectiveId = idProp ?? fieldCtx?.controlId;
@@ -132,7 +153,8 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
     (raw: string) => {
       const next = sanitizeOtp(raw);
       if (next !== cleanValue) {
-        onChange(next);
+        if (!isControlled) setUncontrolledValue(next);
+        onChange?.(next);
         if (next.length === length) {
           triggerToneHaptic("success");
           triggerToneSound("confirm");
@@ -144,7 +166,7 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
       }
       window.requestAnimationFrame(() => syncSelection(inputRef.current));
     },
-    [cleanValue, length, onChange, onComplete, sanitizeOtp, syncSelection]
+    [cleanValue, isControlled, length, onChange, onComplete, sanitizeOtp, syncSelection]
   );
 
   const hasRangeSelection = focused && selection.end > selection.start;
@@ -175,8 +197,8 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
           autoFocus={autoFocus}
           maxLength={length}
           disabled={effectiveDisabled}
-          aria-label={ariaLabelledbyProp ? undefined : ariaLabel}
-          aria-labelledby={ariaLabelledbyProp}
+          aria-label={resolvedAriaLabel}
+          aria-labelledby={resolvedLabelledBy}
           aria-describedby={describedBy}
           aria-invalid={hasError ? true : ariaInvalidProp}
           value={cleanValue}
@@ -241,21 +263,27 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
                 ) : (
                   <span>{char}</span>
                 )}
-                {showCaret && (
-                  <motion.span
-                    aria-hidden="true"
-                    initial={{ opacity: 0.9 }}
-                    animate={{ opacity: [0.9, 0.15, 0.9] }}
-                    transition={{ duration: 1, repeat: Infinity, ease: "easeInOut" }}
-                    className="pointer-events-none absolute h-4 w-[1.5px] rounded-full bg-[var(--tone-ink)]"
-                  />
-                )}
+                {showCaret &&
+                  (reduced ? (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute h-4 w-[1.5px] rounded-full bg-[var(--tone-ink)] opacity-90"
+                    />
+                  ) : (
+                    <motion.span
+                      aria-hidden="true"
+                      initial={{ opacity: 0.9 }}
+                      animate={{ opacity: [0.9, 0.15, 0.9] }}
+                      transition={{ duration: 1, repeat: Infinity, ease: "easeInOut" }}
+                      className="pointer-events-none absolute h-4 w-[1.5px] rounded-full bg-[var(--tone-ink)]"
+                    />
+                  ))}
               </div>
             </React.Fragment>
           );
         })}
       </div>
-      {errorMessage && (
+      {errorMessage && !fieldCtx?.errorMessage && (
         <p
           id={errorId}
           role="alert"

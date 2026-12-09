@@ -13,7 +13,7 @@ export interface ToneCalendarRange {
   to?: string;
 }
 
-export interface ToneCalendarProps {
+export interface ToneCalendarProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange"> {
   /** Single-date or range selection mode (default `"single"`). */
   mode?: "single" | "range";
   /** Controlled ISO date string (`YYYY-MM-DD`) in single mode. */
@@ -64,43 +64,55 @@ function formatIsoDate(year: number, month: number, day: number): string {
   return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
+function addMonthsClamped(year: number, month: number, day: number, deltaMonths: number): Date {
+  const targetFirst = new Date(year, month + deltaMonths, 1);
+  const maxDay = new Date(targetFirst.getFullYear(), targetFirst.getMonth() + 1, 0).getDate();
+  return new Date(targetFirst.getFullYear(), targetFirst.getMonth(), Math.min(day, maxDay));
+}
+
+const SSR_FALLBACK_VIEW = { year: 2026, month: 0 };
+const SSR_FALLBACK_ISO = "2026-01-01";
+
 type CalendarPanelView = "days" | "months" | "years";
 
 /**
  * Standalone interactive calendar primitive with real roving-tabindex keyboard grid navigation,
  * quick month/year jump picker, configurable week start, single & range modes, and bilingual labels.
  */
-export function ToneCalendar({
-  mode = "single",
-  value: controlledValue,
-  defaultValue,
-  onChange,
-  rangeValue: controlledRange,
-  defaultRangeValue,
-  onRangeChange,
-  minDate,
-  maxDate,
-  isDateDisabled,
-  weekStartsOn: weekStartsOnProp,
-  showTodayButton = true,
-  embedded = false,
-  touch = false,
-  locale: localeProp,
-  className = "",
-}: ToneCalendarProps) {
+export const ToneCalendar = React.forwardRef<HTMLDivElement, ToneCalendarProps>(function ToneCalendar(
+  {
+    mode = "single",
+    value: controlledValue,
+    defaultValue,
+    onChange,
+    rangeValue: controlledRange,
+    defaultRangeValue,
+    onRangeChange,
+    minDate,
+    maxDate,
+    isDateDisabled,
+    weekStartsOn: weekStartsOnProp,
+    showTodayButton = true,
+    embedded = false,
+    touch = false,
+    locale: localeProp,
+    className = "",
+    style,
+    ...rest
+  },
+  ref
+) {
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
   const weekStartsOn: 0 | 1 = weekStartsOnProp ?? (isZh ? 1 : 0);
 
-  const today = React.useMemo(() => {
-    const now = new Date();
-    return {
-      year: now.getFullYear(),
-      month: now.getMonth(),
-      day: now.getDate(),
-      iso: formatIsoDate(now.getFullYear(), now.getMonth(), now.getDate()),
-    };
-  }, []);
+  // Compute local calendar "today" post-mount to avoid UTC-server vs client-timezone SSR hydration mismatches.
+  const [today, setToday] = React.useState<{
+    year: number;
+    month: number;
+    day: number;
+    iso: string;
+  } | null>(null);
 
   const [uncontrolledValue, setUncontrolledValue] = React.useState<string>(defaultValue ?? "");
   const isSingleControlled = controlledValue !== undefined;
@@ -118,16 +130,32 @@ export function ToneCalendar({
 
   const anchorIso = mode === "range" ? (activeRange.from ?? activeRange.to ?? "") : activeValue;
   const parsedAnchor = React.useMemo(() => parseIsoDate(anchorIso), [anchorIso]);
+  const userNavigatedRef = React.useRef(false);
 
   const [view, setView] = React.useState<{ year: number; month: number }>(() => ({
-    year: parsedAnchor?.year ?? today.year,
-    month: parsedAnchor?.month ?? today.month,
+    year: parsedAnchor?.year ?? SSR_FALLBACK_VIEW.year,
+    month: parsedAnchor?.month ?? SSR_FALLBACK_VIEW.month,
   }));
 
-  const [focusedIso, setFocusedIso] = React.useState<string>(
-    () => parsedAnchor ? anchorIso : today.iso
+  const [focusedIso, setFocusedIso] = React.useState<string>(() =>
+    parsedAnchor ? anchorIso : SSR_FALLBACK_ISO
   );
   const cellRefs = React.useRef<Record<string, HTMLButtonElement | null>>({});
+
+  React.useEffect(() => {
+    const now = new Date();
+    const clientToday = {
+      year: now.getFullYear(),
+      month: now.getMonth(),
+      day: now.getDate(),
+      iso: formatIsoDate(now.getFullYear(), now.getMonth(), now.getDate()),
+    };
+    setToday(clientToday);
+    if (!parsedAnchor && !userNavigatedRef.current) {
+      setView({ year: clientToday.year, month: clientToday.month });
+      setFocusedIso(clientToday.iso);
+    }
+  }, []);
 
   React.useEffect(() => {
     if (!parsedAnchor) return;
@@ -184,6 +212,7 @@ export function ToneCalendar({
   );
 
   const shiftMonth = (delta: number) => {
+    userNavigatedRef.current = true;
     setSlideDir(delta >= 0 ? 1 : -1);
     setView((prev) => {
       const next = new Date(prev.year, prev.month + delta, 1);
@@ -192,6 +221,7 @@ export function ToneCalendar({
   };
 
   const shiftYearBlock = (deltaYears: number) => {
+    userNavigatedRef.current = true;
     setSlideDir(deltaYears >= 0 ? 1 : -1);
     setView((prev) => ({ year: Math.max(1900, prev.year + deltaYears), month: prev.month }));
   };
@@ -272,26 +302,55 @@ export function ToneCalendar({
     if (anchorIso && cells.some((c) => c.iso === anchorIso && !checkDisabled(c.iso))) {
       return anchorIso;
     }
-    if (cells.some((c) => c.iso === today.iso && !checkDisabled(c.iso))) return today.iso;
+    if (today && cells.some((c) => c.iso === today.iso && !checkDisabled(c.iso))) return today.iso;
     const firstInMonth = cells.find((c) => !c.outside && !checkDisabled(c.iso));
     return firstInMonth?.iso ?? cells[0]?.iso ?? "";
-  }, [cells, focusedIso, anchorIso, today.iso, checkDisabled]);
+  }, [cells, focusedIso, anchorIso, today, checkDisabled]);
 
-  const focusDateCell = React.useCallback((nextDate: Date, dir: number) => {
-    const nextIso = formatIsoDate(nextDate.getFullYear(), nextDate.getMonth(), nextDate.getDate());
-    setSlideDir(dir);
-    setFocusedIso(nextIso);
-    setView((prev) =>
-      prev.year === nextDate.getFullYear() && prev.month === nextDate.getMonth()
-        ? prev
-        : { year: nextDate.getFullYear(), month: nextDate.getMonth() }
-    );
-    if (typeof window !== "undefined") {
-      window.requestAnimationFrame(() => {
-        cellRefs.current[nextIso]?.focus();
-      });
-    }
-  }, []);
+  const focusDateCell = React.useCallback(
+    (nextDate: Date, dir: number, stepDays = dir >= 0 ? 1 : -1) => {
+      userNavigatedRef.current = true;
+      let candidate = nextDate;
+      let candidateIso = formatIsoDate(
+        candidate.getFullYear(),
+        candidate.getMonth(),
+        candidate.getDate()
+      );
+      // Skip contiguous disabled dates so keyboard navigation never stalls on a disabled cell.
+      if (checkDisabled(candidateIso)) {
+        const step = stepDays === 0 ? 1 : stepDays;
+        let found: Date | null = null;
+        for (let i = 1; i <= 45; i += 1) {
+          const probe = new Date(
+            nextDate.getFullYear(),
+            nextDate.getMonth(),
+            nextDate.getDate() + i * step
+          );
+          const probeIso = formatIsoDate(probe.getFullYear(), probe.getMonth(), probe.getDate());
+          if (!checkDisabled(probeIso)) {
+            found = probe;
+            candidateIso = probeIso;
+            break;
+          }
+        }
+        if (!found) return;
+        candidate = found;
+      }
+      setSlideDir(dir);
+      setFocusedIso(candidateIso);
+      setView((prev) =>
+        prev.year === candidate.getFullYear() && prev.month === candidate.getMonth()
+          ? prev
+          : { year: candidate.getFullYear(), month: candidate.getMonth() }
+      );
+      if (typeof window !== "undefined") {
+        window.requestAnimationFrame(() => {
+          cellRefs.current[candidateIso]?.focus();
+        });
+      }
+    },
+    [checkDisabled]
+  );
 
   const handleCellKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, iso: string) => {
     const p = parseIsoDate(iso);
@@ -299,32 +358,32 @@ export function ToneCalendar({
 
     if (e.key === "ArrowLeft") {
       e.preventDefault();
-      focusDateCell(new Date(p.year, p.month, p.day - 1), -1);
+      focusDateCell(new Date(p.year, p.month, p.day - 1), -1, -1);
     } else if (e.key === "ArrowRight") {
       e.preventDefault();
-      focusDateCell(new Date(p.year, p.month, p.day + 1), 1);
+      focusDateCell(new Date(p.year, p.month, p.day + 1), 1, 1);
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      focusDateCell(new Date(p.year, p.month, p.day - 7), -1);
+      focusDateCell(new Date(p.year, p.month, p.day - 7), -1, -1);
     } else if (e.key === "ArrowDown") {
       e.preventDefault();
-      focusDateCell(new Date(p.year, p.month, p.day + 7), 1);
+      focusDateCell(new Date(p.year, p.month, p.day + 7), 1, 1);
     } else if (e.key === "Home") {
       e.preventDefault();
       const dow = new Date(p.year, p.month, p.day).getDay();
       const offset = (dow - weekStartsOn + 7) % 7;
-      focusDateCell(new Date(p.year, p.month, p.day - offset), -1);
+      focusDateCell(new Date(p.year, p.month, p.day - offset), -1, 1);
     } else if (e.key === "End") {
       e.preventDefault();
       const dow = new Date(p.year, p.month, p.day).getDay();
       const offset = 6 - ((dow - weekStartsOn + 7) % 7);
-      focusDateCell(new Date(p.year, p.month, p.day + offset), 1);
+      focusDateCell(new Date(p.year, p.month, p.day + offset), 1, -1);
     } else if (e.key === "PageUp") {
       e.preventDefault();
-      focusDateCell(new Date(p.year, p.month - (e.shiftKey ? 12 : 1), p.day), -1);
+      focusDateCell(addMonthsClamped(p.year, p.month, p.day, e.shiftKey ? -12 : -1), -1, -1);
     } else if (e.key === "PageDown") {
       e.preventDefault();
-      focusDateCell(new Date(p.year, p.month + (e.shiftKey ? 12 : 1), p.day), 1);
+      focusDateCell(addMonthsClamped(p.year, p.month, p.day, e.shiftKey ? 12 : 1), 1, 1);
     }
   };
 
@@ -378,9 +437,10 @@ export function ToneCalendar({
 
   return (
     <div
+      ref={ref}
       role="group"
       aria-label={isZh ? "日历" : "Calendar"}
-      style={{ fontFamily: "var(--tone-font-sans)" }}
+      style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
         "w-full text-[var(--tone-ink)] select-none",
         embedded
@@ -388,6 +448,7 @@ export function ToneCalendar({
           : "max-w-[300px] rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5",
         className
       )}
+      {...rest}
     >
       <div className="mb-3 flex items-center justify-between gap-2">
         <button
@@ -532,7 +593,7 @@ export function ToneCalendar({
                   cell.iso > rangePreview.start &&
                   cell.iso < rangePreview.end;
                 const selected = isSingleSelected || isRangeEdge;
-                const isToday = cell.iso === today.iso;
+                const isToday = today !== null && cell.iso === today.iso;
                 const disabled = checkDisabled(cell.iso);
                 const isTabStop = cell.iso === tabStopIso;
 
@@ -593,11 +654,20 @@ export function ToneCalendar({
           </span>
           <button
             type="button"
-            disabled={checkDisabled(today.iso)}
+            disabled={today ? checkDisabled(today.iso) : false}
             onClick={() => {
+              const now = new Date();
+              const resolvedToday = today ?? {
+                year: now.getFullYear(),
+                month: now.getMonth(),
+                day: now.getDate(),
+                iso: formatIsoDate(now.getFullYear(), now.getMonth(), now.getDate()),
+              };
+              if (checkDisabled(resolvedToday.iso)) return;
+              userNavigatedRef.current = true;
               setPanelView("days");
-              setView({ year: today.year, month: today.month });
-              selectIso(today.iso);
+              setView({ year: resolvedToday.year, month: resolvedToday.month });
+              selectIso(resolvedToday.iso);
             }}
             className="tone-focus shrink-0 cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-accent-ink)] transition-colors hover:bg-[var(--tone-accent-soft)] disabled:cursor-not-allowed disabled:opacity-45"
           >
@@ -607,7 +677,9 @@ export function ToneCalendar({
       )}
     </div>
   );
-}
+});
+
+ToneCalendar.displayName = "ToneCalendar";
 
 export const Calendar = ToneCalendar;
 export type CalendarProps = ToneCalendarProps;

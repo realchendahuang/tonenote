@@ -116,6 +116,7 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
 
     const trackRef = React.useRef<HTMLDivElement | null>(null);
     const slideRefs = React.useRef<Array<HTMLDivElement | null>>([]);
+    const dotRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
     const scrollRafRef = React.useRef<number | null>(null);
     const pausedRef = React.useRef(false);
     const isSyncingFromPropRef = React.useRef(false);
@@ -266,46 +267,73 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
     const indicatorDots = showIndicators && maxIndex > 0 && (
       <LayoutGroup id={carouselId}>
         <div
-          role="tablist"
+          role="group"
           aria-label={isZh ? "轮播分页" : "Carousel slides"}
           data-tone-glass-host={indicatorsPlacement === "overlay" ? "" : undefined}
           className={toneCn(
-            "inline-flex items-center gap-1.5",
+            "inline-flex items-center gap-0.5",
             indicatorsPlacement === "overlay" &&
-              "tone-glass-floating relative overflow-visible rounded-[var(--tone-radius-md)] border px-2.5 py-1.5"
+              "tone-glass-floating relative overflow-visible rounded-[var(--tone-radius-md)] border px-1.5 py-0.5"
           )}
         >
           {Array.from({ length: maxIndex + 1 }, (_, idx) => {
             const active = idx === activeIndex;
             return (
-              <motion.button
+              <button
                 key={idx}
-                layout={!reduced}
-                transition={indicatorSpring}
+                ref={(el) => {
+                  dotRefs.current[idx] = el;
+                }}
                 type="button"
-                role="tab"
-                aria-selected={active}
+                tabIndex={active ? 0 : -1}
+                aria-current={active ? "true" : undefined}
                 aria-label={isZh ? `切换到第 ${idx + 1} 张` : `Go to slide ${idx + 1}`}
+                onKeyDown={(e) => {
+                  const total = maxIndex + 1;
+                  let target: number | null = null;
+                  if (e.key === "ArrowLeft") {
+                    target = loop ? (idx - 1 + total) % total : Math.max(0, idx - 1);
+                  } else if (e.key === "ArrowRight") {
+                    target = loop ? (idx + 1) % total : Math.min(maxIndex, idx + 1);
+                  } else if (e.key === "Home") {
+                    target = 0;
+                  } else if (e.key === "End") {
+                    target = maxIndex;
+                  }
+                  if (target !== null) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    triggerToneHaptic("selection");
+                    scrollToSlide(target);
+                    dotRefs.current[target]?.focus();
+                  }
+                }}
                 onClick={() => {
                   triggerToneHaptic("selection");
                   scrollToSlide(idx);
                 }}
-                className={toneCn(
-                  "tone-focus relative h-1.5 cursor-pointer rounded-full transition-colors duration-[var(--tone-dur-micro)]",
-                  active
-                    ? "w-5 bg-transparent"
-                    : "w-1.5 bg-[var(--tone-border-strong)] hover:bg-[var(--tone-ink-muted)]"
-                )}
+                className="tone-focus group inline-flex h-7 min-w-[28px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] px-1"
               >
-                {active && (
-                  <motion.span
-                    layoutId={`${carouselId}-dot`}
-                    transition={indicatorSpring}
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 rounded-full bg-[var(--tone-primary)]"
-                  />
-                )}
-              </motion.button>
+                <motion.span
+                  layout={!reduced}
+                  transition={indicatorSpring}
+                  className={toneCn(
+                    "relative block h-1.5 rounded-full transition-colors duration-[var(--tone-dur-micro)]",
+                    active
+                      ? "w-5 bg-transparent"
+                      : "w-1.5 bg-[var(--tone-border-strong)] group-hover:bg-[var(--tone-ink-muted)]"
+                  )}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId={`${carouselId}-dot`}
+                      transition={indicatorSpring}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-full bg-[var(--tone-primary)]"
+                    />
+                  )}
+                </motion.span>
+              </button>
             );
           })}
         </div>

@@ -2,8 +2,8 @@
 
 import * as React from "react";
 import { toneCn } from "../cn";
-import { formatToneNumber } from "../format";
-import { useReducedMotion } from "../portal";
+import { formatToneNumber, type ToneLocale } from "../format";
+import { useReducedMotion, useToneLocale } from "../portal";
 import { ToneCard, type ToneCardVariant } from "./card";
 import { ToneRollingNumber } from "./rolling-number";
 import { ToneSkeleton } from "./skeleton";
@@ -49,12 +49,13 @@ export interface ToneKpiCardProps {
   appearance?: "default" | "hero";
   /** Optional card surface variant (pass `"glass"` for WebGL2 radial Liquid Glass over backdrops). */
   variant?: ToneCardVariant;
-  /** Repaint WebGL2 backdrop continuously when `variant="glass"` sits over moving visuals. */
+  /** @deprecated Legacy optical layer prop retained as a no-op for backward compatibility. */
   live?: boolean;
-  /** Optional bounded backdrop container ref for `variant="glass"`. */
+  /** @deprecated Legacy optical layer prop retained as a no-op for backward compatibility. */
   backdropRef?: React.RefObject<HTMLElement | null>;
   animateNumber?: boolean;
   loading?: boolean;
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -81,8 +82,10 @@ export function ToneKpiCard({
   backdropRef,
   animateNumber = true,
   loading = false,
+  locale: localeProp,
   className = "",
 }: ToneKpiCardProps) {
+  const isZh = useToneLocale(localeProp) === "zh";
   const sparkId = React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const reduced = useReducedMotion();
 
@@ -298,7 +301,7 @@ export function ToneKpiCard({
             aria-valuenow={Math.round(targetMetrics.clampedPct)}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label={target?.label ?? `${label} progress`}
+            aria-label={target?.label ?? (isZh ? `${label} 进度` : `${label} progress`)}
             className="h-1 w-full overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-switch-track)]"
           >
             <div

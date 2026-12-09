@@ -45,9 +45,9 @@ export interface ToneButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEl
   sound?: boolean;
   /** Optional key that animates label transitions with `ToneGlassSwap`. */
   swapKey?: string | number;
-  /** Deprecated compatibility prop kept as a no-op. */
+  /** @deprecated Compatibility prop kept as a no-op. */
   backdropRef?: React.RefObject<HTMLElement | null>;
-  /** Deprecated compatibility prop kept as a no-op. */
+  /** @deprecated Compatibility prop kept as a no-op. */
   cohesion?: boolean;
   /** Render a custom host element (e.g. `<a href="...">` or router `<Link>`) with ToneButton styling. */
   render?: React.ReactElement<Record<string, unknown>>;

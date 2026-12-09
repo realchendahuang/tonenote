@@ -2,8 +2,8 @@
 
 import * as React from "react";
 import { toneCn } from "../cn";
-import { triggerToneSound } from "../format";
-import { triggerToneHaptic, useReducedMotion } from "../portal";
+import { type ToneLocale, triggerToneSound } from "../format";
+import { triggerToneHaptic, useReducedMotion, useToneLocale } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
 
 export interface ToneArcSliderProps {
@@ -39,6 +39,7 @@ export interface ToneArcSliderProps {
   sound?: boolean;
   id?: string;
   name?: string;
+  locale?: ToneLocale;
   "aria-label"?: string;
   "aria-labelledby"?: string;
   "aria-describedby"?: string;
@@ -115,14 +116,21 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
       sound = false,
       id: idProp,
       name,
-      "aria-label": ariaLabelProp = "Arc slider",
+      locale: localeProp,
+      "aria-label": ariaLabelProp,
       "aria-labelledby": ariaLabelledbyProp,
       "aria-describedby": ariaDescribedbyProp,
       className = "",
     },
     forwardedRef
   ) {
+    const isZh = useToneLocale(localeProp) === "zh";
     const fieldCtx = useToneFieldContext();
+    const resolvedLabelledBy =
+      ariaLabelledbyProp ?? (!ariaLabelProp ? fieldCtx?.labelId : undefined);
+    const resolvedAriaLabel =
+      ariaLabelProp ??
+      (resolvedLabelledBy || fieldCtx?.hasLabel ? undefined : isZh ? "弧形滑块" : "Arc slider");
     const resolvedName = name ?? fieldCtx?.name;
     const formError = useToneFormError(resolvedName);
     const autoId = React.useId();
@@ -320,8 +328,8 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
           aria-valuenow={currentValue}
           aria-valuetext={valueText}
           aria-disabled={effectiveDisabled || undefined}
-          aria-label={ariaLabelProp}
-          aria-labelledby={ariaLabelledbyProp}
+          aria-label={resolvedAriaLabel}
+          aria-labelledby={resolvedLabelledBy}
           aria-describedby={describedBy}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
@@ -412,7 +420,7 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
               top: `${(thumbPt.y / VB_H) * 100}%`,
               transform: `translate(-50%, -50%) rotate(${thumbPt.tangentDeg.toFixed(1)}deg)${dragging && !reduced ? " scale(1.22)" : ""}`,
             }}
-            className="tone-slider-thumb pointer-events-none absolute h-[16px] w-[26px] rounded-full bg-white shadow-[0_2px_8px_rgba(26,26,23,0.16)] dark:bg-[var(--tone-neutral-100)]"
+            className="tone-slider-thumb pointer-events-none absolute h-[16px] w-[26px] rounded-full bg-[var(--tone-neutral-0)] shadow-[var(--tone-control-thumb-shadow)] dark:bg-[var(--tone-neutral-100)]"
           />
         </div>
 

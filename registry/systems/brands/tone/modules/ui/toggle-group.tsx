@@ -5,14 +5,14 @@ import { ToggleGroup as BaseToggleGroup } from "@base-ui/react/toggle-group";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { triggerToneSound } from "../format";
+import { type ToneLocale, triggerToneSound } from "../format";
 import {
   TONE_EASE_OUT,
   TONE_REDUCED_TRANSITION,
   TONE_SPRING_SNAPPY,
   TONE_SPRING_TACTILE,
 } from "../motion-tokens";
-import { triggerToneHaptic, useReducedMotion } from "../portal";
+import { triggerToneHaptic, useReducedMotion, useToneLocale } from "../portal";
 
 export interface ToneToggleGroupOption<T extends string = string> {
   value: T;
@@ -23,6 +23,7 @@ export interface ToneToggleGroupOption<T extends string = string> {
 }
 
 export interface ToneToggleGroupProps<T extends string = string> {
+  ref?: React.Ref<HTMLDivElement>;
   items?: ReadonlyArray<ToneToggleGroupOption<T>>;
   value?: ReadonlyArray<T>;
   defaultValue?: ReadonlyArray<T>;
@@ -34,6 +35,8 @@ export interface ToneToggleGroupProps<T extends string = string> {
   sound?: boolean;
   disabled?: boolean;
   ariaLabel?: string;
+  "aria-label"?: string;
+  locale?: ToneLocale;
   className?: string;
   children?: React.ReactNode;
 }
@@ -44,6 +47,7 @@ export interface ToneToggleGroupProps<T extends string = string> {
  * and tactile pop-in keycaps in multi-select mode.
  */
 export function ToneToggleGroup<T extends string = string>({
+  ref,
   items,
   value: controlledValue,
   defaultValue,
@@ -54,10 +58,15 @@ export function ToneToggleGroup<T extends string = string>({
   size = "sm",
   sound = true,
   disabled = false,
-  ariaLabel = "Toggle group",
+  ariaLabel,
+  "aria-label": ariaLabelAttr,
+  locale: localeProp,
   className = "",
   children,
 }: ToneToggleGroupProps<T>) {
+  const locale = useToneLocale(localeProp);
+  const isZh = locale === "zh";
+  const resolvedAriaLabel = ariaLabelAttr ?? ariaLabel ?? (isZh ? "切换按钮组" : "Toggle group");
   const groupId = React.useId();
   const reduced = useReducedMotion();
   const isSolid = appearance === "solid";
@@ -89,7 +98,7 @@ export function ToneToggleGroup<T extends string = string>({
       : "h-[calc(var(--tone-control-h-md)-8px)] px-3 text-[length:var(--tone-text-caption)]";
 
   const activePillClass = isSolid
-    ? "border border-transparent bg-[var(--tone-primary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_1px_3px_rgba(0,0,0,0.16)]"
+    ? "border border-transparent bg-[var(--tone-primary)] shadow-[var(--tone-bevel-primary)]"
     : "border border-[var(--tone-control-thumb-border)] bg-[var(--tone-control-thumb)] shadow-[var(--tone-control-thumb-shadow)]";
 
   const hoverSpring = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
@@ -98,12 +107,13 @@ export function ToneToggleGroup<T extends string = string>({
   return (
     <LayoutGroup id={groupId}>
       <BaseToggleGroup
+        ref={ref}
         value={controlledValue}
         defaultValue={defaultValue}
         multiple={multiple}
         orientation={orientation}
         disabled={disabled}
-        aria-label={ariaLabel}
+        aria-label={resolvedAriaLabel}
         onMouseLeave={() => setHoveredVal(null)}
         onValueChange={(next) => {
           const typedNext = next as T[];

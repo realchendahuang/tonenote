@@ -5,9 +5,10 @@ import { Menubar as BaseMenubar } from "@base-ui/react/menubar";
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import type { ToneLocale } from "../format";
 import { ToneGlassSurfaceContext } from "../glass";
 import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { useReducedMotion, useToneBasePortal } from "../portal";
+import { useReducedMotion, useToneBasePortal, useToneLocale } from "../portal";
 import { renderToneBaseMenuItems, type ToneDropdownMenuItem } from "./dropdown-menu";
 
 export interface ToneMenubarMenu {
@@ -22,19 +23,29 @@ export interface ToneMenubarProps {
   disabled?: boolean;
   loopFocus?: boolean;
   ariaLabel?: string;
+  "aria-label"?: string;
+  locale?: ToneLocale;
   className?: string;
 }
 
 /**
  * Desktop application menubar powered by `@base-ui/react/menubar` and `@base-ui/react/menu`.
  */
-export function ToneMenubar({
-  menus,
-  disabled = false,
-  loopFocus = true,
-  ariaLabel = "Menubar",
-  className = "",
-}: ToneMenubarProps) {
+export const ToneMenubar = React.forwardRef<HTMLDivElement, ToneMenubarProps>(function ToneMenubar(
+  {
+    menus,
+    disabled = false,
+    loopFocus = true,
+    ariaLabel,
+    "aria-label": ariaLabelAttr,
+    locale: localeProp,
+    className = "",
+  },
+  ref
+) {
+  const locale = useToneLocale(localeProp);
+  const isZh = locale === "zh";
+  const resolvedAriaLabel = ariaLabelAttr ?? ariaLabel ?? (isZh ? "菜单栏" : "Menubar");
   const menubarId = React.useId();
   const reduced = useReducedMotion();
   const springTx = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
@@ -43,12 +54,12 @@ export function ToneMenubar({
 
   return (
     <LayoutGroup id={menubarId}>
-      <div className={toneCn("inline-flex", className)}>
+      <div ref={ref} className={toneCn("inline-flex", className)}>
         <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
         <BaseMenubar
           disabled={disabled}
           loopFocus={loopFocus}
-          aria-label={ariaLabel}
+          aria-label={resolvedAriaLabel}
           onMouseLeave={() => setHoveredId(null)}
           style={{ fontFamily: "var(--tone-font-sans)" }}
           className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1"
@@ -123,7 +134,9 @@ export function ToneMenubar({
       </div>
     </LayoutGroup>
   );
-}
+});
+
+ToneMenubar.displayName = "ToneMenubar";
 
 export const Menubar = ToneMenubar;
 export type MenubarMenu = ToneMenubarMenu;

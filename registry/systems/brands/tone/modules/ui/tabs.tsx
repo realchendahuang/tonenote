@@ -4,9 +4,9 @@ import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { triggerToneSound } from "../format";
+import { type ToneLocale, triggerToneSound } from "../format";
 import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { triggerToneHaptic, useReducedMotion } from "../portal";
+import { triggerToneHaptic, useReducedMotion, useToneLocale } from "../portal";
 
 export interface ToneTabItem<T extends string> {
   value: T;
@@ -45,6 +45,7 @@ export function ToneTabPanel({
 }
 
 export function ToneTabs<T extends string>({
+  ref,
   items,
   value: controlledValue,
   defaultValue,
@@ -54,11 +55,14 @@ export function ToneTabs<T extends string>({
   orientation = "horizontal",
   size = "sm",
   sound = true,
-  ariaLabel = "Tabs",
+  ariaLabel,
+  "aria-label": ariaLabelAttr,
+  locale: localeProp,
   className = "",
   rootClassName = "",
   children,
 }: {
+  ref?: React.Ref<HTMLDivElement>;
   items: ReadonlyArray<ToneTabItem<T>>;
   value?: T;
   defaultValue?: T;
@@ -69,10 +73,15 @@ export function ToneTabs<T extends string>({
   size?: "sm" | "md";
   sound?: boolean;
   ariaLabel?: string;
+  "aria-label"?: string;
+  locale?: ToneLocale;
   className?: string;
   rootClassName?: string;
   children?: React.ReactNode;
 }) {
+  const locale = useToneLocale(localeProp);
+  const isZh = locale === "zh";
+  const resolvedAriaLabel = ariaLabelAttr ?? ariaLabel ?? (isZh ? "标签页" : "Tabs");
   const tabId = React.useId();
   const reduced = useReducedMotion();
   const springTx = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
@@ -103,6 +112,7 @@ export function ToneTabs<T extends string>({
     return (
       <LayoutGroup id={tabId}>
         <BaseTabs.Root
+          ref={ref}
           value={value}
           orientation={orientation}
           onValueChange={(next) => {
@@ -111,7 +121,7 @@ export function ToneTabs<T extends string>({
           className={rootLayoutClass || undefined}
         >
           <BaseTabs.List
-            aria-label={ariaLabel}
+            aria-label={resolvedAriaLabel}
             onMouseLeave={() => setHoveredVal(null)}
             className={toneCn(
               "tone-no-scrollbar relative flex gap-1",
@@ -200,6 +210,13 @@ export function ToneTabs<T extends string>({
   }
 
   const isSolid = appearance === "solid";
+  const isPill = variant === "pill";
+  const trackRadiusClass = isPill
+    ? "rounded-[var(--tone-radius-pill)]"
+    : "rounded-[var(--tone-radius-md)]";
+  const itemRadiusClass = isPill
+    ? "rounded-[var(--tone-radius-pill)]"
+    : "rounded-[var(--tone-radius-sm)]";
   const padClass =
     size === "sm"
       ? "h-[calc(var(--tone-control-h-sm)-8px)] px-3 text-[length:var(--tone-text-sm)]"
@@ -208,6 +225,7 @@ export function ToneTabs<T extends string>({
   return (
     <LayoutGroup id={tabId}>
       <BaseTabs.Root
+        ref={ref}
         value={value}
         orientation={orientation}
         onValueChange={(next) => {
@@ -218,13 +236,14 @@ export function ToneTabs<T extends string>({
         className={rootLayoutClass || undefined}
       >
         <BaseTabs.List
-          aria-label={ariaLabel}
+          aria-label={resolvedAriaLabel}
           data-glass-host=""
           data-tone-glass-host=""
           onMouseLeave={() => setHoveredVal(null)}
           style={{ fontFamily: "var(--tone-font-sans)" }}
           className={toneCn(
-            "relative isolate inline-flex max-w-full gap-0.5 overflow-visible rounded-[var(--tone-radius-md)] bg-[var(--tone-control-track)] p-1 select-none",
+            "relative isolate inline-flex max-w-full gap-0.5 overflow-visible bg-[var(--tone-control-track)] p-1 select-none",
+            trackRadiusClass,
             isVertical ? "shrink-0 flex-col items-stretch" : "items-center",
             className
           )}
@@ -241,7 +260,8 @@ export function ToneTabs<T extends string>({
                   if (!item.disabled) setHoveredVal(item.value);
                 }}
                 className={toneCn(
-                  "tone-focus relative inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                  "tone-focus relative inline-flex items-center gap-1.5 font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                  itemRadiusClass,
                   isVertical ? "justify-between text-left" : "justify-center",
                   active
                     ? isSolid
@@ -257,7 +277,10 @@ export function ToneTabs<T extends string>({
                     layoutId={`${tabId}-seg-hover`}
                     layoutDependency={hoveredVal}
                     transition={springTx}
-                    className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)]"
+                    className={toneCn(
+                      "pointer-events-none absolute inset-0 bg-[var(--tone-bg-hover)]",
+                      itemRadiusClass
+                    )}
                   />
                 )}
                 {active && (
@@ -269,7 +292,8 @@ export function ToneTabs<T extends string>({
                     data-tone-glass-highlight=""
                     aria-hidden="true"
                     className={toneCn(
-                      "pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)]",
+                      "pointer-events-none absolute inset-0",
+                      itemRadiusClass,
                       isSolid
                         ? "bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]"
                         : "tone-glass-pill-active bg-[var(--tone-control-thumb)]"

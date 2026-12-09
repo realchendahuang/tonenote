@@ -651,48 +651,54 @@ function tokenizeCodeLine(line: string, lang: ToneCodeLanguage): CodeToken[] {
  * Multi-tab or single-file precision code viewer with zero-dependency semantic syntax highlighting,
  * inline diff lines, long-code collapsing, line highlighting, tabular line numbers, wrap toggle, and animated copy.
  */
-export function ToneCodeBlock({
-  tabs: tabsProp,
-  code,
-  title,
-  language,
-  highlightLines: rootHighlightLines,
-  addedLines: rootAddedLines,
-  removedLines: rootRemovedLines,
-  showLineNumbers = true,
-  defaultWrap = false,
-  showWrapToggle = true,
-  collapsible = false,
-  maxVisibleLines,
-  highlight = true,
-  locale: localeProp,
-  className = "",
-}: ToneCodeBlockProps) {
-  const locale = useToneLocale(localeProp);
-  const reduced = useReducedMotion();
-  const isZh = locale === "zh";
-  const resolvedTabs = React.useMemo<ReadonlyArray<ToneCodeTab>>(() => {
-    if (tabsProp && tabsProp.length > 0) return tabsProp;
-    if (code !== undefined) {
-      return [
-        {
-          id: "snippet",
-          label: title ?? (language ? language.toUpperCase() : "TSX"),
-          code,
-          language,
-          highlightLines: rootHighlightLines,
-          addedLines: rootAddedLines,
-          removedLines: rootRemovedLines,
-        },
-      ];
-    }
-    return [];
-  }, [tabsProp, code, title, language, rootHighlightLines, rootAddedLines, rootRemovedLines]);
+export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps>(
+  function ToneCodeBlock(
+    {
+      tabs: tabsProp,
+      code,
+      title,
+      language,
+      highlightLines: rootHighlightLines,
+      addedLines: rootAddedLines,
+      removedLines: rootRemovedLines,
+      showLineNumbers = true,
+      defaultWrap = false,
+      showWrapToggle = true,
+      collapsible = false,
+      maxVisibleLines,
+      highlight = true,
+      locale: localeProp,
+      className = "",
+    },
+    ref
+  ) {
+    const locale = useToneLocale(localeProp);
+    const reduced = useReducedMotion();
+    const isZh = locale === "zh";
+    const resolvedTabs = React.useMemo<ReadonlyArray<ToneCodeTab>>(() => {
+      if (tabsProp && tabsProp.length > 0) return tabsProp;
+      if (code !== undefined) {
+        return [
+          {
+            id: "snippet",
+            label: title ?? (language ? language.toUpperCase() : "TSX"),
+            code,
+            language,
+            highlightLines: rootHighlightLines,
+            addedLines: rootAddedLines,
+            removedLines: rootRemovedLines,
+          },
+        ];
+      }
+      return [];
+    }, [tabsProp, code, title, language, rootHighlightLines, rootAddedLines, rootRemovedLines]);
 
-  const [activeId, setActiveId] = React.useState(resolvedTabs[0]?.id ?? "");
-  const [wrapped, setWrapped] = React.useState(defaultWrap);
-  const [expanded, setExpanded] = React.useState(false);
-  const tabId = React.useId();
+    const [activeId, setActiveId] = React.useState(resolvedTabs[0]?.id ?? "");
+    const [wrapped, setWrapped] = React.useState(defaultWrap);
+    const [expanded, setExpanded] = React.useState(false);
+    const tabId = React.useId();
+    const tabButtonRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
+    const hasMultipleTabs = resolvedTabs.length > 1;
 
   React.useEffect(() => {
     if (resolvedTabs.length > 0 && !resolvedTabs.some((t) => t.id === activeId)) {
@@ -726,17 +732,59 @@ export function ToneCodeBlock({
   const hasDiffGutter =
     addedSet.size > 0 || removedSet.size > 0 || currentLang === "diff";
 
+  const panelId = `${tabId}-panel`;
+  const activeTabDomId = current ? `${tabId}-tab-${current.id}` : undefined;
+
   return (
-    <div className={toneCn("tone-code-surface overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]", className)}>
+    <div
+      ref={ref}
+      className={toneCn(
+        "tone-code-surface overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]",
+        className
+      )}
+    >
       <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5">
         <LayoutGroup id={tabId}>
-          <div className="tone-no-scrollbar flex items-center gap-1 overflow-x-auto py-0.5">
-            {resolvedTabs.map((tab) => {
+          <div
+            role={hasMultipleTabs ? "tablist" : undefined}
+            aria-label={hasMultipleTabs ? (isZh ? "代码标签页" : "Code tabs") : undefined}
+            className="tone-no-scrollbar flex items-center gap-1 overflow-x-auto py-0.5"
+          >
+            {resolvedTabs.map((tab, idx) => {
               const active = tab.id === current?.id;
               return (
                 <button
                   key={tab.id}
+                  ref={(el) => {
+                    tabButtonRefs.current[idx] = el;
+                  }}
+                  id={`${tabId}-tab-${tab.id}`}
                   type="button"
+                  role={hasMultipleTabs ? "tab" : undefined}
+                  aria-selected={hasMultipleTabs ? active : undefined}
+                  aria-controls={hasMultipleTabs ? panelId : undefined}
+                  tabIndex={hasMultipleTabs ? (active ? 0 : -1) : 0}
+                  onKeyDown={
+                    hasMultipleTabs
+                      ? (e) => {
+                          const total = resolvedTabs.length;
+                          let nextIdx: number | null = null;
+                          if (e.key === "ArrowRight") nextIdx = (idx + 1) % total;
+                          else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + total) % total;
+                          else if (e.key === "Home") nextIdx = 0;
+                          else if (e.key === "End") nextIdx = total - 1;
+                          if (nextIdx !== null) {
+                            e.preventDefault();
+                            const target = resolvedTabs[nextIdx];
+                            if (target) {
+                              setActiveId(target.id);
+                              setExpanded(false);
+                              tabButtonRefs.current[nextIdx]?.focus();
+                            }
+                          }
+                        }
+                      : undefined
+                  }
                   onClick={() => {
                     setActiveId(tab.id);
                     setExpanded(false);
@@ -792,7 +840,12 @@ export function ToneCodeBlock({
       </div>
 
       <ToneTransitionPanel activeKey={current?.id ?? "empty"} direction={1}>
-        <div className="relative">
+        <div
+          id={hasMultipleTabs ? panelId : undefined}
+          role={hasMultipleTabs ? "tabpanel" : undefined}
+          aria-labelledby={hasMultipleTabs ? activeTabDomId : undefined}
+          className="relative"
+        >
           <pre
             style={{ fontFamily: "var(--tone-font-mono)" }}
             className={toneCn(
@@ -906,7 +959,9 @@ export function ToneCodeBlock({
       </ToneTransitionPanel>
     </div>
   );
-}
+});
+
+ToneCodeBlock.displayName = "ToneCodeBlock";
 
 export const CodeBlock = ToneCodeBlock;
 export type CodeTab = ToneCodeTab;

@@ -35,8 +35,9 @@ export interface ToneComboboxOption {
 
 export interface ToneComboboxProps {
   options: ReadonlyArray<ToneComboboxOption>;
-  value: string | string[];
-  onChange: (value: string | string[]) => void;
+  value?: string | string[];
+  defaultValue?: string | string[];
+  onChange?: (value: string | string[]) => void;
   multiple?: boolean;
   placeholder?: string;
   searchPlaceholder?: string;
@@ -76,7 +77,8 @@ export interface ToneComboboxProps {
 export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProps>(function ToneCombobox(
   {
     options,
-    value,
+    value: controlledValue,
+    defaultValue,
     onChange,
     multiple = false,
     placeholder,
@@ -121,6 +123,12 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
   const resolvedSearchPlaceholder = searchPlaceholder ?? (isZh ? "筛选..." : "Filter...");
   const resolvedEmptyLabel = emptyLabel ?? (isZh ? "无匹配项" : "No matches");
 
+  const isControlled = controlledValue !== undefined;
+  const [uncontrolledValue, setUncontrolledValue] = React.useState<string | string[]>(() =>
+    defaultValue !== undefined ? defaultValue : multiple ? [] : ""
+  );
+  const value = isControlled ? controlledValue : uncontrolledValue;
+
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const [activeIdx, setActiveIdx] = React.useState(0);
@@ -133,6 +141,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
   const isMobile = useToneIsMobile();
   const useSheet = Boolean(forceMobileSheet || (isMobile && mobileSheet));
   const sheetTitle = mobileTitle ?? label ?? resolvedPlaceholder;
+  const resolvedLabelledBy = ariaLabelledbyProp ?? (label ? undefined : fieldCtx?.labelId);
 
   const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
   const hasError =
@@ -158,7 +167,15 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
 
   const resolvedMatchWidth = matchWidth ?? triggerVariant === "input";
   const closeMenu = React.useCallback(() => setOpen(false), []);
-  const { zIndex } = useModalStack(open && !useSheet, closeMenu, "floating");
+  const closeAndRestoreFocus = React.useCallback(() => {
+    setOpen(false);
+    if (typeof window !== "undefined") {
+      window.requestAnimationFrame(() => {
+        triggerBtnRef.current?.focus();
+      });
+    }
+  }, []);
+  const { zIndex } = useModalStack(open && !useSheet, closeAndRestoreFocus, "floating");
   const { floatingRef, style: floatingStyle, actualPlacement } = useFloatingPosition(
     triggerAnchorRef,
     open && !useSheet,
@@ -210,8 +227,9 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
   };
 
   React.useEffect(() => {
-    setActiveIdx(0);
-  }, [query, open]);
+    const firstEnabled = filtered.findIndex((o) => !o.disabled);
+    setActiveIdx(firstEnabled >= 0 ? firstEnabled : 0);
+  }, [query, open, filtered]);
 
   React.useEffect(() => {
     if (!open) {
@@ -235,6 +253,11 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
     };
   }, [open, useSheet, floatingRef]);
 
+  const commitValue = (next: string | string[]) => {
+    if (!isControlled) setUncontrolledValue(next);
+    onChange?.(next);
+  };
+
   const toggleVal = (val: string) => {
     if (effectiveDisabled) return;
     const targetOpt = options.find((o) => o.value === val);
@@ -243,9 +266,9 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
       const next = selectedValues.includes(val)
         ? selectedValues.filter((v) => v !== val)
         : [...selectedValues, val];
-      onChange(next);
+      commitValue(next);
     } else {
-      onChange(val);
+      commitValue(val);
       setOpen(false);
       triggerBtnRef.current?.focus();
     }
@@ -256,11 +279,12 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
     onCreate?.(trimmedQuery);
     if (multiple) {
       if (!selectedValues.includes(trimmedQuery)) {
-        onChange([...selectedValues, trimmedQuery]);
+        commitValue([...selectedValues, trimmedQuery]);
       }
     } else {
-      onChange(trimmedQuery);
+      commitValue(trimmedQuery);
       setOpen(false);
+      triggerBtnRef.current?.focus();
     }
     setQuery("");
   };
@@ -279,7 +303,10 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
       ? selectedOptions.slice(maxVisibleTags)
       : [];
 
-  const safeActiveIdx = filtered.length > 0 ? Math.min(activeIdx, filtered.length - 1) : -1;
+  const safeActiveIdx =
+    filtered.length > 0 && filtered[activeIdx] && !filtered[activeIdx]!.disabled
+      ? activeIdx
+      : filtered.findIndex((o) => !o.disabled);
 
   React.useEffect(() => {
     if (!open || useSheet || safeActiveIdx < 0) return;
@@ -289,20 +316,46 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
     }
   }, [open, useSheet, safeActiveIdx]);
 
+  const moveActive = (delta: 1 | -1) => {
+    if (filtered.length === 0) return;
+    let next = safeActiveIdx < 0 ? (delta > 0 ? -1 : 0) : safeActiveIdx;
+    for (let step = 0; step < filtered.length; step += 1) {
+      next = (next + delta + filtered.length) % filtered.length;
+      if (!filtered[next]?.disabled) {
+        setActiveIdx(next);
+        return;
+      }
+    }
+  };
+
+  const handleTriggerKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (effectiveDisabled) return;
+    if (!open && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+      e.preventDefault();
+      setOpen(true);
+    }
+  };
+
   const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (isImeComposing(e)) return;
     if (e.key === "ArrowDown" && filtered.length > 0) {
       e.preventDefault();
-      setActiveIdx((i) => (i + 1) % filtered.length);
+      moveActive(1);
     } else if (e.key === "ArrowUp" && filtered.length > 0) {
       e.preventDefault();
-      setActiveIdx((i) => (i - 1 + filtered.length) % filtered.length);
+      moveActive(-1);
     } else if (e.key === "Home" && filtered.length > 0) {
       e.preventDefault();
-      setActiveIdx(0);
+      const first = filtered.findIndex((o) => !o.disabled);
+      if (first >= 0) setActiveIdx(first);
     } else if (e.key === "End" && filtered.length > 0) {
       e.preventDefault();
-      setActiveIdx(filtered.length - 1);
+      for (let i = filtered.length - 1; i >= 0; i -= 1) {
+        if (!filtered[i]?.disabled) {
+          setActiveIdx(i);
+          break;
+        }
+      }
     } else if (e.key === "Enter") {
       e.preventDefault();
       if (safeActiveIdx >= 0 && filtered[safeActiveIdx] && !filtered[safeActiveIdx]!.disabled) {
@@ -310,6 +363,9 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
       } else if (canCreate) {
         handleCreate();
       }
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      closeAndRestoreFocus();
     }
   };
 
@@ -341,11 +397,11 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
           disabled={effectiveDisabled}
           aria-expanded={open}
           aria-haspopup="listbox"
-          aria-controls={open ? listboxId : undefined}
           aria-invalid={hasError ? true : ariaInvalidProp}
           aria-describedby={describedBy}
-          aria-labelledby={ariaLabelledbyProp}
+          aria-labelledby={resolvedLabelledBy}
           aria-required={effectiveRequired || ariaRequiredProp || undefined}
+          onKeyDown={handleTriggerKeyDown}
           onClick={() => {
             if (!effectiveDisabled) setOpen((v) => !v);
           }}
@@ -422,12 +478,15 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
               disabled={effectiveDisabled}
               aria-expanded={open}
               aria-haspopup="listbox"
-              aria-controls={open ? listboxId : undefined}
-              aria-label={ariaLabelledbyProp && !label ? undefined : (label ?? resolvedPlaceholder)}
-              aria-labelledby={ariaLabelledbyProp}
+              aria-label={
+                label ??
+                (resolvedLabelledBy || fieldCtx?.hasLabel ? undefined : resolvedPlaceholder)
+              }
+              aria-labelledby={resolvedLabelledBy}
               aria-describedby={describedBy}
               aria-invalid={hasError ? true : ariaInvalidProp}
               aria-required={effectiveRequired || ariaRequiredProp || undefined}
+              onKeyDown={handleTriggerKeyDown}
               onClick={() => {
                 if (!effectiveDisabled) setOpen((v) => !v);
               }}
@@ -467,6 +526,10 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
               <Search size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="shrink-0 text-[var(--tone-ink-faint)]" />
               <input
                 type="text"
+                role="combobox"
+                aria-expanded={open}
+                aria-autocomplete="list"
+                aria-label={resolvedSearchPlaceholder}
                 value={query}
                 onChange={(e) => handleQueryInput(e.target.value)}
                 onKeyDown={handleSearchKeyDown}
@@ -578,7 +641,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
               <div className="border-t border-[var(--tone-border)] pt-1.5">
                 <button
                   type="button"
-                  onClick={() => onChange([])}
+                  onClick={() => commitValue([])}
                   className="tone-focus min-h-[44px] w-full cursor-pointer rounded-[var(--tone-radius-md)] py-2 text-center text-[length:var(--tone-text-base)] font-medium text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)] active:bg-[var(--tone-bg-hover)]"
                 >
                   {isZh ? "清除" : "Clear"}
@@ -591,7 +654,22 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
         <TonePortal anchorRef={triggerAnchorRef}>
           <AnimatePresence>
             {open && (
-              <div ref={floatingRef} data-tone-glass-skip="" style={{ ...floatingStyle, zIndex }}>
+              <div
+                ref={floatingRef}
+                data-tone-glass-skip=""
+                style={{ ...floatingStyle, zIndex }}
+                onBlur={(e) => {
+                  const nextTarget = e.relatedTarget as Node | null;
+                  if (
+                    nextTarget &&
+                    (floatingRef.current?.contains(nextTarget) ||
+                      triggerAnchorRef.current?.contains(nextTarget))
+                  ) {
+                    return;
+                  }
+                  setOpen(false);
+                }}
+              >
                 <motion.div
                   data-side={actualPlacement}
                   data-tone-glass-skip=""
@@ -632,6 +710,10 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                       <Search size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="shrink-0 text-[var(--tone-ink-faint)]" />
                       <input
                         type="text"
+                        role="combobox"
+                        aria-expanded={open}
+                        aria-autocomplete="list"
+                        aria-label={resolvedSearchPlaceholder}
                         value={query}
                         onChange={(e) => handleQueryInput(e.target.value)}
                         onKeyDown={handleSearchKeyDown}
@@ -686,8 +768,10 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                                   id={`${listboxId}-opt-${flatIdx}`}
                                   type="button"
                                   role="option"
+                                  tabIndex={-1}
                                   disabled={opt.disabled}
                                   aria-selected={active}
+                                  onMouseDown={(e) => e.preventDefault()}
                                   onMouseEnter={() => {
                                     if (!opt.disabled) setActiveIdx(flatIdx);
                                   }}
@@ -752,7 +836,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                       <div className="border-t border-[var(--tone-border)] p-1">
                         <button
                           type="button"
-                          onClick={() => onChange([])}
+                          onClick={() => commitValue([])}
                           className="tone-focus w-full cursor-pointer rounded-[var(--tone-radius-sm)] py-1 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                         >
                           {isZh ? "清除" : "Clear"}
@@ -767,7 +851,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
           </AnimatePresence>
         </TonePortal>
       )}
-      {errorMessage && (
+      {errorMessage && !fieldCtx?.errorMessage && (
         <p
           id={errorId}
           role="alert"

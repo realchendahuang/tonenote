@@ -90,7 +90,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
       onEditingChange,
       validate,
       multiline = false,
-      rows: _rows,
+      rows,
       submitOnEnter = false,
       submitOnBlur = true,
       showControls = true,
@@ -184,61 +184,74 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
       }
     }, [saving, committedValue, setEditingState, onCancel]);
 
-    const commitEditing = React.useCallback(async () => {
-      if (saving) return;
-      const candidate = trim ? draft.trim() : draft;
+    const commitEditing = React.useCallback(
+      async (restoreFocus = true) => {
+        if (saving) return;
+        const candidate = trim ? draft.trim() : draft;
 
-      if (!allowEmpty && candidate.length === 0) {
-        setErrorMessage(isZh ? "内容不能为空" : "Value cannot be empty");
-        return;
-      }
-      if (validate) {
-        const validationErr = validate(candidate);
-        if (validationErr) {
-          setErrorMessage(validationErr);
+        if (!allowEmpty && candidate.length === 0) {
+          setErrorMessage(isZh ? "内容不能为空" : "Value cannot be empty");
           return;
         }
-      }
-
-      setErrorMessage(null);
-      if (candidate === committedValue) {
-        setEditingState(false);
-        return;
-      }
-
-      try {
-        const result = onSave?.(candidate);
-        if (result && typeof (result as Promise<void>).then === "function") {
-          setSaving(true);
-          await result;
+        if (validate) {
+          const validationErr = validate(candidate);
+          if (validationErr) {
+            setErrorMessage(validationErr);
+            return;
+          }
         }
-        if (!isControlled) setUncontrolledValue(candidate);
-        triggerToneHaptic("selection");
-        triggerToneSound("confirm");
-        setEditingState(false);
-      } catch (err) {
-        const msg =
-          err instanceof Error && err.message
-            ? err.message
-            : isZh
-              ? "保存失败，请重试"
-              : "Failed to save";
-        setErrorMessage(msg);
-      } finally {
-        setSaving(false);
-      }
-    }, [
-      saving,
-      trim,
-      draft,
-      allowEmpty,
-      isZh,
-      validate,
-      committedValue,
-      onSave,
-      isControlled,
-      setEditingState,
-    ]);
+
+        const focusTriggerLater = () => {
+          if (restoreFocus && typeof window !== "undefined") {
+            window.requestAnimationFrame(() => {
+              triggerRef.current?.focus();
+            });
+          }
+        };
+
+        setErrorMessage(null);
+        if (candidate === committedValue) {
+          setEditingState(false);
+          focusTriggerLater();
+          return;
+        }
+
+        try {
+          const result = onSave?.(candidate);
+          if (result && typeof (result as Promise<void>).then === "function") {
+            setSaving(true);
+            await result;
+          }
+          if (!isControlled) setUncontrolledValue(candidate);
+          triggerToneHaptic("selection");
+          triggerToneSound("confirm");
+          setEditingState(false);
+          focusTriggerLater();
+        } catch (err) {
+          const msg =
+            err instanceof Error && err.message
+              ? err.message
+              : isZh
+                ? "保存失败，请重试"
+                : "Failed to save";
+          setErrorMessage(msg);
+        } finally {
+          setSaving(false);
+        }
+      },
+      [
+        saving,
+        trim,
+        draft,
+        allowEmpty,
+        isZh,
+        validate,
+        committedValue,
+        onSave,
+        isControlled,
+        setEditingState,
+      ]
+    );
 
     const handleKeyDown = (
       e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -272,6 +285,9 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
         : draft
       : placeholder || "\u200b";
     const singlelineMirrorText = draft || placeholder || "\u200b";
+    const resolvedRows = rows && rows > 0 ? Math.floor(rows) : 1;
+    const multilineMinHeightStyle: React.CSSProperties | undefined =
+      resolvedRows > 1 ? { minHeight: `calc(${resolvedRows} * 1.5em + 0.5rem)` } : undefined;
 
     return (
       <div
@@ -291,6 +307,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
               <div className="grid w-full min-w-0">
                 <div
                   aria-hidden="true"
+                  style={multilineMinHeightStyle}
                   className={toneCn(
                     "pointer-events-none invisible col-start-1 row-start-1 whitespace-pre-wrap break-words rounded-[var(--tone-radius-md)] border border-transparent",
                     INLINE_EDIT_SIZE_CLASS[size],
@@ -302,7 +319,8 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
                 <textarea
                   ref={textareaRef}
                   id={controlId}
-                  rows={1}
+                  rows={resolvedRows}
+                  style={multilineMinHeightStyle}
                   value={draft}
                   maxLength={maxLength}
                   disabled={saving}
@@ -319,7 +337,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
                   onKeyDown={handleKeyDown}
                   onBlur={() => {
                     if (submitOnBlur && !skipBlurCommitRef.current) {
-                      void commitEditing();
+                      void commitEditing(false);
                     }
                   }}
                   className={toneCn(
@@ -365,7 +383,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
                   onKeyDown={handleKeyDown}
                   onBlur={() => {
                     if (submitOnBlur && !skipBlurCommitRef.current) {
-                      void commitEditing();
+                      void commitEditing(false);
                     }
                   }}
                   className={toneCn(

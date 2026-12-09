@@ -111,11 +111,13 @@ const SPLIT_BUTTON_SHELL_VARIANT: Record<SplitButtonResolvedVariant, string> = {
 };
 
 const SPLIT_BUTTON_SEGMENT_INTERACTION: Record<SplitButtonResolvedVariant, string> = {
-  primary: "hover:bg-white/10 active:bg-white/15",
-  secondary: "hover:bg-black/[0.04] dark:hover:bg-white/[0.06] active:bg-black/[0.07]",
-  outline: "hover:bg-black/[0.04] dark:hover:bg-white/[0.06] active:bg-black/[0.07]",
-  destructive: "hover:bg-white/10 active:bg-white/15",
-  glass: "hover:bg-black/[0.04] dark:hover:bg-white/[0.06] active:bg-black/[0.07]",
+  primary:
+    "hover:bg-[color-mix(in_srgb,var(--tone-ink-on-primary)_12%,transparent)] active:bg-[color-mix(in_srgb,var(--tone-ink-on-primary)_18%,transparent)]",
+  secondary: "hover:bg-[var(--tone-bg-hover)] active:bg-[var(--tone-bg-active)]",
+  outline: "hover:bg-[var(--tone-bg-hover)] active:bg-[var(--tone-bg-active)]",
+  destructive:
+    "hover:bg-[color-mix(in_srgb,var(--tone-ink-on-danger)_12%,transparent)] active:bg-[color-mix(in_srgb,var(--tone-ink-on-danger)_18%,transparent)]",
+  glass: "hover:bg-[var(--tone-bg-hover)] active:bg-[var(--tone-bg-active)]",
 };
 
 const SPLIT_BUTTON_DIVIDER_VARIANT: Record<SplitButtonResolvedVariant, string> = {
@@ -501,6 +503,9 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
       triggerClassName = "",
       style,
       onPointerMove,
+      onPointerDown,
+      onPointerUp,
+      onPointerCancel,
       onPointerLeave,
       ...rest
     },
@@ -550,9 +555,11 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
           SPLIT_BUTTON_TRIGGER_SIZE[size],
           SPLIT_BUTTON_SEGMENT_INTERACTION[resolvedVariant],
           menuOpen &&
-            (resolvedVariant === "primary" || resolvedVariant === "destructive"
-              ? "bg-white/15"
-              : "bg-black/[0.06] dark:bg-white/[0.08]"),
+            (resolvedVariant === "primary"
+              ? "bg-[color-mix(in_srgb,var(--tone-ink-on-primary)_18%,transparent)]"
+              : resolvedVariant === "destructive"
+                ? "bg-[color-mix(in_srgb,var(--tone-ink-on-danger)_18%,transparent)]"
+                : "bg-[var(--tone-bg-active)]"),
           isTriggerDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
           triggerClassName
         )}
@@ -581,15 +588,15 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
         }}
         onPointerDown={(e) => {
           glint.onPointerDown(e);
-          rest.onPointerDown?.(e);
+          onPointerDown?.(e);
         }}
         onPointerUp={(e) => {
           glint.onPointerUp(e);
-          rest.onPointerUp?.(e);
+          onPointerUp?.(e);
         }}
         onPointerCancel={(e) => {
           glint.onPointerCancel(e);
-          rest.onPointerCancel?.(e);
+          onPointerCancel?.(e);
         }}
         onPointerLeave={(e) => {
           glint.onPointerLeave(e);

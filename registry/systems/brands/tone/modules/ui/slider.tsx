@@ -4,12 +4,13 @@ import { Slider as BaseSlider } from "@base-ui/react/slider";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import type { ToneLocale } from "../format";
 import {
   TONE_EASE_OUT,
   TONE_REDUCED_TRANSITION,
   TONE_SPRING_TACTILE,
 } from "../motion-tokens";
-import { useReducedMotion } from "../portal";
+import { useReducedMotion, useToneLocale } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
 
 export type ToneSliderValue = number | [number, number];
@@ -44,9 +45,11 @@ export interface ToneSliderProps<T extends ToneSliderValue = number> {
   disabled?: boolean;
   id?: string;
   name?: string;
+  locale?: ToneLocale;
   "aria-label"?: string;
   "aria-describedby"?: string;
   "aria-labelledby"?: string;
+  ref?: React.Ref<HTMLDivElement>;
   className?: string;
 }
 
@@ -91,13 +94,22 @@ export function ToneSlider<T extends ToneSliderValue = number>({
   disabled: disabledProp,
   id: idProp,
   name,
+  locale: localeProp,
   "aria-label": ariaLabel,
   "aria-describedby": ariaDescribedbyProp,
   "aria-labelledby": ariaLabelledbyProp,
+  ref,
   className = "",
 }: ToneSliderProps<T>) {
+  const isZh = useToneLocale(localeProp) === "zh";
   const fieldCtx = useToneFieldContext();
   const reduced = useReducedMotion();
+  const resolvedLabelledBy =
+    ariaLabelledbyProp ?? (!label && !ariaLabel ? fieldCtx?.labelId : undefined);
+  const resolvedAriaLabel =
+    ariaLabel ??
+    label ??
+    (resolvedLabelledBy || fieldCtx?.hasLabel ? undefined : isZh ? "滑块" : "Slider");
   const resolvedName = name ?? fieldCtx?.name;
   const formError = useToneFormError(resolvedName);
   const autoId = React.useId();
@@ -166,6 +178,7 @@ export function ToneSlider<T extends ToneSliderValue = number>({
 
   const sliderBody = (
     <BaseSlider.Root
+      ref={ref}
       id={sliderId}
       name={resolvedName}
       min={min}
@@ -176,9 +189,9 @@ export function ToneSlider<T extends ToneSliderValue = number>({
       data-tone={tone}
       value={isRange ? numericValues : numericValues[0]}
       onValueChange={handleChange}
-      aria-label={ariaLabel ?? label ?? "Slider"}
+      aria-label={resolvedAriaLabel}
       aria-describedby={describedBy}
-      aria-labelledby={ariaLabelledbyProp}
+      aria-labelledby={resolvedLabelledBy}
       className={toneCn(
         "relative flex touch-none select-none",
         isVertical ? "flex-col items-center justify-center" : "w-full items-center",
@@ -198,7 +211,7 @@ export function ToneSlider<T extends ToneSliderValue = number>({
             background: gradientBg ?? "var(--tone-switch-track)",
           }}
           className={toneCn(
-            "relative overflow-hidden rounded-full shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.1)]",
+            "relative overflow-hidden rounded-full shadow-[var(--tone-input-trough)]",
             isVertical ? "h-full w-[8px]" : "h-[8px] w-full"
           )}
         >
@@ -218,19 +231,21 @@ export function ToneSlider<T extends ToneSliderValue = number>({
               index={idx}
               aria-label={
                 isRange
-                  ? `${ariaLabel ?? label ?? "Range"} ${idx === 0 ? "min" : "max"}`
-                  : (ariaLabel ?? label ?? "Slider thumb")
+                  ? `${ariaLabel ?? label ?? (isZh ? "区间" : "Range")} ${
+                      idx === 0 ? (isZh ? "最小值" : "min") : isZh ? "最大值" : "max"
+                    }`
+                  : (ariaLabel ?? label ?? (isZh ? "滑块手柄" : "Slider thumb"))
               }
               onPointerDown={() => setDraggingIdx(idx)}
               onPointerUp={() => setDraggingIdx(null)}
               onPointerCancel={() => setDraggingIdx(null)}
               onBlur={() => setDraggingIdx(null)}
               className={toneCn(
-                "tone-slider-thumb tone-focus relative flex items-center justify-center rounded-full border border-black/10 bg-white dark:border-white/20",
-                "shadow-[0_1px_4px_rgba(0,0,0,0.2),0_1px_1px_rgba(0,0,0,0.08)]",
+                "tone-slider-thumb tone-focus relative flex items-center justify-center rounded-full border border-[var(--tone-control-thumb-border)] bg-[var(--tone-neutral-0)]",
+                "shadow-[var(--tone-control-thumb-shadow)]",
                 "transition-transform duration-[180ms] ease-[var(--tone-ease-spring-snappy)]",
-                isVertical ? "h-[20px] w-[28px]" : "h-[20px] w-[28px]",
-                isDragging ? "scale-[1.12] shadow-[0_3px_10px_rgba(0,0,0,0.22)]" : "hover:scale-[1.05]"
+                isVertical ? "h-[28px] w-[20px]" : "h-[20px] w-[28px]",
+                isDragging ? "scale-[1.12] shadow-[var(--tone-shadow-md)]" : "hover:scale-[1.05]"
               )}
             >
               <AnimatePresence>
@@ -280,14 +295,25 @@ export function ToneSlider<T extends ToneSliderValue = number>({
     </BaseSlider.Root>
   );
 
+  const span = max > min ? max - min : 1;
   const renderedMarks =
     marks && marks.length > 0 && !isVertical ? (
-      <div className="relative mt-1 flex w-full items-center justify-between px-1 text-[10px] text-[var(--tone-ink-faint)]">
+      <div className="relative mt-1 h-4 w-full text-[10px] text-[var(--tone-ink-faint)]">
         {marks.map((m) => {
           const val = typeof m === "number" ? m : m.value;
           const lbl = typeof m === "number" ? String(m) : (m.label ?? String(m.value));
+          const pct = Math.min(100, Math.max(0, ((val - min) / span) * 100));
+          const alignClass =
+            pct <= 0.5 ? "translate-x-0" : pct >= 99.5 ? "-translate-x-full" : "-translate-x-1/2";
           return (
-            <span key={val} className="tone-tabular font-mono">
+            <span
+              key={val}
+              style={{ left: `${pct}%` }}
+              className={toneCn(
+                "tone-tabular absolute top-0 font-mono whitespace-nowrap",
+                alignClass
+              )}
+            >
               {lbl}
             </span>
           );

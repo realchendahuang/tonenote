@@ -70,6 +70,7 @@ export function TonePopover({
   surface = "glass",
   locale: localeProp,
   className = "",
+  wrapperClassName = "",
 }: {
   trigger: React.ReactNode;
   children: React.ReactNode;
@@ -84,6 +85,7 @@ export function TonePopover({
   surface?: "glass" | "solid";
   locale?: "zh" | "en";
   className?: string;
+  wrapperClassName?: string;
 }) {
   const portal = useToneBasePortal();
   const isZh = useToneLocale(localeProp) === "zh";
@@ -91,7 +93,7 @@ export function TonePopover({
   const isSolid = surface === "solid";
 
   return (
-    <span className="inline-flex">
+    <span className={toneCn("contents", wrapperClassName)}>
       <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
       <BasePopover.Root
         open={controlledOpen}

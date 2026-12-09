@@ -406,6 +406,18 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
   const activeTierLabel =
     labels && displayValue > 0 ? labels[Math.min(labels.length - 1, Math.ceil(displayValue) - 1)] : undefined;
   const activeTabIndex = Math.max(1, Math.min(safeMax, Math.ceil(currentValue) || 1));
+  const resolvedLabelledBy = ariaLabelledbyProp ?? (!ariaLabelProp ? field?.labelId : undefined);
+  const resolvedGroupAriaLabel =
+    ariaLabelProp ??
+    (readOnly
+      ? isZh
+        ? `评分 ${currentValue} / ${safeMax}`
+        : `Rated ${currentValue} out of ${safeMax}`
+      : resolvedLabelledBy || field?.hasLabel
+        ? undefined
+        : isZh
+          ? "评分"
+          : "Rating");
 
   return (
     <div
@@ -426,17 +438,8 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
       <div className="inline-flex items-center gap-2.5">
         <div
           role={readOnly ? "img" : "radiogroup"}
-          aria-label={
-            ariaLabelProp ??
-            (readOnly
-              ? isZh
-                ? `评分 ${currentValue} / ${safeMax}`
-                : `Rated ${currentValue} out of ${safeMax}`
-              : isZh
-                ? "评分"
-                : "Rating")
-          }
-          aria-labelledby={ariaLabelledbyProp}
+          aria-label={resolvedGroupAriaLabel}
+          aria-labelledby={resolvedLabelledBy}
           aria-describedby={describedBy}
           aria-disabled={disabled || undefined}
           aria-invalid={hasError || undefined}
@@ -464,11 +467,13 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
             const isPulsed = commitPulse.id > 0 && index <= pulseCount;
             const isLeadPulse = commitPulse.id > 0 && index === pulseCount;
             const tierLabel = labels?.[i];
+            const isHalfChecked = allowHalf && currentValue === index - 0.5;
+            const announcedScore = isHalfChecked ? index - 0.5 : index;
             const itemAriaLabel = tierLabel
-              ? `${index} / ${safeMax} (${tierLabel})`
+              ? `${announcedScore} / ${safeMax} (${tierLabel})`
               : isZh
-                ? `${index} 分（共 ${safeMax} 分）`
-                : `${index} out of ${safeMax}`;
+                ? `${announcedScore} 分（共 ${safeMax} 分）`
+                : `${announcedScore} out of ${safeMax}`;
 
             if (readOnly) {
               return (

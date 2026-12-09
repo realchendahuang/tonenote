@@ -57,26 +57,7 @@ function formatMaxBytes(bytes: number): string {
   return `${bytes} B`;
 }
 
-export function ToneFileDropzone({
-  files,
-  onAddFiles,
-  onFiles,
-  onFilesSelected,
-  onReject,
-  onRemoveFile,
-  onRetryFile,
-  accept,
-  maxSizeBytes,
-  maxFiles,
-  multiple = true,
-  disabled: disabledProp,
-  error,
-  id: idProp,
-  name,
-  hint,
-  locale: localeProp,
-  className = "",
-}: {
+export interface ToneFileDropzoneProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "onDrop"> {
   files: ReadonlyArray<ToneUploadFile>;
   onAddFiles?: (names: string[]) => void;
   onFiles?: (names: string[]) => void;
@@ -95,7 +76,35 @@ export function ToneFileDropzone({
   hint?: string;
   locale?: ToneLocale;
   className?: string;
-}) {
+}
+
+export const ToneFileDropzone = React.forwardRef<HTMLDivElement, ToneFileDropzoneProps>(
+  function ToneFileDropzone(
+    {
+      files,
+      onAddFiles,
+      onFiles,
+      onFilesSelected,
+      onReject,
+      onRemoveFile,
+      onRetryFile,
+      accept,
+      maxSizeBytes,
+      maxFiles,
+      multiple = true,
+      disabled: disabledProp,
+      error,
+      id: idProp,
+      name,
+      hint,
+      locale: localeProp,
+      className = "",
+      "aria-labelledby": ariaLabelledbyProp,
+      "aria-describedby": ariaDescribedbyProp,
+      ...rest
+    },
+    ref
+  ) {
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
   const reduced = useReducedMotion();
@@ -196,17 +205,39 @@ export function ToneFileDropzone({
   };
 
   return (
-    <div className={toneCn("space-y-2.5", className)}>
+    <div ref={ref} className={toneCn("space-y-2.5", className)} {...rest}>
+      <input
+        ref={inputRef}
+        id={effectiveId}
+        name={resolvedName}
+        type="file"
+        multiple={multiple}
+        disabled={effectiveDisabled}
+        accept={accept}
+        tabIndex={-1}
+        aria-hidden="true"
+        className="hidden"
+        onClick={(e) => e.stopPropagation()}
+        onChange={(e) => {
+          dispatchFiles(Array.from(e.target.files ?? []));
+          e.target.value = "";
+        }}
+      />
       <motion.div
         role="button"
         tabIndex={effectiveDisabled ? -1 : 0}
         aria-disabled={effectiveDisabled || undefined}
         aria-invalid={hasError || undefined}
+        aria-labelledby={ariaLabelledbyProp ?? fieldCtx?.labelId}
+        aria-describedby={
+          [ariaDescribedbyProp, fieldCtx?.describedBy].filter(Boolean).join(" ") || undefined
+        }
         data-dragging={dragging ? "true" : "false"}
         animate={reduced ? undefined : { scale: dragging ? 1.01 : 1 }}
         transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
-        onClick={() => {
-          if (!effectiveDisabled) inputRef.current?.click();
+        onClick={(e) => {
+          if (effectiveDisabled || e.target === inputRef.current) return;
+          inputRef.current?.click();
         }}
         onKeyDown={(e) => {
           if (effectiveDisabled) return;
@@ -244,20 +275,6 @@ export function ToneFileDropzone({
           effectiveDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
         )}
       >
-        <input
-          ref={inputRef}
-          id={effectiveId}
-          name={resolvedName}
-          type="file"
-          multiple={multiple}
-          disabled={effectiveDisabled}
-          accept={accept}
-          className="hidden"
-          onChange={(e) => {
-            dispatchFiles(Array.from(e.target.files ?? []));
-            e.target.value = "";
-          }}
-        />
         <span className="flex h-9 w-9 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]">
           <ToneIconUpload size={16} hovered={dragging} />
         </span>
@@ -371,9 +388,12 @@ export function ToneFileDropzone({
       </ToneAnimatedList>
     </div>
   );
-}
+});
+
+ToneFileDropzone.displayName = "ToneFileDropzone";
 
 export const FileDropzone = ToneFileDropzone;
+export type FileDropzoneProps = ToneFileDropzoneProps;
 export type UploadFile = ToneUploadFile;
 export type UploadFileStatus = ToneUploadFileStatus;
 export type RejectedFile = ToneRejectedFile;

@@ -3,8 +3,8 @@
 import { Switch as BaseSwitch } from "@base-ui/react/switch";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { triggerToneSound } from "../format";
-import { triggerToneHaptic } from "../portal";
+import { type ToneLocale, triggerToneSound } from "../format";
+import { triggerToneHaptic, useToneLocale } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
 
 export interface ToneSwitchProps {
@@ -18,10 +18,12 @@ export interface ToneSwitchProps {
   haptic?: boolean;
   sound?: boolean;
   ariaLabel?: string;
+  "aria-label"?: string;
   id?: string;
   name?: string;
   value?: string;
   required?: boolean;
+  locale?: ToneLocale;
   "aria-invalid"?: React.AriaAttributes["aria-invalid"];
   "aria-describedby"?: string;
   "aria-labelledby"?: string;
@@ -40,10 +42,12 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
     haptic = true,
     sound = true,
     ariaLabel,
+    "aria-label": ariaLabelKebab,
     id: idProp,
     name,
     value,
     required: requiredProp,
+    locale: localeProp,
     "aria-invalid": ariaInvalidProp,
     "aria-describedby": ariaDescribedbyProp,
     "aria-labelledby": ariaLabelledbyProp,
@@ -51,7 +55,15 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
   },
   forwardedRef
 ) {
+  const isZh = useToneLocale(localeProp) === "zh";
   const fieldCtx = useToneFieldContext();
+  const explicitAriaLabel = ariaLabelKebab ?? ariaLabel;
+  const resolvedLabelledBy =
+    ariaLabelledbyProp ?? (!label && !explicitAriaLabel ? fieldCtx?.labelId : undefined);
+  const resolvedAriaLabel =
+    explicitAriaLabel ??
+    label ??
+    (resolvedLabelledBy || fieldCtx?.hasLabel ? undefined : isZh ? "开关" : "Toggle switch");
   const resolvedName = name ?? fieldCtx?.name;
   const formError = useToneFormError(resolvedName);
   const autoId = React.useId();
@@ -132,10 +144,10 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
       checked={checked}
       disabled={effectiveDisabled}
       data-tone={tone}
-      aria-label={ariaLabel ?? label ?? "Toggle switch"}
+      aria-label={resolvedAriaLabel}
       aria-invalid={hasError || undefined}
       aria-describedby={describedBy}
-      aria-labelledby={ariaLabelledbyProp}
+      aria-labelledby={resolvedLabelledBy}
       onCheckedChange={(next) => {
         if (suppressClickRef.current) return;
         commitChecked(next);
@@ -202,7 +214,7 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
       }}
       className={toneCn(
         "tone-focus relative inline-flex h-[26px] w-[48px] shrink-0 cursor-pointer touch-none items-center rounded-full p-[3px] transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] select-none",
-        "shadow-[inset_0_1px_2px_rgba(0,0,0,0.12)]",
+        "shadow-[var(--tone-input-trough)]",
         effectiveDisabled && "cursor-not-allowed opacity-45",
         !label && className
       )}
@@ -213,7 +225,7 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
           transform: `translate3d(${thumbTranslateX}px, 0, 0)`,
         }}
         className={toneCn(
-          "tone-switch-thumb pointer-events-none block h-[20px] rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.22),0_1px_1px_rgba(0,0,0,0.08)]",
+          "tone-switch-thumb pointer-events-none block h-[20px] rounded-full bg-[var(--tone-neutral-0)] shadow-[var(--tone-control-thumb-shadow)]",
           "transition-[transform,width] duration-[220ms] ease-[var(--tone-ease-spring-snappy)]"
         )}
       />

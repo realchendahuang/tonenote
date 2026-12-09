@@ -142,15 +142,19 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
     };
 
     const displayLabel = activeValue || placeholder || (isZh ? "选择日期" : "Select date");
+    const showClear = Boolean(clearable && activeValue && !effectiveDisabled);
+    const resolvedLabelledBy = ariaLabelledbyProp ?? fieldCtx?.labelId;
 
     const triggerButton = (
       <ToneButton
         ref={forwardedRef}
         id={effectiveId}
         disabled={effectiveDisabled}
+        aria-expanded={open}
+        aria-haspopup="dialog"
         aria-invalid={hasError ? true : ariaInvalidProp}
         aria-describedby={describedBy}
-        aria-labelledby={ariaLabelledbyProp}
+        aria-labelledby={resolvedLabelledBy}
         aria-required={effectiveRequired || ariaRequiredProp || undefined}
         onClick={
           useSheet
@@ -163,6 +167,7 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
         size="md"
         className={toneCn(
           "w-full justify-between gap-2 font-normal",
+          showClear && "pr-11",
           hasError && "border-[var(--tone-danger)]",
           className
         )}
@@ -183,35 +188,25 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
             {displayLabel}
           </span>
         </span>
-        <span className="inline-flex shrink-0 items-center gap-1">
-          {clearable && activeValue && !effectiveDisabled && (
-            <span
-              role="button"
-              tabIndex={0}
-              aria-label={isZh ? "清除日期" : "Clear date"}
-              onClick={handleClear}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  if (!isControlled) setUncontrolledValue("");
-                  onChange?.("");
-                }
-              }}
-              className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-            >
-              <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            </span>
-          )}
-          <ChevronDown
-            size={13}
-            strokeWidth={TONE_ICON_STROKE}
-            absoluteStrokeWidth
-            className={`text-[var(--tone-ink-muted)] transition-transform ${open ? "rotate-180" : ""}`}
-          />
-        </span>
+        <ChevronDown
+          size={13}
+          strokeWidth={TONE_ICON_STROKE}
+          absoluteStrokeWidth
+          className={`shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ${open ? "rotate-180" : ""}`}
+        />
       </ToneButton>
     );
+
+    const clearButton = showClear ? (
+      <button
+        type="button"
+        aria-label={isZh ? "清除日期" : "Clear date"}
+        onClick={handleClear}
+        className="tone-focus absolute top-1/2 right-8 z-10 inline-flex h-5 w-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+      >
+        <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+      </button>
+    ) : null;
 
     const calendarBody = (
       <ToneCalendar
@@ -239,34 +234,37 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
             required={effectiveRequired}
           />
         )}
-        {useSheet ? (
-          <>
-            {triggerButton}
-            <ToneSheet
+        <div className="relative w-full min-w-0">
+          {useSheet ? (
+            <>
+              {triggerButton}
+              <ToneSheet
+                open={effectiveDisabled ? false : open}
+                onClose={() => setOpen(false)}
+                side="bottom"
+                title={sheetTitle}
+                locale={locale}
+              >
+                {calendarBody}
+              </ToneSheet>
+            </>
+          ) : (
+            <TonePopover
               open={effectiveDisabled ? false : open}
-              onClose={() => setOpen(false)}
+              onOpenChange={(next) => {
+                if (!effectiveDisabled) setOpen(next);
+              }}
               side="bottom"
-              title={sheetTitle}
-              locale={locale}
+              align="start"
+              className={toneCn("w-[288px] p-3", popoverClassName)}
+              trigger={triggerButton}
             >
               {calendarBody}
-            </ToneSheet>
-          </>
-        ) : (
-          <TonePopover
-            open={effectiveDisabled ? false : open}
-            onOpenChange={(next) => {
-              if (!effectiveDisabled) setOpen(next);
-            }}
-            side="bottom"
-            align="start"
-            className={toneCn("w-[288px] p-3", popoverClassName)}
-            trigger={triggerButton}
-          >
-            {calendarBody}
-          </TonePopover>
-        )}
-        {errorMessage && (
+            </TonePopover>
+          )}
+          {clearButton}
+        </div>
+        {errorMessage && !fieldCtx?.errorMessage && (
           <p
             id={errorId}
             role="alert"
