@@ -70,13 +70,11 @@ function tokenizeLine(line: string, lang: HighlightLanguage): CodeToken[] {
     const ch = line[i];
     const rest = line.slice(i);
 
-    // Line comments
     if ((lang !== "bash" && rest.startsWith("//")) || (lang === "bash" && ch === "#")) {
       push("comment", rest);
       break;
     }
 
-    // Block comment within line
     if (rest.startsWith("/*")) {
       const end = rest.indexOf("*/", 2);
       const slice = end === -1 ? rest : rest.slice(0, end + 2);
@@ -85,7 +83,6 @@ function tokenizeLine(line: string, lang: HighlightLanguage): CodeToken[] {
       continue;
     }
 
-    // Strings & template strings
     if (ch === '"' || ch === "'" || ch === "`") {
       let j = i + 1;
       while (j < len) {
@@ -104,7 +101,6 @@ function tokenizeLine(line: string, lang: HighlightLanguage): CodeToken[] {
       continue;
     }
 
-    // CSS custom property (--tone-*)
     if (lang === "css" && rest.startsWith("--")) {
       const m = rest.match(/^--[a-zA-Z0-9_-]+/);
       if (m) {
@@ -114,7 +110,6 @@ function tokenizeLine(line: string, lang: HighlightLanguage): CodeToken[] {
       }
     }
 
-    // JSX tag name right after `<` or `</`
     if (lang === "tsx" && ch === "<") {
       const m = rest.match(/^(<\/?)([A-Za-z][A-Za-z0-9._-]*)/);
       if (m) {
@@ -126,7 +121,6 @@ function tokenizeLine(line: string, lang: HighlightLanguage): CodeToken[] {
       }
     }
 
-    // Numbers & units
     const numMatch = rest.match(/^-?\d+(?:\.\d+)?(?:px|rem|em|%|ms|s|vh|vw)?\b/);
     if (numMatch && (i === 0 || !/[A-Za-z0-9_$]/.test(line[i - 1]))) {
       push("number", numMatch[0]);
@@ -134,7 +128,6 @@ function tokenizeLine(line: string, lang: HighlightLanguage): CodeToken[] {
       continue;
     }
 
-    // Identifiers / keywords / JSX attributes
     const idMatch = rest.match(/^[A-Za-z_$][A-Za-z0-9_$-]*/);
     if (idMatch) {
       const word = idMatch[0];
@@ -156,7 +149,6 @@ function tokenizeLine(line: string, lang: HighlightLanguage): CodeToken[] {
       continue;
     }
 
-    // Punctuation
     if (/[{}()[\]<>/:;=.,+\-*&|!?]/.test(ch)) {
       push("punctuation", ch);
       i += 1;
@@ -170,28 +162,19 @@ function tokenizeLine(line: string, lang: HighlightLanguage): CodeToken[] {
   return tokens;
 }
 
-const LIGHT_PALETTE: Record<TokenKind, string> = {
-  plain: "#18181b",
-  comment: "#71717a",
-  string: "#0a3069",
-  keyword: "#cf222e",
-  tag: "#116329",
-  attr: "#6f42c1",
-  number: "#953800",
-  type: "#0550ae",
-  punctuation: "#52525b",
-};
-
-const DARK_PALETTE: Record<TokenKind, string> = {
-  plain: "#e4e4e7",
-  comment: "#71717a",
-  string: "#a5d6ff",
-  keyword: "#ff7b72",
-  tag: "#7ee787",
-  attr: "#d2a8ff",
-  number: "#ffa657",
-  type: "#79c0ff",
-  punctuation: "#a1a1aa",
+/**
+ * Flexoki-harmonized semantic syntax tokens bound to the active light/dark theme.
+ */
+const TOKEN_COLOR: Record<TokenKind, string> = {
+  plain: "var(--tone-ink)",
+  comment: "var(--tok-comment, var(--tone-ink-faint))",
+  string: "var(--tok-string, var(--tone-success-ink))",
+  keyword: "var(--tok-keyword, var(--tone-ai-ink))",
+  tag: "var(--tok-tag, var(--tone-info-ink))",
+  attr: "var(--tok-attr, var(--tone-accent-ink))",
+  number: "var(--tone-warning-ink)",
+  type: "var(--tok-tag, var(--tone-info-ink))",
+  punctuation: "var(--tone-ink-muted)",
 };
 
 export function HighlightedCode({
@@ -205,11 +188,11 @@ export function HighlightedCode({
   dark?: boolean;
   showLineNumbers?: boolean;
 }) {
-  const palette = dark ? DARK_PALETTE : LIGHT_PALETTE;
   const lines = React.useMemo(() => code.replace(/\n$/, "").split("\n"), [code]);
 
   return (
     <pre
+      data-tone-mode={dark ? "dark" : undefined}
       style={{ fontFamily: "var(--tone-font-mono)" }}
       className="m-0 min-w-0 text-[13px] leading-[1.65]"
     >
@@ -233,7 +216,7 @@ export function HighlightedCode({
                       <span
                         key={tokIdx}
                         style={{
-                          color: palette[tok.kind],
+                          color: TOKEN_COLOR[tok.kind],
                           fontStyle: tok.kind === "comment" ? "italic" : undefined,
                         }}
                       >
@@ -256,7 +239,7 @@ export interface CodePreviewCardProps {
   lang?: HighlightLanguage;
   align?: "center" | "start";
   minHeightClass?: string;
-  /** Optical subject rendered behind live overlay glass demos on the quiet stage. */
+  /** Optional subtle architectural backdrop behind live component previews. */
   backdrop?: "none" | "grid" | "pills" | "pills-live";
   /** Vertical placement of children inside the stage (use "top" for dropdown/select popups). */
   verticalAlign?: "center" | "top";
@@ -300,43 +283,51 @@ export function CodePreviewCard({
   }, [code]);
 
   return (
-    <div className="max-w-full min-w-0 overflow-hidden rounded-[20px] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)]">
-      {/* Quiet Architectural Preview Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
-        <div className="inline-flex items-center gap-1">
+    <div className="max-w-full min-w-0 overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
+      {/* Crisp Architectural Preview Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-3 py-2">
+        <div
+          role="tablist"
+          aria-label={locale === "zh" ? "预览与代码" : "Preview and code"}
+          className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] p-0.5"
+        >
           <button
             type="button"
+            role="tab"
+            aria-selected={tab === "preview"}
             onClick={() => setTab("preview")}
             className={[
-              "tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
+              "tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
               tab === "preview"
-                ? "bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
+                ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                 : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
             ].join(" ")}
           >
-            <Eye className="h-3.5 w-3.5" />
+            <Eye className="h-3.5 w-3.5" strokeWidth={1.6} />
             <span>{locale === "zh" ? "预览" : "Preview"}</span>
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={tab === "code"}
             onClick={() => setTab("code")}
             className={[
-              "tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
+              "tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
               tab === "code"
-                ? "bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
+                ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                 : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
             ].join(" ")}
           >
-            <Code2 className="h-3.5 w-3.5" />
+            <Code2 className="h-3.5 w-3.5" strokeWidth={1.6} />
             <span>{locale === "zh" ? "代码" : "Code"}</span>
           </button>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           {fileLabel ? (
             <span
               style={{ fontFamily: "var(--tone-font-mono)" }}
-              className="hidden text-[11px] text-[var(--tone-ink-faint)] sm:inline"
+              className="hidden pr-1 text-[11px] text-[var(--tone-ink-faint)] sm:inline"
             >
               {fileLabel}
             </span>
@@ -347,16 +338,16 @@ export function CodePreviewCard({
               type="button"
               onClick={handleToggleLocalMode}
               aria-label={locale === "zh" ? "切换预览明暗" : "Toggle preview theme"}
-              className="tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2 text-xs text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)]"
+              className="tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-transparent px-2 text-xs font-medium text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border)] hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)]"
             >
               {effectiveMode === "dark" ? (
                 <>
-                  <Moon className="h-3.5 w-3.5" />
+                  <Moon className="h-3.5 w-3.5" strokeWidth={1.6} />
                   <span>{locale === "zh" ? "深色" : "Dark"}</span>
                 </>
               ) : (
                 <>
-                  <Sun className="h-3.5 w-3.5" />
+                  <Sun className="h-3.5 w-3.5" strokeWidth={1.6} />
                   <span>{locale === "zh" ? "浅色" : "Light"}</span>
                 </>
               )}
@@ -366,16 +357,16 @@ export function CodePreviewCard({
           <button
             type="button"
             onClick={handleCopy}
-            className="tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2 text-xs text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)]"
+            className="tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-transparent px-2 text-xs font-medium text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border)] hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)]"
           >
             {copied ? (
               <>
-                <Check className="h-3.5 w-3.5 text-[var(--tone-success)]" />
+                <Check className="h-3.5 w-3.5 text-[var(--tone-success)]" strokeWidth={1.75} />
                 <span>{locale === "zh" ? "已复制" : "Copied"}</span>
               </>
             ) : (
               <>
-                <Copy className="h-3.5 w-3.5" />
+                <Copy className="h-3.5 w-3.5" strokeWidth={1.6} />
                 <span>{locale === "zh" ? "复制" : "Copy"}</span>
               </>
             )}
@@ -383,20 +374,18 @@ export function CodePreviewCard({
         </div>
       </div>
 
-      {/* Quiet Neutral Architectural Stage (#ECECEE Light / #121315 Dark) or Highlighted Code */}
+      {/* Clean Radix Sand Neutral Stage or Highlighted Code */}
       {tab === "preview" ? (
-        <div className="px-1.5 pb-1.5">
+        <div className="p-2">
           <div
             data-tone-mode={effectiveMode === "dark" ? "dark" : undefined}
             data-theme={effectiveMode}
             data-tone-liquid-stage=""
-            style={{
-              color: "var(--tone-ink)",
-            }}
+            style={{ color: "var(--tone-ink)" }}
             className={[
               effectiveMode === "dark" ? "dark" : "",
-              "tone-stage tone-stage-canvas relative flex w-full min-w-0 flex-col overflow-hidden rounded-[15px] p-6 sm:p-10",
-              verticalAlign === "top" ? "justify-start pt-12 sm:pt-14" : "justify-center",
+              "tone-stage relative flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-stage)] p-6 sm:p-10",
+              verticalAlign === "top" ? "justify-start pt-10 sm:pt-12" : "justify-center",
               align === "center" ? "items-center" : "items-stretch",
               minHeightClass,
             ]
@@ -404,8 +393,9 @@ export function CodePreviewCard({
               .join(" ")}
           >
             {backdrop === "grid" ? <OpticalGridBackdrop /> : null}
-            {backdrop === "pills" ? <SlidingColorPillsBackdrop animated={false} /> : null}
-            {backdrop === "pills-live" ? <SlidingColorPillsBackdrop animated /> : null}
+            {backdrop === "pills" || backdrop === "pills-live" ? (
+              <SlidingColorPillsBackdrop animated={false} />
+            ) : null}
             <div
               className={[
                 "relative z-10 flex w-full min-w-0 flex-col justify-center",
@@ -417,7 +407,7 @@ export function CodePreviewCard({
           </div>
         </div>
       ) : (
-        <div className="tone-scrollbar max-h-[440px] max-w-full min-w-0 overflow-auto border-t border-[var(--tone-rail,var(--tone-border-subtle))] bg-[var(--tone-bg-subtle)] px-4 py-4 sm:px-5">
+        <div className="tone-scrollbar max-h-[440px] max-w-full min-w-0 overflow-auto bg-[var(--tone-bg-subtle)] px-4 py-4 sm:px-5">
           <HighlightedCode code={code} lang={lang} dark={siteMode === "dark"} />
         </div>
       )}
