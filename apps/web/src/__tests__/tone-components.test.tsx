@@ -5,9 +5,12 @@ import {
   ToneActionSheet,
   ToneActionTile,
   ToneAgentPlanCard,
+  ToneAppShell,
   ToneBottomTabBar,
   ToneBreakdownBar,
+  ToneChatThread,
   ToneCitationChip,
+  ToneDateRangePicker,
   ToneDesktopTitlebar,
   ToneDirectoryBar,
   ToneDirectoryHeader,
@@ -21,15 +24,18 @@ import {
   ToneIndexedList,
   ToneLineAreaChart,
   ToneMarquee,
+  ToneMatrixHeatmap,
   ToneMobileHeader,
   TonePullRefresh,
   ToneReasoningPanel,
   ToneSelectionToolbar,
   ToneShowcaseCard,
   ToneSourcesBar,
+  ToneSplitPane,
   ToneStatusView,
   ToneSwipeRow,
   ToneTokenMeter,
+  ToneToolCallCard,
 } from "../../../../registry/systems/brands/tone/extensions.tsx";
 import {
   ToneInlineReview,
@@ -93,6 +99,7 @@ import {
   ToneDialogAction,
   ToneDrawer,
   ToneDropdownMenu,
+  ToneEmptyState,
   ToneField as TonePrimitiveField,
   ToneFieldDescription,
   ToneFieldError,
@@ -113,17 +120,24 @@ import {
   ToneLabel,
   ToneLightbox,
   ToneLocaleProvider,
+  ToneMark,
   ToneMenubar,
   ToneMentionInput,
   ToneMeter,
   ToneModelSwitcher,
+  ToneMotionRoot,
   ToneNavigationMenu,
   ToneNumberField,
   ToneOtpInput,
   TonePagination,
+  TonePopover,
+  TonePopoverBody,
+  TonePopoverFooter,
+  TonePopoverHeader,
   TonePortal,
   TonePresetTile,
   TonePresetTileGroup,
+  ToneProgress,
   ToneProgressiveBlur,
   ToneProgressRing,
   TonePromptComposer,
@@ -133,6 +147,7 @@ import {
   ToneRollingNumber,
   ToneScrollArea,
   ToneScrollHeader,
+  ToneSealDot,
   ToneSegmentedControl,
   ToneSelect,
   ToneSeparator,
@@ -2250,5 +2265,333 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
     expect(customHtml).toContain('data-render-icon="a"');
     expect(customHtml).toContain('data-node-icon="1"');
     expect(customHtml).not.toContain('data-render-icon="b"');
+  });
+});
+
+describe("Tone UI zero-coverage slices: bilingual rendering & architectural contracts", () => {
+  it("renders TonePopover, ToneProgress, ToneEmptyState, ToneMotionRoot, and ToneMark cleanly in zh and en", () => {
+    const renderCore = (locale: "zh" | "en") =>
+      renderToStaticMarkup(
+        <ToneLocaleProvider locale={locale}>
+          <ToneMotionRoot>
+            <ToneMark variant="surface" />
+            <ToneMark variant="solid" />
+            <ToneMark variant="mono" />
+            <ToneSealDot tone="success" />
+            <TonePopover
+              trigger={
+                <ToneButton variant="outline">
+                  {locale === "zh" ? "打开浮窗" : "Open Popover"}
+                </ToneButton>
+              }
+              title={locale === "zh" ? "快速筛选" : "Quick Filter"}
+              showClose
+              surface="solid"
+            >
+              <TonePopoverHeader>{locale === "zh" ? "标题" : "Heading"}</TonePopoverHeader>
+              <TonePopoverBody>{locale === "zh" ? "浮窗正文" : "Popover body"}</TonePopoverBody>
+              <TonePopoverFooter>{locale === "zh" ? "底部" : "Footer"}</TonePopoverFooter>
+            </TonePopover>
+            <ToneProgress value={64} showValue tone="accent" />
+            <ToneProgress indeterminate size="md" />
+            <ToneEmptyState
+              illustration="search"
+              title={locale === "zh" ? "没有找到匹配项" : "No matches found"}
+              description={locale === "zh" ? "请尝试更简短的关键词" : "Try a shorter search term"}
+              action={<ToneButton size="sm">{locale === "zh" ? "重置" : "Reset"}</ToneButton>}
+            />
+            <ToneEmptyState
+              compact
+              icon={<span data-custom-empty-icon="1">!</span>}
+              title={locale === "zh" ? "自定义图标态" : "Custom icon state"}
+            />
+          </ToneMotionRoot>
+        </ToneLocaleProvider>
+      );
+
+    const zhHtml = renderCore("zh");
+    const enHtml = renderCore("en");
+
+    // ToneMark semantic token variants (zero hardcoded hex)
+    expect(zhHtml).toContain('viewBox="0 0 32 32"');
+    expect(zhHtml).toContain("var(--tone-bg-surface)");
+    expect(zhHtml).toContain("var(--tone-primary)");
+    expect(zhHtml).toContain("var(--tone-accent)");
+    expect(zhHtml).toContain("var(--tone-ink-on-primary)");
+    expect(zhHtml).toContain("var(--tone-success)");
+
+    // TonePopover trigger ARIA contract
+    expect(zhHtml).toContain("打开浮窗");
+    expect(enHtml).toContain("Open Popover");
+    expect(zhHtml).toContain('aria-haspopup="dialog"');
+
+    // ToneProgress determinate + indeterminate + bilingual fallback aria-label
+    expect(zhHtml).toContain('role="progressbar"');
+    expect(zhHtml).toContain('aria-valuenow="64"');
+    expect(zhHtml).toContain('aria-label="进度"');
+    expect(enHtml).toContain('aria-label="Progress"');
+    expect(zhHtml).toContain('data-indeterminate="true"');
+    expect(zhHtml).toContain("64");
+
+    // ToneEmptyState monochrome illustration + custom icon
+    expect(zhHtml).toContain("没有找到匹配项");
+    expect(enHtml).toContain("No matches found");
+    expect(enHtml).toContain('data-custom-empty-icon="1"');
+  });
+
+  it("renders ToneAppShell with Spatial View Transition anchor classes (.tone-vt-persist-header, .tone-vt-persist-sidebar, .tone-vt-main) and bilingual landmarks", () => {
+    const renderShell = (locale: "zh" | "en", contained = false) =>
+      renderToStaticMarkup(
+        <ToneLocaleProvider locale={locale}>
+          <ToneAppShell
+            contained={contained}
+            mainId="workspace-main"
+            sidebar={<div>{locale === "zh" ? "侧边导航" : "Sidebar Nav"}</div>}
+            sidebarHeader={<div>Tone UI</div>}
+            sidebarFooter={<div>v12.0</div>}
+            header={<div>{locale === "zh" ? "顶栏标题" : "Top Bar"}</div>}
+            inspector={<div>{locale === "zh" ? "属性检查" : "Inspector Body"}</div>}
+            inspectorTitle={locale === "zh" ? "属性面板" : "Properties"}
+            onInspectorClose={() => {}}
+          >
+            <p>{locale === "zh" ? "主内容区" : "Main Content"}</p>
+          </ToneAppShell>
+        </ToneLocaleProvider>
+      );
+
+    const zhDesktop = renderShell("zh", false);
+    const enDesktop = renderShell("en", false);
+    const containedHtml = renderShell("en", true);
+
+    // Spatial View Transition classes active by default when !contained
+    expect(zhDesktop).toContain("tone-vt-persist-header");
+    expect(zhDesktop).toContain("tone-vt-persist-sidebar");
+    expect(zhDesktop).toContain("tone-vt-main");
+    expect(zhDesktop).toContain('href="#workspace-main"');
+    expect(zhDesktop).toContain('id="workspace-main"');
+    expect(zhDesktop).toContain("跳至主内容");
+    expect(zhDesktop).toContain('aria-label="关闭检查器"');
+
+    expect(enDesktop).toContain("tone-vt-persist-header");
+    expect(enDesktop).toContain("tone-vt-persist-sidebar");
+    expect(enDesktop).toContain("tone-vt-main");
+    expect(enDesktop).toContain("Skip to main content");
+    expect(enDesktop).toContain('aria-label="Close inspector"');
+    expect(enDesktop).not.toMatch(/[\u4e00-\u9fff]/);
+
+    // Contained shells disable viewTransition anchors by default
+    expect(containedHtml).not.toContain("tone-vt-persist-header");
+    expect(containedHtml).not.toContain("tone-vt-persist-sidebar");
+    expect(containedHtml).not.toContain("tone-vt-main");
+  });
+
+  it("renders ToneSplitPane and SSR-safe ToneDateRangePicker cleanly in zh and en", () => {
+    const renderPatterns = (locale: "zh" | "en") =>
+      renderToStaticMarkup(
+        <ToneLocaleProvider locale={locale}>
+          <ToneSplitPane
+            collapsible
+            first={<div>{locale === "zh" ? "左栏" : "Left Pane"}</div>}
+            second={<div>{locale === "zh" ? "主栏" : "Center Pane"}</div>}
+            third={<div>{locale === "zh" ? "右栏" : "Right Pane"}</div>}
+            firstLabel={locale === "zh" ? "导航" : "Nav"}
+            thirdLabel={locale === "zh" ? "属性" : "Inspector"}
+          />
+          <ToneDateRangePicker />
+          <ToneDateRangePicker
+            defaultValue={{ from: "2026-12-01", to: "2026-12-07" }}
+            referenceDate="2026-12-07"
+          />
+        </ToneLocaleProvider>
+      );
+
+    const zhHtml = renderPatterns("zh");
+    const enHtml = renderPatterns("en");
+
+    expect(zhHtml).toContain('role="separator"');
+    expect(zhHtml).toContain('aria-orientation="vertical"');
+    expect(zhHtml).toContain("折叠右侧面板");
+    expect(zhHtml).toContain("选择日期区间");
+    expect(zhHtml).toContain("2026-12-01");
+    expect(zhHtml).toContain("2026-12-07");
+
+    expect(enHtml).toContain('role="separator"');
+    expect(enHtml).toContain("Collapse trailing pane");
+    expect(enHtml).toContain("Pick date range");
+    expect(enHtml).toContain("2026-12-01");
+    expect(enHtml).not.toMatch(/[\u4e00-\u9fff]/);
+  });
+
+  it("renders ToneLineAreaChart (single point, stacked, empty) and ToneMatrixHeatmap (populated & empty) in zh and en", () => {
+    const zhCharts = renderToStaticMarkup(
+      <ToneLocaleProvider locale="zh">
+        <ToneLineAreaChart labels={[]} series={[]} />
+        <ToneLineAreaChart
+          labels={["单日"]}
+          series={[{ id: "s1", label: "请求量", data: [128] }]}
+        />
+        <ToneLineAreaChart
+          labels={["1月", "2月", "3月"]}
+          stacked
+          referenceLines={[{ value: 50, label: "基线" }]}
+          thresholdBands={[{ from: 20, to: 60, label: "目标带" }]}
+          series={[
+            { id: "a", label: "核心", data: [20, 35, 45] },
+            { id: "b", label: "边缘", data: [15, 25, 30] },
+          ]}
+        />
+        <ToneMatrixHeatmap xLabels={[]} yLabels={[]} cells={[]} />
+        <ToneMatrixHeatmap
+          xLabels={["周一", "周二"]}
+          yLabels={["上午", "下午"]}
+          unitLabel="ms"
+          cells={[
+            { x: 0, y: 0, value: 12 },
+            { x: 1, y: 0, value: 28 },
+            { x: 0, y: 1, value: 18 },
+            { x: 1, y: 1, value: 44 },
+          ]}
+        />
+      </ToneLocaleProvider>
+    );
+
+    const enCharts = renderToStaticMarkup(
+      <ToneLocaleProvider locale="en">
+        <ToneLineAreaChart labels={[]} series={[]} />
+        <ToneMatrixHeatmap xLabels={[]} yLabels={[]} cells={[]} />
+        <ToneMatrixHeatmap
+          xLabels={["Mon", "Tue"]}
+          yLabels={["AM", "PM"]}
+          unitLabel="ms"
+          cells={[
+            { x: 0, y: 0, value: 12 },
+            { x: 1, y: 1, value: 44 },
+          ]}
+        />
+      </ToneLocaleProvider>
+    );
+
+    expect(zhCharts).toContain("暂无数据");
+    expect(zhCharts).toContain("<circle");
+    expect(zhCharts).toContain("基线");
+    expect(zhCharts).toContain('aria-label="矩阵热力图"');
+    expect(zhCharts).toContain("区间 12 – 44 ms");
+    expect(zhCharts).toContain('aria-live="polite"');
+    expect(zhCharts).not.toContain("NaN");
+
+    expect(enCharts).toContain("No data");
+    expect(enCharts).toContain('aria-label="Matrix heatmap"');
+    expect(enCharts).toContain("Range 12 – 44 ms");
+    expect(enCharts).not.toMatch(/[\u4e00-\u9fff]/);
+  });
+
+  it("renders ToneVirtualDataGrid (populated, loading, empty), ToneChatThread, and ToneToolCallCard in zh and en", () => {
+    interface NodeRow extends Record<string, unknown> {
+      id: string;
+      name: string;
+      latencyMs: number;
+    }
+
+    const gridCols: ReadonlyArray<ToneVirtualGridColumn<NodeRow>> = [
+      { id: "name", header: "Node", accessorKey: "name", footer: "Total" },
+      { id: "latencyMs", header: "P99", accessorKey: "latencyMs", align: "right" },
+    ];
+    const rows: NodeRow[] = [
+      { id: "r1", name: "hkg-edge-01", latencyMs: 14 },
+      { id: "r2", name: "sin-edge-02", latencyMs: 22 },
+    ];
+
+    const renderDataAndAi = (locale: "zh" | "en") =>
+      renderToStaticMarkup(
+        <ToneLocaleProvider locale={locale}>
+          <ToneVirtualDataGrid
+            data={rows}
+            columns={gridCols}
+            getRowId={(r) => r.id}
+            selectable
+            showFooter
+          />
+          <ToneVirtualDataGrid data={[]} columns={gridCols} getRowId={(r) => r.id} loading />
+          <ToneVirtualDataGrid data={[]} columns={gridCols} getRowId={(r) => r.id} />
+          <ToneChatThread messages={[]} />
+          <ToneChatThread
+            streaming
+            onStop={() => {}}
+            messages={[
+              { id: "m0", role: "system", content: "Session started" },
+              { id: "m1", role: "user", author: "Alex", content: "Check latency" },
+              {
+                id: "m2",
+                role: "assistant",
+                author: "Tone",
+                content: "Edge P99 is 14ms.",
+                copyText: "Edge P99 is 14ms.",
+                branch: { current: 1, total: 2 },
+                onRegenerate: () => {},
+              },
+            ]}
+          />
+          <ToneToolCallCard
+            kind="sql"
+            toolName="query_metrics"
+            status="awaiting_approval"
+            query="SELECT id, latency_ms FROM edge_nodes LIMIT 2"
+            sqlResult={{
+              columns: ["id", "latency_ms"],
+              rows: [
+                ["hkg-edge-01", 14],
+                ["sin-edge-02", null],
+              ],
+            }}
+            input={{ limit: 2 }}
+            output={{ ok: true }}
+            onApprove={() => {}}
+            onReject={() => {}}
+          />
+          <ToneToolCallCard
+            kind="screenshot"
+            toolName="browse_page"
+            status="success"
+            url="javascript:alert(1)"
+            viewportLabel="1440×900"
+          />
+        </ToneLocaleProvider>
+      );
+
+    const zhHtml = renderDataAndAi("zh");
+    const enHtml = renderDataAndAi("en");
+
+    // ToneVirtualDataGrid bilingual contracts
+    expect(zhHtml).toContain('data-tone-virtual-grid="true"');
+    expect(zhHtml).toContain('aria-label="筛选数据表"');
+    expect(zhHtml).toContain("tone-skeleton");
+    expect(enHtml).toContain('aria-label="Filter data grid"');
+    expect(enHtml).toContain("Filter 2 rows...");
+
+    // ToneChatThread bilingual contracts
+    expect(zhHtml).toContain('data-tone-chat-thread="true"');
+    expect(zhHtml).toContain('role="log"');
+    expect(zhHtml).toContain("开始一段新对话");
+    expect(zhHtml).toContain("停止生成");
+    expect(zhHtml).toContain("助手正在生成回复");
+    expect(enHtml).toContain("Start a new conversation");
+    expect(enHtml).toContain("Stop generating");
+    expect(enHtml).toContain("Assistant is generating a response");
+
+    // ToneToolCallCard bilingual + safety contracts
+    expect(zhHtml).toContain('data-tone-tool-call="sql"');
+    expect(zhHtml).toContain("待审批");
+    expect(zhHtml).toContain("批准执行");
+    expect(zhHtml).toContain("返回 2 行");
+    expect(zhHtml).toContain("NULL");
+    expect(zhHtml).toContain("入参 / 出参 (JSON)");
+    expect(enHtml).toContain("Needs approval");
+    expect(enHtml).toContain("Approve");
+    expect(enHtml).toContain("2 rows");
+    expect(enHtml).toContain("Parameters / Output (JSON)");
+    // Unsafe javascript: URL in screenshot view must never render an <a href="javascript:...">
+    expect(zhHtml).not.toContain('href="javascript:');
+    expect(enHtml).not.toContain('href="javascript:');
+    expect(enHtml).not.toMatch(/[\u4e00-\u9fff]/);
   });
 });

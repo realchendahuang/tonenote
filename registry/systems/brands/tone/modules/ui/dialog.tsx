@@ -248,6 +248,10 @@ export function ToneDialog({
         details.cancel();
         return;
       }
+      if (!isTop && (details.reason === "escape-key" || details.reason === "outside-press")) {
+        details.cancel();
+        return;
+      }
       if (details.reason === "escape-key" && !closeOnEscape) {
         details.cancel();
         return;
@@ -258,7 +262,7 @@ export function ToneDialog({
       }
       onClose();
     },
-    [closeDisabled, closeOnEscape, closeOnBackdropClick, onClose]
+    [closeDisabled, isTop, closeOnEscape, closeOnBackdropClick, onClose]
   );
 
   React.useEffect(() => {
@@ -546,8 +550,8 @@ export function ToneDialog({
       <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
       <BaseDialog.Root
         open={open}
-        modal={true}
-        disablePointerDismissal={!closeOnBackdropClick || closeDisabled}
+        modal={isTop}
+        disablePointerDismissal={!closeOnBackdropClick || closeDisabled || !isTop}
         onOpenChange={handleOpenChange}
       >
         <BaseDialog.Portal container={portal.container}>

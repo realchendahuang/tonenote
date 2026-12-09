@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { auditBrandComplianceRules } from "@tonenote/core";
 import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
 import { describe, expect, it } from "vitest";
@@ -648,5 +650,128 @@ describe("Tone UI Hono Edge Worker", () => {
     });
     expect(tooLargeStreamRes.status).toBe(413);
     expect(tooLargeStreamRes.headers.get("cache-control")).toBe("no-store");
+  });
+
+  it("rewrites /en/components/button HTML (EN title, JSON-LD description, hreflang), returns real 404s + noindex on unknown components, and 301-redirects legacy brand/theme routes", async () => {
+    const indexHtml = readFileSync(resolve(process.cwd(), "apps/web/index.html"), "utf8");
+    const mockAssetsEnv = {
+      ASSETS: {
+        fetch: async () =>
+          new Response(indexHtml, {
+            status: 200,
+            headers: { "content-type": "text/html; charset=utf-8" },
+          }),
+      },
+    };
+
+    // 1. /en/components/button -> HTTP 200 + EN <title> + rewritten EN JSON-LD description + hreflang
+    const enBtnRes = await app.request(
+      "https://tonenote.chendahuang.com/en/components/button",
+      undefined,
+      mockAssetsEnv
+    );
+    expect(enBtnRes.status).toBe(200);
+    const enBtnHtml = await enBtnRes.text();
+    expect(enBtnHtml).toContain('<html lang="en">');
+    const titleMatch = enBtnHtml.match(/<title>([\s\S]*?)<\/title>/i);
+    expect(titleMatch?.[1]).toBe("Button — Components | Tone UI");
+    expect(titleMatch?.[1]).not.toMatch(/[\u4e00-\u9fff]/);
+    expect(enBtnHtml).toContain(
+      '<link rel="canonical" href="https://tonenote.chendahuang.com/en/components/button" />'
+    );
+    expect(enBtnHtml).toContain(
+      '<link rel="alternate" hreflang="zh-CN" href="https://tonenote.chendahuang.com/zh/components/button" />'
+    );
+    expect(enBtnHtml).toContain(
+      '<link rel="alternate" hreflang="en" href="https://tonenote.chendahuang.com/en/components/button" />'
+    );
+    expect(enBtnHtml).toContain(
+      '<link rel="alternate" hreflang="x-default" href="https://tonenote.chendahuang.com/zh/components/button" />'
+    );
+
+    const jsonLdMatch = enBtnHtml.match(
+      /<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/i
+    );
+    expect(jsonLdMatch?.[1]).toBeTruthy();
+    const jsonLd = JSON.parse(jsonLdMatch![1]!) as {
+      inLanguage: string;
+      url: string;
+      description: string;
+    };
+    expect(jsonLd.inLanguage).toBe("en");
+    expect(jsonLd.url).toBe("https://tonenote.chendahuang.com/en/components/button");
+    expect(jsonLd.description).toContain("Button");
+    expect(jsonLd.description).toContain("ToneButton");
+    expect(jsonLd.description).not.toMatch(/[\u4e00-\u9fff]/);
+
+    // 2. Non-existent component routes return real HTTP 404 + noindex,nofollow (zero Soft 404)
+    for (const missingPath of [
+      "/en/components/does-not-exist-xyz",
+      "/zh/components/does-not-exist-xyz",
+    ]) {
+      const missingRes = await app.request(
+        `https://tonenote.chendahuang.com${missingPath}`,
+        undefined,
+        mockAssetsEnv
+      );
+      expect(missingRes.status, `expected 404 for ${missingPath}`).toBe(404);
+      expect(missingRes.headers.get("cache-control")).toBe("no-store");
+      const missingHtml = await missingRes.text();
+      expect(missingHtml).toContain('<meta name="robots" content="noindex,nofollow" />');
+      expect(missingHtml).not.toContain('rel="alternate" hreflang=');
+    }
+
+    // 3. Legacy /zh/brands/tone & /en/themes/tone return HTTP 301 -> /zh/system & /en/system
+    const zhBrandRedirect = await app.request("https://tonenote.chendahuang.com/zh/brands/tone");
+    expect(zhBrandRedirect.status).toBe(301);
+    expect(zhBrandRedirect.headers.get("location")).toBe("/zh/system");
+
+    const enThemeRedirect = await app.request("https://tonenote.chendahuang.com/en/themes/tone");
+    expect(enThemeRedirect.status).toBe(301);
+    expect(enThemeRedirect.headers.get("location")).toBe("/en/system");
+  });
+
+  it("publishes 180 /zh/components/ and 180 /en/components/ URLs in /sitemap.xml and serves all 9 atomic component docs without WebGL2", async () => {
+    const sitemapRes = await app.request("https://tonenote.chendahuang.com/sitemap.xml");
+    expect(sitemapRes.status).toBe(200);
+    const sitemapXml = await sitemapRes.text();
+
+    const zhComponentLocs = [
+      ...sitemapXml.matchAll(
+        /<loc>https:\/\/tonenote\.chendahuang\.com\/zh\/components\/([^<]+)<\/loc>/g
+      ),
+    ].map((m) => m[1]);
+    const enComponentLocs = [
+      ...sitemapXml.matchAll(
+        /<loc>https:\/\/tonenote\.chendahuang\.com\/en\/components\/([^<]+)<\/loc>/g
+      ),
+    ].map((m) => m[1]);
+
+    expect(zhComponentLocs).toHaveLength(180);
+    expect(enComponentLocs).toHaveLength(180);
+    expect(new Set(zhComponentLocs).size).toBe(180);
+    expect(new Set(enComponentLocs).size).toBe(180);
+
+    const previously404Docs = [
+      "prompt-composer.md",
+      "chat-message.md",
+      "tool-trace.md",
+      "approval-card.md",
+      "model-switcher.md",
+      "stateful-button.md",
+      "data-table.md",
+      "prose.md",
+      "sidebar-nav.md",
+    ] as const;
+
+    for (const file of previously404Docs) {
+      const docRes = await app.request(`https://tonenote.chendahuang.com/r/tone/docs/${file}`);
+      expect(docRes.status, `expected 200 for /r/tone/docs/${file}`).toBe(200);
+      expect(docRes.headers.get("content-type")).toContain("text/markdown");
+      const docText = await docRes.text();
+      expect(docText.length).toBeGreaterThan(80);
+      expect(docText).toContain("# ");
+      expect(docText, `/r/tone/docs/${file} must not reference WebGL2`).not.toMatch(/WebGL2/i);
+    }
   });
 });

@@ -223,17 +223,24 @@ export function ToneSlider<T extends ToneSliderValue = number>({
 
         {numericValues.map((val, idx) => {
           const isDragging = draggingIdx === idx;
+          const thumbAriaLabel = isRange
+            ? `${ariaLabel ?? label ?? (isZh ? "区间" : "Range")} ${
+                idx === 0 ? (isZh ? "最小值" : "min") : isZh ? "最大值" : "max"
+              }`
+            : (ariaLabel ??
+              label ??
+              (resolvedLabelledBy || fieldCtx?.hasLabel
+                ? undefined
+                : isZh
+                  ? "滑块手柄"
+                  : "Slider thumb"));
           return (
             <BaseSlider.Thumb
               key={idx}
               index={idx}
-              aria-label={
-                isRange
-                  ? `${ariaLabel ?? label ?? (isZh ? "区间" : "Range")} ${
-                      idx === 0 ? (isZh ? "最小值" : "min") : isZh ? "最大值" : "max"
-                    }`
-                  : (ariaLabel ?? label ?? (isZh ? "滑块手柄" : "Slider thumb"))
-              }
+              aria-label={thumbAriaLabel}
+              aria-labelledby={!isRange ? resolvedLabelledBy : undefined}
+              aria-describedby={describedBy}
               onPointerDown={() => setDraggingIdx(idx)}
               onPointerUp={() => setDraggingIdx(null)}
               onPointerCancel={() => setDraggingIdx(null)}

@@ -12,6 +12,7 @@ import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import {
   isImeComposing,
   TonePortal,
+  useIsomorphicLayoutEffect,
   useModalStack,
   useReducedMotion,
   useToneBasePortal,
@@ -28,6 +29,7 @@ export interface ToneCommandItem {
   /** Additional search-only keywords (never rendered visibly in the row). */
   keywords?: string | ReadonlyArray<string>;
   shortcut?: string;
+  disabled?: boolean;
   onSelect?: () => void;
 }
 
@@ -71,6 +73,8 @@ export function ToneCommandDialog({
   const [query, setQuery] = React.useState("");
   const [activeIndex, setActiveIndex] = React.useState(0);
   const panelRef = React.useRef<HTMLDivElement | null>(null);
+  const inputRef = React.useRef<HTMLInputElement | null>(null);
+  const prevFocusRef = React.useRef<HTMLElement | null>(null);
   const itemRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const portal = useToneBasePortal();
   const { isTop, zIndex } = useModalStack(open, onClose, "modal");
@@ -102,7 +106,31 @@ export function ToneCommandDialog({
     return { entries, flat };
   }, [items, query]);
 
-  const safeIndex = grouped.flat.length > 0 ? Math.min(activeIndex, grouped.flat.length - 1) : -1;
+  const safeIndex =
+    grouped.flat.length > 0 && grouped.flat[activeIndex] && !grouped.flat[activeIndex]!.disabled
+      ? activeIndex
+      : grouped.flat.findIndex((item) => !item.disabled);
+
+  useIsomorphicLayoutEffect(() => {
+    if (!open || typeof document === "undefined") return;
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && !panelRef.current?.contains(active)) {
+      prevFocusRef.current = active;
+    }
+    const rafId = window.requestAnimationFrame(() => {
+      inputRef.current?.focus({ preventScroll: true });
+    });
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      const prev = prevFocusRef.current;
+      prevFocusRef.current = null;
+      if (prev && prev.isConnected && typeof prev.focus === "function") {
+        window.requestAnimationFrame(() => {
+          prev.focus({ preventScroll: true });
+        });
+      }
+    };
+  }, [open]);
 
   React.useEffect(() => {
     if (!open) {
@@ -112,8 +140,9 @@ export function ToneCommandDialog({
   }, [open]);
 
   React.useEffect(() => {
-    setActiveIndex(0);
-  }, [query]);
+    const firstEnabled = grouped.flat.findIndex((item) => !item.disabled);
+    setActiveIndex(firstEnabled >= 0 ? firstEnabled : 0);
+  }, [query, grouped.flat]);
 
   React.useEffect(() => {
     if (!open || safeIndex < 0) return;
@@ -125,21 +154,39 @@ export function ToneCommandDialog({
 
   React.useEffect(() => {
     if (!open || !isTop) return;
+    const moveActive = (delta: 1 | -1) => {
+      const len = grouped.flat.length;
+      if (len === 0) return;
+      let next = safeIndex < 0 ? (delta > 0 ? -1 : 0) : safeIndex;
+      for (let step = 0; step < len; step += 1) {
+        next = (next + delta + len) % len;
+        if (!grouped.flat[next]?.disabled) {
+          setActiveIndex(next);
+          return;
+        }
+      }
+    };
     const onKeyDown = (e: KeyboardEvent) => {
       if (isImeComposing(e)) return;
       if (grouped.flat.length === 0) return;
       if (e.key === "ArrowDown") {
         e.preventDefault();
-        setActiveIndex((idx) => (idx + 1) % grouped.flat.length);
+        moveActive(1);
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
-        setActiveIndex((idx) => (idx - 1 + grouped.flat.length) % grouped.flat.length);
+        moveActive(-1);
       } else if (e.key === "Home") {
         e.preventDefault();
-        setActiveIndex(0);
+        const first = grouped.flat.findIndex((item) => !item.disabled);
+        if (first >= 0) setActiveIndex(first);
       } else if (e.key === "End") {
         e.preventDefault();
-        setActiveIndex(grouped.flat.length - 1);
+        for (let i = grouped.flat.length - 1; i >= 0; i -= 1) {
+          if (!grouped.flat[i]?.disabled) {
+            setActiveIndex(i);
+            break;
+          }
+        }
       } else if (e.key === "Enter") {
         const activeEl = typeof document !== "undefined" ? document.activeElement : null;
         if (
@@ -156,7 +203,7 @@ export function ToneCommandDialog({
             : Number.NaN;
         const targetIdx = Number.isFinite(focusedOptIdx) ? focusedOptIdx : safeIndex;
         const chosen = grouped.flat[targetIdx];
-        if (chosen) {
+        if (chosen && !chosen.disabled) {
           chosen.onSelect?.();
           onClose();
         }
@@ -183,6 +230,7 @@ export function ToneCommandDialog({
             className="text-[var(--tone-ink-muted)]"
           />
           <input
+            ref={inputRef}
             type="text"
             role="combobox"
             aria-expanded={open}
@@ -193,7 +241,6 @@ export function ToneCommandDialog({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={resolvedPlaceholder}
-            autoFocus
             className="w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
           />
           <ToneKbd>ESC</ToneKbd>
@@ -234,21 +281,25 @@ export function ToneCommandDialog({
                         type="button"
                         role="option"
                         tabIndex={-1}
+                        disabled={item.disabled}
                         aria-selected={active}
+                        aria-disabled={item.disabled || undefined}
                         data-tone-cmd-option=""
                         data-tone-cmd-index={flatIdx}
                         data-tone-glass-item=""
                         onMouseDown={(e) => e.preventDefault()}
                         onMouseEnter={() => {
-                          if (flatIdx >= 0) setActiveIndex(flatIdx);
+                          if (!item.disabled && flatIdx >= 0) setActiveIndex(flatIdx);
                         }}
                         onClick={() => {
+                          if (item.disabled) return;
                           item.onSelect?.();
                           onClose();
                         }}
                         className={toneCn(
-                          "tone-focus relative flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-3 py-2 text-left text-[length:var(--tone-text-caption)] transition-colors",
-                          active ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-secondary)]"
+                          "tone-focus relative flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-3 py-2 text-left text-[length:var(--tone-text-caption)] transition-colors",
+                          active ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-secondary)]",
+                          item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                         )}
                       >
                         {active && (
@@ -357,9 +408,16 @@ export function ToneCommandDialog({
       <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
       <BaseDialog.Root
         open={open}
-        modal={true}
-        onOpenChange={(nextOpen) => {
-          if (!nextOpen) onClose();
+        modal={isTop}
+        disablePointerDismissal={!isTop}
+        onOpenChange={(nextOpen, details) => {
+          if (!nextOpen) {
+            if (!isTop && (details.reason === "escape-key" || details.reason === "outside-press")) {
+              details.cancel();
+              return;
+            }
+            onClose();
+          }
         }}
       >
         <BaseDialog.Portal container={portal.container}>
@@ -394,6 +452,8 @@ export function ToneCommandDialog({
             >
               <BaseDialog.Popup
                 ref={panelRef}
+                initialFocus={inputRef}
+                finalFocus={prevFocusRef}
                 data-tone-glass-skip=""
                 data-tone-glass-host=""
                 data-tone-glass-shadow="css"
