@@ -13,62 +13,17 @@ import {
   ToneSlider,
   ToneSwitch,
 } from "@registry/systems/brands/tone/primitives";
-import {
-  TONE_ACCENT_PRESETS,
-  deriveToneOklchTheme,
-  type Locale,
-  type ToneCanvasTintKnob,
-  type ToneDensityKnob,
-  type ToneFontSizeKnob,
-  type ToneMotionKnob,
-  type ToneRadiusKnob,
-  type ToneSurfaceKnob,
-} from "@tonenote/core";
-import { Check, Copy, Palette, RotateCcw, Sparkles } from "lucide-react";
+import { TONE_ACCENT_PRESETS, deriveToneOklchTheme, type Locale } from "@tonenote/core";
+import { Check, Copy, Moon, Palette, RotateCcw, Sparkles, Sun } from "lucide-react";
 import * as React from "react";
 import { InstallCommand } from "@/components/docs/install-command";
 import { useHostDarkMode } from "@/components/docs/optical-demo-stage";
 import { useGallery } from "@/state/gallery-store";
 
-const TINT_OPTIONS: ReadonlyArray<{ id: ToneCanvasTintKnob; zh: string; en: string }> = [
-  { id: "pure", zh: "Sand", en: "Sand" },
-  { id: "subtle", zh: "微染", en: "Tinted" },
-  { id: "warm", zh: "暖纸", en: "Paper" },
-];
-
-const RADIUS_OPTIONS: ReadonlyArray<{ id: ToneRadiusKnob; zh: string; en: string }> = [
-  { id: "sharp", zh: "利落", en: "Crisp" },
-  { id: "balanced", zh: "苹果连续", en: "Apple G²" },
-  { id: "soft", zh: "超椭圆", en: "Squircle+" },
-];
-
-const SURFACE_OPTIONS: ReadonlyArray<{ id: ToneSurfaceKnob; zh: string; en: string }> = [
-  { id: "glass", zh: "玻璃", en: "Glass" },
-  { id: "solid", zh: "实色", en: "Solid" },
-];
-
-const FONT_SIZE_OPTIONS: ReadonlyArray<{ id: ToneFontSizeKnob; zh: string; en: string }> = [
-  { id: "13", zh: "13px", en: "13px" },
-  { id: "14", zh: "14px", en: "14px" },
-  { id: "15", zh: "15px", en: "15px" },
-  { id: "16", zh: "16px", en: "16px" },
-];
-
-const DENSITY_OPTIONS: ReadonlyArray<{ id: ToneDensityKnob; zh: string; en: string }> = [
-  { id: "compact", zh: "紧凑", en: "Compact" },
-  { id: "default", zh: "标准", en: "Default" },
-  { id: "spacious", zh: "舒展", en: "Spacious" },
-];
-
-const MOTION_OPTIONS: ReadonlyArray<{ id: ToneMotionKnob; zh: string; en: string }> = [
-  { id: "fluid", zh: "流体", en: "Fluid" },
-  { id: "crisp", zh: "利落", en: "Crisp" },
-  { id: "instant", zh: "瞬时", en: "Instant" },
-];
-
 export function LiveThemeStudio({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
-  const { themeConfig, updateThemeConfig, resetThemeConfig, isThemeCustomized } = useGallery();
+  const { mode, setMode, themeConfig, updateThemeConfig, resetThemeConfig, isThemeCustomized } =
+    useGallery();
   const hostRef = React.useRef<HTMLDivElement | null>(null);
   const isDark = useHostDarkMode(hostRef);
 
@@ -89,17 +44,11 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
   const themeUrl = React.useMemo(() => {
     const params = new URLSearchParams();
     if (themeConfig.accent !== "terracotta") params.set("accent", themeConfig.accent);
-    if (themeConfig.tint !== "pure") params.set("tint", themeConfig.tint);
-    if (themeConfig.radius !== "balanced") params.set("radius", themeConfig.radius);
-    if (themeConfig.surface !== "glass") params.set("surface", themeConfig.surface);
-    if (themeConfig.fontSize !== "15") params.set("fontSize", themeConfig.fontSize);
-    if (themeConfig.density !== "default") params.set("density", themeConfig.density);
-    if (themeConfig.motion !== "fluid") params.set("motion", themeConfig.motion);
     const qs = params.toString();
     return qs
       ? `https://tonenote.chendahuang.com/r/tone/theme.json?${qs}`
       : "https://tonenote.chendahuang.com/r/tone/theme.json";
-  }, [themeConfig]);
+  }, [themeConfig.accent]);
 
   const previewVars = React.useMemo(() => {
     const active = isDark ? { ...derived.lightVars, ...derived.darkVars } : derived.lightVars;
@@ -131,10 +80,29 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
     [derived.presetId]
   );
 
+  const lockedSpecs = [
+    {
+      label: isZh ? "中性画布" : "Neutral Ground",
+      value: "Radix Sand · 12-Step",
+    },
+    {
+      label: isZh ? "圆角骨架" : "Corner Geometry",
+      value: "Apple G² · 6 / 8 / 12 / 16",
+    },
+    {
+      label: isZh ? "排版基线" : "Type Baseline",
+      value: "15px · 400 / 500 / 600",
+    },
+    {
+      label: isZh ? "色彩约束" : "Color Budget",
+      value: "90% Neutral · 9% Ink · 1% Accent",
+    },
+  ];
+
   return (
     <div
       ref={hostRef}
-      className="max-w-full min-w-0 overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)]"
+      className="max-w-full min-w-0 overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)]"
     >
       {/* Top Action Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-rail,var(--tone-border-subtle))] bg-[var(--tone-bg-subtle)] px-4 py-3 sm:px-5">
@@ -179,231 +147,139 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
 
       {/* Body Grid */}
       <div className="grid max-w-full min-w-0 grid-cols-1 gap-6 p-4 sm:p-5 lg:grid-cols-12">
-        {/* Controls Column */}
-        <div className="min-w-0 space-y-5 lg:col-span-5">
-          {/* 1. Brand Accent (6 Curated Presets + Custom OKLCH Picker) */}
-          <div className="min-w-0 space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[13px] font-medium text-[var(--tone-ink-secondary)]">
-                {isZh ? "主题色" : "Accent"}
-              </span>
-              <span className="tone-tabular font-mono text-[12px] text-[var(--tone-ink-muted)]">
-                {activePreset ? `${activePreset.noteEn} · ` : ""}
-                {activeWcag.grade} {activeWcag.formatted}
-              </span>
-            </div>
+        {/* Controls Column: Only Accent + Light/Dark Mode + Locked Brand House DNA */}
+        <div className="flex min-w-0 flex-col justify-between gap-5 lg:col-span-5">
+          <div className="space-y-5">
+            {/* 1. Brand Accent (6 Curated Presets + Custom OKLCH Picker) */}
+            <div className="min-w-0 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[13px] font-medium text-[var(--tone-ink-secondary)]">
+                  {isZh ? "品牌强调色" : "Brand Accent"}
+                </span>
+                <span className="tone-tabular font-mono text-[12px] text-[var(--tone-ink-muted)]">
+                  {activePreset ? `${activePreset.noteEn} · ` : ""}
+                  {activeWcag.grade} {activeWcag.formatted}
+                </span>
+              </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
-              {TONE_ACCENT_PRESETS.map((preset) => {
-                const active = derived.presetId === preset.id;
-                const swatchHex = isDark
-                  ? preset.calibrated.dark.accent
-                  : preset.calibrated.light.accent;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => updateThemeConfig({ accent: preset.id })}
-                    title={preset.source}
-                    className={[
-                      "tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors",
-                      active
-                        ? "border-[var(--tone-accent)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]"
-                        : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-                    ].join(" ")}
-                  >
-                    <span
-                      style={{ backgroundColor: swatchHex }}
-                      className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-black/10"
-                    />
-                    <span>{isZh ? preset.labelZh : preset.labelEn}</span>
-                  </button>
-                );
-              })}
-            </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {TONE_ACCENT_PRESETS.map((preset) => {
+                  const active = derived.presetId === preset.id;
+                  const swatchHex = isDark
+                    ? preset.calibrated.dark.accent
+                    : preset.calibrated.light.accent;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => updateThemeConfig({ accent: preset.id })}
+                      title={preset.source}
+                      className={[
+                        "tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors",
+                        active
+                          ? "border-[var(--tone-accent)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]"
+                          : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                      ].join(" ")}
+                    >
+                      <span
+                        style={{ backgroundColor: swatchHex }}
+                        className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-black/10"
+                      />
+                      <span>{isZh ? preset.labelZh : preset.labelEn}</span>
+                    </button>
+                  );
+                })}
+              </div>
 
-            {/* Arbitrary Custom HEX Picker */}
-            <div className="flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5">
-              <label className="relative flex size-5 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full ring-1 ring-black/15">
+              {/* Arbitrary Custom HEX Picker */}
+              <div className="flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5">
+                <label className="relative flex size-5 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full ring-1 ring-black/15">
+                  <input
+                    type="color"
+                    value={derived.accentHex}
+                    onChange={(e) => handleHexChange(e.target.value)}
+                    aria-label={isZh ? "自定义品牌色" : "Custom brand hex color"}
+                    className="absolute -inset-2 h-9 w-9 cursor-pointer border-0 bg-transparent p-0"
+                  />
+                </label>
                 <input
-                  type="color"
-                  value={derived.accentHex}
+                  type="text"
+                  value={customHexInput}
                   onChange={(e) => handleHexChange(e.target.value)}
-                  aria-label={isZh ? "自定义品牌色" : "Custom brand hex color"}
-                  className="absolute -inset-2 h-9 w-9 cursor-pointer border-0 bg-transparent p-0"
+                  aria-label={isZh ? "自定义 HEX 色值" : "Custom HEX value"}
+                  spellCheck={false}
+                  className="w-24 bg-transparent font-mono text-xs text-[var(--tone-ink)] uppercase focus:outline-none"
                 />
-              </label>
-              <input
-                type="text"
-                value={customHexInput}
-                onChange={(e) => handleHexChange(e.target.value)}
-                aria-label={isZh ? "自定义 HEX 色值" : "Custom HEX value"}
-                spellCheck={false}
-                className="w-24 bg-transparent font-mono text-xs text-[var(--tone-ink)] uppercase focus:outline-none"
-              />
-              <span className="ml-auto font-mono text-[10px] text-[var(--tone-ink-faint)]">
-                {isZh ? `文字对比 ${activeInkWcag.formatted}` : `Ink ${activeInkWcag.formatted}`}
-              </span>
-            </div>
-          </div>
-
-          {/* 2. Neutral Canvas Tint */}
-          <div className="min-w-0 space-y-2">
-            <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
-              {isZh ? "中性画布底色" : "Neutral Ground"}
-            </span>
-            <div className="grid grid-cols-3 gap-1 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-1">
-              {TINT_OPTIONS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => updateThemeConfig({ tint: item.id })}
-                  className={[
-                    "tone-focus h-7 cursor-pointer rounded-[var(--tone-radius-md)] text-xs font-medium transition-colors",
-                    themeConfig.tint === item.id
-                      ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-                  ].join(" ")}
-                >
-                  {isZh ? item.zh : item.en}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* 3. Concentric Radius Scale */}
-          <div className="min-w-0 space-y-2">
-            <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
-              {isZh ? "圆角几何" : "Radius Geometry"}
-            </span>
-            <div className="grid grid-cols-3 gap-1 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-1">
-              {RADIUS_OPTIONS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => updateThemeConfig({ radius: item.id })}
-                  className={[
-                    "tone-focus h-7 cursor-pointer rounded-[var(--tone-radius-md)] text-xs font-medium transition-colors",
-                    themeConfig.radius === item.id
-                      ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-                  ].join(" ")}
-                >
-                  {isZh ? item.zh : item.en}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* 4. Floating Surface Mode */}
-          <div className="min-w-0 space-y-2">
-            <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
-              {isZh ? "浮层材质" : "Overlay Surface"}
-            </span>
-            <div className="grid grid-cols-2 gap-1 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-1">
-              {SURFACE_OPTIONS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => updateThemeConfig({ surface: item.id })}
-                  className={[
-                    "tone-focus h-7 cursor-pointer rounded-[var(--tone-radius-md)] text-xs font-medium transition-colors",
-                    themeConfig.surface === item.id
-                      ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-                  ].join(" ")}
-                >
-                  {isZh ? item.zh : item.en}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* 5. Font Size + Density + Motion */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
-                {isZh ? "字号" : "Font Size"}
-              </span>
-              <div className="grid grid-cols-4 gap-0.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-0.5">
-                {FONT_SIZE_OPTIONS.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => updateThemeConfig({ fontSize: item.id })}
-                    className={[
-                      "h-6 cursor-pointer rounded-[var(--tone-radius-xs)] font-mono text-[11px] font-medium transition-colors",
-                      themeConfig.fontSize === item.id
-                        ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                        : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-                    ].join(" ")}
-                  >
-                    {item.id}
-                  </button>
-                ))}
+                <span className="ml-auto font-mono text-[10px] text-[var(--tone-ink-faint)]">
+                  {isZh ? `文字对比 ${activeInkWcag.formatted}` : `Ink ${activeInkWcag.formatted}`}
+                </span>
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
-                {isZh ? "间距密度" : "Density"}
+            {/* 2. Appearance Mode (Light / Dark) */}
+            <div className="min-w-0 space-y-2">
+              <span className="block text-[13px] font-medium text-[var(--tone-ink-secondary)]">
+                {isZh ? "明暗模式" : "Appearance"}
               </span>
-              <div className="grid grid-cols-3 gap-0.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-0.5">
-                {DENSITY_OPTIONS.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => updateThemeConfig({ density: item.id })}
-                    className={[
-                      "h-6 cursor-pointer rounded-[var(--tone-radius-xs)] text-[11px] font-medium transition-colors",
-                      themeConfig.density === item.id
-                        ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                        : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-                    ].join(" ")}
-                  >
-                    {isZh ? item.zh : item.en}
-                  </button>
-                ))}
+              <div className="grid grid-cols-2 gap-1 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-1">
+                <button
+                  type="button"
+                  onClick={() => setMode("light")}
+                  className={[
+                    "tone-focus inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] text-xs font-medium transition-colors",
+                    mode === "light"
+                      ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                  ].join(" ")}
+                >
+                  <Sun className="size-3.5" />
+                  <span>{isZh ? "浅色" : "Light"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMode("dark")}
+                  className={[
+                    "tone-focus inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] text-xs font-medium transition-colors",
+                    mode === "dark"
+                      ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                  ].join(" ")}
+                >
+                  <Moon className="size-3.5" />
+                  <span>{isZh ? "深色" : "Dark"}</span>
+                </button>
               </div>
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
-              {isZh ? "弹簧动效节拍" : "Motion Tempo"}
-            </span>
-            <div className="grid grid-cols-3 gap-1 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-1">
-              {MOTION_OPTIONS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => updateThemeConfig({ motion: item.id })}
-                  className={[
-                    "h-7 cursor-pointer rounded-[var(--tone-radius-md)] text-xs font-medium transition-colors",
-                    themeConfig.motion === item.id
-                      ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-                  ].join(" ")}
-                >
-                  {isZh ? item.zh : item.en}
-                </button>
-              ))}
+          {/* Fixed System Constants (Not Configurable — Preserves Product-Family Cohesion) */}
+          <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3.5 py-3">
+            <div className="mb-2 text-[11px] font-medium tracking-wide text-[var(--tone-ink-faint)] uppercase">
+              {isZh ? "已锁定母体基因" : "Locked System DNA"}
             </div>
+            <dl className="space-y-1.5 text-xs">
+              {lockedSpecs.map((item) => (
+                <div key={item.label} className="flex items-center justify-between gap-2">
+                  <dt className="text-[var(--tone-ink-muted)]">{item.label}</dt>
+                  <dd className="tone-tabular font-mono text-[11px] text-[var(--tone-ink)]">
+                    {item.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
 
         {/* Live Architectural Application Preview */}
         <div
           style={previewVars}
-          data-tone-surface={themeConfig.surface === "solid" ? "solid" : undefined}
-          data-tone-radius={themeConfig.radius}
           className="flex min-w-0 flex-col justify-between gap-4 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-stage)] p-4 sm:p-5 lg:col-span-7"
         >
           <div className="space-y-4">
             {/* Floating Refined Glass Header Bar Preview */}
             <ToneGlass
               tier="floating"
-              rounded="xl"
+              rounded="lg"
               frost={36}
               className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5"
             >
@@ -446,6 +322,8 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
                   value={previewName}
                   onChange={(e) => setPreviewName(e.target.value)}
                   placeholder={isZh ? "输入项目名称…" : "Project name…"}
+                  className="rounded-[var(--tone-radius-md)]"
+                  style={{ borderRadius: "var(--tone-radius-md)" }}
                 />
 
                 <ToneSlider

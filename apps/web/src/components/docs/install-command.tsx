@@ -115,7 +115,7 @@ export function InstallCommand({
                   onClick={() => setPm(item)}
                   style={{ fontFamily: "var(--tone-font-mono)" }}
                   className={[
-                    "tone-focus cursor-pointer rounded-[var(--tone-radius-xs)] px-2 py-0.5 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                    "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-0.5 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                     active
                       ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                       : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
@@ -130,7 +130,7 @@ export function InstallCommand({
             type="button"
             onClick={handleCopy}
             aria-label={locale === "zh" ? "复制命令" : "Copy command"}
-            className="tone-focus inline-flex h-6 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-xs)] px-2 text-[11px] font-medium text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+            className="tone-focus inline-flex h-6 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 text-[11px] font-medium text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
           >
             {copied ? (
               <>

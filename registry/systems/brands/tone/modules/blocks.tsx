@@ -502,7 +502,7 @@ function ToneSettingsWorkspaceInner({
       data-tone-surface={glassEnabled ? undefined : "solid"}
       style={{ fontSize: `${fontSize}px` }}
       className={toneCn(
-        "w-full overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg)]",
+        "w-full overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg)]",
         contained ? "h-[540px]" : "min-h-[540px]",
         className
       )}
@@ -1055,7 +1055,7 @@ export function ToneAiWorkspaceBlock({
   return (
     <div
       className={toneCn(
-        "tone-card grid min-h-[560px] w-full grid-cols-1 overflow-hidden rounded-[var(--tone-radius-2xl)] lg:grid-cols-[224px_minmax(0,1fr)]",
+        "tone-card grid min-h-[560px] w-full grid-cols-1 overflow-hidden rounded-[var(--tone-radius-xl)] lg:grid-cols-[224px_minmax(0,1fr)]",
         className
       )}
     >
@@ -1852,7 +1852,7 @@ export function ToneEditorialPortalBlock({
   return (
     <div
       className={toneCn(
-        "overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)] text-[var(--tone-ink)]",
+        "overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)] text-[var(--tone-ink)]",
         className
       )}
     >
@@ -2191,7 +2191,7 @@ export function ToneBillingTeamBlock({
   return (
     <div
       className={toneCn(
-        "tone-card space-y-5 overflow-hidden rounded-[var(--tone-radius-2xl)] p-5 sm:p-6",
+        "tone-card space-y-5 overflow-hidden rounded-[var(--tone-radius-xl)] p-5 sm:p-6",
         className
       )}
     >
@@ -2998,7 +2998,7 @@ export function ToneAgentStudioBlock({
   return (
     <div
       className={toneCn(
-        "tone-card flex h-[640px] w-full flex-col overflow-hidden rounded-[var(--tone-radius-2xl)]",
+        "tone-card flex h-[640px] w-full flex-col overflow-hidden rounded-[var(--tone-radius-xl)]",
         className
       )}
     >
@@ -3306,7 +3306,7 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
   return (
     <div
       className={toneCn(
-        "tone-card h-[620px] w-full overflow-hidden rounded-[var(--tone-radius-2xl)]",
+        "tone-card h-[620px] w-full overflow-hidden rounded-[var(--tone-radius-xl)]",
         className
       )}
     >
@@ -3915,7 +3915,7 @@ export function ToneIssueWorkspaceBlock({
   return (
     <div
       className={toneCn(
-        "tone-card flex flex-col gap-4 overflow-hidden rounded-[var(--tone-radius-2xl)] p-4 sm:p-5",
+        "tone-card flex flex-col gap-4 overflow-hidden rounded-[var(--tone-radius-xl)] p-4 sm:p-5",
         className
       )}
     >

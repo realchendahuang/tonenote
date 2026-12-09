@@ -65,7 +65,7 @@ export function ToneBreadcrumb({
         <a
           href={item.href}
           onClick={item.onClick}
-          className="tone-focus cursor-pointer rounded-[var(--tone-radius-xs)] px-1 py-0.5 text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+          className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1 py-0.5 text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
         >
           {content}
         </a>
@@ -76,7 +76,7 @@ export function ToneBreadcrumb({
         <button
           type="button"
           onClick={item.onClick}
-          className="tone-focus cursor-pointer rounded-[var(--tone-radius-xs)] px-1 py-0.5 text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+          className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1 py-0.5 text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
         >
           {content}
         </button>
@@ -112,7 +112,7 @@ export function ToneBreadcrumb({
               <button
                 type="button"
                 aria-label="More breadcrumbs"
-                className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
                 <MoreHorizontal size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </button>

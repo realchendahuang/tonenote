@@ -15,7 +15,7 @@ export const ToneSkeleton = React.forwardRef<HTMLDivElement, ToneSkeletonProps>(
     ref
   ) {
     const rClass = {
-      sm: "rounded-[var(--tone-radius-xs)]",
+      sm: "rounded-[var(--tone-radius-sm)]",
       md: "rounded-[var(--tone-radius-sm)]",
       lg: "rounded-[var(--tone-radius-lg)]",
       full: "rounded-full",
@@ -64,13 +64,13 @@ export const ToneSkeleton = React.forwardRef<HTMLDivElement, ToneSkeletonProps>(
           <div className="flex items-center gap-3">
             <div className="tone-skeleton h-9 w-9 shrink-0 rounded-full" />
             <div className="flex-1 space-y-2">
-              <div className="tone-skeleton h-3.5 w-2/5 rounded-[var(--tone-radius-xs)]" />
-              <div className="tone-skeleton h-3 w-1/4 rounded-[var(--tone-radius-xs)]" />
+              <div className="tone-skeleton h-3.5 w-2/5 rounded-[var(--tone-radius-sm)]" />
+              <div className="tone-skeleton h-3 w-1/4 rounded-[var(--tone-radius-sm)]" />
             </div>
           </div>
           <div className="space-y-2">
-            <div className="tone-skeleton h-3 w-full rounded-[var(--tone-radius-xs)]" />
-            <div className="tone-skeleton h-3 w-4/5 rounded-[var(--tone-radius-xs)]" />
+            <div className="tone-skeleton h-3 w-full rounded-[var(--tone-radius-sm)]" />
+            <div className="tone-skeleton h-3 w-4/5 rounded-[var(--tone-radius-sm)]" />
           </div>
         </div>
       );

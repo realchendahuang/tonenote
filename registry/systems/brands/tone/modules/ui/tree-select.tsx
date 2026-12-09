@@ -416,7 +416,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                     toggleExpand(node.value);
                   }}
                   className={toneCn(
-                    "tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-active)] hover:text-[var(--tone-ink)]",
+                    "tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-active)] hover:text-[var(--tone-ink)]",
                     touch ? "h-8 w-8" : "h-5 w-5"
                   )}
                 >
@@ -469,7 +469,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                 </span>
                 <span className="flex shrink-0 items-center gap-1.5">
                   {node.badge && (
-                    <span className="rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
+                    <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
                       {node.badge}
                     </span>
                   )}
@@ -564,7 +564,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
             <button
               type="button"
               onClick={() => clearSelection()}
-              className="tone-focus cursor-pointer rounded-[var(--tone-radius-xs)] px-2 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               {isZh ? "清除" : "Clear"}
             </button>
@@ -644,7 +644,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                 if (!disabled) setOpen((v) => !v);
               }}
               className={toneCn(
-                "tone-focus flex min-w-[48px] flex-1 items-center justify-between gap-1.5 rounded-[var(--tone-radius-xs)] py-0.5 text-left",
+                "tone-focus flex min-w-[48px] flex-1 items-center justify-between gap-1.5 rounded-[var(--tone-radius-sm)] py-0.5 text-left",
                 disabled ? "cursor-not-allowed" : "cursor-pointer"
               )}
             >
@@ -1130,7 +1130,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                     setActivePath([]);
                   }}
                   className={toneCn(
-                    "tone-focus shrink-0 cursor-pointer rounded-[var(--tone-radius-xs)] px-1.5 py-0.5 font-medium transition-colors",
+                    "tone-focus shrink-0 cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 font-medium transition-colors",
                     mobileDepth === 0
                       ? "text-[var(--tone-ink)]"
                       : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -1152,7 +1152,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                         triggerToneHaptic("selection");
                         setActivePath(activePath.slice(0, idx + 1));
                       }}
-                      className="tone-focus shrink-0 cursor-pointer rounded-[var(--tone-radius-xs)] px-1.5 py-0.5 font-medium text-[var(--tone-ink)]"
+                      className="tone-focus shrink-0 cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 font-medium text-[var(--tone-ink)]"
                     >
                       {crumb.label}
                     </button>

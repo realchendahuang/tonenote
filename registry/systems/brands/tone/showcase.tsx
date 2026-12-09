@@ -2557,7 +2557,7 @@ function EditorialShowcaseSection({
   return (
     <div className="space-y-12">
       <Exhibit frameless title={isZh ? "展示字阶与英雄区" : "Display Scale & Hero"}>
-        <div className="overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)]">
+        <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)]">
           <ToneEditorialHero
             locale={locale}
             size="md"
@@ -2585,7 +2585,7 @@ function EditorialShowcaseSection({
       </Exhibit>
 
       <Exhibit frameless title={isZh ? "章节与舞台" : "Section & Stage"}>
-        <div className="overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)]">
+        <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)]">
           <ToneEditorialSection
             locale={locale}
             maxWidth="xl"
@@ -6456,7 +6456,7 @@ function ToneShowcaseInner({
                 "linear-gradient(to right, var(--tone-border) 1px, transparent 1px), linear-gradient(to bottom, var(--tone-border) 1px, transparent 1px)",
               backgroundSize: "24px 24px",
             }}
-            className="relative h-[400px] overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)]"
+            className="relative h-[400px] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)]"
           >
             {/* Top floating 3-tier Liquid Glass comparison directly over live optical geometry */}
             <div className="pointer-events-none absolute inset-x-4 top-4 z-20 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
@@ -6971,7 +6971,7 @@ function ToneShowcaseInner({
         </Exhibit>
 
         <Exhibit frameless title={isZh ? "桌面端" : "Desktop"}>
-          <div className="overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)] shadow-[var(--tone-shadow-xs)]">
+          <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)] shadow-[var(--tone-shadow-xs)]">
             <ToneDesktopTitlebar
               platform="macos"
               nativeTrafficLights={false}
@@ -7038,7 +7038,7 @@ function ToneShowcaseInner({
         </Exhibit>
 
         <Exhibit frameless title={isZh ? "应用壳层" : "App Shell"}>
-          <div className="h-[420px] overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)] shadow-[var(--tone-shadow-xs)]">
+          <div className="h-[420px] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)] shadow-[var(--tone-shadow-xs)]">
             <ToneAppShell
               contained
               sidebarWidth={184}

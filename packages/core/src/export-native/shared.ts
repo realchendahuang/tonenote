@@ -17,17 +17,7 @@ export interface NativeTokenModel {
   displayName: string;
   colors: Record<string, NativeColorPair>;
   radii: Record<
-    | "xs"
-    | "sm"
-    | "md"
-    | "lg"
-    | "xl"
-    | "xxl"
-    | "xxxl"
-    | "pill"
-    | "parentDefault"
-    | "parentPad"
-    | "concentric",
+    "sm" | "md" | "lg" | "xl" | "pill" | "parentDefault" | "parentPad" | "concentric",
     number
   >;
   blurEdge: Record<"sm" | "md" | "lg", number>;
@@ -977,16 +967,13 @@ export function extractNativeTokenModel(
   const pickEm = (suffix: string, fallback: number) =>
     parseEmVar(pickNativeVar(lightMap, `--tone-${suffix}`, `--dh-${suffix}`), lightMap, fallback);
 
-  const parentDefault = pickPx("parent-radius", 12);
-  const parentPad = pickPx("parent-pad", 6);
+  const parentDefault = pickPx("parent-radius", 16);
+  const parentPad = pickPx("parent-pad", 8);
   const radii = {
-    xs: pickPx("radius-xs", 4),
     sm: pickPx("radius-sm", 6),
     md: pickPx("radius-md", 8),
-    lg: pickPx("radius-lg", 10),
-    xl: pickPx("radius-xl", 12),
-    xxl: pickPx("radius-2xl", 16),
-    xxxl: pickPx("radius-3xl", 24),
+    lg: pickPx("radius-lg", 12),
+    xl: pickPx("radius-xl", 16),
     pill: pickPx("radius-pill", 9999),
     parentDefault,
     parentPad,

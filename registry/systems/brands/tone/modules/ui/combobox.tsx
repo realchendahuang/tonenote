@@ -432,7 +432,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                 if (!effectiveDisabled) setOpen((v) => !v);
               }}
               className={toneCn(
-                "tone-focus flex min-w-[64px] flex-1 items-center justify-between gap-1.5 rounded-[var(--tone-radius-xs)] py-0.5 text-left",
+                "tone-focus flex min-w-[64px] flex-1 items-center justify-between gap-1.5 rounded-[var(--tone-radius-sm)] py-0.5 text-left",
                 effectiveDisabled ? "cursor-not-allowed" : "cursor-pointer"
               )}
             >

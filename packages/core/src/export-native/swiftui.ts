@@ -115,13 +115,10 @@ ${darkColorLines.join("\n")}
     }
 
     public enum Radius {
-        public static let xs: CGFloat = ${model.radii.xs}
         public static let sm: CGFloat = ${model.radii.sm}
         public static let md: CGFloat = ${model.radii.md}
         public static let lg: CGFloat = ${model.radii.lg}
         public static let xl: CGFloat = ${model.radii.xl}
-        public static let xxl: CGFloat = ${model.radii.xxl}
-        public static let xxxl: CGFloat = ${model.radii.xxxl}
         public static let pill: CGFloat = ${model.radii.pill}
         public static let parentDefault: CGFloat = ${model.radii.parentDefault}
         public static let parentPaddingDefault: CGFloat = ${model.radii.parentPad}
@@ -511,7 +508,7 @@ public enum ToneLiquidPreset: String, CaseIterable, Sendable {
     public var defaultCornerRadius: CGFloat {
         switch self {
         case .clear, .tinted, .pill: return ToneTokens.Radius.pill
-        case .card: return ToneTokens.Radius.xxl
+        case .card: return ToneTokens.Radius.xl
         case .dialog: return ToneTokens.Glass.dialogCornerRadius
         }
     }
@@ -531,7 +528,7 @@ public struct ToneLiquidCanvasBackground: View {
 public struct ToneStageBackground: View {
     public let cornerRadius: CGFloat
 
-    public init(cornerRadius: CGFloat = ToneTokens.Radius.xxl) {
+    public init(cornerRadius: CGFloat = ToneTokens.Radius.xl) {
         self.cornerRadius = cornerRadius
     }
 
@@ -764,7 +761,7 @@ public extension View {
     /// and uses native hardware \`.glassEffect()\` on iOS 26 / macOS 26+ with clean achromatic fallback.
     func toneGlassSurface<S: InsettableShape>(
         style: ToneGlassStyle = .regular,
-        in shape: S = RoundedRectangle(cornerRadius: ToneTokens.Radius.xxl, style: .continuous),
+        in shape: S = RoundedRectangle(cornerRadius: ToneTokens.Radius.xl, style: .continuous),
         interactive: Bool = true
     ) -> some View {
         self.modifier(
@@ -776,7 +773,7 @@ public extension View {
     /// using native iOS 26 / macOS 26 \`.glassEffect()\` aligned 1:1 with Web \`ToneLiquidLayer\`.
     func toneGlassSurface<S: InsettableShape>(
         preset: ToneLiquidPreset,
-        in shape: S = RoundedRectangle(cornerRadius: ToneTokens.Radius.xxl, style: .continuous),
+        in shape: S = RoundedRectangle(cornerRadius: ToneTokens.Radius.xl, style: .continuous),
         interactive: Bool? = nil
     ) -> some View {
         self.modifier(
@@ -793,7 +790,7 @@ public extension View {
     /// using native iOS 26 / macOS 26 \`.glassEffect()\` with achromatic specular hairline fallback.
     func toneGlassSurface<S: InsettableShape>(
         tier: ToneGlassTier,
-        in shape: S = RoundedRectangle(cornerRadius: ToneTokens.Radius.xxl, style: .continuous),
+        in shape: S = RoundedRectangle(cornerRadius: ToneTokens.Radius.xl, style: .continuous),
         interactive: Bool? = nil
     ) -> some View {
         self.modifier(
@@ -809,7 +806,7 @@ public extension View {
     /// Convenience overload accepting a Web-aligned 4-tier \`ToneGlassClarity\` preset.
     func toneGlassSurface<S: InsettableShape>(
         clarity: ToneGlassClarity,
-        in shape: S = RoundedRectangle(cornerRadius: ToneTokens.Radius.xxl, style: .continuous),
+        in shape: S = RoundedRectangle(cornerRadius: ToneTokens.Radius.xl, style: .continuous),
         interactive: Bool = true
     ) -> some View {
         self.modifier(

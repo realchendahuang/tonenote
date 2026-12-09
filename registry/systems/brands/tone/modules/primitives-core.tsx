@@ -1226,7 +1226,7 @@ export function ToneSidebarNav({
                     {!collapsed && (
                       <span className="relative z-10 flex shrink-0 items-center gap-1.5">
                         {item.badge !== undefined && (
-                          <span className="tone-tabular rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
+                          <span className="tone-tabular rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
                             {item.badge}
                           </span>
                         )}
@@ -2031,7 +2031,7 @@ export function ToneDataTable<T>({
                         <button
                           type="button"
                           onClick={() => toggleSort(col.id)}
-                          className={`tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-xs)] px-1 py-0.5 hover:text-[var(--tone-ink)] ${
+                          className={`tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-1 py-0.5 hover:text-[var(--tone-ink)] ${
                             col.align === "right" ? "flex-row-reverse" : ""
                           }`}
                         >
@@ -2815,10 +2815,10 @@ export function TonePromptComposer({
                   <img
                     src={att.previewUrl}
                     alt={att.name}
-                    className="h-7 w-7 shrink-0 rounded-[var(--tone-radius-xs)] border border-[var(--tone-border)] object-cover"
+                    className="h-7 w-7 shrink-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] object-cover"
                   />
                 ) : (
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)]">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)]">
                     {att.kind === "audio" ? (
                       <Volume2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     ) : (

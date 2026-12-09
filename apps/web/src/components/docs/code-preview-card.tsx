@@ -283,7 +283,7 @@ export function CodePreviewCard({
   }, [code]);
 
   return (
-    <div className="max-w-full min-w-0 overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
+    <div className="max-w-full min-w-0 overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
       {/* Crisp Architectural Preview Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-3 py-2">
         <div

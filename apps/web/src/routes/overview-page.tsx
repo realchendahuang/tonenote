@@ -7,21 +7,18 @@ import {
   ToneSwitch,
 } from "@registry/systems/brands/tone/primitives";
 import { Link } from "@tanstack/react-router";
-import {
-  TONE_ACCENT_PRESETS,
-  TONE_BRAND_HOUSE,
-  type ToneCanvasTintKnob,
-  type ToneRadiusKnob,
-} from "@tonenote/core";
+import { TONE_ACCENT_PRESETS, TONE_BRAND_HOUSE } from "@tonenote/core";
 import {
   ArrowRight,
   ArrowUpRight,
   Bot,
   LayoutDashboard,
+  ListChecks,
   MessageSquare,
+  Moon,
   RotateCcw,
-  Sliders,
-  Smartphone,
+  Sparkles,
+  Sun,
 } from "lucide-react";
 import * as React from "react";
 import { COMPONENT_CATALOG } from "@/components/docs/component-catalog";
@@ -71,15 +68,17 @@ const WORKBENCH_ITEMS = [
 ] as const;
 
 const SHOWCASE_CARDS = [
-  { id: "workspace", icon: LayoutDashboard, zh: "SaaS 工作台", en: "SaaS Workspace" },
-  { id: "content-or-chat", icon: MessageSquare, zh: "AI 对话", en: "AI Studio" },
-  { id: "spatial", icon: Sliders, zh: "空间智控", en: "Spatial Control" },
-  { id: "mobile", icon: Smartphone, zh: "移动端", en: "Mobile App" },
+  { id: "landing", icon: Sparkles, zh: "官网", en: "Landing" },
+  { id: "workspace", icon: LayoutDashboard, zh: "工作台", en: "Workspace" },
+  { id: "content-or-chat", icon: MessageSquare, zh: "AI 对话", en: "AI Chat" },
+  { id: "issues", icon: ListChecks, zh: "任务列表", en: "Issues" },
 ] as const;
 
 export function OverviewPage() {
   const {
     locale,
+    mode,
+    setMode,
     themeConfig,
     derivedTheme,
     isThemeCustomized,
@@ -109,16 +108,11 @@ export function OverviewPage() {
     if (themeConfig.accent !== TONE_BRAND_HOUSE.defaultAccent) {
       params.set("accent", themeConfig.accent);
     }
-    if (themeConfig.tint !== TONE_BRAND_HOUSE.defaultTint) {
-      params.set("tint", themeConfig.tint);
-    }
-    if (themeConfig.radius !== "balanced") params.set("radius", themeConfig.radius);
-    if (themeConfig.surface !== "glass") params.set("surface", themeConfig.surface);
     const qs = params.toString();
     return qs
       ? `${TONE_BRAND_HOUSE.siteUrl}/r/tone/theme.json?${qs}`
       : `${TONE_BRAND_HOUSE.siteUrl}/r/tone/theme.json`;
-  }, [themeConfig]);
+  }, [themeConfig.accent]);
 
   const handleHexChange = (raw: string) => {
     setCustomHex(raw);
@@ -157,7 +151,7 @@ export function OverviewPage() {
           </div>
 
           {/* 90/9/1 Interactive Specimen Workbench */}
-          <div className="mx-auto mt-14 max-w-5xl overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--site-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-soft)]">
+          <div className="mx-auto mt-14 max-w-5xl overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--site-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-soft)]">
             {/* Minimal Control Strip */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--site-border)] bg-[var(--tone-bg-subtle)] px-4 py-3 sm:px-5">
               <div className="flex flex-wrap items-center gap-1.5">
@@ -204,49 +198,30 @@ export function OverviewPage() {
 
               <div className="flex flex-wrap items-center gap-2">
                 <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--tone-bg-surface)] p-0.5 text-[12.5px]">
-                  {(
-                    [
-                      { id: "pure", zh: "Sand", en: "Sand" },
-                      { id: "subtle", zh: "微染", en: "Tint" },
-                      { id: "warm", zh: "暖纸", en: "Paper" },
-                    ] as ReadonlyArray<{ id: ToneCanvasTintKnob; zh: string; en: string }>
-                  ).map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => updateThemeConfig({ tint: item.id })}
-                      className={`cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-0.5 font-medium transition-colors ${
-                        themeConfig.tint === item.id
-                          ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                          : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-                      }`}
-                    >
-                      {isZh ? item.zh : item.en}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--tone-bg-surface)] p-0.5 text-[12.5px]">
-                  {(
-                    [
-                      { id: "sharp", zh: "利落", en: "Crisp" },
-                      { id: "balanced", zh: "苹果连续", en: "Apple G²" },
-                      { id: "soft", zh: "超椭圆", en: "Squircle+" },
-                    ] as ReadonlyArray<{ id: ToneRadiusKnob; zh: string; en: string }>
-                  ).map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => updateThemeConfig({ radius: item.id })}
-                      className={`cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-0.5 font-medium transition-colors ${
-                        themeConfig.radius === item.id
-                          ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                          : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-                      }`}
-                    >
-                      {isZh ? item.zh : item.en}
-                    </button>
-                  ))}
+                  <button
+                    type="button"
+                    onClick={() => setMode("light")}
+                    className={`inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2.5 py-0.5 font-medium transition-colors ${
+                      mode === "light"
+                        ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                        : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                    }`}
+                  >
+                    <Sun className="size-3" />
+                    <span>{isZh ? "浅色" : "Light"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMode("dark")}
+                    className={`inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2.5 py-0.5 font-medium transition-colors ${
+                      mode === "dark"
+                        ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                        : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                    }`}
+                  >
+                    <Moon className="size-3" />
+                    <span>{isZh ? "深色" : "Dark"}</span>
+                  </button>
                 </div>
 
                 {isThemeCustomized && (
@@ -363,7 +338,7 @@ export function OverviewPage() {
 
                 <ToneGlass
                   tier="floating"
-                  rounded="2xl"
+                  rounded="xl"
                   frost={demoSwitch ? 34 : 96}
                   className="relative z-10 flex w-full max-w-[300px] flex-col gap-5 p-5"
                 >
@@ -383,7 +358,7 @@ export function OverviewPage() {
                         {isZh ? "正文" : "Body"}
                       </div>
                       <div className="tone-tabular mt-0.5 text-[20px] font-semibold tracking-[-0.02em] text-[var(--tone-ink)]">
-                        {themeConfig.fontSize}px
+                        15px
                       </div>
                     </div>
                     <div className="rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--tone-bg)]/80 p-3">

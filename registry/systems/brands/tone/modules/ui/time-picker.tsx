@@ -471,7 +471,7 @@ function TimePickerPanelBody({
                   triggerToneSound("tick");
                   onUpdate(nowParts);
                 }}
-                className="tone-focus cursor-pointer rounded-[var(--tone-radius-xs)] px-2 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-accent-ink)] transition-colors hover:bg-[var(--tone-accent-soft)]"
+                className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-accent-ink)] transition-colors hover:bg-[var(--tone-accent-soft)]"
               >
                 {isZh ? "此刻" : "Now"}
               </button>

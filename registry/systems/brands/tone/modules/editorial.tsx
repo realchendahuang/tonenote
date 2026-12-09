@@ -1736,7 +1736,7 @@ export function ToneSlashMenu({
     >
       {showSearch && (
         <div className="flex items-center gap-2 border-b border-[var(--tone-border-subtle)] px-3 py-2">
-          <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]">
+          <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]">
             <Slash size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
           </span>
           <input
@@ -1996,7 +1996,7 @@ export function ToneAnnotationThread({
                 onClick={() => setFilter(tab.id)}
                 style={{ fontSize: "var(--tone-text-2xs)" }}
                 className={toneCn(
-                  "tone-focus tone-tabular cursor-pointer rounded-[var(--tone-radius-xs)] px-2 py-0.5 font-medium transition-colors",
+                  "tone-focus tone-tabular cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-0.5 font-medium transition-colors",
                   active
                     ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
                     : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -2066,7 +2066,7 @@ export function ToneAnnotationThread({
                             ? "重新打开"
                             : "Reopen thread"
                       }
-                      className="tone-focus inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+                      className="tone-focus inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
                     >
                       {thread.status === "open" ? (
                         <CheckCircle2 size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />

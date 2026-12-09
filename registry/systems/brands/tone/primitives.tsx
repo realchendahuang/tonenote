@@ -1034,7 +1034,7 @@ const RADIUS_CLASS: Record<ToneGlassRadius, string> = {
   md: "rounded-[var(--tone-radius-md)]",
   lg: "rounded-[var(--tone-radius-lg)]",
   xl: "rounded-[var(--tone-radius-xl)]",
-  "2xl": "rounded-[var(--tone-radius-2xl)]",
+  "2xl": "rounded-[var(--tone-radius-xl)]",
   pill: "rounded-full",
 };
 
@@ -1401,7 +1401,7 @@ export const ToneSpatialStage = React.forwardRef<HTMLDivElement, ToneSpatialStag
         data-ambient={ambient}
         data-frame-marks={frameMarks ? "true" : undefined}
         className={toneCn(
-          "relative overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-stage)]",
+          "relative overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-stage)]",
           (showFrame || frameMarks) && "tone-stage-frame shadow-[var(--tone-shadow-soft)]",
           className
         )}
@@ -2877,14 +2877,9 @@ export function triggerToneHaptic(kind: ToneHapticKind = "selection"): void {
 }
 
 const TONE_INHERITED_DATA_ATTRS = [
-  "data-tone-font-size",
-  "data-density",
-  "data-tone-density",
   "data-tone-accent",
-  "data-tone-radius",
   "data-tone-surface",
   "data-tone-glass-clarity",
-  "data-tone-motion",
   "data-tone-mode",
 ] as const;
 
@@ -4687,9 +4682,9 @@ export const ToneCard = React.forwardRef<HTMLDivElement, ToneCardProps>(function
 
   const radiusVar =
     radius === "3xl"
-      ? "var(--tone-radius-3xl)"
+      ? "var(--tone-radius-xl)"
       : radius === "2xl"
-        ? "var(--tone-radius-2xl)"
+        ? "var(--tone-radius-xl)"
         : radius === "xl"
           ? "var(--tone-radius-xl)"
           : isGlass
@@ -4698,9 +4693,9 @@ export const ToneCard = React.forwardRef<HTMLDivElement, ToneCardProps>(function
 
   const radiusClass =
     radius === "3xl"
-      ? "rounded-[var(--tone-radius-3xl)]"
+      ? "rounded-[var(--tone-radius-xl)]"
       : radius === "2xl"
-        ? "rounded-[var(--tone-radius-2xl)]"
+        ? "rounded-[var(--tone-radius-xl)]"
         : radius === "xl"
           ? "rounded-[var(--tone-radius-xl)]"
           : isGlass
@@ -5364,7 +5359,7 @@ export const ToneKbd = React.forwardRef<HTMLElement, ToneKbdProps>(function Tone
       ref={ref}
       style={{ fontFamily: "var(--tone-font-mono)", ...style }}
       className={toneCn(
-        "tone-tabular inline-flex h-5 min-w-5 items-center justify-center rounded-[var(--tone-radius-xs)] border px-1.5 text-[length:var(--tone-text-xs)] leading-none font-medium whitespace-nowrap select-none",
+        "tone-tabular inline-flex h-5 min-w-5 items-center justify-center rounded-[var(--tone-radius-sm)] border px-1.5 text-[length:var(--tone-text-xs)] leading-none font-medium whitespace-nowrap select-none",
         inverted
           ? "border-current/25 bg-current/12 text-current"
           : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] shadow-[inset_0_-1px_0_var(--tone-border-strong),var(--tone-shadow-xs)]",
@@ -5394,7 +5389,7 @@ export const ToneSkeleton = React.forwardRef<HTMLDivElement, ToneSkeletonProps>(
     ref
   ) {
     const rClass = {
-      sm: "rounded-[var(--tone-radius-xs)]",
+      sm: "rounded-[var(--tone-radius-sm)]",
       md: "rounded-[var(--tone-radius-sm)]",
       lg: "rounded-[var(--tone-radius-lg)]",
       full: "rounded-full",
@@ -5443,13 +5438,13 @@ export const ToneSkeleton = React.forwardRef<HTMLDivElement, ToneSkeletonProps>(
           <div className="flex items-center gap-3">
             <div className="tone-skeleton h-9 w-9 shrink-0 rounded-full" />
             <div className="flex-1 space-y-2">
-              <div className="tone-skeleton h-3.5 w-2/5 rounded-[var(--tone-radius-xs)]" />
-              <div className="tone-skeleton h-3 w-1/4 rounded-[var(--tone-radius-xs)]" />
+              <div className="tone-skeleton h-3.5 w-2/5 rounded-[var(--tone-radius-sm)]" />
+              <div className="tone-skeleton h-3 w-1/4 rounded-[var(--tone-radius-sm)]" />
             </div>
           </div>
           <div className="space-y-2">
-            <div className="tone-skeleton h-3 w-full rounded-[var(--tone-radius-xs)]" />
-            <div className="tone-skeleton h-3 w-4/5 rounded-[var(--tone-radius-xs)]" />
+            <div className="tone-skeleton h-3 w-full rounded-[var(--tone-radius-sm)]" />
+            <div className="tone-skeleton h-3 w-4/5 rounded-[var(--tone-radius-sm)]" />
           </div>
         </div>
       );
@@ -6647,7 +6642,7 @@ export const ToneMeter = React.forwardRef<HTMLDivElement, ToneMeterProps>(functi
         <BaseMeter.Track
           className={toneCn(
             "relative w-full overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)]",
-            segmentCount > 0 && "rounded-[var(--tone-radius-xs)]",
+            segmentCount > 0 && "rounded-[var(--tone-radius-sm)]",
             trackHeight
           )}
         >
@@ -6655,7 +6650,7 @@ export const ToneMeter = React.forwardRef<HTMLDivElement, ToneMeterProps>(functi
             style={{ backgroundColor: fillVar[resolvedTone] }}
             className={toneCn(
               "h-full transition-[width,background-color] duration-[var(--tone-dur-panel)] ease-[var(--tone-ease-out)]",
-              segmentCount > 0 ? "rounded-[var(--tone-radius-xs)]" : "rounded-[var(--tone-radius-pill)]"
+              segmentCount > 0 ? "rounded-[var(--tone-radius-sm)]" : "rounded-[var(--tone-radius-pill)]"
             )}
           />
           {segmentCount > 0 && (
@@ -7090,7 +7085,7 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
                 }}
                 onKeyDown={handleKeyDown}
                 className={toneCn(
-                  "tone-focus inline-flex items-center justify-center rounded-[var(--tone-radius-xs)] p-0.5 outline-none",
+                  "tone-focus inline-flex items-center justify-center rounded-[var(--tone-radius-sm)] p-0.5 outline-none",
                   interactive ? "cursor-pointer" : "cursor-not-allowed"
                 )}
               >
@@ -7245,7 +7240,7 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
             : undefined),
         }}
         className={toneCn(
-          "tone-focus tone-pressable relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] border transition-[background-color,border-color,box-shadow,transform] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-spring-snappy)]",
+          "tone-focus tone-pressable relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border transition-[background-color,border-color,box-shadow,transform] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-spring-snappy)]",
           isActive
             ? "shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_2px_rgba(0,0,0,0.12)]"
             : hasError
@@ -11938,7 +11933,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                 if (!effectiveDisabled) setOpen((v) => !v);
               }}
               className={toneCn(
-                "tone-focus flex min-w-[64px] flex-1 items-center justify-between gap-1.5 rounded-[var(--tone-radius-xs)] py-0.5 text-left",
+                "tone-focus flex min-w-[64px] flex-1 items-center justify-between gap-1.5 rounded-[var(--tone-radius-sm)] py-0.5 text-left",
                 effectiveDisabled ? "cursor-not-allowed" : "cursor-pointer"
               )}
             >
@@ -15152,8 +15147,8 @@ export function ToneKpiCard({
     return (
       <ToneCard className={toneCn("space-y-3 p-[var(--tone-card-p)]", className)}>
         <div className="flex items-center justify-between gap-2">
-          <ToneSkeleton className="h-3.5 w-24 rounded-[var(--tone-radius-xs)]" />
-          <ToneSkeleton className="h-4 w-4 rounded-[var(--tone-radius-xs)]" />
+          <ToneSkeleton className="h-3.5 w-24 rounded-[var(--tone-radius-sm)]" />
+          <ToneSkeleton className="h-4 w-4 rounded-[var(--tone-radius-sm)]" />
         </div>
         <div className="flex items-baseline justify-between gap-2">
           <ToneSkeleton className="h-7 w-28 rounded-[var(--tone-radius-sm)]" />
@@ -15161,7 +15156,7 @@ export function ToneKpiCard({
         </div>
         {target && <ToneSkeleton className="h-1 w-full rounded-[var(--tone-radius-pill)]" />}
         {(secondaryMetric || footer) && (
-          <ToneSkeleton className="h-3.5 w-3/4 rounded-[var(--tone-radius-xs)]" />
+          <ToneSkeleton className="h-3.5 w-3/4 rounded-[var(--tone-radius-sm)]" />
         )}
       </ToneCard>
     );
@@ -18338,7 +18333,7 @@ export function ToneCalendar({
               setView({ year: today.year, month: today.month });
               selectIso(today.iso);
             }}
-            className="tone-focus shrink-0 cursor-pointer rounded-[var(--tone-radius-xs)] px-2 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-accent-ink)] transition-colors hover:bg-[var(--tone-accent-soft)] disabled:cursor-not-allowed disabled:opacity-45"
+            className="tone-focus shrink-0 cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-accent-ink)] transition-colors hover:bg-[var(--tone-accent-soft)] disabled:cursor-not-allowed disabled:opacity-45"
           >
             {isZh ? "今天" : "Today"}
           </button>
@@ -18538,7 +18533,7 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
                   onChange?.("");
                 }
               }}
-              className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
             </span>
@@ -19079,7 +19074,7 @@ function TimePickerPanelBody({
                   triggerToneSound("tick");
                   onUpdate(nowParts);
                 }}
-                className="tone-focus cursor-pointer rounded-[var(--tone-radius-xs)] px-2 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-accent-ink)] transition-colors hover:bg-[var(--tone-accent-soft)]"
+                className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-accent-ink)] transition-colors hover:bg-[var(--tone-accent-soft)]"
               >
                 {isZh ? "此刻" : "Now"}
               </button>
@@ -19735,7 +19730,7 @@ export function ToneBreadcrumb({
         <a
           href={item.href}
           onClick={item.onClick}
-          className="tone-focus cursor-pointer rounded-[var(--tone-radius-xs)] px-1 py-0.5 text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+          className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1 py-0.5 text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
         >
           {content}
         </a>
@@ -19746,7 +19741,7 @@ export function ToneBreadcrumb({
         <button
           type="button"
           onClick={item.onClick}
-          className="tone-focus cursor-pointer rounded-[var(--tone-radius-xs)] px-1 py-0.5 text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+          className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1 py-0.5 text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
         >
           {content}
         </button>
@@ -19782,7 +19777,7 @@ export function ToneBreadcrumb({
               <button
                 type="button"
                 aria-label="More breadcrumbs"
-                className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
                 <MoreHorizontal size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </button>
@@ -21213,7 +21208,7 @@ export function ToneTreeView({
               </span>
             </span>
             {node.badge && (
-              <span className="relative z-10 rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
+              <span className="relative z-10 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
                 {node.badge}
               </span>
             )}
@@ -21664,7 +21659,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                     toggleExpand(node.value);
                   }}
                   className={toneCn(
-                    "tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-active)] hover:text-[var(--tone-ink)]",
+                    "tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-active)] hover:text-[var(--tone-ink)]",
                     touch ? "h-8 w-8" : "h-5 w-5"
                   )}
                 >
@@ -21717,7 +21712,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                 </span>
                 <span className="flex shrink-0 items-center gap-1.5">
                   {node.badge && (
-                    <span className="rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
+                    <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
                       {node.badge}
                     </span>
                   )}
@@ -21812,7 +21807,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
             <button
               type="button"
               onClick={() => clearSelection()}
-              className="tone-focus cursor-pointer rounded-[var(--tone-radius-xs)] px-2 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               {isZh ? "清除" : "Clear"}
             </button>
@@ -21892,7 +21887,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                 if (!disabled) setOpen((v) => !v);
               }}
               className={toneCn(
-                "tone-focus flex min-w-[48px] flex-1 items-center justify-between gap-1.5 rounded-[var(--tone-radius-xs)] py-0.5 text-left",
+                "tone-focus flex min-w-[48px] flex-1 items-center justify-between gap-1.5 rounded-[var(--tone-radius-sm)] py-0.5 text-left",
                 disabled ? "cursor-not-allowed" : "cursor-pointer"
               )}
             >
@@ -22378,7 +22373,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                     setActivePath([]);
                   }}
                   className={toneCn(
-                    "tone-focus shrink-0 cursor-pointer rounded-[var(--tone-radius-xs)] px-1.5 py-0.5 font-medium transition-colors",
+                    "tone-focus shrink-0 cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 font-medium transition-colors",
                     mobileDepth === 0
                       ? "text-[var(--tone-ink)]"
                       : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -22400,7 +22395,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                         triggerToneHaptic("selection");
                         setActivePath(activePath.slice(0, idx + 1));
                       }}
-                      className="tone-focus shrink-0 cursor-pointer rounded-[var(--tone-radius-xs)] px-1.5 py-0.5 font-medium text-[var(--tone-ink)]"
+                      className="tone-focus shrink-0 cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 font-medium text-[var(--tone-ink)]"
                     >
                       {crumb.label}
                     </button>
@@ -23914,7 +23909,7 @@ export const ToneTableHead = React.forwardRef<HTMLTableCellElement, ToneTableHea
           <button
             type="button"
             onClick={onSort}
-            className="tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-xs)] text-inherit transition-colors hover:text-[var(--tone-ink)]"
+            className="tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] text-inherit transition-colors hover:text-[var(--tone-ink)]"
           >
             <span>{children}</span>
             {sortDirection === "asc" ? (
@@ -26239,7 +26234,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
           <span
             aria-hidden="true"
             style={COLOR_PICKER_CHECKERBOARD_STYLE}
-            className="relative h-5 w-5 shrink-0 overflow-hidden rounded-[var(--tone-radius-xs)] border border-[var(--tone-border-strong)]"
+            className="relative h-5 w-5 shrink-0 overflow-hidden rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)]"
           >
             <span
               style={{ backgroundColor: previewCss }}
@@ -26456,7 +26451,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                   onClick={() => switchFormat(fmt)}
                   style={{ fontFamily: "var(--tone-font-mono)" }}
                   className={toneCn(
-                    "tone-focus h-6 cursor-pointer rounded-[var(--tone-radius-xs)] text-[length:var(--tone-text-2xs)] font-semibold uppercase transition-colors",
+                    "tone-focus h-6 cursor-pointer rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-2xs)] font-semibold uppercase transition-colors",
                     active
                       ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                       : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -26529,7 +26524,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                     }}
                     style={COLOR_PICKER_CHECKERBOARD_STYLE}
                     className={toneCn(
-                      "tone-focus relative h-5 w-5 cursor-pointer overflow-hidden rounded-[var(--tone-radius-xs)] border transition-transform duration-[var(--tone-dur-instant)] hover:scale-110",
+                      "tone-focus relative h-5 w-5 cursor-pointer overflow-hidden rounded-[var(--tone-radius-sm)] border transition-transform duration-[var(--tone-dur-instant)] hover:scale-110",
                       active
                         ? "border-[var(--tone-ink)] ring-1 ring-[var(--tone-ink)]"
                         : "border-[var(--tone-border-strong)]"
@@ -26910,7 +26905,7 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
               >
                 <span className="truncate">{item.title}</span>
                 {item.badge && (
-                  <span className="shrink-0 rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-faint)]">
+                  <span className="shrink-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-faint)]">
                     {item.badge}
                   </span>
                 )}
@@ -28633,7 +28628,7 @@ export function ToneSidebarNav({
                     {!collapsed && (
                       <span className="relative z-10 flex shrink-0 items-center gap-1.5">
                         {item.badge !== undefined && (
-                          <span className="tone-tabular rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
+                          <span className="tone-tabular rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
                             {item.badge}
                           </span>
                         )}
@@ -29438,7 +29433,7 @@ export function ToneDataTable<T>({
                         <button
                           type="button"
                           onClick={() => toggleSort(col.id)}
-                          className={`tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-xs)] px-1 py-0.5 hover:text-[var(--tone-ink)] ${
+                          className={`tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-1 py-0.5 hover:text-[var(--tone-ink)] ${
                             col.align === "right" ? "flex-row-reverse" : ""
                           }`}
                         >
@@ -30222,10 +30217,10 @@ export function TonePromptComposer({
                   <img
                     src={att.previewUrl}
                     alt={att.name}
-                    className="h-7 w-7 shrink-0 rounded-[var(--tone-radius-xs)] border border-[var(--tone-border)] object-cover"
+                    className="h-7 w-7 shrink-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] object-cover"
                   />
                 ) : (
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)]">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)]">
                     {att.kind === "audio" ? (
                       <Volume2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     ) : (

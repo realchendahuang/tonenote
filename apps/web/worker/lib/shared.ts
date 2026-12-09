@@ -298,12 +298,10 @@ function buildNormalizedNativeCssInput(manifest: SystemManifest, tokensCss: stri
     ].join("\n");
 
   const radiiLines = [
-    `  --tone-radius-xs: ${radii.sm};`,
     `  --tone-radius-sm: ${radii.sm};`,
     `  --tone-radius-md: ${radii.md};`,
     `  --tone-radius-lg: ${radii.lg};`,
     `  --tone-radius-xl: ${radii.xl};`,
-    `  --tone-radius-2xl: ${radii.card};`,
     `  --tone-radius-pill: ${radii.pill};`,
   ].join("\n");
 

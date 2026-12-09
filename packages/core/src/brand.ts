@@ -5,7 +5,7 @@
  * across the site shell, metadata, and generated exports.
  * ========================================================================== */
 
-import type { ToneAccentPresetId, ToneCanvasTintKnob } from "./theme-engine.ts";
+import type { ToneAccentPresetId } from "./theme-engine.ts";
 
 export interface BrandHouseConfig {
   readonly houseName: string;
@@ -15,7 +15,6 @@ export interface BrandHouseConfig {
   readonly siteUrl: string;
   readonly license: string;
   readonly defaultAccent: ToneAccentPresetId;
-  readonly defaultTint: ToneCanvasTintKnob;
 }
 
 export const TONE_BRAND_HOUSE: BrandHouseConfig = {
@@ -26,5 +25,4 @@ export const TONE_BRAND_HOUSE: BrandHouseConfig = {
   siteUrl: "https://tonenote.chendahuang.com",
   license: "MIT",
   defaultAccent: "terracotta",
-  defaultTint: "pure",
 } as const;

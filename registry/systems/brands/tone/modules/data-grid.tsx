@@ -887,17 +887,17 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                 className="space-y-2.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3"
               >
                 <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] pb-2">
-                  <ToneSkeleton className="h-4 w-2/5 rounded-[var(--tone-radius-xs)]" />
-                  <ToneSkeleton className="h-3.5 w-10 rounded-[var(--tone-radius-xs)]" />
+                  <ToneSkeleton className="h-4 w-2/5 rounded-[var(--tone-radius-sm)]" />
+                  <ToneSkeleton className="h-3.5 w-10 rounded-[var(--tone-radius-sm)]" />
                 </div>
                 <div className="grid grid-cols-2 gap-x-3 gap-y-2">
                   <div className="space-y-1">
-                    <ToneSkeleton className="h-2.5 w-12 rounded-[var(--tone-radius-xs)]" />
-                    <ToneSkeleton className="h-3.5 w-20 rounded-[var(--tone-radius-xs)]" />
+                    <ToneSkeleton className="h-2.5 w-12 rounded-[var(--tone-radius-sm)]" />
+                    <ToneSkeleton className="h-3.5 w-20 rounded-[var(--tone-radius-sm)]" />
                   </div>
                   <div className="space-y-1">
-                    <ToneSkeleton className="h-2.5 w-14 rounded-[var(--tone-radius-xs)]" />
-                    <ToneSkeleton className="h-3.5 w-16 rounded-[var(--tone-radius-xs)]" />
+                    <ToneSkeleton className="h-2.5 w-14 rounded-[var(--tone-radius-sm)]" />
+                    <ToneSkeleton className="h-3.5 w-16 rounded-[var(--tone-radius-sm)]" />
                   </div>
                 </div>
               </div>
@@ -993,10 +993,10 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                         )}
                       >
                         {isUtilityColId(col.id) ? (
-                          <ToneSkeleton className="h-4 w-4 rounded-[var(--tone-radius-xs)]" />
+                          <ToneSkeleton className="h-4 w-4 rounded-[var(--tone-radius-sm)]" />
                         ) : (
                           <ToneSkeleton
-                            className={toneCn("h-3.5 rounded-[var(--tone-radius-xs)]", widthClass)}
+                            className={toneCn("h-3.5 rounded-[var(--tone-radius-sm)]", widthClass)}
                           />
                         )}
                       </div>
@@ -1163,7 +1163,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                                   e.stopPropagation();
                                   toggleRowExpanded(row.id);
                                 }}
-                                className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                                className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                               >
                                 <ChevronRight
                                   size={14}
@@ -1401,7 +1401,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                                   isZh ? `筛选 ${colTextLabel}` : `Filter ${colTextLabel}`
                                 }
                                 className={toneCn(
-                                  "tone-focus relative inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] transition-opacity duration-[var(--tone-dur-micro)]",
+                                  "tone-focus relative inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-opacity duration-[var(--tone-dur-micro)]",
                                   isColFiltered
                                     ? "bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)] opacity-100"
                                     : "text-[var(--tone-ink-faint)] opacity-0 hover:text-[var(--tone-ink)] group-hover/hdr:opacity-100 focus-visible:opacity-100"
@@ -1500,7 +1500,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                                   : `Pin column ${col.id}`
                             }
                             className={toneCn(
-                              "tone-focus inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] transition-opacity duration-[var(--tone-dur-micro)]",
+                              "tone-focus inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-opacity duration-[var(--tone-dur-micro)]",
                               pinned
                                 ? "text-[var(--tone-accent-ink)] opacity-100"
                                 : "text-[var(--tone-ink-faint)] opacity-0 hover:text-[var(--tone-ink)] group-hover/hdr:opacity-100 focus-visible:opacity-100"
@@ -1624,7 +1624,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                           aria-expanded={isExpanded}
                           aria-label={isZh ? "展开或收起子行" : "Toggle sub-row"}
                           onClick={() => toggleRowExpanded(row.id)}
-                          className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                          className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                         >
                           <ChevronRight
                             size={13}

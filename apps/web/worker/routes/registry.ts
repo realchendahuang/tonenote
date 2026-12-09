@@ -6,12 +6,6 @@ import {
   TONE_UI_VERSION,
   type ModePalette,
   type SystemManifest,
-  type ToneCanvasTintKnob,
-  type ToneDensityKnob,
-  type ToneFontSizeKnob,
-  type ToneMotionKnob,
-  type ToneRadiusKnob,
-  type ToneSurfaceKnob,
 } from "@tonenote/core";
 import { Hono } from "hono";
 import {
@@ -98,32 +92,9 @@ registryRouter.get("/tone/theme.json", (c) => {
   const origin = resolveAllowedOrigin(url);
 
   const rawAccent = c.req.query("accent")?.trim() || "terracotta";
-  const rawTint = c.req.query("tint")?.trim() as ToneCanvasTintKnob | undefined;
-  const rawRadius = c.req.query("radius")?.trim() as ToneRadiusKnob | undefined;
-  const rawSurface = c.req.query("surface")?.trim() as ToneSurfaceKnob | "liquid-glass" | undefined;
-  const rawDensity = c.req.query("density")?.trim();
-  const mappedDensity: ToneDensityKnob | undefined =
-    rawDensity === "compact" || rawDensity === "micro"
-      ? "compact"
-      : rawDensity === "spacious"
-        ? "spacious"
-        : "default";
-  const rawMotion = c.req.query("motion")?.trim() as ToneMotionKnob | undefined;
-  const rawFontSize = c.req.query("fontSize")?.trim() as ToneFontSizeKnob | undefined;
+  const derived = deriveToneOklchTheme({ accent: rawAccent });
 
-  const derived = deriveToneOklchTheme({
-    accent: rawAccent,
-    tint: rawTint,
-    radius: rawRadius,
-    surface: rawSurface === "solid" ? "solid" : "glass",
-    density: mappedDensity,
-    motion: rawMotion,
-    fontSize: rawFontSize,
-  });
-
-  const etag = buildEtag(
-    `r-tone-theme-${derived.accentHex}-${derived.tint}-${derived.radius}-${derived.density}-${derived.surface}-${derived.motion}-${derived.fontSize}-${origin}`
-  );
+  const etag = buildEtag(`r-tone-theme-${derived.accentHex}-${origin}`);
   const notMod = checkNotModified(c, etag, PACK_CACHE_CONTROL);
   if (notMod) return notMod;
 
@@ -131,8 +102,8 @@ registryRouter.get("/tone/theme.json", (c) => {
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
     name: "tone-theme",
     type: "registry:style",
-    title: `Tone UI OKLCH Theme (${derived.presetId ?? derived.accentHex} · ${derived.tint} · ${derived.radius})`,
-    description: `Dynamic Tone UI OKLCH theme override (architectural neutral canvas, pure CSS refined glass overlays, WCAG 2.1 AA verified light & dark tokens): accent=${derived.accentHex}, tint=${derived.tint}, radius=${derived.radius}, surface=${derived.surface}, density=${derived.density}, motion=${derived.motion}.`,
+    title: `Tone UI OKLCH Theme (${derived.presetId ?? derived.accentHex})`,
+    description: `Dynamic Tone UI OKLCH accent override over fixed Radix Sand neutral ground and locked Apple G² continuous corners (WCAG 2.1 AA verified light & dark): accent=${derived.accentHex}.`,
     dependencies: [],
     registryDependencies: [`${origin}/r/tone/base.json`],
     cssVars: {
@@ -188,23 +159,13 @@ registryRouter.get("/tone/theme.json", (c) => {
         content: `${derived.css}\n`,
       },
     ],
-    docs: 'Import "./styles/tone-theme-override.css" right after "./styles/tone-tokens.css". Supports custom HEX accents (?accent=%23D95D39), neutral tint (?tint=pure|subtle|warm), radius (?radius=sharp|balanced|soft), and surface (?surface=glass|solid).',
+    docs: 'Import "./styles/tone-theme-override.css" right after "./styles/tone-tokens.css". Supports curated presets (?accent=terracotta|obsidian|cobalt|forest|indigo|crimson) or any custom HEX (?accent=%23bc5215).',
     meta: {
       version: TONE_UI_VERSION,
       slug: "tone",
       accentHex: derived.accentHex,
       presetId: derived.presetId,
       wcag: derived.wcag,
-      knobs: {
-        accent: derived.presetId ?? derived.accentHex,
-        tint: derived.tint,
-        radius: derived.radius,
-        density: derived.density,
-        surface: derived.surface,
-        motion: derived.motion,
-        fontSize: derived.fontSize,
-      },
-      dataAttributes: derived.htmlAttributes,
     },
   };
 

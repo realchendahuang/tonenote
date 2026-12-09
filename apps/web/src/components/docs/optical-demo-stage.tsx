@@ -599,7 +599,7 @@ export function OpticalDemoStage({
         data-tone-mode={isObsidian ? "dark" : undefined}
         className={[
           isObsidian ? "dark" : "",
-          "relative w-full overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-stage)] text-[var(--tone-ink)]",
+          "relative w-full overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-stage)] text-[var(--tone-ink)]",
           heightClass,
         ]
           .filter(Boolean)

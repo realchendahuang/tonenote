@@ -103,14 +103,41 @@ const NEUTRAL_SCALE = [
 const CHART_SCALE = [1, 2, 3, 4, 5, 6, 7, 8] as const;
 
 const RADII_SCALE = [
-  { name: "xs", token: "--tone-radius-xs", px: "4px" },
-  { name: "sm", token: "--tone-radius-sm", px: "6px" },
-  { name: "md", token: "--tone-radius-md", px: "8px" },
-  { name: "lg", token: "--tone-radius-lg", px: "10px" },
-  { name: "xl", token: "--tone-radius-xl", px: "12px" },
-  { name: "2xl", token: "--tone-radius-2xl", px: "16px" },
-  { name: "3xl", token: "--tone-radius-3xl", px: "24px" },
-  { name: "pill", token: "--tone-radius-pill", px: "9999px" },
+  {
+    name: "sm",
+    token: "--tone-radius-sm",
+    px: "6px",
+    roleZh: "徽章 · 快捷键 · 内嵌件",
+    roleEn: "Badge · Kbd · Inset",
+  },
+  {
+    name: "md",
+    token: "--tone-radius-md",
+    px: "8px",
+    roleZh: "按钮 · 输入框 · 控件",
+    roleEn: "Button · Input · Control",
+  },
+  {
+    name: "lg",
+    token: "--tone-radius-lg",
+    px: "12px",
+    roleZh: "卡片 · 浮层菜单 · 面板",
+    roleEn: "Card · Menu · Panel",
+  },
+  {
+    name: "xl",
+    token: "--tone-radius-xl",
+    px: "16px",
+    roleZh: "弹窗 · 对话框 · 大舞台",
+    roleEn: "Dialog · Sheet · Stage",
+  },
+  {
+    name: "pill",
+    token: "--tone-radius-pill",
+    px: "9999px",
+    roleZh: "头像 · 开关 · 状态点",
+    roleEn: "Avatar · Switch · Dot",
+  },
 ] as const;
 
 const SHADOW_SCALE = [
@@ -1027,7 +1054,7 @@ export function FoundationsPage() {
                           type="button"
                           onClick={() => setCornerSmoothing(0.6)}
                           className={[
-                            "cursor-pointer rounded-[var(--tone-radius-xs)] px-2.5 py-1 text-[11px] font-medium transition-colors",
+                            "cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[11px] font-medium transition-colors",
                             cornerSmoothing > 0
                               ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
                               : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -1039,7 +1066,7 @@ export function FoundationsPage() {
                           type="button"
                           onClick={() => setCornerSmoothing(0)}
                           className={[
-                            "cursor-pointer rounded-[var(--tone-radius-xs)] px-2.5 py-1 text-[11px] font-medium transition-colors",
+                            "cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[11px] font-medium transition-colors",
                             cornerSmoothing === 0
                               ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
                               : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -1118,8 +1145,8 @@ export function FoundationsPage() {
                 </div>
               </div>
 
-              {/* Compact 7-Step Radius Chips (Synced with tokens.css: 4/6/8/10/12/16/pill) */}
-              <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-3">
+              {/* Disciplined 5-Step Concentric Radius Scale (sm 6 / md 8 / lg 12 / xl 16 / pill) */}
+              <div className="space-y-1.5">
                 {RADII_SCALE.map((r) => {
                   const copied = copiedKey === r.token;
                   return (
@@ -1128,28 +1155,28 @@ export function FoundationsPage() {
                       type="button"
                       onClick={() => copy(r.token, `var(${r.token})`)}
                       title={r.token}
-                      className={[
-                        "tone-focus flex cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)] px-2.5 py-2 text-left transition-colors hover:border-[var(--tone-border-hover)]",
-                        r.name === "pill" ? "col-span-3 sm:col-span-2 lg:col-span-3" : "",
-                      ].join(" ")}
+                      className="tone-focus flex w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--tone-radius-md)] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)] px-3 py-2 text-left transition-colors hover:border-[var(--tone-border-hover)]"
                     >
-                      <span
-                        style={{ borderRadius: r.px }}
-                        className={[
-                          "h-5 w-5 shrink-0 border-2 border-[var(--tone-primary)] bg-[var(--tone-bg-subtle)]",
-                          r.name === "pill" ? "rounded-full" : "tone-squircle",
-                        ].join(" ")}
-                      />
-                      <span className="min-w-0">
-                        <span className="block truncate text-[11px] font-semibold text-[var(--tone-ink)]">
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <span
+                          style={{ borderRadius: r.px }}
+                          className={[
+                            "h-5 w-5 shrink-0 border-2 border-[var(--tone-primary)] bg-[var(--tone-bg-subtle)]",
+                            r.name === "pill" ? "rounded-full" : "tone-squircle",
+                          ].join(" ")}
+                        />
+                        <span className="text-xs font-semibold text-[var(--tone-ink)]">
                           {copied ? "✓" : r.name}
                         </span>
-                        <span
-                          style={{ fontFamily: "var(--tone-font-mono)" }}
-                          className="block truncate text-[10px] text-[var(--tone-ink-faint)]"
-                        >
-                          {r.px}
+                        <span className="truncate text-[11px] text-[var(--tone-ink-muted)]">
+                          {isZh ? r.roleZh : r.roleEn}
                         </span>
+                      </span>
+                      <span
+                        style={{ fontFamily: "var(--tone-font-mono)" }}
+                        className="tone-tabular shrink-0 text-[11px] text-[var(--tone-ink-faint)]"
+                      >
+                        {r.px}
                       </span>
                     </button>
                   );

@@ -281,7 +281,7 @@ export function ToneCitationChip({
           type="button"
           onClick={() => onSelect?.(source)}
           style={{ fontSize: "var(--tone-text-2xs)" }}
-          className={`tone-focus tone-tabular mx-0.5 inline-flex h-[18px] cursor-pointer items-center gap-1 rounded-[var(--tone-radius-xs)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 align-baseline font-semibold text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)] ${className}`}
+          className={`tone-focus tone-tabular mx-0.5 inline-flex h-[18px] cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 align-baseline font-semibold text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)] ${className}`}
         >
           <span>[{source.index}]</span>
           {showDomain && <span className="max-w-[90px] truncate font-normal">{source.domain}</span>}
@@ -311,7 +311,7 @@ export function ToneCitationChip({
               target="_blank"
               rel="noreferrer"
               aria-label={source.title}
-              className="tone-focus shrink-0 rounded-[var(--tone-radius-xs)] p-1 text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus shrink-0 rounded-[var(--tone-radius-sm)] p-1 text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               <ArrowUpRight size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
             </a>
@@ -385,7 +385,7 @@ export function ToneSourcesBar({
               <span
                 key={s.id}
                 style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
-                className="truncate rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
+                className="truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
               >
                 {s.domain}
               </span>
@@ -1322,7 +1322,7 @@ export function ToneAgentTree({
                 type="button"
                 aria-label={isExpanded ? "Collapse branch" : "Expand branch"}
                 onClick={() => toggleExpand(node.id)}
-                className="tone-focus flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-muted)] hover:text-[var(--tone-ink)]"
+                className="tone-focus flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-muted)] hover:text-[var(--tone-ink)]"
               >
                 <motion.span
                   animate={{ rotate: isExpanded ? 90 : 0 }}
@@ -1353,7 +1353,7 @@ export function ToneAgentTree({
               {node.role && (
                 <span
                   style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
-                  className="hidden shrink-0 rounded-[var(--tone-radius-xs)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)] sm:inline-block"
+                  className="hidden shrink-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)] sm:inline-block"
                 >
                   {node.role}
                 </span>
@@ -1675,7 +1675,7 @@ export function ToneTokenMeter({
           {model && (
             <span
               style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
-              className="rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[var(--tone-ink-secondary)]"
+              className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[var(--tone-ink-secondary)]"
             >
               {model}
             </span>
@@ -1985,7 +1985,7 @@ export function ToneAgentPlanCard({
                     type="button"
                     aria-label={isZh ? "移除步骤" : "Remove step"}
                     onClick={() => onRemoveStep(step.id)}
-                    className="tone-focus tone-touch-target shrink-0 cursor-pointer rounded-[var(--tone-radius-xs)] p-1 text-[var(--tone-ink-faint)] opacity-0 transition-opacity group-hover:opacity-100 hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] focus-visible:opacity-100"
+                    className="tone-focus tone-touch-target shrink-0 cursor-pointer rounded-[var(--tone-radius-sm)] p-1 text-[var(--tone-ink-faint)] opacity-0 transition-opacity group-hover:opacity-100 hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] focus-visible:opacity-100"
                   >
                     <Trash2 size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
@@ -2360,7 +2360,7 @@ export function ToneArtifactCanvas({
                 aria-label={isZh ? "桌面视口" : "Desktop viewport"}
                 onClick={() => setViewport("desktop")}
                 className={toneCn(
-                  "tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] transition-colors duration-[var(--tone-dur-micro)]",
+                  "tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors duration-[var(--tone-dur-micro)]",
                   activeViewport === "desktop"
                     ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
                     : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -2376,7 +2376,7 @@ export function ToneArtifactCanvas({
                 aria-label={isZh ? "移动端 390px 模拟" : "Mobile 390px viewport"}
                 onClick={() => setViewport("mobile")}
                 className={toneCn(
-                  "tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] transition-colors duration-[var(--tone-dur-micro)]",
+                  "tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors duration-[var(--tone-dur-micro)]",
                   activeViewport === "mobile"
                     ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
                     : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -2858,7 +2858,7 @@ export function ToneChatThread({
                   <div
                     className={toneCn(
                       isUser
-                        ? "max-w-[85%] rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-bubble)] px-4 py-2.5 text-[var(--tone-ink)]"
+                        ? "max-w-[85%] rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-bubble)] px-4 py-2.5 text-[var(--tone-ink)]"
                         : "w-full text-[var(--tone-ink)]"
                     )}
                     style={{ fontSize: "var(--tone-text-sm)" }}
@@ -3556,7 +3556,7 @@ export function ToneToolCallCard({
                           target="_blank"
                           rel="noreferrer noopener"
                           aria-label={isZh ? "新窗口打开" : "Open URL"}
-                          className="tone-focus rounded-[var(--tone-radius-xs)] p-0.5 text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                          className="tone-focus rounded-[var(--tone-radius-sm)] p-0.5 text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                         >
                           <ArrowUpRight size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                         </a>
@@ -3915,7 +3915,7 @@ export function ToneContextTray({
                         triggerToneSound("tick");
                         onToggleItem(item.id, !isEnabled);
                       }}
-                      className="tone-focus mt-0.5 flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] border transition-colors duration-[var(--tone-dur-micro)]"
+                      className="tone-focus mt-0.5 flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border transition-colors duration-[var(--tone-dur-micro)]"
                       style={{
                         borderColor: isEnabled
                           ? "var(--tone-primary)"
@@ -4010,7 +4010,7 @@ export function ToneContextTray({
                         triggerToneSound("tick");
                         onRemoveItem(item.id);
                       }}
-                      className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-danger-soft)] hover:text-[var(--tone-danger-ink)]"
+                      className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-danger-soft)] hover:text-[var(--tone-danger-ink)]"
                     >
                       <Trash2 size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </button>
@@ -4327,7 +4327,7 @@ export function ToneAgentGraph({
           </span>
           <span
             style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
-            className="tone-tabular rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
+            className="tone-tabular rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
           >
             {nodes.length} {isZh ? "节点" : "nodes"}
           </span>
@@ -4343,7 +4343,7 @@ export function ToneAgentGraph({
             onClick={() => adjustZoom(-0.15)}
             disabled={zoom <= 0.6}
             aria-label={isZh ? "缩小" : "Zoom out"}
-            className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35"
+            className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35"
           >
             <Minus size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
           </button>
@@ -4351,7 +4351,7 @@ export function ToneAgentGraph({
             type="button"
             onClick={() => setZoom(1)}
             style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
-            className="tone-focus tone-tabular h-6 min-w-[44px] cursor-pointer rounded-[var(--tone-radius-xs)] px-1.5 font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+            className="tone-focus tone-tabular h-6 min-w-[44px] cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
           >
             {Math.round(zoom * 100)}%
           </button>
@@ -4360,7 +4360,7 @@ export function ToneAgentGraph({
             onClick={() => adjustZoom(0.15)}
             disabled={zoom >= 1.4}
             aria-label={isZh ? "放大" : "Zoom in"}
-            className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35"
+            className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35"
           >
             <Plus size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
           </button>
@@ -4562,7 +4562,7 @@ export function ToneAgentGraph({
                           fontFamily: "var(--tone-font-mono)",
                           fontSize: "var(--tone-text-2xs)",
                         }}
-                        className="max-w-[68px] shrink-0 truncate rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
+                        className="max-w-[68px] shrink-0 truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
                       >
                         {node.role}
                       </span>

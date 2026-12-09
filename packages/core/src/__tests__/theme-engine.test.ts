@@ -39,45 +39,31 @@ describe("Tone UI OKLCH Theme Engine", () => {
   });
 
   it("derives WCAG-compliant light & dark tokens from arbitrary custom HEX inputs (even bright yellow)", () => {
-    const custom = deriveToneOklchTheme({
-      accent: "#eab308",
-      tint: "subtle",
-      radius: "soft",
-      surface: "solid",
-      density: "compact",
-      fontSize: "15",
-      motion: "crisp",
-    });
+    const custom = deriveToneOklchTheme({ accent: "#eab308" });
     expect(custom.presetId).toBeNull();
     expect(custom.accentHex).toBe("#eab308");
     expect(custom.wcag.lightSolid.passesAA).toBe(true);
     expect(custom.wcag.lightInk.passesAA).toBe(true);
     expect(custom.wcag.darkSolid.passesAA).toBe(true);
     expect(custom.wcag.darkInk.passesAA).toBe(true);
-    expect(custom.lightVars["--tone-radius-md"]).toBe("12px");
-    expect(custom.lightVars["--tone-ui-font-size"]).toBe("15px");
-    expect(custom.htmlAttributes["data-tone-surface"]).toBe("solid");
-    expect(custom.htmlAttributes["data-tone-tint"]).toBe("subtle");
-    expect(custom.htmlAttributes["data-tone-radius"]).toBe("soft");
+    expect(custom.lightVars["--tone-bg"]).toBe("#fdfdfc");
+    expect(custom.darkVars["--tone-bg"]).toBe("#111110");
+    expect(custom.lightVars["--tone-radius-sm"]).toBe("6px");
+    expect(custom.lightVars["--tone-radius-md"]).toBe("8px");
+    expect(custom.lightVars["--tone-radius-lg"]).toBe("12px");
+    expect(custom.lightVars["--tone-radius-xl"]).toBe("16px");
+    expect(custom.lightVars["--tone-radius-pill"]).toBe("9999px");
     expect(custom.css).toContain(":root");
     expect(custom.css).toContain('.dark, [data-theme="dark"]');
   });
 
-  it("supports legacy accent aliases and warm editorial paper ground", () => {
-    const mapped = deriveToneOklchTheme({ accent: "blue", tint: "warm", surface: "liquid-glass" });
-    expect(mapped.presetId).toBe("cobalt");
-    expect(mapped.surface).toBe("glass");
-    expect(mapped.tint).toBe("warm");
-    expect(mapped.lightVars["--tone-bg"]).not.toBe("#fbfbfc");
-  });
-
-  it("emits Apple continuous corner tokens and exact G² squircle geometry", () => {
-    const balanced = deriveToneOklchTheme({ accent: "terracotta", radius: "balanced" });
-    expect(balanced.lightVars["--tone-corner-shape"]).toBe("superellipse(1.68)");
-    expect(balanced.lightVars["--tone-corner-smoothing"]).toBe("0.6");
-
-    const sharp = deriveToneOklchTheme({ accent: "obsidian", radius: "sharp" });
-    expect(sharp.lightVars["--tone-corner-shape"]).toBe("round");
+  it("locks Apple G² continuous corner geometry and exact squircle path math", () => {
+    const theme = deriveToneOklchTheme({ accent: "terracotta" });
+    expect(theme.lightVars["--tone-corner-shape"]).toBe("superellipse(1.68)");
+    expect(theme.lightVars["--tone-corner-smoothing"]).toBe("0.6");
+    expect(theme.lightVars["--tone-radius-xs"]).toBeUndefined();
+    expect(theme.lightVars["--tone-radius-2xl"]).toBeUndefined();
+    expect(theme.lightVars["--tone-radius-3xl"]).toBeUndefined();
 
     const squirclePath = getAppleSquirclePath({
       width: 120,

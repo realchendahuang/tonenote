@@ -599,7 +599,7 @@ export function ToneCalendar({
               setView({ year: today.year, month: today.month });
               selectIso(today.iso);
             }}
-            className="tone-focus shrink-0 cursor-pointer rounded-[var(--tone-radius-xs)] px-2 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-accent-ink)] transition-colors hover:bg-[var(--tone-accent-soft)] disabled:cursor-not-allowed disabled:opacity-45"
+            className="tone-focus shrink-0 cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-accent-ink)] transition-colors hover:bg-[var(--tone-accent-soft)] disabled:cursor-not-allowed disabled:opacity-45"
           >
             {isZh ? "今天" : "Today"}
           </button>

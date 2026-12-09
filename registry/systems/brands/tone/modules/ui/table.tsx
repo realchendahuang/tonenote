@@ -194,7 +194,7 @@ export const ToneTableHead = React.forwardRef<HTMLTableCellElement, ToneTableHea
           <button
             type="button"
             onClick={onSort}
-            className="tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-xs)] text-inherit transition-colors hover:text-[var(--tone-ink)]"
+            className="tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] text-inherit transition-colors hover:text-[var(--tone-ink)]"
           >
             <span>{children}</span>
             {sortDirection === "asc" ? (

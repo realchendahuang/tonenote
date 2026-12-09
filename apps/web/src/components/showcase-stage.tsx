@@ -588,7 +588,7 @@ export function ShowcaseStage({
           data-tone-mode={mode === "dark" ? "dark" : "light"}
           className={[
             mode === "dark" ? "dark" : "",
-            "overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-glass-nested-recessed-bg)] shadow-[var(--tone-shadow-sm)]",
+            "overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-glass-nested-recessed-bg)] shadow-[var(--tone-shadow-sm)]",
           ].join(" ")}
         >
           {viewport === "desktop" ? (
@@ -644,7 +644,7 @@ export function ShowcaseStage({
           data-tone-mode={mode === "dark" ? "dark" : "light"}
           className={[
             mode === "dark" ? "dark" : "",
-            "overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-glass-nested-recessed-bg)]",
+            "overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-glass-nested-recessed-bg)]",
           ].join(" ")}
         >
           {sourceLoading ? (

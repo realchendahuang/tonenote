@@ -322,7 +322,7 @@ export function ToneTreeView({
               </span>
             </span>
             {node.badge && (
-              <span className="relative z-10 rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
+              <span className="relative z-10 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
                 {node.badge}
               </span>
             )}

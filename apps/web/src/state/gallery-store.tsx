@@ -17,12 +17,6 @@ const THEME_STORAGE_KEY = "tone-ui-theme-config";
 
 export const DEFAULT_TONE_THEME_CONFIG: Required<ToneThemeConfig> = {
   accent: "terracotta",
-  tint: "pure",
-  radius: "balanced",
-  surface: "glass",
-  fontSize: "15",
-  density: "default",
-  motion: "fluid",
 };
 
 function readStoredMode(): SiteColorMode | null {
@@ -60,24 +54,6 @@ function readInitialThemeConfig(): Required<ToneThemeConfig> {
       const parsed = JSON.parse(raw) as Partial<ToneThemeConfig>;
       return {
         accent: parsed.accent || DEFAULT_TONE_THEME_CONFIG.accent,
-        tint:
-          parsed.tint === "subtle" || parsed.tint === "warm"
-            ? parsed.tint
-            : DEFAULT_TONE_THEME_CONFIG.tint,
-        radius:
-          parsed.radius === "sharp" || parsed.radius === "soft"
-            ? parsed.radius
-            : DEFAULT_TONE_THEME_CONFIG.radius,
-        surface: parsed.surface === "solid" ? "solid" : "glass",
-        fontSize:
-          parsed.fontSize === "13" || parsed.fontSize === "14" || parsed.fontSize === "16"
-            ? parsed.fontSize
-            : "15",
-        density:
-          parsed.density === "compact" || parsed.density === "spacious"
-            ? parsed.density
-            : "default",
-        motion: parsed.motion === "crisp" || parsed.motion === "instant" ? parsed.motion : "fluid",
       };
     }
   } catch {
@@ -87,15 +63,6 @@ function readInitialThemeConfig(): Required<ToneThemeConfig> {
 }
 
 const THEME_MANAGED_VARS = [
-  "--tone-bg",
-  "--tone-canvas-base",
-  "--tone-bg-stage",
-  "--tone-bg-recessed",
-  "--tone-bg-sidebar",
-  "--tone-bg-subtle",
-  "--tone-bg-surface",
-  "--tone-bg-card",
-  "--tone-bg-elevated",
   "--tone-accent",
   "--tone-accent-solid",
   "--tone-accent-solid-hover",
@@ -110,32 +77,6 @@ const THEME_MANAGED_VARS = [
   "--tone-ring",
   "--tone-selection-bg",
   "--tone-chart-4",
-  "--tone-ui-font-size",
-  "--tone-radius-xs",
-  "--tone-radius-sm",
-  "--tone-radius-md",
-  "--tone-radius-lg",
-  "--tone-radius-xl",
-  "--tone-radius-2xl",
-  "--tone-radius-3xl",
-  "--tone-corner-shape",
-  "--tone-corner-smoothing",
-  "--tone-row-py",
-  "--tone-card-p",
-  "--tone-control-h",
-  "--tone-control-h-sm",
-  "--tone-control-h-md",
-  "--tone-control-h-lg",
-  "--tone-dur-instant",
-  "--tone-dur-micro",
-  "--tone-dur-control",
-  "--tone-dur-surface",
-  "--tone-dur-sheet",
-  "--tone-dur-spring",
-  "--site-bg",
-  "--site-stage",
-  "--site-muted",
-  "--site-surface",
   "--site-brand",
   "--site-ring",
 ] as const;
@@ -151,41 +92,18 @@ function applyThemeToDocument(
     for (const key of THEME_MANAGED_VARS) {
       root.style.removeProperty(key);
     }
-    root.removeAttribute("data-tone-font-size");
-    root.removeAttribute("data-tone-density");
-    root.removeAttribute("data-tone-surface");
-    root.removeAttribute("data-tone-motion");
-    root.removeAttribute("data-tone-tint");
-    root.removeAttribute("data-tone-radius");
     return;
   }
 
   const activeVars =
     mode === "dark" ? { ...derived.lightVars, ...derived.darkVars } : derived.lightVars;
-  for (const [k, v] of Object.entries(activeVars)) {
-    root.style.setProperty(k, v);
+  for (const key of THEME_MANAGED_VARS) {
+    if (key in activeVars) {
+      root.style.setProperty(key, activeVars[key]);
+    }
   }
-  // Keep site shell tokens synchronized with the chosen Tone UI OKLCH theme
-  root.style.setProperty("--site-bg", activeVars["--tone-bg"]);
-  root.style.setProperty("--site-stage", activeVars["--tone-bg-stage"]);
-  root.style.setProperty("--site-muted", activeVars["--tone-bg-subtle"]);
-  root.style.setProperty("--site-surface", activeVars["--tone-bg-surface"]);
   root.style.setProperty("--site-brand", activeVars["--tone-accent"]);
   root.style.setProperty("--site-ring", activeVars["--tone-accent"]);
-
-  const attrs = [
-    "data-tone-font-size",
-    "data-tone-density",
-    "data-tone-surface",
-    "data-tone-motion",
-    "data-tone-tint",
-    "data-tone-radius",
-  ];
-  for (const attr of attrs) {
-    const val = derived.htmlAttributes[attr];
-    if (val) root.setAttribute(attr, val);
-    else root.removeAttribute(attr);
-  }
 }
 
 function applyModeToDocument(mode: SiteColorMode, persist: boolean) {
@@ -269,15 +187,8 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
 
   const derivedTheme = React.useMemo(() => deriveToneOklchTheme(themeConfig), [themeConfig]);
   const isThemeCustomized = React.useMemo(
-    () =>
-      themeConfig.accent !== DEFAULT_TONE_THEME_CONFIG.accent ||
-      themeConfig.tint !== DEFAULT_TONE_THEME_CONFIG.tint ||
-      themeConfig.radius !== DEFAULT_TONE_THEME_CONFIG.radius ||
-      themeConfig.surface !== DEFAULT_TONE_THEME_CONFIG.surface ||
-      themeConfig.fontSize !== DEFAULT_TONE_THEME_CONFIG.fontSize ||
-      themeConfig.density !== DEFAULT_TONE_THEME_CONFIG.density ||
-      themeConfig.motion !== DEFAULT_TONE_THEME_CONFIG.motion,
-    [themeConfig]
+    () => themeConfig.accent !== DEFAULT_TONE_THEME_CONFIG.accent,
+    [themeConfig.accent]
   );
 
   React.useEffect(() => {
@@ -305,14 +216,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   const updateThemeConfig = React.useCallback((patch: Partial<ToneThemeConfig>) => {
     setThemeConfig((prev) => {
       const next: Required<ToneThemeConfig> = {
-        ...prev,
-        ...patch,
-        surface:
-          patch.surface !== undefined
-            ? patch.surface === "solid"
-              ? "solid"
-              : "glass"
-            : prev.surface,
+        accent: patch.accent ?? prev.accent,
       };
       try {
         window.localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(next));

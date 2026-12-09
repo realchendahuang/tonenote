@@ -102,14 +102,9 @@ export function triggerToneHaptic(kind: ToneHapticKind = "selection"): void {
 }
 
 const TONE_INHERITED_DATA_ATTRS = [
-  "data-tone-font-size",
-  "data-density",
-  "data-tone-density",
   "data-tone-accent",
-  "data-tone-radius",
   "data-tone-surface",
   "data-tone-glass-clarity",
-  "data-tone-motion",
   "data-tone-mode",
 ] as const;
 

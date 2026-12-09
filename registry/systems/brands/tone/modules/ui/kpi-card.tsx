@@ -139,8 +139,8 @@ export function ToneKpiCard({
     return (
       <ToneCard className={toneCn("space-y-3 p-[var(--tone-card-p)]", className)}>
         <div className="flex items-center justify-between gap-2">
-          <ToneSkeleton className="h-3.5 w-24 rounded-[var(--tone-radius-xs)]" />
-          <ToneSkeleton className="h-4 w-4 rounded-[var(--tone-radius-xs)]" />
+          <ToneSkeleton className="h-3.5 w-24 rounded-[var(--tone-radius-sm)]" />
+          <ToneSkeleton className="h-4 w-4 rounded-[var(--tone-radius-sm)]" />
         </div>
         <div className="flex items-baseline justify-between gap-2">
           <ToneSkeleton className="h-7 w-28 rounded-[var(--tone-radius-sm)]" />
@@ -148,7 +148,7 @@ export function ToneKpiCard({
         </div>
         {target && <ToneSkeleton className="h-1 w-full rounded-[var(--tone-radius-pill)]" />}
         {(secondaryMetric || footer) && (
-          <ToneSkeleton className="h-3.5 w-3/4 rounded-[var(--tone-radius-xs)]" />
+          <ToneSkeleton className="h-3.5 w-3/4 rounded-[var(--tone-radius-sm)]" />
         )}
       </ToneCard>
     );

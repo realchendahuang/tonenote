@@ -292,7 +292,7 @@ export function AiDeliveryDialog() {
                     <button
                       type="button"
                       onClick={() => void handleCopy("mcp", mcpConfigJson)}
-                      className="tone-focus inline-flex h-6 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-xs)] px-2 text-[11px] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                      className="tone-focus inline-flex h-6 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 text-[11px] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                     >
                       {copiedKey === "mcp" ? (
                         <>
@@ -325,7 +325,7 @@ export function AiDeliveryDialog() {
                           type="button"
                           onClick={() => setPm(item)}
                           className={[
-                            "tone-focus cursor-pointer rounded-[var(--tone-radius-xs)] px-2 py-0.5 font-mono text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                            "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-0.5 font-mono text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                             active
                               ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                               : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -373,7 +373,7 @@ export function AiDeliveryDialog() {
                       <button
                         type="button"
                         onClick={() => void handleCopy(block.key, block.cmd)}
-                        className="tone-focus inline-flex h-6 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-xs)] px-2 text-[11px] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                        className="tone-focus inline-flex h-6 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 text-[11px] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                       >
                         {copiedKey === block.key ? (
                           <>
@@ -430,7 +430,7 @@ export function AiDeliveryDialog() {
             <a
               href={zipUrl}
               download={`${slug}.zip`}
-              className="tone-focus inline-flex items-center gap-1.5 rounded-[var(--tone-radius-xs)] font-medium text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+              className="tone-focus inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] font-medium text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
             >
               <Download className="h-3.5 w-3.5" />
               <span>{copy.actions.downloadZip}</span>

@@ -581,7 +581,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
           <span
             aria-hidden="true"
             style={COLOR_PICKER_CHECKERBOARD_STYLE}
-            className="relative h-5 w-5 shrink-0 overflow-hidden rounded-[var(--tone-radius-xs)] border border-[var(--tone-border-strong)]"
+            className="relative h-5 w-5 shrink-0 overflow-hidden rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)]"
           >
             <span
               style={{ backgroundColor: previewCss }}
@@ -798,7 +798,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                   onClick={() => switchFormat(fmt)}
                   style={{ fontFamily: "var(--tone-font-mono)" }}
                   className={toneCn(
-                    "tone-focus h-6 cursor-pointer rounded-[var(--tone-radius-xs)] text-[length:var(--tone-text-2xs)] font-semibold uppercase transition-colors",
+                    "tone-focus h-6 cursor-pointer rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-2xs)] font-semibold uppercase transition-colors",
                     active
                       ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                       : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -871,7 +871,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                     }}
                     style={COLOR_PICKER_CHECKERBOARD_STYLE}
                     className={toneCn(
-                      "tone-focus relative h-5 w-5 cursor-pointer overflow-hidden rounded-[var(--tone-radius-xs)] border transition-transform duration-[var(--tone-dur-instant)] hover:scale-110",
+                      "tone-focus relative h-5 w-5 cursor-pointer overflow-hidden rounded-[var(--tone-radius-sm)] border transition-transform duration-[var(--tone-dur-instant)] hover:scale-110",
                       active
                         ? "border-[var(--tone-ink)] ring-1 ring-[var(--tone-ink)]"
                         : "border-[var(--tone-border-strong)]"

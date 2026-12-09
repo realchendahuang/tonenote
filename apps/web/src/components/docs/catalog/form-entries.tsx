@@ -308,7 +308,7 @@ function ArcSliderDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const [level, setLevel] = React.useState(72);
   return (
-    <div className="flex w-full max-w-xs flex-col items-center rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-5 py-6">
+    <div className="flex w-full max-w-xs flex-col items-center rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-5 py-6">
       <div className="tone-telemetry-num text-[44px] text-[var(--tone-ink)]">{level}%</div>
       <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-elevated)] px-2.5 py-0.5 text-[11px] text-[var(--tone-ink-muted)] shadow-[var(--tone-shadow-xs)]">
         <span
@@ -342,7 +342,7 @@ function PresetTileDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const [preset, setPreset] = React.useState<"morning" | "focus" | "lounge" | "dusk">("morning");
   return (
-    <div className="w-full max-w-sm rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
+    <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
       <TonePresetTileGroup
         value={preset}
         onValueChange={setPreset}
@@ -1110,7 +1110,7 @@ function ColorPickerDemo({ locale }: { locale: Locale }) {
       <div className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 py-2">
         <div className="flex min-w-0 items-center gap-2">
           <span
-            className="h-4 w-4 shrink-0 rounded-[var(--tone-radius-xs)] border border-[var(--tone-border-strong)]"
+            className="h-4 w-4 shrink-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)]"
             style={{ backgroundColor: color }}
           />
           <span className="truncate font-mono text-[11px] text-[var(--tone-ink)]">{color}</span>
@@ -2689,7 +2689,7 @@ export function Example() {
       <div className="w-44 space-y-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5">
-            <span className="h-3.5 w-3.5 rounded-[var(--tone-radius-xs)] bg-[var(--tone-accent)]" />
+            <span className="h-3.5 w-3.5 rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent)]" />
             <span className="font-mono text-[10px] text-[var(--tone-ink)]">OKLCH</span>
           </div>
           <span className="font-mono text-[10px] text-[var(--tone-ink-faint)]">100%</span>

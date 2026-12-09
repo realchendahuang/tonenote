@@ -388,7 +388,7 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
                 }}
                 onKeyDown={handleKeyDown}
                 className={toneCn(
-                  "tone-focus inline-flex items-center justify-center rounded-[var(--tone-radius-xs)] p-0.5 outline-none",
+                  "tone-focus inline-flex items-center justify-center rounded-[var(--tone-radius-sm)] p-0.5 outline-none",
                   interactive ? "cursor-pointer" : "cursor-not-allowed"
                 )}
               >

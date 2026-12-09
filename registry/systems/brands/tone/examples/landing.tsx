@@ -411,7 +411,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
             </div>
 
             {/* Restrained Architectural Product Frame (Adapts Seamlessly to Light Sand & Dark Obsidian) */}
-            <div className="rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-stage)] p-2 @3xl:p-2.5">
+            <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-stage)] p-2 @3xl:p-2.5">
               <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-card)]">
                 {/* Product Toolbar */}
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 py-2.5">

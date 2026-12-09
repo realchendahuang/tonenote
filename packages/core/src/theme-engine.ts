@@ -10,9 +10,9 @@ import {
 /* ==========================================================================
  * Tone UI · Zero-Dependency OKLCH Theme Engine
  *
- * Derives WCAG-verified light & dark semantic tokens, optional tinted
- * architectural neutral surfaces, concentric radius scales, ergonomic
- * density, and motion rhythm from any curated preset or custom #RRGGBB hex.
+ * Derives WCAG-verified light & dark semantic accent tokens over a fixed
+ * Radix Sand architectural neutral ground and locked Apple G² continuous
+ * corner geometry (`sm 6px / md 8px / lg 12px / xl 16px / pill 9999px`).
  * ========================================================================== */
 
 export type ToneAccentPresetId =
@@ -22,13 +22,6 @@ export type ToneAccentPresetId =
   | "forest"
   | "indigo"
   | "crimson";
-
-export type ToneCanvasTintKnob = "pure" | "subtle" | "warm";
-export type ToneRadiusKnob = "sharp" | "balanced" | "soft";
-export type ToneSurfaceKnob = "glass" | "solid";
-export type ToneFontSizeKnob = "13" | "14" | "15" | "16";
-export type ToneDensityKnob = "compact" | "default" | "spacious";
-export type ToneMotionKnob = "fluid" | "crisp" | "instant";
 
 export interface OklchColor {
   /** Perceptual lightness in [0, 1] */
@@ -300,30 +293,9 @@ export const TONE_ACCENT_PRESETS: readonly ToneAccentPreset[] = [
   },
 ] as const;
 
-const LEGACY_ACCENT_ALIASES: Record<string, string> = {
-  blue: "cobalt",
-  mono: "obsidian",
-  emerald: "forest",
-  violet: "indigo",
-  rose: "crimson",
-  amber: "#d97706",
-};
-
 export interface ToneThemeConfig {
-  /** Curated preset ID (`cobalt`, `obsidian`, `terracotta`, `forest`, `indigo`, `crimson`) or any `#RRGGBB` hex. */
+  /** Curated preset ID (`terracotta`, `obsidian`, `cobalt`, `forest`, `indigo`, `crimson`) or any `#RRGGBB` hex. */
   accent?: string;
-  /** Neutral ground temperature (`pure` architectural gray, `subtle` 1.5% brand-hue breath, `warm` editorial paper). */
-  tint?: ToneCanvasTintKnob;
-  /** Concentric radius geometry (`sharp` 4-8px, `balanced` 6-12px, `soft` 10-18px). */
-  radius?: ToneRadiusKnob;
-  /** Floating surface material (`glass` pure CSS refined translucency, `solid` high-contrast opaque). */
-  surface?: ToneSurfaceKnob | "liquid-glass";
-  /** Relative UI base font size in px (`13` | `14` | `15` | `16`). */
-  fontSize?: ToneFontSizeKnob;
-  /** Ergonomic spacing density (`compact` | `default` | `spacious`). */
-  density?: ToneDensityKnob;
-  /** Spring & transition tempo (`fluid` | `crisp` | `instant`). */
-  motion?: ToneMotionKnob;
 }
 
 export interface DerivedToneTheme {
@@ -332,15 +304,8 @@ export interface DerivedToneTheme {
   presetId: ToneAccentPresetId | null;
   isMono: boolean;
   oklch: OklchColor;
-  tint: ToneCanvasTintKnob;
-  radius: ToneRadiusKnob;
-  surface: ToneSurfaceKnob;
-  fontSize: ToneFontSizeKnob;
-  density: ToneDensityKnob;
-  motion: ToneMotionKnob;
   lightVars: Record<string, string>;
   darkVars: Record<string, string>;
-  htmlAttributes: Record<string, string>;
   css: string;
   wcag: {
     lightSolid: WcagContrastAudit;
@@ -482,118 +447,19 @@ function ensureContrastL(
   return hex;
 }
 
-const RADIUS_SCALES: Record<
-  ToneRadiusKnob,
-  {
-    xs: string;
-    sm: string;
-    md: string;
-    lg: string;
-    xl: string;
-    "2xl": string;
-    "3xl": string;
-    cornerShape: string;
-    cornerSmoothing: string;
-  }
-> = {
-  sharp: {
-    xs: "2px",
-    sm: "4px",
-    md: "5px",
-    lg: "6px",
-    xl: "8px",
-    "2xl": "10px",
-    "3xl": "14px",
-    cornerShape: "round",
-    cornerSmoothing: "0",
-  },
-  balanced: {
-    xs: "4px",
-    sm: "6px",
-    md: "8px",
-    lg: "10px",
-    xl: "12px",
-    "2xl": "16px",
-    "3xl": "24px",
-    cornerShape: "superellipse(1.68)",
-    cornerSmoothing: "0.6",
-  },
-  soft: {
-    xs: "6px",
-    sm: "9px",
-    md: "12px",
-    lg: "15px",
-    xl: "18px",
-    "2xl": "22px",
-    "3xl": "30px",
-    cornerShape: "superellipse(2)",
-    cornerSmoothing: "0.8",
-  },
-};
-
-const DENSITY_SCALES: Record<
-  ToneDensityKnob,
-  { rowPy: string; cardP: string; controlH: string; controlHSm: string; controlHLg: string }
-> = {
-  compact: {
-    rowPy: "6px",
-    cardP: "14px",
-    controlH: "32px",
-    controlHSm: "28px",
-    controlHLg: "38px",
-  },
-  default: {
-    rowPy: "10px",
-    cardP: "20px",
-    controlH: "36px",
-    controlHSm: "32px",
-    controlHLg: "42px",
-  },
-  spacious: {
-    rowPy: "12px",
-    cardP: "24px",
-    controlH: "40px",
-    controlHSm: "36px",
-    controlHLg: "46px",
-  },
-};
-
-const MOTION_SCALES: Record<
-  ToneMotionKnob,
-  {
-    instant: string;
-    micro: string;
-    control: string;
-    surface: string;
-    sheet: string;
-    spring: string;
-  }
-> = {
-  fluid: {
-    instant: "75ms",
-    micro: "110ms",
-    control: "160ms",
-    surface: "220ms",
-    sheet: "300ms",
-    spring: "360ms",
-  },
-  crisp: {
-    instant: "55ms",
-    micro: "85ms",
-    control: "125ms",
-    surface: "175ms",
-    sheet: "230ms",
-    spring: "260ms",
-  },
-  instant: {
-    instant: "0ms",
-    micro: "35ms",
-    control: "70ms",
-    surface: "100ms",
-    sheet: "140ms",
-    spring: "160ms",
-  },
-};
+/**
+ * Locked Brand House geometry: single Apple G² continuous corner curve
+ * with a disciplined 5-step concentric ladder (`sm / md / lg / xl / pill`).
+ */
+export const TONE_RADIUS_TOKENS = {
+  "--tone-radius-sm": "6px",
+  "--tone-radius-md": "8px",
+  "--tone-radius-lg": "12px",
+  "--tone-radius-xl": "16px",
+  "--tone-radius-pill": "9999px",
+  "--tone-corner-shape": "superellipse(1.68)",
+  "--tone-corner-smoothing": "0.6",
+} as const;
 
 export function resolveAccentInput(raw?: string): {
   presetId: ToneAccentPresetId | null;
@@ -602,12 +468,11 @@ export function resolveAccentInput(raw?: string): {
   isMono: boolean;
 } {
   const cleaned = (raw ?? "terracotta").trim().toLowerCase();
-  const mapped = LEGACY_ACCENT_ALIASES[cleaned] ?? cleaned;
-  const preset = TONE_ACCENT_PRESETS.find((p) => p.id === mapped);
+  const preset = TONE_ACCENT_PRESETS.find((p) => p.id === cleaned);
   if (preset) {
     return { presetId: preset.id, preset, hex: preset.hex, isMono: Boolean(preset.isMono) };
   }
-  const normalized = normalizeHexOrNull(mapped);
+  const normalized = normalizeHexOrNull(cleaned);
   if (normalized) {
     const ok = hexToOklch(normalized);
     return { presetId: null, preset: null, hex: normalized, isMono: ok.c < 0.025 };
@@ -624,75 +489,19 @@ function formatCssVarBlock(vars: Record<string, string>): string {
 
 export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneTheme {
   const resolvedAccent = resolveAccentInput(config.accent);
-  const tint: ToneCanvasTintKnob =
-    config.tint === "subtle" || config.tint === "warm" ? config.tint : "pure";
-  const radius: ToneRadiusKnob =
-    config.radius === "sharp" || config.radius === "soft" ? config.radius : "balanced";
-  const surface: ToneSurfaceKnob = config.surface === "solid" ? "solid" : "glass";
-  const fontSize: ToneFontSizeKnob =
-    config.fontSize === "13" || config.fontSize === "14" || config.fontSize === "16"
-      ? config.fontSize
-      : "15";
-  const density: ToneDensityKnob =
-    config.density === "compact" || config.density === "spacious" ? config.density : "default";
-  const motion: ToneMotionKnob =
-    config.motion === "crisp" || config.motion === "instant" ? config.motion : "fluid";
-
   const baseOklch = hexToOklch(resolvedAccent.hex);
   const isMono = resolvedAccent.isMono;
 
-  // Neutral ground derivation:
-  // - `pure`: Authentic Radix Colors Sand 12-step neutral ground (#fdfdfc / #111110)
-  // - `subtle`: 1.5% brand-hue breathed neutral ground
-  // - `warm`: Warm editorial paper ground (#faf8f4 / #11100e)
-  const neutralHue = tint === "warm" ? 72 : isMono ? 95 : baseOklch.h;
-  const neutralChromaLight = tint === "pure" ? 0 : tint === "warm" ? 0.008 : 0.008;
-  const neutralChromaDark = tint === "pure" ? 0 : tint === "warm" ? 0.007 : 0.009;
-
-  const lightBg =
-    tint === "pure"
-      ? "#fdfdfc"
-      : tint === "warm"
-        ? "#faf8f4"
-        : oklchToHex(0.992, neutralChromaLight, neutralHue);
-  const lightStage =
-    tint === "pure"
-      ? "#f3f3f2"
-      : tint === "warm"
-        ? "#f2ede4"
-        : oklchToHex(0.96, neutralChromaLight * 1.4, neutralHue);
-  const lightSubtle =
-    tint === "pure"
-      ? "#f9f9f8"
-      : tint === "warm"
-        ? "#f6f2ea"
-        : oklchToHex(0.976, neutralChromaLight * 1.15, neutralHue);
+  // Fixed authentic Radix Colors Sand neutral ground (Light / Dark)
+  const lightBg = "#fdfdfc";
+  const lightStage = "#f3f3f2";
+  const lightSubtle = "#f9f9f8";
   const lightSurface = "#ffffff";
 
-  const darkBg =
-    tint === "pure"
-      ? "#111110"
-      : tint === "warm"
-        ? "#11100e"
-        : oklchToHex(0.165, neutralChromaDark, neutralHue);
-  const darkStage =
-    tint === "pure"
-      ? "#222220"
-      : tint === "warm"
-        ? "#1d1a17"
-        : oklchToHex(0.24, neutralChromaDark * 1.2, neutralHue);
-  const darkSubtle =
-    tint === "pure"
-      ? "#181817"
-      : tint === "warm"
-        ? "#191714"
-        : oklchToHex(0.205, neutralChromaDark * 1.15, neutralHue);
-  const darkSurface =
-    tint === "pure"
-      ? "#151514"
-      : tint === "warm"
-        ? "#161411"
-        : oklchToHex(0.19, neutralChromaDark * 1.1, neutralHue);
+  const darkBg = "#111110";
+  const darkStage = "#222220";
+  const darkSubtle = "#181817";
+  const darkSurface = "#151514";
 
   // Light & Dark accent derivation:
   // 1) Curated presets use exact hand-calibrated Flexoki / Radix Sand scales (never naive L shifts).
@@ -814,35 +623,6 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     darkBgSelected = hexWithAlpha(darkAccent, 0.16);
   }
 
-  const r = RADIUS_SCALES[radius];
-  const d = DENSITY_SCALES[density];
-  const m = MOTION_SCALES[motion];
-
-  const sharedScaleVars: Record<string, string> = {
-    "--tone-ui-font-size": `${fontSize}px`,
-    "--tone-radius-xs": r.xs,
-    "--tone-radius-sm": r.sm,
-    "--tone-radius-md": r.md,
-    "--tone-radius-lg": r.lg,
-    "--tone-radius-xl": r.xl,
-    "--tone-radius-2xl": r["2xl"],
-    "--tone-radius-3xl": r["3xl"],
-    "--tone-corner-shape": r.cornerShape,
-    "--tone-corner-smoothing": r.cornerSmoothing,
-    "--tone-row-py": d.rowPy,
-    "--tone-card-p": d.cardP,
-    "--tone-control-h": d.controlH,
-    "--tone-control-h-sm": d.controlHSm,
-    "--tone-control-h-md": d.controlH,
-    "--tone-control-h-lg": d.controlHLg,
-    "--tone-dur-instant": m.instant,
-    "--tone-dur-micro": m.micro,
-    "--tone-dur-control": m.control,
-    "--tone-dur-surface": m.surface,
-    "--tone-dur-sheet": m.sheet,
-    "--tone-dur-spring": m.spring,
-  };
-
   const lightVars: Record<string, string> = {
     "--tone-bg": lightBg,
     "--tone-canvas-base": lightBg,
@@ -867,7 +647,7 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     "--tone-ring": lightRing,
     "--tone-selection-bg": lightSelectionBg,
     "--tone-chart-4": lightAccent,
-    ...sharedScaleVars,
+    ...TONE_RADIUS_TOKENS,
   };
 
   const darkVars: Record<string, string> = {
@@ -896,20 +676,7 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     "--tone-chart-4": darkAccent,
   };
 
-  const htmlAttributes: Record<string, string> = {};
-  if (fontSize !== "14") htmlAttributes["data-tone-font-size"] = fontSize;
-  if (density !== "default") htmlAttributes["data-tone-density"] = density;
-  if (surface === "solid") htmlAttributes["data-tone-surface"] = "solid";
-  if (motion !== "fluid") htmlAttributes["data-tone-motion"] = motion;
-  if (tint !== "pure") htmlAttributes["data-tone-tint"] = tint;
-  if (radius !== "balanced") htmlAttributes["data-tone-radius"] = radius;
-
-  const attrList = Object.entries(htmlAttributes)
-    .map(([k, v]) => `${k}="${v}"`)
-    .join(" ");
-  const attrComment = attrList ? `/* Optional <html> attributes: <html ${attrList}> */\n\n` : "";
-
-  const css = `${attrComment}/* Tone UI · OKLCH Theme Override (accent=${resolvedAccent.hex}, tint=${tint}, radius=${radius}, surface=${surface}) */
+  const css = `/* Tone UI · OKLCH Theme Override (accent=${resolvedAccent.hex}) */
 :root {
 ${formatCssVarBlock(lightVars)}
 }
@@ -924,15 +691,8 @@ ${formatCssVarBlock(darkVars)}
     presetId: resolvedAccent.presetId,
     isMono,
     oklch: baseOklch,
-    tint,
-    radius,
-    surface,
-    fontSize,
-    density,
-    motion,
     lightVars,
     darkVars,
-    htmlAttributes,
     css,
     wcag: {
       lightSolid: computeWcagContrast(lightOnAccent, lightSolid),

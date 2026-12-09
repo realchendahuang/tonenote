@@ -1043,16 +1043,13 @@ function buildToneLlmsTxt(
   - \`patterns.json\`, \`ai.json\`, \`ai-stream.json\`, \`charts.json\`, \`data-grid.json\`, \`editorial.json\`
 - **L4 · Production Business Blocks (${stats.blockCount} data-driven templates)**:
   - \`blocks.json\`: \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/blocks.json\`
-- **Dynamic OKLCH Theme Override**: \`npx shadcn@latest add "${CANONICAL_ORIGIN}/r/tone/theme.json?accent=terracotta&tint=subtle&radius=balanced"\`
+- **Dynamic OKLCH Accent Override**: \`npx shadcn@latest add "${CANONICAL_ORIGIN}/r/tone/theme.json?accent=terracotta"\` (6 Flexoki × Radix Sand presets or any \`#RRGGBB\` HEX)
 - **Namespace (\`components.json\`)**: \`{ "registries": { "@tone": "${CANONICAL_ORIGIN}/r/tone/{name}.json" } }\`
 
-## Ergonomic & Theme Attributes
-- \`data-tone-font-size\`: \`13 | 14 | 15 | 16\`
-- \`data-tone-density\`: \`compact | default | spacious\`
-- \`data-tone-surface\`: \`glass | solid\`
-- \`data-tone-motion\`: \`fluid | crisp | instant\`
-- \`data-tone-tint\`: \`pure | subtle | warm\`
-- \`data-tone-radius\`: \`sharp | balanced | soft\`
+## Locked Brand House Geometry & Surface Rules
+- **Neutral Ground**: Fixed Radix Colors Sand 12-step neutral ladder (\`#fdfdfc\` Light / \`#111110\` Dark)
+- **Corner Geometry**: Single Apple G² continuous squircle (\`superellipse(1.68)\`, 60% smoothing) with 5-step concentric ladder: \`sm 6px / md 8px / lg 12px / xl 16px / pill 9999px\`
+- **Mode & Fallback Attributes**: \`data-tone-mode="dark"\` (\`.dark\`), \`data-tone-surface="solid"\` (accessibility fallback)
 
 ## Component Inventory (${components.length} Exports)
 ${categoryLines.join("\n")}
@@ -1472,13 +1469,17 @@ function buildToneShadcnRegistry(
       modularSliceCount,
       blockCount,
     },
-    ergonomicAttributes: {
-      fontSize: ["13", "14", "15", "16"],
-      density: ["compact", "default", "spacious"],
-      surface: ["glass", "solid"],
-      motion: ["fluid", "crisp", "instant"],
-      tint: ["pure", "subtle", "warm"],
-      radius: ["sharp", "balanced", "soft"],
+    themeDimensions: {
+      accent: ["terracotta", "obsidian", "cobalt", "forest", "indigo", "crimson"],
+      mode: ["light", "dark"],
+      lockedRadiusScale: {
+        sm: "6px",
+        md: "8px",
+        lg: "12px",
+        xl: "16px",
+        pill: "9999px",
+        cornerShape: "superellipse(1.68)",
+      },
     },
     summary: {
       totalExports: allComponents.length,

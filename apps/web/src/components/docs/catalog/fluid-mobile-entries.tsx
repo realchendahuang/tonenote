@@ -885,7 +885,7 @@ function SpatialStageDemo({ locale }: { locale: Locale }) {
         frameMarks
         ambient={warm ? "warm" : "cool"}
         ambientIntensity={0.78}
-        className="mx-auto h-[210px] w-full rounded-[var(--tone-radius-2xl)] bg-[var(--tone-bg-subtle)]"
+        className="mx-auto h-[210px] w-full rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)]"
       >
         <div className="h-28 w-28 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-elevated)] shadow-[var(--tone-shadow-soft)]" />
         <ToneSpatialPin x="50%" y="14%" dot dotTone="accent">

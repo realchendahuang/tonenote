@@ -286,7 +286,7 @@ const RADIUS_CLASS: Record<ToneGlassRadius, string> = {
   md: "rounded-[var(--tone-radius-md)]",
   lg: "rounded-[var(--tone-radius-lg)]",
   xl: "rounded-[var(--tone-radius-xl)]",
-  "2xl": "rounded-[var(--tone-radius-2xl)]",
+  "2xl": "rounded-[var(--tone-radius-xl)]",
   pill: "rounded-full",
 };
 
@@ -653,7 +653,7 @@ export const ToneSpatialStage = React.forwardRef<HTMLDivElement, ToneSpatialStag
         data-ambient={ambient}
         data-frame-marks={frameMarks ? "true" : undefined}
         className={toneCn(
-          "relative overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-stage)]",
+          "relative overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-stage)]",
           (showFrame || frameMarks) && "tone-stage-frame shadow-[var(--tone-shadow-soft)]",
           className
         )}

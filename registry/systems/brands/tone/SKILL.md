@@ -24,7 +24,7 @@ Tone UI ships **81 standalone atomic `ui/*.json` primitives**, **14 modular slic
 pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/base.json
 
 # Optional · Dynamic theme override (presets: terracotta|obsidian|cobalt|forest|indigo|crimson or #RRGGBB)
-pnpm dlx shadcn@latest add "https://tonenote.chendahuang.com/r/tone/theme.json?accent=terracotta&tint=pure&radius=balanced&surface=glass"
+pnpm dlx shadcn@latest add "https://tonenote.chendahuang.com/r/tone/theme.json?accent=terracotta"
 
 # L1 · Atomic primitives on demand
 pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/button.json

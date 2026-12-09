@@ -125,7 +125,7 @@ export const ToneMeter = React.forwardRef<HTMLDivElement, ToneMeterProps>(functi
         <BaseMeter.Track
           className={toneCn(
             "relative w-full overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)]",
-            segmentCount > 0 && "rounded-[var(--tone-radius-xs)]",
+            segmentCount > 0 && "rounded-[var(--tone-radius-sm)]",
             trackHeight
           )}
         >
@@ -133,7 +133,7 @@ export const ToneMeter = React.forwardRef<HTMLDivElement, ToneMeterProps>(functi
             style={{ backgroundColor: fillVar[resolvedTone] }}
             className={toneCn(
               "h-full transition-[width,background-color] duration-[var(--tone-dur-panel)] ease-[var(--tone-ease-out)]",
-              segmentCount > 0 ? "rounded-[var(--tone-radius-xs)]" : "rounded-[var(--tone-radius-pill)]"
+              segmentCount > 0 ? "rounded-[var(--tone-radius-sm)]" : "rounded-[var(--tone-radius-pill)]"
             )}
           />
           {segmentCount > 0 && (

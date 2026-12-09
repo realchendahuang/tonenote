@@ -706,7 +706,7 @@ export function ToneDynamicPill({
           }
           transition={reduced ? { duration: 0.1 } : TONE_SPRING_FLUID}
           style={{
-            borderRadius: isExpanded ? "var(--tone-radius-2xl)" : "var(--tone-radius-pill)",
+            borderRadius: isExpanded ? "var(--tone-radius-xl)" : "var(--tone-radius-pill)",
           }}
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}

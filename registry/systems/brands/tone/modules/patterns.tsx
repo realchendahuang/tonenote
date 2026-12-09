@@ -475,7 +475,7 @@ export function ToneSplitPane({
                   e.stopPropagation();
                   setCollapsed(collapsed === "first" ? null : "first");
                 }}
-                className="tone-focus tone-touch-target flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-focus tone-touch-target flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
               >
                 {collapsed === "first" ? (
                   <PanelLeftOpen size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -501,7 +501,7 @@ export function ToneSplitPane({
                   const target: ToneSplitPaneCollapsed = hasThird ? "third" : "second";
                   setCollapsed(collapsed === target ? null : target);
                 }}
-                className="tone-focus tone-touch-target flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-focus tone-touch-target flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
               >
                 {collapsed === (hasThird ? "third" : "second") ? (
                   <PanelRightOpen size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -2812,7 +2812,7 @@ export function TonePropertyInspector({
                                     <button
                                       type="button"
                                       aria-label={isZh ? "添加标签" : "Add tag"}
-                                      className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] border border-dashed border-[var(--tone-border-strong)] text-[var(--tone-ink-faint)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+                                      className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-dashed border-[var(--tone-border-strong)] text-[var(--tone-ink-faint)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
                                     >
                                       <Plus size={10} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                                     </button>
@@ -3466,7 +3466,7 @@ export function ToneActivityFeed({
                                     fontFamily: "var(--tone-font-mono)",
                                     fontSize: "var(--tone-text-xs)",
                                   }}
-                                  className="rounded-[var(--tone-radius-xs)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink)]"
+                                  className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink)]"
                                 >
                                   {item.target}
                                 </code>
@@ -3523,11 +3523,11 @@ export function ToneActivityFeed({
                                   >
                                     {c.field}
                                   </span>
-                                  <span className="rounded-[var(--tone-radius-xs)] bg-[var(--tone-danger-soft)] px-1.5 py-0.5 font-mono text-[var(--tone-danger-ink)] line-through">
+                                  <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-danger-soft)] px-1.5 py-0.5 font-mono text-[var(--tone-danger-ink)] line-through">
                                     {c.before}
                                   </span>
                                   <span className="text-[var(--tone-ink-faint)]">→</span>
-                                  <span className="rounded-[var(--tone-radius-xs)] bg-[var(--tone-success-soft)] px-1.5 py-0.5 font-mono text-[var(--tone-success-ink)]">
+                                  <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-success-soft)] px-1.5 py-0.5 font-mono text-[var(--tone-success-ink)]">
                                     {c.after}
                                   </span>
                                 </div>
@@ -3761,7 +3761,7 @@ export function ToneKanbanBoard({
                 <span
                   style={{ fontSize: "var(--tone-text-xs)", fontFamily: "var(--tone-font-mono)" }}
                   className={toneCn(
-                    "tone-tabular rounded-[var(--tone-radius-xs)] px-1.5 py-0.5 font-medium",
+                    "tone-tabular rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 font-medium",
                     overWip
                       ? "text-[var(--tone-warning-ink)]"
                       : "bg-[var(--tone-bg-muted)] text-[var(--tone-ink-muted)]"
@@ -3789,7 +3789,7 @@ export function ToneKanbanBoard({
                       setAddingColId(addingColId === col.id ? null : col.id);
                       setNewCardTitle("");
                     }}
-                    className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                    className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   >
                     <Plus size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
@@ -3798,7 +3798,7 @@ export function ToneKanbanBoard({
                   type="button"
                   aria-label={isZh ? "折叠列" : "Collapse column"}
                   onClick={() => toggleCol(col.id)}
-                  className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                  className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                 >
                   <PanelLeftClose size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </button>
@@ -3956,7 +3956,7 @@ export function ToneKanbanBoard({
                             <span
                               key={tag}
                               style={{ fontSize: "var(--tone-text-2xs)" }}
-                              className="rounded-[var(--tone-radius-xs)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
+                              className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
                             >
                               {tag}
                             </span>
@@ -4144,7 +4144,7 @@ export function TonePermissionMatrix({
                         {locked ? (
                           <span
                             title={isZh ? "继承自组织策略，不可局部修改" : "Inherited from org policy"}
-                            className="inline-flex h-6 w-6 items-center justify-center rounded-[var(--tone-radius-xs)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-faint)]"
+                            className="inline-flex h-6 w-6 items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-faint)]"
                           >
                             <Lock size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                           </span>

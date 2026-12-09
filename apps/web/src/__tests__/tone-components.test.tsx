@@ -1821,7 +1821,7 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
         <ToneBadge tone="accent" variant="soft">
           方角
         </ToneBadge>
-        <ToneCard className="rounded-[var(--tone-radius-2xl)] bg-[var(--tone-bg-subtle)]">
+        <ToneCard className="rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)]">
           可覆写卡片
         </ToneCard>
         <ToneSeparator label="或者" />
@@ -2017,7 +2017,7 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
     expect(html).toContain('role="radiogroup"');
     expect(html).toContain("晨光");
     expect(html).toContain("柔光同心卡组");
-    expect(html).toContain("rounded-[var(--tone-radius-3xl)]");
+    expect(html).toContain("rounded-[var(--tone-radius-xl)]");
     expect(html).toContain("shadow-[var(--tone-shadow-soft)]");
     expect(html).toContain("tone-telemetry-num");
     expect(html).toContain("tone-stage-frame");

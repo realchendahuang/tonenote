@@ -1187,7 +1187,7 @@ export function ToneSparkline({
         onFocus={() => setHoverIdx((p) => (p === null ? data.length - 1 : p))}
         onBlur={() => setHoverIdx(null)}
         onKeyDown={onKeyDown}
-        className="tone-focus block shrink-0 cursor-crosshair overflow-visible rounded-[var(--tone-radius-xs)]"
+        className="tone-focus block shrink-0 cursor-crosshair overflow-visible rounded-[var(--tone-radius-sm)]"
         role="img"
         aria-label={ariaLabel}
       >
@@ -2999,7 +2999,7 @@ export function ToneMatrixHeatmap({
                             ? "var(--tone-border-strong)"
                             : "var(--tone-border-subtle)",
                       }}
-                      className={`tone-focus relative flex h-8 min-w-[36px] items-center justify-center overflow-hidden rounded-[var(--tone-radius-xs)] border bg-[var(--tone-bg-muted)] transition-colors ${
+                      className={`tone-focus relative flex h-8 min-w-[36px] items-center justify-center overflow-hidden rounded-[var(--tone-radius-sm)] border bg-[var(--tone-bg-muted)] transition-colors ${
                         onCellClick && cell ? "cursor-pointer" : "cursor-default"
                       }`}
                     >
@@ -3626,7 +3626,7 @@ export function ToneChartCard({
                   aria-label={isZh ? "图表视图" : "Chart view"}
                   title={isZh ? "图表视图" : "Chart view"}
                   onClick={() => setView("chart")}
-                  className={`tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] transition-colors ${
+                  className={`tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors ${
                     activeView === "chart"
                       ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                       : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -3647,7 +3647,7 @@ export function ToneChartCard({
                   aria-label={isZh ? "数据表视图" : "Table view"}
                   title={isZh ? "数据表视图" : "Table view"}
                   onClick={() => setView("table")}
-                  className={`tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] transition-colors ${
+                  className={`tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors ${
                     activeView === "table"
                       ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                       : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -3704,15 +3704,15 @@ export function ToneChartCard({
             className="flex h-[200px] flex-col justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] p-4"
           >
             <div className="flex items-center gap-3">
-              <div className="tone-skeleton h-3 w-16 rounded-[var(--tone-radius-xs)]" />
-              <div className="tone-skeleton h-3 w-20 rounded-[var(--tone-radius-xs)]" />
+              <div className="tone-skeleton h-3 w-16 rounded-[var(--tone-radius-sm)]" />
+              <div className="tone-skeleton h-3 w-20 rounded-[var(--tone-radius-sm)]" />
             </div>
             <div className="flex flex-1 items-end gap-2.5 pt-4">
               {[42, 68, 54, 84, 62, 92, 74, 58].map((pct, i) => (
                 <div
                   key={i}
                   style={{ height: `${pct}%` }}
-                  className="tone-skeleton flex-1 rounded-t-[var(--tone-radius-xs)]"
+                  className="tone-skeleton flex-1 rounded-t-[var(--tone-radius-sm)]"
                 />
               ))}
             </div>

@@ -124,13 +124,10 @@ ${darkLines.join("\n")}
     }
 
     object Radius {
-        val xs = ${model.radii.xs}.dp
         val sm = ${model.radii.sm}.dp
         val md = ${model.radii.md}.dp
         val lg = ${model.radii.lg}.dp
         val xl = ${model.radii.xl}.dp
-        val xxl = ${model.radii.xxl}.dp
-        val xxxl = ${model.radii.xxxl}.dp
         val pill = ${model.radii.pill}.dp
         val parentDefault = ${model.radii.parentDefault}.dp
         val parentPaddingDefault = ${model.radii.parentPad}.dp
@@ -392,7 +389,7 @@ enum class ToneLiquidPreset(
 ) {
     Clear(0.dp, ToneGlassStyle.Clear, ToneTokens.Radius.pill),
     Tinted(0.dp, ToneGlassStyle.Regular, ToneTokens.Radius.pill),
-    Card(ToneTokens.Glass.blurCard, ToneGlassStyle.Elevated, ToneTokens.Radius.xxl),
+    Card(ToneTokens.Glass.blurCard, ToneGlassStyle.Elevated, ToneTokens.Radius.xl),
     Dialog(ToneTokens.Glass.blurDialog, ToneGlassStyle.Elevated, ToneTokens.Glass.dialogCornerRadius),
     Pill(ToneTokens.Glass.blurPill, ToneGlassStyle.Regular, ToneTokens.Radius.pill),
 }
@@ -418,7 +415,7 @@ fun Modifier.toneLiquidCanvas(darkTheme: Boolean = false): Modifier {
  */
 fun Modifier.toneStageSurface(
     darkTheme: Boolean = false,
-    shape: Shape = RoundedCornerShape(ToneTokens.Radius.xxl),
+    shape: Shape = RoundedCornerShape(ToneTokens.Radius.xl),
 ): Modifier {
     val stage = if (darkTheme) ToneTokens.Canvas.darkStage else ToneTokens.Canvas.lightStage
     return this.clip(shape).background(color = stage, shape = shape)
@@ -434,7 +431,7 @@ fun Modifier.toneStageSurface(
  */
 fun Modifier.toneGlassSurface(
     style: ToneGlassStyle = ToneGlassStyle.Regular,
-    shape: Shape = RoundedCornerShape(ToneTokens.Radius.xxl),
+    shape: Shape = RoundedCornerShape(ToneTokens.Radius.xl),
     darkTheme: Boolean = false,
     reduceTransparency: Boolean = false,
 ): Modifier {
@@ -503,7 +500,7 @@ fun Modifier.toneGlassSurface(
  */
 fun Modifier.toneGlassSurface(
     tier: ToneGlassTier,
-    shape: Shape = RoundedCornerShape(ToneTokens.Radius.xxl),
+    shape: Shape = RoundedCornerShape(ToneTokens.Radius.xl),
     darkTheme: Boolean = false,
     reduceTransparency: Boolean = false,
 ): Modifier {
@@ -677,7 +674,7 @@ val ToneTypography = Typography(
 )
 
 val ToneShapes = Shapes(
-    extraSmall = RoundedCornerShape(ToneTokens.Radius.xs),
+    extraSmall = RoundedCornerShape(ToneTokens.Radius.sm),
     small = RoundedCornerShape(ToneTokens.Radius.sm),
     medium = RoundedCornerShape(ToneTokens.Radius.md),
     large = RoundedCornerShape(ToneTokens.Radius.lg),

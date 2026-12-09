@@ -161,8 +161,7 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
     ["--tone-radius-md", `${model.radii.md}px`],
     ["--tone-radius-lg", `${model.radii.lg}px`],
     ["--tone-radius-xl", `${model.radii.xl}px`],
-    ["--tone-radius-2xl", `${model.radii.xxl}px`],
-    ["--tone-radius-3xl", `${model.radii.xxxl}px`],
+    ["--tone-radius-pill", `${model.radii.pill}px`],
     ["--tone-weight-light", `${model.weight.light}`],
     ["--tone-text-xs", `${model.fontSizes.sizeXs}px`],
     ["--tone-text-sm", `${model.fontSizes.sizeSm}px`],
@@ -401,7 +400,7 @@ ${darkClassLines.join("\n")}
   position: relative;
   background-color: var(--tone-bg-stage);
   color: var(--tone-ink);
-  border-radius: var(--tone-radius-2xl);
+  border-radius: var(--tone-radius-xl);
 }
 
 .tone-optical-grid {
