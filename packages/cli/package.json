@@ -19,9 +19,9 @@
     }
   },
   "scripts": {
-    "typecheck": "tsrs -p tsconfig.json --noEmit --fast",
-    "typecheck:strict": "tsrs -p tsconfig.json --noEmit",
-    "typecheck:tsc": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsrs -p tsconfig.json --noEmit --fast && tsc --noEmit --allowJs --checkJs --target ES2022 --module ESNext --moduleResolution Bundler --strict --skipLibCheck src/cli.mjs",
+    "typecheck:strict": "tsrs -p tsconfig.json --noEmit && tsc --noEmit --allowJs --checkJs --target ES2022 --module ESNext --moduleResolution Bundler --strict --skipLibCheck src/cli.mjs",
+    "typecheck:tsc": "tsc -p tsconfig.json --noEmit && tsc --noEmit --allowJs --checkJs --target ES2022 --module ESNext --moduleResolution Bundler --strict --skipLibCheck src/cli.mjs"
   },
   "engines": {
     "node": ">=18.0.0"

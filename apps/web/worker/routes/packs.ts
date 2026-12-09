@@ -12,12 +12,10 @@ import { Hono } from "hono";
 import {
   baseHeaders,
   buildEtag,
-  CANONICAL_PRODUCTION_ORIGIN,
   checkNotModified,
   findSystem,
   isCjkEnabled,
   PACK_CACHE_CONTROL,
-  readPackAssetBytes,
   readPackAssetText,
   renderSystemNativeTokens,
   renderSystemThemeCss,
@@ -230,7 +228,7 @@ packsRouter.get("/:slug/examples/:scene", async (c) => {
   return c.text(code, 200, baseHeaders("text/plain; charset=utf-8", etag));
 });
 
-// Universal Cross-Platform Native Exports for ALL 212 systems (SwiftUI, Jetpack Compose, WeChat Mini Program)
+// Universal Cross-Platform Native Exports (SwiftUI, Jetpack Compose, WeChat Mini Program)
 packsRouter.get("/:slug/native/:file", async (c) => {
   const system = findSystem(c.req.param("slug"));
   const file = c.req.param("file");
@@ -278,7 +276,7 @@ packsRouter.get("/:slug/native/:file", async (c) => {
   return c.body(rendered, 200, baseHeaders("text/plain; charset=utf-8", etag, PACK_CACHE_CONTROL));
 });
 
-// Dynamic Edge DEFLATE ZIP + Cloudflare Cache API (works with or without prebuilt bundle.zip)
+// Dynamic Edge DEFLATE ZIP + Cloudflare Cache API
 packsRouter.get("/:slug/bundle.zip", async (c) => {
   const system = findSystem(c.req.param("slug"));
   if (!system) return c.text("System pack not found", 404, securityHeaders());
@@ -303,85 +301,73 @@ packsRouter.get("/:slug/bundle.zip", async (c) => {
     }
   }
 
-  let zipBytes: Uint8Array | null = null;
-  if (origin === CANONICAL_PRODUCTION_ORIGIN) {
-    zipBytes = await readPackAssetBytes(
-      c,
-      `${system.slug}/${includeCjk ? "bundle-cjk.zip" : "bundle.zip"}`
-    );
+  const nonPrimitiveScenes = system.scenes.filter((scene) => scene.id !== "primitives");
+  const [
+    packJson,
+    rawSkill,
+    rawDesign,
+    baseCss,
+    tokensJson,
+    figmaJson,
+    primitives,
+    extensionsCode,
+    showcaseCode,
+    sceneCodes,
+  ] = await Promise.all([
+    readPackAssetText(c, `${system.slug}/pack.json`),
+    readPackAssetText(c, `${system.slug}/SKILL.md`),
+    readPackAssetText(c, `${system.slug}/DESIGN.md`),
+    readPackAssetText(c, `${system.slug}/tokens.css`),
+    readPackAssetText(c, `${system.slug}/tokens.json`),
+    readPackAssetText(c, `${system.slug}/figma-variables.json`),
+    readPackAssetText(c, `${system.slug}/primitives.tsx`),
+    readPackAssetText(c, `${system.slug}/extensions.tsx`),
+    readPackAssetText(c, `${system.slug}/showcase.tsx`),
+    Promise.all(
+      nonPrimitiveScenes.map(async (scene) => ({
+        file: scene.file,
+        code: await readPackAssetText(c, `${system.slug}/${scene.file}`),
+      }))
+    ),
+  ]);
+  if (!packJson || !rawSkill || !rawDesign || !baseCss || !primitives) {
+    return c.text("Pack archive unavailable", 500, securityHeaders());
   }
 
-  if (!zipBytes) {
-    const nonPrimitiveScenes = system.scenes.filter((scene) => scene.id !== "primitives");
-    const [
-      packJson,
-      rawSkill,
-      rawDesign,
-      baseCss,
-      tokensJson,
-      figmaJson,
-      primitives,
-      extensionsCode,
-      showcaseCode,
-      sceneCodes,
-    ] = await Promise.all([
-      readPackAssetText(c, `${system.slug}/pack.json`),
-      readPackAssetText(c, `${system.slug}/SKILL.md`),
-      readPackAssetText(c, `${system.slug}/DESIGN.md`),
-      readPackAssetText(c, `${system.slug}/tokens.css`),
-      readPackAssetText(c, `${system.slug}/tokens.json`),
-      readPackAssetText(c, `${system.slug}/figma-variables.json`),
-      readPackAssetText(c, `${system.slug}/primitives.tsx`),
-      readPackAssetText(c, `${system.slug}/extensions.tsx`),
-      readPackAssetText(c, `${system.slug}/showcase.tsx`),
-      Promise.all(
-        nonPrimitiveScenes.map(async (scene) => ({
-          file: scene.file,
-          code: await readPackAssetText(c, `${system.slug}/${scene.file}`),
-        }))
-      ),
-    ]);
-    if (!packJson || !rawSkill || !rawDesign || !baseCss || !primitives) {
-      return c.text("Pack archive unavailable", 500, securityHeaders());
+  const manifest = JSON.parse(packJson) as SystemManifest;
+  const files: Array<{ name: string; content: string }> = [
+    { name: `${system.slug}/pack.json`, content: packJson },
+    {
+      name: `${system.slug}/SKILL.md`,
+      content: renderSkillMd({ skillMd: rawSkill, manifest: system }, { origin, includeCjk }),
+    },
+    {
+      name: `${system.slug}/DESIGN.md`,
+      content: renderDesignMd({ designMd: rawDesign }, { includeCjk }),
+    },
+    { name: `${system.slug}/tokens.css`, content: appendCjkRulesToCss(baseCss, includeCjk) },
+    {
+      name: `${system.slug}/tailwind-v4.css`,
+      content: buildTailwindV4ThemeCss({ manifest, tokensCss: baseCss }, { includeCjk }),
+    },
+    {
+      name: `${system.slug}/shadcn-theme.css`,
+      content: buildShadcnCssVariables({ manifest, tokensCss: baseCss }, { includeCjk }),
+    },
+    ...(tokensJson ? [{ name: `${system.slug}/tokens.json`, content: tokensJson }] : []),
+    ...(figmaJson ? [{ name: `${system.slug}/figma-variables.json`, content: figmaJson }] : []),
+    { name: `${system.slug}/primitives.tsx`, content: primitives },
+    ...(extensionsCode ? [{ name: `${system.slug}/extensions.tsx`, content: extensionsCode }] : []),
+    ...(showcaseCode ? [{ name: `${system.slug}/showcase.tsx`, content: showcaseCode }] : []),
+  ];
+
+  for (const scene of sceneCodes) {
+    if (scene.code) {
+      files.push({ name: `${system.slug}/${scene.file}`, content: scene.code });
     }
-
-    const manifest = JSON.parse(packJson) as SystemManifest;
-    const files: Array<{ name: string; content: string }> = [
-      { name: `${system.slug}/pack.json`, content: packJson },
-      {
-        name: `${system.slug}/SKILL.md`,
-        content: renderSkillMd({ skillMd: rawSkill, manifest: system }, { origin, includeCjk }),
-      },
-      {
-        name: `${system.slug}/DESIGN.md`,
-        content: renderDesignMd({ designMd: rawDesign }, { includeCjk }),
-      },
-      { name: `${system.slug}/tokens.css`, content: appendCjkRulesToCss(baseCss, includeCjk) },
-      {
-        name: `${system.slug}/tailwind-v4.css`,
-        content: buildTailwindV4ThemeCss({ manifest, tokensCss: baseCss }, { includeCjk }),
-      },
-      {
-        name: `${system.slug}/shadcn-theme.css`,
-        content: buildShadcnCssVariables({ manifest, tokensCss: baseCss }, { includeCjk }),
-      },
-      ...(tokensJson ? [{ name: `${system.slug}/tokens.json`, content: tokensJson }] : []),
-      ...(figmaJson ? [{ name: `${system.slug}/figma-variables.json`, content: figmaJson }] : []),
-      { name: `${system.slug}/primitives.tsx`, content: primitives },
-      ...(extensionsCode
-        ? [{ name: `${system.slug}/extensions.tsx`, content: extensionsCode }]
-        : []),
-      ...(showcaseCode ? [{ name: `${system.slug}/showcase.tsx`, content: showcaseCode }] : []),
-    ];
-
-    for (const scene of sceneCodes) {
-      if (scene.code) {
-        files.push({ name: `${system.slug}/${scene.file}`, content: scene.code });
-      }
-    }
-
-    zipBytes = await createCompressedZipArchive(files);
   }
+
+  const zipBytes = await createCompressedZipArchive(files);
 
   const body = new Uint8Array(zipBytes.byteLength);
   body.set(zipBytes);

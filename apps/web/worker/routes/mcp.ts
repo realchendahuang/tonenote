@@ -28,8 +28,11 @@ import {
   type Bindings,
 } from "../lib/shared.ts";
 
-const MCP_SERVER_VERSION = "3.1.0";
+const MCP_SERVER_VERSION = "3.2.0";
 const MCP_PROTOCOL_VERSION = "2025-03-26";
+const DEFAULT_COMPONENT_SEARCH_LIMIT = 25;
+const MAX_COMPONENT_SEARCH_LIMIT = 100;
+const MAX_MCP_BODY_BYTES = 256 * 1024;
 
 const MCP_TOOLS = [
   {
@@ -81,7 +84,7 @@ const MCP_TOOLS = [
       properties: {
         slug: {
           type: "string",
-          description: "System pack slug, e.g. claude, notion, apple, bauhaus, kyoto-matcha-tea",
+          description: "System pack slug, e.g. tone",
         },
         cjk: { type: "boolean", description: "Include CJK + Latin mixed typography guardrails" },
       },
@@ -135,7 +138,7 @@ const MCP_TOOLS = [
   {
     name: "search_components",
     description:
-      "Search a design system's compact component manifest (e.g. slug='tone') by keyword or category without loading full 350 KB source files.",
+      "Search a design system's compact component manifest (e.g. slug='tone') by keyword, category, or architecture layer with pagination (default limit=25, max=100) without loading full source bundles.",
     inputSchema: {
       type: "object",
       required: ["slug"],
@@ -154,13 +157,31 @@ const MCP_TOOLS = [
           description:
             "Optional category filter, e.g. forms, overlays, charts, ai-workbench, motion, icons",
         },
+        layer: {
+          type: "string",
+          enum: ["L0", "L1", "L2", "L3", "L4"],
+          description: "Optional architecture layer filter (L0–L4)",
+        },
+        limit: {
+          type: "number",
+          minimum: 1,
+          maximum: MAX_COMPONENT_SEARCH_LIMIT,
+          default: DEFAULT_COMPONENT_SEARCH_LIMIT,
+          description: "Maximum number of components to return per page (default 25, max 100)",
+        },
+        offset: {
+          type: "number",
+          minimum: 0,
+          default: 0,
+          description: "Zero-based pagination offset (default 0)",
+        },
       },
     },
   },
   {
     name: "get_component_spec",
     description:
-      "Fetch the structured props schema, source module, and shadcn install command for a single component from a system's component manifest (e.g. slug='tone', name='ToneButton').",
+      "Fetch the structured props schema, docUrl, githubUrl, source module, and atomic shadcn install command for a single component from a system's component manifest (e.g. slug='tone', name='ToneButton').",
     inputSchema: {
       type: "object",
       required: ["slug", "name"],
@@ -169,7 +190,7 @@ const MCP_TOOLS = [
         name: {
           type: "string",
           description:
-            "Component or exported symbol name, e.g. ToneButton, ToneDataTable, ToneDiffViewer",
+            "Component or exported symbol name, e.g. ToneButton, ToneDialog, ToneDataTable",
         },
       },
     },
@@ -207,7 +228,7 @@ const MCP_TOOLS = [
       properties: {
         slug: {
           type: "string",
-          description: "Target ToneNote design system slug (e.g. tone, claude, linear)",
+          description: "Target ToneNote design system slug (e.g. tone)",
         },
         css: {
           type: "string",
@@ -309,6 +330,13 @@ const MCP_RESOURCE_TEMPLATES = [
       "Read any core Tone UI context pack file (SKILL.md, DESIGN.md, tokens.css, tailwind-v4.css, shadcn-theme.css, tokens.json, figma-variables.json, pack.json).",
     mimeType: "text/plain",
   },
+  {
+    uriTemplate: "tonenote://r/{slug}/docs/{file}",
+    name: "Tone UI Per-Component Markdown Doc",
+    description:
+      "Read an auto-generated per-component Markdown doc with AST-verified Props, dependencies, GitHub source links, and TSX source (e.g. tonenote://r/tone/docs/button.md).",
+    mimeType: "text/markdown",
+  },
 ] as const;
 
 const MCP_PROMPTS = [
@@ -319,7 +347,7 @@ const MCP_PROMPTS = [
     arguments: [
       {
         name: "slug",
-        description: "Target ToneNote design system slug (e.g. tone, claude, linear, bauhaus)",
+        description: "Target ToneNote design system slug (e.g. tone)",
         required: true,
       },
       {
@@ -388,6 +416,7 @@ interface ComponentManifestEntry {
   source: string;
   kind: string;
   category: string;
+  layer?: string;
   registryItem: string;
   description: string;
   propsType?: string;
@@ -395,11 +424,22 @@ interface ComponentManifestEntry {
   installCommand: string;
 }
 
+interface ComponentManifestItemMeta {
+  layer?: string;
+  repoPath?: string;
+  docUrl?: string;
+  githubUrl?: string;
+  githubRawUrl?: string;
+}
+
 interface ComponentManifestDoc {
   slug: string;
   version?: string;
   registryUrl?: string;
   llmsUrl?: string;
+  docsBaseUrl?: string;
+  githubBaseUrl?: string;
+  items?: Record<string, ComponentManifestItemMeta>;
   components: ComponentManifestEntry[];
 }
 
@@ -409,249 +449,6 @@ interface JsonRpcRequest {
   method?: string;
   params?: Record<string, unknown>;
 }
-
-interface SemanticIntentRule {
-  keywords: readonly string[];
-  categories?: readonly string[];
-  clusters?: readonly string[];
-  slugs?: readonly string[];
-  label: string;
-}
-
-const SEMANTIC_INTENT_RULES: readonly SemanticIntentRule[] = [
-  {
-    keywords: [
-      "ai",
-      "llm",
-      "chat",
-      "agent",
-      "copilot",
-      "assistant",
-      "writing",
-      "写作",
-      "对话",
-      "智能",
-      "知识",
-    ],
-    categories: ["ai-editorial", "productivity-workspace"],
-    slugs: ["claude", "tone", "notion", "deepseek", "qwen"],
-    label: "AI & editorial workflow fit",
-  },
-  {
-    keywords: [
-      "developer",
-      "dev",
-      "code",
-      "ide",
-      "cli",
-      "terminal",
-      "api",
-      "devtools",
-      "keyboard",
-      "开发者",
-      "代码",
-      "终端",
-      "工程",
-    ],
-    categories: ["developer-tool"],
-    clusters: ["retro-computing"],
-    slugs: ["linear", "vercel", "github", "raycast", "supabase", "cursor"],
-    label: "Developer tools & keyboard-first ergonomics",
-  },
-  {
-    keywords: [
-      "finance",
-      "fintech",
-      "payment",
-      "banking",
-      "billing",
-      "commerce",
-      "checkout",
-      "trading",
-      "金融",
-      "支付",
-      "交易",
-      "电商",
-    ],
-    categories: ["fintech-commerce"],
-    slugs: ["stripe", "coinbase", "robinhood", "wise", "shopify", "bloomberg-quant"],
-    label: "Fintech & commerce clarity",
-  },
-  {
-    keywords: [
-      "glass",
-      "liquid",
-      "spatial",
-      "frosted",
-      "translucent",
-      "macos",
-      "ios",
-      "apple",
-      "液态玻璃",
-      "毛玻璃",
-      "苹果",
-      "通透",
-    ],
-    categories: ["os-spatial-glass"],
-    clusters: ["tactile-optical"],
-    slugs: ["tone", "apple", "spatial-vision-glass", "aurora-glass", "frosted-acrylic-fluent"],
-    label: "Optical glass & spatial OS craft",
-  },
-  {
-    keywords: [
-      "enterprise",
-      "saas",
-      "b2b",
-      "dashboard",
-      "admin",
-      "erp",
-      "crm",
-      "workbench",
-      "workspace",
-      "企业",
-      "后台",
-      "工作台",
-      "协同",
-      "看板",
-    ],
-    categories: ["enterprise-system", "productivity-workspace"],
-    slugs: ["tone", "linear", "notion", "feishu-lark", "atlassian", "ant-design"],
-    label: "Enterprise & productivity workspace density",
-  },
-  {
-    keywords: [
-      "editorial",
-      "magazine",
-      "news",
-      "blog",
-      "reading",
-      "journal",
-      "academic",
-      "print",
-      "paper",
-      "出版",
-      "杂志",
-      "阅读",
-      "论文",
-      "印刷",
-      "学术",
-    ],
-    categories: ["media-publishing"],
-    clusters: ["print-editorial"],
-    slugs: [
-      "medium",
-      "substack",
-      "nyt",
-      "swiss-international",
-      "tufte-editorial",
-      "latex-academic",
-    ],
-    label: "Editorial & long-form typography",
-  },
-  {
-    keywords: [
-      "game",
-      "gaming",
-      "scifi",
-      "sci-fi",
-      "cyberpunk",
-      "hud",
-      "arcade",
-      "rpg",
-      "neon",
-      "游戏",
-      "科幻",
-      "赛博",
-      "霓虹",
-      "机甲",
-    ],
-    categories: ["gaming-entertainment"],
-    clusters: ["gaming-scifi"],
-    label: "Gaming & sci-fi HUD energy",
-  },
-  {
-    keywords: [
-      "retro",
-      "vintage",
-      "pixel",
-      "crt",
-      "dos",
-      "classic",
-      "nostalgia",
-      "复古",
-      "像素",
-      "怀旧",
-    ],
-    clusters: ["retro-computing"],
-    label: "Retro computing authenticity",
-  },
-  {
-    keywords: [
-      "calm",
-      "organic",
-      "nature",
-      "wellness",
-      "tea",
-      "zen",
-      "minimal",
-      "warm",
-      "治愈",
-      "自然",
-      "极简",
-      "温暖",
-      "克制",
-      "茶",
-      "侘寂",
-    ],
-    categories: ["hardware-minimal"],
-    clusters: ["calm-organic"],
-    slugs: ["claude", "nordic-kinfolk", "kyoto-matcha-tea", "scandinavian-hygge", "biophilic"],
-    label: "Calm, organic & warm restraint",
-  },
-  {
-    keywords: [
-      "pop",
-      "brutal",
-      "brutalist",
-      "poster",
-      "art",
-      "bauhaus",
-      "bold",
-      "creative",
-      "波普",
-      "粗野",
-      "艺术",
-      "海报",
-      "包豪斯",
-      "撞色",
-    ],
-    clusters: ["art-pop"],
-    label: "Expressive art-movement visual punch",
-  },
-  {
-    keywords: ["civic", "government", "public", "accessible", "政务", "公共", "无障碍"],
-    categories: ["civic-public"],
-    label: "Civic & public-service accessibility",
-  },
-  {
-    keywords: ["hardware", "automotive", "car", "industrial", "iot", "汽车", "工业", "硬件"],
-    categories: ["automotive-industrial", "hardware-minimal"],
-    label: "Hardware & industrial precision",
-  },
-];
-
-const CROSS_PLATFORM_AFFINITY_SLUGS = new Set([
-  "tone",
-  "apple",
-  "material-design-3",
-  "fluent-2",
-  "harmonyos",
-  "wechat",
-  "ant-design",
-  "arco-design",
-  "tdesign",
-  "feishu-lark",
-]);
 
 function jsonRpcSuccess(id: string | number | null | undefined, result: unknown) {
   return {
@@ -719,31 +516,7 @@ function scoreSystemForBrief(
     rationale.push(`Direct name match ("${system.name.en}")`);
   }
 
-  // 2. Semantic intent rules (English + Chinese domain cues)
-  const matchedIntents = new Set<string>();
-  for (const rule of SEMANTIC_INTENT_RULES) {
-    const ruleHit = rule.keywords.some((kw) => loweredBrief.includes(kw));
-    if (!ruleHit) continue;
-    let boosted = false;
-    if (rule.categories?.includes(system.category)) {
-      score += 12;
-      boosted = true;
-    }
-    if (cluster && rule.clusters?.includes(cluster)) {
-      score += 12;
-      boosted = true;
-    }
-    if (rule.slugs?.includes(system.slug)) {
-      score += 10;
-      boosted = true;
-    }
-    if (boosted && !matchedIntents.has(rule.label)) {
-      matchedIntents.add(rule.label);
-      rationale.push(rule.label);
-    }
-  }
-
-  // 3. Direct tag, category, cluster, trait & tagline term overlap
+  // 2. Direct tag, category, cluster, trait & tagline term overlap
   const tagSet = new Set((system.tags ?? []).map((t) => t.toLowerCase()));
   const traitText = [
     system.tagline.en,
@@ -797,17 +570,12 @@ function scoreSystemForBrief(
     rationale.push(`Native ${desiredMode}-first polarity`);
   }
 
-  // 5. Platform affinity (iOS, Android, Mini Program, Cross-Platform)
-  if (platform && platform !== "web") {
-    if (system.slug === "tone") {
-      score += 12;
-      rationale.push(
-        `Official Tone UI flagship with ${platform} native token & glass bridges plus modular shadcn v3 Web components`
-      );
-    } else if (CROSS_PLATFORM_AFFINITY_SLUGS.has(system.slug)) {
-      score += 6;
-      rationale.push(`Strong ${platform} design language alignment`);
-    }
+  // 4. Platform affinity (iOS, Android, Mini Program, Cross-Platform)
+  if (platform && platform !== "web" && system.slug === "tone") {
+    score += 12;
+    rationale.push(
+      `Official Tone UI flagship with ${platform} native token bridges plus atomic shadcn v3 Web components`
+    );
   }
 
   // 6. Open-source provenance boost
@@ -1036,27 +804,37 @@ async function executeMcpTool(
     const slug = typeof args.slug === "string" ? args.slug : "";
     const query = typeof args.query === "string" ? args.query.trim() : "";
     const category = typeof args.category === "string" ? args.category.trim().toLowerCase() : "";
+    const layer = typeof args.layer === "string" ? args.layer.trim().toUpperCase() : "";
+    const rawLimit =
+      typeof args.limit === "number" && Number.isFinite(args.limit)
+        ? args.limit
+        : DEFAULT_COMPONENT_SEARCH_LIMIT;
+    const limit = Math.min(MAX_COMPONENT_SEARCH_LIMIT, Math.max(1, Math.floor(rawLimit)));
+    const rawOffset =
+      typeof args.offset === "number" && Number.isFinite(args.offset) ? args.offset : 0;
+    const offset = Math.max(0, Math.floor(rawOffset));
+
     const system = findSystem(slug);
     if (!system) return mcpTextResult(`Unknown design system slug "${slug}".`, true);
 
     const rawManifest = await readRegistryAssetText(c, `${system.slug}/manifest.json`);
     if (!rawManifest) {
-      return mcpTextResult(
-        `Component manifest is not published for "${slug}". Use get_system_file("${slug}", "primitives.tsx") instead.`,
-        true
-      );
+      return mcpTextResult(`Component manifest is not published for "${slug}".`, true);
     }
 
     const manifest = JSON.parse(rawManifest) as ComponentManifestDoc;
     const tokens = query.toLowerCase().split(/\s+/).filter(Boolean);
     const matched = manifest.components.filter((comp) => {
       if (category && comp.category.toLowerCase() !== category) return false;
+      if (layer && (comp.layer ?? "").toUpperCase() !== layer) return false;
       if (tokens.length > 0) {
         const hay = [
           comp.name,
           comp.kind,
           comp.category,
+          comp.layer ?? "",
           comp.source,
+          comp.registryItem,
           comp.description,
           comp.propsType ?? "",
           ...comp.props.map((p) => p.name),
@@ -1068,25 +846,40 @@ async function executeMcpTool(
       return true;
     });
 
+    const page = matched.slice(offset, offset + limit);
+    const hasMore = offset + page.length < matched.length;
+    const docsBaseUrl = manifest.docsBaseUrl ?? `${origin}/r/${system.slug}/docs`;
+
     return mcpTextResult(
       JSON.stringify(
         {
           slug: system.slug,
           ...(query ? { query } : {}),
           ...(category ? { category } : {}),
+          ...(layer ? { layer } : {}),
           total: matched.length,
+          limit,
+          offset,
+          returned: page.length,
+          hasMore,
           registryUrl: manifest.registryUrl ?? `${origin}/r/${system.slug}/registry.json`,
           llmsUrl: manifest.llmsUrl ?? `${origin}/r/${system.slug}/llms.txt`,
-          components: matched.map((comp) => ({
-            name: comp.name,
-            kind: comp.kind,
-            category: comp.category,
-            source: comp.source,
-            registryItem: comp.registryItem,
-            description: comp.description,
-            propsCount: comp.props.length,
-            props: comp.props.map((p) => p.name),
-          })),
+          docsBaseUrl,
+          components: page.map((comp) => {
+            const itemMeta = manifest.items?.[comp.registryItem];
+            return {
+              name: comp.name,
+              kind: comp.kind,
+              category: comp.category,
+              ...(comp.layer ? { layer: comp.layer } : {}),
+              source: comp.source,
+              registryItem: comp.registryItem,
+              ...(itemMeta?.docUrl ? { docUrl: itemMeta.docUrl } : {}),
+              description: comp.description,
+              propsCount: comp.props.length,
+              props: comp.props.map((p) => p.name),
+            };
+          }),
         },
         null,
         2
@@ -1103,10 +896,7 @@ async function executeMcpTool(
 
     const rawManifest = await readRegistryAssetText(c, `${system.slug}/manifest.json`);
     if (!rawManifest) {
-      return mcpTextResult(
-        `Component manifest is not published for "${slug}". Use get_system_file("${slug}", "primitives.tsx") instead.`,
-        true
-      );
+      return mcpTextResult(`Component manifest is not published for "${slug}".`, true);
     }
 
     const manifest = JSON.parse(rawManifest) as ComponentManifestDoc;
@@ -1133,11 +923,22 @@ async function executeMcpTool(
       return mcpTextResult(`Component "${compName}" not found in "${slug}".${hint}`, true);
     }
 
+    const itemMeta = manifest.items?.[exact.registryItem];
+    const docsBaseUrl = manifest.docsBaseUrl ?? `${origin}/r/${system.slug}/docs`;
+    const githubBaseUrl =
+      manifest.githubBaseUrl ?? "https://github.com/realchendahuang/tonenote/blob/main";
+
     return mcpTextResult(
       JSON.stringify(
         {
           slug: system.slug,
           ...exact,
+          docUrl: itemMeta?.docUrl ?? `${docsBaseUrl}/${exact.registryItem}.md`,
+          githubUrl:
+            itemMeta?.githubUrl ??
+            `${githubBaseUrl}/registry/systems/brands/${system.slug}/${exact.source}`,
+          ...(itemMeta?.githubRawUrl ? { githubRawUrl: itemMeta.githubRawUrl } : {}),
+          ...(itemMeta?.repoPath ? { repoPath: itemMeta.repoPath } : {}),
           registryUrl: manifest.registryUrl ?? `${origin}/r/${system.slug}/registry.json`,
           llmsUrl: manifest.llmsUrl ?? `${origin}/r/${system.slug}/llms.txt`,
         },
@@ -1181,7 +982,7 @@ async function executeMcpTool(
       const cluster = getSystemCluster(s);
       const shadcnInstallCmd =
         s.slug === "tone"
-          ? `npx shadcn@latest add ${origin}/r/tone/base.json ${origin}/r/tone/primitives.json`
+          ? `npx shadcn@latest add ${origin}/r/tone/base.json ${origin}/r/tone/button.json`
           : `npx shadcn@latest add ${origin}/r/${s.slug}/theme.json`;
       return {
         rank: idx + 1,
@@ -1513,6 +1314,29 @@ async function readMcpResource(
     };
   }
 
+  const docMatch = uri.match(/^tonenote:\/\/r\/([a-z0-9-]+)\/docs\/([a-z0-9_-]+\.md)$/i);
+  if (docMatch) {
+    const slug = docMatch[1];
+    const docFile = docMatch[2];
+    const system = findSystem(slug);
+    if (!system) {
+      return { error: `Unknown design system slug "${slug}" in resource URI.` };
+    }
+    const text = await readRegistryAssetText(c, `${system.slug}/docs/${docFile}`);
+    if (!text) {
+      return { error: `Component doc resource unavailable: ${uri}` };
+    }
+    return {
+      contents: [
+        {
+          uri,
+          mimeType: "text/markdown",
+          text,
+        },
+      ],
+    };
+  }
+
   const packMatch = uri.match(/^tonenote:\/\/packs\/([a-z0-9-]+)\/([^/?#]+)(?:\?(.*))?$/);
   if (!packMatch) {
     return { error: `Unsupported resource URI: ${uri}` };
@@ -1611,6 +1435,10 @@ function buildMcpPromptResult(
             ? `\n3. Call \`get_design_tokens({ slug: "${system.slug}", format: "miniprogram" })\` or fetch \`${origin}${isTone ? "/r/tone/native/tone.wxss" : `/packs/${system.slug}/native/tokens.wxss`}\`.`
             : `\n3. Install tokens via \`npx shadcn@latest add ${origin}/r/${system.slug}/${isTone ? "base.json" : "theme.json"}\` or fetch \`${origin}/packs/${system.slug}/tokens.css${cjkFlag}\` and \`${origin}/packs/${system.slug}/tailwind-v4.css${cjkFlag}\`.`;
 
+    const componentStep = isTone
+      ? `4. Discover components on demand via \`search_components({ slug: "tone", query })\` and \`get_component_spec({ slug: "tone", name })\`, read only the needed per-component Markdown docs at \`${origin}/r/tone/docs/<item>.md\` (or \`${origin}/r/tone/manifest.json\`), and install atomic items via \`npx shadcn@latest add ${origin}/r/tone/<item>.json\`.`
+      : `4. Inspect component metadata at \`${origin}/r/${system.slug}/manifest.json\` or fetch only the specific pack files needed for the task.`;
+
     return {
       description: `Apply ${system.name.en} (${system.slug}) design system to ${target}`,
       messages: [
@@ -1623,7 +1451,7 @@ function buildMcpPromptResult(
 Follow this progressive context workflow:
 1. Read \`tonenote://packs/${system.slug}/SKILL.md\` (or call \`get_system_skill({ slug: "${system.slug}", cjk: ${cjkEnabled} })\`) first to align on aesthetic redlines and layout rhythm.
 2. Read \`tonenote://packs/${system.slug}/DESIGN.md\` for typography, motion, surface elevation, and polarity rules.${nativeHint}
-4. Inspect reference React code via \`get_system_file({ slug: "${system.slug}", file: "primitives.tsx" })\` before writing components.
+${componentStep}
 5. Before finishing, call \`audit_ui_compliance({ slug: "${system.slug}", css, code })\` to verify zero undefined CSS variables, zero hardcoded colors, no \`transition-all\`, and WCAG 2.1 AA contrast.`,
           },
         },
@@ -1641,13 +1469,13 @@ Follow this progressive context workflow:
           role: "user",
           content: {
             type: "text",
-            text: `Migrate ${scope} (current stack: ${stack}) to **Tone UI v12.0** (\`slug="tone"\`), ToneNote's official single-standard Liquid Glass design system.
+            text: `Migrate ${scope} (current stack: ${stack}) to **Tone UI v12.0** (\`slug="tone"\`), ToneNote's official single-standard design system.
 
 Execution steps:
 1. Fetch Tone UI's entry skill via \`get_system_skill({ slug: "tone", cjk: true })\` and review \`${origin}/r/tone/llms.txt\`.
-2. Install the Tone UI base tokens and modular slices from the shadcn v3 custom registry:
-   \`npx shadcn@latest add ${origin}/r/tone/base.json ${origin}/r/tone/primitives.json\`
-   (Optional modular slices: \`glass.json\`, \`avatar.json\`, \`empty-state.json\`, \`icons.json\`, \`charts.json\`, \`ai.json\`, \`mobile.json\`, \`fluid.json\`, \`editorial.json\`, \`ai-stream.json\`, \`data-grid.json\`, \`blocks.json\`; native token & glass bridges: \`${origin}/r/tone/native/{ToneTokens.swift,ToneTheme.kt,tone.wxss}\`).
+2. Install base tokens plus only the atomic UI components and modular kits needed from the shadcn v3 custom registry:
+   \`npx shadcn@latest add ${origin}/r/tone/base.json ${origin}/r/tone/button.json ${origin}/r/tone/dialog.json\`
+   (Browse all atomic \`ui/*.json\` and modular kits in \`${origin}/r/tone/registry.json\` or per-component docs at \`${origin}/r/tone/docs/<item>.md\`; native token bridges: \`${origin}/r/tone/native/{ToneTokens.swift,ToneTheme.kt,tone.wxss}\`).
 3. Use \`search_components({ slug: "tone", query })\` and \`get_component_spec({ slug: "tone", name })\` to map legacy UI components to Tone UI primitives without bloating context.
 4. Enforce Tone UI invariants: Radix Sand warm-neutral canvas (#fdfdfc / #111110) with 90/9/1 color restraint, Flexoki 600/400 calibrated ink accents (or WCAG-verified OKLCH derivation), monochrome primary CTAs, Apple G² continuous squircle corners (--tone-corner-shape: superellipse(1.75)) + concentric radii, Shadow-Border & dark 1px top specular catchlights, pure CSS refined glass strictly on floating overlays (zero WebGL2, data-tone-surface="solid" fallback), \`@base-ui/react\` primitives, Geist Variable + Tone CJK Sans (400/500/600 weights, 15px body, zero serif UI / Cal Sans), 1.5–1.75px optical icons, zero explanatory filler subtitles, and zero \`transition-all\`.
 5. Run \`audit_ui_compliance({ slug: "tone", css, code })\` on migrated styles and components.`,
@@ -1830,6 +1658,55 @@ async function handleSingleRpc(
   };
 }
 
+async function readBoundedTextBody(
+  request: Request,
+  maxBytes: number
+): Promise<{ ok: true; text: string } | { ok: false; tooLarge: true }> {
+  const contentLengthHeader = request.headers.get("content-length");
+  if (contentLengthHeader) {
+    const declaredLength = Number(contentLengthHeader);
+    if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+      return { ok: false, tooLarge: true };
+    }
+  }
+
+  if (!request.body) {
+    const text = await request.text();
+    if (new TextEncoder().encode(text).byteLength > maxBytes) {
+      return { ok: false, tooLarge: true };
+    }
+    return { ok: true, text };
+  }
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel().catch(() => undefined);
+        return { ok: false, tooLarge: true };
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const combined = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    combined.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return { ok: true, text: new TextDecoder().decode(combined) };
+}
+
 export const mcpRouter = new Hono<{ Bindings: Bindings }>();
 
 mcpRouter.get("/", (c) => {
@@ -1854,6 +1731,11 @@ mcpRouter.get("/", (c) => {
           description:
             "Tone UI context pack files (SKILL.md, DESIGN.md, tokens.css, tailwind-v4.css, shadcn-theme.css, tokens.json, figma-variables.json, pack.json)",
         },
+        {
+          uriTemplate: "tonenote://r/{slug}/docs/{file}",
+          description:
+            "Tone UI per-component Markdown docs (e.g. tonenote://r/tone/docs/button.md)",
+        },
       ],
       prompts: MCP_PROMPTS.map((p) => ({ name: p.name, description: p.description })),
     },
@@ -1867,10 +1749,25 @@ mcpRouter.get("/", (c) => {
 
 mcpRouter.post("/", async (c) => {
   const origin = resolveAllowedOrigin(new URL(c.req.url));
-  const headers = securityHeaders();
+  const headers = {
+    ...securityHeaders(),
+    "Cache-Control": "no-store",
+  };
   let rawPayload: unknown;
   try {
-    rawPayload = await c.req.json();
+    const bodyResult = await readBoundedTextBody(c.req.raw, MAX_MCP_BODY_BYTES);
+    if (!bodyResult.ok) {
+      return c.json(
+        jsonRpcError(
+          null,
+          -32600,
+          `Payload Too Large: request body exceeds limit of ${MAX_MCP_BODY_BYTES} bytes`
+        ),
+        413,
+        headers
+      );
+    }
+    rawPayload = JSON.parse(bodyResult.text);
   } catch {
     return c.json(jsonRpcError(null, -32700, "Parse error: invalid JSON body"), 400, headers);
   }

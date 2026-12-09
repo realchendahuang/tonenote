@@ -38,7 +38,6 @@ const CJK_CSS_GUARDRAILS = `
  * ========================================================= */
 :root {
   --tn-cjk-sans-fallback: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-  --tn-cjk-serif-fallback: "Noto Serif SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", serif;
 }
 
 .tn-prose-cjk {
@@ -75,7 +74,7 @@ const CJK_DESIGN_SECTION = `
 
 When rendering Simplified/Traditional Chinese or Japanese alongside Latin UI copy:
 
-1. **Font Stack Fallbacks**: Append \`"PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei"\` immediately after the system's primary Latin sans-serif font stack. For editorial serif headings, prefer crisp geometric or modern serif fallbacks (\`"Noto Serif SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei"\`) matched to the system's weight ladder instead of degrading into mismatched legacy system serif.
+1. **Font Stack Fallbacks**: Append \`"PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei"\` immediately after the system's primary Latin sans-serif font stack. Keep UI headings and body copy on calibrated modern sans-serif weights (\`400 / 500 / 600\`) rather than mixing legacy serif typefaces.
 2. **Line Height & Vertical Rhythm**: Apply \`1.68–1.75\` body line-height (\`.tn-prose-cjk\`) with \`0.01em–0.015em\` tracking for multi-paragraph CJK reading, and \`1.28–1.35\` for display/section headings so dense CJK glyphs never collide vertically.
 3. **Tabular Numerals & Monospace**: Apply \`font-variant-numeric: tabular-nums\` with \`letter-spacing: 0\` on timestamps, metrics, badges, pricing tables, and keyboard shortcuts.
 4. **Spacing & Wrapping Discipline**: Rely on CSS spacing (\`gap\`, \`padding\`, \`text-wrap: pretty\` for prose and \`text-wrap: balance\` for headings) with \`overflow-wrap: break-word; word-break: normal;\` rather than arbitrary manual spaces or hard line breaks.
@@ -209,12 +208,15 @@ ${provenanceLines.join("\n")}
       .map((s) => `- **${s.title.en}** (\`${s.file}\`): ${base}/${s.file}`)
       .join("\n");
     const shadcnCmd = isTone
-      ? `npx shadcn@latest add ${cleanOrigin}/r/tone/all.json`
+      ? `npx shadcn@latest add ${cleanOrigin}/r/tone/base.json ${cleanOrigin}/r/tone/button.json`
       : `npx shadcn@latest add ${cleanOrigin}/r/${slug}/theme.json${cjkSuffix}`;
-    const cliCmd = `npx @tonenote/cli pull ${slug}${options.includeCjk ? " --cjk" : ""}`;
-    const toneExtraLines = isTone
-      ? `- **Registry Index (\`llms.txt\`)**: ${cleanOrigin}/r/tone/llms.txt\n- **Registry Manifest (\`manifest.json\`)**: ${cleanOrigin}/r/tone/manifest.json\n- **Extensions Source (\`extensions.tsx\`)**: ${base}/extensions.tsx\n`
-      : "";
+    const cliCmd = isTone
+      ? `npx @tonenote/cli pull ${slug} --format core${options.includeCjk ? " --cjk" : ""}`
+      : `npx @tonenote/cli pull ${slug}${options.includeCjk ? " --cjk" : ""}`;
+    const sourceLines = isTone
+      ? `- **Registry Index (\`llms.txt\`)**: ${cleanOrigin}/r/tone/llms.txt\n- **Registry Manifest (\`manifest.json\`)**: ${cleanOrigin}/r/tone/manifest.json\n- **Per-Component Docs & Source**: ${cleanOrigin}/r/tone/docs/<name>.md\n`
+      : `- **Core Primitives (\`primitives.tsx\`)**: ${base}/primitives.tsx\n`;
+    const mcpLine = isTone ? "" : `\n- **Remote MCP**: ${cleanOrigin}/mcp`;
 
     out += `
 
@@ -231,12 +233,10 @@ Fetch only the files you need for the current task:
 - **W3C DTCG Tokens (\`tokens.json\`)**: ${base}/tokens.json
 - **Figma Variables (\`figma-variables.json\`)**: ${base}/figma-variables.json
 - **Native Exports**: ${base}/native/Tokens.swift | ${base}/native/Theme.kt | ${base}/native/tokens.wxss
-- **Core Primitives (\`primitives.tsx\`)**: ${base}/primitives.tsx
-${toneExtraLines}${exampleLines}
+${sourceLines}${exampleLines}
 - **shadcn Registry CLI**: \`${shadcnCmd}\`
 - **ToneNote CLI Pull**: \`${cliCmd}\`
-- **Offline Archive (\`bundle.zip\`)**: ${base}/bundle.zip${cjkSuffix}
-- **Remote MCP**: ${cleanOrigin}/mcp
+- **Offline Archive (\`bundle.zip\`)**: ${base}/bundle.zip${cjkSuffix}${mcpLine}
 `;
   }
 

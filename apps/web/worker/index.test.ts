@@ -1,3 +1,4 @@
+import { auditBrandComplianceRules } from "@tonenote/core";
 import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
 import { describe, expect, it } from "vitest";
 import {
@@ -393,5 +394,259 @@ describe("Tone UI Hono Edge Worker", () => {
     expect(resolveLocaleFromLocation("/components", "?lang=en")).toBe("en");
     expect(stripLocalePrefix("/zh/system/materials")).toBe("/system/materials");
     expect(buildLocalizedHref("/system", "en")).toBe("/en/system");
+  });
+
+  it("keeps Tone UI SKILL.md free of forbidden monolith/MCP links and ?cjk=1 compliant with TONE-002", async () => {
+    const skillRes = await app.request("https://tonenote.chendahuang.com/packs/tone/SKILL.md");
+    expect(skillRes.status).toBe(200);
+    const skillText = await skillRes.text();
+    expect(skillText).not.toContain("Remote MCP");
+    expect(skillText).not.toContain("/mcp");
+    expect(skillText).not.toContain("/r/tone/all.json");
+    expect(skillText).not.toContain("/packs/tone/primitives.tsx");
+    expect(skillText).not.toContain("/packs/tone/extensions.tsx");
+    expect(skillText).toContain("https://tonenote.chendahuang.com/r/tone/docs/<name>.md");
+    expect(skillText).toContain(
+      "npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/base.json"
+    );
+
+    const [tokensCjkRes, designCjkRes, shadcnCjkRes] = await Promise.all([
+      app.request("https://tonenote.chendahuang.com/packs/tone/tokens.css?cjk=1"),
+      app.request("https://tonenote.chendahuang.com/packs/tone/DESIGN.md?cjk=1"),
+      app.request("https://tonenote.chendahuang.com/packs/tone/shadcn-theme.css?cjk=1"),
+    ]);
+    expect(tokensCjkRes.status).toBe(200);
+    expect(designCjkRes.status).toBe(200);
+    expect(shadcnCjkRes.status).toBe(200);
+
+    const tokensCjk = await tokensCjkRes.text();
+    const designCjk = await designCjkRes.text();
+    const shadcnCjk = await shadcnCjkRes.text();
+
+    for (const text of [tokensCjk, designCjk, shadcnCjk]) {
+      expect(text).not.toMatch(/Noto\s+Serif/i);
+      expect(text).not.toContain("--tn-cjk-serif-fallback");
+    }
+    const cjkDesignSection = designCjk.slice(
+      designCjk.indexOf("## CJK + Latin Mixed Typography Rules")
+    );
+    expect(cjkDesignSection).not.toMatch(/\bSongti\b/i);
+    expect(tokensCjk).not.toMatch(/\bSongti\b/i);
+    expect(shadcnCjk).not.toMatch(/\bSongti\b/i);
+    expect(tokensCjk).toContain("--tn-cjk-sans-fallback");
+    expect(tokensCjk).toContain("Noto Sans SC");
+
+    const cjkRuleAudit = auditBrandComplianceRules({
+      slug: "tone",
+      css: `${tokensCjk}\n${shadcnCjk}`,
+    });
+    expect(cjkRuleAudit.violations.filter((v) => v.ruleId === "TONE-002")).toHaveLength(0);
+    expect(cjkRuleAudit.mustCount).toBe(0);
+  });
+
+  it("handles RFC 9110 multi-value and weak If-None-Match headers and returns updated /api/systems pageUrl", async () => {
+    const firstRes = await app.request("https://tonenote.chendahuang.com/packs/tone/SKILL.md");
+    expect(firstRes.status).toBe(200);
+    const etag = firstRes.headers.get("etag")!;
+
+    const weakListRes = await app.request("https://tonenote.chendahuang.com/packs/tone/SKILL.md", {
+      headers: { "If-None-Match": `"stale-etag", W/${etag}` },
+    });
+    expect(weakListRes.status).toBe(304);
+
+    const multiListRes = await app.request("https://tonenote.chendahuang.com/packs/tone/SKILL.md", {
+      headers: { "If-None-Match": `"other-1", ${etag}, "other-2"` },
+    });
+    expect(multiListRes.status).toBe(304);
+
+    const wildcardRes = await app.request("https://tonenote.chendahuang.com/packs/tone/SKILL.md", {
+      headers: { "If-None-Match": "*" },
+    });
+    expect(wildcardRes.status).toBe(304);
+
+    const missListRes = await app.request("https://tonenote.chendahuang.com/packs/tone/SKILL.md", {
+      headers: { "If-None-Match": `"other-1", "other-2"` },
+    });
+    expect(missListRes.status).toBe(200);
+
+    const systemsRes = await app.request("https://tonenote.chendahuang.com/api/systems.json");
+    expect(systemsRes.status).toBe(200);
+    const systemsJson = (await systemsRes.json()) as {
+      systems: Array<{ slug: string; pageUrl: string; enPageUrl?: string }>;
+    };
+    expect(systemsJson.systems[0].pageUrl).toBe("https://tonenote.chendahuang.com/zh/system");
+    expect(systemsJson.systems[0].enPageUrl).toBe("https://tonenote.chendahuang.com/en/system");
+    expect(systemsJson.systems[0].pageUrl).not.toContain("/brands/tone");
+  });
+
+  it("enforces MCP search pagination, exposes docUrl/githubUrl, serves docs resources, cleans prompts, and enforces 256KB body cap + no-store", async () => {
+    const postMcp = (body: unknown) =>
+      app.request("https://tonenote.chendahuang.com/mcp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+    // Default pagination (limit=25, offset=0, hasMore=true) + Cache-Control: no-store
+    const page1Res = await postMcp({
+      jsonrpc: "2.0",
+      id: 10,
+      method: "tools/call",
+      params: { name: "search_components", arguments: { slug: "tone" } },
+    });
+    expect(page1Res.status).toBe(200);
+    expect(page1Res.headers.get("cache-control")).toBe("no-store");
+    const page1Outer = (await page1Res.json()) as {
+      result: { content: Array<{ text: string }> };
+    };
+    const page1Text = page1Outer.result.content[0].text;
+    expect(page1Text.length).toBeLessThan(32_000);
+    const page1 = JSON.parse(page1Text) as {
+      total: number;
+      limit: number;
+      offset: number;
+      returned: number;
+      hasMore: boolean;
+      docsBaseUrl: string;
+      components: Array<{ name: string; layer?: string; docUrl?: string }>;
+    };
+    expect(page1.limit).toBe(25);
+    expect(page1.offset).toBe(0);
+    expect(page1.returned).toBe(25);
+    expect(page1.total).toBeGreaterThan(25);
+    expect(page1.hasMore).toBe(true);
+    expect(page1.docsBaseUrl).toBe("https://tonenote.chendahuang.com/r/tone/docs");
+
+    // Second page offset + limit clamp at 100
+    const page2Res = await postMcp({
+      jsonrpc: "2.0",
+      id: 11,
+      method: "tools/call",
+      params: { name: "search_components", arguments: { slug: "tone", offset: 25, limit: 10 } },
+    });
+    const page2Outer = (await page2Res.json()) as {
+      result: { content: Array<{ text: string }> };
+    };
+    const page2 = JSON.parse(page2Outer.result.content[0].text) as {
+      limit: number;
+      offset: number;
+      returned: number;
+      components: Array<{ name: string }>;
+    };
+    expect(page2.limit).toBe(10);
+    expect(page2.offset).toBe(25);
+    expect(page2.returned).toBe(10);
+    expect(page2.components[0]?.name).not.toBe(page1.components[0]?.name);
+
+    const clampedRes = await postMcp({
+      jsonrpc: "2.0",
+      id: 12,
+      method: "tools/call",
+      params: { name: "search_components", arguments: { slug: "tone", limit: 999 } },
+    });
+    const clampedOuter = (await clampedRes.json()) as {
+      result: { content: Array<{ text: string }> };
+    };
+    const clamped = JSON.parse(clampedOuter.result.content[0].text) as {
+      limit: number;
+      returned: number;
+    };
+    expect(clamped.limit).toBe(100);
+    expect(clamped.returned).toBeLessThanOrEqual(100);
+
+    // get_component_spec exposes docUrl & githubUrl
+    const specRes = await postMcp({
+      jsonrpc: "2.0",
+      id: 13,
+      method: "tools/call",
+      params: { name: "get_component_spec", arguments: { slug: "tone", name: "ToneButton" } },
+    });
+    expect(specRes.status).toBe(200);
+    const specOuter = (await specRes.json()) as {
+      result: { content: Array<{ text: string }> };
+    };
+    const spec = JSON.parse(specOuter.result.content[0].text) as {
+      name: string;
+      docUrl: string;
+      githubUrl: string;
+      repoPath?: string;
+    };
+    expect(spec.name).toBe("ToneButton");
+    expect(spec.docUrl).toBe("https://tonenote.chendahuang.com/r/tone/docs/button.md");
+    expect(spec.githubUrl).toContain("registry/systems/brands/tone/modules/ui/button.tsx");
+    expect(spec.repoPath).toBe("registry/systems/brands/tone/modules/ui/button.tsx");
+
+    // Resource read for per-component docs
+    const docResourceRes = await postMcp({
+      jsonrpc: "2.0",
+      id: 14,
+      method: "resources/read",
+      params: { uri: "tonenote://r/tone/docs/button.md" },
+    });
+    expect(docResourceRes.status).toBe(200);
+    const docResourceJson = (await docResourceRes.json()) as {
+      result: { contents: Array<{ mimeType: string; text: string }> };
+    };
+    expect(docResourceJson.result.contents[0]?.mimeType).toBe("text/markdown");
+    expect(docResourceJson.result.contents[0]?.text).toContain("ToneButton");
+
+    // apply-design-system prompt avoids 1.2MB primitives.tsx monolith guidance
+    const promptRes = await postMcp({
+      jsonrpc: "2.0",
+      id: 15,
+      method: "prompts/get",
+      params: { name: "apply-design-system", arguments: { slug: "tone" } },
+    });
+    expect(promptRes.status).toBe(200);
+    const promptJson = (await promptRes.json()) as {
+      result: { messages: Array<{ content: { text: string } }> };
+    };
+    const promptText = promptJson.result.messages[0]?.content.text ?? "";
+    expect(promptText).not.toContain("primitives.tsx");
+    expect(promptText).not.toContain("all.json");
+    expect(promptText).toContain("search_components");
+    expect(promptText).toContain("/r/tone/docs/");
+
+    // Oversized POST /mcp payload (>256 KB) rejected with HTTP 413 JSON-RPC error
+    const oversizedBody = JSON.stringify({
+      jsonrpc: "2.0",
+      id: 16,
+      method: "ping",
+      params: { pad: "x".repeat(260 * 1024) },
+    });
+    const tooLargeHeaderRes = await app.request("https://tonenote.chendahuang.com/mcp", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Content-Length": String(new TextEncoder().encode(oversizedBody).byteLength),
+      },
+      body: oversizedBody,
+    });
+    expect(tooLargeHeaderRes.status).toBe(413);
+    expect(tooLargeHeaderRes.headers.get("cache-control")).toBe("no-store");
+    const tooLargeHeaderJson = (await tooLargeHeaderRes.json()) as {
+      error: { code: number; message: string };
+    };
+    expect(tooLargeHeaderJson.error.code).toBe(-32600);
+
+    // Streamed oversized body without Content-Length header must also return 413
+    const chunk = new TextEncoder().encode("a".repeat(64 * 1024));
+    const streamBody = new ReadableStream<Uint8Array>({
+      start(controller) {
+        for (let i = 0; i < 5; i++) {
+          controller.enqueue(chunk);
+        }
+        controller.close();
+      },
+    });
+    const tooLargeStreamRes = await app.request("https://tonenote.chendahuang.com/mcp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: streamBody,
+      // @ts-expect-error Node fetch duplex option for streaming request bodies
+      duplex: "half",
+    });
+    expect(tooLargeStreamRes.status).toBe(413);
+    expect(tooLargeStreamRes.headers.get("cache-control")).toBe("no-store");
   });
 });

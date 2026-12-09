@@ -105,13 +105,55 @@ export function securityHeaders(options?: {
   return headers;
 }
 
+function stripWeakEtagPrefix(tag: string): string {
+  const trimmed = tag.trim();
+  if (trimmed.startsWith("W/") || trimmed.startsWith("w/")) {
+    return trimmed.slice(2).trim();
+  }
+  return trimmed;
+}
+
+function splitIfNoneMatchCandidates(headerValue: string): string[] {
+  const candidates: string[] = [];
+  let current = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < headerValue.length; i++) {
+    const ch = headerValue[i];
+    if (ch === '"' && headerValue[i - 1] !== "\\") {
+      inQuotes = !inQuotes;
+      current += ch;
+      continue;
+    }
+    if (ch === "," && !inQuotes) {
+      const trimmed = current.trim();
+      if (trimmed) candidates.push(trimmed);
+      current = "";
+      continue;
+    }
+    current += ch;
+  }
+
+  const tail = current.trim();
+  if (tail) candidates.push(tail);
+  return candidates;
+}
+
 export function checkNotModified(
   c: AppContext,
   etag: string,
   cacheControl: string
 ): Response | null {
   const ifNoneMatch = c.req.header("if-none-match");
-  if (ifNoneMatch && (ifNoneMatch === etag || ifNoneMatch === `W/${etag}` || ifNoneMatch === "*")) {
+  if (!ifNoneMatch) return null;
+
+  const targetOpaque = stripWeakEtagPrefix(etag);
+  const candidates = splitIfNoneMatchCandidates(ifNoneMatch);
+  const matched = candidates.some(
+    (candidate) => candidate === "*" || stripWeakEtagPrefix(candidate) === targetOpaque
+  );
+
+  if (matched) {
     return new Response(null, {
       status: 304,
       headers: {

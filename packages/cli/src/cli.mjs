@@ -4,6 +4,45 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 export const DEFAULT_ORIGIN = "https://tonenote.chendahuang.com";
+export const DEFAULT_FETCH_TIMEOUT_MS = 15_000;
+
+/**
+ * @typedef {import("./cli.d.mts").PullFormat} PullFormat
+ * @typedef {import("./cli.d.mts").AgentTarget} AgentTarget
+ * @typedef {import("./cli.d.mts").ToneNoteLockfile} ToneNoteLockfile
+ * @typedef {import("./cli.d.mts").CliRuntime & { timeoutMs?: number }} CliRuntime
+ * @typedef {import("./cli.d.mts").ParsedCliOptions & { timeoutMs?: number }} ParsedCliOptions
+ * @typedef {import("./cli.d.mts").UpsertMarkerBlockOptions} UpsertMarkerBlockOptions
+ */
+
+/**
+ * @typedef {{ mode: "all" | "none" | "csv"; requested: string[]; normalized: string }} ScenesSpec
+ * @typedef {{ name: string; url: string; content: string; bytes: number; etag: string | null }} FetchedPackFile
+ * @typedef {{ name: string; path: string; url: string; bytes: number }} WrittenPackFile
+ * @typedef {{ id?: string; file?: string; title?: { en?: string; zh?: string } }} ManifestScene
+ * @typedef {{
+ *   slug?: string;
+ *   name?: { en?: string; zh?: string };
+ *   tagline?: { en?: string; zh?: string };
+ *   kind?: string;
+ *   category?: string;
+ *   cluster?: string;
+ *   defaultMode?: string;
+ *   supportsModes?: string[];
+ *   swatches?: Array<{ label: string; hex: string }>;
+ *   signatureTraits?: { en?: string[]; zh?: string[] };
+ *   scenes?: ManifestScene[];
+ * }} PackManifest
+ * @typedef {{
+ *   name: string;
+ *   type?: string;
+ *   title?: string;
+ *   description?: string;
+ *   dependencies?: string[];
+ *   registryDependencies?: string[];
+ *   meta?: { layer?: string };
+ * }} RegistryIndexItem
+ */
 
 export const VALID_KINDS = new Set(["brand", "theme", "all"]);
 export const VALID_MODES = new Set(["light", "dark", "all"]);
@@ -38,6 +77,7 @@ export const LOCKFILE_SCHEMA_VERSION = 1;
 export const MARKER_BEGIN = "<!-- tonenote:begin -->";
 export const MARKER_END = "<!-- tonenote:end -->";
 
+/** @type {Record<PullFormat, readonly string[]>} */
 export const FORMAT_FILES = {
   all: [
     "SKILL.md",
@@ -63,6 +103,7 @@ export const FORMAT_FILES = {
 
 export const OPTIONAL_ALL_FILES = ["extensions.tsx"];
 
+/** @type {Record<string, { packPath: string; toneFallbackPath: string }>} */
 const NATIVE_FILE_SPECS = {
   "native/Tokens.swift": {
     packPath: "native/Tokens.swift",
@@ -79,8 +120,13 @@ const NATIVE_FILE_SPECS = {
 };
 
 const PACKAGE_JSON_PATH = fileURLToPath(new URL("../package.json", import.meta.url));
+/** @type {string | null} */
 let cachedVersion = null;
 
+/**
+ * @param {string | undefined} overrideVersion
+ * @returns {Promise<string>}
+ */
 async function resolvePackageVersion(overrideVersion) {
   if (overrideVersion) return overrideVersion;
   if (cachedVersion) return cachedVersion;
@@ -89,7 +135,7 @@ async function resolvePackageVersion(overrideVersion) {
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed.version === "string" && parsed.version.trim()) {
       cachedVersion = parsed.version.trim();
-      return cachedVersion;
+      return /** @type {string} */ (cachedVersion);
     }
   } catch {
     // Fallback if package.json cannot be read
@@ -98,10 +144,18 @@ async function resolvePackageVersion(overrideVersion) {
   return cachedVersion;
 }
 
+/**
+ * @param {string} filename
+ * @returns {boolean}
+ */
 export function isCjkAwarePackFile(filename) {
   return filename.endsWith(".md") || filename.endsWith(".css");
 }
 
+/**
+ * @param {string} rawOrigin
+ * @returns {string}
+ */
 function normalizeOrigin(rawOrigin) {
   let parsed;
   try {
@@ -117,6 +171,10 @@ function normalizeOrigin(rawOrigin) {
   return parsed.origin;
 }
 
+/**
+ * @param {unknown} slug
+ * @returns {string}
+ */
 function validateSlug(slug) {
   if (!slug || typeof slug !== "string") {
     throw new CliUsageError("Missing required <slug> argument.");
@@ -124,12 +182,16 @@ function validateSlug(slug) {
   const trimmed = slug.trim();
   if (!/^[a-z0-9][a-z0-9-]*$/i.test(trimmed)) {
     throw new CliUsageError(
-      `Invalid slug "${slug}". Expected a lowercase system slug such as "claude", "linear", or "bauhaus".`
+      `Invalid slug "${slug}". Expected a lowercase system slug such as "tone".`
     );
   }
   return trimmed.toLowerCase();
 }
 
+/**
+ * @param {string | undefined} cluster
+ * @returns {void}
+ */
 function validateCluster(cluster) {
   if (cluster && !VALID_CLUSTERS.has(cluster)) {
     throw new CliUsageError(
@@ -138,6 +200,10 @@ function validateCluster(cluster) {
   }
 }
 
+/**
+ * @param {string} format
+ * @returns {asserts format is PullFormat}
+ */
 function validateFormat(format) {
   if (!VALID_FORMATS.has(format)) {
     throw new CliUsageError(
@@ -146,6 +212,10 @@ function validateFormat(format) {
   }
 }
 
+/**
+ * @param {number} bytes
+ * @returns {string}
+ */
 function formatBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`;
   const kb = bytes / 1024;
@@ -153,16 +223,29 @@ function formatBytes(bytes) {
   return `${Math.round(kb)} KB`;
 }
 
+/**
+ * @param {string} text
+ * @param {number} maxLen
+ * @returns {string}
+ */
 function truncateText(text, maxLen) {
   if (!text) return "";
   if (text.length <= maxLen) return text;
   return `${text.slice(0, Math.max(0, maxLen - 1)).trimEnd()}…`;
 }
 
+/**
+ * @param {string} filePath
+ * @returns {string}
+ */
 function toPosixDisplayPath(filePath) {
   return filePath.replace(/\\/g, "/");
 }
 
+/**
+ * @param {unknown} relPath
+ * @returns {string}
+ */
 function sanitizeRelativePath(relPath) {
   if (!relPath || typeof relPath !== "string") {
     throw new CliUsageError("File path must be a non-empty string.");
@@ -183,6 +266,11 @@ function sanitizeRelativePath(relPath) {
   return segments.join("/");
 }
 
+/**
+ * @param {ManifestScene | null | undefined} scene
+ * @param {string} slug
+ * @returns {string}
+ */
 function resolveSafeScenePath(scene, slug) {
   if (!scene || typeof scene !== "object") {
     throw new CliRequestError(`Invalid scene entry in manifest for "${slug}".`);
@@ -211,6 +299,12 @@ function resolveSafeScenePath(scene, slug) {
   return `examples/${normalized}`;
 }
 
+/**
+ * @param {unknown} rawScenes
+ * @param {string} format
+ * @param {boolean} explicit
+ * @returns {ScenesSpec}
+ */
 function parseScenesSpec(rawScenes, format, explicit) {
   const effective = explicit ? rawScenes : format === "all" ? "all" : "none";
   if (Array.isArray(effective)) {
@@ -226,9 +320,7 @@ function parseScenesSpec(rawScenes, format, explicit) {
     return { mode: "csv", requested: cleaned, normalized: cleaned.join(",") };
   }
 
-  const trimmed = String(effective ?? "none")
-    .trim()
-    .toLowerCase();
+  const trimmed = (typeof effective === "string" ? effective : "none").trim().toLowerCase();
   if (!trimmed) {
     throw new CliUsageError(
       'Flag --scenes requires a value: "all", "none", or a comma-separated list of scene IDs.'
@@ -258,6 +350,10 @@ function parseScenesSpec(rawScenes, format, explicit) {
   return { mode: "csv", requested: tokens, normalized: tokens.join(",") };
 }
 
+/**
+ * @param {string | null | undefined} etagHeader
+ * @returns {{ hash: string; kind: "tonenote" | "generic" } | null}
+ */
 function extractContentHashFromEtag(etagHeader) {
   if (!etagHeader || typeof etagHeader !== "string") return null;
   let cleaned = etagHeader.trim();
@@ -275,6 +371,10 @@ function extractContentHashFromEtag(etagHeader) {
   return { hash: cleaned, kind: "generic" };
 }
 
+/**
+ * @param {string} targetPath
+ * @returns {Promise<boolean>}
+ */
 async function pathExists(targetPath) {
   try {
     await access(targetPath);
@@ -285,6 +385,7 @@ async function pathExists(targetPath) {
 }
 
 class CliUsageError extends Error {
+  /** @param {string} message */
   constructor(message) {
     super(message);
     this.name = "CliUsageError";
@@ -292,6 +393,10 @@ class CliUsageError extends Error {
 }
 
 class CliRequestError extends Error {
+  /**
+   * @param {string} message
+   * @param {number} [status]
+   */
   constructor(message, status = 0) {
     super(message);
     this.name = "CliRequestError";
@@ -299,17 +404,22 @@ class CliRequestError extends Error {
   }
 }
 
+/**
+ * @param {string} version
+ * @returns {string}
+ */
 export function formatRootHelp(version) {
   return `ToneNote CLI (@tonenote/cli v${version})
-Zero-dependency CLI to browse, search, inspect, initialize, pull, and update ToneNote Brand Reference & Style Theme packs.
+Zero-dependency CLI to browse, search, inspect, resolve atomic components, initialize, pull, and update Tone UI context packs.
 
 Usage:
   tonenote <command> [arguments] [options]
 
 Commands:
-  list [options]                 List curated Brand References and Style Themes
+  list [options]                 List available Tone UI design system packs
   search <query> [options]       Search design systems by name, traits, or style keywords
   info <slug> [options]          Inspect manifest metadata, swatches, scenes, and endpoints
+  add <components...> [options]  Resolve atomic Tone UI components & shadcn install commands
   pull <slug> [options]          Pull a context pack, scenes, or native/web token preset
   init <slug> [options]          Pull a pack and idempotently wire AI coding agent rules
   status [slug] [options]        Check tracked .tonenote packs against live content hashes
@@ -317,24 +427,46 @@ Commands:
 
 Global Options:
   --origin <url>                 ToneNote origin URL (default: ${DEFAULT_ORIGIN})
+  --timeout <ms>                 Network request timeout in ms (default: ${DEFAULT_FETCH_TIMEOUT_MS})
   --json                         Output raw machine-readable JSON
   -h, --help                     Show help for the CLI or a specific command
   -v, --version                  Print CLI version
 
 Examples:
-  tonenote list --kind brand --category developer-tool
-  tonenote list --kind theme --cluster gaming-scifi
+  tonenote list
   tonenote search "liquid glass"
-  tonenote info claude
-  tonenote init claude --agent cursor,claude --cjk
-  tonenote pull claude --cjk --scenes all
-  tonenote pull linear --format native --dir ./tokens/linear
+  tonenote info tone
+  tonenote add button dialog tabs
+  tonenote init tone --agent cursor,claude --cjk
+  tonenote pull tone --format core --cjk
+  tonenote pull tone --format native --dir ./tokens/tone
   tonenote status
   tonenote update
 `;
 }
 
+/**
+ * @param {string} command
+ * @returns {string | null}
+ */
 export function formatCommandHelp(command) {
+  if (command === "add") {
+    return `Usage: tonenote add <component...> [options]
+
+Resolve one or more atomic Tone UI components against /r/tone/registry.json and print
+their verified per-component docs, npm dependencies, and ready-to-run shadcn install command.
+
+Options:
+  --origin <url>                 ToneNote origin URL (default: ${DEFAULT_ORIGIN})
+  --timeout <ms>                 Network request timeout in ms (default: ${DEFAULT_FETCH_TIMEOUT_MS})
+  --json                         Output resolved component metadata as JSON
+  -h, --help                     Show this help message
+
+Examples:
+  tonenote add button
+  tonenote add button dialog tabs --json
+`;
+  }
   if (command === "list") {
     return `Usage: tonenote list [options]
 
@@ -449,6 +581,7 @@ Options:
 
 const VALUE_FLAGS = new Set([
   "--origin",
+  "--timeout",
   "--kind",
   "--category",
   "--cluster",
@@ -460,11 +593,18 @@ const VALUE_FLAGS = new Set([
 ]);
 const BOOLEAN_FLAGS = new Set(["--json", "--cjk", "--force", "--help", "-h", "--version", "-v"]);
 
+/**
+ * @param {readonly string[]} argv
+ * @returns {{ command: string | undefined; args: string[]; options: ParsedCliOptions }}
+ */
 export function parseArgs(argv) {
+  /** @type {string[]} */
   const positionals = [];
+  /** @type {ParsedCliOptions} */
   const options = {
     origin: DEFAULT_ORIGIN,
     originExplicit: false,
+    timeoutMs: undefined,
     kind: undefined,
     category: undefined,
     cluster: undefined,
@@ -535,6 +675,14 @@ export function parseArgs(argv) {
       if (flag === "--origin") {
         options.origin = value.trim();
         options.originExplicit = true;
+      } else if (flag === "--timeout") {
+        const parsedMs = Number(value.trim());
+        if (!Number.isFinite(parsedMs) || parsedMs < 100 || !Number.isInteger(parsedMs)) {
+          throw new CliUsageError(
+            `Invalid --timeout "${value}". Expected an integer >= 100 (milliseconds).`
+          );
+        }
+        options.timeoutMs = parsedMs;
       } else if (flag === "--kind") {
         options.kind = value.trim().toLowerCase();
       } else if (flag === "--category") {
@@ -566,19 +714,69 @@ export function parseArgs(argv) {
   return { command, args, options };
 }
 
-async function fetchOrThrow(fetchFn, url, label) {
-  let response;
+/**
+ * @param {unknown} error
+ * @returns {boolean}
+ */
+function isTimeoutError(error) {
+  if (!error || typeof error !== "object") return false;
+  const name = "name" in error ? String(error.name) : "";
+  return name === "TimeoutError" || name === "AbortError";
+}
+
+/**
+ * @param {typeof globalThis.fetch} fetchFn
+ * @param {string} url
+ * @param {string} label
+ * @param {Record<string, string>} headers
+ * @param {number} [timeoutMs]
+ * @returns {Promise<Response>}
+ */
+async function fetchWithTimeout(
+  fetchFn,
+  url,
+  label,
+  headers,
+  timeoutMs = DEFAULT_FETCH_TIMEOUT_MS
+) {
+  const signal =
+    typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function"
+      ? AbortSignal.timeout(timeoutMs)
+      : undefined;
   try {
-    response = await fetchFn(url, {
-      headers: {
-        Accept: "*/*",
-        "User-Agent": "tonenote-cli",
-      },
+    return await fetchFn(url, {
+      headers,
+      ...(signal ? { signal } : {}),
     });
   } catch (error) {
+    if (isTimeoutError(error)) {
+      throw new CliRequestError(
+        `Request timed out after ${timeoutMs}ms fetching ${label} (${url}). Check your network or pass --timeout <ms>.`
+      );
+    }
     const detail = error instanceof Error ? error.message : String(error);
     throw new CliRequestError(`Network error fetching ${label} (${url}): ${detail}`);
   }
+}
+
+/**
+ * @param {typeof globalThis.fetch} fetchFn
+ * @param {string} url
+ * @param {string} label
+ * @param {number} [timeoutMs]
+ * @returns {Promise<Response>}
+ */
+async function fetchOrThrow(fetchFn, url, label, timeoutMs = DEFAULT_FETCH_TIMEOUT_MS) {
+  const response = await fetchWithTimeout(
+    fetchFn,
+    url,
+    label,
+    {
+      Accept: "*/*",
+      "User-Agent": "tonenote-cli",
+    },
+    timeoutMs
+  );
 
   if (!response.ok) {
     throw new CliRequestError(
@@ -589,8 +787,15 @@ async function fetchOrThrow(fetchFn, url, label) {
   return response;
 }
 
-async function fetchJson(fetchFn, url, label) {
-  const response = await fetchOrThrow(fetchFn, url, label);
+/**
+ * @param {typeof globalThis.fetch} fetchFn
+ * @param {string} url
+ * @param {string} label
+ * @param {number} [timeoutMs]
+ * @returns {Promise<any>}
+ */
+async function fetchJson(fetchFn, url, label, timeoutMs = DEFAULT_FETCH_TIMEOUT_MS) {
+  const response = await fetchOrThrow(fetchFn, url, label, timeoutMs);
   try {
     return await response.json();
   } catch (error) {
@@ -599,6 +804,10 @@ async function fetchJson(fetchFn, url, label) {
   }
 }
 
+/**
+ * @param {PackManifest[]} systems
+ * @returns {string}
+ */
 function formatSystemTable(systems) {
   const showCluster = systems.some((s) => Boolean(s.cluster));
   const headers = {
@@ -611,12 +820,12 @@ function formatSystemTable(systems) {
   };
 
   const rows = systems.map((s) => ({
-    slug: String(s.slug ?? ""),
-    name: truncateText(String(s.name?.en ?? s.slug ?? ""), 24),
-    kind: String(s.kind ?? "brand"),
-    mode: String(s.defaultMode ?? "light"),
-    category: String(s.category ?? ""),
-    cluster: String(s.cluster ?? "-"),
+    slug: s.slug ?? "",
+    name: truncateText(s.name?.en ?? s.slug ?? "", 24),
+    kind: s.kind ?? "brand",
+    mode: s.defaultMode ?? "light",
+    category: s.category ?? "",
+    cluster: s.cluster ?? "-",
   }));
 
   const widths = {
@@ -628,6 +837,7 @@ function formatSystemTable(systems) {
     cluster: Math.max(headers.cluster.length, ...rows.map((r) => r.cluster.length)),
   };
 
+  /** @param {{ slug: string; name: string; kind: string; mode: string; category: string; cluster: string }} r */
   const formatRow = (r) => {
     const cols = [
       r.slug.padEnd(widths.slug),
@@ -657,7 +867,12 @@ function formatSystemTable(systems) {
   return [formatRow(headers), separator, ...rows.map(formatRow)].join("\n");
 }
 
-function buildSystemsQueryUrl(origin, { q, kind, category, cluster, mode }) {
+/**
+ * @param {string} origin
+ * @param {{ q?: string; kind?: string; category?: string; cluster?: string; mode?: string }} [filters]
+ * @returns {string}
+ */
+function buildSystemsQueryUrl(origin, { q, kind, category, cluster, mode } = {}) {
   const url = new URL("/api/systems", origin);
   if (q) url.searchParams.set("q", q);
   if (kind && kind !== "all") url.searchParams.set("kind", kind);
@@ -667,7 +882,11 @@ function buildSystemsQueryUrl(origin, { q, kind, category, cluster, mode }) {
   return url.toString();
 }
 
-async function handleList({ options, fetchFn, stdout }) {
+/**
+ * @param {{ options: ParsedCliOptions; fetchFn: typeof globalThis.fetch; stdout: (text: string) => void; timeoutMs: number }} ctx
+ * @returns {Promise<number>}
+ */
+async function handleList({ options, fetchFn, stdout, timeoutMs }) {
   if (options.kind && !VALID_KINDS.has(options.kind)) {
     throw new CliUsageError(
       `Invalid --kind "${options.kind}". Expected one of: brand, theme, all.`
@@ -686,7 +905,7 @@ async function handleList({ options, fetchFn, stdout }) {
     mode: options.mode,
   });
 
-  const payload = await fetchJson(fetchFn, url, "design systems catalog");
+  const payload = await fetchJson(fetchFn, url, "design systems catalog", timeoutMs);
   if (options.json) {
     stdout(`${JSON.stringify(payload, null, 2)}\n`);
     return 0;
@@ -713,7 +932,11 @@ async function handleList({ options, fetchFn, stdout }) {
   return 0;
 }
 
-async function handleSearch({ args, options, fetchFn, stdout }) {
+/**
+ * @param {{ args: string[]; options: ParsedCliOptions; fetchFn: typeof globalThis.fetch; stdout: (text: string) => void; timeoutMs: number }} ctx
+ * @returns {Promise<number>}
+ */
+async function handleSearch({ args, options, fetchFn, stdout, timeoutMs }) {
   const query = args.join(" ").trim();
   if (!query) {
     throw new CliUsageError('Missing search query. Usage: tonenote search "<query>"');
@@ -737,7 +960,7 @@ async function handleSearch({ args, options, fetchFn, stdout }) {
     mode: options.mode,
   });
 
-  const payload = await fetchJson(fetchFn, url, `search "${query}"`);
+  const payload = await fetchJson(fetchFn, url, `search "${query}"`, timeoutMs);
   if (options.json) {
     stdout(`${JSON.stringify(payload, null, 2)}\n`);
     return 0;
@@ -755,7 +978,11 @@ async function handleSearch({ args, options, fetchFn, stdout }) {
   return 0;
 }
 
-async function handleInfo({ args, options, fetchFn, stdout }) {
+/**
+ * @param {{ args: string[]; options: ParsedCliOptions; fetchFn: typeof globalThis.fetch; stdout: (text: string) => void; timeoutMs: number }} ctx
+ * @returns {Promise<number>}
+ */
+async function handleInfo({ args, options, fetchFn, stdout, timeoutMs }) {
   if (args.length === 0) {
     throw new CliUsageError("Missing required <slug>. Usage: tonenote info <slug>");
   }
@@ -763,9 +990,10 @@ async function handleInfo({ args, options, fetchFn, stdout }) {
   const origin = normalizeOrigin(options.origin);
   const url = `${origin}/packs/${slug}/pack.json`;
 
+  /** @type {PackManifest} */
   let manifest;
   try {
-    manifest = await fetchJson(fetchFn, url, `manifest for "${slug}"`);
+    manifest = await fetchJson(fetchFn, url, `manifest for "${slug}"`, timeoutMs);
   } catch (error) {
     if (error instanceof CliRequestError && error.status === 404) {
       throw new CliRequestError(
@@ -793,8 +1021,8 @@ async function handleInfo({ args, options, fetchFn, stdout }) {
 
   const lines = [
     `${nameEn}${nameZh} (${slug})`,
-    manifest.tagline?.en ? `${manifest.tagline.en}` : "",
-    manifest.tagline?.zh ? `${manifest.tagline.zh}` : "",
+    manifest.tagline?.en ?? "",
+    manifest.tagline?.zh ?? "",
     "",
     `Kind:       ${manifest.kind ?? "brand"}`,
     `Category:   ${manifest.category ?? "unknown"}`,
@@ -817,6 +1045,16 @@ async function handleInfo({ args, options, fetchFn, stdout }) {
     }
   }
 
+  const toneRegistryLines =
+    slug === "tone"
+      ? [
+          `  npx shadcn@latest add ${origin}/r/tone/base.json ${origin}/r/tone/button.json`,
+          `  Registry Index:       ${origin}/r/tone/registry.json`,
+          `  Component Docs:       ${origin}/r/tone/docs/<name>.md`,
+          `  Resolve Components:   tonenote add button dialog`,
+        ]
+      : [];
+
   lines.push(
     "",
     "Pack Endpoints:",
@@ -838,6 +1076,7 @@ async function handleInfo({ args, options, fetchFn, stdout }) {
     "",
     "shadcn/ui Registry:",
     `  npx shadcn@latest add ${origin}/r/${slug}/theme.json`,
+    ...toneRegistryLines,
     "",
     "Quick Pull & Init:",
     `  tonenote init ${slug}`,
@@ -850,6 +1089,107 @@ async function handleInfo({ args, options, fetchFn, stdout }) {
   return 0;
 }
 
+/**
+ * @param {{ args: string[]; options: ParsedCliOptions; fetchFn: typeof globalThis.fetch; stdout: (text: string) => void; timeoutMs: number }} ctx
+ * @returns {Promise<number>}
+ */
+async function handleAdd({ args, options, fetchFn, stdout, timeoutMs }) {
+  if (args.length === 0) {
+    throw new CliUsageError(
+      "Missing component name(s). Usage: tonenote add <component...> (e.g. tonenote add button dialog)"
+    );
+  }
+
+  const origin = normalizeOrigin(options.origin);
+  const registryUrl = `${origin}/r/tone/registry.json`;
+  /** @type {{ items?: RegistryIndexItem[] }} */
+  const registry = await fetchJson(fetchFn, registryUrl, "Tone UI registry index", timeoutMs);
+  const allItems = Array.isArray(registry?.items) ? registry.items : [];
+  /** @type {Map<string, RegistryIndexItem>} */
+  const itemByName = new Map(allItems.map((item) => [item.name.toLowerCase(), item]));
+
+  /** @type {RegistryIndexItem[]} */
+  const resolvedItems = [];
+  /** @type {Set<string>} */
+  const seenNames = new Set();
+
+  for (const rawArg of args) {
+    const cleaned = validateSlug(rawArg);
+    const strippedTone = cleaned.startsWith("tone-") ? cleaned.slice(5) : cleaned;
+    const match = itemByName.get(cleaned) ?? itemByName.get(strippedTone);
+    if (!match) {
+      const suggestions = allItems
+        .map((item) => item.name)
+        .filter((name) => name.includes(strippedTone) || strippedTone.includes(name))
+        .slice(0, 6);
+      const hint =
+        suggestions.length > 0
+          ? ` Did you mean: ${suggestions.join(", ")}?`
+          : ` Inspect available items at ${registryUrl}.`;
+      throw new CliUsageError(`Unknown Tone UI registry component "${rawArg}".${hint}`);
+    }
+    if (!seenNames.has(match.name)) {
+      seenNames.add(match.name);
+      resolvedItems.push(match);
+    }
+  }
+
+  const registryUrls = resolvedItems.map((item) => `${origin}/r/tone/${item.name}.json`);
+  const docUrls = resolvedItems.map((item) => `${origin}/r/tone/docs/${item.name}.md`);
+  const npmDependencies = [
+    ...new Set(
+      resolvedItems.flatMap((item) => (Array.isArray(item.dependencies) ? item.dependencies : []))
+    ),
+  ].sort();
+  const shadcnCommand = `npx shadcn@latest add ${registryUrls.join(" ")}`;
+
+  if (options.json) {
+    stdout(
+      `${JSON.stringify(
+        {
+          slug: "tone",
+          origin,
+          registryUrl,
+          components: resolvedItems.map((item) => ({
+            name: item.name,
+            type: item.type ?? "registry:ui",
+            layer: item.meta?.layer ?? null,
+            registryUrl: `${origin}/r/tone/${item.name}.json`,
+            docUrl: `${origin}/r/tone/docs/${item.name}.md`,
+            dependencies: item.dependencies ?? [],
+          })),
+          npmDependencies,
+          shadcnCommand,
+        },
+        null,
+        2
+      )}\n`
+    );
+    return 0;
+  }
+
+  const lines = [
+    `Resolved ${resolvedItems.length} Tone UI registry item${resolvedItems.length === 1 ? "" : "s"}:`,
+    "",
+    ...resolvedItems.map((item) => {
+      const layer = item.meta?.layer ? ` (${item.meta.layer})` : "";
+      return `  ✓ ${item.name.padEnd(20)}${layer}  ${origin}/r/tone/docs/${item.name}.md`;
+    }),
+    ...(npmDependencies.length > 0 ? ["", `npm Dependencies: ${npmDependencies.join(", ")}`] : []),
+    "",
+    "Install with shadcn/ui CLI:",
+    `  ${shadcnCommand}`,
+    "",
+    `Docs: ${docUrls[0]}`,
+  ];
+  stdout(`${lines.join("\n")}\n`);
+  return 0;
+}
+
+/**
+ * @param {string} packDir
+ * @returns {Promise<{ lockPath: string; data: Partial<ToneNoteLockfile> } | null>}
+ */
 async function readLockfileOrNull(packDir) {
   const lockPath = path.join(packDir, LOCKFILE_NAME);
   let raw;
@@ -864,13 +1204,20 @@ async function readLockfileOrNull(packDir) {
   try {
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object") return null;
-    return { lockPath, data: parsed };
+    return { lockPath, data: /** @type {Partial<ToneNoteLockfile>} */ (parsed) };
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
     throw new CliUsageError(`Corrupted lockfile at "${lockPath}": ${detail}`);
   }
 }
 
+/**
+ * @param {string} targetDir
+ * @param {string} displayDir
+ * @param {boolean} force
+ * @param {string | null} [allowSameSlug]
+ * @returns {Promise<void>}
+ */
 async function ensureDirectoryWritable(targetDir, displayDir, force, allowSameSlug = null) {
   let info;
   try {
@@ -905,6 +1252,12 @@ async function ensureDirectoryWritable(targetDir, displayDir, force, allowSameSl
   );
 }
 
+/**
+ * @param {string} targetDir
+ * @param {string} relPath
+ * @param {string} content
+ * @returns {Promise<string>}
+ */
 async function writeFileAtomically(targetDir, relPath, content) {
   const safeRel = sanitizeRelativePath(relPath);
   const resolvedRoot = path.resolve(targetDir);
@@ -930,6 +1283,13 @@ async function writeFileAtomically(targetDir, relPath, content) {
   return finalPath;
 }
 
+/**
+ * @param {string} slug
+ * @param {string} displayDir
+ * @param {PullFormat} format
+ * @param {boolean} cjk
+ * @returns {string}
+ */
 function buildAgentNextStep(slug, displayDir, format, cjk) {
   const normalizedDir = toPosixDisplayPath(displayDir);
   if (format === "tailwind") {
@@ -1001,27 +1361,27 @@ function buildAgentNextStep(slug, displayDir, format, cjk) {
   ].join("\n");
 }
 
-async function fetchPackFileWithFallback({ fetchFn, origin, slug, filename, cjk }) {
+/**
+ * @param {{ fetchFn: typeof globalThis.fetch; origin: string; slug: string; filename: string; cjk: boolean; timeoutMs: number }} params
+ * @returns {Promise<FetchedPackFile>}
+ */
+async function fetchPackFileWithFallback({ fetchFn, origin, slug, filename, cjk, timeoutMs }) {
   const nativeSpec = Object.prototype.hasOwnProperty.call(NATIVE_FILE_SPECS, filename)
     ? NATIVE_FILE_SPECS[filename]
     : null;
 
   if (nativeSpec) {
     const primaryUrl = `${origin}/packs/${slug}/${nativeSpec.packPath}`;
-    let res;
-    try {
-      res = await fetchFn(primaryUrl, {
-        headers: {
-          Accept: "*/*",
-          "User-Agent": "tonenote-cli",
-        },
-      });
-    } catch (error) {
-      const detail = error instanceof Error ? error.message : String(error);
-      throw new CliRequestError(
-        `Network error fetching ${slug}/${filename} (${primaryUrl}): ${detail}`
-      );
-    }
+    const res = await fetchWithTimeout(
+      fetchFn,
+      primaryUrl,
+      `${slug}/${filename}`,
+      {
+        Accept: "*/*",
+        "User-Agent": "tonenote-cli",
+      },
+      timeoutMs
+    );
 
     if (res.ok) {
       const content = await res.text();
@@ -1036,7 +1396,12 @@ async function fetchPackFileWithFallback({ fetchFn, origin, slug, filename, cjk 
 
     if (res.status === 404 && slug === "tone") {
       const fallbackUrl = `${origin}${nativeSpec.toneFallbackPath}`;
-      const fallbackRes = await fetchOrThrow(fetchFn, fallbackUrl, `${slug}/${filename}`);
+      const fallbackRes = await fetchOrThrow(
+        fetchFn,
+        fallbackUrl,
+        `${slug}/${filename}`,
+        timeoutMs
+      );
       const content = await fallbackRes.text();
       return {
         name: filename,
@@ -1063,7 +1428,7 @@ async function fetchPackFileWithFallback({ fetchFn, origin, slug, filename, cjk 
   const query = cjk && isCjkAwarePackFile(filename) ? "?cjk=1" : "";
   const url = `${origin}/packs/${slug}/${filename}${query}`;
   try {
-    const res = await fetchOrThrow(fetchFn, url, `${slug}/${filename}`);
+    const res = await fetchOrThrow(fetchFn, url, `${slug}/${filename}`, timeoutMs);
     const content = await res.text();
     return {
       name: filename,
@@ -1083,7 +1448,12 @@ async function fetchPackFileWithFallback({ fetchFn, origin, slug, filename, cjk 
   }
 }
 
-async function resolveLiveContentHash({ fetchFn, origin, slug, etags }) {
+/**
+ * @param {{ fetchFn: typeof globalThis.fetch; origin: string; slug: string; etags: string[]; timeoutMs: number }} params
+ * @returns {Promise<string | null>}
+ */
+async function resolveLiveContentHash({ fetchFn, origin, slug, etags, timeoutMs }) {
+  /** @type {string | null} */
   let genericFallback = null;
   for (const rawEtag of etags) {
     const parsed = extractContentHashFromEtag(rawEtag);
@@ -1098,14 +1468,19 @@ async function resolveLiveContentHash({ fetchFn, origin, slug, etags }) {
 
   const apiUrl = buildSystemsQueryUrl(origin, { q: slug });
   try {
-    const res = await fetchFn(apiUrl, {
-      headers: {
+    const res = await fetchWithTimeout(
+      fetchFn,
+      apiUrl,
+      `content hash for "${slug}"`,
+      {
         Accept: "application/json",
         "User-Agent": "tonenote-cli",
       },
-    });
+      timeoutMs
+    );
     if (res.ok) {
       const headerParsed = extractContentHashFromEtag(res.headers?.get?.("etag") ?? null);
+      /** @type {{ contentHash?: string } | null} */
       const payload = await res.json().catch(() => null);
       if (payload && typeof payload.contentHash === "string" && payload.contentHash.trim()) {
         return payload.contentHash.trim();
@@ -1121,6 +1496,21 @@ async function resolveLiveContentHash({ fetchFn, origin, slug, etags }) {
   return genericFallback;
 }
 
+/**
+ * @param {{
+ *   slug: string;
+ *   origin: string;
+ *   targetDir: string;
+ *   displayDir: string;
+ *   format: PullFormat;
+ *   cjk: boolean;
+ *   scenesSpec: ScenesSpec;
+ *   force: boolean;
+ *   allowSameSlug?: string | null;
+ *   fetchFn: typeof globalThis.fetch;
+ *   timeoutMs: number;
+ * }} params
+ */
 async function pullPack({
   slug,
   origin,
@@ -1132,6 +1522,7 @@ async function pullPack({
   force,
   allowSameSlug = null,
   fetchFn,
+  timeoutMs,
 }) {
   await ensureDirectoryWritable(targetDir, displayDir, force, allowSameSlug);
 
@@ -1144,10 +1535,12 @@ async function pullPack({
         slug,
         filename,
         cjk,
+        timeoutMs,
       })
     )
   );
 
+  /** @type {FetchedPackFile[]} */
   const optionalFetched =
     format === "all"
       ? (
@@ -1155,12 +1548,16 @@ async function pullPack({
             OPTIONAL_ALL_FILES.map(async (filename) => {
               const url = `${origin}/packs/${slug}/${filename}`;
               try {
-                const res = await fetchFn(url, {
-                  headers: {
+                const res = await fetchWithTimeout(
+                  fetchFn,
+                  url,
+                  `${slug}/${filename}`,
+                  {
                     Accept: "*/*",
                     "User-Agent": "tonenote-cli",
                   },
-                });
+                  timeoutMs
+                );
                 if (!res.ok) return null;
                 const content = await res.text();
                 return {
@@ -1175,33 +1572,36 @@ async function pullPack({
               }
             })
           )
-        ).filter((item) => item !== null)
+        ).filter(/** @returns {item is FetchedPackFile} */ (item) => item !== null)
       : [];
 
+  /** @type {string[]} */
   const collectedEtags = [
     ...requiredFetched.map((f) => f.etag),
     ...optionalFetched.map((f) => f.etag),
-  ].filter(Boolean);
+  ].filter(/** @returns {etag is string} */ (etag) => Boolean(etag));
 
+  /** @type {PackManifest | null} */
   let manifest = null;
   const existingPackFile = requiredFetched.find((f) => f.name === "pack.json");
   if (existingPackFile) {
     try {
-      manifest = JSON.parse(existingPackFile.content);
+      manifest = /** @type {PackManifest} */ (JSON.parse(existingPackFile.content));
     } catch {
       manifest = null;
     }
   }
 
+  /** @type {FetchedPackFile[]} */
   let sceneFetched = [];
   if (scenesSpec.mode !== "none") {
     if (!manifest) {
       const packUrl = `${origin}/packs/${slug}/pack.json`;
       try {
-        const res = await fetchOrThrow(fetchFn, packUrl, `manifest for "${slug}"`);
+        const res = await fetchOrThrow(fetchFn, packUrl, `manifest for "${slug}"`, timeoutMs);
         const etag = res.headers?.get?.("etag") ?? null;
         if (etag) collectedEtags.push(etag);
-        manifest = await res.json();
+        manifest = /** @type {PackManifest} */ (await res.json());
       } catch (error) {
         if (error instanceof CliRequestError && error.status === 404) {
           throw new CliRequestError(
@@ -1214,13 +1614,14 @@ async function pullPack({
     }
 
     const rawScenes = Array.isArray(manifest?.scenes) ? manifest.scenes : [];
+    /** @type {Array<{ id: string; idLower: string; relPath: string; relPathLower: string; baseLower: string }>} */
     const availableScenes = [];
     for (const scene of rawScenes) {
       if (!scene || scene.id === "primitives" || scene.file === "primitives.tsx") {
         continue;
       }
       const relPath = resolveSafeScenePath(scene, slug);
-      const id = String(scene.id ?? path.posix.basename(relPath, ".tsx")).trim();
+      const id = (scene.id ?? path.posix.basename(relPath, ".tsx")).trim();
       availableScenes.push({
         id,
         idLower: id.toLowerCase(),
@@ -1230,10 +1631,12 @@ async function pullPack({
       });
     }
 
+    /** @type {typeof availableScenes} */
     let selectedScenes = [];
     if (scenesSpec.mode === "all") {
       selectedScenes = availableScenes;
     } else {
+      /** @type {Set<string>} */
       const seenPaths = new Set();
       for (const token of scenesSpec.requested) {
         const normalizedToken = token.replace(/^examples\//, "").replace(/\.tsx$/, "");
@@ -1268,7 +1671,7 @@ async function pullPack({
           );
         }
         const url = `${origin}/packs/${slug}/${scene.relPath}`;
-        const res = await fetchOrThrow(fetchFn, url, `${slug}/${scene.relPath}`);
+        const res = await fetchOrThrow(fetchFn, url, `${slug}/${scene.relPath}`, timeoutMs);
         const content = await res.text();
         const etag = res.headers?.get?.("etag") ?? null;
         if (etag) collectedEtags.push(etag);
@@ -1289,9 +1692,11 @@ async function pullPack({
     origin,
     slug,
     etags: collectedEtags,
+    timeoutMs,
   });
 
   await mkdir(targetDir, { recursive: true });
+  /** @type {WrittenPackFile[]} */
   const written = await Promise.all(
     fetchedFiles.map(async (file) => {
       const writtenPath = await writeFileAtomically(targetDir, file.name, file.content);
@@ -1304,6 +1709,7 @@ async function pullPack({
     })
   );
 
+  /** @type {ToneNoteLockfile} */
   const lockData = {
     schemaVersion: LOCKFILE_SCHEMA_VERSION,
     slug,
@@ -1341,13 +1747,18 @@ async function pullPack({
   };
 }
 
-async function handlePull({ args, options, fetchFn, cwd, stdout }) {
+/**
+ * @param {{ args: string[]; options: ParsedCliOptions; fetchFn: typeof globalThis.fetch; cwd: string; stdout: (text: string) => void; timeoutMs: number }} ctx
+ * @returns {Promise<number>}
+ */
+async function handlePull({ args, options, fetchFn, cwd, stdout, timeoutMs }) {
   if (args.length === 0) {
     throw new CliUsageError("Missing required <slug>. Usage: tonenote pull <slug>");
   }
   const slug = validateSlug(args[0]);
-  validateFormat(options.format);
-  const scenesSpec = parseScenesSpec(options.scenes, options.format, options.scenesExplicit);
+  const format = options.format;
+  validateFormat(format);
+  const scenesSpec = parseScenesSpec(options.scenes, format, options.scenesExplicit);
 
   const origin = normalizeOrigin(options.origin);
   const displayDir = options.dir ?? path.join(".tonenote", slug);
@@ -1358,11 +1769,12 @@ async function handlePull({ args, options, fetchFn, cwd, stdout }) {
     origin,
     targetDir,
     displayDir,
-    format: options.format,
+    format,
     cjk: options.cjk,
     scenesSpec,
     force: options.force,
     fetchFn,
+    timeoutMs,
   });
 
   if (options.json) {
@@ -1408,6 +1820,12 @@ async function handlePull({ args, options, fetchFn, cwd, stdout }) {
   return 0;
 }
 
+/**
+ * @param {string | null | undefined} existingContent
+ * @param {string} innerBlock
+ * @param {UpsertMarkerBlockOptions} [options]
+ * @returns {string}
+ */
 export function upsertMarkerBlock(existingContent, innerBlock, options = {}) {
   const defaultHeader = options.defaultHeader ?? "";
   const fileLabel = options.fileLabel ?? "file";
@@ -1439,9 +1857,15 @@ export function upsertMarkerBlock(existingContent, innerBlock, options = {}) {
   return `${trimmedEnd}\n\n${wrapped}\n`;
 }
 
+/**
+ * @param {string} cwd
+ * @param {string | null | undefined} rawAgent
+ * @param {boolean} explicit
+ * @returns {Promise<AgentTarget[]>}
+ */
 async function resolveAgentTargets(cwd, rawAgent, explicit) {
   if (explicit) {
-    const tokens = String(rawAgent ?? "")
+    const tokens = (rawAgent ?? "")
       .split(",")
       .map((item) => item.trim().toLowerCase())
       .filter(Boolean);
@@ -1458,11 +1882,12 @@ async function resolveAgentTargets(cwd, rawAgent, explicit) {
       }
     }
     if (tokens.includes("all")) {
-      return [...ALL_AGENT_TARGETS];
+      return /** @type {AgentTarget[]} */ ([...ALL_AGENT_TARGETS]);
     }
-    return [...new Set(tokens)];
+    return /** @type {AgentTarget[]} */ ([...new Set(tokens)]);
   }
 
+  /** @type {AgentTarget[]} */
   const detected = [];
   if (await pathExists(path.join(cwd, ".cursor"))) {
     detected.push("cursor");
@@ -1486,9 +1911,15 @@ async function resolveAgentTargets(cwd, rawAgent, explicit) {
     detected.push("windsurf");
   }
 
-  return detected.length > 0 ? detected : [...DEFAULT_AGENT_FALLBACK];
+  return detected.length > 0
+    ? detected
+    : /** @type {AgentTarget[]} */ ([...DEFAULT_AGENT_FALLBACK]);
 }
 
+/**
+ * @param {{ slug: string; displayName: string; packRelDir: string; origin: string; cjk: boolean; pulledFiles: string[] }} params
+ * @returns {string}
+ */
 function buildAgentGuidanceBlock({ slug, displayName, packRelDir, origin, cjk, pulledFiles }) {
   const hasSkill = pulledFiles.includes("SKILL.md");
   const hasDesign = pulledFiles.includes("DESIGN.md");
@@ -1552,6 +1983,13 @@ function buildAgentGuidanceBlock({ slug, displayName, packRelDir, origin, cjk, p
   ].join("\n");
 }
 
+/**
+ * @param {string} agent
+ * @param {string} slug
+ * @param {string} displayName
+ * @param {string} packRelDir
+ * @returns {{ relPath: string; defaultHeader: string }}
+ */
 function getAgentFileSpec(agent, slug, displayName, packRelDir) {
   if (agent === "cursor") {
     return {
@@ -1591,6 +2029,19 @@ function getAgentFileSpec(agent, slug, displayName, packRelDir) {
   throw new CliUsageError(`Unsupported agent target "${agent}".`);
 }
 
+/**
+ * @param {{
+ *   cwd: string;
+ *   agent: AgentTarget;
+ *   slug: string;
+ *   displayName: string;
+ *   packRelDir: string;
+ *   origin: string;
+ *   cjk: boolean;
+ *   pulledFiles: string[];
+ * }} params
+ * @returns {Promise<{ agent: AgentTarget; file: string; path: string; action: "created" | "updated" | "unchanged" }>}
+ */
 async function writeAgentIntegration({
   cwd,
   agent,
@@ -1643,13 +2094,18 @@ async function writeAgentIntegration({
   };
 }
 
-async function handleInit({ args, options, fetchFn, cwd, stdout }) {
+/**
+ * @param {{ args: string[]; options: ParsedCliOptions; fetchFn: typeof globalThis.fetch; cwd: string; stdout: (text: string) => void; timeoutMs: number }} ctx
+ * @returns {Promise<number>}
+ */
+async function handleInit({ args, options, fetchFn, cwd, stdout, timeoutMs }) {
   if (args.length === 0) {
     throw new CliUsageError("Missing required <slug>. Usage: tonenote init <slug>");
   }
   const slug = validateSlug(args[0]);
-  validateFormat(options.format);
-  const scenesSpec = parseScenesSpec(options.scenes, options.format, options.scenesExplicit);
+  const format = options.format;
+  validateFormat(format);
+  const scenesSpec = parseScenesSpec(options.scenes, format, options.scenesExplicit);
   const agents = await resolveAgentTargets(cwd, options.agent, options.agentExplicit);
 
   const origin = normalizeOrigin(options.origin);
@@ -1661,15 +2117,16 @@ async function handleInit({ args, options, fetchFn, cwd, stdout }) {
     origin,
     targetDir,
     displayDir,
-    format: options.format,
+    format,
     cjk: options.cjk,
     scenesSpec,
     force: options.force,
     allowSameSlug: slug,
     fetchFn,
+    timeoutMs,
   });
 
-  const displayName = String(pullResult.manifest?.name?.en ?? slug);
+  const displayName = pullResult.manifest?.name?.en ?? slug;
   const packRelDir = toPosixDisplayPath(displayDir);
   const pulledFiles = pullResult.files.map((f) => f.name);
 
@@ -1725,6 +2182,11 @@ async function handleInit({ args, options, fetchFn, cwd, stdout }) {
   return 0;
 }
 
+/**
+ * @param {string} cwd
+ * @param {string | null | undefined} dirOption
+ * @returns {Promise<Array<{ dir: string; displayDir: string; lockPath: string; lock: Partial<ToneNoteLockfile> }>>}
+ */
 async function discoverLockfiles(cwd, dirOption) {
   const baseRel = dirOption ?? ".tonenote";
   const basePath = path.resolve(cwd, baseRel);
@@ -1772,7 +2234,7 @@ async function discoverLockfiles(cwd, dirOption) {
   }
 
   found.sort((a, b) => {
-    const slugCmp = String(a.lock.slug ?? "").localeCompare(String(b.lock.slug ?? ""));
+    const slugCmp = (a.lock.slug ?? "").localeCompare(b.lock.slug ?? "");
     if (slugCmp !== 0) return slugCmp;
     return a.displayDir.localeCompare(b.displayDir);
   });
@@ -1780,6 +2242,10 @@ async function discoverLockfiles(cwd, dirOption) {
   return found;
 }
 
+/**
+ * @param {Array<{ slug: string; status: string; format: string; cjk: boolean; localHash: string | null; remoteHash: string | null; displayDir: string }>} rows
+ * @returns {string}
+ */
 function formatStatusTable(rows) {
   const headers = {
     slug: "SLUG",
@@ -1808,6 +2274,7 @@ function formatStatusTable(rows) {
     dir: Math.max(headers.dir.length, ...displayRows.map((r) => r.dir.length)),
   };
 
+  /** @param {{ slug: string; status: string; format: string; localHash: string; remoteHash: string; dir: string }} r */
   const formatRow = (r) =>
     [
       r.slug.padEnd(widths.slug),
@@ -1830,7 +2297,11 @@ function formatStatusTable(rows) {
   return [formatRow(headers), separator, ...displayRows.map(formatRow)].join("\n");
 }
 
-async function handleStatus({ args, options, fetchFn, cwd, stdout }) {
+/**
+ * @param {{ args: string[]; options: ParsedCliOptions; fetchFn: typeof globalThis.fetch; cwd: string; stdout: (text: string) => void; timeoutMs: number }} ctx
+ * @returns {Promise<number>}
+ */
+async function handleStatus({ args, options, fetchFn, cwd, stdout, timeoutMs }) {
   const slugFilter = args.length > 0 ? validateSlug(args[0]) : null;
   const discovered = await discoverLockfiles(cwd, options.dir);
   const targets = slugFilter
@@ -1874,11 +2345,13 @@ async function handleStatus({ args, options, fetchFn, cwd, stdout }) {
     ),
   ];
 
+  /** @type {Map<string, { remoteHash: string | null; slugs: Set<string> | null }>} */
   const liveByOrigin = new Map();
   await Promise.all(
     uniqueOrigins.map(async (origin) => {
       const url = buildSystemsQueryUrl(origin, {});
-      const res = await fetchOrThrow(fetchFn, url, `live catalog at ${origin}`);
+      const res = await fetchOrThrow(fetchFn, url, `live catalog at ${origin}`, timeoutMs);
+      /** @type {{ contentHash?: string; systems?: Array<{ slug: string }> }} */
       let payload;
       try {
         payload = await res.json();
@@ -1899,7 +2372,7 @@ async function handleStatus({ args, options, fetchFn, cwd, stdout }) {
   );
 
   const packs = targets.map((entry) => {
-    const slug = String(entry.lock.slug ?? "");
+    const slug = entry.lock.slug ?? "";
     const origin = originOverride ?? normalizeOrigin(entry.lock.origin || DEFAULT_ORIGIN);
     const live = liveByOrigin.get(origin) ?? { remoteHash: null, slugs: null };
     const localHash =
@@ -1920,9 +2393,9 @@ async function handleStatus({ args, options, fetchFn, cwd, stdout }) {
       dir: entry.dir,
       displayDir: entry.displayDir,
       origin,
-      format: String(entry.lock.format ?? "all"),
+      format: entry.lock.format ?? "all",
       cjk: Boolean(entry.lock.cjk),
-      scenes: String(entry.lock.scenes ?? "all"),
+      scenes: entry.lock.scenes ?? "all",
       pulledAt: entry.lock.pulledAt ?? null,
       localHash,
       remoteHash,
@@ -1961,7 +2434,11 @@ async function handleStatus({ args, options, fetchFn, cwd, stdout }) {
   return 0;
 }
 
-async function handleUpdate({ args, options, fetchFn, cwd, stdout }) {
+/**
+ * @param {{ args: string[]; options: ParsedCliOptions; fetchFn: typeof globalThis.fetch; cwd: string; stdout: (text: string) => void; timeoutMs: number }} ctx
+ * @returns {Promise<number>}
+ */
+async function handleUpdate({ args, options, fetchFn, cwd, stdout, timeoutMs }) {
   const slugFilter = args.length > 0 ? validateSlug(args[0]) : null;
   if (options.formatExplicit) {
     validateFormat(options.format);
@@ -1989,17 +2466,17 @@ async function handleUpdate({ args, options, fetchFn, cwd, stdout }) {
 
   const updated = [];
   for (const entry of targets) {
-    const slug = validateSlug(String(entry.lock.slug ?? ""));
+    const slug = validateSlug(entry.lock.slug ?? "");
     const origin = options.originExplicit
       ? normalizeOrigin(options.origin)
       : normalizeOrigin(entry.lock.origin || DEFAULT_ORIGIN);
-    const format = options.formatExplicit ? options.format : String(entry.lock.format || "all");
+    const format = options.formatExplicit ? options.format : entry.lock.format || "all";
     validateFormat(format);
     const cjk = options.cjk ? true : Boolean(entry.lock.cjk);
     const recordedScenes = entry.lock.scenes;
     const scenesSpec = options.scenesExplicit
       ? parseScenesSpec(options.scenes, format, true)
-      : parseScenesSpec(recordedScenes, format, recordedScenes !== undefined);
+      : parseScenesSpec(recordedScenes ?? null, format, recordedScenes !== undefined);
 
     const previousHash =
       typeof entry.lock.contentHash === "string" && entry.lock.contentHash.trim()
@@ -2016,6 +2493,7 @@ async function handleUpdate({ args, options, fetchFn, cwd, stdout }) {
       scenesSpec,
       force: true,
       fetchFn,
+      timeoutMs,
     });
 
     updated.push({
@@ -2073,6 +2551,11 @@ async function handleUpdate({ args, options, fetchFn, cwd, stdout }) {
   return 0;
 }
 
+/**
+ * @param {string[]} argv
+ * @param {CliRuntime} [runtime]
+ * @returns {Promise<number>}
+ */
 export async function runCli(argv, runtime = {}) {
   const fetchFn = runtime.fetch ?? globalThis.fetch;
   const cwd = runtime.cwd ?? process.cwd();
@@ -2087,6 +2570,7 @@ export async function runCli(argv, runtime = {}) {
   try {
     const parsed = parseArgs(argv);
     const { command, args, options } = parsed;
+    const timeoutMs = options.timeoutMs ?? runtime.timeoutMs ?? DEFAULT_FETCH_TIMEOUT_MS;
 
     if (options.version && !command) {
       const version = await resolvePackageVersion(runtime.version);
@@ -2119,25 +2603,28 @@ export async function runCli(argv, runtime = {}) {
     }
 
     if (command === "list") {
-      return await handleList({ options, fetchFn, stdout });
+      return await handleList({ options, fetchFn, stdout, timeoutMs });
     }
     if (command === "search") {
-      return await handleSearch({ args, options, fetchFn, stdout });
+      return await handleSearch({ args, options, fetchFn, stdout, timeoutMs });
     }
     if (command === "info") {
-      return await handleInfo({ args, options, fetchFn, stdout });
+      return await handleInfo({ args, options, fetchFn, stdout, timeoutMs });
+    }
+    if (command === "add") {
+      return await handleAdd({ args, options, fetchFn, stdout, timeoutMs });
     }
     if (command === "pull") {
-      return await handlePull({ args, options, fetchFn, cwd, stdout });
+      return await handlePull({ args, options, fetchFn, cwd, stdout, timeoutMs });
     }
     if (command === "init") {
-      return await handleInit({ args, options, fetchFn, cwd, stdout });
+      return await handleInit({ args, options, fetchFn, cwd, stdout, timeoutMs });
     }
     if (command === "status") {
-      return await handleStatus({ args, options, fetchFn, cwd, stdout });
+      return await handleStatus({ args, options, fetchFn, cwd, stdout, timeoutMs });
     }
     if (command === "update") {
-      return await handleUpdate({ args, options, fetchFn, cwd, stdout });
+      return await handleUpdate({ args, options, fetchFn, cwd, stdout, timeoutMs });
     }
 
     stderr(`Error: Unknown command "${command}". Run "tonenote --help" for usage.\n`);

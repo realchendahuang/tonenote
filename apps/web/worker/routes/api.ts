@@ -53,7 +53,11 @@ function handleSystemsCatalog(c: AppContext) {
           swatches: s.swatches,
           signatureTraits: s.signatureTraits,
           scenes: s.scenes,
-          pageUrl: `${origin}/zh/${s.kind === "theme" ? "themes" : "brands"}/${s.slug}`,
+          pageUrl:
+            s.slug === "tone"
+              ? `${origin}/zh/system`
+              : `${origin}/zh/${s.kind === "theme" ? "themes" : "brands"}/${s.slug}`,
+          ...(s.slug === "tone" ? { enPageUrl: `${origin}/en/system` } : {}),
           endpoints: {
             packJson: `${origin}/packs/${s.slug}/pack.json`,
             skillMd: `${origin}/packs/${s.slug}/SKILL.md`,
