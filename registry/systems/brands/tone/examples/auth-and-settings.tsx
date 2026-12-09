@@ -35,7 +35,6 @@ import {
   ToneCopyButton,
   ToneFontSizeControl,
   type ToneFontSizeStep,
-  ToneGlass,
   ToneHoverHighlight,
   ToneIconTrash,
   ToneInput,
@@ -53,7 +52,6 @@ import {
   ToneStatefulButton,
   type ToneStatefulButtonStatus,
   ToneSwitch,
-  ToneTabs,
   ToneTagInput,
   ToneTextarea,
   ToneToaster,
@@ -335,6 +333,8 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
 
           <ToneSegmentedControl<"auth" | "settings">
             size="sm"
+            surface="default"
+            rounded="default"
             value={pageView}
             onChange={setPageView}
             ariaLabel={isZh ? "切换登录或设置视图" : "Switch auth or settings view"}
@@ -356,107 +356,82 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
 
       <ToneTransitionPanel activeKey={pageView} direction={pageView === "settings" ? 1 : -1}>
         {pageView === "auth" ? (
-          /* Split-Screen Flagship Auth View — Restrained Obsidian Contours + Cool-White Specular Beam */
+          /* Clean Split-Screen Auth View — Calm Radix Sand Architectural Surface + Unified Continuous Geometry */
           <div className="grid min-h-[540px] grid-cols-1 @4xl:grid-cols-12">
-            {/* Left Architectural Obsidian Hairline Canvas */}
-            <aside
-              data-tone-mode="dark"
-              data-theme="dark"
-              data-tone-liquid-stage=""
-              className="dark relative hidden flex-col justify-between overflow-hidden border-r border-[var(--tone-rail)] bg-[var(--tone-bg)] p-8 text-[var(--tone-ink)] @4xl:col-span-5 @4xl:flex @5xl:p-9"
-            >
-              <div
-                aria-hidden="true"
-                className="tone-optical-grid pointer-events-none absolute inset-0"
-              />
-              <svg
-                viewBox="0 0 420 560"
-                fill="none"
-                preserveAspectRatio="xMidYMid slice"
-                className="pointer-events-none absolute inset-0 h-full w-full"
-                aria-hidden="true"
-              >
-                <defs>
-                  <linearGradient id="tn-auth-column" x1="0" y1="0" x2="1" y2="0.8">
-                    <stop offset="0%" stopColor="var(--tone-ink)" stopOpacity="0" />
-                    <stop offset="50%" stopColor="var(--tone-ink)" stopOpacity="0.09" />
-                    <stop offset="100%" stopColor="var(--tone-ink)" stopOpacity="0" />
-                  </linearGradient>
-                </defs>
-                {/* Crisp architectural elevation contours */}
-                <polygon points="40,560 250,0 350,0 140,560" fill="url(#tn-auth-column)" />
-                <g stroke="var(--tone-ink)" strokeOpacity="0.1" strokeWidth="1">
-                  <circle cx="310" cy="360" r="96" />
-                  <circle cx="310" cy="360" r="168" strokeOpacity="0.06" />
-                  <circle cx="310" cy="360" r="244" strokeOpacity="0.04" />
-                  <line x1="250" y1="0" x2="40" y2="560" strokeOpacity="0.14" />
-                </g>
-                <circle cx="310" cy="360" r="3" fill="var(--tone-control-accent)" />
-              </svg>
-
-              <div className="relative z-10 flex items-center gap-2.5">
+            {/* Left Calm Radix Sand Brand Surface (Adapts Natively to Light & Dark) */}
+            <aside className="hidden flex-col justify-between border-r border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-8 text-[var(--tone-ink)] @4xl:col-span-5 @4xl:flex @5xl:p-10">
+              <div className="flex items-center gap-2.5">
                 <ToneMark className="h-6 w-6" />
-                <span className="text-sm font-semibold tracking-[-0.015em]">Lumen Identity</span>
+                <span className="text-sm font-semibold tracking-[-0.015em]">Tone Studio</span>
               </div>
 
-              <div className="relative z-10 space-y-5">
-                <h2 className="text-2xl leading-tight font-semibold tracking-[-0.03em] text-[var(--tone-ink)]">
-                  {isZh ? "无密码硬件级工程访问" : "Hardware-backed passwordless access"}
+              <div className="space-y-6">
+                <h2 className="tone-display-heading text-2xl leading-[1.2] font-semibold tracking-[-0.03em] text-[var(--tone-ink)]">
+                  {isZh ? "统一团队身份与工作区访问" : "Unified identity for every workspace"}
                 </h2>
 
-                {/* Sculptural Frosted Liquid Glass Session Card */}
-                <ToneGlass
-                  preset="card"
-                  tone="dark"
-                  className="space-y-3 rounded-[24px] p-4"
-                >
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-[var(--tone-ink)]">
-                      {isZh ? "安全与会话状态" : "Security Posture"}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--tone-accent-ink)]">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--tone-control-accent)]" />
-                      WebAuthn
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2 border-t border-[var(--tone-border)] pt-3 font-mono text-[11px]">
-                    <div>
-                      <div className="text-[var(--tone-ink-faint)]">MFA</div>
-                      <div className="mt-0.5 font-semibold text-[var(--tone-ink)]">Passkey</div>
+                <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
+                  {[
+                    {
+                      label: isZh ? "通行密钥登录" : "Hardware Passkeys",
+                      meta: "WebAuthn · FIDO2",
+                      accent: true,
+                    },
+                    {
+                      label: isZh ? "组织单点登录" : "Enterprise SSO",
+                      meta: "SAML 2.0 · OIDC",
+                      accent: false,
+                    },
+                    {
+                      label: isZh ? "设备与会话审计" : "Session Audit",
+                      meta: "TLS 1.3 · SOC2",
+                      accent: false,
+                    },
+                  ].map((row) => (
+                    <div
+                      key={row.meta}
+                      className="flex items-center justify-between gap-3 px-4 py-3 text-xs"
+                    >
+                      <span className="inline-flex items-center gap-2 font-medium text-[var(--tone-ink)]">
+                        <span
+                          className={[
+                            "h-1.5 w-1.5 rounded-full",
+                            row.accent ? "bg-[var(--tone-accent)]" : "bg-[var(--tone-border-strong)]",
+                          ].join(" ")}
+                        />
+                        <span>{row.label}</span>
+                      </span>
+                      <span className="font-mono text-[11px] text-[var(--tone-ink-muted)]">
+                        {row.meta}
+                      </span>
                     </div>
-                    <div>
-                      <div className="text-[var(--tone-ink-faint)]">Verify</div>
-                      <div className="tone-tabular mt-0.5 font-semibold text-[var(--tone-ink)]">18ms</div>
-                    </div>
-                    <div>
-                      <div className="text-[var(--tone-ink-faint)]">Sessions</div>
-                      <div className="tone-tabular mt-0.5 font-semibold text-[var(--tone-ink)]">4 Active</div>
-                    </div>
-                  </div>
-                </ToneGlass>
+                  ))}
+                </div>
               </div>
 
-              <div className="relative z-10 flex items-center justify-between font-mono text-[11px] text-[var(--tone-ink-faint)]">
-                <span>FIDO2 · SOC2</span>
-                <span>TLS 1.3</span>
+              <div className="flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-4 font-mono text-[11px] text-[var(--tone-ink-faint)]">
+                <span>Tone Identity</span>
+                <span>toneui.dev</span>
               </div>
             </aside>
 
             {/* Right Clean Centered Auth Form */}
-            <section className="flex flex-col items-center justify-center bg-[var(--tone-bg)] px-5 py-8 @4xl:col-span-7 @4xl:px-10">
-              <div className="w-full max-w-[388px] space-y-6">
+            <section className="flex flex-col items-center justify-center bg-[var(--tone-bg)] px-5 py-10 @4xl:col-span-7 @4xl:px-10">
+              <div className="w-full max-w-[380px] space-y-6">
                 <div className="space-y-2 text-center @4xl:text-left">
                   <div className="inline-flex @4xl:hidden">
                     <ToneMark className="h-8 w-8" />
                   </div>
                   <h1 className="text-2xl font-semibold tracking-[-0.025em] text-[var(--tone-ink)]">
-                    {isZh ? "登录工作区" : "Sign in to Workspace"}
+                    {isZh ? "登录工作区" : "Sign in to Tone"}
                   </h1>
                 </div>
 
-                <ToneTabs<AuthMethod>
-                  variant="segmented"
+                <ToneSegmentedControl<AuthMethod>
                   size="sm"
+                  surface="default"
+                  rounded="default"
+                  fullWidth
                   ariaLabel={isZh ? "登录方式" : "Sign-in method"}
                   value={authMethod}
                   onChange={(next) => {
@@ -464,7 +439,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                     setEmailError(null);
                     setOtpError(false);
                   }}
-                  items={[
+                  options={[
                     {
                       value: "passkey",
                       label: isZh ? "通行密钥" : "Passkey",
@@ -496,6 +471,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                       onClear={() => setEmail("")}
                       error={emailError}
                       placeholder="name@company.dev"
+                      className="rounded-[var(--tone-radius-md)]"
                       onChange={(e) => {
                         setEmail(e.target.value);
                         if (emailError) setEmailError(null);
@@ -728,6 +704,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                             value={displayName}
                             clearable
                             onClear={() => setDisplayName("")}
+                            className="rounded-[var(--tone-radius-md)]"
                             onChange={(e) => setDisplayName(e.target.value)}
                           />
                         </div>
@@ -739,6 +716,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                             id="tone-acc-handle"
                             value={handle}
                             leadingIcon={<AtSign size={13} />}
+                            className="rounded-[var(--tone-radius-md)]"
                             onChange={(e) => setHandle(e.target.value)}
                           />
                         </div>
@@ -752,6 +730,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                           value={role}
                           onValueChange={setRole}
                           ariaLabel={isZh ? "所属职能" : "Team role"}
+                          className="[&_button]:rounded-[var(--tone-radius-md)]"
                           options={[
                             { value: "engineering", label: isZh ? "产品工程" : "Product Engineering" },
                             { value: "design", label: isZh ? "设计系统" : "Design Systems" },
@@ -804,6 +783,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                           <ToneInput
                             value={newKeyName}
                             onChange={(e) => setNewKeyName(e.target.value)}
+                            className="rounded-[var(--tone-radius-md)]"
                             placeholder={isZh ? "输入密钥用途名称，如 Edge CI..." : "Key name, e.g. Edge CI..."}
                           />
                         </div>
@@ -893,6 +873,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                             type="email"
                             value={inviteEmail}
                             onChange={(e) => setInviteEmail(e.target.value)}
+                            className="rounded-[var(--tone-radius-md)]"
                             placeholder={isZh ? "colleague@company.dev" : "colleague@company.dev"}
                           />
                         </div>
@@ -921,6 +902,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                               <ToneSelect
                                 size="sm"
                                 value={m.role}
+                                className="[&_button]:rounded-[var(--tone-radius-md)]"
                                 onValueChange={(nextRole) => {
                                   setMembers((prev) =>
                                     prev.map((item) =>

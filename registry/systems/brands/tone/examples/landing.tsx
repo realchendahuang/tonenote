@@ -9,7 +9,6 @@ import {
   Rocket,
   Server,
   SlidersHorizontal,
-  Sparkles,
   Terminal,
 } from "lucide-react";
 import * as React from "react";
@@ -31,7 +30,6 @@ import {
   ToneIconArrowRight,
   ToneIconBell,
   ToneIconLayers,
-  ToneGlass,
   ToneIconSearch,
   ToneIconTerminal,
   ToneKbd,
@@ -345,7 +343,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
 
           <div className="flex items-center gap-2">
             <ToneButton
-              variant="glass"
+              variant="outline"
               size="sm"
               onClick={() => {
                 setCmdSource("pointer");
@@ -364,23 +362,30 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                 cliRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" })
               }
             >
-              {isZh ? "开始创作" : "Start Studio"}
+              {isZh ? "开始使用" : "Get Started"}
             </ToneButton>
           </div>
         </div>
       </ToneScrollHeader>
 
       <main className="flex flex-1 flex-col">
-        {/* Flagship Hero + Restrained Architectural Stage (Fits Entirely Above the Fold) */}
-        <section className="relative border-b border-[var(--tone-border)] px-5 pt-7 pb-10 @3xl:px-8 @3xl:pt-9 @3xl:pb-12">
-          <div className="relative mx-auto max-w-6xl space-y-6">
+        {/* Flagship Architectural Hero + Product Interface Showcase */}
+        <section className="relative border-b border-[var(--tone-border)] bg-[var(--tone-bg)] px-5 pt-10 pb-12 @3xl:px-8 @3xl:pt-14 @3xl:pb-16">
+          <div className="relative mx-auto max-w-6xl space-y-8 @3xl:space-y-10">
             {/* Compact Centered Flagship Headline */}
-            <div className="mx-auto max-w-2xl space-y-4 text-center">
-              <h1 className="tone-display-heading text-balance text-3xl font-semibold tracking-[-0.03em] text-[var(--tone-ink)] @2xl:text-[42px] @2xl:leading-[1.12]">
-              {isZh ? "统一多产品的设计与交付工作台" : "One workspace for design systems and delivery"}
+            <div className="mx-auto max-w-2xl space-y-5 text-center">
+              <div className="inline-flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-1 text-xs font-medium text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--tone-accent)]" />
+                <span className="font-mono text-[11px] text-[var(--tone-ink-muted)]">tone@4.0</span>
+                <span className="text-[var(--tone-border-strong)]">/</span>
+                <span>{isZh ? "Radix Sand · Apple G²" : "Radix Sand · Apple G²"}</span>
+              </div>
+
+              <h1 className="tone-display-heading text-balance text-3xl font-semibold tracking-[-0.03em] text-[var(--tone-ink)] @2xl:text-[44px] @2xl:leading-[1.12]">
+                {isZh ? "统一多产品的设计与交付工作台" : "One workspace for design systems and delivery"}
               </h1>
 
-              <div className="flex flex-wrap items-center justify-center gap-2.5 pt-0.5">
+              <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
                 <ToneButton
                   variant="primary"
                   size="md"
@@ -405,154 +410,123 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
               </div>
             </div>
 
-            {/* Layered Architectural Stage: Flat Neutral Frame + Obsidian Hairline Grid + Real Liquid Glass Islands */}
-            <div className="tone-stage rounded-[24px] border border-[var(--tone-rail)] p-1.5 @3xl:p-2.5">
-              <div className="overflow-hidden rounded-[20px] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
-                {/* Crisp Architectural Obsidian Light-Field Viewport (Zero Pastel Fog, Pure Hairline Grid) */}
-                <div
-                  data-tone-mode="dark"
-                  data-theme="dark"
-                  data-tone-liquid-stage=""
-                  className="dark relative h-[206px] w-full overflow-hidden border-b border-[var(--tone-rail)] bg-[var(--tone-bg)] @3xl:h-[224px]"
-                >
-                  <div
-                    aria-hidden="true"
-                    className="tone-optical-grid pointer-events-none absolute inset-0"
-                  />
-                  <svg
-                    viewBox="0 0 1120 260"
-                    fill="none"
-                    preserveAspectRatio="xMidYMid slice"
-                    className="pointer-events-none absolute inset-0 h-full w-full"
-                    aria-hidden="true"
-                  >
-                    <defs>
-                      <linearGradient id="tn-land-sheen" x1="0" y1="0" x2="1" y2="0.6">
-                        <stop offset="0%" stopColor="var(--tone-ink)" stopOpacity="0.02" />
-                        <stop offset="50%" stopColor="var(--tone-ink)" stopOpacity="0.1" />
-                        <stop offset="100%" stopColor="var(--tone-ink)" stopOpacity="0.01" />
-                      </linearGradient>
-                    </defs>
+            {/* Restrained Architectural Product Frame (Adapts Seamlessly to Light Sand & Dark Obsidian) */}
+            <div className="rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-stage)] p-2 @3xl:p-2.5">
+              <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-card)]">
+                {/* Product Toolbar */}
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 py-2.5">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <ToneMark className="h-4 w-4 shrink-0" />
+                    <span className="truncate font-mono text-xs font-medium text-[var(--tone-ink)]">
+                      tone-design / main
+                    </span>
+                    <ToneBadge variant="plain" dot tone={canaryLive ? "success" : "neutral"}>
+                      {canaryLive ? (isZh ? "实时同步" : "Live") : isZh ? "批量模式" : "Batch"}
+                    </ToneBadge>
+                  </div>
 
-                    {/* Architectural sheen plane & calibrated concentric hairline arcs */}
-                    <polygon points="180,260 540,0 740,0 380,260" fill="url(#tn-land-sheen)" />
-                    <g stroke="var(--tone-ink)" strokeOpacity="0.16" strokeWidth="1">
-                      <circle cx="760" cy="130" r="76" />
-                      <circle cx="760" cy="130" r="136" strokeOpacity="0.09" />
-                      <line x1="540" y1="0" x2="180" y2="260" strokeOpacity="0.22" />
-                      <line x1="740" y1="0" x2="380" y2="260" strokeOpacity="0.14" />
-                    </g>
-                    {/* Crisp functional sky-blue optical horizon line */}
-                    <line
-                      x1="0"
-                      y1="130"
-                      x2="1120"
-                      y2="130"
-                      stroke="var(--tone-control-accent)"
-                      strokeOpacity="0.52"
-                      strokeWidth="1.25"
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <ToneSegmentedControl<HeroPreviewTab>
+                      size="sm"
+                      surface="default"
+                      rounded="default"
+                      value={heroTab}
+                      onChange={setHeroTab}
+                      ariaLabel={isZh ? "切换预览视图" : "Switch preview tab"}
+                      options={[
+                        { value: "metrics", label: isZh ? "渲染延迟" : "Latency", icon: <Activity size={12} /> },
+                        { value: "regions", label: isZh ? "主题变量" : "Tokens", icon: <Globe size={12} /> },
+                        { value: "deploys", label: isZh ? "构建队列" : "Builds", icon: <Rocket size={12} /> },
+                      ]}
                     />
-                    <circle cx="760" cy="130" r="4" fill="var(--tone-control-accent)" />
-                  </svg>
 
-                  {/* Top Floating Liquid Glass Navigation Island Directly Over Architectural Hairline Grid */}
-                  <div className="relative z-10 flex h-full flex-col justify-between p-3.5 @3xl:p-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2.5">
-                      <ToneGlass
-                        preset="pill"
-                        tone="dark"
-                        className="inline-flex items-center gap-1 p-1"
-                      >
-                        {(
-                          [
-                            { id: "metrics", label: isZh ? "延迟" : "Latency", icon: Activity },
-                            { id: "regions", label: isZh ? "主题变量" : "Theme", icon: Globe },
-                            { id: "deploys", label: isZh ? "构建队列" : "Build Queue", icon: Rocket },
-                          ] as const
-                        ).map(({ id, label, icon: Icon }) => {
-                          const active = heroTab === id;
-                          return (
-                            <button
-                              key={id}
-                              type="button"
-                              onClick={() => setHeroTab(id)}
-                              className={[
-                                "tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors",
-                                active
-                                  ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]"
-                                  : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
-                              ].join(" ")}
-                            >
-                              <Icon size={12} />
-                              <span>{label}</span>
-                            </button>
-                          );
-                        })}
-                      </ToneGlass>
-
-                      <ToneGlass
-                        preset="clear"
-                        tone="dark"
-                        interactive
-                        cursorLight
-                        className="inline-flex items-center gap-2 px-3 py-1 text-xs text-[var(--tone-ink)]"
-                      >
-                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--tone-control-accent)]" />
-                        <span className="tone-tabular font-mono text-[11px]">
-                          {canaryLive ? "P95 96ms · Live sync" : "P95 128ms · Batch"}
-                        </span>
-                      </ToneGlass>
-                    </div>
-
-                    {/* Bottom Floating Glass HUD Dock */}
-                    <div className="flex flex-wrap items-end justify-between gap-3">
-                      <ToneGlass
-                        preset="pill"
-                        tone="dark"
-                        className="flex flex-wrap items-center gap-4 rounded-[20px] px-4 py-2 text-[var(--tone-ink)]"
-                      >
-                        <div>
-                          <div className="text-[10px] tracking-wider text-[var(--tone-ink-muted)] uppercase">
-                            {isZh ? "设计系统状态" : "System Status"}
-                          </div>
-                          <div className="tone-tabular mt-0.5 text-sm font-semibold">
-                            60fps · Radix Sand · Apple G²
-                          </div>
-                        </div>
-                        <span className="hidden h-7 w-px bg-[var(--tone-border-strong)] @xl:inline-block" />
-                        <ToneButton
-                          variant="primary"
-                          size="sm"
-                          onClick={() => {
-                            setCanaryLive((prev) => !prev);
-                            toast({
-                              title: !canaryLive
-                                ? isZh
-                                  ? "已开启实时同步"
-                                  : "Realtime sync enabled"
-                                : isZh
-                                  ? "已切换至手动发布"
-                                  : "Switched to manual publish",
-                              tone: !canaryLive ? "success" : "neutral",
-                            });
-                          }}
-                          className="h-7 px-3 text-xs"
-                        >
-                          {canaryLive
+                    <ToneButton
+                      variant={canaryLive ? "secondary" : "outline"}
+                      size="sm"
+                      onClick={() => {
+                        setCanaryLive((prev) => !prev);
+                        toast({
+                          title: !canaryLive
                             ? isZh
-                              ? "实时同步已开启"
-                              : "Live sync ON"
+                              ? "已开启实时同步"
+                              : "Realtime sync enabled"
                             : isZh
-                              ? "开启实时同步"
-                              : "Enable Live sync"}
-                        </ToneButton>
-                      </ToneGlass>
-                    </div>
+                              ? "已切换至手动发布"
+                              : "Switched to manual publish",
+                          tone: !canaryLive ? "success" : "neutral",
+                        });
+                      }}
+                    >
+                      <span
+                        className={[
+                          "h-1.5 w-1.5 rounded-full",
+                          canaryLive ? "bg-[var(--tone-success)]" : "bg-[var(--tone-ink-faint)]",
+                        ].join(" ")}
+                      />
+                      <span>
+                        {canaryLive
+                          ? isZh
+                            ? "同步中"
+                            : "Live ON"
+                          : isZh
+                            ? "开启同步"
+                            : "Enable Sync"}
+                      </span>
+                    </ToneButton>
                   </div>
                 </div>
 
-                {/* Live Telemetry & Inspector Deck Beneath the Stage Canvas */}
-                <div className="p-3.5 @3xl:p-4">
+                {/* Architectural 4-Col Telemetry Strip */}
+                <div className="grid grid-cols-2 divide-y divide-[var(--tone-border-subtle)] border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] @2xl:grid-cols-4 @2xl:divide-x @2xl:divide-y-0">
+                  {[
+                    {
+                      label: isZh ? "单帧渲染 P95" : "Frame P95",
+                      value: canaryLive ? "9.9ms" : "11.4ms",
+                      meta: isZh ? "60Hz 预算内" : "Within 16.7ms",
+                      accent: true,
+                    },
+                    {
+                      label: isZh ? "语义变量" : "Semantic Vars",
+                      value: "312",
+                      meta: "Radix Sand · OKLCH",
+                      accent: false,
+                    },
+                    {
+                      label: isZh ? "对比度门禁" : "WCAG Gate",
+                      value: "100%",
+                      meta: "AA / AAA Verified",
+                      accent: false,
+                    },
+                    {
+                      label: isZh ? "跨端同步延迟" : "Sync P95",
+                      value: canaryLive ? "96ms" : "128ms",
+                      meta: isZh ? "4 个工作区" : "4 workspaces",
+                      accent: false,
+                    },
+                  ].map((stat) => (
+                    <div key={stat.label} className="px-4 py-3.5">
+                      <div className="text-[11px] font-medium text-[var(--tone-ink-muted)]">
+                        {stat.label}
+                      </div>
+                      <div className="mt-1.5 flex items-baseline justify-between gap-2">
+                        <span className="tone-tabular text-xl font-semibold tracking-[-0.025em] text-[var(--tone-ink)]">
+                          {stat.value}
+                        </span>
+                        <span
+                          className={[
+                            "tone-tabular font-mono text-[11px]",
+                            stat.accent ? "text-[var(--tone-accent-ink)]" : "text-[var(--tone-ink-faint)]",
+                          ].join(" ")}
+                        >
+                          {stat.meta}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Live Telemetry & Inspector Deck */}
+                <div className="p-4 @3xl:p-5">
                   {heroTab === "metrics" && (
                     <ToneLineAreaChart
                       labels={HERO_FRAME_LABELS}
@@ -572,24 +546,24 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                           dashed: true,
                         },
                       ]}
-                      height={156}
+                      height={192}
                       valueFormatter={(v) => `${v}ms`}
                     />
                   )}
 
                   {heroTab === "regions" && (
-                    <div className="grid grid-cols-2 gap-2.5 @2xl:grid-cols-3">
+                    <div className="grid grid-cols-2 gap-3 @2xl:grid-cols-3">
                       {[
                         { code: "Radix Sand", ms: "12 steps", rps: "Flexoki base" },
                         { code: "OKLCH ramp", ms: "Locked H", rps: "ΔC ≤ 0.02" },
                         { code: "APCA gate", ms: "75 / 90", rps: "AA+ · CI" },
-                        { code: "Apple G²", ms: "0.6 smoothing", rps: "12 / 16 / 24" },
+                        { code: "Apple G²", ms: "0.6 smoothing", rps: "8 / 12 / 16" },
                         { code: "Token build", ms: "1.2s", rps: "312 vars" },
                         { code: "Theme sync", ms: "96ms", rps: "P95 · 4 teams" },
                       ].map((r) => (
                         <div
                           key={r.code}
-                          className="flex items-center justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-2.5"
+                          className="flex items-center justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-3"
                         >
                           <div>
                             <div className="font-mono text-xs font-semibold text-[var(--tone-ink)]">
@@ -616,7 +590,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                       ].map((d) => (
                         <div
                           key={d.id}
-                          className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs"
+                          className="flex items-center justify-between gap-3 px-4 py-3 text-xs"
                         >
                           <div className="flex items-center gap-2.5">
                             <Server size={13} className="text-[var(--tone-ink-faint)]" />
@@ -680,6 +654,8 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                 </div>
                 <ToneSegmentedControl<PeriodKey>
                   size="sm"
+                  surface="default"
+                  rounded="default"
                   value={period}
                   onChange={setPeriod}
                   ariaLabel={isZh ? "周期切换" : "Select period"}
@@ -872,7 +848,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
         {/* Interactive 3-Tier Pricing Section */}
         <section
           ref={pricingRef}
-          className="border-t border-[var(--tone-rail)] bg-[var(--tone-bg-stage)] px-5 py-14 @3xl:px-8 @3xl:py-16"
+          className="border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-5 py-14 @3xl:px-8 @3xl:py-16"
         >
           <div className="mx-auto max-w-6xl space-y-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -882,6 +858,8 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
 
               <ToneSegmentedControl<BillingCycle>
                 size="sm"
+                surface="default"
+                rounded="default"
                 value={billing}
                 onChange={setBilling}
                 ariaLabel={isZh ? "计费周期" : "Billing cycle"}
@@ -897,20 +875,25 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                 <div
                   key={tier.id}
                   className={[
-                    "flex flex-col justify-between gap-6 rounded-[var(--tone-radius-xl)] border p-6",
+                    "relative flex flex-col justify-between gap-6 overflow-hidden rounded-[var(--tone-radius-xl)] border p-6",
                     tier.featured
-                      ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-lg)]"
+                      ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-card)]"
                       : "border-[var(--tone-border)] bg-[var(--tone-bg-card)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]",
                   ].join(" ")}
                 >
+                  {tier.featured && (
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-[var(--tone-accent)]"
+                    />
+                  )}
                   <div className="space-y-4">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-semibold">{tier.name}</span>
                       {tier.featured && (
-                        <span className="inline-flex items-center gap-1 rounded-[var(--tone-radius-pill)] bg-[var(--tone-ink-on-primary)]/15 px-2.5 py-0.5 text-[11px] font-medium">
-                          <Sparkles size={11} />
-                          <span>{isZh ? "推荐" : "Popular"}</span>
-                        </span>
+                        <ToneBadge tone="accent" dot>
+                          {isZh ? "推荐" : "Popular"}
+                        </ToneBadge>
                       )}
                     </div>
 
@@ -918,25 +901,31 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                       <span className="tone-tabular text-4xl font-semibold tracking-[-0.03em]">
                         <ToneRollingNumber value={tier.price} prefix="$" />
                       </span>
-                      <span className={tier.featured ? "text-xs opacity-70" : "text-xs text-[var(--tone-ink-faint)]"}>
+                      <span className="text-xs text-[var(--tone-ink-faint)]">
                         /{isZh ? "席位·月" : "seat/mo"}
                       </span>
                     </div>
 
-                    <ul className="space-y-2.5 border-t border-current/12 pt-4 text-xs">
+                    <ul className="space-y-2.5 border-t border-[var(--tone-border-subtle)] pt-4 text-xs">
                       {tier.features.map((feat) => (
                         <li key={feat} className="flex items-center gap-2">
-                          <Check size={13} className="shrink-0 opacity-80" />
-                          <span className={tier.featured ? "opacity-90" : "text-[var(--tone-ink-secondary)]"}>
-                            {feat}
-                          </span>
+                          <Check
+                            size={13}
+                            className={[
+                              "shrink-0",
+                              tier.featured
+                                ? "text-[var(--tone-accent-ink)]"
+                                : "text-[var(--tone-ink-faint)]",
+                            ].join(" ")}
+                          />
+                          <span className="text-[var(--tone-ink-secondary)]">{feat}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
 
                   <ToneButton
-                    variant={tier.featured ? "secondary" : "outline"}
+                    variant={tier.featured ? "primary" : "outline"}
                     size="md"
                     className="w-full"
                     onClick={() =>

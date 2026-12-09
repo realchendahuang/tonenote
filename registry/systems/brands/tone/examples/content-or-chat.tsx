@@ -3,6 +3,7 @@
 import {
   Check,
   ChevronDown,
+  ChevronRight,
   Code2,
   Cpu,
   FileDiff,
@@ -91,7 +92,6 @@ const MODELS = [
 
 const INITIAL_MENTIONS: ReadonlyArray<ToneMentionChip> = [
   { id: "m-file", label: "@sqlite-wal.ts", kind: "file" },
-  { id: "m-skill", label: "@edge-audit", kind: "skill" },
   { id: "m-cmd", label: "/canary", kind: "command" },
 ];
 
@@ -335,7 +335,8 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
   const [sessions, setSessions] = React.useState<ChatSession[]>(() => [...SESSIONS]);
   const [sessionId, setSessionId] = React.useState<string>(SESSIONS[0]!.id);
   const [sidebarOpen, setSidebarOpen] = React.useState(true);
-  const [inspectorOpen, setInspectorOpen] = React.useState(true);
+  const [inspectorOpen, setInspectorOpen] = React.useState(false);
+  const [inlineArtifactOpen, setInlineArtifactOpen] = React.useState(true);
   const [artifactTab, setArtifactTab] = React.useState<ArtifactTab>("diff");
   const [modelSheetOpen, setModelSheetOpen] = React.useState(false);
 
@@ -608,27 +609,27 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
               locale={locale}
             />
 
-            <ToneTooltip content={isZh ? "检视面板 (Diff / Code)" : "Toggle Artifact Panel"}>
+            <ToneTooltip content={isZh ? "展开或收起右侧代码面板" : "Toggle side artifact panel"}>
               <ToneButton
-                variant={inspectorOpen ? "secondary" : "ghost"}
+                variant={inspectorOpen ? "secondary" : "outline"}
                 size="sm"
                 onClick={() => setInspectorOpen((v) => !v)}
                 className="hidden @5xl:inline-flex"
               >
                 <PanelRight size={14} />
-                <span>{isZh ? "代码面板" : "Artifacts"}</span>
+                <span>{inspectorOpen ? (isZh ? "收起面板" : "Hide Panel") : isZh ? "侧栏面板" : "Side Panel"}</span>
               </ToneButton>
             </ToneTooltip>
           </div>
         </div>
       </ToneScrollHeader>
 
-      {/* 3-Pane Split Workspace Body */}
+      {/* Spacious 2-Column Workspace Body (Optional Right Drawer Collapsible, Default Closed) */}
       <div className="flex min-h-0 flex-1">
         {/* Left Collapsible Session Rail (@4xl+) */}
         {sidebarOpen && (
-          <aside className="hidden w-[224px] shrink-0 flex-col justify-between border-r border-[var(--tone-rail)] bg-[var(--tone-bg-subtle)] p-3 @4xl:flex">
-            <div className="space-y-3">
+          <aside className="hidden w-[232px] shrink-0 flex-col justify-between border-r border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3.5 @4xl:flex">
+            <div className="space-y-3.5">
               <ToneButton
                 variant="outline"
                 size="sm"
@@ -672,27 +673,27 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
               </div>
             </div>
 
-            <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2 text-xs">
+            <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-xs">
               <span className="truncate font-medium text-[var(--tone-ink)]">{activeModelLabel}</span>
-              <ToneBadge tone="ai" dot>
+              <ToneBadge variant="plain" tone="ai" dot>
                 Ready
               </ToneBadge>
             </div>
           </aside>
         )}
 
-        {/* Center Stream Conversation Column */}
+        {/* Main Stream Conversation Column */}
         <div className="flex min-w-0 flex-1 flex-col justify-between bg-[var(--tone-bg)]">
-          <div className="flex-1 px-4 pt-5 pb-12 @3xl:px-7 @3xl:pb-14">
-            <div className="mx-auto max-w-[680px] space-y-5">
+          <div className="flex-1 px-5 pt-6 pb-10 @3xl:px-8 @3xl:pb-12">
+            <div className="mx-auto w-full max-w-[760px] space-y-6">
               {/* User Turn */}
               <ToneChatMessage
                 role="user"
                 content={isZh ? activeSession.userPromptZh : activeSession.userPromptEn}
               />
 
-              {/* Assistant Turn: Compact Reasoning + Streaming Markdown + Citations + Approval */}
-              <section className="space-y-3.5">
+              {/* Assistant Turn: Reasoning + Markdown + Citations + Inline Code/Diff Review + Approval */}
+              <section className="space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <ToneBadge tone="ai" dot>
                     {activeModelLabel}
@@ -730,7 +731,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
                   defaultOpen={false}
                 />
 
-                <div className="space-y-2.5">
+                <div className="space-y-3">
                   <ToneChatMessage
                     role="assistant"
                     timestamp="14:20"
@@ -758,6 +759,100 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
                   />
                   <ToneSourcesBar sources={citationSources} locale={locale} />
                 </div>
+
+                {/* Inline Full-Width Change Review & Code Artifacts Card (Zero Clipping) */}
+                {!inspectorOpen ? (
+                  <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
+                    <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5">
+                      <button
+                        type="button"
+                        onClick={() => setInlineArtifactOpen((v) => !v)}
+                        className="tone-focus inline-flex min-w-0 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-sm)] px-1 py-0.5 text-left transition-colors hover:bg-[var(--tone-bg-hover)]"
+                      >
+                        {inlineArtifactOpen ? (
+                          <ChevronDown size={14} className="shrink-0 text-[var(--tone-ink-muted)]" />
+                        ) : (
+                          <ChevronRight size={14} className="shrink-0 text-[var(--tone-ink-muted)]" />
+                        )}
+                        <FileDiff size={14} className="shrink-0 text-[var(--tone-ink-muted)]" />
+                        <span
+                          style={{ fontFamily: "var(--tone-font-mono)" }}
+                          className="truncate text-xs font-semibold text-[var(--tone-ink)]"
+                        >
+                          {activeSession.file}
+                        </span>
+                        <span className="tone-tabular inline-flex items-center gap-1 font-mono text-[11px]">
+                          <span className="text-[var(--tone-success-ink)]">+6</span>
+                          <span className="text-[var(--tone-danger-ink)]">−2</span>
+                        </span>
+                      </button>
+
+                      <div className="flex items-center gap-2">
+                        {inlineArtifactOpen && (
+                          <ToneSegmentedControl<ArtifactTab>
+                            size="sm"
+                            surface="default"
+                            rounded="default"
+                            value={artifactTab}
+                            onChange={setArtifactTab}
+                            ariaLabel={isZh ? "变更审查视图" : "Artifact view"}
+                            options={[
+                              { value: "diff", label: "Diff", icon: <FileDiff size={12} /> },
+                              { value: "code", label: isZh ? "源码" : "Code", icon: <Code2 size={12} /> },
+                              { value: "agents", label: "Agents", icon: <Network size={12} /> },
+                            ]}
+                          />
+                        )}
+                      </div>
+                    </div>
+
+                    {inlineArtifactOpen && (
+                      <div className="p-3">
+                        {artifactTab === "diff" && (
+                          <ToneDiffViewer
+                            filename={activeSession.file}
+                            language="TypeScript"
+                            hunks={diffHunks}
+                            onDecision={handleDiffDecision}
+                            onApplyAll={handleApplyAllDiffs}
+                            locale={locale}
+                          />
+                        )}
+
+                        {artifactTab === "code" && (
+                          <ToneCodeBlock
+                            locale={locale}
+                            tabs={[
+                              { id: "main", label: activeSession.file, code: activeSession.code },
+                              {
+                                id: "pragma",
+                                label: "pragma.sql",
+                                code: `PRAGMA journal_mode = WAL;\nPRAGMA synchronous = NORMAL;\nPRAGMA busy_timeout = 5000;\nPRAGMA wal_autocheckpoint = 1000;`,
+                              },
+                            ]}
+                          />
+                        )}
+
+                        {artifactTab === "agents" && (
+                          <ToneAgentTree nodes={agentTreeNodes} totalDurationMs={396} locale={locale} />
+                        )}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-xs">
+                    <span className="inline-flex min-w-0 items-center gap-2 text-[var(--tone-ink-secondary)]">
+                      <FileDiff size={13} className="shrink-0 text-[var(--tone-ink-muted)]" />
+                      <span className="truncate font-mono">{activeSession.file}</span>
+                      <span className="text-[var(--tone-ink-faint)]">
+                        {isZh ? "· 已在右侧面板打开" : "· Open in side panel"}
+                      </span>
+                    </span>
+                    <ToneButton variant="ghost" size="sm" onClick={() => setInspectorOpen(false)}>
+                      {isZh ? "内嵌查看" : "View inline"}
+                    </ToneButton>
+                  </div>
+                )}
 
                 <ToneApprovalCard
                   title={isZh ? "应用连接池补丁" : "Apply Pool Patch"}
@@ -801,9 +896,9 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
             </div>
           </div>
 
-          {/* Clean Hairline Bottom Composer Dock (Zero Text/Border Bleed Around Rounded Corners) */}
-          <div className="sticky bottom-0 z-10 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg)]/95 px-4 py-3 backdrop-blur-md @3xl:px-7">
-            <div className="mx-auto max-w-[680px] space-y-2">
+          {/* Clean Hairline Bottom Composer Dock */}
+          <div className="sticky bottom-0 z-10 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg)]/95 px-5 py-3.5 backdrop-blur-md @3xl:px-8">
+            <div className="mx-auto w-full max-w-[760px] space-y-2">
               <TonePresence show={mentions.length === 0} variant="blur-scale">
                 <ToneButton variant="ghost" size="sm" onClick={() => setMentions([...INITIAL_MENTIONS])}>
                   <ToneIconPlus size={12} />
@@ -824,18 +919,21 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
                 onModelChange={setModel}
                 contextPercent={contextPct}
                 locale={locale}
+                className="rounded-[var(--tone-radius-xl)]"
                 placeholder={isZh ? "输入消息或 / 指令…" : "Ask a follow-up…"}
               />
             </div>
           </div>
         </div>
 
-        {/* Right Expandable Artifact / Diff / Agent Tree Panel (@5xl+) */}
+        {/* Optional Right Artifact / Diff / Agent Tree Drawer (@5xl+, Default Closed, Wide Enough for Full Diff Lines) */}
         {inspectorOpen && (
-          <aside className="hidden w-[390px] shrink-0 flex-col border-l border-[var(--tone-rail)] bg-[var(--tone-bg-subtle)] @5xl:flex">
+          <aside className="hidden w-[480px] shrink-0 flex-col border-l border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] @5xl:flex @6xl:w-[520px]">
             <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border)] px-3.5 py-2.5">
               <ToneSegmentedControl<ArtifactTab>
                 size="sm"
+                surface="default"
+                rounded="default"
                 value={artifactTab}
                 onChange={setArtifactTab}
                 ariaLabel={isZh ? "右侧检视面板" : "Artifact inspector tabs"}

@@ -600,7 +600,7 @@ function buildWorkspaceColumns(
             e.stopPropagation();
             onCycleStatus(r.id, nextTaskStatus(r.status));
           }}
-          className="tone-focus inline-flex cursor-pointer rounded-[var(--tone-radius-pill)] transition-opacity hover:opacity-80"
+          className="tone-focus inline-flex cursor-pointer rounded-[var(--tone-radius-sm)] transition-opacity hover:opacity-80"
         >
           <ToneBadge variant="plain" tone={statusBadgeTone(r.status)} dot>
             {getStatusLabel(r.status, isZh)}
@@ -1356,7 +1356,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
       {/* Architectural Neutral Collapsible Sidebar */}
       <aside
         aria-label={isZh ? "主侧边栏" : "Primary sidebar"}
-        className={`hidden shrink-0 border-r border-[var(--tone-rail)] bg-[var(--tone-bg-subtle)] p-3 pb-8 transition-[width] duration-[var(--tone-dur-surface)] ease-[var(--tone-ease-out)] @3xl:block ${
+        className={`hidden shrink-0 border-r border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3 pb-8 transition-[width] duration-[var(--tone-dur-surface)] ease-[var(--tone-ease-out)] @3xl:block ${
           sidebarCollapsed ? "w-[64px]" : "w-[228px]"
         }`}
       >
@@ -1436,7 +1436,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
             {/* Right: Restrained Linear-Caliber Toolbar (⌘K + Primary CTA + Avatar) */}
             <div className="flex shrink-0 items-center gap-2">
               <ToneButton
-                variant="glass"
+                variant="outline"
                 size="sm"
                 aria-label={isZh ? "打开全局指令面板" : "Open command palette"}
                 onClick={() => {
@@ -1537,7 +1537,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
         </TonePresence>
 
         {/* Main Scrollable Area */}
-        <main className="flex flex-1 flex-col gap-4 p-4 pb-8 @3xl:p-5 @3xl:pb-10">
+        <main className="flex flex-1 flex-col gap-5 p-4 pb-8 @3xl:p-6 @3xl:pb-10">
           {/* Contextual Top Control Row */}
           {activeView === "overview" || activeView === "tasks" || activeView === "dataset" ? (
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1559,6 +1559,8 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
 
               <ToneSegmentedControl<PeriodKey>
                 size="sm"
+                surface="default"
+                rounded="default"
                 value={period}
                 onChange={setPeriod}
                 ariaLabel={isZh ? "统计周期" : "Analytics period"}
@@ -1712,6 +1714,8 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                         </div>
                         <ToneSegmentedControl<ChartMode>
                           size="sm"
+                          surface="default"
+                          rounded="default"
                           value={chartMode}
                           onChange={setChartMode}
                           ariaLabel={isZh ? "图表样式" : "Chart style"}
@@ -1866,6 +1870,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                   forceMobileView={isMobileViewport}
                   pageSize={8}
                   locale={locale}
+                  className="[&_input]:rounded-[var(--tone-radius-md)]"
                   onRowClick={(row) => setActiveSheetId(row.id)}
                   bulkActions={renderBulkActions}
                 />
@@ -1881,6 +1886,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                   height={440}
                   rowHeight={40}
                   initialPinning={{ left: ["id"] }}
+                  className="[&_input]:rounded-[var(--tone-radius-md)]"
                   searchPlaceholder={
                     isZh
                       ? "在 2,000 条边缘请求日志中即时检索..."
@@ -1964,6 +1970,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                     forceMobileView={isMobileViewport}
                     pageSize={6}
                     locale={locale}
+                    className="[&_input]:rounded-[var(--tone-radius-md)]"
                     onRowClick={(node) =>
                       toast({
                         title: `${node.code} · P95 ${node.p95Ms}ms · ${node.rps} rps`,
@@ -1991,6 +1998,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                     setAuditViewId(view?.id ?? null);
                     setAuditRules(view ? [...view.rules] : []);
                   }}
+                  className="[&_input]:rounded-[var(--tone-radius-md)]"
                   locale={locale}
                 />
 
@@ -2069,6 +2077,8 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
               <section className="max-w-3xl space-y-4">
                 <ToneSegmentedControl<"config" | "status">
                   size="sm"
+                  surface="default"
+                  rounded="default"
                   value={wsSubTab}
                   onChange={setWsSubTab}
                   ariaLabel={isZh ? "工作区配置子视图" : "Workspace settings tab"}
@@ -2079,7 +2089,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                 />
 
                 {wsSubTab === "config" ? (
-                  <ToneCard className="divide-y divide-[var(--tone-border)]">
+                  <ToneCard className="divide-y divide-[var(--tone-border-subtle)]">
                     <div
                       style={{
                         paddingBlock: "var(--tone-row-py)",
@@ -2096,6 +2106,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                       <div className="w-52">
                         <ToneInput
                           value={workspaceName}
+                          className="rounded-[var(--tone-radius-md)]"
                           onChange={(e) => setWorkspaceName(e.target.value)}
                         />
                       </div>
@@ -2121,6 +2132,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                           onValueChange={setWsRegion}
                           mobileTitle={isZh ? "默认主边缘区域" : "Primary Region"}
                           forceMobileSheet={isMobileViewport}
+                          className="[&_button]:rounded-[var(--tone-radius-md)]"
                           options={[
                             { value: "hkg", label: isZh ? "香港 · HKG" : "Hong Kong · HKG" },
                             { value: "sin", label: isZh ? "新加坡 · SIN" : "Singapore · SIN" },
@@ -2174,6 +2186,8 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                   <div className="space-y-3">
                     <ToneSegmentedControl<ToneStatusKind>
                       size="sm"
+                      surface="default"
+                      rounded="default"
                       value={previewStatusKind}
                       onChange={setPreviewStatusKind}
                       ariaLabel={isZh ? "选择降级状态页" : "Select status view"}
@@ -2289,6 +2303,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
               <ToneSelect
                 value={activeTask.status}
                 onValueChange={(v) => updateTaskStatus(activeTask.id, v as TaskStatus)}
+                className="[&_button]:rounded-[var(--tone-radius-md)]"
                 options={[
                   { value: "published", label: statusLabel("published") },
                   { value: "review", label: statusLabel("review") },
@@ -2349,6 +2364,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
               id="tone-new-title"
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
+              className="rounded-[var(--tone-radius-md)]"
               placeholder={isZh ? "例如：优化边缘缓存命中率" : "e.g. Improve edge cache hit ratio"}
               required
             />
@@ -2364,6 +2380,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
               <ToneInput
                 id="tone-new-project"
                 value={newProject}
+                className="rounded-[var(--tone-radius-md)]"
                 onChange={(e) => setNewProject(e.target.value)}
               />
             </div>
@@ -2374,6 +2391,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
               <ToneSelect
                 value={newPillar}
                 onValueChange={(v) => setNewPillar(v as ProductPillar)}
+                className="[&_button]:rounded-[var(--tone-radius-md)]"
                 options={[
                   { value: "infra", label: pillarLabel("infra") },
                   { value: "ai", label: pillarLabel("ai") },
