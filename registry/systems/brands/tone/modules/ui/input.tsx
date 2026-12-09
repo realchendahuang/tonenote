@@ -186,7 +186,7 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
         {resolvedLeading && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute left-3.5 z-10 inline-flex items-center text-[var(--tone-ink-faint)]"
+            className="pointer-events-none absolute left-3.5 z-20 inline-flex items-center text-[var(--tone-ink-faint)]"
           >
             {resolvedLeading}
           </span>
