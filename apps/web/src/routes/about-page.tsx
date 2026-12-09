@@ -1,8 +1,8 @@
-import { ToneGlass } from "@registry/systems/brands/tone/primitives";
+import { ToneGlass } from "@registry/systems/brands/tone/modules/glass";
 import { TONE_UI_VERSION } from "@tonenote/core";
 import { Blocks, Cpu, ExternalLink, FileCode2, Layers } from "lucide-react";
 import * as React from "react";
-import { COMPONENT_CATALOG } from "@/components/docs/component-catalog";
+import { COMPONENT_CATALOG_INDEX } from "@/components/docs/catalog-index";
 import { column } from "@/components/site/frame";
 import { useGallery } from "@/state/gallery-store";
 
@@ -25,7 +25,7 @@ export function AboutPage() {
         { k: isZh ? "动效引擎" : "Motion", v: "Motion (Spring)" },
         {
           k: isZh ? "分层与目录" : "Layered Catalog",
-          v: `L0–L4 · ${COMPONENT_CATALOG.length}`,
+          v: `L0–L4 · ${COMPONENT_CATALOG_INDEX.length}`,
         },
       ],
     },
@@ -82,7 +82,7 @@ export function AboutPage() {
   ] as const;
 
   return (
-    <main className={`${column} flex-1 px-6 py-10 sm:px-10 md:py-14`}>
+    <main className={`${column} tone-vt-main flex-1 px-6 py-10 sm:px-10 md:py-14`}>
       <div className="mx-auto max-w-4xl space-y-12">
         {/* Clean Two-Column Header */}
         <section className="flex flex-wrap items-end justify-between gap-6 border-b border-[var(--site-border)] pb-7">

@@ -1,13 +1,66 @@
 import type { Locale } from "@tonenote/core";
 import { Check, Copy } from "lucide-react";
 import * as React from "react";
-import {
-  formatShadcnAddCommand,
-  usePackageManagerPreference,
-  type PackageManager,
-} from "@/components/docs/install-command";
+
+export type PackageManager = "pnpm" | "npm" | "yarn" | "bun";
 
 const PACKAGE_MANAGERS: readonly PackageManager[] = ["pnpm", "npm", "bun", "yarn"];
+const PM_STORAGE_KEY = "tonenote-package-manager";
+const PM_CHANGE_EVENT = "tonenote:pm-change";
+
+function isPackageManager(value: string | null): value is PackageManager {
+  return value === "pnpm" || value === "npm" || value === "yarn" || value === "bun";
+}
+
+export function formatShadcnAddCommand(registryUrl: string, pm: PackageManager): string {
+  switch (pm) {
+    case "pnpm":
+      return `pnpm dlx shadcn@latest add ${registryUrl}`;
+    case "yarn":
+      return `yarn dlx shadcn@latest add ${registryUrl}`;
+    case "bun":
+      return `bunx --bun shadcn@latest add ${registryUrl}`;
+    case "npm":
+    default:
+      return `npx shadcn@latest add ${registryUrl}`;
+  }
+}
+
+export function usePackageManagerPreference(fallback: PackageManager = "pnpm") {
+  const [pm, setPmState] = React.useState<PackageManager>(() => {
+    if (typeof window === "undefined") return fallback;
+    try {
+      const stored = window.localStorage.getItem(PM_STORAGE_KEY);
+      if (isPackageManager(stored)) return stored;
+    } catch {
+      // Ignore storage access errors.
+    }
+    return fallback;
+  });
+
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onSync = (event: Event) => {
+      const next = (event as CustomEvent<PackageManager>).detail;
+      if (isPackageManager(next)) setPmState(next);
+    };
+    window.addEventListener(PM_CHANGE_EVENT, onSync);
+    return () => window.removeEventListener(PM_CHANGE_EVENT, onSync);
+  }, []);
+
+  const setPm = React.useCallback((next: PackageManager) => {
+    setPmState(next);
+    if (typeof window === "undefined") return;
+    try {
+      window.localStorage.setItem(PM_STORAGE_KEY, next);
+    } catch {
+      // Ignore storage write errors.
+    }
+    window.dispatchEvent(new CustomEvent<PackageManager>(PM_CHANGE_EVENT, { detail: next }));
+  }, []);
+
+  return [pm, setPm] as const;
+}
 
 const TSX_RE = new RegExp(
   [

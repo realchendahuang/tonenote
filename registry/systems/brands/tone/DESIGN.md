@@ -3,11 +3,11 @@
 > **Tone UI (`TN-BRAND-111`, v12.0)** is an MIT-licensed reusable **Brand House Design System** for `React 19 + Tailwind CSS v4 + @base-ui/react + lucide-react + motion/react` (zero Radix UI, zero WebGL2 DOM snapshots). Grounded in proven open-source foundations rather than ad-hoc palettes, Tone UI combines **Radix Colors `Sand` 14-step warm-neutral surfaces**, **Flexoki 600/400 ink-calibrated accents** (90/9/1 color restraint), **modern bilingual sans-serif typography** (zero Songti/serif in UI, zero `Cal Sans`), **Apple G² continuous squircle geometry** (`corner-shape: superellipse(1.75)` + concentric radii), **Shadow-Border & dark 1px top specular catchlights**, **three-tier information density** (`compact` / `default` / `spacious`), and **pure CSS refined floating glass strictly on overlays**. Tone UI ships **82 standalone atomic `ui/*.json` primitives**, **14 modular shadcn v3 Registry slices**, **10 business Blocks**, dynamic OKLCH theme overrides (`/r/tone/theme.json`), W3C DTCG 2025.10 + Figma Variables JSON, Remote MCP compliance auditing, and native token bridges (SwiftUI, Jetpack Compose, WeChat Mini Program).
 >
 > **Normative levels (RFC 2119)**: `MUST` (mandatory redline enforced in CI & MCP), `SHOULD` (strong default; justify exceptions), `MAY` (optional enhancement).  
-> **Live Interactive System (5 Groups · 39 Specs)**: `https://tonenote.chendahuang.com/zh/system` · **Components**: `https://tonenote.chendahuang.com/zh/components`
+> **Live Interactive System (5 Groups · 39 Specs)**: `https://tonenote.chendahuang.com/en/system` ([中文](https://tonenote.chendahuang.com/zh/system)) · **Components**: `https://tonenote.chendahuang.com/en/components` ([中文](https://tonenote.chendahuang.com/zh/components))
 
 ---
 
-## 1. Brand Identity, Boundary & Design Philosophy ("简约不简单，克制不放肆")
+## 1. Brand Identity, Boundary & Design Philosophy ("Simple, not simplistic; restrained, not loud" · 简约不简单，克制不放肆)
 
 ### 1.1 Brand vs. Product Surface Boundary
 - **Brand / Marketing / Docs Surfaces** `MAY` use fluid display typography (`--tone-text-display-*`), subtle `.tone-optical-grid` / `.tone-precision-grid` architectural backdrops, and focal `ToneGlass` vessels.

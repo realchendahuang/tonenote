@@ -8,6 +8,10 @@ import {
 import { tonenoteManifestIndex } from "@tonenote/core/manifests";
 import { Hono } from "hono";
 import {
+  COMPONENT_CATALOG_INDEX,
+  findComponentIndexEntry,
+} from "../../src/components/docs/catalog-index.ts";
+import {
   baseHeaders,
   buildEtag,
   checkNotModified,
@@ -175,7 +179,7 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     enDescription:
       "Direct, precise, calm UX writing, concrete verb vocabulary, three-part errors, true minus signs, em-dash fallbacks, and localized compact numbers.",
   },
-  // Group 3 · Inputs & Interaction (6)
+  // Group 3 · Inputs & Interaction (7)
   {
     slug: "states",
     zhTitle: "交互状态机",
@@ -610,9 +614,7 @@ export function resolvePageMeta(url: URL): PageMeta {
         ogLocale,
         title: locale === "en" ? `${system.name.en} — Tone UI` : `${system.name.zh} ｜ Tone UI`,
         description:
-          locale === "en"
-            ? `${system.tagline.en} — ${system.tagline.zh}`
-            : `${system.tagline.zh} — ${system.tagline.en}`,
+          locale === "en" ? system.tagline.en : `${system.tagline.zh} — ${system.tagline.en}`,
         canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
         zhAlternateUrl,
         enAlternateUrl,
@@ -704,25 +706,31 @@ export function resolvePageMeta(url: URL): PageMeta {
 
   const componentDetailMatch = normalizedSection.match(/^\/components\/([a-z0-9-]+)$/i);
   if (componentDetailMatch) {
-    const compName = componentDetailMatch[1].toLowerCase();
-    const zhAlternateUrl = `${seoOrigin}/zh/components/${compName}`;
-    const enAlternateUrl = `${seoOrigin}/en/components/${compName}`;
-    return {
-      status: 200,
-      robots: "index,follow",
-      htmlLang,
-      ogLocale,
-      title:
-        locale === "en" ? `${compName} — Components | Tone UI` : `${compName} — 组件 ｜ Tone UI`,
-      description:
-        locale === "en"
-          ? `Live preview, install command, and Props API for Tone UI ${compName}.`
-          : `Tone UI ${compName} 实时预览、安装命令与 Props API。`,
-      canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
-      zhAlternateUrl,
-      enAlternateUrl,
-      ogImageUrl: defaultOgImageUrl,
-    };
+    const rawSlug = componentDetailMatch[1].toLowerCase();
+    const comp = findComponentIndexEntry(rawSlug);
+    if (comp) {
+      const zhAlternateUrl = `${seoOrigin}/zh/components/${comp.slug}`;
+      const enAlternateUrl = `${seoOrigin}/en/components/${comp.slug}`;
+      const zhDisplay = comp.nameZh === comp.name ? comp.name : `${comp.nameZh} (${comp.name})`;
+      return {
+        status: 200,
+        robots: "index,follow",
+        htmlLang,
+        ogLocale,
+        title:
+          locale === "en"
+            ? `${comp.name} — Components | Tone UI`
+            : `${zhDisplay} — 组件 ｜ Tone UI`,
+        description:
+          locale === "en"
+            ? `Live preview, installation command, and Props API for Tone UI ${comp.name} (${comp.exportName}).`
+            : `Tone UI ${comp.nameZh}（${comp.name} / ${comp.exportName}）实时预览、安装命令与 Props API。`,
+        canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
+        zhAlternateUrl,
+        enAlternateUrl,
+        ogImageUrl: defaultOgImageUrl,
+      };
+    }
   }
 
   if (normalizedSection === "/brands") {
@@ -824,13 +832,46 @@ export function resolvePageMeta(url: URL): PageMeta {
   };
 }
 
-function rewriteHtmlFallback(html: string, meta: PageMeta): string {
+function resolveLegacyRedirect(url: URL): string | null {
+  const queryLang = url.searchParams.get("lang");
+  const prefixMatch = url.pathname.match(/^\/(zh|en)(?=\/|$)/);
+  const locale: "zh" | "en" =
+    queryLang === "en" || queryLang === "zh" ? queryLang : prefixMatch?.[1] === "en" ? "en" : "zh";
+  const strippedRaw = url.pathname.replace(/^\/(zh|en)(?=\/|$)/, "") || "/";
+  const normalized = strippedRaw.replace(/\/+$/, "") || "/";
+  if (
+    normalized === "/brands" ||
+    normalized.startsWith("/brands/") ||
+    normalized === "/themes" ||
+    normalized.startsWith("/themes/")
+  ) {
+    return `/${locale}/system`;
+  }
+  return null;
+}
+
+function buildWebSiteJsonLd(meta: PageMeta, origin: string): string {
+  const payload = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Tone UI",
+    url: meta.canonicalUrl || `${origin}/`,
+    inLanguage: meta.htmlLang,
+    description: meta.description,
+    license: "https://opensource.org/licenses/MIT",
+  };
+  return JSON.stringify(payload).replace(/</g, "\\u003c");
+}
+
+function rewriteHtmlFallback(html: string, meta: PageMeta, origin: string): string {
   let out = html;
+  const hreflangLinks = `\n    <link rel="alternate" hreflang="zh-CN" href="${escapeXml(meta.zhAlternateUrl)}" />\n    <link rel="alternate" hreflang="en" href="${escapeXml(meta.enAlternateUrl)}" />\n    <link rel="alternate" hreflang="x-default" href="${escapeXml(meta.zhAlternateUrl)}" />`;
+
   out = out.replace(/<html\b[^>]*>/i, `<html lang="${escapeXml(meta.htmlLang)}">`);
   out = out.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeXml(meta.title)}</title>`);
-  if (/<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i.test(out)) {
+  if (/<meta\s+name="robots"[\s\S]*?\/?>/i.test(out)) {
     out = out.replace(
-      /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
+      /<meta\s+name="robots"[\s\S]*?\/?>/i,
       `<meta name="robots" content="${escapeXml(meta.robots)}" />`
     );
   } else {
@@ -844,16 +885,44 @@ function rewriteHtmlFallback(html: string, meta: PageMeta): string {
     `<meta name="description" content="${escapeXml(meta.description)}" />`
   );
   out = out.replace(
-    /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
-    `<link rel="canonical" href="${escapeXml(meta.canonicalUrl)}" />`
+    /<link\s+rel="canonical"[\s\S]*?\/?>/i,
+    `<link rel="canonical" href="${escapeXml(meta.canonicalUrl)}" />${meta.status === 200 ? hreflangLinks : ""}`
   );
   out = out.replace(
-    /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/i,
+    /<meta\s+property="og:locale"[\s\S]*?\/?>/i,
+    `<meta property="og:locale" content="${escapeXml(meta.ogLocale)}" />`
+  );
+  out = out.replace(
+    /<meta\s+property="og:url"[\s\S]*?\/?>/i,
+    `<meta property="og:url" content="${escapeXml(meta.canonicalUrl)}" />`
+  );
+  out = out.replace(
+    /<meta\s+property="og:title"[\s\S]*?\/?>/i,
+    `<meta property="og:title" content="${escapeXml(meta.title)}" />`
+  );
+  out = out.replace(
+    /<meta\s+property="og:description"[\s\S]*?\/?>/i,
+    `<meta property="og:description" content="${escapeXml(meta.description)}" />`
+  );
+  out = out.replace(
+    /<meta\s+property="og:image"[\s\S]*?\/?>/i,
     `<meta property="og:image" content="${escapeXml(meta.ogImageUrl)}" />`
   );
   out = out.replace(
-    /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/i,
+    /<meta\s+name="twitter:title"[\s\S]*?\/?>/i,
+    `<meta name="twitter:title" content="${escapeXml(meta.title)}" />`
+  );
+  out = out.replace(
+    /<meta\s+name="twitter:description"[\s\S]*?\/?>/i,
+    `<meta name="twitter:description" content="${escapeXml(meta.description)}" />`
+  );
+  out = out.replace(
+    /<meta\s+name="twitter:image"[\s\S]*?\/?>/i,
     `<meta name="twitter:image" content="${escapeXml(meta.ogImageUrl)}" />`
+  );
+  out = out.replace(
+    /<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/i,
+    `<script type="application/ld+json">${buildWebSiteJsonLd(meta, origin)}</script>`
   );
   return out;
 }
@@ -877,7 +946,7 @@ seoRouter.get("/llms.txt", (c) => {
 - **Remote MCP Server (Streamable HTTP JSON-RPC 2.0)**: ${origin}/mcp
   - Tools: \`search_components\`, \`get_component_spec\`, \`get_design_tokens\`, \`audit_ui_compliance\`, \`get_system_skill\`, \`get_system_file\`
 - **shadcn/ui v3 Registry**: ${origin}/r/tone/registry.json
-- **Dynamic OKLCH Theme Override**: \`npx shadcn@latest add "${origin}/r/tone/theme.json?accent=cobalt&tint=pure&radius=balanced&surface=glass"\`
+- **Dynamic OKLCH Theme Override**: \`npx shadcn@latest add "${origin}/r/tone/theme.json?accent=cobalt&canvas=sand"\`
 - **AST Component Manifest**: ${origin}/r/tone/manifest.json
 - **Native Token Bridges**:
   - SwiftUI (iOS 26): ${origin}/r/tone/native/ToneTokens.swift
@@ -968,6 +1037,10 @@ seoRouter.get("/sitemap.xml", (c) => {
       priority: "0.9",
     })),
     { path: "/components", priority: "0.95" },
+    ...COMPONENT_CATALOG_INDEX.map((item) => ({
+      path: `/components/${item.slug}`,
+      priority: "0.85",
+    })),
     { path: "/about", priority: "0.85" },
   ];
 
@@ -1050,12 +1123,24 @@ seoRouter.all("/assets/*", (c) =>
   })
 );
 
-// SPA HTML Catch-All with Edge HTMLRewriter, Real HTTP 404 on invalid routes, and Security Headers
+// SPA HTML Catch-All with Legacy 301 Redirects, Edge HTMLRewriter, Real HTTP 404 on invalid routes, and Security Headers
 seoRouter.get("*", async (c) => {
+  const url = new URL(c.req.url);
+  const legacyRedirect = resolveLegacyRedirect(url);
+  if (legacyRedirect) {
+    return new Response(null, {
+      status: 301,
+      headers: {
+        Location: legacyRedirect,
+        "Cache-Control": META_CACHE_CONTROL,
+        ...securityHeaders(),
+      },
+    });
+  }
+
   if (!c.env?.ASSETS) {
     return c.text("Static ASSETS binding unavailable", 500, securityHeaders());
   }
-  const url = new URL(c.req.url);
   const origin = resolveAllowedOrigin(url);
   const assetRes = await c.env.ASSETS.fetch(new Request(new URL("/", url).toString()));
   if (!assetRes.ok) {
@@ -1078,7 +1163,7 @@ seoRouter.get("*", async (c) => {
       if (!headers.has("content-type")) {
         headers.set("content-type", "text/html; charset=utf-8");
       }
-      return new Response(rewriteHtmlFallback(html, meta), {
+      return new Response(rewriteHtmlFallback(html, meta, origin), {
         status: meta.status,
         headers,
       });
@@ -1095,6 +1180,7 @@ seoRouter.get("*", async (c) => {
   });
 
   const hreflangLinks = `\n    <link rel="alternate" hreflang="zh-CN" href="${meta.zhAlternateUrl}" />\n    <link rel="alternate" hreflang="en" href="${meta.enAlternateUrl}" />\n    <link rel="alternate" hreflang="x-default" href="${meta.zhAlternateUrl}" />`;
+  const jsonLdPayload = buildWebSiteJsonLd(meta, origin);
 
   return new HTMLRewriter()
     .on("html", {
@@ -1163,6 +1249,11 @@ seoRouter.get("*", async (c) => {
     .on('meta[name="twitter:image"]', {
       element(el) {
         el.setAttribute("content", meta.ogImageUrl);
+      },
+    })
+    .on('script[type="application/ld+json"]', {
+      element(el) {
+        el.setInnerContent(jsonLdPayload, { html: true });
       },
     })
     .transform(baseRes);

@@ -40,6 +40,11 @@ const PatternsFlowGroupTopic = React.lazy(() =>
 const ResilienceGroupTopic = React.lazy(() =>
   import("@/components/system/group-resilience").then((m) => ({ default: m.ResilienceGroupTopic }))
 );
+const PrimitivesLocaleProvider = React.lazy(() =>
+  import("@registry/systems/brands/tone/primitives").then((m) => ({
+    default: m.ToneLocaleProvider,
+  }))
+);
 
 function TopicStageFallback() {
   return (
@@ -163,7 +168,9 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
         </header>
 
         <React.Suspense fallback={<TopicStageFallback />}>
-          <TopicBody topic={topic} locale={locale} />
+          <PrimitivesLocaleProvider locale={locale}>
+            <TopicBody topic={topic} locale={locale} />
+          </PrimitivesLocaleProvider>
         </React.Suspense>
       </article>
     </SystemShell>

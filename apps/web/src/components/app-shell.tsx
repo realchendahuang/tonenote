@@ -1,8 +1,8 @@
+import { useDialogA11y } from "@registry/systems/brands/tone/modules/portal";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { TONE_BRAND_HOUSE } from "@tonenote/core";
 import { Menu, Moon, Palette, Search, Sun, X } from "lucide-react";
 import * as React from "react";
-import { dispatchOpenThemeStudio, GlobalThemeStudio } from "@/components/global-theme-studio";
 import { FrameRivets, column } from "@/components/site/frame";
 import { LIQUID_GLASS_SHOWCASE } from "@/components/site/liquid-glass-catalog";
 import { ToneNoteMark, ToneNoteWordmark } from "@/components/tonenote-logo";
@@ -33,14 +33,40 @@ function isHomePath(pathname: string): boolean {
   return stripped === "/" || stripped === "";
 }
 
+const OPEN_COMMAND_EVENT = "tonenote:open-command";
+const OPEN_THEME_STUDIO_EVENT = "tonenote:open-theme-studio";
+
 const GlobalCommandMenu = React.lazy(() =>
   import("@/components/global-command-menu").then((m) => ({ default: m.GlobalCommandMenu }))
+);
+const GlobalThemeStudio = React.lazy(() =>
+  import("@/components/global-theme-studio").then((m) => ({ default: m.GlobalThemeStudio }))
 );
 
 function dispatchOpenCommand() {
   if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent("tonenote:open-command"));
+    window.dispatchEvent(new CustomEvent(OPEN_COMMAND_EVENT));
   }
+}
+
+function dispatchOpenThemeStudio() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(OPEN_THEME_STUDIO_EVENT));
+  }
+}
+
+/**
+ * Fires an initial open CustomEvent once after a lazy-mounted overlay registers its listeners.
+ * StrictMode-safe via `dispatchedRef` so toggle listeners (e.g. Theme Studio) fire exactly once.
+ */
+function DispatchOnceOnMount({ eventName }: { eventName: string }) {
+  const dispatchedRef = React.useRef(false);
+  React.useEffect(() => {
+    if (dispatchedRef.current || typeof window === "undefined") return;
+    dispatchedRef.current = true;
+    window.dispatchEvent(new CustomEvent(eventName));
+  }, [eventName]);
+  return null;
 }
 
 function GitHubMark({ className = "size-4" }: { className?: string }) {
@@ -209,10 +235,18 @@ function HeaderDock({ section, onOpenAi }: { section: SectionId; onOpenAi: () =>
  * ========================================================================== */
 
 function MobileMenu({ onOpenAi }: { onOpenAi: () => void }) {
-  const { locale, mode, toggleMode } = useGallery();
+  const { locale, setLocale, mode, toggleMode } = useGallery();
   const isZh = locale === "zh";
   const [open, setOpen] = React.useState(false);
   const themeBtnRef = React.useRef<HTMLButtonElement | null>(null);
+  const panelRef = React.useRef<HTMLDivElement | null>(null);
+  const closeMenu = React.useCallback(() => setOpen(false), []);
+
+  useDialogA11y(open, panelRef, closeMenu, {
+    lockScroll: true,
+    restoreFocus: true,
+    closeOnEscape: true,
+  });
 
   React.useEffect(() => {
     const mq = window.matchMedia("(min-width: 48rem)");
@@ -220,20 +254,6 @@ function MobileMenu({ onOpenAi }: { onOpenAi: () => void }) {
     mq.addEventListener("change", close);
     return () => mq.removeEventListener("change", close);
   }, []);
-
-  React.useEffect(() => {
-    if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
 
   const rowCls =
     "flex h-11 items-center justify-between gap-3 rounded-lg px-3 text-[length:var(--text-body)] text-[var(--site-fg)] transition-colors duration-150 hover:bg-[var(--site-muted)]";
@@ -245,18 +265,23 @@ function MobileMenu({ onOpenAi }: { onOpenAi: () => void }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
+        aria-expanded={open}
+        aria-controls="mobile-nav-drawer"
         aria-label={isZh ? "打开菜单" : "Open menu"}
-        className="inline-flex size-9 press cursor-pointer items-center justify-center rounded-lg text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)] md:hidden"
+        className="tone-touch-target inline-flex size-9 press cursor-pointer items-center justify-center rounded-lg text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)] md:hidden"
       >
         <Menu className="size-4" strokeWidth={1.75} />
       </button>
 
       {open && (
         <div
+          id="mobile-nav-drawer"
+          ref={panelRef}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-label={isZh ? "导航菜单" : "Navigation menu"}
-          className="fixed inset-0 z-50 flex flex-col bg-[var(--site-bg)] md:hidden"
+          className="fixed inset-0 z-50 flex flex-col bg-[var(--site-bg)] focus:outline-none md:hidden"
         >
           <div className="border-b border-[var(--site-rail)]">
             <div className={`${column} flex h-16 items-center gap-6 px-4 sm:px-6`}>
@@ -274,7 +299,7 @@ function MobileMenu({ onOpenAi }: { onOpenAi: () => void }) {
                   target="_blank"
                   rel="noreferrer"
                   aria-label="GitHub"
-                  className="inline-flex size-9 press items-center justify-center rounded-lg text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]"
+                  className="tone-touch-target inline-flex size-9 press items-center justify-center rounded-lg text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]"
                 >
                   <GitHubMark />
                 </a>
@@ -283,7 +308,7 @@ function MobileMenu({ onOpenAi }: { onOpenAi: () => void }) {
                   type="button"
                   onClick={() => toggleMode(themeBtnRef.current)}
                   aria-label={isZh ? "切换主题" : "Toggle theme"}
-                  className="inline-flex size-9 press cursor-pointer items-center justify-center rounded-lg text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]"
+                  className="tone-touch-target inline-flex size-9 press cursor-pointer items-center justify-center rounded-lg text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]"
                 >
                   {mode === "dark" ? (
                     <Sun className="size-4" strokeWidth={1.75} />
@@ -295,7 +320,7 @@ function MobileMenu({ onOpenAi }: { onOpenAi: () => void }) {
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label={isZh ? "关闭菜单" : "Close menu"}
-                  className="inline-flex size-9 press cursor-pointer items-center justify-center rounded-lg text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]"
+                  className="tone-touch-target inline-flex size-9 press cursor-pointer items-center justify-center rounded-lg text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]"
                 >
                   <X className="size-4" strokeWidth={1.75} />
                 </button>
@@ -310,6 +335,45 @@ function MobileMenu({ onOpenAi }: { onOpenAi: () => void }) {
               aria-label={isZh ? "移动导航" : "Mobile navigation"}
               className="flex flex-col gap-7"
             >
+              {/* Language Switcher for Mobile */}
+              <div className="flex items-center justify-between gap-3 px-3">
+                <span className="text-[length:var(--text-caption)] font-medium text-[var(--site-muted-fg)]">
+                  {isZh ? "语言" : "Language"}
+                </span>
+                <div
+                  role="group"
+                  aria-label={isZh ? "语言切换" : "Language"}
+                  className="inline-flex items-center rounded-[var(--tone-radius-md)] border border-[var(--site-border)] p-0.5"
+                >
+                  {(
+                    [
+                      { id: "zh", label: "中文" },
+                      { id: "en", label: "English" },
+                    ] as const
+                  ).map((item) => {
+                    const active = locale === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        aria-current={active ? "true" : undefined}
+                        onClick={() => {
+                          setLocale(item.id);
+                          setOpen(false);
+                        }}
+                        className={`inline-flex h-8 press cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-3 text-[length:var(--text-caption)] ${
+                          active
+                            ? "bg-[var(--site-muted)] font-medium text-[var(--site-fg)]"
+                            : "text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
+                        }`}
+                      >
+                        {item.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="flex flex-col">
                 <p className={groupCls}>{isZh ? "导航" : "Navigation"}</p>
                 <Link
@@ -425,12 +489,67 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const themeBtnRef = React.useRef<HTMLButtonElement | null>(null);
 
   const [scrolled, setScrolled] = React.useState(false);
+  const [commandMounted, setCommandMounted] = React.useState(false);
+  const [themeStudioMounted, setThemeStudioMounted] = React.useState(false);
+
   React.useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // Lazily mount GlobalCommandMenu only when first triggered via ⌘K or custom event.
+  React.useEffect(() => {
+    if (commandMounted) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k" && !e.isComposing) {
+        e.preventDefault();
+        setCommandMounted(true);
+      }
+    };
+    const onOpenEvent = () => setCommandMounted(true);
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener(OPEN_COMMAND_EVENT, onOpenEvent);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener(OPEN_COMMAND_EVENT, onOpenEvent);
+    };
+  }, [commandMounted]);
+
+  // Lazily mount GlobalThemeStudio only when first triggered via ⌘⇧T or custom event.
+  React.useEffect(() => {
+    if (themeStudioMounted) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "t") {
+        e.preventDefault();
+        setThemeStudioMounted(true);
+      }
+    };
+    const onOpenEvent = () => setThemeStudioMounted(true);
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener(OPEN_THEME_STUDIO_EVENT, onOpenEvent);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener(OPEN_THEME_STUDIO_EVENT, onOpenEvent);
+    };
+  }, [themeStudioMounted]);
+
+  const handleOpenCommand = React.useCallback(() => {
+    if (!commandMounted) {
+      setCommandMounted(true);
+    } else {
+      dispatchOpenCommand();
+    }
+  }, [commandMounted]);
+
+  const handleOpenThemeStudio = React.useCallback(() => {
+    if (!themeStudioMounted) {
+      setThemeStudioMounted(true);
+    } else {
+      dispatchOpenThemeStudio();
+    }
+  }, [themeStudioMounted]);
 
   const solidHeader = scrolled || !home;
   const footHead = "pb-3 text-[length:var(--text-caption)] font-medium text-[var(--site-fg)]";
@@ -477,7 +596,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               data-theme-studio-trigger=""
-              onClick={dispatchOpenThemeStudio}
+              onClick={handleOpenThemeStudio}
               aria-label={isZh ? "全局调色台 (⌘⇧T)" : "Global Theme Studio (⌘⇧T)"}
               title={
                 isZh ? "全局调色台 · 70 套开源色 (⌘⇧T)" : "Global Theme Studio · 70 Palettes (⌘⇧T)"
@@ -494,7 +613,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             <button
               type="button"
-              onClick={dispatchOpenCommand}
+              onClick={handleOpenCommand}
               aria-label={isZh ? "快捷搜索 (⌘K)" : "Search (⌘K)"}
               title={isZh ? "搜索 (⌘K)" : "Search (⌘K)"}
               className="inline-flex size-9 press cursor-pointer items-center justify-center rounded-lg text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]"
@@ -540,8 +659,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      {/* Main Content — Each Route Owns Its Own Frame Sections / DocsShell / SystemShell */}
-      <div id="content" className="tone-vt-main flex flex-1 flex-col">
+      {/* Main Content — Each Route/Shell Owns `.tone-vt-main` (and `.tone-vt-persist-sidebar`) */}
+      <div id="content" className="flex flex-1 flex-col">
         {children}
       </div>
 
@@ -638,11 +757,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </footer>
 
-      <React.Suspense fallback={null}>
-        <GlobalCommandMenu />
-      </React.Suspense>
+      {commandMounted ? (
+        <React.Suspense fallback={null}>
+          <GlobalCommandMenu />
+          <DispatchOnceOnMount eventName={OPEN_COMMAND_EVENT} />
+        </React.Suspense>
+      ) : null}
 
-      <GlobalThemeStudio />
+      {themeStudioMounted ? (
+        <React.Suspense fallback={null}>
+          <GlobalThemeStudio />
+          <DispatchOnceOnMount eventName={OPEN_THEME_STUDIO_EVENT} />
+        </React.Suspense>
+      ) : null}
     </div>
   );
 }

@@ -1,4 +1,5 @@
-import { resolveToneNavDirection, ToneMotionRoot } from "@registry/systems/brands/tone/primitives";
+import { useReducedMotion } from "@registry/systems/brands/tone/modules/portal";
+import { resolveToneNavDirection } from "@registry/systems/brands/tone/modules/ui/page-transition";
 import {
   createRootRoute,
   createRoute,
@@ -9,6 +10,7 @@ import {
   type AnyRoute,
 } from "@tanstack/react-router";
 import type { Locale } from "@tonenote/core";
+import { MotionConfig } from "motion/react";
 import * as React from "react";
 import { AppShell } from "@/components/app-shell";
 import { column } from "@/components/site/frame";
@@ -37,13 +39,18 @@ const AiDeliveryDialog = React.lazy(() =>
   import("@/components/ai-delivery-dialog").then((m) => ({ default: m.AiDeliveryDialog }))
 );
 
+function SiteMotionRoot({ children }: { children: React.ReactNode }) {
+  const reduced = useReducedMotion();
+  return <MotionConfig reducedMotion={reduced ? "always" : "user"}>{children}</MotionConfig>;
+}
+
 function RouteLoadingFallback() {
   return (
     <div
       role="status"
       aria-label="Loading"
       style={{ fontFamily: "var(--tone-font-mono)" }}
-      className="flex min-h-[45vh] w-full items-center justify-center text-xs text-[var(--tone-ink-muted)]"
+      className="tone-vt-main flex min-h-[45vh] w-full items-center justify-center text-xs text-[var(--tone-ink-muted)]"
     >
       <span className="inline-flex items-center gap-2">
         <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--tone-accent)]" />
@@ -70,7 +77,7 @@ function NotFoundPage() {
   return (
     <AppShell>
       <main
-        className={`${column} flex flex-1 flex-col items-center justify-center px-6 py-24 text-center sm:px-10`}
+        className={`${column} tone-vt-main flex flex-1 flex-col items-center justify-center px-6 py-24 text-center sm:px-10`}
       >
         <p className="font-mono text-[length:var(--text-caption)] tracking-[0.08em] text-[var(--site-faint)]">
           {copy.notFound.eyebrow}
@@ -137,14 +144,14 @@ function validateSystemDetailSearch(search: Record<string, unknown>): SystemDeta
 
 const rootRoute = createRootRoute({
   component: () => (
-    <ToneMotionRoot>
+    <SiteMotionRoot>
       <GalleryProvider>
         <React.Suspense fallback={<RouteLoadingFallback />}>
           <Outlet />
         </React.Suspense>
         <LazyDeliveryModal />
       </GalleryProvider>
-    </ToneMotionRoot>
+    </SiteMotionRoot>
   ),
   notFoundComponent: NotFoundPage,
 });
@@ -269,7 +276,7 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     component: AboutPage,
   });
 
-  // Legacy multi-brand gallery routes (no /showcases or /foundations references)
+  // Legacy multi-brand gallery routes redirect to localized /system (aligned with Worker 301)
   const brandsIndexRoute = createRoute({
     getParentRoute: () => parentRoute,
     path: "/brands",
@@ -277,7 +284,7 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     beforeLoad: ({ search }) => {
       const targetLang = isSupportedLocale(search.lang) ? search.lang : defaultTargetLang;
       throw redirect({
-        href: `/${targetLang}`,
+        href: `/${targetLang}/system`,
         replace: true,
       });
     },
@@ -290,7 +297,7 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     beforeLoad: ({ search }) => {
       const targetLang = isSupportedLocale(search.lang) ? search.lang : defaultTargetLang;
       throw redirect({
-        href: `/${targetLang}`,
+        href: `/${targetLang}/system`,
         replace: true,
       });
     },
@@ -300,16 +307,10 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     getParentRoute: () => parentRoute,
     path: "/brands/$slug",
     validateSearch: validateSystemDetailSearch,
-    beforeLoad: ({ params, search }) => {
+    beforeLoad: ({ search }) => {
       const targetLang = isSupportedLocale(search.lang) ? search.lang : defaultTargetLang;
-      if (params.slug === "tone") {
-        throw redirect({
-          href: `/${targetLang}/components`,
-          replace: true,
-        });
-      }
       throw redirect({
-        href: `/${targetLang}`,
+        href: `/${targetLang}/system`,
         replace: true,
       });
     },
@@ -322,7 +323,7 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     beforeLoad: ({ search }) => {
       const targetLang = isSupportedLocale(search.lang) ? search.lang : defaultTargetLang;
       throw redirect({
-        href: `/${targetLang}`,
+        href: `/${targetLang}/system`,
         replace: true,
       });
     },
@@ -335,7 +336,7 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     beforeLoad: ({ search }) => {
       const targetLang = isSupportedLocale(search.lang) ? search.lang : defaultTargetLang;
       throw redirect({
-        href: `/${targetLang}`,
+        href: `/${targetLang}/system`,
         replace: true,
       });
     },
@@ -376,30 +377,67 @@ const routeTree = rootRoute.addChildren([
   enLocaleRoute.addChildren(createStorefrontBranch(enLocaleRoute, "en", "en")),
 ]);
 
-let navCleanupTimer: number | null = null;
+type DocumentWithViewTransition = Document & {
+  startViewTransition?: unknown;
+  activeViewTransition?: { finished?: Promise<void> } | null;
+};
+
+let navTransitionSeq = 0;
 
 function clearNavTransitionDir() {
   if (typeof document === "undefined") return;
   delete document.documentElement.dataset.toneNavDir;
 }
 
+/**
+ * Guard against legacy View Transitions Level 1 browsers (Safari 18.0-18.1, Chrome 111-124)
+ * that support `document.startViewTransition` but NOT `:active-view-transition-type()`.
+ * In those browsers, `@tanstack/router-core` bypasses `types()` and runs an unguarded transition,
+ * breaking same-route 0ms, `prefers-reduced-motion`, `data-tone-motion="instant"`, and anchored chrome.
+ */
+function supportsTypedViewTransitions(): boolean {
+  if (typeof window === "undefined" || typeof document === "undefined") return false;
+  const doc = document as DocumentWithViewTransition;
+  if (typeof doc.startViewTransition !== "function") return false;
+  if (!("activeViewTransition" in doc)) return false;
+  return window.CSS?.supports?.("selector(:active-view-transition-type(a))") ?? false;
+}
+
 export const router = createRouter({
   routeTree,
   defaultNotFoundComponent: NotFoundPage,
-  defaultViewTransition: {
-    types: ({ fromLocation, toLocation }) => {
-      if (typeof window === "undefined" || typeof document === "undefined") return false;
-      if (!fromLocation || fromLocation.pathname === toLocation.pathname) return false;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-      if (document.documentElement.getAttribute("data-tone-motion") === "instant") return false;
+  defaultViewTransition: supportsTypedViewTransitions()
+    ? {
+        types: ({ fromLocation, toLocation }) => {
+          if (typeof window === "undefined" || typeof document === "undefined") return false;
+          if (!fromLocation || fromLocation.pathname === toLocation.pathname) return false;
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+          if (document.documentElement.getAttribute("data-tone-motion") === "instant") return false;
+          if (document.documentElement.classList.contains("tone-theme-switching")) return false;
 
-      const dir = resolveToneNavDirection(fromLocation.pathname, toLocation.pathname);
-      document.documentElement.dataset.toneNavDir = dir;
-      if (navCleanupTimer !== null) window.clearTimeout(navCleanupTimer);
-      navCleanupTimer = window.setTimeout(clearNavTransitionDir, 320);
-      return [dir];
-    },
-  },
+          const dir = resolveToneNavDirection(fromLocation.pathname, toLocation.pathname);
+          const seq = ++navTransitionSeq;
+          document.documentElement.dataset.toneNavDir = dir;
+
+          // Bind cleanup deterministically to the browser's ViewTransition `finished` promise
+          // (no hardcoded setTimeout race with lazy chunks or rapid theme switches).
+          queueMicrotask(() => {
+            const vt = (document as DocumentWithViewTransition).activeViewTransition;
+            if (vt?.finished && typeof vt.finished.finally === "function") {
+              void vt.finished.finally(() => {
+                if (navTransitionSeq === seq) {
+                  clearNavTransitionDir();
+                }
+              });
+            } else if (navTransitionSeq === seq) {
+              clearNavTransitionDir();
+            }
+          });
+
+          return [dir];
+        },
+      }
+    : false,
 });
 
 declare module "@tanstack/react-router" {

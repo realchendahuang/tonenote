@@ -2,12 +2,11 @@ import {
   TONE_GLASS_CLARITY_STOPS,
   resolveToneGlassOptics,
   type ToneGlassClarity,
-} from "@registry/systems/brands/tone/primitives";
+} from "@registry/systems/brands/tone/modules/glass";
 import type { Locale } from "@tonenote/core";
 import { ArrowDownUp } from "lucide-react";
 import * as React from "react";
 
-export type GlassBackdropId = "park" | "horizon" | "prism";
 export type OpticalPlaneMode = "architectural" | "obsidian";
 
 export const GLASS_CLARITY_LABELS: Record<ToneGlassClarity, { zh: string; en: string }> = {
@@ -16,16 +15,6 @@ export const GLASS_CLARITY_LABELS: Record<ToneGlassClarity, { zh: string; en: st
   frosted: { zh: "磨砂", en: "Frosted" },
   tinted: { zh: "柔雾", en: "Tinted" },
 };
-
-export const GLASS_BACKDROP_OPTIONS: ReadonlyArray<{
-  id: GlassBackdropId;
-  zh: string;
-  en: string;
-}> = [
-  { id: "park", zh: "建筑", en: "Pavilion" },
-  { id: "horizon", zh: "海平", en: "Horizon" },
-  { id: "prism", zh: "暗棱", en: "Obsidian" },
-];
 
 /**
  * Watches the nearest theme polarity ancestor (including local CodePreviewCard dark override)
@@ -66,33 +55,7 @@ export function useHostDarkMode(ref: React.RefObject<HTMLElement | null>): boole
   return isDark;
 }
 
-/**
- * Adaptive foreground polarity helper for overlay surfaces.
- */
-export function resolveAdaptiveGlassTone({
-  backdrop,
-  scrollTop,
-  frost,
-  isHostDark,
-  reduceTransparency = false,
-}: {
-  backdrop: GlassBackdropId;
-  scrollTop: number;
-  frost: number;
-  isHostDark: boolean;
-  reduceTransparency?: boolean;
-}): "auto" | "dark" | "light" {
-  if (reduceTransparency) return "auto";
-  const adaptiveDark =
-    (backdrop === "prism" && scrollTop < 160 && frost < 74) ||
-    (backdrop === "park" && scrollTop >= 68 && scrollTop < 160 && frost < 46);
-  if (adaptiveDark) return "dark";
-  const adaptiveLight =
-    isHostDark && (backdrop === "park" || backdrop === "horizon") && scrollTop < 72 && frost < 44;
-  return adaptiveLight ? "light" : "auto";
-}
-
-export function GlassClarityIcon({ filled }: { filled: boolean }) {
+function GlassClarityIcon({ filled }: { filled: boolean }) {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <rect
@@ -116,174 +79,6 @@ export function GlassClarityIcon({ filled }: { filled: boolean }) {
         fillOpacity={filled ? 0.9 : 0.72}
         stroke="currentColor"
         strokeWidth="1.5"
-      />
-    </svg>
-  );
-}
-
-/**
- * Restrained architectural monochrome light-study backdrops calibrated to Radix Sand + Flexoki.
- */
-export function GlassBackdropArtwork({
-  scene,
-  className = "block h-[196px] w-full select-none",
-}: {
-  scene: GlassBackdropId;
-  className?: string;
-}) {
-  const uid = React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
-
-  if (scene === "horizon") {
-    return (
-      <svg
-        viewBox="0 0 640 220"
-        preserveAspectRatio="xMidYMid slice"
-        className={className}
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id={`${uid}-sky`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--tone-neutral-200)" />
-            <stop offset="55%" stopColor="var(--tone-neutral-100)" />
-            <stop offset="100%" stopColor="var(--tone-neutral-50)" />
-          </linearGradient>
-          <linearGradient id={`${uid}-sea`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--tone-neutral-800)" />
-            <stop offset="100%" stopColor="var(--tone-neutral-950)" />
-          </linearGradient>
-          <linearGradient id={`${uid}-plinth`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="var(--tone-neutral-50)" />
-            <stop offset="100%" stopColor="var(--tone-neutral-200)" />
-          </linearGradient>
-        </defs>
-        <rect width="640" height="220" fill={`url(#${uid}-sky)`} />
-        <rect x="0" y="128" width="640" height="92" fill={`url(#${uid}-sea)`} />
-        <line
-          x1="0"
-          y1="128"
-          x2="640"
-          y2="128"
-          stroke="var(--tone-accent)"
-          strokeOpacity="0.45"
-          strokeWidth="1"
-        />
-        <polygon points="0,164 380,128 640,148 640,220 0,220" fill={`url(#${uid}-plinth)`} />
-        <line
-          x1="156"
-          y1="220"
-          x2="380"
-          y2="128"
-          stroke="var(--tone-neutral-500)"
-          strokeOpacity="0.24"
-          strokeWidth="1"
-        />
-        <line
-          x1="364"
-          y1="220"
-          x2="452"
-          y2="136"
-          stroke="var(--tone-neutral-500)"
-          strokeOpacity="0.18"
-          strokeWidth="1"
-        />
-      </svg>
-    );
-  }
-
-  if (scene === "prism") {
-    return (
-      <svg
-        viewBox="0 0 640 220"
-        preserveAspectRatio="xMidYMid slice"
-        className={className}
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id={`${uid}-bg`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="var(--tone-neutral-950)" />
-            <stop offset="100%" stopColor="var(--tone-neutral-850)" />
-          </linearGradient>
-          <linearGradient id={`${uid}-beam`} x1="0" y1="0" x2="1" y2="0.2">
-            <stop offset="0%" stopColor="var(--tone-accent)" stopOpacity="0.32" />
-            <stop offset="60%" stopColor="var(--tone-neutral-400)" stopOpacity="0.18" />
-            <stop offset="100%" stopColor="var(--tone-neutral-50)" stopOpacity="0.06" />
-          </linearGradient>
-          <linearGradient id={`${uid}-facet`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--tone-neutral-0)" stopOpacity="0.14" />
-            <stop offset="100%" stopColor="var(--tone-neutral-0)" stopOpacity="0.02" />
-          </linearGradient>
-        </defs>
-        <rect width="640" height="220" fill={`url(#${uid}-bg)`} />
-        <g stroke="var(--tone-neutral-0)" strokeOpacity="0.05" strokeWidth="1">
-          <line x1="0" y1="55" x2="640" y2="55" />
-          <line x1="0" y1="110" x2="640" y2="110" />
-          <line x1="0" y1="165" x2="640" y2="165" />
-          <line x1="160" y1="0" x2="160" y2="220" />
-          <line x1="320" y1="0" x2="320" y2="220" />
-          <line x1="480" y1="0" x2="480" y2="220" />
-        </g>
-        <polygon
-          points="-20,152 318,64 660,104 660,136 318,104 -20,174"
-          fill={`url(#${uid}-beam)`}
-        />
-        <polygon points="164,220 296,26 452,220" fill={`url(#${uid}-facet)`} />
-        <path
-          d="M164 220 L296 26 L452 220 M296 26 L432 74 L452 220"
-          fill="none"
-          stroke="var(--tone-neutral-0)"
-          strokeOpacity="0.22"
-          strokeWidth="1"
-        />
-      </svg>
-    );
-  }
-
-  return (
-    <svg
-      viewBox="0 0 640 220"
-      preserveAspectRatio="xMidYMid slice"
-      className={className}
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id={`${uid}-sky`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="var(--tone-neutral-200)" />
-          <stop offset="100%" stopColor="var(--tone-neutral-50)" />
-        </linearGradient>
-        <linearGradient id={`${uid}-curtain`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="var(--tone-neutral-900)" />
-          <stop offset="100%" stopColor="var(--tone-neutral-800)" />
-        </linearGradient>
-        <linearGradient id={`${uid}-terrace`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="var(--tone-neutral-850)" />
-          <stop offset="100%" stopColor="var(--tone-neutral-950)" />
-        </linearGradient>
-      </defs>
-      <rect width="640" height="220" fill={`url(#${uid}-sky)`} />
-      <path
-        d="M276 28 C396 56, 520 72, 640 74 L640 152 C520 150, 396 136, 276 108 Z"
-        fill={`url(#${uid}-curtain)`}
-      />
-      <path
-        d="M262 18 C388 48, 516 64, 640 66 L640 76 C516 74, 388 58, 262 28 Z"
-        fill="var(--tone-neutral-150)"
-      />
-      <g stroke="var(--tone-neutral-0)" strokeOpacity="0.18" strokeWidth="1">
-        <line x1="336" y1="44" x2="336" y2="118" />
-        <line x1="398" y1="56" x2="398" y2="130" />
-        <line x1="464" y1="65" x2="464" y2="139" />
-        <line x1="534" y1="71" x2="534" y2="145" />
-        <line x1="596" y1="74" x2="596" y2="148" />
-      </g>
-      <rect x="0" y="148" width="640" height="72" fill={`url(#${uid}-terrace)`} />
-      <line
-        x1="0"
-        y1="148"
-        x2="640"
-        y2="148"
-        stroke="var(--tone-neutral-0)"
-        strokeOpacity="0.22"
-        strokeWidth="1"
       />
     </svg>
   );
@@ -479,6 +274,25 @@ const STAGE_NODES = [
   { id: "FRA-03", service: "auth-gateway", p95: "31 ms", load: 64, accent: false },
 ] as const;
 
+const LIGHT_STAGE_OVERRIDE_STYLE = {
+  colorScheme: "light",
+  "--tone-bg": "var(--tone-neutral-50)",
+  "--tone-bg-stage": "var(--tone-neutral-150)",
+  "--tone-bg-surface": "var(--tone-neutral-0)",
+  "--tone-bg-card": "var(--tone-neutral-0)",
+  "--tone-bg-subtle": "var(--tone-neutral-100)",
+  "--tone-bg-muted": "var(--tone-neutral-150)",
+  "--tone-border": "var(--tone-neutral-200)",
+  "--tone-border-subtle": "var(--tone-neutral-200)",
+  "--tone-border-strong": "var(--tone-neutral-300)",
+  "--tone-ink": "var(--tone-neutral-900)",
+  "--tone-ink-secondary": "var(--tone-neutral-700)",
+  "--tone-ink-muted": "var(--tone-neutral-600)",
+  "--tone-ink-faint": "var(--tone-neutral-500)",
+  "--tone-primary": "var(--tone-neutral-900)",
+  "--tone-ink-on-primary": "var(--tone-neutral-50)",
+} as React.CSSProperties;
+
 /**
  * Clean Radix Sand architectural stage for overlay, fluid, and mobile component demos.
  * Strictly token-driven in both light and dark modes with crisp 1px framing and Apple G² radii.
@@ -506,16 +320,20 @@ export function OpticalDemoStage({
 }) {
   const isZh = locale === "zh";
   const [frost, setFrost] = React.useState(defaultFrost);
-  const [planeMode, setPlaneMode] = React.useState<OpticalPlaneMode>(defaultMode);
+  const [planeModeOverride, setPlaneModeOverride] = React.useState<OpticalPlaneMode | null>(
+    defaultMode === "obsidian" ? "obsidian" : null
+  );
   const [scrollTop, setScrollTop] = React.useState(0);
   const stageRef = React.useRef<HTMLDivElement | null>(null);
   const scrollRef = React.useRef<HTMLDivElement | null>(null);
   const isHostDark = useHostDarkMode(stageRef);
 
   const optics = React.useMemo(() => resolveToneGlassOptics(frost), [frost]);
-  const isObsidian = planeMode === "obsidian" || isHostDark;
-  const tone: "auto" | "dark" | "light" =
-    planeMode === "obsidian" ? "dark" : isHostDark ? "dark" : "light";
+  const effectivePlaneMode: OpticalPlaneMode =
+    planeModeOverride ?? (isHostDark ? "obsidian" : defaultMode);
+  const isObsidian = effectivePlaneMode === "obsidian";
+  const forceLightInsideDarkHost = !isObsidian && isHostDark;
+  const tone: "auto" | "dark" | "light" = isObsidian ? "dark" : "light";
 
   const triggerScrollDemo = React.useCallback(() => {
     const el = scrollRef.current;
@@ -526,7 +344,7 @@ export function OpticalDemoStage({
 
   const renderState: OpticalDemoStageRenderState = {
     frost,
-    planeMode,
+    planeMode: effectivePlaneMode,
     tone,
     scrollTop,
     scrollRef,
@@ -547,10 +365,11 @@ export function OpticalDemoStage({
               <button
                 key={opt.id}
                 type="button"
-                onClick={() => setPlaneMode(opt.id)}
+                aria-pressed={effectivePlaneMode === opt.id}
+                onClick={() => setPlaneModeOverride(opt.id)}
                 className={[
                   "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
-                  planeMode === opt.id
+                  effectivePlaneMode === opt.id
                     ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                     : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
                 ].join(" ")}
@@ -596,7 +415,8 @@ export function OpticalDemoStage({
       ) : null}
 
       <div
-        data-tone-mode={isObsidian ? "dark" : undefined}
+        data-tone-mode={isObsidian ? "dark" : "light"}
+        style={forceLightInsideDarkHost ? LIGHT_STAGE_OVERRIDE_STYLE : undefined}
         className={[
           isObsidian ? "dark" : "",
           "relative w-full overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-stage)] text-[var(--tone-ink)]",
@@ -662,7 +482,7 @@ export function OpticalDemoStage({
                   <div className="font-mono text-[10px] opacity-70">HKG-01</div>
                   <div className="tone-tabular mt-0.5 text-sm font-semibold">18 ms</div>
                 </div>
-                <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-accent-border)] bg-[var(--tone-accent)] px-3 py-2.5 text-white">
+                <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-accent-border)] bg-[var(--tone-accent)] px-3 py-2.5 text-[var(--tone-ink-on-accent)]">
                   <div className="font-mono text-[10px] opacity-85">NRT-04</div>
                   <div className="tone-tabular mt-0.5 text-sm font-semibold">99.98%</div>
                 </div>

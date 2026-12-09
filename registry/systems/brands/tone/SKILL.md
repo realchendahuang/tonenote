@@ -2,7 +2,7 @@
 
 **AI-Native Brand House Design System** for `React 19 + Tailwind CSS v4 + @base-ui/react + lucide-react + motion/react` (zero Radix UI, zero WebGL2 snapshots): **Radix Colors `Sand` 14-step warm-neutral surfaces + Flexoki 600/400 ink-calibrated accents (90/9/1 restraint) + Modern Bilingual Sans (`Geist Variable` + `Tone CJK Sans`, 400/500/600 weights, 15px body) + Apple G² Continuous Squircle (`corner-shape: superellipse(1.75)`) & Concentric Radii + Three-Tier Density (`compact` / `default` / `spacious`) + Shadow-Border & Dark 1px Specular Rim + Pure CSS Refined Floating Glass**.
 
-> **Charter**: **简约不简单，克制不放肆** — Space over nested borders; plain warm-neutral panels for layouts; pure CSS glass strictly for floating overlays; 90% neutral ground, 9% monochrome hierarchy, max 1% Flexoki brand accent; **zero explanatory subtitles, zero "look-at-this" captions, zero redundant helper microcopy**.
+> **Charter**: **Simple, not simplistic; restrained, not loud** (简约不简单，克制不放肆) — Space over nested borders; plain warm-neutral panels for layouts; pure CSS glass strictly for floating overlays; 90% neutral ground, 9% monochrome hierarchy, max 1% Flexoki brand accent; **zero explanatory subtitles, zero "look-at-this" captions, zero redundant helper microcopy**.
 
 ## AI Agent Workflow (Follow in Order)
 

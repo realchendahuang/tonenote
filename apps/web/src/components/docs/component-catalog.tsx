@@ -18,6 +18,15 @@ import {
 } from "./catalog/types";
 
 export {
+  COMPONENT_CATALOG_INDEX,
+  COMPONENT_SLUG_ALIASES,
+  findComponentIndexEntry,
+  matchesComponentIndexQuery,
+  resolveComponentSlug,
+  type CatalogChunkId,
+  type ComponentCatalogIndexEntry,
+} from "./catalog-index";
+export {
   COMPONENT_CATEGORIES,
   matchesComponentQuery,
   type ComponentCategoryId,

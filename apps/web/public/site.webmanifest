@@ -1,7 +1,7 @@
 {
   "name": "Tone UI",
   "short_name": "Tone UI",
-  "description": "简约不简单，克制不放肆 · Radix Sand 暖中性基底、Flexoki 强调色、无衬线排印与 Apple G² 连续圆角设计系统。",
+  "description": "Simple, not simplistic; restrained, not loud · Radix Sand warm-neutral ground, Flexoki accents, bilingual sans typography, pure CSS overlay glass & Apple G² continuous corners.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#fdfdfc",

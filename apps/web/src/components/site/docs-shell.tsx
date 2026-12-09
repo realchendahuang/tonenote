@@ -2,7 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import type { Locale } from "@tonenote/core";
 import { ArrowUp, ChevronRight } from "lucide-react";
 import * as React from "react";
-import { COMPONENT_CATALOG, COMPONENT_CATEGORIES } from "@/components/docs/component-catalog";
+import { COMPONENT_CATALOG_INDEX, COMPONENT_CATEGORIES } from "@/components/docs/catalog-index";
 import { SiteCodeBlock } from "@/components/site/code";
 import { Stage, column } from "@/components/site/frame";
 import { LIQUID_GLASS_SHOWCASE } from "@/components/site/liquid-glass-catalog";
@@ -39,15 +39,36 @@ export function DocsSidebar({ activeSlug }: { activeSlug?: string }) {
     () =>
       COMPONENT_CATEGORIES.map((cat) => ({
         cat,
-        items: COMPONENT_CATALOG.filter(
+        items: COMPONENT_CATALOG_INDEX.filter(
           (entry) => entry.category === cat.id && !FLAGSHIP_SLUGS.has(entry.slug)
         ),
       })).filter((g) => g.items.length > 0),
     []
   );
 
+  const activeCategoryId = React.useMemo(() => {
+    if (!activeSlug) return null;
+    const hit = systemGroups.find((g) => g.items.some((entry) => entry.slug === activeSlug));
+    return hit?.cat.id ?? null;
+  }, [activeSlug, systemGroups]);
+
+  const [openCategories, setOpenCategories] = React.useState<Record<string, boolean>>(() =>
+    activeCategoryId ? { [activeCategoryId]: true } : {}
+  );
+
+  React.useEffect(() => {
+    if (!activeCategoryId) return;
+    setOpenCategories((prev) =>
+      prev[activeCategoryId] ? prev : { ...prev, [activeCategoryId]: true }
+    );
+  }, [activeCategoryId]);
+
+  const toggleCategory = React.useCallback((id: string) => {
+    setOpenCategories((prev) => ({ ...prev, [id]: !prev[id] }));
+  }, []);
+
   return (
-    <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-[248px] shrink-0 flex-col py-8 pr-4 pl-4 lg:flex">
+    <aside className="tone-vt-persist-sidebar sticky top-16 hidden h-[calc(100dvh-4rem)] w-[248px] shrink-0 flex-col py-8 pr-4 pl-4 lg:flex">
       <nav
         aria-label={isZh ? "文档目录" : "Documentation"}
         className="flex min-h-0 flex-1 [scrollbar-width:thin] flex-col gap-7 overflow-y-auto overscroll-contain text-[length:var(--text-ui)]"
@@ -98,29 +119,44 @@ export function DocsSidebar({ activeSlug }: { activeSlug?: string }) {
             {isZh ? "完整组件体系" : "Full system"}
           </p>
           {systemGroups.map(({ cat, items }) => {
-            const hasActive = items.some((entry) => entry.slug === activeSlug);
+            const isOpen = openCategories[cat.id] ?? false;
+            const panelId = `docs-sidebar-cat-${cat.id}`;
             return (
-              <details key={cat.id} open={hasActive} className="disclose group/cat">
-                <summary className="flex h-8 cursor-pointer list-none items-center justify-between rounded-lg pr-2 pl-3 text-[length:var(--text-ui)] text-[var(--site-muted-fg)] transition-colors hover:bg-[var(--site-muted)]/60 hover:text-[var(--site-fg)]">
+              <div key={cat.id} className="flex flex-col">
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  onClick={() => toggleCategory(cat.id)}
+                  className="tone-focus flex h-8 w-full cursor-pointer items-center justify-between rounded-lg pr-2 pl-3 text-left text-[length:var(--text-ui)] text-[var(--site-muted-fg)] transition-colors hover:bg-[var(--site-muted)]/60 hover:text-[var(--site-fg)]"
+                >
                   <span className="truncate">{isZh ? cat.labelZh : cat.labelEn}</span>
                   <ChevronRight
-                    className="size-3 shrink-0 text-[var(--site-faint)] transition-transform duration-150 group-open/cat:rotate-90"
+                    aria-hidden="true"
+                    className={`size-3 shrink-0 text-[var(--site-faint)] transition-transform duration-150 ${
+                      isOpen ? "rotate-90" : ""
+                    }`}
                     strokeWidth={1.75}
                   />
-                </summary>
-                <div className="mt-0.5 ml-3 flex flex-col gap-0.5 border-l border-[var(--site-border)] pl-2">
-                  {items.map((entry) => (
-                    <Link
-                      key={entry.slug}
-                      to={getLocalizedComponentDetailRoute(locale)}
-                      params={{ name: entry.slug }}
-                      className={SIDEBAR_ROW(activeSlug === entry.slug)}
-                    >
-                      <span className="truncate">{isZh ? entry.nameZh : entry.name}</span>
-                    </Link>
-                  ))}
-                </div>
-              </details>
+                </button>
+                {isOpen ? (
+                  <div
+                    id={panelId}
+                    className="mt-0.5 ml-3 flex flex-col gap-0.5 border-l border-[var(--site-border)] pl-2"
+                  >
+                    {items.map((entry) => (
+                      <Link
+                        key={entry.slug}
+                        to={getLocalizedComponentDetailRoute(locale)}
+                        params={{ name: entry.slug }}
+                        className={SIDEBAR_ROW(activeSlug === entry.slug)}
+                      >
+                        <span className="truncate">{isZh ? entry.nameZh : entry.name}</span>
+                      </Link>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
             );
           })}
         </div>
@@ -158,7 +194,7 @@ export function DocsShell({
       className={`${column} flex min-h-[calc(100dvh-4rem)] gap-10 px-4 sm:px-6 lg:pl-0 xl:gap-14`}
     >
       <DocsSidebar activeSlug={activeSlug} />
-      <main className="flex min-w-0 flex-1">{children}</main>
+      <main className="tone-vt-main flex min-w-0 flex-1">{children}</main>
     </div>
   );
 }

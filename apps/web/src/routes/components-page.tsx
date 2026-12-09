@@ -1,6 +1,6 @@
-import { FileIcon } from "@react-symbols/icons/utils";
-import { ToneSheet } from "@registry/systems/brands/tone/primitives";
+import { ToneSheet } from "@registry/systems/brands/tone/modules/ui/sheet";
 import { Link } from "@tanstack/react-router";
+import type { Locale } from "@tonenote/core";
 import {
   ArrowLeft,
   ArrowRight,
@@ -9,6 +9,7 @@ import {
   ChevronDown,
   Code2,
   Copy,
+  FileText,
   Grid2x2,
   LayoutList,
   Search,
@@ -18,17 +19,22 @@ import {
 } from "lucide-react";
 import * as React from "react";
 import {
-  COMPONENT_CATALOG,
+  COMPONENT_CATALOG_INDEX,
   COMPONENT_CATEGORIES,
-  findComponentEntry,
-  matchesComponentQuery,
+  findComponentIndexEntry,
+  matchesComponentIndexQuery,
+  type CatalogChunkId,
+  type ComponentCatalogIndexEntry,
   type ComponentCategoryId,
-  type ComponentDocEntry,
-} from "@/components/docs/component-catalog";
+} from "@/components/docs/catalog-index";
+import type { ComponentDocEntry } from "@/components/docs/catalog/types";
 import { SiteInstallCommand } from "@/components/site/code";
 import { DocPreviewFrame, DocsShell, DocsToc } from "@/components/site/docs-shell";
-import { CenteredHairlineGrid, FLAGSHIP_LIQUID_DEMOS } from "@/components/site/liquid-demos";
-import { getLocalizedComponentDetailRoute, getLocalizedComponentsRoute } from "@/lib/locale-url";
+import {
+  getLocalizedComponentDetailRoute,
+  getLocalizedComponentsRoute,
+  getLocalizedSystemRoute,
+} from "@/lib/locale-url";
 import { useGallery } from "@/state/gallery-store";
 
 interface RelatedTarget {
@@ -36,9 +42,138 @@ interface RelatedTarget {
   label: string;
 }
 
-const COMPONENT_SLUG_ALIASES: Record<string, string> = {
-  toast: "toaster",
-};
+type LocaleProviderComponent = React.ComponentType<{
+  locale?: "zh" | "en";
+  children: React.ReactNode;
+}>;
+
+interface FlagshipDemosModule {
+  CenteredHairlineGrid: React.ComponentType;
+  FLAGSHIP_LIQUID_DEMOS: Record<
+    string,
+    {
+      source: string;
+      tempo?: boolean;
+      Component: React.ComponentType<{ locale: Locale }>;
+    }
+  >;
+}
+
+const catalogChunkCache = new Map<CatalogChunkId, Promise<readonly ComponentDocEntry[]>>();
+let fullCatalogMapPromise: Promise<Map<string, ComponentDocEntry>> | null = null;
+let flagshipDemosPromise: Promise<FlagshipDemosModule> | null = null;
+let primitivesLocaleProviderPromise: Promise<LocaleProviderComponent> | null = null;
+
+function loadCatalogChunk(chunk: CatalogChunkId): Promise<readonly ComponentDocEntry[]> {
+  let promise = catalogChunkCache.get(chunk);
+  if (!promise) {
+    switch (chunk) {
+      case "core":
+        promise = import("@/components/docs/catalog/core-entries").then((m) => m.CORE_ENTRIES);
+        break;
+      case "form":
+        promise = import("@/components/docs/catalog/form-entries").then((m) => m.FORM_ENTRIES);
+        break;
+      case "overlay":
+        promise = import("@/components/docs/catalog/overlay-entries").then(
+          (m) => m.OVERLAY_ENTRIES
+        );
+        break;
+      case "navigation":
+        promise = import("@/components/docs/catalog/navigation-entries").then(
+          (m) => m.NAVIGATION_ENTRIES
+        );
+        break;
+      case "feedback":
+        promise = import("@/components/docs/catalog/feedback-entries").then(
+          (m) => m.FEEDBACK_ENTRIES
+        );
+        break;
+      case "data":
+        promise = import("@/components/docs/catalog/data-entries").then((m) => m.DATA_ENTRIES);
+        break;
+      case "patterns":
+        promise = import("@/components/docs/catalog/patterns-entries").then(
+          (m) => m.PATTERNS_ENTRIES
+        );
+        break;
+      case "ai":
+        promise = import("@/components/docs/catalog/ai-entries").then((m) => m.AI_ENTRIES);
+        break;
+      case "fluid-mobile":
+        promise = import("@/components/docs/catalog/fluid-mobile-entries").then(
+          (m) => m.FLUID_MOBILE_ENTRIES
+        );
+        break;
+      case "editorial-blocks":
+        promise = import("@/components/docs/catalog/editorial-blocks-entries").then(
+          (m) => m.EDITORIAL_BLOCKS_ENTRIES
+        );
+        break;
+    }
+    catalogChunkCache.set(chunk, promise);
+  }
+  return promise;
+}
+
+function loadFullCatalogMap(): Promise<Map<string, ComponentDocEntry>> {
+  if (!fullCatalogMapPromise) {
+    fullCatalogMapPromise = import("@/components/docs/component-catalog").then(
+      (m) => new Map(m.COMPONENT_CATALOG.map((entry) => [entry.slug, entry]))
+    );
+  }
+  return fullCatalogMapPromise;
+}
+
+function loadFlagshipDemosModule(): Promise<FlagshipDemosModule> {
+  if (!flagshipDemosPromise) {
+    flagshipDemosPromise = import("@/components/site/liquid-demos").then((m) => ({
+      CenteredHairlineGrid: m.CenteredHairlineGrid,
+      FLAGSHIP_LIQUID_DEMOS: m.FLAGSHIP_LIQUID_DEMOS,
+    }));
+  }
+  return flagshipDemosPromise;
+}
+
+function loadPrimitivesLocaleProvider(): Promise<LocaleProviderComponent> {
+  if (!primitivesLocaleProviderPromise) {
+    primitivesLocaleProviderPromise = import("@registry/systems/brands/tone/primitives").then(
+      (m) => m.ToneLocaleProvider
+    );
+  }
+  return primitivesLocaleProviderPromise;
+}
+
+let cachedManifestValue: ToneManifestPayload | null = null;
+let cachedManifestPromise: Promise<ToneManifestPayload | null> | null = null;
+
+function loadToneManifest(): Promise<ToneManifestPayload | null> {
+  if (cachedManifestValue) return Promise.resolve(cachedManifestValue);
+  if (!cachedManifestPromise) {
+    cachedManifestPromise = fetch("/r/tone/manifest.json")
+      .then((res) => (res.ok ? (res.json() as Promise<ToneManifestPayload>) : null))
+      .then((json) => {
+        if (json) cachedManifestValue = json;
+        else cachedManifestPromise = null;
+        return json;
+      })
+      .catch(() => {
+        cachedManifestPromise = null;
+        return null;
+      });
+  }
+  return cachedManifestPromise;
+}
+
+const AGGREGATE_REGISTRY_ITEMS = new Set(["primitives", "extensions", "all"]);
+
+function toLocalDocPath(rawUrl: string): string {
+  try {
+    return new URL(rawUrl, "https://tonenote.chendahuang.com").pathname;
+  } catch {
+    return rawUrl;
+  }
+}
 
 const GRID_BACKDROP_SLUGS = new Set([
   "button",
@@ -147,7 +282,7 @@ const RELATED_COMPONENTS: Record<string, readonly RelatedTarget[]> = {
 
 function resolveRelatedComponents(slug: string): readonly RelatedTarget[] {
   return (RELATED_COMPONENTS[slug] ?? []).filter(
-    (item) => item.slug !== slug && Boolean(findComponentEntry(item.slug))
+    (item) => item.slug !== slug && Boolean(findComponentIndexEntry(item.slug))
   );
 }
 
@@ -196,14 +331,15 @@ interface MergedPropRow {
 }
 
 function mergeComponentProps(
-  docEntry: ComponentDocEntry,
+  docEntry: ComponentDocEntry | null,
   manifestEntry: ToneManifestComponentEntry | null
 ): MergedPropRow[] {
-  const docByName = new Map(docEntry.props.map((p) => [p.name, p]));
+  const manualProps = docEntry?.props ?? [];
+  const docByName = new Map(manualProps.map((p) => [p.name, p]));
   const manifestProps = manifestEntry?.props ?? [];
 
   if (manifestProps.length === 0) {
-    return docEntry.props.map((p) => ({
+    return manualProps.map((p) => ({
       name: p.name,
       type: p.type,
       defaultValue: p.defaultValue,
@@ -284,12 +420,14 @@ function CopyAiSourcePill({
   componentName,
   exportName,
   registryItem,
+  docPath,
   fallbackCode,
   isZh,
 }: {
   componentName: string;
   exportName: string;
   registryItem: string;
+  docPath: string | null;
   fallbackCode: string;
   isZh: boolean;
 }) {
@@ -302,24 +440,32 @@ function CopyAiSourcePill({
     setStatus("loading");
     const origin =
       typeof window !== "undefined" ? window.location.origin : "https://tonenote.chendahuang.com";
-    const docUrl = `/r/tone/docs/${registryItem}.md`;
     let payload = "";
-    try {
-      const res = await fetch(docUrl);
-      if (res.ok) {
-        const md = await res.text();
-        payload = isZh
-          ? `请严格基于以下 Tone UI ${componentName}（${exportName}）最新组件文档与源码实现当前界面，并遵循 ${origin}/packs/tone/SKILL.md 中的视觉与交互红线：\n\n${md}`
-          : `Implement this UI using the exact Tone UI ${componentName} (${exportName}) documentation and source below, following ${origin}/packs/tone/SKILL.md:\n\n${md}`;
+    if (docPath) {
+      try {
+        const res = await fetch(docPath);
+        if (res.ok) {
+          const md = await res.text();
+          payload = isZh
+            ? `请严格基于以下 Tone UI ${componentName}（${exportName}）最新组件文档与源码实现当前界面，并遵循 ${origin}/packs/tone/SKILL.md 中的视觉与交互红线：\n\n${md}`
+            : `Implement this UI using the exact Tone UI ${componentName} (${exportName}) documentation and source below, following ${origin}/packs/tone/SKILL.md:\n\n${md}`;
+        }
+      } catch {
+        // Fall back to prompt + inline demo code below.
       }
-    } catch {
-      // Fall back to prompt + inline demo code below.
     }
 
     if (!payload) {
+      const refLine = docPath
+        ? isZh
+          ? `2. 完整文档与源码：${origin}${docPath}`
+          : `2. Docs & Source: ${origin}${docPath}`
+        : isZh
+          ? `2. 组件索引与源码包：${origin}/r/tone/llms.txt · ${origin}/r/tone/${registryItem}.json`
+          : `2. Component index & registry item: ${origin}/r/tone/llms.txt · ${origin}/r/tone/${registryItem}.json`;
       payload = isZh
-        ? `请使用 Tone UI 的 ${componentName}（${exportName}）组件实现当前界面：\n1. 规范：${origin}/packs/tone/SKILL.md\n2. 完整文档与源码：${origin}${docUrl}\n\n\`\`\`tsx\n${fallbackCode}\n\`\`\``
-        : `Implement this UI with Tone UI's ${componentName} (${exportName}):\n1. Rules: ${origin}/packs/tone/SKILL.md\n2. Docs & Source: ${origin}${docUrl}\n\n\`\`\`tsx\n${fallbackCode}\n\`\`\``;
+        ? `请使用 Tone UI 的 ${componentName}（${exportName}）组件实现当前界面：\n1. 规范：${origin}/packs/tone/SKILL.md\n${refLine}\n\n\`\`\`tsx\n${fallbackCode}\n\`\`\``
+        : `Implement this UI with Tone UI's ${componentName} (${exportName}):\n1. Rules: ${origin}/packs/tone/SKILL.md\n${refLine}\n\n\`\`\`tsx\n${fallbackCode}\n\`\`\``;
     }
 
     try {
@@ -362,11 +508,13 @@ function CopyAiPromptPill({
   componentName,
   exportName,
   registryItem,
+  docPath,
   isZh,
 }: {
   componentName: string;
   exportName: string;
   registryItem: string;
+  docPath: string | null;
   isZh: boolean;
 }) {
   const [done, setDone] = React.useState(false);
@@ -376,17 +524,23 @@ function CopyAiPromptPill({
 
   const origin =
     typeof window !== "undefined" ? window.location.origin : "https://tonenote.chendahuang.com";
+  const docRefLineZh = docPath
+    ? `2. 读取该组件最新 Props 与完整源码：${origin}${docPath}`
+    : `2. 读取组件索引与源码定义：${origin}/r/tone/llms.txt · ${origin}/r/tone/${registryItem}.json`;
+  const docRefLineEn = docPath
+    ? `2. Fetch exact Props & full TSX source: ${origin}${docPath}`
+    : `2. Fetch component index & registry source: ${origin}/r/tone/llms.txt · ${origin}/r/tone/${registryItem}.json`;
   const prompt = isZh
     ? [
         `请使用 Tone UI 的 ${componentName}（${exportName}）组件实现当前界面：`,
         `1. 读取设计红线：${origin}/packs/tone/SKILL.md`,
-        `2. 读取该组件最新 Props 与完整源码：${origin}/r/tone/docs/${registryItem}.md`,
+        docRefLineZh,
         "直接复用文档里的真实源码和 --tone-* 语义变量，不要凭记忆重写。",
       ].join("\n")
     : [
         `Implement this UI using Tone UI's ${componentName} (${exportName}) component:`,
         `1. Read design rules: ${origin}/packs/tone/SKILL.md`,
-        `2. Fetch exact Props & full TSX source: ${origin}/r/tone/docs/${registryItem}.md`,
+        docRefLineEn,
         "Reuse the real source code and --tone-* tokens instead of guessing.",
       ].join("\n");
 
@@ -424,15 +578,35 @@ function ComponentIndexGallery() {
     "all"
   );
   const [viewMode, setViewMode] = React.useState<"index" | "preview">("index");
+  const [previewRuntime, setPreviewRuntime] = React.useState<{
+    catalogBySlug: Map<string, ComponentDocEntry>;
+    PrimitivesLocaleProvider: LocaleProviderComponent;
+  } | null>(null);
 
   React.useEffect(() => {
     document.title = isZh ? "组件 ｜ Tone UI" : "Components — Tone UI";
   }, [isZh]);
 
+  // Only load heavy component catalog demos & thumbnails when the user switches to Preview view.
+  React.useEffect(() => {
+    if (viewMode !== "preview" || previewRuntime) return;
+    let cancelled = false;
+    void Promise.all([loadFullCatalogMap(), loadPrimitivesLocaleProvider()]).then(
+      ([catalogBySlug, PrimitivesLocaleProvider]) => {
+        if (!cancelled) {
+          setPreviewRuntime({ catalogBySlug, PrimitivesLocaleProvider });
+        }
+      }
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [previewRuntime, viewMode]);
+
   const visibleCategories = React.useMemo(() => {
     return COMPONENT_CATEGORIES.map((cat) => ({
       category: cat,
-      total: COMPONENT_CATALOG.filter((item) => item.category === cat.id).length,
+      total: COMPONENT_CATALOG_INDEX.filter((item) => item.category === cat.id).length,
     })).filter((g) => g.total > 0);
   }, []);
 
@@ -441,8 +615,8 @@ function ComponentIndexGallery() {
       (cat) => selectedCategory === "all" || selectedCategory === cat.id
     )
       .map((cat) => {
-        const items = COMPONENT_CATALOG.filter(
-          (item) => item.category === cat.id && matchesComponentQuery(item, query)
+        const items = COMPONENT_CATALOG_INDEX.filter(
+          (item) => item.category === cat.id && matchesComponentIndexQuery(item, query)
         );
         return { category: cat, items };
       })
@@ -626,7 +800,7 @@ function ComponentIndexGallery() {
                                 {isZh ? item.nameZh : item.name}
                               </div>
                               <div className="mt-0.5 truncate font-mono text-[11.5px] text-[var(--site-faint)]">
-                                {item.name}
+                                {isZh ? item.name : item.exportName}
                               </div>
                             </div>
                             <ArrowRight
@@ -638,39 +812,52 @@ function ComponentIndexGallery() {
                       </div>
                     ) : (
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                        {items.map((item) => (
-                          <article
-                            key={item.slug}
-                            className="tone-card group flex min-w-0 flex-col overflow-hidden"
-                          >
-                            <LiveTileStage className="relative flex min-h-[184px] w-full flex-1 items-center justify-center bg-[var(--site-stage)] px-5 py-6">
-                              <div className="flex w-full max-w-full items-center justify-center">
-                                {item.renderThumbnail
-                                  ? item.renderThumbnail(locale)
-                                  : item.renderDemo(locale)}
-                              </div>
-                            </LiveTileStage>
-
-                            <Link
-                              to={detailRoute}
-                              params={{ name: item.slug }}
-                              className="group/link flex items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] px-4 py-3"
+                        {items.map((item) => {
+                          const docEntry = previewRuntime?.catalogBySlug.get(item.slug);
+                          const PrimitivesLocaleProvider = previewRuntime?.PrimitivesLocaleProvider;
+                          return (
+                            <article
+                              key={item.slug}
+                              className="tone-card group flex min-w-0 flex-col overflow-hidden"
                             >
-                              <div className="min-w-0">
-                                <div className="truncate text-[14px] font-medium text-[var(--site-fg)]">
-                                  {isZh ? item.nameZh : item.name}
+                              <LiveTileStage className="relative flex min-h-[184px] w-full flex-1 items-center justify-center bg-[var(--site-stage)] px-5 py-6">
+                                {docEntry && PrimitivesLocaleProvider ? (
+                                  <PrimitivesLocaleProvider locale={locale}>
+                                    <div className="flex w-full max-w-full items-center justify-center">
+                                      {docEntry.renderThumbnail
+                                        ? docEntry.renderThumbnail(locale)
+                                        : docEntry.renderDemo(locale)}
+                                    </div>
+                                  </PrimitivesLocaleProvider>
+                                ) : (
+                                  <div
+                                    aria-hidden="true"
+                                    className="h-16 w-32 animate-pulse rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)]"
+                                  />
+                                )}
+                              </LiveTileStage>
+
+                              <Link
+                                to={detailRoute}
+                                params={{ name: item.slug }}
+                                className="group/link flex items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] px-4 py-3"
+                              >
+                                <div className="min-w-0">
+                                  <div className="truncate text-[14px] font-medium text-[var(--site-fg)]">
+                                    {isZh ? item.nameZh : item.name}
+                                  </div>
+                                  <div className="truncate font-mono text-[11px] text-[var(--site-faint)]">
+                                    {isZh ? item.name : item.exportName}
+                                  </div>
                                 </div>
-                                <div className="truncate font-mono text-[11px] text-[var(--site-faint)]">
-                                  {item.name}
-                                </div>
-                              </div>
-                              <ArrowRight
-                                className="size-3.5 shrink-0 text-[var(--site-faint)] transition-transform duration-150 group-hover/link:translate-x-0.5 group-hover/link:text-[var(--site-fg)]"
-                                strokeWidth={1.75}
-                              />
-                            </Link>
-                          </article>
-                        ))}
+                                <ArrowRight
+                                  className="size-3.5 shrink-0 text-[var(--site-faint)] transition-transform duration-150 group-hover/link:translate-x-0.5 group-hover/link:text-[var(--site-fg)]"
+                                  strokeWidth={1.75}
+                                />
+                              </Link>
+                            </article>
+                          );
+                        })}
                       </div>
                     )}
                   </div>
@@ -684,67 +871,142 @@ function ComponentIndexGallery() {
   );
 }
 
+function UnknownComponentView({ slug, locale }: { slug: string; locale: Locale }) {
+  const isZh = locale === "zh";
+
+  React.useEffect(() => {
+    document.title = isZh ? "未找到组件 ｜ Tone UI" : "Component Not Found — Tone UI";
+  }, [isZh]);
+
+  return (
+    <DocsShell>
+      <div className="mx-auto flex w-full max-w-[760px] flex-1 flex-col items-center justify-center px-4 py-20 text-center">
+        <div className="w-full rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)]/70 px-6 py-20">
+          <p className="font-mono text-[13px] font-medium text-[var(--tone-ink-faint)]">404</p>
+          <h1 className="site-display mt-2 text-[28px] leading-[1.15] text-[var(--site-fg)] sm:text-[34px]">
+            {isZh ? "没有找到该组件" : "Component not found"}
+          </h1>
+          <p className="mt-2 font-mono text-[13px] text-[var(--tone-ink-muted)]">
+            /components/{slug}
+          </p>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              to={getLocalizedComponentsRoute(locale)}
+              className="inline-flex h-9 press items-center rounded-[var(--tone-radius-md)] bg-[var(--site-fg)] px-4 text-[length:var(--text-ui)] font-medium text-[var(--site-bg)] hover:opacity-90"
+            >
+              {isZh ? "浏览全部组件" : "All Components"}
+            </Link>
+            <Link
+              to={getLocalizedSystemRoute(locale)}
+              className="inline-flex h-9 press items-center rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-4 text-[length:var(--text-ui)] font-medium text-[var(--site-fg)] hover:bg-[var(--site-muted)]"
+            >
+              {isZh ? "设计系统" : "Design System"}
+            </Link>
+          </div>
+        </div>
+      </div>
+    </DocsShell>
+  );
+}
+
 export function ComponentsPage({ initialComponent }: { initialComponent?: string }) {
+  const { locale } = useGallery();
   if (!initialComponent) {
     return <ComponentIndexGallery />;
   }
-  return <ComponentDetailView slug={initialComponent} />;
+  const indexEntry = findComponentIndexEntry(initialComponent);
+  if (!indexEntry) {
+    return <UnknownComponentView slug={initialComponent} locale={locale} />;
+  }
+  return <ComponentDetailView entry={indexEntry} />;
 }
 
 /* ==========================================================================
  * Component Detail View — Exact liquidglass.onemorethink.dev DocArticle Layout
  * ========================================================================== */
 
-function ComponentDetailView({ slug }: { slug: string }) {
+function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogIndexEntry }) {
   const { locale } = useGallery();
   const isZh = locale === "zh";
 
-  const resolvedSlug = COMPONENT_SLUG_ALIASES[slug] ?? slug;
-  const activeEntry = React.useMemo(
-    () => findComponentEntry(resolvedSlug) ?? COMPONENT_CATALOG[0],
-    [resolvedSlug]
-  );
   const relatedComponents = React.useMemo(
-    () => resolveRelatedComponents(activeEntry.slug),
-    [activeEntry.slug]
+    () => resolveRelatedComponents(indexEntry.slug),
+    [indexEntry.slug]
   );
-  const flagshipDemo = FLAGSHIP_LIQUID_DEMOS[activeEntry.slug];
-  const hasGridBackdrop = GRID_BACKDROP_SLUGS.has(activeEntry.slug);
+  const hasGridBackdrop = GRID_BACKDROP_SLUGS.has(indexEntry.slug);
 
   const [query, setQuery] = React.useState("");
   const [mobileSheetOpen, setMobileSheetOpen] = React.useState(false);
   const [collapsedCats, setCollapsedCats] = React.useState<Record<string, boolean>>({});
-  const [manifestData, setManifestData] = React.useState<ToneManifestPayload | null>(null);
+  const [manifestData, setManifestData] = React.useState<ToneManifestPayload | null>(
+    () => cachedManifestValue
+  );
   const [showAllProps, setShowAllProps] = React.useState(false);
+  const [detailRuntime, setDetailRuntime] = React.useState<{
+    slug: string;
+    docEntry: ComponentDocEntry | null;
+    flagshipModule: FlagshipDemosModule | null;
+    PrimitivesLocaleProvider: LocaleProviderComponent | null;
+  } | null>(null);
 
   React.useEffect(() => {
     setShowAllProps(false);
     setCollapsedCats((prev) =>
-      prev[activeEntry.category] ? { ...prev, [activeEntry.category]: false } : prev
+      prev[indexEntry.category] ? { ...prev, [indexEntry.category]: false } : prev
     );
-  }, [activeEntry.category, activeEntry.slug]);
+  }, [indexEntry.category, indexEntry.slug]);
 
   React.useEffect(() => {
+    const zhLabel =
+      indexEntry.nameZh === indexEntry.name
+        ? indexEntry.name
+        : `${indexEntry.nameZh} (${indexEntry.name})`;
     document.title = isZh
-      ? `${activeEntry.name} — 组件 ｜ Tone UI`
-      : `${activeEntry.name} — Components | Tone UI`;
-  }, [activeEntry.name, isZh]);
+      ? `${zhLabel} — 组件 ｜ Tone UI`
+      : `${indexEntry.name} — Components | Tone UI`;
+  }, [indexEntry.name, indexEntry.nameZh, isZh]);
 
-  // Enrich props from /r/tone/manifest.json
+  // Load only the single catalog chunk needed for this component + flagship demos + PrimitivesLocaleProvider
   React.useEffect(() => {
     let cancelled = false;
-    fetch("/r/tone/manifest.json")
-      .then((res) => (res.ok ? (res.json() as Promise<ToneManifestPayload>) : null))
-      .then((json) => {
-        if (!cancelled && json) setManifestData(json);
-      })
-      .catch(() => {
-        // Static catalog metadata acts as fallback.
+    void Promise.all([
+      loadCatalogChunk(indexEntry.chunk),
+      loadFlagshipDemosModule(),
+      loadPrimitivesLocaleProvider(),
+    ]).then(([entries, flagshipModule, PrimitivesLocaleProvider]) => {
+      if (cancelled) return;
+      const docEntry = entries.find((item) => item.slug === indexEntry.slug) ?? null;
+      setDetailRuntime({
+        slug: indexEntry.slug,
+        docEntry,
+        flagshipModule,
+        PrimitivesLocaleProvider,
       });
+    });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [indexEntry.chunk, indexEntry.slug]);
+
+  // Enrich props & verified doc/GitHub links from cached /r/tone/manifest.json
+  React.useEffect(() => {
+    if (manifestData) return;
+    let cancelled = false;
+    void loadToneManifest().then((json) => {
+      if (!cancelled && json) setManifestData(json);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [manifestData]);
+
+  const activeDocEntry = detailRuntime?.slug === indexEntry.slug ? detailRuntime.docEntry : null;
+  const flagshipModule =
+    detailRuntime?.slug === indexEntry.slug ? detailRuntime.flagshipModule : null;
+  const PrimitivesLocaleProvider =
+    detailRuntime?.slug === indexEntry.slug ? detailRuntime.PrimitivesLocaleProvider : null;
+  const flagshipDemo = flagshipModule?.FLAGSHIP_LIQUID_DEMOS[indexEntry.slug];
+  const CenteredHairlineGrid = flagshipModule?.CenteredHairlineGrid;
 
   const manifestEntry = React.useMemo<ToneManifestComponentEntry | null>(() => {
     if (!manifestData?.components) return null;
@@ -752,24 +1014,32 @@ function ComponentDetailView({ slug }: { slug: string }) {
       return (
         manifestData.components.find(
           (item) =>
-            item.name?.toLowerCase() === activeEntry.exportName.toLowerCase() ||
-            item.name?.toLowerCase() === activeEntry.slug.toLowerCase()
+            item.name?.toLowerCase() === indexEntry.exportName.toLowerCase() ||
+            item.name?.toLowerCase() === indexEntry.slug.toLowerCase()
         ) ?? null
       );
     }
     return (
-      manifestData.components[activeEntry.exportName] ??
-      manifestData.components[activeEntry.slug] ??
+      manifestData.components[indexEntry.exportName] ??
+      manifestData.components[indexEntry.slug] ??
       null
     );
-  }, [activeEntry.exportName, activeEntry.slug, manifestData]);
+  }, [indexEntry.exportName, indexEntry.slug, manifestData]);
 
-  const resolvedRegistryItem = activeEntry.registryItem;
+  const resolvedRegistryItem = indexEntry.registryItem;
+  const manifestItemMeta = manifestData?.items?.[resolvedRegistryItem];
+  const verifiedDocPath: string | null = manifestData
+    ? manifestItemMeta?.docUrl
+      ? toLocalDocPath(manifestItemMeta.docUrl)
+      : null
+    : AGGREGATE_REGISTRY_ITEMS.has(resolvedRegistryItem)
+      ? null
+      : `/r/tone/docs/${resolvedRegistryItem}.md`;
   const registryUrl = `https://tonenote.chendahuang.com/r/tone/${resolvedRegistryItem}.json`;
 
   const mergedProps = React.useMemo(
-    () => mergeComponentProps(activeEntry, manifestEntry),
-    [activeEntry, manifestEntry]
+    () => mergeComponentProps(activeDocEntry, manifestEntry),
+    [activeDocEntry, manifestEntry]
   );
 
   const visibleProps = React.useMemo(() => {
@@ -784,18 +1054,18 @@ function ComponentDetailView({ slug }: { slug: string }) {
   const mobileGroups = React.useMemo(() => {
     return COMPONENT_CATEGORIES.map((category) => ({
       category,
-      items: COMPONENT_CATALOG.filter(
-        (item) => item.category === category.id && matchesComponentQuery(item, query)
+      items: COMPONENT_CATALOG_INDEX.filter(
+        (item) => item.category === category.id && matchesComponentIndexQuery(item, query)
       ),
     })).filter((g) => g.items.length > 0);
   }, [query]);
 
-  const activeIndex = COMPONENT_CATALOG.findIndex((item) => item.slug === activeEntry.slug);
-  const prevEntry: ComponentDocEntry | null =
-    activeIndex > 0 ? COMPONENT_CATALOG[activeIndex - 1] : null;
-  const nextEntry: ComponentDocEntry | null =
-    activeIndex >= 0 && activeIndex < COMPONENT_CATALOG.length - 1
-      ? COMPONENT_CATALOG[activeIndex + 1]
+  const activeIndex = COMPONENT_CATALOG_INDEX.findIndex((item) => item.slug === indexEntry.slug);
+  const prevEntry: ComponentCatalogIndexEntry | null =
+    activeIndex > 0 ? COMPONENT_CATALOG_INDEX[activeIndex - 1] : null;
+  const nextEntry: ComponentCatalogIndexEntry | null =
+    activeIndex >= 0 && activeIndex < COMPONENT_CATALOG_INDEX.length - 1
+      ? COMPONENT_CATALOG_INDEX[activeIndex + 1]
       : null;
 
   const indexRoute = getLocalizedComponentsRoute(locale);
@@ -858,7 +1128,7 @@ function ComponentDetailView({ slug }: { slug: string }) {
               {!isCollapsed ? (
                 <ul className="space-y-0.5">
                   {items.map((item) => {
-                    const active = item.slug === activeEntry.slug;
+                    const active = item.slug === indexEntry.slug;
                     return (
                       <li key={item.slug}>
                         <Link
@@ -872,7 +1142,7 @@ function ComponentDetailView({ slug }: { slug: string }) {
                               : "text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)]/60 hover:text-[var(--site-fg)]"
                           }`}
                         >
-                          <span className="truncate">{item.name}</span>
+                          <span className="truncate">{isZh ? item.nameZh : item.name}</span>
                         </Link>
                       </li>
                     );
@@ -887,9 +1157,10 @@ function ComponentDetailView({ slug }: { slug: string }) {
   );
 
   const FlagshipComponent = flagshipDemo?.Component;
+  const demoCode = flagshipDemo?.source ?? activeDocEntry?.code ?? "";
 
   return (
-    <DocsShell activeSlug={activeEntry.slug}>
+    <DocsShell activeSlug={indexEntry.slug}>
       <div className="flex min-w-0 flex-1 gap-12">
         <article className="mx-auto flex w-full max-w-[760px] min-w-0 flex-col gap-5 py-8 md:py-14">
           {/* Mobile Component Switcher Bar + Drawer Sheet */}
@@ -902,7 +1173,7 @@ function ComponentDetailView({ slug }: { slug: string }) {
               <span className="flex min-w-0 items-center gap-2">
                 <SlidersHorizontal className="size-3.5 shrink-0 text-[var(--site-muted-fg)]" />
                 <span className="truncate font-medium text-[var(--site-fg)]">
-                  {activeEntry.name}
+                  {indexEntry.name}
                 </span>
               </span>
               <ChevronDown className="size-4 shrink-0 text-[var(--site-muted-fg)]" />
@@ -931,7 +1202,7 @@ function ComponentDetailView({ slug }: { slug: string }) {
           <header className="flex flex-col gap-3 pb-2">
             <div className="flex items-center justify-between gap-4">
               <h1 className="site-display text-[36px] leading-[1.05] tracking-[-0.01em] text-[var(--site-fg)] sm:text-[40px]">
-                {activeEntry.name}
+                {indexEntry.name}
               </h1>
 
               <div className="flex shrink-0 items-center gap-1.5">
@@ -960,37 +1231,34 @@ function ComponentDetailView({ slug }: { slug: string }) {
 
             <div className="flex flex-wrap items-center gap-2">
               <CopyAiSourcePill
-                componentName={activeEntry.name}
-                exportName={activeEntry.exportName}
+                componentName={indexEntry.name}
+                exportName={indexEntry.exportName}
                 registryItem={resolvedRegistryItem}
-                fallbackCode={flagshipDemo?.source ?? activeEntry.code}
+                docPath={verifiedDocPath}
+                fallbackCode={demoCode}
                 isZh={isZh}
               />
               <CopyAiPromptPill
-                componentName={activeEntry.name}
-                exportName={activeEntry.exportName}
+                componentName={indexEntry.name}
+                exportName={indexEntry.exportName}
                 registryItem={resolvedRegistryItem}
+                docPath={verifiedDocPath}
                 isZh={isZh}
               />
+              {verifiedDocPath ? (
+                <a
+                  href={verifiedDocPath}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={META_PILL_CLS}
+                >
+                  <FileText aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={1.6} />
+                  <span className="font-mono">{resolvedRegistryItem}.md</span>
+                  <ArrowUpRight className="size-3" strokeWidth={1.75} />
+                </a>
+              ) : null}
               <a
-                href={`/r/tone/docs/${resolvedRegistryItem}.md`}
-                target="_blank"
-                rel="noreferrer"
-                className={META_PILL_CLS}
-              >
-                <FileIcon
-                  fileName={`${resolvedRegistryItem}.md`}
-                  autoAssign
-                  aria-hidden="true"
-                  className="size-3.5 shrink-0"
-                />
-                <span className="font-mono">{resolvedRegistryItem}.md</span>
-                <ArrowUpRight className="size-3" strokeWidth={1.75} />
-              </a>
-              <a
-                href={
-                  manifestData?.items?.[resolvedRegistryItem]?.githubUrl ?? GITHUB_TONE_MODULES_URL
-                }
+                href={manifestItemMeta?.githubUrl ?? GITHUB_TONE_MODULES_URL}
                 target="_blank"
                 rel="noreferrer"
                 className={META_PILL_CLS}
@@ -1005,23 +1273,35 @@ function ComponentDetailView({ slug }: { slug: string }) {
           {/* Live Preview & Code Frame */}
           <section id="preview" className="scroll-mt-24">
             <DocPreviewFrame
-              key={activeEntry.slug}
-              filename={`${activeEntry.slug}.tsx`}
-              code={flagshipDemo?.source ?? activeEntry.code}
+              key={indexEntry.slug}
+              filename={`${indexEntry.slug}.tsx`}
+              code={demoCode}
               locale={locale}
               tempo={flagshipDemo?.tempo}
             >
-              {FlagshipComponent ? (
-                <FlagshipComponent locale={locale} />
+              {PrimitivesLocaleProvider && (FlagshipComponent || activeDocEntry) ? (
+                <PrimitivesLocaleProvider locale={locale}>
+                  {FlagshipComponent ? (
+                    <FlagshipComponent locale={locale} />
+                  ) : activeDocEntry ? (
+                    <div
+                      className={`relative isolate flex w-full items-center justify-center ${
+                        POPUP_STAGE_SLUGS.has(indexEntry.slug)
+                          ? "min-h-[320px] items-start pt-6"
+                          : ""
+                      }`}
+                    >
+                      {hasGridBackdrop && CenteredHairlineGrid ? <CenteredHairlineGrid /> : null}
+                      {activeDocEntry.renderDemo(locale)}
+                    </div>
+                  ) : null}
+                </PrimitivesLocaleProvider>
               ) : (
                 <div
-                  className={`relative isolate flex w-full items-center justify-center ${
-                    POPUP_STAGE_SLUGS.has(activeEntry.slug) ? "min-h-[320px] items-start pt-6" : ""
-                  }`}
-                >
-                  {hasGridBackdrop ? <CenteredHairlineGrid /> : null}
-                  {activeEntry.renderDemo(locale)}
-                </div>
+                  role="status"
+                  aria-label={isZh ? "加载预览中" : "Loading preview"}
+                  className="h-24 w-48 animate-pulse rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)]"
+                />
               )}
             </DocPreviewFrame>
           </section>

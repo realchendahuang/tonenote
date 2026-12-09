@@ -1,3 +1,4 @@
+import { ToneLocaleProvider } from "@registry/systems/brands/tone/modules/portal";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import {
   deriveToneOklchTheme,
@@ -242,6 +243,7 @@ function transitionModeCleanly(commit: () => void) {
     window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   if (!reduced && typeof doc.startViewTransition === "function") {
     const root = document.documentElement;
+    delete root.dataset.toneNavDir;
     root.classList.add("tone-theme-switching");
     let cleared = false;
     const clear = () => {
@@ -321,7 +323,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   );
   const [themeConfig, setThemeConfig] =
     React.useState<Required<ToneThemeConfig>>(readInitialThemeConfig);
-  const [cjkEnabled, setCjkEnabled] = React.useState<boolean>(true);
+  const [cjkEnabled, setCjkEnabled] = React.useState<boolean>(() => locale === "zh");
   const [deliverySystemSlug, setDeliverySystemSlug] = React.useState<string | null>(null);
   const [deliveryInitialScene, setDeliveryInitialScene] = React.useState<SystemSceneId | null>(
     null
@@ -480,7 +482,11 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     ]
   );
 
-  return <GalleryContext.Provider value={value}>{children}</GalleryContext.Provider>;
+  return (
+    <GalleryContext.Provider value={value}>
+      <ToneLocaleProvider locale={locale}>{children}</ToneLocaleProvider>
+    </GalleryContext.Provider>
+  );
 }
 
 export function useGallery(): GalleryContextValue {

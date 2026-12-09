@@ -1,17 +1,14 @@
-import {
-  ToneButton,
-  ToneCheckbox,
-  ToneGlass,
-  ToneSegmentedControl,
-  ToneSlider,
-  ToneSwitch,
-} from "@registry/systems/brands/tone/primitives";
+import { ToneGlass } from "@registry/systems/brands/tone/modules/glass";
+import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
+import { ToneCheckbox } from "@registry/systems/brands/tone/modules/ui/checkbox";
+import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
+import { ToneSlider } from "@registry/systems/brands/tone/modules/ui/slider";
+import { ToneSwitch } from "@registry/systems/brands/tone/modules/ui/switch";
 import { Link } from "@tanstack/react-router";
 import { TONE_BRAND_HOUSE } from "@tonenote/core";
 import { ArrowRight, ArrowUpRight, Bot } from "lucide-react";
 import * as React from "react";
-import { COMPONENT_CATALOG } from "@/components/docs/component-catalog";
-import { dispatchOpenThemeStudio } from "@/components/global-theme-studio";
+import { COMPONENT_CATALOG_INDEX } from "@/components/docs/catalog-index";
 import { SiteCodeBlock, SiteInstallCommand } from "@/components/site/code";
 import { FrameSection, column } from "@/components/site/frame";
 import { LIQUID_GLASS_SHOWCASE } from "@/components/site/liquid-glass-catalog";
@@ -32,6 +29,12 @@ import {
 import { useGallery } from "@/state/gallery-store";
 
 const BASE_REGISTRY_URL = `${TONE_BRAND_HOUSE.siteUrl}/r/tone/base.json`;
+
+function dispatchOpenThemeStudio() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("tonenote:open-theme-studio"));
+  }
+}
 
 const USAGE_SNIPPET = `import { ToneButton } from "@/components/ui/button";
 import { ToneSegmentedControl } from "@/components/ui/segmented-control";
@@ -84,8 +87,8 @@ export function OverviewPage() {
   const [demoSlider, setDemoSlider] = React.useState(72);
 
   React.useEffect(() => {
-    document.title = TONE_BRAND_HOUSE.systemName;
-  }, []);
+    document.title = isZh ? "Tone UI — 简约不简单，克制不放肆" : "Tone UI — Simple, Not Simplistic";
+  }, [isZh]);
 
   const themeRegistryUrl = React.useMemo(() => {
     const params = new URLSearchParams();
@@ -102,7 +105,7 @@ export function OverviewPage() {
   }, [themeConfig.accent, themeConfig.canvas]);
 
   return (
-    <main>
+    <main className="tone-vt-main">
       {/* ── Section 1: CTA Strip + Live 90/9/1 Architectural Workbench ── */}
       <section className="relative overflow-hidden border-b border-[var(--site-rail)]">
         <div
@@ -425,7 +428,9 @@ export function OverviewPage() {
               className="group inline-flex items-center gap-1.5 text-[14px] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)]"
             >
               <span>
-                {isZh ? `全部 ${COMPONENT_CATALOG.length} 个` : `All ${COMPONENT_CATALOG.length}`}
+                {isZh
+                  ? `全部 ${COMPONENT_CATALOG_INDEX.length} 个`
+                  : `All ${COMPONENT_CATALOG_INDEX.length}`}
               </span>
               <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />
             </Link>

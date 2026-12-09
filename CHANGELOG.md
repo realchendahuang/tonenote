@@ -30,4 +30,4 @@ All notable changes to **Tone UI** (`tonenote`) are documented in this file.
 
 - **Radix Sand × Flexoki 90/9/1 Palette**: Grounded neutral ground in Radix Sand 14-step (`#fdfdfc` Light / `#111110` Dark) with 6 calibrated Flexoki ink accents + OKLCH custom HEX derivation.
 - **Locked Apple G² 5-Step Radii**: Unified all rectangular surfaces to `superellipse(1.75)` and `6 / 10 / 16 / 22 / 9999px` concentric radii, removing redundant radius/tint knobs.
-- **Aligned Documentation**: Synchronized `README.md`, `DESIGN.md`, `SKILL.md`, and `pack.json` to v12.0 Brand House口径.
+- **Aligned Documentation**: Synchronized `README.md`, `DESIGN.md`, `SKILL.md`, and `pack.json` to the v12.0 Brand House specification.
