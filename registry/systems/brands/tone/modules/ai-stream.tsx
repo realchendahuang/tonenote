@@ -569,7 +569,7 @@ export function ToneInlineReview({
                 target="_blank"
                 rel="noreferrer noopener"
                 style={{ fontSize: "var(--tone-text-xs)" }}
-                className="tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
               >
                 <span className="max-w-[160px] truncate">{source.label}</span>
                 <ExternalLink size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -577,7 +577,7 @@ export function ToneInlineReview({
             ) : (
               <span
                 style={{ fontSize: "var(--tone-text-xs)" }}
-                className="inline-flex max-w-[180px] items-center truncate rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 text-[var(--tone-ink-muted)]"
+                className="inline-flex max-w-[180px] items-center truncate rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 text-[var(--tone-ink-muted)]"
               >
                 {source.label}
               </span>

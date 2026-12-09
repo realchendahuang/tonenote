@@ -71,7 +71,7 @@ export function ToneToggleGroup<T extends string = string>({
       }}
       style={{ fontFamily: "var(--tone-font-sans)" }}
       className={toneCn(
-        "inline-flex items-center gap-0.5 rounded-full bg-black/[0.06] p-[3px] dark:bg-white/[0.07]",
+        "inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] bg-black/[0.06] p-1 dark:bg-white/[0.07]",
         orientation === "vertical" ? "flex-col items-stretch" : "flex-row",
         disabled && "opacity-50",
         className
@@ -85,7 +85,7 @@ export function ToneToggleGroup<T extends string = string>({
               disabled={Boolean(disabled || item.disabled)}
               aria-label={item.ariaLabel}
               className={toneCn(
-                "tone-pressable tone-focus inline-flex items-center justify-center gap-1.5 rounded-full border font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow] duration-[var(--tone-dur-micro)] select-none",
+                "tone-pressable tone-focus inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] border font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow] duration-[var(--tone-dur-micro)] select-none",
                 isSolid
                   ? "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)] data-[pressed]:border-transparent data-[pressed]:bg-[var(--tone-primary)] data-[pressed]:text-[var(--tone-ink-on-primary)]"
                   : "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)] data-[pressed]:border-transparent data-[pressed]:bg-[var(--tone-bg-surface)] data-[pressed]:text-[var(--tone-ink)] data-[pressed]:shadow-[0_1px_3px_rgba(0,0,0,0.12)]",

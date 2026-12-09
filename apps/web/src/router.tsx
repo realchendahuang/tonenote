@@ -85,13 +85,13 @@ function NotFoundPage() {
         <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5">
           <Link
             to={getLocalizedHomeRoute(locale)}
-            className="inline-flex h-9 press items-center rounded-full bg-[var(--site-fg)] px-5 text-[length:var(--text-ui)] font-medium text-[var(--site-bg)] hover:opacity-90"
+            className="inline-flex h-9 press items-center rounded-[var(--tone-radius-md)] bg-[var(--site-fg)] px-5 text-[length:var(--text-ui)] font-medium text-[var(--site-bg)] hover:opacity-90"
           >
             {copy.notFound.cta}
           </Link>
           <Link
             to={getLocalizedComponentsRoute(locale)}
-            className="inline-flex h-9 press items-center rounded-full border border-[var(--site-border)] bg-[var(--site-surface)] px-5 text-[length:var(--text-ui)] font-medium text-[var(--site-fg)] hover:bg-[var(--site-muted)]"
+            className="inline-flex h-9 press items-center rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--site-surface)] px-5 text-[length:var(--text-ui)] font-medium text-[var(--site-fg)] hover:bg-[var(--site-muted)]"
           >
             {copy.notFound.ctaThemes}
           </Link>

@@ -707,7 +707,7 @@ export function ToneSpatialPin({
       aria-label={ariaLabel}
       style={{ left, top }}
       className={toneCn(
-        "tone-focus tone-pressable tone-glass-floating absolute -translate-x-1/2 -translate-y-1/2 inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]",
+        "tone-focus tone-pressable tone-glass-floating absolute -translate-x-1/2 -translate-y-1/2 inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]",
         active && "border-[var(--tone-accent)] ring-2 ring-[var(--tone-ring)]",
         className
       )}
@@ -928,7 +928,7 @@ export const ToneActionButton = React.forwardRef<HTMLButtonElement, ToneActionBu
         disabled={disabled || isBusy}
         data-state={state}
         className={toneCn(
-          "tone-focus tone-pressable inline-flex h-[var(--tone-control-h)] cursor-pointer items-center justify-center gap-2 rounded-full border px-4 text-[length:var(--tone-text-caption)] font-medium transition-colors duration-[var(--tone-dur-micro)] disabled:cursor-not-allowed disabled:opacity-50",
+          "tone-focus tone-pressable inline-flex h-[var(--tone-control-h)] cursor-pointer items-center justify-center gap-2 rounded-[var(--tone-radius-md)] border px-4 text-[length:var(--tone-text-caption)] font-medium transition-colors duration-[var(--tone-dur-micro)] disabled:cursor-not-allowed disabled:opacity-50",
           variant === "primary"
             ? "border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-sm)] hover:bg-[var(--tone-primary-hover)]"
             : variant === "secondary"

@@ -385,7 +385,7 @@ export function ToneCalendar({
         "w-full text-[var(--tone-ink)] select-none",
         embedded
           ? ""
-          : "max-w-[300px] rounded-[24px] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5",
+          : "max-w-[300px] rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5",
         className
       )}
     >
@@ -403,7 +403,7 @@ export function ToneCalendar({
                 : "Previous"
           }
           className={toneCn(
-            "tone-pressable tone-focus inline-flex cursor-pointer items-center justify-center rounded-full border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+            "tone-pressable tone-focus inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
             touch ? "h-9 w-9" : "h-7 w-7"
           )}
         >
@@ -441,7 +441,7 @@ export function ToneCalendar({
                 : "Next"
           }
           className={toneCn(
-            "tone-pressable tone-focus inline-flex cursor-pointer items-center justify-center rounded-full border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+            "tone-pressable tone-focus inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
             touch ? "h-9 w-9" : "h-7 w-7"
           )}
         >

@@ -144,7 +144,7 @@ export function ToneKpiCard({
         </div>
         <div className="flex items-baseline justify-between gap-2">
           <ToneSkeleton className="h-7 w-28 rounded-[var(--tone-radius-sm)]" />
-          <ToneSkeleton className="h-5 w-14 rounded-full" />
+          <ToneSkeleton className="h-5 w-14 rounded-[var(--tone-radius-sm)]" />
         </div>
         {target && <ToneSkeleton className="h-1 w-full rounded-[var(--tone-radius-pill)]" />}
         {(secondaryMetric || footer) && (
@@ -224,7 +224,7 @@ export function ToneKpiCard({
               {delta && (
                 <span
                   className={toneCn(
-                    "tone-tabular inline-flex items-center rounded-full border px-1.5 py-0.5 text-[length:var(--tone-text-xs)] leading-none font-medium",
+                    "tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] border px-1.5 py-0.5 text-[length:var(--tone-text-xs)] leading-none font-medium",
                     deltaBadgeClass
                   )}
                 >
@@ -340,7 +340,7 @@ export function ToneKpiCard({
         href={href}
         onClick={onClick}
         className={toneCn(
-          "group/kpi tone-focus tone-hover-card block min-w-0 cursor-pointer rounded-[24px] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-[var(--tone-card-p)] text-[var(--tone-ink)] no-underline",
+          "group/kpi tone-focus tone-hover-card block min-w-0 cursor-pointer rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-[var(--tone-card-p)] text-[var(--tone-ink)] no-underline",
           className
         )}
       >

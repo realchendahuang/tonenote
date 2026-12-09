@@ -1105,7 +1105,7 @@ export function ToneDirectoryBar({
               }}
               style={{ fontSize: "var(--tone-text-xs)" }}
               className={toneCn(
-                "tone-focus tone-tap-highlight-none inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-pill)] border px-3 font-medium transition-colors",
+                "tone-focus tone-tap-highlight-none inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-3 font-medium transition-colors",
                 active
                   ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
                   : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
@@ -1154,14 +1154,14 @@ export function ToneDirectoryBar({
                 aria-label={
                   searchPlaceholder ?? (isZh ? "筛选条目" : "Filter entries")
                 }
-                className="tone-focus h-9 w-full rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-input)] pr-8 pl-8 text-[16px] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-faint)] transition-colors hover:border-[var(--tone-border-hover)] sm:h-8 sm:text-[length:var(--tone-text-caption)]"
+                className="tone-focus h-9 w-full rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-input)] pr-8 pl-8 text-[16px] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-faint)] transition-colors hover:border-[var(--tone-border-hover)] sm:h-8 sm:text-[length:var(--tone-text-caption)]"
               />
               {query && query.length > 0 && (
                 <button
                   type="button"
                   aria-label={isZh ? "清空搜索" : "Clear search"}
                   onClick={() => onQueryChange?.("")}
-                  className="tone-focus tone-touch-target absolute right-2 inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-faint)] transition-colors hover:text-[var(--tone-ink)]"
+                  className="tone-focus tone-touch-target absolute right-2 inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors hover:text-[var(--tone-ink)]"
                 >
                   <ToneIcon icon={X} size="xs" />
                 </button>
@@ -1752,7 +1752,7 @@ export function ToneSlashMenu({
               type="button"
               aria-label={isZh ? "清空" : "Clear"}
               onClick={() => setQuery("")}
-              className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-faint)] hover:text-[var(--tone-ink)]"
+              className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:text-[var(--tone-ink)]"
             >
               <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
             </button>
@@ -1877,9 +1877,9 @@ export function ToneSlashMenu({
       <ToneGlass
         preset="dialog"
         data-tone-glass-skip=""
-        className={toneCn("w-full max-w-[380px] rounded-[24px]", className)}
+        className={toneCn("w-full max-w-[380px] rounded-[var(--tone-radius-lg)]", className)}
       >
-        <div className="overflow-hidden rounded-[24px]">{body}</div>
+        <div className="overflow-hidden rounded-[var(--tone-radius-lg)]">{body}</div>
       </ToneGlass>
     );
   }

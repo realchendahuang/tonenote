@@ -596,7 +596,7 @@ function ChartFrame({
               exit={{ opacity: 0, y: 2, transition: { duration: 0.1 } }}
               transition={{ duration: 0.12, ease: TONE_EASE_OUT }}
               style={{ left: tipLeft, top: tipTop, width: tipWidth }}
-              className="tone-glass-floating pointer-events-none absolute z-20 rounded-[14px] border p-2.5 text-[length:var(--tone-text-xs)]"
+              className="tone-glass-floating pointer-events-none absolute z-20 rounded-[var(--tone-radius-md)] border p-2.5 text-[length:var(--tone-text-xs)]"
             >
               <div className="mb-1.5 font-medium text-[var(--tone-ink-muted)]">{lbl}</div>
               <div className="space-y-1">
@@ -1228,7 +1228,7 @@ export function ToneSparkline({
             style={{
               left: `${Math.max(12, Math.min(88, (activePt.x / width) * 100))}%`,
             }}
-            className="tone-tabular tone-glass-floating pointer-events-none absolute bottom-full z-20 mb-1.5 -translate-x-1/2 rounded-full border px-2 py-0.5 text-[length:var(--tone-text-2xs)] leading-tight whitespace-nowrap text-[var(--tone-ink)]"
+            className="tone-tabular tone-glass-floating pointer-events-none absolute bottom-full z-20 mb-1.5 -translate-x-1/2 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-2xs)] leading-tight whitespace-nowrap text-[var(--tone-ink)]"
           >
             {activeLabel && (
               <span className="mr-1 text-[var(--tone-ink-muted)]">{activeLabel}</span>
@@ -2745,7 +2745,7 @@ export function ToneComboChart({
                 top: 10,
                 width: 176,
               }}
-              className="tone-glass-floating pointer-events-none absolute z-20 rounded-[14px] border p-2.5 text-[length:var(--tone-text-xs)]"
+              className="tone-glass-floating pointer-events-none absolute z-20 rounded-[var(--tone-radius-md)] border p-2.5 text-[length:var(--tone-text-xs)]"
             >
               <div className="mb-1.5 font-medium text-[var(--tone-ink-muted)]">{hoverLbl}</div>
               <div className="space-y-1">
@@ -3185,7 +3185,7 @@ export function ToneFunnelChart({
                     </span>
                   )}
                   {showOverallRates && (
-                    <span className="rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-secondary)]">
+                    <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-secondary)]">
                       {fmtPct(overallRate)}
                     </span>
                   )}
@@ -3602,7 +3602,7 @@ export function ToneChartCard({
               )}
               {delta && (
                 <span
-                  className={`tone-tabular inline-flex items-center rounded-full border px-1.5 py-0.5 text-[length:var(--tone-text-xs)] leading-none font-medium ${deltaBadgeClass}`}
+                  className={`tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] border px-1.5 py-0.5 text-[length:var(--tone-text-xs)] leading-none font-medium ${deltaBadgeClass}`}
                 >
                   {delta}
                 </span>

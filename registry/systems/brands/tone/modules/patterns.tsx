@@ -605,7 +605,7 @@ export function ToneSplitPane({
               type="button"
               onClick={() => setCollapsed(null)}
               style={{ fontSize: "var(--tone-text-xs)" }}
-              className="tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2.5 font-medium text-[var(--tone-ink)] transition-colors hover:bg-[var(--tone-bg-hover)]"
+              className="tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2.5 font-medium text-[var(--tone-ink)] transition-colors hover:bg-[var(--tone-bg-hover)]"
             >
               {collapsed === "first" ? (
                 <PanelLeftOpen size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -2502,7 +2502,7 @@ export function ToneShortcutRecorder({
               setConflict(null);
               setRecording(false);
             }}
-            className="tone-focus inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+            className="tone-focus inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
           >
             <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
           </button>
@@ -3244,7 +3244,7 @@ export function ToneNotificationCenter({
                 {item.actor ? (
                   <ToneAvatar name={item.actor} size="xs" />
                 ) : (
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)]">
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)]">
                     <Sparkles size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </span>
                 )}
@@ -4323,7 +4323,7 @@ export function ToneApiKeyList({
               type="button"
               aria-label={isZh ? "关闭提示" : "Dismiss"}
               onClick={() => setJustCreated(null)}
-              className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+              className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
             >
               <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
             </button>
@@ -4571,7 +4571,7 @@ export function TonePricingTable({
                     <span
                       style={{ fontSize: "var(--tone-text-2xs)" }}
                       className={toneCn(
-                        "inline-flex items-center gap-1 rounded-[var(--tone-radius-pill)] px-2.5 py-0.5 font-medium",
+                        "inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] px-2.5 py-0.5 font-medium",
                         tier.featured
                           ? "bg-[var(--tone-ink-on-primary)]/15 text-[var(--tone-ink-on-primary)]"
                           : "border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]"

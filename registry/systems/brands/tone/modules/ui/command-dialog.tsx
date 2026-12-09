@@ -193,7 +193,7 @@ export function ToneCommandDialog({
                         onClose();
                       }}
                       className={toneCn(
-                        "tone-focus relative flex w-full cursor-pointer items-center justify-between gap-2 rounded-[14px] px-3 py-2 text-left text-[length:var(--tone-text-caption)] transition-colors",
+                        "tone-focus relative flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-3 py-2 text-left text-[length:var(--tone-text-caption)] transition-colors",
                         active ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-secondary)]"
                       )}
                     >
@@ -201,7 +201,7 @@ export function ToneCommandDialog({
                         <motion.span
                           layoutId={`${cmdId}-active`}
                           transition={TONE_SPRING_SNAPPY}
-                          className="pointer-events-none absolute inset-0 rounded-[14px] bg-black/[0.06] dark:bg-white/[0.1]"
+                          className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-black/[0.06] dark:bg-white/[0.1]"
                         />
                       )}
                       <span className="relative z-10 flex min-w-0 flex-1 items-center gap-2">
@@ -285,7 +285,7 @@ export function ToneCommandDialog({
               data-tone-glass-preset="dialog"
               data-tone-glass-surface="true"
               onClick={(e) => e.stopPropagation()}
-              className="tone-glass-floating relative w-full max-w-lg overflow-visible rounded-[30px] border text-[var(--tone-ink)] outline-none"
+              className="tone-glass-floating relative w-full max-w-lg overflow-visible rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] outline-none"
             >
               {commandBody}
             </div>
@@ -343,7 +343,7 @@ export function ToneCommandDialog({
                 data-tone-glass-preset="dialog"
                 data-tone-glass-surface="true"
                 className={toneCn(
-                  "tone-glass-floating pointer-events-auto relative w-full max-w-lg overflow-visible rounded-[30px] border text-[var(--tone-ink)] outline-none",
+                  "tone-glass-floating pointer-events-auto relative w-full max-w-lg overflow-visible rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] outline-none",
                   !isInstant && "tone-dialog-motion"
                 )}
               >

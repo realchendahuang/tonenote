@@ -624,7 +624,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                     fontFamily: "var(--tone-font-sans)",
                     transformOrigin: actualPlacement === "top" ? "bottom left" : "top left",
                   }}
-                  className="tone-glass-floating relative min-w-[228px] overflow-visible rounded-[24px] border"
+                  className="tone-glass-floating relative min-w-[228px] overflow-visible rounded-[var(--tone-radius-lg)] border"
                 >
                   <div className="relative z-10 overflow-hidden rounded-[inherit]">
                     <ToneGlassSurfaceContext.Provider value={true}>

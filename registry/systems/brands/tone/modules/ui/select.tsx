@@ -344,7 +344,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
                       fontFamily: "var(--tone-font-sans)",
                       minWidth: "var(--anchor-width, 168px)",
                     }}
-                    className="tone-glass-floating tone-popup-motion relative min-w-[168px] overflow-visible rounded-[22px] border outline-none"
+                    className="tone-glass-floating tone-popup-motion relative min-w-[168px] overflow-visible rounded-[var(--tone-radius-lg)] border outline-none"
                   >
                     <div className="tone-scrollbar relative z-10 max-h-60 overflow-y-auto rounded-[inherit] p-1.5">
                       <ToneGlassSurfaceContext.Provider value={true}>
@@ -363,7 +363,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
                                   disabled={opt.disabled}
                                   data-tone-glass-item=""
                                   className={toneCn(
-                                    "tone-focus flex w-full items-center justify-between gap-2 rounded-[14px] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink-secondary)] outline-none transition-colors data-[highlighted]:bg-[var(--tone-bg-hover)] data-[selected]:font-medium data-[selected]:text-[var(--tone-ink)]",
+                                    "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink-secondary)] outline-none transition-colors data-[highlighted]:bg-[var(--tone-bg-hover)] data-[selected]:font-medium data-[selected]:text-[var(--tone-ink)]",
                                     opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                                   )}
                                 >

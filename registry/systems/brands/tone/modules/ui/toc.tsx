@@ -349,7 +349,7 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
           }}
           aria-expanded={mobileOpen}
           data-tone-glass-surface="true"
-          className="tone-glass-floating tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-pill)] border px-3.5 py-2 text-left text-[length:var(--tone-text-sm)] text-[var(--tone-ink)]"
+          className="tone-glass-floating tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border px-3.5 py-2 text-left text-[length:var(--tone-text-sm)] text-[var(--tone-ink)]"
         >
           <span className="flex min-w-0 items-center gap-2">
             <List
@@ -402,7 +402,7 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
       className={toneCn(
         "min-w-0 text-[var(--tone-ink)]",
         variant === "floating" &&
-          "rounded-[20px] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5",
+          "rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5",
         className
       )}
       {...rest}

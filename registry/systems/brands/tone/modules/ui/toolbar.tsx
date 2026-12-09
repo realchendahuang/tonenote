@@ -48,7 +48,7 @@ export const ToneToolbar = React.forwardRef<HTMLDivElement, ToneToolbarProps>(fu
         data-tone-glass-surface="true"
         style={style}
         className={toneCn(
-          "tone-glass-floating relative inline-flex overflow-visible rounded-[var(--tone-radius-lg)] border p-1",
+          "tone-glass-floating relative inline-flex overflow-visible rounded-[var(--tone-radius-md)] border p-1",
           disabled && "opacity-50",
           className
         )}
@@ -82,7 +82,7 @@ export const ToneToolbar = React.forwardRef<HTMLDivElement, ToneToolbarProps>(fu
       aria-label={ariaLabel}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
-        "inline-flex items-center gap-0.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1 shadow-[var(--tone-shadow-xs)]",
+        "inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1 shadow-[var(--tone-shadow-xs)]",
         isVertical ? "flex-col items-stretch" : "flex-row flex-wrap",
         disabled && "opacity-50",
         className
@@ -128,7 +128,7 @@ export const ToneToolbarButton = React.forwardRef<HTMLButtonElement, ToneToolbar
         disabled={disabled}
         data-active={active ? "true" : undefined}
         className={toneCn(
-          "tone-pressable tone-focus inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] select-none",
+          "tone-pressable tone-focus inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] select-none",
           active
             ? isSolid
               ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]"

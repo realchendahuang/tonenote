@@ -222,7 +222,7 @@ export function ToneTabs<T extends string>({
           onMouseLeave={() => setHoveredVal(null)}
           style={{ fontFamily: "var(--tone-font-sans)" }}
           className={toneCn(
-            "relative isolate inline-flex max-w-full gap-0.5 overflow-visible rounded-[var(--tone-radius-lg)] bg-black/[0.055] p-1 select-none dark:bg-white/[0.08]",
+            "relative isolate inline-flex max-w-full gap-0.5 overflow-visible rounded-[var(--tone-radius-md)] bg-black/[0.055] p-1 select-none dark:bg-white/[0.08]",
             isVertical ? "shrink-0 flex-col items-stretch" : "items-center",
             className
           )}
@@ -239,7 +239,7 @@ export function ToneTabs<T extends string>({
                   if (!item.disabled) setHoveredVal(item.value);
                 }}
                 className={toneCn(
-                  "tone-focus relative inline-flex items-center gap-1.5 rounded-[var(--tone-radius-md)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                  "tone-focus relative inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
                   isVertical ? "justify-between text-left" : "justify-center",
                   active
                     ? isSolid
@@ -254,7 +254,7 @@ export function ToneTabs<T extends string>({
                   <motion.span
                     layoutId={`${tabId}-seg-hover`}
                     transition={springTx}
-                    className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-black/[0.04] dark:bg-white/[0.05]"
+                    className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-black/[0.04] dark:bg-white/[0.05]"
                   />
                 )}
                 {active && (
@@ -265,7 +265,7 @@ export function ToneTabs<T extends string>({
                     data-tone-glass-highlight=""
                     aria-hidden="true"
                     className={toneCn(
-                      "pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)]",
+                      "pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)]",
                       isSolid
                         ? "bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]"
                         : "tone-glass-pill-active bg-white dark:bg-neutral-700"

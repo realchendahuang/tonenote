@@ -150,12 +150,12 @@ function HeaderDock({ section, onOpenAi }: { section: SectionId; onOpenAi: () =>
       className="relative"
     >
       <nav aria-label={isZh ? "主导航" : "Primary navigation"}>
-        <ul className="relative flex items-center rounded-[var(--tone-radius-lg)] border border-[var(--site-border)] bg-[var(--site-surface)]/75 p-1 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+        <ul className="relative flex items-center rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--site-surface)]/75 p-1 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
           {/* Sliding highlight */}
           <li
             aria-hidden="true"
             role="presentation"
-            className={`pointer-events-none absolute inset-y-1 left-0 rounded-[var(--tone-radius-md)] bg-[var(--site-muted)] shadow-[inset_0_0_0_1px_var(--site-border)] motion-reduce:transition-opacity ${
+            className={`pointer-events-none absolute inset-y-1 left-0 rounded-[var(--tone-radius-sm)] bg-[var(--site-muted)] shadow-[inset_0_0_0_1px_var(--site-border)] motion-reduce:transition-opacity ${
               hl?.instant
                 ? "transition-opacity duration-150"
                 : "transition-[translate,width,opacity] duration-[220ms,220ms,150ms] ease-[var(--ease-drawer)]"

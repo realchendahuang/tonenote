@@ -1643,7 +1643,7 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
     expect(contractsHtml).toContain('data-tone-glass-tone="dark"');
     expect(contractsHtml).toContain('data-tone-glass-tone="light"');
     expect(contractsHtml).toContain('data-tone-glass-host=""');
-    expect(contractsHtml).toContain("rounded-[32px]");
+    expect(contractsHtml).toContain("rounded-[var(--tone-radius-xl)]");
     expect(contractsHtml).toContain("分享选项");
     expect(contractsHtml).toContain("absolute inset-0");
     expect(contractsHtml).toContain("tone-glass");

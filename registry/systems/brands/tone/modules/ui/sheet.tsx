@@ -254,10 +254,10 @@ export function ToneSheet({
 
   const panelShapeClass = isBottom
     ? contained
-      ? "max-h-[86%] w-full rounded-t-[32px] border-t"
+      ? "max-h-[86%] w-full rounded-t-[var(--tone-radius-xl)] border-t"
       : sortedSnaps.length > 0
-        ? "max-h-[96dvh] w-full max-w-2xl rounded-t-[32px] border-t"
-        : "max-h-[85vh] w-full max-w-2xl rounded-t-[32px] border-t"
+        ? "max-h-[96dvh] w-full max-w-2xl rounded-t-[var(--tone-radius-xl)] border-t"
+        : "max-h-[85vh] w-full max-w-2xl rounded-t-[var(--tone-radius-xl)] border-t"
     : side === "left"
       ? "h-full w-full max-w-md border-r"
       : "h-full w-full max-w-md border-l";

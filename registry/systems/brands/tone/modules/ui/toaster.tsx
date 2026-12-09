@@ -444,7 +444,7 @@ function ToneToastRow({
         data-tone-glass-shadow="css"
         data-tone-glass-preset="dialog"
         data-tone-glass-surface="true"
-        className="tone-glass-floating relative overflow-visible rounded-[22px] border px-3.5 py-2.5 text-[var(--tone-ink)]"
+        className="tone-glass-floating relative overflow-visible rounded-[var(--tone-radius-lg)] border px-3.5 py-2.5 text-[var(--tone-ink)]"
       >
         <div
           className={`relative z-10 flex justify-between gap-2.5 transition-opacity duration-[var(--tone-dur-micro)] ${

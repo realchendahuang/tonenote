@@ -94,7 +94,7 @@ function InputDemo({ locale }: { locale: Locale }) {
         </div>
         <ToneButton
           variant="glass"
-          className="h-10 shrink-0 rounded-full px-5"
+          className="h-10 shrink-0 px-5"
           onClick={() => setSubscribed(true)}
         >
           {subscribed ? (isZh ? "已订阅" : "Subscribed") : isZh ? "订阅" : "Subscribe"}
@@ -310,7 +310,7 @@ function ArcSliderDemo({ locale }: { locale: Locale }) {
   return (
     <div className="flex w-full max-w-xs flex-col items-center rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-5 py-6">
       <div className="tone-telemetry-num text-[44px] text-[var(--tone-ink)]">{level}%</div>
-      <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-elevated)] px-2.5 py-0.5 text-[11px] text-[var(--tone-ink-muted)] shadow-[var(--tone-shadow-xs)]">
+      <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-elevated)] px-2.5 py-0.5 text-[11px] text-[var(--tone-ink-muted)] shadow-[var(--tone-shadow-xs)]">
         <span
           aria-hidden="true"
           className="h-1.5 w-1.5 rounded-full"
@@ -2217,10 +2217,10 @@ export function Example() {
     renderDemo: (locale) => <FilterBarDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 text-[10px] font-medium text-[var(--tone-ink)]">
+        <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 text-[10px] font-medium text-[var(--tone-ink)]">
           Status: Open ×
         </span>
-        <span className="rounded-[var(--tone-radius-pill)] border border-dashed border-[var(--tone-border-strong)] px-2 py-0.5 text-[10px] text-[var(--tone-ink-muted)]">
+        <span className="rounded-[var(--tone-radius-sm)] border border-dashed border-[var(--tone-border-strong)] px-2 py-0.5 text-[10px] text-[var(--tone-ink-muted)]">
           + Filter
         </span>
       </div>

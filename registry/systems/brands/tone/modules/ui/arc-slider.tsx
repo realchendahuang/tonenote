@@ -386,7 +386,7 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
                 left: `${(thumbPt.x / VB_W) * 100}%`,
                 top: `${(thumbPt.y / VB_H) * 100}%`,
               }}
-              className="tone-glass-floating tone-tabular pointer-events-none absolute -translate-x-1/2 -translate-y-[calc(100%+14px)] rounded-[var(--tone-radius-pill)] border px-2 py-0.5 text-[length:var(--tone-text-xs)] font-semibold whitespace-nowrap text-[var(--tone-ink)]"
+              className="tone-glass-floating tone-tabular pointer-events-none absolute -translate-x-1/2 -translate-y-[calc(100%+14px)] rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-xs)] font-semibold whitespace-nowrap text-[var(--tone-ink)]"
             >
               {valueText}
             </span>

@@ -257,7 +257,7 @@ export function ToneFileDropzone({
             e.target.value = "";
           }}
         />
-        <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]">
+        <span className="flex h-9 w-9 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]">
           <ToneIconUpload size={16} hovered={dragging} />
         </span>
         <div className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">

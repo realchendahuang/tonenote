@@ -232,7 +232,7 @@ export function ToneLightbox({
             >
               <div className="flex min-w-0 items-center gap-2.5">
                 {hasMultiple && (
-                  <span className="tone-glass-floating tone-tabular rounded-[var(--tone-radius-pill)] border px-2.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]">
+                  <span className="tone-glass-floating tone-tabular rounded-[var(--tone-radius-sm)] border px-2.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]">
                     {safeIdx + 1} / {items.length}
                   </span>
                 )}
@@ -656,7 +656,7 @@ export const ToneImageCompare = React.forwardRef<HTMLDivElement, ToneImageCompar
           ...style,
         }}
         className={toneCn(
-          "relative w-full touch-none overflow-hidden rounded-[24px] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] select-none",
+          "relative w-full touch-none overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] select-none",
           isVertical ? "cursor-ns-resize" : "cursor-ew-resize",
           className
         )}
@@ -683,7 +683,7 @@ export const ToneImageCompare = React.forwardRef<HTMLDivElement, ToneImageCompar
         {beforeLabel && (
           <span
             aria-hidden="true"
-            className="tone-glass-floating pointer-events-none absolute top-3 left-3 rounded-[var(--tone-radius-pill)] border px-2.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]"
+            className="tone-glass-floating pointer-events-none absolute top-3 left-3 rounded-[var(--tone-radius-sm)] border px-2.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]"
           >
             {beforeLabel}
           </span>
@@ -691,7 +691,7 @@ export const ToneImageCompare = React.forwardRef<HTMLDivElement, ToneImageCompar
         {afterLabel && (
           <span
             aria-hidden="true"
-            className="tone-glass-floating pointer-events-none absolute top-3 right-3 rounded-[var(--tone-radius-pill)] border px-2.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]"
+            className="tone-glass-floating pointer-events-none absolute top-3 right-3 rounded-[var(--tone-radius-sm)] border px-2.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]"
           >
             {afterLabel}
           </span>

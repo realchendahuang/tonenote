@@ -200,7 +200,7 @@ export function AiDeliveryDialog() {
               <div
                 role="tablist"
                 aria-label={isZh ? "交付通道" : "Delivery channels"}
-                className="grid grid-cols-3 gap-1 rounded-full bg-black/[0.06] p-1 dark:bg-white/[0.08]"
+                className="grid grid-cols-3 gap-1 rounded-[var(--tone-radius-md)] bg-black/[0.06] p-1 dark:bg-white/[0.08]"
               >
                 {tabs.map((item) => {
                   const active = channel === item.id;
@@ -212,7 +212,7 @@ export function AiDeliveryDialog() {
                       aria-selected={active}
                       onClick={() => setChannel(item.id)}
                       className={[
-                        "tone-focus relative flex h-8 cursor-pointer items-center justify-center rounded-full px-2.5 text-xs font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                        "tone-focus relative flex h-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] px-2.5 text-xs font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
                         active
                           ? "text-[var(--tone-ink)]"
                           : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -222,7 +222,7 @@ export function AiDeliveryDialog() {
                         <motion.span
                           layoutId="ai-delivery-tab-pill"
                           transition={TONE_SPRING_SNAPPY}
-                          className="pointer-events-none absolute inset-0 rounded-full bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]"
+                          className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]"
                         />
                       ) : null}
                       <span className="relative z-10">{item.label}</span>

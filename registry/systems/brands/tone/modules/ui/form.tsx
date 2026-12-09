@@ -80,7 +80,7 @@ export const ToneFieldset = React.forwardRef<HTMLFieldSetElement, ToneFieldsetPr
         className={toneCn(
           "m-0 flex min-w-0 flex-col gap-3 border-0 p-0",
           variant === "card" &&
-            "rounded-[24px] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4",
+            "rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4",
           disabled && "opacity-60",
           className
         )}

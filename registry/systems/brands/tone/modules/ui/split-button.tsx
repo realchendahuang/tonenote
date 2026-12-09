@@ -82,9 +82,9 @@ export interface ToneSplitButtonProps
 type SplitButtonResolvedVariant = "primary" | "secondary" | "outline" | "destructive" | "glass";
 
 const SPLIT_BUTTON_RADIUS: Record<ToneSplitButtonSize, string> = {
-  sm: "rounded-full",
-  md: "rounded-full",
-  lg: "rounded-full",
+  sm: "rounded-[var(--tone-radius-md)]",
+  md: "rounded-[var(--tone-radius-md)]",
+  lg: "rounded-[var(--tone-radius-md)]",
 };
 
 const SPLIT_BUTTON_PRIMARY_SIZE: Record<ToneSplitButtonSize, string> = {
@@ -266,7 +266,7 @@ function renderSplitButtonMenuItems(
                   data-tone-glass-shadow="css"
                   data-tone-glass-surface="true"
                   style={{ fontFamily: "var(--tone-font-sans)" }}
-                  className="tone-glass-floating tone-popup-motion relative min-w-[184px] overflow-visible rounded-[22px] border p-1.5 outline-none"
+                  className="tone-glass-floating tone-popup-motion relative min-w-[184px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 outline-none"
                 >
                   <div className="relative z-10">
                     <ToneGlassSurfaceContext.Provider value={true}>
@@ -695,7 +695,7 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
                     data-tone-glass-shadow="css"
                     data-tone-glass-surface="true"
                     style={{ fontFamily: "var(--tone-font-sans)" }}
-                    className="tone-glass-floating tone-popup-motion relative min-w-[200px] overflow-visible rounded-[22px] border p-1.5 outline-none"
+                    className="tone-glass-floating tone-popup-motion relative min-w-[200px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 outline-none"
                   >
                     <div className="relative z-10">
                       <ToneGlassSurfaceContext.Provider value={true}>

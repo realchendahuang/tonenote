@@ -83,13 +83,13 @@ export function ToneTooltip({
               <BaseTooltip.Popup
                 data-tone-glass-surface="true"
                 style={{ fontFamily: "var(--tone-font-sans)" }}
-                className="tone-glass-floating tone-popup-motion inline-flex w-max max-w-[min(280px,calc(100vw-24px))] items-center gap-1.5 rounded-full border px-3 py-1 text-[length:var(--tone-text-xs)] leading-snug font-medium text-[var(--tone-ink)] outline-none"
+                className="tone-glass-floating tone-popup-motion inline-flex w-max max-w-[min(280px,calc(100vw-24px))] items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 py-1 text-[length:var(--tone-text-xs)] leading-snug font-medium text-[var(--tone-ink)] outline-none"
               >
                 <span className="min-w-0 break-words">{content}</span>
                 {shortcut && (
                   <kbd
                     style={{ fontFamily: "var(--tone-font-kbd, var(--tone-font-mono))" }}
-                    className="shrink-0 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 text-[length:var(--tone-text-2xs)] text-[var(--tone-ink-secondary)]"
+                    className="tone-kbd shrink-0 rounded-[var(--tone-radius-sm)] px-1.5 text-[length:var(--tone-text-2xs)] text-[var(--tone-ink-secondary)]"
                   >
                     {shortcut}
                   </kbd>

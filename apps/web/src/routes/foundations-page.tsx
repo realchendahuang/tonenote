@@ -353,7 +353,7 @@ function MotionCurveCard({
       {/* Live Kinetic Track */}
       <div
         ref={railRef}
-        className="tone-glass-substrate relative h-8 w-full overflow-hidden rounded-full p-1"
+        className="tone-glass-substrate relative h-8 w-full overflow-hidden rounded-[var(--tone-radius-md)] p-1"
       >
         <div
           aria-hidden="true"
@@ -366,7 +366,7 @@ function MotionCurveCard({
         <motion.div
           animate={{ x: active ? travelPx : 0 }}
           transition={transition}
-          className="tone-glass-lens relative z-10 h-full w-8 rounded-full"
+          className="tone-glass-lens relative z-10 h-full w-8 rounded-[var(--tone-radius-sm)]"
         />
       </div>
     </button>

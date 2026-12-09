@@ -644,7 +644,7 @@ export default function SpatialControlShowcase({
             <div className="tone-tabular text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
               {activeRoom.humidity}% RH
             </div>
-            <div className="tone-glass-lens inline-flex items-center gap-1.5 rounded-[var(--tone-radius-pill)] px-2.5 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]">
+            <div className="tone-glass-lens inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]">
               <span
                 aria-hidden="true"
                 className="h-1.5 w-1.5 rounded-full"
@@ -882,7 +882,7 @@ export default function SpatialControlShowcase({
               variant="primary"
               size="md"
               onClick={handleApplyScene}
-              className="h-10 flex-1 rounded-[var(--tone-radius-pill)]"
+              className="h-10 flex-1 rounded-[var(--tone-radius-md)]"
             >
               {isZh ? "应用当前场景" : "Apply Scene"}
             </ToneButton>
@@ -891,7 +891,7 @@ export default function SpatialControlShowcase({
               size="icon"
               onClick={() => setMobileTab("lighting")}
               aria-label={isZh ? "前往灯光微调" : "Open lighting dimmer"}
-              className="h-10 w-10 shrink-0 rounded-[var(--tone-radius-pill)]"
+              className="h-10 w-10 shrink-0 rounded-[var(--tone-radius-md)]"
             >
               <ArrowRight size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
             </ToneButton>
@@ -955,7 +955,7 @@ export default function SpatialControlShowcase({
             <div className="tone-telemetry-num text-[52px] text-[var(--tone-ink)]">
               {brightness}%
             </div>
-            <div className="tone-glass-lens mt-2 inline-flex items-center gap-1.5 rounded-[var(--tone-radius-pill)] px-3 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]">
+            <div className="tone-glass-lens mt-2 inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-3 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]">
               <span
                 aria-hidden="true"
                 className="h-1.5 w-1.5 rounded-full"

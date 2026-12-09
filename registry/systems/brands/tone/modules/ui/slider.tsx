@@ -216,7 +216,7 @@ export function ToneSlider<T extends ToneSliderValue = number>({
                 <span
                   aria-hidden="true"
                   className={toneCn(
-                    "tone-tabular tone-glass-floating pointer-events-none absolute z-20 rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium whitespace-nowrap text-[var(--tone-ink)]",
+                    "tone-tabular tone-glass-floating pointer-events-none absolute z-20 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 font-mono text-[10px] font-medium whitespace-nowrap text-[var(--tone-ink)]",
                     isVertical ? "right-[calc(100%+8px)]" : "bottom-[calc(100%+8px)]"
                   )}
                 >
@@ -250,7 +250,7 @@ export function ToneSlider<T extends ToneSliderValue = number>({
       <div
         data-tone={tone}
         className={toneCn(
-          "inline-flex items-center gap-2.5 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]",
+          "inline-flex items-center gap-2.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]",
           isVertical ? "flex-col px-2.5 py-3" : "w-full px-3.5 py-2",
           className
         )}

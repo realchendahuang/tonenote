@@ -731,7 +731,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                       fontFamily: "var(--tone-font-sans)",
                       transformOrigin: actualPlacement === "top" ? "bottom left" : "top left",
                     }}
-                    className="tone-glass-floating relative min-w-[248px] overflow-visible rounded-[24px] border"
+                    className="tone-glass-floating relative min-w-[248px] overflow-visible rounded-[var(--tone-radius-lg)] border"
                   >
                     <div className="relative z-10 overflow-hidden rounded-[inherit]">
                       <ToneGlassSurfaceContext.Provider value={true}>
@@ -1245,7 +1245,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                       fontFamily: "var(--tone-font-sans)",
                       transformOrigin: actualPlacement === "top" ? "bottom left" : "top left",
                     }}
-                    className="tone-glass-floating relative max-w-[calc(100vw-16px)] overflow-visible rounded-[24px] border"
+                    className="tone-glass-floating relative max-w-[calc(100vw-16px)] overflow-visible rounded-[var(--tone-radius-lg)] border"
                   >
                     <div className="relative z-10 overflow-x-auto rounded-[inherit]">
                       <ToneGlassSurfaceContext.Provider value={true}>

@@ -45,7 +45,7 @@ function DialogDemo({ locale }: { locale: Locale }) {
       <ToneButton
         variant="glass"
         size="lg"
-        className="rounded-full px-6"
+        className="px-6"
         onClick={() => {
           setDraft(boardName);
           setOpen(true);
@@ -81,11 +81,7 @@ function DialogDemo({ locale }: { locale: Locale }) {
           </div>
         }
       >
-        <ToneInput
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          className="rounded-full"
-        />
+        <ToneInput value={draft} onChange={(e) => setDraft(e.target.value)} />
       </ToneDialog>
     </div>
   );
@@ -262,7 +258,7 @@ function DropdownMenuDemo({ locale }: { locale: Locale }) {
     <div className="flex flex-col items-center gap-3">
       <ToneDropdownMenu
         trigger={
-          <ToneButton variant="glass" className="h-10 rounded-full px-5">
+          <ToneButton variant="glass" className="h-10 px-5">
             <MoreHorizontal className="h-4 w-4" />
             <span>{isZh ? "操作菜单" : "Actions"}</span>
           </ToneButton>
@@ -349,7 +345,7 @@ function CommandDialogDemo({ locale }: { locale: Locale }) {
 
   return (
     <div className="flex flex-col items-center gap-3 py-6">
-      <ToneButton variant="glass" className="h-10 rounded-full px-5" onClick={() => setOpen(true)}>
+      <ToneButton variant="glass" className="h-10 px-5" onClick={() => setOpen(true)}>
         <Search className="h-3.5 w-3.5" />
         <span>{isZh ? "打开命令面板" : "Open Command Palette"}</span>
         <ToneKbd>⌘K</ToneKbd>
@@ -801,7 +797,7 @@ export function Example() {
           </div>
         }
       >
-        <ToneInput defaultValue="Spring launch" className="rounded-full" />
+        <ToneInput defaultValue="Spring launch" />
       </ToneDialog>
     </>
   );
@@ -1037,7 +1033,7 @@ export function Example() {
     renderDemo: (locale) => (
       <TonePopover
         trigger={
-          <ToneButton variant="glass" className="h-10 rounded-full px-5">
+          <ToneButton variant="glass" className="h-10 px-5">
             {locale === "zh" ? "构建详情" : "Build info"}
           </ToneButton>
         }
@@ -1484,7 +1480,7 @@ export function Example() {
     renderThumbnail: () => (
       <div className="flex h-20 w-44 flex-col items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-primary)] p-2 text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]">
         <div className="h-9 w-28 rounded-[var(--tone-radius-sm)] border border-current/25 bg-[var(--tone-bg-surface)]" />
-        <div className="flex items-center gap-2 rounded-[var(--tone-radius-pill)] border border-current/20 px-2.5 py-0.5 font-mono text-[10px]">
+        <div className="flex items-center gap-2 rounded-[var(--tone-radius-sm)] border border-current/20 px-2.5 py-0.5 font-mono text-[10px]">
           <span>−</span>
           <span>100%</span>
           <span>+</span>

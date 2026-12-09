@@ -652,7 +652,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                     type="button"
                     onClick={() => setGlobalFilter("")}
                     aria-label={isZh ? "清空筛选" : "Clear filter"}
-                    className="tone-focus absolute right-2 inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-faint)] hover:text-[var(--tone-ink)]"
+                    className="tone-focus absolute right-2 inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:text-[var(--tone-ink)]"
                   >
                     <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
@@ -855,7 +855,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                   type="button"
                   onClick={() => table.getColumn(f.id)?.setFilterValue(undefined)}
                   aria-label={isZh ? `移除 ${colLabel} 筛选` : `Remove ${colLabel} filter`}
-                  className="tone-focus inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                  className="tone-focus inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                 >
                   <X size={10} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </button>

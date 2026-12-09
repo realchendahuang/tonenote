@@ -136,7 +136,7 @@ export function TonePopover({
                   } as React.CSSProperties
                 }
                 className={toneCn(
-                  "tone-popup-motion relative min-w-[220px] overflow-visible rounded-[24px] border p-4 text-[var(--tone-ink)] outline-none",
+                  "tone-popup-motion relative min-w-[220px] overflow-visible rounded-[var(--tone-radius-lg)] border p-4 text-[var(--tone-ink)] outline-none",
                   surface === "solid"
                     ? "border-[var(--tone-border)] bg-[var(--tone-bg-elevated)] shadow-[var(--tone-shadow-md)]"
                     : "tone-glass-floating",

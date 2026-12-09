@@ -162,7 +162,7 @@ export function OverviewPage() {
                       key={preset.id}
                       type="button"
                       onClick={() => updateThemeConfig({ accent: preset.id })}
-                      className={`tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 text-[13px] font-medium transition-colors ${
+                      className={`tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 text-[13px] font-medium transition-colors ${
                         active
                           ? "border-[var(--site-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                           : "border-transparent bg-transparent text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -179,7 +179,7 @@ export function OverviewPage() {
 
                 <label
                   title={isZh ? "自定义品牌色" : "Custom HEX"}
-                  className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[13px] font-medium text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[13px] font-medium text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
                 >
                   <span className="relative size-3 overflow-hidden rounded-full ring-1 ring-black/15">
                     <input
@@ -197,11 +197,11 @@ export function OverviewPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--tone-bg-surface)] p-0.5 text-[12.5px]">
+                <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--tone-bg-surface)] p-1 text-[12.5px]">
                   <button
                     type="button"
                     onClick={() => setMode("light")}
-                    className={`inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2.5 py-0.5 font-medium transition-colors ${
+                    className={`inline-flex h-6 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2.5 font-medium transition-colors ${
                       mode === "light"
                         ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
                         : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -213,7 +213,7 @@ export function OverviewPage() {
                   <button
                     type="button"
                     onClick={() => setMode("dark")}
-                    className={`inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2.5 py-0.5 font-medium transition-colors ${
+                    className={`inline-flex h-6 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2.5 font-medium transition-colors ${
                       mode === "dark"
                         ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
                         : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -229,7 +229,7 @@ export function OverviewPage() {
                     type="button"
                     onClick={resetThemeConfig}
                     aria-label={isZh ? "重置主题" : "Reset theme"}
-                    className="inline-flex size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                    className="inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
                   >
                     <RotateCcw className="size-3.5" />
                   </button>

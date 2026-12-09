@@ -1037,7 +1037,7 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
               {trayStep === "nav" && (
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink)]">
-                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--tone-accent-soft)] text-[var(--tone-accent)]">
+                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent)]">
                       <CheckCircle2 size={15} />
                     </span>
                     <div className="min-w-0 flex-1 text-xs">

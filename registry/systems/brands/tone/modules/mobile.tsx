@@ -119,7 +119,7 @@ export function ToneMobileHeader({
           data-tone-glass-preset="pill"
           data-tone-glass-surface="true"
           data-tone-glass-skip=""
-          className="tone-focus tone-tap-highlight-none tone-pressable relative inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-visible rounded-full text-[var(--tone-ink)]"
+          className="tone-focus tone-tap-highlight-none tone-pressable relative inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] text-[var(--tone-ink)]"
         >
           <span className="relative z-10 inline-flex items-center justify-center">
             <ChevronLeft size={16} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -151,7 +151,7 @@ export function ToneMobileHeader({
     );
 
     const titlePillClass = [
-      "relative inline-flex h-8 min-w-0 max-w-full items-center overflow-visible rounded-full px-3 text-[var(--tone-ink)]",
+      "relative inline-flex h-8 min-w-0 max-w-full items-center overflow-visible rounded-[var(--tone-radius-md)] px-3 text-[var(--tone-ink)]",
       onTitleClick ? "tone-focus tone-tap-highlight-none tone-pressable cursor-pointer" : "",
     ]
       .filter(Boolean)
@@ -467,7 +467,7 @@ export function ToneBottomTabBar({
               minHeight: "var(--tone-mobile-tabbar-h)",
               color: "var(--tone-ink)",
             }}
-            className="tone-glass-floating pointer-events-auto relative w-full max-w-[380px] overflow-visible rounded-[var(--tone-radius-pill)] border p-1.5"
+            className="tone-glass-floating pointer-events-auto relative w-full max-w-[380px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5"
           >
             <ToneGlassSurfaceContext.Provider value={true}>
               <div
@@ -494,7 +494,7 @@ export function ToneBottomTabBar({
                     disabled={item.disabled}
                     data-tone-glass-item=""
                     onClick={() => selectTab(item.id)}
-                    className="tone-focus tone-tap-highlight-none relative flex min-h-[44px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[var(--tone-radius-pill)] px-1 py-1 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+                    className="tone-focus tone-tap-highlight-none relative flex min-h-[44px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[var(--tone-radius-md)] px-1 py-1 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
                     style={{
                       color: active ? "var(--tone-ink)" : "var(--tone-ink-muted)",
                     }}
@@ -503,7 +503,7 @@ export function ToneBottomTabBar({
                       <motion.span
                         layoutId={`${barId}-pill`}
                         transition={reduced ? { duration: 0.1 } : TONE_SPRING_SNAPPY}
-                        className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-pill)]"
+                        className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)]"
                       />
                     )}
                     <span className="relative z-10 flex h-5 w-5 items-center justify-center">
@@ -728,7 +728,7 @@ export function ToneActionSheet({
       className={className}
     >
       <div data-tone-glass-skip="" className="space-y-2.5">
-        <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[24px] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
+        <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
           {actions.map((action) => (
             <button
               key={action.id}
@@ -1432,7 +1432,7 @@ export function ToneDesktopTitlebar({
             type="button"
             onClick={onSearchClick}
             style={{ fontSize: "var(--tone-text-xs)", ...DESKTOP_NO_DRAG_STYLE }}
-            className="tone-focus tone-pressable flex h-[26px] w-full max-w-[300px] min-w-[120px] flex-1 cursor-pointer items-center justify-between gap-2 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 text-[var(--tone-ink-muted)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+            className="tone-focus tone-pressable flex h-[26px] w-full max-w-[300px] min-w-[120px] flex-1 cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 text-[var(--tone-ink-muted)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
           >
             <span className="inline-flex min-w-0 items-center gap-1.5">
               <Search
@@ -1611,7 +1611,7 @@ export function ToneFloatingDock({
           data-tone-glass-surface="true"
           data-tone-glass-skip=""
           aria-label={resolvedAriaLabel}
-          className="tone-glass-floating relative inline-flex max-w-full items-center gap-1 overflow-visible rounded-[var(--tone-radius-pill)] border p-1.5"
+          className="tone-glass-floating relative inline-flex max-w-full items-center gap-1 overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5"
         >
           <ToneGlassSurfaceContext.Provider value={true}>
             <div
@@ -1636,7 +1636,7 @@ export function ToneFloatingDock({
                   disabled={item.disabled}
                   data-tone-glass-item=""
                   onClick={() => selectItem(item.id)}
-                  className="tone-focus tone-tap-highlight-none relative inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-pill)] px-3 py-1.5 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+                  className="tone-focus tone-tap-highlight-none relative inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] px-3 py-1.5 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
                   style={{
                     color: active ? "var(--tone-ink)" : "var(--tone-ink-muted)",
                     fontSize: "var(--tone-text-sm)",
@@ -1646,7 +1646,7 @@ export function ToneFloatingDock({
                     <motion.span
                       layoutId={`${dockId}-lens`}
                       transition={reduced ? { duration: 0.1 } : TONE_SPRING_SNAPPY}
-                      className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-pill)]"
+                      className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)]"
                     />
                   )}
                   <span className="relative z-10 flex shrink-0 items-center justify-center">
@@ -1707,7 +1707,7 @@ export function ToneFloatingDock({
               data-tone-glass-preset={variant === "clear" ? "clear" : "pill"}
               data-tone-glass-surface="true"
               data-tone-glass-skip=""
-              className="tone-glass-floating relative inline-flex h-[50px] items-center overflow-visible rounded-[var(--tone-radius-pill)] border p-1.5"
+              className="tone-glass-floating relative inline-flex h-[50px] items-center overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5"
             >
               <ToneGlassSurfaceContext.Provider value={true}>
                 <div className="relative z-10 flex items-center">
@@ -1750,7 +1750,7 @@ export function ToneFloatingDock({
                         setQuery("");
                         setSearchOpen(false);
                       }}
-                      className="tone-focus tone-pressable inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                      className="tone-focus tone-pressable inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                     >
                       <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </button>
@@ -1766,7 +1766,7 @@ export function ToneFloatingDock({
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.12 }}
                     onClick={() => setSearchOpen(true)}
-                    className="tone-focus tone-pressable inline-flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+                    className="tone-focus tone-pressable inline-flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
                   >
                     <Search size={16} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </motion.button>

@@ -70,7 +70,7 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-xl min-w-0 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
+        <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-1">
           {(
             [
               { id: "architectural", zh: "浅色背景", en: "Light" },
@@ -82,7 +82,7 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
               type="button"
               onClick={() => setPlaneMode(opt.id)}
               className={[
-                "tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] px-2.5 py-1 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                 planeMode === opt.id
                   ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                   : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -109,7 +109,7 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
             "linear-gradient(to right, var(--tone-border-subtle) 1px, transparent 1px), linear-gradient(to bottom, var(--tone-border-subtle) 1px, transparent 1px)",
           backgroundSize: "24px 24px",
         }}
-        className="relative h-[280px] w-full overflow-hidden rounded-[20px] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] text-[var(--tone-ink)]"
+        className="relative h-[280px] w-full overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] text-[var(--tone-ink)]"
       >
         <div
           aria-hidden="true"
@@ -247,7 +247,7 @@ function GlassPillDemo({ locale }: { locale: Locale }) {
                 {isDarkGlass ? "Dark Ink" : "Live Sync"}
               </ToneGlassPill>
             </div>
-            <span className="rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 font-mono text-[10px] text-[var(--tone-ink-muted)] shadow-[var(--tone-shadow-xs)]">
+            <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 font-mono text-[10px] text-[var(--tone-ink-muted)] shadow-[var(--tone-shadow-xs)]">
               active: {selected}
             </span>
           </div>
@@ -384,7 +384,7 @@ function ScrollHeaderDemo({ locale }: { locale: Locale }) {
       </div>
       <div
         ref={scrollRef}
-        className="tone-stage-canvas tone-no-scrollbar relative h-[280px] w-full overflow-y-auto rounded-[20px] border border-[var(--tone-border)]"
+        className="tone-stage-canvas tone-no-scrollbar relative h-[280px] w-full overflow-y-auto rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)]"
       >
         <ToneScrollHeader scrollTargetRef={scrollRef} threshold={12}>
           <div className="flex w-full items-center justify-between text-xs">
@@ -918,7 +918,7 @@ function MobileHeaderDemo({ locale }: { locale: Locale }) {
   const [status, setStatus] = React.useState("");
   return (
     <div className="w-full max-w-[340px] space-y-2">
-      <div className="relative h-[260px] overflow-hidden rounded-[24px] border border-[var(--tone-border-strong)] bg-[var(--tone-bg)] shadow-[var(--tone-shadow-sm)]">
+      <div className="relative h-[260px] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg)] shadow-[var(--tone-shadow-sm)]">
         <div className="absolute inset-x-0 top-0 z-20">
           <ToneMobileHeader
             title={isZh ? "节点监控" : "Edge Nodes"}
@@ -996,7 +996,7 @@ function BottomTabBarDemo({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      <div className="relative h-[260px] overflow-hidden rounded-[24px] border border-[var(--tone-border-strong)] bg-[var(--tone-bg)] shadow-[var(--tone-shadow-sm)]">
+      <div className="relative h-[260px] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg)] shadow-[var(--tone-shadow-sm)]">
         <div className="tone-no-scrollbar h-full overflow-y-auto pb-20">
           <div className="relative h-[108px] border-b border-[var(--tone-border)]">
             <ArchitecturalOpticalBackdrop />
@@ -1073,7 +1073,7 @@ function FloatingDockDemo({ locale }: { locale: Locale }) {
           className="pointer-events-none absolute inset-x-4 bottom-4 z-20 flex flex-col items-center gap-2"
         >
           {search ? (
-            <span className="rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 font-mono text-[10px] text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)]">
+            <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 font-mono text-[10px] text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)]">
               query: {search}
             </span>
           ) : null}
@@ -1114,7 +1114,7 @@ function ActionSheetDemo({ locale }: { locale: Locale }) {
   const [lastAction, setLastAction] = React.useState("");
 
   return (
-    <div className="relative h-[300px] w-full max-w-[340px] overflow-hidden rounded-[24px] border border-[var(--tone-border-strong)] bg-[var(--tone-bg)] shadow-[var(--tone-shadow-sm)]">
+    <div className="relative h-[300px] w-full max-w-[340px] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg)] shadow-[var(--tone-shadow-sm)]">
       <div className="relative h-[132px] border-b border-[var(--tone-border)]">
         <ArchitecturalOpticalBackdrop />
       </div>
@@ -2112,8 +2112,8 @@ export function Example() {
     ],
     renderDemo: (locale) => <SlideToConfirmDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="tone-glass-substrate relative flex h-10 w-44 items-center rounded-full p-1">
-        <div className="tone-glass-lens flex h-8 w-11 items-center justify-center rounded-full text-[11px] font-semibold text-[var(--tone-ink)]">
+      <div className="tone-glass-substrate relative flex h-10 w-44 items-center rounded-[var(--tone-radius-md)] p-1">
+        <div className="tone-glass-lens flex h-8 w-11 items-center justify-center rounded-[var(--tone-radius-sm)] text-[11px] font-semibold text-[var(--tone-ink)]">
           →
         </div>
         <span className="flex-1 pr-2 text-center text-[10px] font-medium text-[var(--tone-ink-muted)]">

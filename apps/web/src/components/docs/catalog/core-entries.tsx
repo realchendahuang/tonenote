@@ -197,7 +197,7 @@ function CardDemo({ locale }: { locale: Locale }) {
       <ToneCard
         variant="glass"
         live
-        className="flex w-[150px] shrink-0 flex-col justify-between rounded-[28px] p-4 text-left"
+        className="flex w-[150px] shrink-0 flex-col justify-between rounded-[var(--tone-radius-xl)] p-4 text-left"
       >
         <div>
           <div className="flex items-center gap-1 text-xs font-semibold text-[var(--tone-ink)]">
@@ -220,7 +220,7 @@ function CardDemo({ locale }: { locale: Locale }) {
       <ToneCard
         variant="glass"
         live
-        className="flex min-w-0 flex-1 flex-col justify-between rounded-[28px] p-4 text-left"
+        className="flex min-w-0 flex-1 flex-col justify-between rounded-[var(--tone-radius-xl)] p-4 text-left"
       >
         <div className="flex items-start justify-between gap-2">
           <span className="text-xs font-medium text-[var(--tone-ink-secondary)]">
@@ -1057,7 +1057,7 @@ export function Example() {
 
 export function Example() {
   return (
-    <ToneCard variant="glass" className="w-40 rounded-[28px] p-4">
+    <ToneCard variant="glass" className="w-40 rounded-[var(--tone-radius-xl)] p-4">
       <div className="text-xs font-semibold">Tokyo</div>
       <div className="mt-1 text-4xl font-light">22°</div>
       <div className="mt-4 text-xs text-[var(--tone-ink-muted)]">Clear · H:24° L:16°</div>

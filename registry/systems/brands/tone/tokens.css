@@ -3886,32 +3886,11 @@ html::-webkit-scrollbar-thumb:hover {
   }
 }
 
-/* Apple Continuous Superellipse Corners (G² Curvature — Rectangular Surfaces Only; Pills & Circles Stay True Round) */
+/* Apple Continuous Superellipse Corners (G² Curvature — Universal Default; True Circular Micro-Elements Stay Round) */
 @supports (corner-shape: squircle) {
-  :where(
-      .tone-card,
-      .tone-squircle,
-      .tone-concentric-host,
-      .tone-radius-concentric,
-      .tone-glass-substrate,
-      .tone-glass-vessel,
-      .tone-glass-lens,
-      .tone-glass-floating,
-      .tone-glass,
-      .tone-glass-clear,
-      .tone-glass-elevated,
-      .tone-glass-btn,
-      .tone-chrome-glass,
-      .tone-chrome-glass-clear,
-      .tone-chrome-glass-elevated,
-      .tone-toast,
-      [class*="rounded-[var(--tone-radius-"],
-      .rounded-md,
-      .rounded-lg,
-      .rounded-xl,
-      .rounded-2xl,
-      .rounded-3xl
-    ) {
+  *,
+  *::before,
+  *::after {
     corner-shape: var(--tone-corner-shape, superellipse(1.75));
   }
 
@@ -3927,35 +3906,23 @@ html::-webkit-scrollbar-thumb:hover {
     corner-shape: round !important;
   }
 
-  /* Capsules, pills, circular buttons, and avatars preserve true circular arcs */
-  .tone-floating-bar,
-  .tone-glass-pill-active,
+  /* Strictly circular micro-elements (avatars, switches, slider thumbs, tracks, drawer handles, status dots) keep true round arcs */
   .tone-avatar,
+  .tone-avatar::before,
+  .tone-avatar::after,
   [data-tone-avatar="true"],
   [data-tone-glass-radius="pill"],
+  .tone-switch,
+  .tone-switch-thumb,
+  .tone-slider-thumb,
+  .tone-drawer-handle,
   .rounded-full,
-  [class*="tone-radius-pill"] {
+  .rounded-full::before,
+  .rounded-full::after,
+  [class*="tone-radius-pill"],
+  [class*="tone-radius-pill"]::before,
+  [class*="tone-radius-pill"]::after {
     corner-shape: round;
-  }
-
-  /* Non-inherited corner-shape must propagate explicitly to optical rim & cursor glint pseudo-elements */
-  .tone-glass-substrate::before,
-  .tone-glass-vessel::before,
-  .tone-glass-lens::before,
-  .tone-glass-floating::before,
-  .tone-card::before,
-  .tone-squircle::before,
-  .tone-glass::before,
-  .tone-glass-clear::before,
-  .tone-glass-elevated::before,
-  .tone-glass-btn::before,
-  .tone-chrome-glass::before,
-  .tone-chrome-glass-clear::before,
-  .tone-chrome-glass-elevated::before,
-  .tone-floating-bar::before,
-  .tone-toast::before,
-  .tone-glass-interactive:not(.tone-touch-target)::after {
-    corner-shape: inherit;
   }
 }
 

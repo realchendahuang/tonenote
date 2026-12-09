@@ -456,7 +456,7 @@ export function ToneDialog({
                 } as React.CSSProperties
               }
               className={toneCn(
-                "relative w-full overflow-visible rounded-[38px] border text-[var(--tone-ink)] outline-none",
+                "relative w-full overflow-visible rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] outline-none",
                 panelSurfaceClass,
                 widthClass[maxWidth],
                 className
@@ -522,7 +522,7 @@ export function ToneDialog({
                     } as React.CSSProperties
                   }
                   className={toneCn(
-                    "tone-dialog-motion pointer-events-auto relative w-full overflow-visible rounded-[38px] border text-[var(--tone-ink)] outline-none",
+                    "tone-dialog-motion pointer-events-auto relative w-full overflow-visible rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] outline-none",
                     panelSurfaceClass,
                     widthClass[maxWidth],
                     className
@@ -593,7 +593,7 @@ export function ToneDialog({
                   } as React.CSSProperties
                 }
                 className={toneCn(
-                  "tone-dialog-motion pointer-events-auto relative w-full overflow-visible rounded-[38px] border text-[var(--tone-ink)] outline-none",
+                  "tone-dialog-motion pointer-events-auto relative w-full overflow-visible rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] outline-none",
                   panelSurfaceClass,
                   widthClass[maxWidth],
                   className

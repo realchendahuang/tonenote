@@ -77,7 +77,7 @@ export function ToneHoverCard({
                 data-tone-glass-surface="true"
                 style={{ fontFamily: "var(--tone-font-sans)" }}
                 className={toneCn(
-                  "tone-glass-floating tone-popup-motion relative w-64 overflow-visible rounded-[24px] border p-4 text-[var(--tone-ink)] outline-none",
+                  "tone-glass-floating tone-popup-motion relative w-64 overflow-visible rounded-[var(--tone-radius-lg)] border p-4 text-[var(--tone-ink)] outline-none",
                   className
                 )}
               >

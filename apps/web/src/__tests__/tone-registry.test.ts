@@ -571,4 +571,56 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
       rmSync(tmpDir, { recursive: true, force: true });
     }
   }, 30_000);
+
+  it("enforces universal Apple G² corner-shape, zero hardcoded 10–39px radii, and zero rectangular pill regressions", () => {
+    const baseItem = readRegistryJson<RegistryItemDoc>("base.json");
+    const tokensCss = baseItem.files.find((f) => f.path.endsWith("tone-tokens.css"))?.content ?? "";
+
+    // 1. Universal Apple G² superellipse(1.75) default with no stale rectangular overrides in corner-shape: round
+    expect(tokensCss).toMatch(/@supports\s*\(corner-shape:\s*squircle\)/);
+    expect(tokensCss).toMatch(
+      /\*,\s*\*::before,\s*\*::after\s*\{\s*corner-shape:\s*var\(--tone-corner-shape,\s*superellipse\(1\.75\)\)/
+    );
+    const cornerSupportStart = tokensCss.indexOf("@supports (corner-shape: squircle)");
+    const cornerSupportEnd = tokensCss.indexOf("/* High-Contrast", cornerSupportStart);
+    const cornerSupportBlock = tokensCss.slice(
+      cornerSupportStart,
+      cornerSupportEnd > cornerSupportStart ? cornerSupportEnd : undefined
+    );
+    expect(cornerSupportBlock).not.toContain(".tone-glass-pill-active");
+    expect(cornerSupportBlock).not.toContain(".tone-floating-bar");
+
+    // 2. Zero hardcoded 10–39px Tailwind radius classes in any shipped TSX registry item
+    const hardcodedPxRadius = /\brounded(?:-[trblxy]{1,2})?-\[(?:1[0-9]|2[0-9]|3[0-9])px\]/;
+    for (const itemName of TSX_REGISTRY_ITEMS) {
+      const content = getTsxContent(itemName);
+      expect(
+        content,
+        `${itemName}.json must use --tone-radius-* tokens instead of hardcoded 10–39px radii`
+      ).not.toMatch(hardcodedPxRadius);
+    }
+
+    // 3. Zero rounded-full or --tone-radius-pill on core rectangular interactive UI items
+    const strictRectangularUiItems = [
+      "button",
+      "button-group",
+      "dialog",
+      "input",
+      "menubar",
+      "segmented-control",
+      "select",
+      "toggle",
+      "toggle-group",
+      "toolbar",
+      "tooltip",
+    ];
+    for (const uiName of strictRectangularUiItems) {
+      const item = readRegistryJson<RegistryItemDoc>(`${uiName}.json`);
+      const code = item.files.map((f) => f.content).join("\n");
+      expect(code, `${uiName}.json must not use rounded-full`).not.toContain("rounded-full");
+      expect(code, `${uiName}.json must not use --tone-radius-pill`).not.toContain(
+        "--tone-radius-pill"
+      );
+    }
+  });
 });

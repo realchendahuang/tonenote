@@ -221,12 +221,12 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
               <span className="block text-[13px] font-medium text-[var(--tone-ink-secondary)]">
                 {isZh ? "明暗模式" : "Appearance"}
               </span>
-              <div className="grid grid-cols-2 gap-1 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-1">
+              <div className="grid grid-cols-2 gap-1 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-1">
                 <button
                   type="button"
                   onClick={() => setMode("light")}
                   className={[
-                    "tone-focus inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] text-xs font-medium transition-colors",
+                    "tone-focus inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] text-xs font-medium transition-colors",
                     mode === "light"
                       ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                       : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -239,7 +239,7 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
                   type="button"
                   onClick={() => setMode("dark")}
                   className={[
-                    "tone-focus inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] text-xs font-medium transition-colors",
+                    "tone-focus inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] text-xs font-medium transition-colors",
                     mode === "dark"
                       ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                       : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",

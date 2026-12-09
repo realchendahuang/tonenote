@@ -248,7 +248,7 @@ function SkeletonDemo({ locale }: { locale: Locale }) {
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] font-mono text-xs font-semibold text-[var(--tone-ink)]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] font-mono text-xs font-semibold text-[var(--tone-ink)]">
                   LW
                 </span>
                 <div>
@@ -309,7 +309,7 @@ function ToasterDemo({ locale }: { locale: Locale }) {
       <div className="flex flex-wrap items-center justify-center gap-2.5 py-6">
         <ToneButton
           variant="glass"
-          className="h-10 rounded-full px-5"
+          className="h-10 px-5"
           onClick={() =>
             toneToast.success(isZh ? "配置已保存" : "Settings saved", {
               description: isZh ? "更改已同步至边缘节点" : "Changes synced to edge nodes",
@@ -320,14 +320,14 @@ function ToasterDemo({ locale }: { locale: Locale }) {
         </ToneButton>
         <ToneButton
           variant="accent"
-          className="h-10 rounded-full px-5"
+          className="h-10 px-5"
           onClick={() => toneToast.info(isZh ? "已开始后台构建" : "Build queued")}
         >
           {isZh ? "信息提示" : "Info"}
         </ToneButton>
         <ToneButton
           variant="destructive"
-          className="h-10 rounded-full px-5"
+          className="h-10 px-5"
           onClick={() => toneToast.error(isZh ? "部署失败，请检查日志" : "Deployment failed")}
         >
           {isZh ? "错误警告" : "Error"}

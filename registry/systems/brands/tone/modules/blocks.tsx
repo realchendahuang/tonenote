@@ -251,7 +251,7 @@ export function ToneAuthGlassBlock({
     <div
       data-tone-liquid-stage=""
       className={toneCn(
-        "tone-stage relative flex min-h-[380px] w-full items-center justify-center overflow-hidden rounded-[24px] border border-[var(--tone-rail)] p-5 sm:p-8",
+        "tone-stage relative flex min-h-[380px] w-full items-center justify-center overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-rail)] p-5 sm:p-8",
         className
       )}
     >
@@ -385,7 +385,7 @@ export function ToneAuthGlassBlock({
           {step === "success" && (
             <div className="space-y-4">
               <div className="flex items-center gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3.5">
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--tone-success-soft)] text-[var(--tone-success)]">
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] bg-[var(--tone-success-soft)] text-[var(--tone-success)]">
                   <CheckCircle2 size={18} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -1840,7 +1840,7 @@ export function ToneEditorialPortalBlock({
         content: (
           <span
             style={{ fontSize: "var(--tone-text-xs)" }}
-            className="inline-flex h-8 items-center rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 font-medium text-[var(--tone-ink-secondary)]"
+            className="inline-flex h-8 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 font-medium text-[var(--tone-ink-secondary)]"
           >
             {label}
           </span>
@@ -2490,7 +2490,7 @@ export function ToneOnboardingWizardBlock({
     <div
       data-tone-liquid-stage=""
       className={toneCn(
-        "tone-stage relative flex min-h-[440px] w-full flex-col items-center justify-center overflow-hidden rounded-[24px] border border-[var(--tone-rail)] p-5 sm:p-8",
+        "tone-stage relative flex min-h-[440px] w-full flex-col items-center justify-center overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-rail)] p-5 sm:p-8",
         className
       )}
     >

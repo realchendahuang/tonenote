@@ -36,7 +36,7 @@ export function ToneSegmentedControl<T extends string>({
   size?: "sm" | "md";
   surface?: "default" | "glass";
   appearance?: "surface" | "solid";
-  /** Corner geometry: unified concentric Apple G² continuous corners (`lg` 12px tray + `md` 8px thumb). */
+  /** Corner geometry: unified concentric Apple G² continuous corners (`md` 10px tray + `p-1` 4px + `sm` 6px thumb). */
   rounded?: "default" | "pill";
   fullWidth?: boolean;
   frost?: number;
@@ -122,7 +122,7 @@ export function ToneSegmentedControl<T extends string>({
           if (!opt.disabled) selectValue(opt.value);
         }}
         className={toneCn(
-          "tone-focus relative inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+          "tone-focus relative inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
           fullWidth && "min-w-0 flex-1",
           active
             ? isSolid
@@ -137,7 +137,7 @@ export function ToneSegmentedControl<T extends string>({
           <motion.span
             layoutId={`${segId}-hover`}
             transition={springTx}
-            className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-black/[0.04] dark:bg-white/[0.05]"
+            className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-black/[0.04] dark:bg-white/[0.05]"
           />
         )}
         {active && (
@@ -148,7 +148,7 @@ export function ToneSegmentedControl<T extends string>({
             data-tone-glass-highlight=""
             aria-hidden="true"
             className={toneCn(
-              "pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)]",
+              "pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)]",
               isSolid
                 ? "bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]"
                 : "tone-glass-pill-active bg-white dark:bg-neutral-700"
@@ -172,7 +172,7 @@ export function ToneSegmentedControl<T extends string>({
         onMouseLeave={() => setHoveredVal(null)}
         style={{ fontFamily: "var(--tone-font-sans)" }}
         className={toneCn(
-          "relative max-w-full items-center gap-0.5 overflow-visible rounded-[var(--tone-radius-lg)] bg-black/[0.055] p-1 select-none dark:bg-white/[0.08]",
+          "relative max-w-full items-center gap-0.5 overflow-visible rounded-[var(--tone-radius-md)] bg-black/[0.055] p-1 select-none dark:bg-white/[0.08]",
           fullWidth ? "flex w-full" : "inline-flex",
           className
         )}

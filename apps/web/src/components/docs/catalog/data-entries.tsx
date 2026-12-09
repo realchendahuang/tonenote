@@ -668,7 +668,7 @@ function ChartSyncProviderDemo({ locale }: { locale: Locale }) {
             ? "悬停任意图表，另一张同 syncId 图表将同步对齐十字准星"
             : "Hover either chart to synchronize crosshairs across the shared syncId"}
         </span>
-        <span className="rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--tone-ink)]">
+        <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--tone-ink)]">
           {activeInfo.index !== null
             ? `sync @ ${activeInfo.label ?? SYNC_LABELS[activeInfo.index]}`
             : isZh

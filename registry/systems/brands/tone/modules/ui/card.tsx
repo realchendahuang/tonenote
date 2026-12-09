@@ -61,8 +61,8 @@ export const ToneCard = React.forwardRef<HTMLDivElement, ToneCardProps>(function
         : radius === "xl"
           ? "var(--tone-radius-xl)"
           : isGlass
-            ? "28px"
-            : "24px";
+            ? "var(--tone-radius-xl)"
+            : "var(--tone-radius-lg)";
 
   const radiusClass =
     radius === "3xl"
@@ -72,8 +72,8 @@ export const ToneCard = React.forwardRef<HTMLDivElement, ToneCardProps>(function
         : radius === "xl"
           ? "rounded-[var(--tone-radius-xl)]"
           : isGlass
-            ? "rounded-[28px]"
-            : "rounded-[24px]";
+            ? "rounded-[var(--tone-radius-xl)]"
+            : "rounded-[var(--tone-radius-lg)]";
 
   const content = isGlass ? (
     <ToneGlassTierContext.Provider value="vessel">

@@ -672,7 +672,7 @@ export function Example() {
     renderDemo: (locale) => <DirectoryBarDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="flex items-center gap-1 rounded-[var(--tone-radius-full)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-1 text-[10px]">
-        <span className="rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 font-medium text-[var(--tone-ink)]">
+        <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 font-medium text-[var(--tone-ink)]">
           All 174
         </span>
         <span className="px-2 py-0.5 text-[var(--tone-ink-muted)]">UI</span>
@@ -1056,7 +1056,7 @@ export function Example() {
       <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
         <div className="flex items-center justify-between text-[10px]">
           <span className="font-mono text-[var(--tone-ink-faint)]">SPEC-12</span>
-          <span className="rounded-full bg-[var(--tone-success-soft)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--tone-success-ink)]">
+          <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-success-soft)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--tone-success-ink)]">
             Verified
           </span>
         </div>

@@ -1583,10 +1583,10 @@ export function Example() {
     renderThumbnail: () => (
       <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[10px]">
         <div className="flex items-center gap-1.5 font-mono">
-          <span className="rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[var(--tone-ink)]">
+          <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[var(--tone-ink)]">
             [1] base-ui.com
           </span>
-          <span className="rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]">
+          <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]">
             +1
           </span>
         </div>
@@ -1800,7 +1800,7 @@ export function Example() {
             <div className="text-[10px] text-[var(--tone-ink-muted)]">Edge P95</div>
             <div className="font-mono text-xs font-semibold text-[var(--tone-ink)]">19 ms</div>
           </div>
-          <span className="rounded-full bg-[var(--tone-success-soft)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--tone-success-ink)]">
+          <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-success-soft)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--tone-success-ink)]">
             99.98%
           </span>
         </div>

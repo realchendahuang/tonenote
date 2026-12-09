@@ -1622,7 +1622,7 @@ export function ToneTokenMeter({
       trigger={
         <button
           type="button"
-          className={`tone-focus tone-pressable tone-tabular inline-flex cursor-pointer items-center gap-2 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-[var(--tone-ink)] transition-colors hover:border-[var(--tone-border-hover)] ${className}`}
+          className={`tone-focus tone-pressable tone-tabular inline-flex cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-[var(--tone-ink)] transition-colors hover:border-[var(--tone-border-hover)] ${className}`}
           style={{ fontSize: "var(--tone-text-xs)" }}
         >
           <svg
@@ -2303,7 +2303,7 @@ export function ToneArtifactCanvas({
             {streaming && (
               <span
                 style={{ fontSize: "var(--tone-text-2xs)" }}
-                className="inline-flex shrink-0 items-center gap-1 rounded-[var(--tone-radius-pill)] border border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] px-2 py-0.5 font-medium text-[var(--tone-accent-ink)]"
+                className="inline-flex shrink-0 items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] px-2 py-0.5 font-medium text-[var(--tone-accent-ink)]"
               >
                 <span
                   className={toneCn(
@@ -2477,7 +2477,7 @@ export function ToneArtifactCanvas({
             preset="pill"
             interactive={!reduced}
             data-tone-glass-skip=""
-            className="rounded-[18px]"
+            className="rounded-[var(--tone-radius-lg)]"
           >
             {toolbarContent}
           </ToneGlass>
@@ -2535,7 +2535,7 @@ export function ToneArtifactCanvas({
                 )}
               >
                 {activeViewport === "mobile" ? (
-                  <div className="overflow-hidden rounded-[28px] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-md)]">
+                  <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-md)]">
                     <div className="flex items-center justify-between border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-2">
                       <span
                         style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
@@ -2825,7 +2825,7 @@ export function ToneChatThread({
                   <div key={msg.id} className="flex justify-center">
                     <div
                       style={{ fontSize: "var(--tone-text-xs)" }}
-                      className="rounded-[var(--tone-radius-pill)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 py-1 text-[var(--tone-ink-muted)]"
+                      className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 py-1 text-[var(--tone-ink-muted)]"
                     >
                       {msg.content}
                     </div>
@@ -2889,7 +2889,7 @@ export function ToneChatThread({
                         <div
                           role="group"
                           aria-label={isZh ? "消息分支版本" : "Message branch versions"}
-                          className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1 py-0.5"
+                          className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-1"
                         >
                           <button
                             type="button"
@@ -2902,7 +2902,7 @@ export function ToneChatThread({
                               msg.branch.onPrev?.();
                               msg.branch.onChange?.(msg.branch.current - 1);
                             }}
-                            className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35"
+                            className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35"
                           >
                             <ChevronLeft
                               size={12}
@@ -2930,7 +2930,7 @@ export function ToneChatThread({
                               msg.branch.onNext?.();
                               msg.branch.onChange?.(msg.branch.current + 1);
                             }}
-                            className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35"
+                            className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35"
                           >
                             <ChevronRight
                               size={12}
@@ -3049,7 +3049,7 @@ export function ToneChatThread({
                   scrollToBottom(true);
                 }}
                 style={{ fontSize: "var(--tone-text-xs)" }}
-                className="tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 font-medium text-[var(--tone-ink)]"
+                className="tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-3.5 py-1.5 font-medium text-[var(--tone-ink)]"
               >
                 {streaming && (
                   <span
@@ -3830,7 +3830,7 @@ export function ToneContextTray({
             onClick={() => setFilter("all")}
             style={{ fontSize: "var(--tone-text-2xs)" }}
             className={toneCn(
-              "tone-focus tone-tabular inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-pill)] border px-2 py-0.5 font-medium transition-colors duration-[var(--tone-dur-micro)]",
+              "tone-focus tone-tabular inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 font-medium transition-colors duration-[var(--tone-dur-micro)]",
               filter === "all"
                 ? "border-[var(--tone-border-strong)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
                 : "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)]"
@@ -3850,7 +3850,7 @@ export function ToneContextTray({
                 onClick={() => setFilter(cat)}
                 style={{ fontSize: "var(--tone-text-2xs)" }}
                 className={toneCn(
-                  "tone-focus tone-tabular inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-pill)] border px-2 py-0.5 font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                  "tone-focus tone-tabular inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 font-medium transition-colors duration-[var(--tone-dur-micro)]",
                   active
                     ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
                     : "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
@@ -4076,9 +4076,9 @@ export function ToneContextTray({
         preset="dialog"
         data-tone-glass-skip=""
         data-tone-context-tray="true"
-        className={toneCn("rounded-[24px]", className)}
+        className={toneCn("rounded-[var(--tone-radius-xl)]", className)}
       >
-        <div className="overflow-hidden rounded-[24px]">{trayInner}</div>
+        <div className="overflow-hidden rounded-[var(--tone-radius-xl)]">{trayInner}</div>
       </ToneGlass>
     );
   }
