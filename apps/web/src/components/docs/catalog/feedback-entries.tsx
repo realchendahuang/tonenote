@@ -509,12 +509,12 @@ function CalloutDemo({ locale }: { locale: Locale }) {
   const copyMap: Record<ToneCalloutVariant, { body: string; cite?: string }> = {
     note: {
       body: isZh
-        ? "所有 L1 原子组件均基于 @base-ui/react 无障碍原语构建，控件内置 WebGL2 物理光学与无障碍降级。"
+        ? "所有 L1 原子组件均基于 @base-ui/react 无障碍原语构建，控件内置纯 CSS 精工浮层玻璃与无障碍降级。"
         : "All L1 primitives build on @base-ui/react accessibility primitives and share the 4-tier Liquid Glass architecture.",
     },
     tip: {
       body: isZh
-        ? "按需安装独立切片（如 button、switch、slider）即可自动携带核心光学玻璃引擎。"
+        ? "按需安装独立切片（如 button、switch、slider）即可自动携带核心浮层玻璃样式。"
         : "Install standalone slices (such as button, switch, or slider) with automatic core Liquid Glass dependencies.",
     },
     important: {

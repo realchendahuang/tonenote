@@ -15,19 +15,24 @@
     "en": "Tone UI"
   },
   "shortTag": {
-    "zh": "液态玻璃体系",
-    "en": "Liquid Glass System"
+    "zh": "建筑感母体设计系统",
+    "en": "Architectural Design System"
   },
   "tagline": {
-    "zh": "WebGL2 物理液态玻璃与极简建筑中性画布设计体系：交互控件与浮层真实折射，布局面板纯粹克制，内置 Web 组件库与原生桥接。",
-    "en": "Physical WebGL2 Liquid Glass & architectural neutral studio design system: real refraction on controls, overlays, and focal cards over razor-clean monochrome panels."
+    "zh": "Radix Sand 暖中性母体、Flexoki 双套油墨色、现代中英无衬线排印与 Apple G² 连续圆角设计系统。",
+    "en": "Brand house design system built on Radix Sand 12-step neutrals, Flexoki ink accents, modern bilingual sans typography, and Apple G² continuous corners."
   },
   "tags": [
     "tone",
-    "liquid-glass",
+    "design-system",
+    "radix-sand",
+    "flexoki",
+    "squircle",
+    "oklch",
     "base-ui",
     "geist",
     "neutral",
+    "refined-glass",
     "components",
     "shells",
     "patterns",
@@ -38,7 +43,6 @@
     "responsive",
     "native-tokens",
     "motion",
-    "animated-icons",
     "charts",
     "data-grid",
     "shadcn-registry",
@@ -47,48 +51,48 @@
   ],
   "signatureTraits": {
     "zh": [
-      "极简建筑中性画布 × 真实 WebGL2 物理液态玻璃：#FBFBFC/#ECECEE 与 #08090A/#121315 纯净灰底配 1px 建筑导轨与全屏光学扫描波，零粉紫渐变雾霾与伪彩虹边框",
-      "单例空闲 0-rAF WebGL2 光学引擎直嵌标准控件：0 模糊透明按钮/输入框/一体化按钮组、穹顶晶体复选框、3px 径向色边玻璃卡、38px 无内横线雕塑弹窗，以及纯白胶囊按压化作 0 雾度放大水滴的 Slider/Switch/Tabs/SlideToConfirm",
-      "CJK 优先工程洁癖与 L0–L4 五层交付：Geist + Tone CJK Sans 排印、81 个原子 UI + 15 个模块切片 + 10 套业务 Blocks，配 iOS 26 .glassEffect() / Compose / 小程序原生桥接"
+      "90/9/1 色彩克制（Radix Sand × Flexoki 600/400）：暖中性基底配合 6 套开源人工校准双套色阶与任意自定义 HEX OKLCH 推导，全链路通过亮暗 WCAG 2.1 AA",
+      "Apple G² 连续圆角与光影材质：全站默认 superellipse(1.68) 连续曲率与同心圆角公式，亮色 Shadow-Border 轮廓阴影配暗色 1px 顶部高光边，纯 CSS 玻璃仅用于浮层",
+      "现代双语无衬线与微触感工程：Geist + Tone CJK Sans（100% 比例、400/500/600 字重、15px 正文）、按钮 Loading 锁宽防抖、双层键盘焦点环、81 个独立原子 UI 与多端原生桥接"
     ],
     "en": [
-      "Razor-clean architectural monochrome ground (#FBFBFC/#ECECEE Light, #08090A/#121315 Dark, 1px hairline rails, full-viewport WebGL2 sweep waves) paired with real physical Liquid Glass — zero pastel fog or fake rainbow borders",
-      "Singleton idle-0-rAF WebGL2 optical engine baked into standard controls: 0-blur clear buttons/inputs/single-body button groups, domed crystal checkboxes, 3px radial frosted cards, borderless 38px sculptural dialogs, and pure white pills melting into magnifying droplets",
-      "CJK-first engineering and L0–L4 modular delivery: 81 atomic UI primitives, 15 slices, 10 Blocks, and native iOS 26 / Compose / Mini Program bridges"
+      "90/9/1 color restraint (Radix Sand × Flexoki 600/400): warm-neutral canvas paired with 6 calibrated open-source ink accents plus WCAG-verified OKLCH custom HEX derivation",
+      "Apple G² continuous corners & tactile materiality: default superellipse(1.68) with concentric radii, light Shadow-Borders, dark 1px top specular catchlights, and overlay-only pure CSS glass",
+      "Modern bilingual sans & micro-interaction craft: Geist + Tone CJK Sans (100% scale, 400/500/600 weights, 15px body), width-locked loading buttons, double-ring keyboard focus, 81 atomic primitives, and native bridges"
     ]
   },
   "swatches": [
     {
-      "label": "Studio Neutral Ground",
-      "hex": "#FBFBFC"
+      "label": "Radix Sand Light Ground",
+      "hex": "#FDFDFC"
     },
     {
-      "label": "Quiet Optical Stage",
-      "hex": "#ECECEE"
+      "label": "Radix Sand Stage",
+      "hex": "#F3F3F2"
     },
     {
-      "label": "Obsidian Studio Ground",
-      "hex": "#08090A"
+      "label": "Radix Sand Dark Ground",
+      "hex": "#111110"
     },
     {
-      "label": "Obsidian Optical Stage",
-      "hex": "#121315"
+      "label": "Radix Sand Dark Stage",
+      "hex": "#222220"
     },
     {
-      "label": "Sky Control Accent",
-      "hex": "#3291FF"
+      "label": "Flexoki Orange 600",
+      "hex": "#BC5215"
     },
     {
-      "label": "Soft Neutral Track",
-      "hex": "#C6C5C9"
+      "label": "Flexoki Orange 400",
+      "hex": "#DA702C"
     },
     {
       "label": "Light Muted Ink",
-      "hex": "#52525B"
+      "hex": "#65645F"
     },
     {
       "label": "Dark Muted Ink",
-      "hex": "#A1A1AA"
+      "hex": "#A8A69E"
     }
   ],
   "fontImportUrls": [],
@@ -103,24 +107,21 @@
   },
   "motionSignature": {
     "personality": {
-      "zh": "短时长、微阻尼弹簧过渡",
-      "en": "Short damped-spring transitions"
+      "zh": "短时长、欠阻尼精密弹簧触感",
+      "en": "Crisp damped-spring tactile feedback"
     },
     "primaryCurve": "cubic-bezier(0.23, 1, 0.32, 1) (--tone-ease-out)",
     "springPhysics": "motion/react springs with prefers-reduced-motion fallback",
-    "durationScale": "110ms / 160ms / 220ms / 300ms",
+    "durationScale": "75ms / 110ms / 160ms / 220ms / 300ms",
     "restraintRule": "Keep transitions under 250ms, avoid transition:all, respect reduced motion."
   },
   "attribution": {
-    "inspiredBy": "Tone UI physical WebGL2 Liquid Glass and architectural neutral design system built on React, Tailwind CSS v4, and Base UI.",
+    "inspiredBy": "Tone UI architectural neutral design system with pure CSS refined glass, tactile spring micro-physics, and OKLCH custom theming for React 19, Tailwind CSS v4, and Base UI.",
     "referenceUrls": [
       "https://tonenote.chendahuang.com",
-      "https://github.com/realchendahuang/tonenote",
-      "https://github.com/bilalgursen/liquid-glass",
-      "https://github.com/satnaing/shadcn-admin",
-      "https://github.com/zai-org/ZCode"
+      "https://github.com/realchendahuang/tonenote"
     ],
-    "disclaimer": "MIT-licensed physical WebGL2 Liquid Glass design system and component library for React, Tailwind CSS v4, and Base UI.",
+    "disclaimer": "MIT-licensed architectural design system and component library for React, Tailwind CSS v4, and Base UI.",
     "fontStrategy": [
       {
         "reference": "Geist Variable / PingFang SC / HarmonyOS Sans SC / MiSans / Microsoft YaHei UI",
@@ -141,8 +142,8 @@
     "tokenSource": "css-variables",
     "relationship": "token-normalized",
     "note": {
-      "zh": "MIT 开源组件库与 Token 体系。",
-      "en": "MIT-licensed component library and tokens."
+      "zh": "MIT 开源母体设计系统与 Token 体系。",
+      "en": "MIT-licensed house design system and token architecture."
     }
   },
   "references": [
@@ -150,7 +151,7 @@
       "label": "Tone UI — Live Site",
       "url": "https://tonenote.chendahuang.com",
       "kind": "official-docs",
-      "note": "Documentation, shadcn Registry, and native token exports."
+      "note": "Documentation, OKLCH Theme Studio, shadcn Registry, and native token exports."
     },
     {
       "label": "realchendahuang/tonenote",
@@ -158,19 +159,6 @@
       "kind": "github-repo",
       "spdx": "MIT",
       "note": "Source repository for tokens, primitives, and examples."
-    },
-    {
-      "label": "satnaing/shadcn-admin",
-      "url": "https://github.com/satnaing/shadcn-admin",
-      "kind": "github-repo",
-      "spdx": "MIT",
-      "note": "Admin layout reference."
-    },
-    {
-      "label": "zai-org/ZCode",
-      "url": "https://github.com/zai-org/ZCode",
-      "kind": "github-repo",
-      "note": "AI workbench and CJK scale reference."
     }
   ],
   "scenes": [
@@ -192,7 +180,7 @@
       "id": "primitives",
       "file": "primitives.tsx",
       "role": "signature",
-      "archetype": "unified-v12-spatial-craft-workbench",
+      "archetype": "unified-architectural-craft-workbench",
       "title": {
         "zh": "组件库",
         "en": "Components"
@@ -220,7 +208,7 @@
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
       "role": "core",
-      "archetype": "zcode-ai-agent-workbench",
+      "archetype": "ai-agent-workbench",
       "title": {
         "zh": "AI 对话",
         "en": "AI Chat"

@@ -55,7 +55,7 @@ export function FrameSection({
   );
 }
 
-/** The quiet neutral stage every live WebGL2 preview sits on. */
+/** The quiet neutral stage every live overlay glass preview sits on. */
 export function Stage({
   children,
   className = "",

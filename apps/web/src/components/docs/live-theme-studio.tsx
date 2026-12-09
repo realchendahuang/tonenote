@@ -1,639 +1,160 @@
 import {
-  TONE_SPRING_GENTLE,
-  TONE_SPRING_SNAPPY,
   ToneBadge,
   ToneButton,
   ToneCard,
   ToneCardContent,
   ToneCardHeader,
   ToneCardTitle,
+  ToneCheckbox,
   ToneGlass,
   ToneInput,
   ToneProgress,
+  ToneSegmentedControl,
   ToneSlider,
   ToneSwitch,
 } from "@registry/systems/brands/tone/primitives";
-import type { Locale } from "@tonenote/core";
-import { Check, Copy, Globe, RotateCcw } from "lucide-react";
-import { LayoutGroup, motion } from "motion/react";
+import {
+  TONE_ACCENT_PRESETS,
+  deriveToneOklchTheme,
+  type Locale,
+  type ToneCanvasTintKnob,
+  type ToneDensityKnob,
+  type ToneFontSizeKnob,
+  type ToneMotionKnob,
+  type ToneRadiusKnob,
+  type ToneSurfaceKnob,
+} from "@tonenote/core";
+import { Check, Copy, Palette, RotateCcw, Sparkles } from "lucide-react";
 import * as React from "react";
 import { InstallCommand } from "@/components/docs/install-command";
-import {
-  ArchitecturalOpticalBackdrop,
-  useHostDarkMode,
-} from "@/components/docs/optical-demo-stage";
+import { useHostDarkMode } from "@/components/docs/optical-demo-stage";
+import { useGallery } from "@/state/gallery-store";
 
-// Aligned 1:1 with Tone UI Single Standard & apps/web/worker/routes/registry.ts
-type ToneAccentKnob = "blue" | "emerald" | "violet" | "amber" | "rose" | "mono";
-type ToneFontSizeKnob = "13" | "14" | "15" | "16";
-type ToneDensityKnob = "compact" | "default" | "spacious";
-type ToneSurfaceKnob = "liquid-glass" | "solid";
-type ToneMotionKnob = "fluid" | "crisp" | "instant";
+const TINT_OPTIONS: ReadonlyArray<{ id: ToneCanvasTintKnob; zh: string; en: string }> = [
+  { id: "pure", zh: "Sand", en: "Sand" },
+  { id: "subtle", zh: "微染", en: "Tinted" },
+  { id: "warm", zh: "暖纸", en: "Paper" },
+];
 
-interface AccentModeSpec {
-  accent: string;
-  solid: string;
-  solidHover: string;
-  onAccent: string;
-  hover: string;
-  ink: string;
-  soft: string;
-  border: string;
-  ring: string;
-  selectionBg: string;
-}
+const RADIUS_OPTIONS: ReadonlyArray<{ id: ToneRadiusKnob; zh: string; en: string }> = [
+  { id: "sharp", zh: "利落", en: "Crisp" },
+  { id: "balanced", zh: "苹果连续", en: "Apple G²" },
+  { id: "soft", zh: "超椭圆", en: "Squircle+" },
+];
 
-const ACCENT_PRESETS: Record<
-  ToneAccentKnob,
-  {
-    labelZh: string;
-    labelEn: string;
-    swatch: string;
-    light: AccentModeSpec;
-    dark: AccentModeSpec;
-  }
-> = {
-  blue: {
-    labelZh: "信号蓝",
-    labelEn: "Blue",
-    swatch: "#0b7fff",
-    light: {
-      accent: "#0b7fff",
-      solid: "#0066dd",
-      solidHover: "#0055bb",
-      onAccent: "#ffffff",
-      hover: "#0066dd",
-      ink: "#0066dd",
-      soft: "#eff6ff",
-      border: "#bfdbfe",
-      ring: "rgba(11, 127, 255, 0.28)",
-      selectionBg: "rgba(11, 127, 255, 0.18)",
-    },
-    dark: {
-      accent: "#4099ff",
-      solid: "#4099ff",
-      solidHover: "#60aaff",
-      onAccent: "#09090b",
-      hover: "#60aaff",
-      ink: "#7dc0ff",
-      soft: "rgba(64, 153, 255, 0.14)",
-      border: "rgba(64, 153, 255, 0.3)",
-      ring: "rgba(64, 153, 255, 0.35)",
-      selectionBg: "rgba(64, 153, 255, 0.28)",
-    },
-  },
-  emerald: {
-    labelZh: "翡翠绿",
-    labelEn: "Emerald",
-    swatch: "#059669",
-    light: {
-      accent: "#059669",
-      solid: "#047857",
-      solidHover: "#065f46",
-      onAccent: "#ffffff",
-      hover: "#047857",
-      ink: "#047857",
-      soft: "#ecfdf5",
-      border: "#a7f3d0",
-      ring: "rgba(5, 150, 105, 0.28)",
-      selectionBg: "rgba(5, 150, 105, 0.18)",
-    },
-    dark: {
-      accent: "#34d399",
-      solid: "#34d399",
-      solidHover: "#6ee7b7",
-      onAccent: "#09090b",
-      hover: "#6ee7b7",
-      ink: "#6ee7b7",
-      soft: "rgba(52, 211, 153, 0.14)",
-      border: "rgba(52, 211, 153, 0.3)",
-      ring: "rgba(52, 211, 153, 0.35)",
-      selectionBg: "rgba(52, 211, 153, 0.24)",
-    },
-  },
-  violet: {
-    labelZh: "靛紫",
-    labelEn: "Violet",
-    swatch: "#7c3aed",
-    light: {
-      accent: "#7c3aed",
-      solid: "#6d28d9",
-      solidHover: "#5b21b6",
-      onAccent: "#ffffff",
-      hover: "#6d28d9",
-      ink: "#6d28d9",
-      soft: "#f5f3ff",
-      border: "#ddd6fe",
-      ring: "rgba(124, 58, 237, 0.28)",
-      selectionBg: "rgba(124, 58, 237, 0.18)",
-    },
-    dark: {
-      accent: "#a78bfa",
-      solid: "#a78bfa",
-      solidHover: "#c4b5fd",
-      onAccent: "#09090b",
-      hover: "#c4b5fd",
-      ink: "#c4b5fd",
-      soft: "rgba(167, 139, 250, 0.14)",
-      border: "rgba(167, 139, 250, 0.3)",
-      ring: "rgba(167, 139, 250, 0.35)",
-      selectionBg: "rgba(167, 139, 250, 0.24)",
-    },
-  },
-  amber: {
-    labelZh: "琥珀",
-    labelEn: "Amber",
-    swatch: "#d97706",
-    light: {
-      accent: "#d97706",
-      solid: "#b45309",
-      solidHover: "#92400e",
-      onAccent: "#ffffff",
-      hover: "#b45309",
-      ink: "#b45309",
-      soft: "#fffbeb",
-      border: "#fde68a",
-      ring: "rgba(217, 119, 6, 0.28)",
-      selectionBg: "rgba(217, 119, 6, 0.18)",
-    },
-    dark: {
-      accent: "#fbbf24",
-      solid: "#fbbf24",
-      solidHover: "#fcd34d",
-      onAccent: "#09090b",
-      hover: "#fcd34d",
-      ink: "#fcd34d",
-      soft: "rgba(251, 191, 36, 0.14)",
-      border: "rgba(251, 191, 36, 0.3)",
-      ring: "rgba(251, 191, 36, 0.35)",
-      selectionBg: "rgba(251, 191, 36, 0.24)",
-    },
-  },
-  rose: {
-    labelZh: "玫瑰",
-    labelEn: "Rose",
-    swatch: "#e11d48",
-    light: {
-      accent: "#e11d48",
-      solid: "#be123c",
-      solidHover: "#9f1239",
-      onAccent: "#ffffff",
-      hover: "#be123c",
-      ink: "#be123c",
-      soft: "#fff1f2",
-      border: "#fecdd3",
-      ring: "rgba(225, 29, 72, 0.28)",
-      selectionBg: "rgba(225, 29, 72, 0.18)",
-    },
-    dark: {
-      accent: "#fb7185",
-      solid: "#fb7185",
-      solidHover: "#fda4af",
-      onAccent: "#09090b",
-      hover: "#fda4af",
-      ink: "#fda4af",
-      soft: "rgba(251, 113, 133, 0.14)",
-      border: "rgba(251, 113, 133, 0.3)",
-      ring: "rgba(251, 113, 133, 0.35)",
-      selectionBg: "rgba(251, 113, 133, 0.24)",
-    },
-  },
-  mono: {
-    labelZh: "单色",
-    labelEn: "Mono",
-    swatch: "#27272a",
-    light: {
-      accent: "#09090b",
-      solid: "#09090b",
-      solidHover: "#27272a",
-      onAccent: "#ffffff",
-      hover: "#27272a",
-      ink: "#09090b",
-      soft: "#f4f4f5",
-      border: "#d4d4d8",
-      ring: "rgba(9, 9, 11, 0.22)",
-      selectionBg: "rgba(9, 9, 11, 0.14)",
-    },
-    dark: {
-      accent: "#fafafa",
-      solid: "#fafafa",
-      solidHover: "#e4e4e7",
-      onAccent: "#09090b",
-      hover: "#e4e4e7",
-      ink: "#fafafa",
-      soft: "rgba(255, 255, 255, 0.1)",
-      border: "rgba(255, 255, 255, 0.22)",
-      ring: "rgba(255, 255, 255, 0.28)",
-      selectionBg: "rgba(255, 255, 255, 0.22)",
-    },
-  },
-};
+const SURFACE_OPTIONS: ReadonlyArray<{ id: ToneSurfaceKnob; zh: string; en: string }> = [
+  { id: "glass", zh: "玻璃", en: "Glass" },
+  { id: "solid", zh: "实色", en: "Solid" },
+];
 
-const FONT_SIZE_PRESETS: Record<
-  ToneFontSizeKnob,
-  { px: string; labelZh: string; labelEn: string }
-> = {
-  "13": { px: "13px", labelZh: "13px 紧凑", labelEn: "13px" },
-  "14": { px: "14px", labelZh: "14px 标准", labelEn: "14px" },
-  "15": { px: "15px", labelZh: "15px 舒适", labelEn: "15px" },
-  "16": { px: "16px", labelZh: "16px 大字", labelEn: "16px" },
-};
+const FONT_SIZE_OPTIONS: ReadonlyArray<{ id: ToneFontSizeKnob; zh: string; en: string }> = [
+  { id: "13", zh: "13px", en: "13px" },
+  { id: "14", zh: "14px", en: "14px" },
+  { id: "15", zh: "15px", en: "15px" },
+  { id: "16", zh: "16px", en: "16px" },
+];
 
-const DENSITY_PRESETS: Record<
-  ToneDensityKnob,
-  {
-    rowPy: string;
-    cardP: string;
-    controlH: string;
-    labelZh: string;
-    labelEn: string;
-  }
-> = {
-  compact: {
-    rowPy: "6px",
-    cardP: "14px",
-    controlH: "30px",
-    labelZh: "紧凑",
-    labelEn: "Compact",
-  },
-  default: {
-    rowPy: "10px",
-    cardP: "20px",
-    controlH: "36px",
-    labelZh: "标准",
-    labelEn: "Default",
-  },
-  spacious: {
-    rowPy: "12px",
-    cardP: "24px",
-    controlH: "40px",
-    labelZh: "舒展",
-    labelEn: "Spacious",
-  },
-};
+const DENSITY_OPTIONS: ReadonlyArray<{ id: ToneDensityKnob; zh: string; en: string }> = [
+  { id: "compact", zh: "紧凑", en: "Compact" },
+  { id: "default", zh: "标准", en: "Default" },
+  { id: "spacious", zh: "舒展", en: "Spacious" },
+];
 
-const SURFACE_PRESETS: Record<
-  ToneSurfaceKnob,
-  {
-    labelZh: string;
-    labelEn: string;
-  }
-> = {
-  "liquid-glass": {
-    labelZh: "液态玻璃",
-    labelEn: "Liquid Glass",
-  },
-  solid: {
-    labelZh: "纯实色",
-    labelEn: "Solid",
-  },
-};
-
-const MOTION_PRESETS: Record<
-  ToneMotionKnob,
-  {
-    instant: string;
-    micro: string;
-    control: string;
-    surface: string;
-    sheet: string;
-    spring: string;
-    labelZh: string;
-    labelEn: string;
-  }
-> = {
-  fluid: {
-    instant: "75ms",
-    micro: "110ms",
-    control: "160ms",
-    surface: "220ms",
-    sheet: "300ms",
-    spring: "360ms",
-    labelZh: "流体",
-    labelEn: "Fluid",
-  },
-  crisp: {
-    instant: "60ms",
-    micro: "90ms",
-    control: "130ms",
-    surface: "180ms",
-    sheet: "240ms",
-    spring: "260ms",
-    labelZh: "利落",
-    labelEn: "Crisp",
-  },
-  instant: {
-    instant: "0ms",
-    micro: "40ms",
-    control: "75ms",
-    surface: "100ms",
-    sheet: "140ms",
-    spring: "160ms",
-    labelZh: "瞬时",
-    labelEn: "Instant",
-  },
-};
-
-const GLOBAL_THEME_VARS = [
-  "--tone-accent",
-  "--tone-accent-solid",
-  "--tone-accent-solid-hover",
-  "--tone-ink-on-accent",
-  "--tone-accent-hover",
-  "--tone-accent-ink",
-  "--tone-accent-soft",
-  "--tone-accent-border",
-  "--tone-ring",
-  "--tone-selection-bg",
-  "--tone-chart-4",
-  "--tone-ui-font-size",
-  "--tone-control-h",
-  "--tone-card-p",
-  "--tone-row-py",
-  "--tone-dur-instant",
-  "--tone-dur-micro",
-  "--tone-dur-control",
-  "--tone-dur-surface",
-  "--tone-dur-sheet",
-  "--tone-dur-spring",
-] as const;
-
-function clearGlobalThemeOverrides() {
-  if (typeof document === "undefined") return;
-  const root = document.documentElement;
-  for (const key of GLOBAL_THEME_VARS) {
-    root.style.removeProperty(key);
-  }
-  root.removeAttribute("data-tone-font-size");
-  root.removeAttribute("data-tone-density");
-  root.removeAttribute("data-tone-surface");
-  root.removeAttribute("data-tone-motion");
-}
+const MOTION_OPTIONS: ReadonlyArray<{ id: ToneMotionKnob; zh: string; en: string }> = [
+  { id: "fluid", zh: "流体", en: "Fluid" },
+  { id: "crisp", zh: "利落", en: "Crisp" },
+  { id: "instant", zh: "瞬时", en: "Instant" },
+];
 
 export function LiveThemeStudio({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
+  const { themeConfig, updateThemeConfig, resetThemeConfig, isThemeCustomized } = useGallery();
   const hostRef = React.useRef<HTMLDivElement | null>(null);
   const isDark = useHostDarkMode(hostRef);
 
-  const [accent, setAccent] = React.useState<ToneAccentKnob>("blue");
-  const [fontSize, setFontSize] = React.useState<ToneFontSizeKnob>("14");
-  const [density, setDensity] = React.useState<ToneDensityKnob>("default");
-  const [surface, setSurface] = React.useState<ToneSurfaceKnob>("liquid-glass");
-  const [motionPreset, setMotionPreset] = React.useState<ToneMotionKnob>("fluid");
-
+  const [customHexInput, setCustomHexInput] = React.useState(themeConfig.accent);
   const [previewToggle, setPreviewToggle] = React.useState(true);
-  const [previewLevel, setPreviewLevel] = React.useState(74);
-  const [previewMode, setPreviewMode] = React.useState<"design" | "code" | "ship">("design");
+  const [previewCheck, setPreviewCheck] = React.useState(true);
+  const [previewLevel, setPreviewLevel] = React.useState(72);
+  const [previewTab, setPreviewTab] = React.useState<"design" | "code" | "ship">("design");
   const [previewName, setPreviewName] = React.useState("Tone Workspace");
   const [cssCopied, setCssCopied] = React.useState(false);
-  const [appliedGlobal, setAppliedGlobal] = React.useState(false);
 
-  const accentSpec = isDark ? ACCENT_PRESETS[accent].dark : ACCENT_PRESETS[accent].light;
-  const fontSizeSpec = FONT_SIZE_PRESETS[fontSize];
-  const densitySpec = DENSITY_PRESETS[density];
-  const motionSpec = MOTION_PRESETS[motionPreset];
-  const isGlassSurface = surface === "liquid-glass";
-
-  const applyToDocument = React.useCallback(
-    (cfg: {
-      accent: ToneAccentKnob;
-      fontSize: ToneFontSizeKnob;
-      density: ToneDensityKnob;
-      surface: ToneSurfaceKnob;
-      motion: ToneMotionKnob;
-      dark: boolean;
-    }) => {
-      if (typeof document === "undefined") return;
-      const root = document.documentElement;
-      const a = cfg.dark ? ACCENT_PRESETS[cfg.accent].dark : ACCENT_PRESETS[cfg.accent].light;
-      const d = DENSITY_PRESETS[cfg.density];
-      const m = MOTION_PRESETS[cfg.motion];
-      root.style.setProperty("--tone-accent", a.accent);
-      root.style.setProperty("--tone-accent-solid", a.solid);
-      root.style.setProperty("--tone-accent-solid-hover", a.solidHover);
-      root.style.setProperty("--tone-ink-on-accent", a.onAccent);
-      root.style.setProperty("--tone-accent-hover", a.hover);
-      root.style.setProperty("--tone-accent-ink", a.ink);
-      root.style.setProperty("--tone-accent-soft", a.soft);
-      root.style.setProperty("--tone-accent-border", a.border);
-      root.style.setProperty("--tone-ring", a.ring);
-      root.style.setProperty("--tone-selection-bg", a.selectionBg);
-      root.style.setProperty("--tone-chart-4", a.accent);
-      root.style.setProperty("--tone-ui-font-size", FONT_SIZE_PRESETS[cfg.fontSize].px);
-      root.style.setProperty("--tone-control-h", d.controlH);
-      root.style.setProperty("--tone-card-p", d.cardP);
-      root.style.setProperty("--tone-row-py", d.rowPy);
-      root.style.setProperty("--tone-dur-instant", m.instant);
-      root.style.setProperty("--tone-dur-micro", m.micro);
-      root.style.setProperty("--tone-dur-control", m.control);
-      root.style.setProperty("--tone-dur-surface", m.surface);
-      root.style.setProperty("--tone-dur-sheet", m.sheet);
-      root.style.setProperty("--tone-dur-spring", m.spring);
-
-      if (cfg.fontSize !== "14") {
-        root.setAttribute("data-tone-font-size", cfg.fontSize);
-      } else {
-        root.removeAttribute("data-tone-font-size");
-      }
-      if (cfg.density !== "default") {
-        root.setAttribute("data-tone-density", cfg.density);
-      } else {
-        root.removeAttribute("data-tone-density");
-      }
-      if (cfg.surface === "solid") {
-        root.setAttribute("data-tone-surface", "solid");
-      } else {
-        root.removeAttribute("data-tone-surface");
-      }
-      if (cfg.motion !== "fluid") {
-        root.setAttribute("data-tone-motion", cfg.motion);
-      } else {
-        root.removeAttribute("data-tone-motion");
-      }
-    },
-    []
-  );
+  const derived = React.useMemo(() => deriveToneOklchTheme(themeConfig), [themeConfig]);
 
   React.useEffect(() => {
-    if (!appliedGlobal) return;
-    applyToDocument({ accent, fontSize, density, surface, motion: motionPreset, dark: isDark });
-  }, [appliedGlobal, accent, fontSize, density, surface, motionPreset, isDark, applyToDocument]);
+    setCustomHexInput(derived.accentHex);
+  }, [derived.accentHex]);
 
-  const handleToggleGlobal = React.useCallback(() => {
-    if (appliedGlobal) {
-      clearGlobalThemeOverrides();
-      setAppliedGlobal(false);
-    } else {
-      applyToDocument({ accent, fontSize, density, surface, motion: motionPreset, dark: isDark });
-      setAppliedGlobal(true);
-    }
-  }, [appliedGlobal, accent, fontSize, density, surface, motionPreset, isDark, applyToDocument]);
-
-  const handleReset = React.useCallback(() => {
-    setAccent("blue");
-    setFontSize("14");
-    setDensity("default");
-    setSurface("liquid-glass");
-    setMotionPreset("fluid");
-    clearGlobalThemeOverrides();
-    setAppliedGlobal(false);
-  }, []);
-
-  // Aligned 1:1 with apps/web/worker/routes/registry.ts GET /r/tone/theme.json
   const themeUrl = React.useMemo(() => {
     const params = new URLSearchParams();
-    if (accent !== "blue") params.set("accent", accent);
-    if (fontSize !== "14") params.set("fontSize", fontSize);
-    if (density !== "default") params.set("density", density);
-    if (surface !== "liquid-glass") params.set("surface", surface);
-    if (motionPreset !== "fluid") params.set("motion", motionPreset);
+    if (themeConfig.accent !== "terracotta") params.set("accent", themeConfig.accent);
+    if (themeConfig.tint !== "pure") params.set("tint", themeConfig.tint);
+    if (themeConfig.radius !== "balanced") params.set("radius", themeConfig.radius);
+    if (themeConfig.surface !== "glass") params.set("surface", themeConfig.surface);
+    if (themeConfig.fontSize !== "15") params.set("fontSize", themeConfig.fontSize);
+    if (themeConfig.density !== "default") params.set("density", themeConfig.density);
+    if (themeConfig.motion !== "fluid") params.set("motion", themeConfig.motion);
     const qs = params.toString();
     return qs
       ? `https://tonenote.chendahuang.com/r/tone/theme.json?${qs}`
       : "https://tonenote.chendahuang.com/r/tone/theme.json";
-  }, [accent, density, fontSize, motionPreset, surface]);
+  }, [themeConfig]);
 
-  const customCss = React.useMemo(() => {
-    const lt = ACCENT_PRESETS[accent].light;
-    const dk = ACCENT_PRESETS[accent].dark;
-    const htmlAttrs = [
-      fontSize !== "14" ? `data-tone-font-size="${fontSize}"` : null,
-      density !== "default" ? `data-tone-density="${density}"` : null,
-      surface === "solid" ? 'data-tone-surface="solid"' : null,
-      motionPreset !== "fluid" ? `data-tone-motion="${motionPreset}"` : null,
-    ].filter(Boolean);
-    const attrHint =
-      htmlAttrs.length > 0
-        ? `/* Optional <html> attributes: <html ${htmlAttrs.join(" ")}> */\n\n`
-        : "";
-    return `${attrHint}:root {
-  --tone-accent: ${lt.accent};
-  --tone-accent-solid: ${lt.solid};
-  --tone-accent-solid-hover: ${lt.solidHover};
-  --tone-ink-on-accent: ${lt.onAccent};
-  --tone-accent-hover: ${lt.hover};
-  --tone-accent-ink: ${lt.ink};
-  --tone-accent-soft: ${lt.soft};
-  --tone-accent-border: ${lt.border};
-  --tone-ring: ${lt.ring};
-  --tone-selection-bg: ${lt.selectionBg};
-  --tone-chart-4: ${lt.accent};
-  --tone-ui-font-size: ${fontSizeSpec.px};
-  --tone-control-h: ${densitySpec.controlH};
-  --tone-card-p: ${densitySpec.cardP};
-  --tone-row-py: ${densitySpec.rowPy};
-  --tone-dur-instant: ${motionSpec.instant};
-  --tone-dur-micro: ${motionSpec.micro};
-  --tone-dur-control: ${motionSpec.control};
-  --tone-dur-surface: ${motionSpec.surface};
-  --tone-dur-sheet: ${motionSpec.sheet};
-  --tone-dur-spring: ${motionSpec.spring};
-}
-
-.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"] {
-  --tone-accent: ${dk.accent};
-  --tone-accent-solid: ${dk.solid};
-  --tone-accent-solid-hover: ${dk.solidHover};
-  --tone-ink-on-accent: ${dk.onAccent};
-  --tone-accent-hover: ${dk.hover};
-  --tone-accent-ink: ${dk.ink};
-  --tone-accent-soft: ${dk.soft};
-  --tone-accent-border: ${dk.border};
-  --tone-ring: ${dk.ring};
-  --tone-selection-bg: ${dk.selectionBg};
-  --tone-chart-4: ${dk.accent};
-}`;
-  }, [accent, density, densitySpec, fontSize, fontSizeSpec.px, motionPreset, motionSpec, surface]);
-
-  const previewStyle = React.useMemo(
-    () =>
-      ({
-        "--tone-accent": accentSpec.accent,
-        "--tone-accent-solid": accentSpec.solid,
-        "--tone-accent-solid-hover": accentSpec.solidHover,
-        "--tone-ink-on-accent": accentSpec.onAccent,
-        "--tone-accent-hover": accentSpec.hover,
-        "--tone-accent-ink": accentSpec.ink,
-        "--tone-accent-soft": accentSpec.soft,
-        "--tone-accent-border": accentSpec.border,
-        "--tone-ring": accentSpec.ring,
-        "--tone-selection-bg": accentSpec.selectionBg,
-        "--tone-chart-4": accentSpec.accent,
-        "--tone-ui-font-size": fontSizeSpec.px,
-        "--tone-control-h": densitySpec.controlH,
-        "--tone-card-p": densitySpec.cardP,
-        "--tone-row-py": densitySpec.rowPy,
-        "--tone-dur-instant": motionSpec.instant,
-        "--tone-dur-micro": motionSpec.micro,
-        "--tone-dur-control": motionSpec.control,
-        "--tone-dur-surface": motionSpec.surface,
-        "--tone-dur-sheet": motionSpec.sheet,
-        "--tone-dur-spring": motionSpec.spring,
-      }) as React.CSSProperties,
-    [accentSpec, densitySpec, fontSizeSpec.px, motionSpec]
-  );
-
-  const springTransition = React.useMemo(() => {
-    if (motionPreset === "instant") return { duration: 0.06 };
-    if (motionPreset === "crisp") return TONE_SPRING_SNAPPY;
-    return TONE_SPRING_GENTLE;
-  }, [motionPreset]);
+  const previewVars = React.useMemo(() => {
+    const active = isDark ? { ...derived.lightVars, ...derived.darkVars } : derived.lightVars;
+    return active as React.CSSProperties;
+  }, [derived, isDark]);
 
   const handleCopyCss = React.useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(customCss);
+      await navigator.clipboard.writeText(derived.css);
       setCssCopied(true);
       window.setTimeout(() => setCssCopied(false), 1800);
     } catch {
-      // Ignore clipboard errors.
+      // Ignore clipboard failures.
     }
-  }, [customCss]);
+  }, [derived.css]);
 
-  const segId = React.useId();
+  const handleHexChange = (raw: string) => {
+    setCustomHexInput(raw);
+    const trimmed = raw.trim();
+    if (/^#[0-9a-fA-F]{6}$/.test(trimmed)) {
+      updateThemeConfig({ accent: trimmed.toLowerCase() });
+    }
+  };
+
+  const activeWcag = isDark ? derived.wcag.darkSolid : derived.wcag.lightSolid;
+  const activeInkWcag = isDark ? derived.wcag.darkInk : derived.wcag.lightInk;
+  const activePreset = React.useMemo(
+    () => TONE_ACCENT_PRESETS.find((p) => p.id === derived.presetId) ?? null,
+    [derived.presetId]
+  );
 
   return (
     <div
       ref={hostRef}
-      className="max-w-full min-w-0 overflow-hidden rounded-[20px] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)]"
+      className="max-w-full min-w-0 overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)]"
     >
       {/* Top Action Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-rail,var(--tone-border-subtle))] bg-[var(--tone-bg-subtle)] px-4 py-3 sm:px-5">
-        <span className="text-xs font-medium text-[var(--tone-ink-secondary)]">
-          {isZh ? "实时预览与导出" : "Live Preview & Export"}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <Palette className="size-3.5 text-[var(--tone-accent)]" />
+          <span className="text-[13px] font-semibold text-[var(--tone-ink)]">
+            {isZh ? "调色台" : "Theme Studio"}
+          </span>
+        </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
-            onClick={handleToggleGlobal}
-            className={[
-              "tone-focus inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
-              appliedGlobal
-                ? "border-[var(--tone-accent)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]"
-                : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
-            ].join(" ")}
-          >
-            <Globe className="h-3.5 w-3.5" />
-            <span>
-              {appliedGlobal
-                ? isZh
-                  ? "已应用全站"
-                  : "Applied"
-                : isZh
-                  ? "应用到全站"
-                  : "Apply Site"}
-            </span>
-          </button>
-
-          <button
-            type="button"
             onClick={handleCopyCss}
-            className="tone-focus inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-xs font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+            className="tone-focus tone-pressable inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-xs font-medium text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)]"
           >
             {cssCopied ? (
               <>
                 <Check className="h-3.5 w-3.5 text-[var(--tone-success)]" />
-                <span>{isZh ? "已复制" : "Copied"}</span>
+                <span>{isZh ? "已复制 CSS" : "Copied CSS"}</span>
               </>
             ) : (
               <>
@@ -643,293 +164,332 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
             )}
           </button>
 
-          <button
-            type="button"
-            onClick={handleReset}
-            className="tone-focus inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-xs font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span>{isZh ? "重置" : "Reset"}</span>
-          </button>
+          {isThemeCustomized && (
+            <button
+              type="button"
+              onClick={resetThemeConfig}
+              className="tone-focus tone-pressable inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-xs font-medium text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)]"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>{isZh ? "恢复默认" : "Reset"}</span>
+            </button>
+          )}
         </div>
       </div>
 
       {/* Body Grid */}
       <div className="grid max-w-full min-w-0 grid-cols-1 gap-6 p-4 sm:p-5 lg:grid-cols-12">
-        {/* Controls */}
+        {/* Controls Column */}
         <div className="min-w-0 space-y-5 lg:col-span-5">
-          {/* 1. Functional Accent */}
-          <div className="min-w-0 space-y-2">
-            <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
-              {isZh ? "强调色" : "Accent"}
-            </span>
+          {/* 1. Brand Accent (6 Curated Presets + Custom OKLCH Picker) */}
+          <div className="min-w-0 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[13px] font-medium text-[var(--tone-ink-secondary)]">
+                {isZh ? "主题色" : "Accent"}
+              </span>
+              <span className="tone-tabular font-mono text-[12px] text-[var(--tone-ink-muted)]">
+                {activePreset ? `${activePreset.noteEn} · ` : ""}
+                {activeWcag.grade} {activeWcag.formatted}
+              </span>
+            </div>
+
             <div className="flex flex-wrap items-center gap-1.5">
-              {(Object.keys(ACCENT_PRESETS) as ToneAccentKnob[]).map((key) => {
-                const preset = ACCENT_PRESETS[key];
-                const active = accent === key;
+              {TONE_ACCENT_PRESETS.map((preset) => {
+                const active = derived.presetId === preset.id;
+                const swatchHex = isDark
+                  ? preset.calibrated.dark.accent
+                  : preset.calibrated.light.accent;
                 return (
                   <button
-                    key={key}
+                    key={preset.id}
                     type="button"
-                    onClick={() => setAccent(key)}
+                    onClick={() => updateThemeConfig({ accent: preset.id })}
+                    title={preset.source}
                     className={[
-                      "tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                      "tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors",
                       active
                         ? "border-[var(--tone-accent)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]"
                         : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
                     ].join(" ")}
                   >
                     <span
-                      style={{ backgroundColor: preset.swatch }}
-                      className="h-2.5 w-2.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: swatchHex }}
+                      className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-black/10"
                     />
                     <span>{isZh ? preset.labelZh : preset.labelEn}</span>
                   </button>
                 );
               })}
             </div>
-          </div>
 
-          {/* 2. Relative UI Font Size (13–16px) */}
-          <div className="min-w-0 space-y-2">
-            <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
-              {isZh ? "字号" : "Font Size"}
-            </span>
-            <div className="grid grid-cols-4 gap-1 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-1">
-              {(Object.keys(FONT_SIZE_PRESETS) as ToneFontSizeKnob[]).map((sz) => (
-                <button
-                  key={sz}
-                  type="button"
-                  onClick={() => setFontSize(sz)}
-                  className={[
-                    "tone-focus h-7 cursor-pointer rounded-[var(--tone-radius-md)] px-1 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
-                    fontSize === sz
-                      ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-                  ].join(" ")}
-                >
-                  {isZh ? FONT_SIZE_PRESETS[sz].labelZh : FONT_SIZE_PRESETS[sz].labelEn}
-                </button>
-              ))}
+            {/* Arbitrary Custom HEX Picker */}
+            <div className="flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5">
+              <label className="relative flex size-5 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full ring-1 ring-black/15">
+                <input
+                  type="color"
+                  value={derived.accentHex}
+                  onChange={(e) => handleHexChange(e.target.value)}
+                  aria-label={isZh ? "自定义品牌色" : "Custom brand hex color"}
+                  className="absolute -inset-2 h-9 w-9 cursor-pointer border-0 bg-transparent p-0"
+                />
+              </label>
+              <input
+                type="text"
+                value={customHexInput}
+                onChange={(e) => handleHexChange(e.target.value)}
+                aria-label={isZh ? "自定义 HEX 色值" : "Custom HEX value"}
+                spellCheck={false}
+                className="w-24 bg-transparent font-mono text-xs text-[var(--tone-ink)] uppercase focus:outline-none"
+              />
+              <span className="ml-auto font-mono text-[10px] text-[var(--tone-ink-faint)]">
+                {isZh ? `文字对比 ${activeInkWcag.formatted}` : `Ink ${activeInkWcag.formatted}`}
+              </span>
             </div>
           </div>
 
-          {/* 3. Ergonomic Density (compact / default / spacious) */}
+          {/* 2. Neutral Canvas Tint */}
           <div className="min-w-0 space-y-2">
             <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
-              {isZh ? "密度" : "Density"}
+              {isZh ? "中性画布底色" : "Neutral Ground"}
             </span>
             <div className="grid grid-cols-3 gap-1 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-1">
-              {(Object.keys(DENSITY_PRESETS) as ToneDensityKnob[]).map((d) => (
+              {TINT_OPTIONS.map((item) => (
                 <button
-                  key={d}
+                  key={item.id}
                   type="button"
-                  onClick={() => setDensity(d)}
+                  onClick={() => updateThemeConfig({ tint: item.id })}
                   className={[
-                    "tone-focus h-7 cursor-pointer rounded-[var(--tone-radius-md)] px-1 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
-                    density === d
+                    "tone-focus h-7 cursor-pointer rounded-[var(--tone-radius-md)] text-xs font-medium transition-colors",
+                    themeConfig.tint === item.id
                       ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                       : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
                   ].join(" ")}
                 >
-                  {isZh ? DENSITY_PRESETS[d].labelZh : DENSITY_PRESETS[d].labelEn}
+                  {isZh ? item.zh : item.en}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* 4. Motion Rhythm (fluid / crisp / instant) */}
+          {/* 3. Concentric Radius Scale */}
           <div className="min-w-0 space-y-2">
             <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
-              {isZh ? "动效" : "Motion"}
+              {isZh ? "圆角几何" : "Radius Geometry"}
             </span>
             <div className="grid grid-cols-3 gap-1 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-1">
-              {(Object.keys(MOTION_PRESETS) as ToneMotionKnob[]).map((m) => (
+              {RADIUS_OPTIONS.map((item) => (
                 <button
-                  key={m}
+                  key={item.id}
                   type="button"
-                  onClick={() => setMotionPreset(m)}
+                  onClick={() => updateThemeConfig({ radius: item.id })}
                   className={[
-                    "tone-focus h-7 cursor-pointer rounded-[var(--tone-radius-md)] text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
-                    motionPreset === m
+                    "tone-focus h-7 cursor-pointer rounded-[var(--tone-radius-md)] text-xs font-medium transition-colors",
+                    themeConfig.radius === item.id
                       ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                       : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
                   ].join(" ")}
                 >
-                  {isZh ? MOTION_PRESETS[m].labelZh : MOTION_PRESETS[m].labelEn}
+                  {isZh ? item.zh : item.en}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* 5. Single-Standard Surface Mode vs Accessibility Solid Fallback */}
+          {/* 4. Floating Surface Mode */}
           <div className="min-w-0 space-y-2">
             <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
-              {isZh ? "材质" : "Surface"}
+              {isZh ? "浮层材质" : "Overlay Surface"}
             </span>
-            <div className="grid grid-cols-1 gap-1.5 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-1 sm:grid-cols-2">
-              {(Object.keys(SURFACE_PRESETS) as ToneSurfaceKnob[]).map((s) => {
-                const active = surface === s;
-                return (
+            <div className="grid grid-cols-2 gap-1 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-1">
+              {SURFACE_OPTIONS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => updateThemeConfig({ surface: item.id })}
+                  className={[
+                    "tone-focus h-7 cursor-pointer rounded-[var(--tone-radius-md)] text-xs font-medium transition-colors",
+                    themeConfig.surface === item.id
+                      ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                  ].join(" ")}
+                >
+                  {isZh ? item.zh : item.en}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* 5. Font Size + Density + Motion */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
+                {isZh ? "字号" : "Font Size"}
+              </span>
+              <div className="grid grid-cols-4 gap-0.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-0.5">
+                {FONT_SIZE_OPTIONS.map((item) => (
                   <button
-                    key={s}
+                    key={item.id}
                     type="button"
-                    onClick={() => setSurface(s)}
+                    onClick={() => updateThemeConfig({ fontSize: item.id })}
                     className={[
-                      "tone-focus flex h-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
-                      active
+                      "h-6 cursor-pointer rounded-[var(--tone-radius-xs)] font-mono text-[11px] font-medium transition-colors",
+                      themeConfig.fontSize === item.id
                         ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                         : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
                     ].join(" ")}
                   >
-                    {isZh ? SURFACE_PRESETS[s].labelZh : SURFACE_PRESETS[s].labelEn}
+                    {item.id}
                   </button>
-                );
-              })}
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
+                {isZh ? "间距密度" : "Density"}
+              </span>
+              <div className="grid grid-cols-3 gap-0.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-0.5">
+                {DENSITY_OPTIONS.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => updateThemeConfig({ density: item.id })}
+                    className={[
+                      "h-6 cursor-pointer rounded-[var(--tone-radius-xs)] text-[11px] font-medium transition-colors",
+                      themeConfig.density === item.id
+                        ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                        : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                    ].join(" ")}
+                  >
+                    {isZh ? item.zh : item.en}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
+              {isZh ? "弹簧动效节拍" : "Motion Tempo"}
+            </span>
+            <div className="grid grid-cols-3 gap-1 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-1">
+              {MOTION_OPTIONS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => updateThemeConfig({ motion: item.id })}
+                  className={[
+                    "h-7 cursor-pointer rounded-[var(--tone-radius-md)] text-xs font-medium transition-colors",
+                    themeConfig.motion === item.id
+                      ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                  ].join(" ")}
+                >
+                  {isZh ? item.zh : item.en}
+                </button>
+              ))}
             </div>
           </div>
         </div>
 
-        {/* Live Architectural Application Preview Canvas */}
+        {/* Live Architectural Application Preview */}
         <div
-          style={previewStyle}
-          data-tone-font-size={fontSize}
-          data-tone-density={density !== "default" ? density : undefined}
-          data-tone-surface={isGlassSurface ? undefined : "solid"}
-          data-tone-motion={motionPreset !== "fluid" ? motionPreset : undefined}
-          className={[
-            "flex max-w-full min-w-0 flex-col justify-between gap-4 rounded-[16px] border border-[var(--tone-rail,var(--tone-border))] p-4 sm:p-5 lg:col-span-7",
-            isGlassSurface ? "tone-stage-canvas" : "bg-[var(--tone-bg)]",
-          ].join(" ")}
+          style={previewVars}
+          data-tone-surface={themeConfig.surface === "solid" ? "solid" : undefined}
+          data-tone-radius={themeConfig.radius}
+          className="flex min-w-0 flex-col justify-between gap-4 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-stage)] p-4 sm:p-5 lg:col-span-7"
         >
-          {/* Floating Refractive Liquid Glass Chrome Strip */}
-          <div className="relative h-[88px] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)]">
-            <ArchitecturalOpticalBackdrop dark={isDark} />
-            <div className="relative z-10 flex h-full items-center justify-center px-3.5">
-              <ToneGlass
-                frost={24}
-                tone={isDark ? "dark" : "light"}
-                rounded="pill"
-                interactive
-                bezelWidth={14}
-                className="flex w-full flex-wrap items-center justify-between gap-2 px-3.5 py-1.5"
-              >
-                <div className="flex items-center gap-2">
-                  <span
-                    style={{ backgroundColor: "var(--tone-accent)" }}
-                    className="h-2 w-2 shrink-0 rounded-full"
-                  />
-                  <span className="text-xs font-semibold text-[var(--tone-ink)]">
-                    {isZh ? SURFACE_PRESETS[surface].labelZh : SURFACE_PRESETS[surface].labelEn}
+          <div className="space-y-4">
+            {/* Floating Refined Glass Header Bar Preview */}
+            <ToneGlass
+              tier="floating"
+              rounded="xl"
+              frost={36}
+              className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5"
+            >
+              <div className="flex items-center gap-2">
+                <span className="inline-flex size-5 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent-solid)] text-[var(--tone-ink-on-accent)]">
+                  <Sparkles className="size-3" />
+                </span>
+                <span className="text-xs font-semibold text-[var(--tone-ink)]">
+                  {previewName || "Tone Workspace"}
+                </span>
+                <ToneBadge tone="neutral">{derived.presetId ?? derived.accentHex}</ToneBadge>
+              </div>
+              <ToneSegmentedControl
+                ariaLabel="Stage"
+                size="sm"
+                value={previewTab}
+                onChange={(v) => setPreviewTab(v)}
+                options={[
+                  { value: "design", label: isZh ? "设计" : "Design" },
+                  { value: "code", label: isZh ? "代码" : "Code" },
+                  { value: "ship", label: isZh ? "发布" : "Ship" },
+                ]}
+              />
+            </ToneGlass>
+
+            {/* Clean Neutral Card Panel */}
+            <ToneCard className="p-4">
+              <ToneCardHeader className="pb-3">
+                <div className="flex items-center justify-between gap-2">
+                  <ToneCardTitle className="text-sm">
+                    {isZh ? "项目部署配置" : "Deployment Profile"}
+                  </ToneCardTitle>
+                  <span className="tone-tabular font-mono text-[11px] text-[var(--tone-accent-ink)]">
+                    {previewLevel}%
                   </span>
                 </div>
-
-                <LayoutGroup id={segId}>
-                  <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-recessed)]/85 p-0.5">
-                    {(
-                      [
-                        { id: "design", zh: "设计", en: "Design" },
-                        { id: "code", zh: "代码", en: "Code" },
-                        { id: "ship", zh: "发布", en: "Ship" },
-                      ] as const
-                    ).map((item) => {
-                      const active = previewMode === item.id;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => setPreviewMode(item.id)}
-                          className={[
-                            "tone-focus relative cursor-pointer rounded-[var(--tone-radius-pill)] px-2.5 py-0.5 text-[11px] font-medium transition-colors",
-                            active
-                              ? ""
-                              : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-                          ].join(" ")}
-                        >
-                          {active ? (
-                            <motion.span
-                              layoutId={`${segId}-pill`}
-                              transition={springTransition}
-                              style={{
-                                backgroundColor: "var(--tone-accent-solid)",
-                              }}
-                              className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-pill)]"
-                            />
-                          ) : null}
-                          <span
-                            style={active ? { color: "var(--tone-ink-on-accent)" } : undefined}
-                            className="relative z-10"
-                          >
-                            {isZh ? item.zh : item.en}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </LayoutGroup>
-              </ToneGlass>
-            </div>
-          </div>
-
-          {/* Real Application Preview Card Reflecting Accent, Font Size, Density & Motion */}
-          <ToneCard>
-            <ToneCardHeader className="!p-0">
-              <div
-                className="flex w-full items-center justify-between gap-2"
-                style={{
-                  paddingInline: densitySpec.cardP,
-                  paddingBlock: densitySpec.rowPy,
-                }}
-              >
-                <ToneCardTitle>{isZh ? "工作区设置" : "Workspace Settings"}</ToneCardTitle>
-                <ToneBadge tone="accent" dot>
-                  {previewLevel}%
-                </ToneBadge>
-              </div>
-            </ToneCardHeader>
-            <ToneCardContent className="!p-0">
-              <div
-                style={{
-                  padding: densitySpec.cardP,
-                  fontSize: "var(--tone-text-base)",
-                }}
-                className="space-y-3.5"
-              >
-                <ToneProgress value={previewLevel} tone="accent" />
-                <ToneSlider
-                  value={previewLevel}
-                  onValueChange={setPreviewLevel}
-                  min={0}
-                  max={100}
-                  label={isZh ? "提醒阈值" : "Alert threshold"}
-                  showValue
-                  formatValue={(v) => `${v}%`}
-                />
+              </ToneCardHeader>
+              <ToneCardContent className="space-y-4">
                 <ToneInput
                   value={previewName}
                   onChange={(e) => setPreviewName(e.target.value)}
-                  placeholder={isZh ? "工作区名称" : "Workspace name"}
+                  placeholder={isZh ? "输入项目名称…" : "Project name…"}
                 />
+
+                <ToneSlider
+                  label={isZh ? "灰度放量比例" : "Canary Rollout"}
+                  value={previewLevel}
+                  onValueChange={setPreviewLevel}
+                  formatValue={(v) => `${v}%`}
+                />
+
+                <ToneProgress value={previewLevel} tone="accent" />
+
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                   <ToneSwitch
                     checked={previewToggle}
                     onCheckedChange={setPreviewToggle}
-                    label={isZh ? "同步主题色" : "Sync accent"}
+                    label={isZh ? "自动同步原生 Token" : "Sync native tokens"}
                   />
-                  <div className="flex flex-wrap items-center gap-2">
-                    <ToneButton variant="outline" size="sm">
-                      {isZh ? "取消" : "Cancel"}
-                    </ToneButton>
-                    <ToneButton variant="primary" size="sm">
-                      {isZh ? "保存" : "Save"}
-                    </ToneButton>
-                  </div>
+                  <ToneCheckbox
+                    checked={previewCheck}
+                    onCheckedChange={setPreviewCheck}
+                    label={isZh ? "启用 CJK 排印守卫" : "CJK typography"}
+                  />
                 </div>
-              </div>
-            </ToneCardContent>
-          </ToneCard>
 
-          <div className="max-w-full min-w-0">
+                <div className="flex flex-wrap items-center gap-2 border-t border-[var(--tone-border-subtle)] pt-3.5">
+                  <ToneButton variant="primary" size="sm">
+                    {isZh ? "保存规范" : "Save Spec"}
+                  </ToneButton>
+                  <ToneButton variant="accent" size="sm">
+                    {isZh ? "应用品牌色" : "Apply Accent"}
+                  </ToneButton>
+                  <ToneButton variant="secondary" size="sm">
+                    {isZh ? "预览" : "Preview"}
+                  </ToneButton>
+                  <ToneButton variant="soft-accent" size="sm">
+                    {isZh ? "柔色强调" : "Soft Accent"}
+                  </ToneButton>
+                </div>
+              </ToneCardContent>
+            </ToneCard>
+          </div>
+
+          {/* One-Command Dynamic Theme Install */}
+          <div className="border-t border-[var(--tone-border-subtle)] pt-3">
             <InstallCommand registryUrl={themeUrl} locale={locale} />
           </div>
         </div>

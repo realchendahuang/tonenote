@@ -6,7 +6,6 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
 import { ToneGlassSurfaceContext } from "../glass";
-import { ToneLiquidLayer } from "../glass-liquid";
 import { TONE_ICON_STROKE } from "../icons";
 import { TONE_EASE_DRAWER, TONE_EASE_OUT, TONE_REDUCED_TRANSITION, TONE_SPRING_FLUID } from "../motion-tokens";
 import { TonePortal, TonePortalContext, triggerToneHaptic, useDialogA11y, useReducedMotion, useToneLocale } from "../portal";
@@ -355,7 +354,6 @@ export function ToneSheet({
                 className
               )}
             >
-              <ToneLiquidLayer preset="dialog" />
               <div className="relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden rounded-[inherit]">
                 <ToneGlassSurfaceContext.Provider value={true}>
                 {isBottom && (

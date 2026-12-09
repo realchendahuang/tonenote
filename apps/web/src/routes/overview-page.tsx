@@ -1,236 +1,526 @@
 import {
-  GlassSlideToConfirm,
-  TONE_SWEEP_DEFAULTS,
-  toneSweepFrom,
-  toneUpstreamPullPage,
-  toneUpstreamSweepPage,
-  type ToneSweepFrom,
-} from "@registry/systems/brands/tone/modules/glass-liquid";
-import { Link, useRouter } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+  ToneButton,
+  ToneCheckbox,
+  ToneGlass,
+  ToneSegmentedControl,
+  ToneSlider,
+  ToneSwitch,
+} from "@registry/systems/brands/tone/primitives";
+import { Link } from "@tanstack/react-router";
+import {
+  TONE_ACCENT_PRESETS,
+  TONE_BRAND_HOUSE,
+  type ToneCanvasTintKnob,
+  type ToneRadiusKnob,
+} from "@tonenote/core";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Bot,
+  LayoutDashboard,
+  MessageSquare,
+  RotateCcw,
+  Sliders,
+  Smartphone,
+} from "lucide-react";
 import * as React from "react";
+import { COMPONENT_CATALOG } from "@/components/docs/component-catalog";
 import { SiteCodeBlock, SiteInstallCommand } from "@/components/site/code";
 import { FrameSection, column } from "@/components/site/frame";
 import { LIQUID_GLASS_SHOWCASE } from "@/components/site/liquid-glass-catalog";
-import { getLocalizedComponentDetailRoute, getLocalizedComponentsRoute } from "@/lib/locale-url";
+import {
+  getLocalizedComponentDetailRoute,
+  getLocalizedComponentsRoute,
+  getLocalizedFoundationsRoute,
+  getLocalizedShowcasesRoute,
+} from "@/lib/locale-url";
 import { useGallery } from "@/state/gallery-store";
 
-const GLASS_REGISTRY_URL = "https://tonenote.chendahuang.com/r/tone/glass.json";
+const BASE_REGISTRY_URL = `${TONE_BRAND_HOUSE.siteUrl}/r/tone/base.json`;
 
-/**
- * Exact upstream LANDING_TURN parameters from bilalgursen/liquid-glass site/landing-turn.ts:
- * ring opens from where the slide ended, colour edges fade quickly, and the slide itself
- * sinks with the page once confirmed after a 380ms beat for the checkmark light.
- */
-const LANDING_TURN = {
-  from: "center" as ToneSweepFrom,
-  colors: null as readonly string[] | null,
-  tune: { edge: 30, tones: 0.15, linger: 0.3, sink: 1, beat: 380 },
-};
+const USAGE_SNIPPET = `import { ToneButton } from "@/components/ui/button";
+import { ToneSegmentedControl } from "@/components/ui/segmented-control";
 
-const USAGE_SNIPPET = `import {
-  ToneButton,
-  ToneSegmentedControl,
-} from '@/components/tone/ui'
+export function WorkspaceToolbar({
+  view,
+  onViewChange,
+}: {
+  view: "week" | "month";
+  onViewChange: (v: "week" | "month") => void;
+}) {
+  return (
+    <div className="flex items-center gap-3">
+      <ToneSegmentedControl
+        ariaLabel="Time range"
+        value={view}
+        onChange={onViewChange}
+        options={[
+          { value: "week", label: "Week" },
+          { value: "month", label: "Month" },
+        ]}
+      />
+      <ToneButton variant="primary">Deploy</ToneButton>
+    </div>
+  );
+}`;
 
-<ToneSegmentedControl
-  ariaLabel="View"
-  value={view}
-  onChange={setView}
-  options={[
-    { value: 'week', label: 'Week' },
-    { value: 'month', label: 'Month' },
-  ]}
-/>
-<ToneButton variant="glass">
-  Save
-</ToneButton>`;
+const WORKBENCH_ITEMS = [
+  { id: "SYS-24", zh: "Radix Sand 12 步中性底盘", en: "Radix Sand 12-step neutral scale" },
+  { id: "SYS-23", zh: "纯现代无衬线中英文字阶", en: "Modern bilingual sans type scale" },
+  { id: "SYS-22", zh: "1% OKLCH 单色点睛引擎", en: "1% OKLCH accent derivation" },
+] as const;
 
-/** Pure CSS entrance delay & rise offset (plays once per session). */
-const at = (delay: number, rise?: string): React.CSSProperties =>
-  ({ "--d": `${delay}s`, ...(rise ? { "--rise": rise } : {}) }) as React.CSSProperties;
-
-const H2_CLS =
-  "site-display text-[32px] leading-[1.06] tracking-[-0.01em] text-balance text-[var(--site-fg)] sm:text-[48px]";
+const SHOWCASE_CARDS = [
+  { id: "workspace", icon: LayoutDashboard, zh: "SaaS 工作台", en: "SaaS Workspace" },
+  { id: "content-or-chat", icon: MessageSquare, zh: "AI 对话", en: "AI Studio" },
+  { id: "spatial", icon: Sliders, zh: "空间智控", en: "Spatial Control" },
+  { id: "mobile", icon: Smartphone, zh: "移动端", en: "Mobile App" },
+] as const;
 
 export function OverviewPage() {
-  const { locale, openDeliveryFor } = useGallery();
-  const router = useRouter();
+  const {
+    locale,
+    themeConfig,
+    derivedTheme,
+    isThemeCustomized,
+    updateThemeConfig,
+    resetThemeConfig,
+    openDeliveryFor,
+  } = useGallery();
   const isZh = locale === "zh";
-  const slideWrapRef = React.useRef<HTMLDivElement | null>(null);
+
+  const [demoRange, setDemoRange] = React.useState<"day" | "week" | "month">("week");
+  const [selectedRow, setSelectedRow] = React.useState(0);
+  const [demoSwitch, setDemoSwitch] = React.useState(true);
+  const [demoCheck, setDemoCheck] = React.useState(true);
+  const [demoSlider, setDemoSlider] = React.useState(72);
+  const [customHex, setCustomHex] = React.useState(derivedTheme.accentHex);
 
   React.useEffect(() => {
-    document.title = isZh
-      ? "Tone UI — 折弯页面的液态玻璃 React 组件系统"
-      : "Tone UI — Glass that bends the page";
-  }, [isZh]);
+    setCustomHex(derivedTheme.accentHex);
+  }, [derivedTheme.accentHex]);
 
-  // Mark entrance played once per session so back navigation never replays the blur-in.
   React.useEffect(() => {
-    const id = window.setTimeout(() => {
-      document.documentElement.setAttribute("data-entered", "");
-      try {
-        window.sessionStorage.setItem("tone-entered", "1");
-      } catch {
-        // Ignore restricted sessionStorage.
-      }
-    }, 2600);
-    return () => window.clearTimeout(id);
+    document.title = TONE_BRAND_HOUSE.systemName;
   }, []);
 
-  // Wire upstream's real `pullPage`: as the visitor pulls the hero thumb, the entire page
-  // leans softly inward around the slide track.
-  React.useEffect(() => {
-    const pill = slideWrapRef.current?.querySelector('[role="slider"]');
-    if (!pill) return;
-    return toneUpstreamPullPage(pill, LANDING_TURN.from);
-  }, []);
-
-  const openComponents = React.useCallback(async () => {
-    const target = getLocalizedComponentsRoute(locale);
-    const loaded = router.preloadRoute({ to: target }).catch(() => {});
-    const pill = slideWrapRef.current?.querySelector('[role="slider"]');
-    if (pill) {
-      const work = Promise.all([
-        loaded,
-        new Promise<void>((resolve) => window.setTimeout(resolve, TONE_SWEEP_DEFAULTS.gather)),
-      ]);
-      const played = toneUpstreamSweepPage({
-        ...toneSweepFrom(pill, LANDING_TURN.from),
-        under: null,
-        colors: LANDING_TURN.colors,
-        tune: LANDING_TURN.tune,
-        work,
-        change: () => router.navigate({ to: target }),
-      });
-      if (played) return work;
+  const themeRegistryUrl = React.useMemo(() => {
+    const params = new URLSearchParams();
+    if (themeConfig.accent !== TONE_BRAND_HOUSE.defaultAccent) {
+      params.set("accent", themeConfig.accent);
     }
-    await loaded;
-    window.setTimeout(() => {
-      void router.navigate({ to: target });
-    }, 520);
-  }, [locale, router]);
+    if (themeConfig.tint !== TONE_BRAND_HOUSE.defaultTint) {
+      params.set("tint", themeConfig.tint);
+    }
+    if (themeConfig.radius !== "balanced") params.set("radius", themeConfig.radius);
+    if (themeConfig.surface !== "glass") params.set("surface", themeConfig.surface);
+    const qs = params.toString();
+    return qs
+      ? `${TONE_BRAND_HOUSE.siteUrl}/r/tone/theme.json?${qs}`
+      : `${TONE_BRAND_HOUSE.siteUrl}/r/tone/theme.json`;
+  }, [themeConfig]);
 
-  const facts = isZh
-    ? [
-        { stat: "Base UI", title: "无障碍底座" },
-        { stat: "1", title: "个 WebGL2 上下文" },
-        { stat: "CSS", title: "自动优雅退回" },
-      ]
-    : [
-        { stat: "Base UI", title: "for behaviour" },
-        { stat: "1", title: "WebGL2 context" },
-        { stat: "CSS", title: "when it can't" },
-      ];
+  const handleHexChange = (raw: string) => {
+    setCustomHex(raw);
+    if (/^#[0-9a-fA-F]{6}$/.test(raw.trim())) {
+      updateThemeConfig({ accent: raw.trim().toLowerCase() });
+    }
+  };
 
   return (
-    // Pulled up under the transparent header so the vertical rails run straight to the top edge.
-    <main className="-mt-16">
-      {/* ── Section 1: Hero — One Promise, One Glass ── */}
-      <section className="relative overflow-hidden">
-        <div className={`${column} bg-[var(--site-bg)]`}>
-          <div className="relative flex min-h-[max(560px,100svh)] flex-col items-center justify-center px-4 pt-28 pb-20 text-center sm:px-5 sm:pt-32 sm:pb-24">
-            <h1 className="site-display text-[44px] leading-[1.0] tracking-[-0.018em] text-balance text-[var(--site-fg)] sm:text-[clamp(48px,7.2vw,104px)] sm:whitespace-nowrap">
-              <span className="enter -m-6 block p-6" style={at(0.35)}>
-                {isZh ? "折弯页面的液态玻璃。" : "Glass that bends the page."}
-              </span>
+    <main>
+      {/* ── Section 1: Restrained Hero + Live 90/9/1 Workbench ── */}
+      <section className="relative overflow-hidden border-b border-[var(--site-rail)]">
+        <div
+          className={`${column} bg-[var(--site-bg)] px-6 pt-16 pb-16 sm:px-10 sm:pt-24 sm:pb-20`}
+        >
+          <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
+            <h1 className="site-display text-[36px] leading-[1.12] tracking-[-0.028em] text-balance text-[var(--site-fg)] sm:text-[54px]">
+              {isZh ? "一套母体，长出你的所有产品。" : "One spine for every product."}
             </h1>
 
-            {/* The single glass object on the landing page: slide it and the distortion wave opens docs. */}
-            <div
-              ref={slideWrapRef}
-              className="enter mt-14 flex w-full justify-center"
-              style={at(0.6, "12px")}
-            >
-              <div
-                data-sweep-keep=""
-                className="-mx-20 -mt-8 -mb-28 box-content w-full max-w-sm rounded-[80px] px-20 pt-8 pb-28"
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <ToneButton
+                variant="primary"
+                size="lg"
+                render={<Link to={getLocalizedComponentsRoute(locale)} />}
               >
-                <GlassSlideToConfirm
-                  size="xl"
-                  fill={false}
-                  pendingLabel={isZh ? "正在打开…" : "Opening…"}
-                  successLabel={isZh ? "正在打开…" : "Opening…"}
-                  onConfirm={openComponents}
+                <span>{isZh ? "浏览组件" : "Components"}</span>
+                <ArrowRight className="size-4" />
+              </ToneButton>
+
+              <ToneButton variant="secondary" size="lg" onClick={() => openDeliveryFor("tone")}>
+                <Bot className="size-4" />
+                <span>{isZh ? "接入新项目" : "Connect"}</span>
+              </ToneButton>
+            </div>
+          </div>
+
+          {/* 90/9/1 Interactive Specimen Workbench */}
+          <div className="mx-auto mt-14 max-w-5xl overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--site-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-soft)]">
+            {/* Minimal Control Strip */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--site-border)] bg-[var(--tone-bg-subtle)] px-4 py-3 sm:px-5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {TONE_ACCENT_PRESETS.map((preset) => {
+                  const active = derivedTheme.presetId === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => updateThemeConfig({ accent: preset.id })}
+                      className={`tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-[13px] font-medium transition-colors ${
+                        active
+                          ? "border-[var(--site-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                          : "border-transparent bg-transparent text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                      }`}
+                    >
+                      <span
+                        style={{ backgroundColor: preset.hex }}
+                        className="size-2.5 rounded-full ring-1 ring-black/10"
+                      />
+                      <span>{isZh ? preset.labelZh : preset.labelEn}</span>
+                    </button>
+                  );
+                })}
+
+                <label
+                  title={isZh ? "自定义品牌色" : "Custom HEX"}
+                  className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--site-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[13px] font-medium text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
                 >
-                  {isZh ? "滑动探索组件" : "Slide to explore"}
-                </GlassSlideToConfirm>
+                  <span className="relative size-3 overflow-hidden rounded-full ring-1 ring-black/15">
+                    <input
+                      type="color"
+                      value={customHex}
+                      onChange={(e) => handleHexChange(e.target.value)}
+                      aria-label={isZh ? "自定义品牌色" : "Custom brand color"}
+                      className="absolute -inset-2 h-8 w-8 cursor-pointer border-0 bg-transparent p-0"
+                    />
+                  </span>
+                  <span className="tone-tabular font-mono text-[12px] uppercase">
+                    {derivedTheme.accentHex}
+                  </span>
+                </label>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--tone-bg-surface)] p-0.5 text-[12.5px]">
+                  {(
+                    [
+                      { id: "pure", zh: "Sand", en: "Sand" },
+                      { id: "subtle", zh: "微染", en: "Tint" },
+                      { id: "warm", zh: "暖纸", en: "Paper" },
+                    ] as ReadonlyArray<{ id: ToneCanvasTintKnob; zh: string; en: string }>
+                  ).map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => updateThemeConfig({ tint: item.id })}
+                      className={`cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-0.5 font-medium transition-colors ${
+                        themeConfig.tint === item.id
+                          ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                          : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                      }`}
+                    >
+                      {isZh ? item.zh : item.en}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--tone-bg-surface)] p-0.5 text-[12.5px]">
+                  {(
+                    [
+                      { id: "sharp", zh: "利落", en: "Crisp" },
+                      { id: "balanced", zh: "苹果连续", en: "Apple G²" },
+                      { id: "soft", zh: "超椭圆", en: "Squircle+" },
+                    ] as ReadonlyArray<{ id: ToneRadiusKnob; zh: string; en: string }>
+                  ).map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => updateThemeConfig({ radius: item.id })}
+                      className={`cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-0.5 font-medium transition-colors ${
+                        themeConfig.radius === item.id
+                          ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                          : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                      }`}
+                    >
+                      {isZh ? item.zh : item.en}
+                    </button>
+                  ))}
+                </div>
+
+                {isThemeCustomized && (
+                  <button
+                    type="button"
+                    onClick={resetThemeConfig}
+                    aria-label={isZh ? "重置主题" : "Reset theme"}
+                    className="inline-flex size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                  >
+                    <RotateCcw className="size-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Dual-Pane Live Specimen */}
+            <div className="grid grid-cols-1 divide-y divide-[var(--site-border)] lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+              {/* Left 7 cols: Neutral Workspace List + Tactile Controls */}
+              <div className="flex flex-col justify-between gap-6 p-6 sm:p-7 lg:col-span-7">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
+                    {isZh ? "工作台" : "Workspace"}
+                  </span>
+                  <ToneSegmentedControl
+                    ariaLabel={isZh ? "视图范围" : "View range"}
+                    size="sm"
+                    value={demoRange}
+                    onChange={(v) => setDemoRange(v)}
+                    options={[
+                      { value: "day", label: isZh ? "日" : "Day" },
+                      { value: "week", label: isZh ? "周" : "Week" },
+                      { value: "month", label: isZh ? "月" : "Month" },
+                    ]}
+                  />
+                </div>
+
+                <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--site-border)]">
+                  {WORKBENCH_ITEMS.map((item, idx) => {
+                    const active = idx === selectedRow;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setSelectedRow(idx)}
+                        className={`flex w-full cursor-pointer items-center justify-between gap-3 border-b border-[var(--site-border)] px-4 py-3 text-left transition-colors last:border-b-0 ${
+                          active ? "bg-[var(--tone-bg-subtle)]" : "hover:bg-[var(--tone-bg-hover)]"
+                        }`}
+                      >
+                        <span className="flex min-w-0 items-center gap-3">
+                          <span
+                            className="size-2 shrink-0 rounded-full transition-colors"
+                            style={{
+                              backgroundColor: active
+                                ? "var(--tone-accent)"
+                                : "var(--tone-border-strong)",
+                            }}
+                          />
+                          <span className="tone-tabular shrink-0 font-mono text-[13px] text-[var(--tone-ink-muted)]">
+                            {item.id}
+                          </span>
+                          <span className="truncate text-[14.5px] font-medium text-[var(--tone-ink)]">
+                            {isZh ? item.zh : item.en}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <ToneSlider
+                  label={isZh ? "放量比例" : "Rollout"}
+                  value={demoSlider}
+                  onValueChange={setDemoSlider}
+                  formatValue={(v) => `${v}%`}
+                />
+
+                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--site-border)] pt-5">
+                  <div className="flex flex-wrap items-center gap-5">
+                    <ToneSwitch
+                      checked={demoSwitch}
+                      onCheckedChange={setDemoSwitch}
+                      label={isZh ? "浮层玻璃" : "Glass"}
+                    />
+                    <ToneCheckbox
+                      checked={demoCheck}
+                      onCheckedChange={setDemoCheck}
+                      label={isZh ? "等宽数字" : "Tabular"}
+                    />
+                  </div>
+                  <ToneButton variant="primary" size="sm">
+                    {isZh ? "确认发布" : "Publish"}
+                  </ToneButton>
+                </div>
+              </div>
+
+              {/* Right 5 cols: Quiet Optical Glow + Pure CSS Overlay Glass */}
+              <div className="relative flex min-h-[260px] flex-col items-center justify-center overflow-hidden bg-[var(--tone-bg-subtle)] p-6 sm:p-7 lg:col-span-5">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-12 -right-12 size-52 rounded-full blur-3xl"
+                  style={{
+                    backgroundColor: "var(--tone-accent)",
+                    opacity: 0.22,
+                  }}
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-14 -left-10 size-44 rounded-full blur-3xl"
+                  style={{
+                    backgroundColor: "var(--tone-accent)",
+                    opacity: 0.14,
+                  }}
+                />
+
+                <ToneGlass
+                  tier="floating"
+                  rounded="2xl"
+                  frost={demoSwitch ? 34 : 96}
+                  className="relative z-10 flex w-full max-w-[300px] flex-col gap-5 p-5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2 text-[14.5px] font-medium text-[var(--tone-ink)]">
+                      <span className="size-2 rounded-full bg-[var(--tone-accent)]" />
+                      <span>{isZh ? "浮层玻璃" : "Overlay Glass"}</span>
+                    </span>
+                    <span className="tone-tabular rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent-soft)] px-2 py-0.5 font-mono text-[12px] font-medium text-[var(--tone-accent-ink)]">
+                      AA {derivedTheme.wcag.lightSolid.formatted}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div className="rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--tone-bg)]/80 p-3">
+                      <div className="text-[12.5px] text-[var(--tone-ink-muted)]">
+                        {isZh ? "正文" : "Body"}
+                      </div>
+                      <div className="tone-tabular mt-0.5 text-[20px] font-semibold tracking-[-0.02em] text-[var(--tone-ink)]">
+                        {themeConfig.fontSize}px
+                      </div>
+                    </div>
+                    <div className="rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--tone-bg)]/80 p-3">
+                      <div className="text-[12.5px] text-[var(--tone-ink-muted)]">WebGL</div>
+                      <div className="tone-tabular mt-0.5 text-[20px] font-semibold tracking-[-0.02em] text-[var(--tone-ink)]">
+                        0 KB
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="tone-tabular font-mono text-[13px] font-medium text-[var(--tone-ink-secondary)]">
+                      {derivedTheme.accentHex.toUpperCase()}
+                    </span>
+                    <ToneButton
+                      variant="primary"
+                      size="xs"
+                      render={<Link to={getLocalizedFoundationsRoute(locale)} />}
+                    >
+                      <span>{isZh ? "调色台" : "Studio"}</span>
+                      <ArrowRight className="size-3" />
+                    </ToneButton>
+                  </div>
+                </ToneGlass>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── Section 2: The Components — Quiet Line of Names (Live Tiles Live on /components) ── */}
-      <FrameSection inner="px-6 pt-24 pb-32 sm:pt-28 md:pb-40">
-        <h2 className={`${H2_CLS} mx-auto text-center`}>{isZh ? "组件" : "Components"}</h2>
-
-        <ul className="mx-auto mt-10 flex max-w-[52rem] flex-wrap justify-center gap-x-5 gap-y-2.5 text-[length:var(--text-body)] text-[var(--site-muted-fg)]">
-          {LIQUID_GLASS_SHOWCASE.map((item) => (
-            <li key={item.slug}>
-              <Link
-                to={getLocalizedComponentDetailRoute(locale)}
-                params={{ name: item.slug }}
-                className="transition-colors duration-150 hover:text-[var(--site-fg)]"
-              >
-                {isZh ? item.title.zh.replace(/\s+\S+$/, "") : item.title.en}
-              </Link>
-            </li>
-          ))}
-          <li>
+      {/* ── Section 2: Production Showcases (Zero Filler Descriptions) ── */}
+      <FrameSection inner="px-6 py-16 sm:px-10 md:py-20">
+        <div className="mx-auto max-w-5xl">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className="site-display text-[26px] leading-[1.15] text-[var(--site-fg)] sm:text-[32px]">
+              {isZh ? "全页示例" : "Examples"}
+            </h2>
             <Link
-              to={getLocalizedComponentsRoute(locale)}
-              className="group inline-flex items-center gap-1 font-medium text-[var(--site-fg)]"
+              to={getLocalizedShowcasesRoute(locale)}
+              className="group inline-flex items-center gap-1.5 text-[14px] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)]"
             >
-              <span>{isZh ? "全部组件" : "All components"}</span>
-              <ArrowRight
-                aria-hidden="true"
-                className="size-4 motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:translate-x-0.5"
-                strokeWidth={1.75}
-              />
+              <span>{isZh ? "全部 8 个" : "All 8"}</span>
+              <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />
             </Link>
-          </li>
-        </ul>
-      </FrameSection>
+          </div>
 
-      {/* ── Section 3: Facts — Three Bold Figures & Generous Architectural Air ── */}
-      <FrameSection inner="px-6 py-28 sm:px-10 md:py-40">
-        <h2 className={`${H2_CLS} mx-auto max-w-[20ch] text-center`}>
-          {isZh ? "安静地待在一边" : "Built to stay out of your way"}
-        </h2>
-
-        <div className="mt-16 grid gap-14 md:mt-24 md:grid-cols-3 md:gap-8">
-          {facts.map((item) => (
-            <div key={item.stat} className="flex flex-col items-center text-center">
-              <p className="text-[56px] leading-none font-semibold tracking-[-0.05em] text-[var(--site-fg)] tabular-nums sm:text-[76px]">
-                {item.stat}
-              </p>
-              <p className="mt-4 text-[length:var(--text-lead)] font-medium tracking-[-0.01em] text-[var(--site-muted-fg)]">
-                {item.title}
-              </p>
-            </div>
-          ))}
+          <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {SHOWCASE_CARDS.map((card) => {
+              const Icon = card.icon;
+              return (
+                <Link
+                  key={card.id}
+                  to={locale === "en" ? "/en/showcases/$scene" : "/zh/showcases/$scene"}
+                  params={{ scene: card.id }}
+                  className="tone-focus group flex flex-col justify-between gap-6 rounded-[var(--tone-radius-xl)] border border-[var(--site-border)] bg-[var(--tone-bg-surface)] p-5 transition-colors hover:border-[var(--tone-border-hover)]"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex size-9 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] transition-colors group-hover:text-[var(--tone-accent)]">
+                      <Icon className="size-4" strokeWidth={1.75} />
+                    </span>
+                    <ArrowUpRight className="size-4 text-[var(--tone-ink-muted)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--tone-ink)]" />
+                  </div>
+                  <h3 className="text-[15px] font-semibold tracking-[-0.012em] text-[var(--site-fg)]">
+                    {isZh ? card.zh : card.en}
+                  </h3>
+                </Link>
+              );
+            })}
+          </div>
         </div>
       </FrameSection>
 
-      {/* ── Section 4: Install — Inset Panel Rising Gently Out of the Ground ── */}
-      <FrameSection id="start" className="scroll-mt-14" inner="p-2 sm:p-3">
-        <div className="rounded-[28px] bg-[linear-gradient(to_bottom,var(--site-bg),var(--site-muted)_420px)] px-6 pt-24 pb-14 sm:px-12 md:pt-32 md:pb-16">
-          <div className="mx-auto flex max-w-[34rem] flex-col items-center text-center">
-            <h2 className={H2_CLS}>{isZh ? "一条命令安装" : "Install in one command"}</h2>
+      {/* ── Section 3: Core Atomic Components ── */}
+      <FrameSection inner="px-6 py-16 sm:px-10 md:py-20">
+        <div className="mx-auto max-w-5xl">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="site-display text-[26px] leading-[1.15] text-[var(--site-fg)] sm:text-[32px]">
+              {isZh ? "核心组件" : "Components"}
+            </h2>
+            <Link
+              to={getLocalizedComponentsRoute(locale)}
+              className="group inline-flex items-center gap-1.5 text-[14px] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)]"
+            >
+              <span>
+                {isZh ? `全部 ${COMPONENT_CATALOG.length} 个` : `All ${COMPONENT_CATALOG.length}`}
+              </span>
+              <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+            </Link>
           </div>
 
-          <div className="mx-auto mt-14 grid max-w-[1040px] gap-5 md:grid-cols-[5fr_6fr] md:items-start">
-            <div className="flex min-w-0 flex-col gap-4">
-              <SiteInstallCommand registryUrl={GLASS_REGISTRY_URL} locale={locale} />
-              <div className="px-1">
-                <button
-                  type="button"
-                  onClick={() => openDeliveryFor("tone")}
-                  className="cursor-pointer text-[length:var(--text-ui)] text-[var(--site-muted-fg)] underline decoration-[var(--site-border-strong)] underline-offset-4 transition-colors hover:text-[var(--site-fg)] hover:decoration-[var(--site-fg)]"
+          <ul className="mt-6 flex flex-wrap gap-2">
+            {LIQUID_GLASS_SHOWCASE.map((item) => (
+              <li key={item.slug}>
+                <Link
+                  to={getLocalizedComponentDetailRoute(locale)}
+                  params={{ name: item.slug }}
+                  className="inline-flex h-9 items-center rounded-full border border-[var(--site-border)] bg-[var(--tone-bg-surface)] px-4 text-[14px] font-medium text-[var(--site-fg)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-subtle)]"
                 >
-                  {isZh ? "llms.txt · Remote MCP" : "llms.txt · Remote MCP"}
-                </button>
+                  {item.title[locale]}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </FrameSection>
+
+      {/* ── Section 4: Install ── */}
+      <FrameSection id="start" className="scroll-mt-14" inner="px-6 py-16 sm:px-10 md:py-20">
+        <div className="mx-auto max-w-5xl">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className="site-display text-[26px] leading-[1.15] text-[var(--site-fg)] sm:text-[32px]">
+              {isZh ? "接入项目" : "Install"}
+            </h2>
+            <button
+              type="button"
+              onClick={() => openDeliveryFor("tone")}
+              className="inline-flex cursor-pointer items-center gap-1.5 text-[14px] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)]"
+            >
+              <Bot className="size-4" />
+              <span>{isZh ? "AI / MCP" : "AI & MCP"}</span>
+            </button>
+          </div>
+
+          <div className="mt-8 grid gap-6 md:grid-cols-[5fr_6fr] md:items-start">
+            <div className="flex min-w-0 flex-col gap-5">
+              <div className="space-y-2">
+                <span className="text-[13px] font-medium text-[var(--tone-ink-secondary)]">
+                  {isZh ? "基础令牌" : "Base tokens"}
+                </span>
+                <SiteInstallCommand registryUrl={BASE_REGISTRY_URL} locale={locale} />
+              </div>
+
+              <div className="space-y-2">
+                <span className="text-[13px] font-medium text-[var(--tone-ink-secondary)]">
+                  {isZh ? "主题色" : "Theme"}
+                </span>
+                <SiteInstallCommand registryUrl={themeRegistryUrl} locale={locale} />
               </div>
             </div>
 

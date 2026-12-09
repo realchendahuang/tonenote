@@ -4,7 +4,6 @@ import type {
   SystemSceneId,
   SystemSceneIndexEntry,
 } from "@tonenote/core";
-import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
 
 export const DEFAULT_SYSTEM_SCENES: readonly SystemSceneIndexEntry[] = [
   { id: "landing", file: "examples/landing.tsx", title: { zh: "落地页", en: "Landing" } },
@@ -32,10 +31,7 @@ const manifestCache = new Map<string, Promise<SystemManifest>>();
 const manifestValueCache = new Map<string, SystemManifest>();
 
 function withPackVersion(url: string): string {
-  const hash = tonenoteGalleryIndex.contentHash;
-  if (!hash || !(url.startsWith("/packs/") || url.startsWith("/r/"))) return url;
-  if (/[?&]v=/.test(url)) return url;
-  return `${url}${url.includes("?") ? "&" : "?"}v=${encodeURIComponent(hash)}`;
+  return url;
 }
 
 export function fetchPackText(url: string): Promise<string> {

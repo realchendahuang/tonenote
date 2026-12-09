@@ -6,7 +6,6 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
 import { ToneGlassSurfaceContext, useToneGlassContext, useToneGlassGlint } from "../glass";
-import { ToneLiquidLayer, ToneLiquidPopup } from "../glass-liquid";
 import { TONE_ICON_STROKE } from "../icons";
 import {
   triggerToneHaptic,
@@ -269,7 +268,6 @@ function renderSplitButtonMenuItems(
                   style={{ fontFamily: "var(--tone-font-sans)" }}
                   className="tone-glass-floating tone-popup-motion relative min-w-[184px] overflow-visible rounded-[22px] border p-1.5 outline-none"
                 >
-                  <ToneLiquidPopup mode="stretch" />
                   <div className="relative z-10">
                     <ToneGlassSurfaceContext.Provider value={true}>
                       {renderSplitButtonMenuItems(item.children, portal)}
@@ -566,6 +564,8 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
       (resolvedVariant === "secondary" || resolvedVariant === "outline");
     const isTintedShell =
       resolvedVariant === "primary" || resolvedVariant === "destructive" || isFloatingSecondary;
+    // Optical layer removed — shell polarity kept for future CSS tinting.
+    void isTintedShell;
 
     return (
       <div
@@ -605,11 +605,6 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
         )}
         {...rest}
       >
-        <ToneLiquidLayer
-          preset={isTintedShell ? "tinted" : "clear"}
-          disabled={disabled}
-          allowNested={true}
-        />
         <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
         <button
           type="button"
@@ -702,7 +697,6 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
                     style={{ fontFamily: "var(--tone-font-sans)" }}
                     className="tone-glass-floating tone-popup-motion relative min-w-[200px] overflow-visible rounded-[22px] border p-1.5 outline-none"
                   >
-                    <ToneLiquidPopup mode="stretch" />
                     <div className="relative z-10">
                       <ToneGlassSurfaceContext.Provider value={true}>
                         {renderSplitButtonMenuItems(items, portal)}

@@ -5,7 +5,6 @@ import { AlertCircle, Check, ChevronDown } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { ToneGlassSurfaceContext, useToneGlassContext } from "../glass";
-import { ToneLiquidLayer, ToneLiquidPopup } from "../glass-liquid";
 import { mergeRefs, useToneBasePortal, useToneIsMobile, useToneLocale } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
 import { ToneSheet } from "./sheet";
@@ -169,13 +168,6 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
 
   const triggerInner = (
     <>
-      {useGlassTrigger && (
-        <ToneLiquidLayer
-          preset={isFloatingTrigger ? "tinted" : "clear"}
-          disabled={effectiveDisabled}
-          allowNested={true}
-        />
-      )}
       <span
         className={toneCn(
           "flex min-w-0 items-center gap-2 truncate",
@@ -354,7 +346,6 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
                     }}
                     className="tone-glass-floating tone-popup-motion relative min-w-[168px] overflow-visible rounded-[22px] border outline-none"
                   >
-                    <ToneLiquidPopup mode="stretch" open={open} anchorRef={triggerRef} />
                     <div className="tone-scrollbar relative z-10 max-h-60 overflow-y-auto rounded-[inherit] p-1.5">
                       <ToneGlassSurfaceContext.Provider value={true}>
                         <BaseSelect.List>

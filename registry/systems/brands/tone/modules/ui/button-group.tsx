@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { toneCn } from "../cn";
-import { ToneLiquidLayer } from "../glass-liquid";
 import { ToneButtonGroupContext } from "./button";
 
 export interface ToneButtonGroupProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -79,11 +78,6 @@ export const ToneButtonGroup = React.forwardRef<HTMLDivElement, ToneButtonGroupP
           )}
           {...rest}
         >
-          <ToneLiquidLayer
-            preset={variant === "tinted" ? "tinted" : "clear"}
-            cohesion={cohesion}
-            allowNested={true}
-          />
           {items.map((child, idx) => (
             <React.Fragment key={React.isValidElement(child) && child.key != null ? child.key : idx}>
               {idx > 0 && (

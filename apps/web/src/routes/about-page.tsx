@@ -35,12 +35,12 @@ export function AboutPage() {
       rows: [
         { k: isZh ? "样式引擎" : "CSS", v: "Tailwind CSS v4" },
         {
-          k: isZh ? "光学引擎" : "Optical Engine",
-          v: isZh ? "WebGL2 物理液态玻璃" : "WebGL2 Physical Liquid Glass",
+          k: isZh ? "色彩与圆角" : "Color & Geometry",
+          v: "Radix Sand · Flexoki · Apple G²",
         },
         {
           k: isZh ? "字体排印" : "Typography",
-          v: "Geist + Tone CJK + Mono",
+          v: "Geist + Tone CJK (400/500/600)",
         },
       ],
     },
@@ -180,7 +180,7 @@ export function AboutPage() {
           <div className="flex items-center gap-2">
             <Smartphone className="h-3.5 w-3.5 text-[var(--tone-ink-faint)]" />
             <h2 className="text-xs font-semibold tracking-[0.06em] text-[var(--tone-ink-faint)] uppercase">
-              {isZh ? "原生 Token 与玻璃材质桥接" : "Native Token & Glass Bridges"}
+              {isZh ? "多端原生 Token 桥接" : "Native Token Bridges"}
             </h2>
           </div>
           <div className="grid gap-3 md:grid-cols-3">

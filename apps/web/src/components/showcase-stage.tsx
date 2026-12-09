@@ -2,24 +2,19 @@ import { ToneCodeBlock } from "@registry/systems/brands/tone/primitives";
 import type { ColorMode, Locale, SystemSceneId } from "@tonenote/core";
 import {
   ArrowLeft,
-  ArrowUpRight,
   BookOpen,
   Bot,
   Code2,
   Eye,
-  Languages,
   LayoutDashboard,
   ListChecks,
   Maximize2,
   Minimize2,
   Monitor,
-  Moon,
   ShieldCheck,
   SlidersHorizontal,
   Smartphone,
   Sparkles,
-  Sun,
-  Tablet,
 } from "lucide-react";
 import * as React from "react";
 import { BrandPreviewFrame } from "@/components/brand-preview-frame";
@@ -117,6 +112,10 @@ export const SHOWCASE_SCENES: readonly ShowcaseSceneMeta[] = [
     title: { zh: "空间智控", en: "Spatial Control" },
   },
 ];
+
+const VISIBLE_SHOWCASE_SCENES: readonly ShowcaseSceneMeta[] = SHOWCASE_SCENES.filter(
+  (item) => item.id !== "spatial"
+);
 
 export const SHOWCASE_SCENE_ICONS: Record<
   ShowcaseSceneId,
@@ -237,21 +236,13 @@ export interface ShowcaseStageProps {
 export function ShowcaseStage({
   scene,
   onSelectScene,
-  onOpenSceneRoute,
   onBackToIndex,
   fullscreen = false,
   onFullscreenChange,
   initialMode,
   showSourceByDefault = false,
 }: ShowcaseStageProps) {
-  const {
-    locale,
-    setLocale,
-    mode: siteMode,
-    cjkEnabled,
-    setCjkEnabled,
-    openDeliveryFor,
-  } = useGallery();
+  const { locale, setLocale, mode: siteMode, cjkEnabled, openDeliveryFor } = useGallery();
   const isZh = locale === "zh";
 
   const [mode, setMode] = React.useState<ColorMode>(initialMode ?? siteMode);
@@ -447,73 +438,71 @@ export function ShowcaseStage({
 
   return (
     <section aria-label={isZh ? "示例预览" : "Example stage"} className="space-y-3">
-      {/* Quiet Architectural Stage Bar */}
-      <div className="overflow-hidden rounded-[20px] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)]">
-        {/* Row 1: Compact Back Link + Full-Width Scene Navigation */}
-        <div className="flex items-center gap-1.5 border-b border-[var(--tone-rail,var(--tone-border-subtle))] bg-[var(--tone-bg-subtle)] px-2 py-1.5">
-          {onBackToIndex ? (
-            <>
-              <button
-                type="button"
-                onClick={onBackToIndex}
-                aria-label={isZh ? "返回全部示例" : "Back to all examples"}
-                className="tone-focus tone-pressable inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-2 text-xs font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">{isZh ? "示例" : "Examples"}</span>
-              </button>
-              <span className="h-3.5 w-px shrink-0 bg-[var(--tone-border)]" aria-hidden="true" />
-            </>
-          ) : null}
-
-          <div
-            ref={tablistRef}
-            role="tablist"
-            aria-label={isZh ? "场景切换" : "Scene switcher"}
-            className="tone-no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto sm:flex-wrap sm:overflow-visible"
-          >
-            {SHOWCASE_SCENES.map((item) => {
-              const active = item.id === scene;
-              const Icon = SHOWCASE_SCENE_ICONS[item.id];
-              return (
+      {/* Single-Row Restrained Architectural Stage Bar (Stacks cleanly on narrow mobile screens) */}
+      <div className="overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)]">
+        <div className="flex flex-col gap-2 bg-[var(--tone-bg-subtle)] px-2.5 py-2 md:flex-row md:items-center md:justify-between">
+          <div className="flex w-full min-w-0 items-center gap-1.5 md:w-auto md:flex-1">
+            {onBackToIndex ? (
+              <>
                 <button
-                  key={item.id}
                   type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => onSelectScene(item.id)}
-                  className={[
-                    "tone-focus tone-pressable inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-pill)] px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
-                    active
-                      ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                      : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
-                  ].join(" ")}
+                  onClick={onBackToIndex}
+                  aria-label={isZh ? "返回全部示例" : "Back to all examples"}
+                  className="tone-focus tone-pressable inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-2 text-xs font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                 >
-                  <Icon className="h-3.5 w-3.5 shrink-0 opacity-80" />
-                  <span>{item.title[locale]}</span>
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">{isZh ? "示例" : "Examples"}</span>
                 </button>
-              );
-            })}
-          </div>
-        </div>
+                <span className="h-3.5 w-px shrink-0 bg-[var(--tone-border)]" aria-hidden="true" />
+              </>
+            ) : null}
 
-        {/* Row 2: Slim Secondary Controls */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5">
-          <div className="flex items-center gap-1.5">
+            <div
+              ref={tablistRef}
+              role="tablist"
+              aria-label={isZh ? "场景切换" : "Scene switcher"}
+              className="tone-no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto"
+            >
+              {VISIBLE_SHOWCASE_SCENES.map((item) => {
+                const active = item.id === scene;
+                const Icon = SHOWCASE_SCENE_ICONS[item.id];
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => onSelectScene(item.id)}
+                    className={[
+                      "tone-focus tone-pressable inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-pill)] px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                      active
+                        ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                        : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                    ].join(" ")}
+                  >
+                    <Icon className="h-3.5 w-3.5 shrink-0 opacity-75" />
+                    <span>{item.title[locale]}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5">
             {/* Preview / Source */}
             <div
               role="group"
               aria-label={isZh ? "视图切换" : "View mode"}
-              className="inline-flex items-center rounded-full bg-[var(--tone-bg-subtle)] p-0.5"
+              className="inline-flex items-center rounded-full border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)]/70 p-0.5"
             >
               <button
                 type="button"
                 onClick={() => setActiveTab("preview")}
                 aria-pressed={activeTab === "preview"}
                 className={[
-                  "tone-focus inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                  "tone-focus inline-flex h-6 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
                   activeTab === "preview"
-                    ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                    ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
                     : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
                 ].join(" ")}
               >
@@ -525,9 +514,9 @@ export function ShowcaseStage({
                 onClick={() => setActiveTab("source")}
                 aria-pressed={activeTab === "source"}
                 className={[
-                  "tone-focus inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                  "tone-focus inline-flex h-6 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
                   activeTab === "source"
-                    ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                    ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
                     : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
                 ].join(" ")}
               >
@@ -536,22 +525,17 @@ export function ShowcaseStage({
               </button>
             </div>
 
-            {/* Viewport Switcher */}
+            {/* Desktop / Mobile Viewport Toggle */}
             {activeTab === "preview" ? (
               <div
                 role="group"
                 aria-label={isZh ? "视口尺寸" : "Viewport size"}
-                className="hidden items-center rounded-full bg-[var(--tone-bg-subtle)] p-0.5 sm:inline-flex"
+                className="hidden items-center rounded-full border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)]/70 p-0.5 sm:inline-flex"
               >
                 {(
                   [
                     { id: "desktop", icon: Monitor, label: isZh ? "桌面端" : "Desktop" },
-                    { id: "tablet", icon: Tablet, label: isZh ? "平板 768px" : "Tablet 768px" },
-                    {
-                      id: "mobile",
-                      icon: Smartphone,
-                      label: isZh ? "移动端 390px" : "Mobile 390px",
-                    },
+                    { id: "mobile", icon: Smartphone, label: isZh ? "移动端" : "Mobile" },
                   ] as const
                 ).map(({ id, icon: Icon, label }) => (
                   <button
@@ -573,78 +557,21 @@ export function ShowcaseStage({
                 ))}
               </div>
             ) : null}
-          </div>
 
-          <div className="flex items-center gap-1.5">
-            {/* Local Stage Light / Dark Override */}
-            <button
-              type="button"
-              onClick={() => setMode((prev) => (prev === "dark" ? "light" : "dark"))}
-              aria-label={isZh ? "切换舞台明暗" : "Toggle stage color mode"}
-              title={mode === "dark" ? (isZh ? "切换亮色" : "Light") : isZh ? "切换暗色" : "Dark"}
-              className="tone-focus tone-pressable inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)]"
-            >
-              {mode === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-            </button>
-
-            {/* CJK Toggle */}
-            <button
-              type="button"
-              onClick={() => setCjkEnabled((prev) => !prev)}
-              aria-pressed={cjkEnabled}
-              aria-label={isZh ? "CJK 混排" : "CJK typography"}
-              title={isZh ? "CJK 混排" : "CJK typography"}
-              className={[
-                "tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
-                cjkEnabled
-                  ? "border-[var(--tone-accent)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]"
-                  : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-              ].join(" ")}
-            >
-              <Languages className="h-3.5 w-3.5" />
-              <span>CJK</span>
-            </button>
-
-            {/* Open Standalone Route (when on index view) */}
-            {onOpenSceneRoute ? (
-              <button
-                type="button"
-                onClick={() => onOpenSceneRoute(scene)}
-                aria-label={isZh ? "独立页打开" : "Open scene page"}
-                title={isZh ? "独立页打开" : "Open scene page"}
-                className="tone-focus tone-pressable inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)]"
-              >
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </button>
-            ) : null}
-
-            {/* AI Delivery */}
-            <button
-              type="button"
-              onClick={() => openDeliveryFor("tone", deliveryScene)}
-              aria-label={isZh ? "给 AI 用" : "For AI"}
-              title={isZh ? "给 AI 用" : "For AI"}
-              className="tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-xs font-medium text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)]"
-            >
-              <Sparkles className="h-3.5 w-3.5 text-[var(--tone-accent)]" />
-              <span className="hidden md:inline">{isZh ? "给 AI 用" : "For AI"}</span>
-            </button>
-
-            {/* Single Fullscreen Trigger */}
+            {/* Fullscreen Trigger */}
             {onFullscreenChange ? (
               <button
                 type="button"
                 onClick={() => onFullscreenChange(!fullscreen)}
                 aria-label={isZh ? "全屏" : "Fullscreen"}
                 title={isZh ? "全屏" : "Fullscreen"}
-                className="tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-pill)] bg-[var(--tone-primary)] px-2.5 text-xs font-medium text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)] transition-colors hover:bg-[var(--tone-primary-hover)]"
+                className="tone-focus tone-pressable inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)]"
               >
                 {fullscreen ? (
                   <Minimize2 className="h-3.5 w-3.5" />
                 ) : (
                   <Maximize2 className="h-3.5 w-3.5" />
                 )}
-                <span className="hidden sm:inline">{isZh ? "全屏" : "Fullscreen"}</span>
               </button>
             ) : null}
           </div>

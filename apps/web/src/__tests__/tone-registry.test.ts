@@ -10,7 +10,6 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { runInNewContext } from "node:vm";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
@@ -25,7 +24,6 @@ const EXPECTED_JSON_FILES = [
   "extensions.json",
   "all.json",
   "glass.json",
-  "glass-liquid.json",
   "avatar.json",
   "empty-state.json",
   "icons.json",
@@ -46,7 +44,6 @@ const TSX_REGISTRY_ITEMS = [
   "primitives",
   "extensions",
   "glass",
-  "glass-liquid",
   "avatar",
   "empty-state",
   "icons",
@@ -189,8 +186,7 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
     const expectedDeps: Record<(typeof TSX_REGISTRY_ITEMS)[number], string[]> = {
       primitives: ["@base-ui/react", "lucide-react", "motion"],
       extensions: ["lucide-react", "motion"],
-      glass: ["@base-ui/react"],
-      "glass-liquid": [],
+      glass: [],
       avatar: [],
       "empty-state": [],
       icons: ["motion"],
@@ -258,7 +254,7 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
     expect(tokensCss).toContain('[data-tone-surface="solid"].tone-glass');
   });
 
-  it("enforces v12 quality gates: zero transition-all, safe SVG backdrop UA/a11y check, zero v9 ToneThemeKnobs, and canonical homepage", () => {
+  it("enforces quality gates: zero transition-all, zero WebGL2/SVG-displacement bloat, lightweight glass slice, zero v9 ToneThemeKnobs, and canonical homepage", () => {
     for (const itemName of TSX_REGISTRY_ITEMS) {
       const content = getTsxContent(itemName);
       expect(content, `${itemName}.json must not contain transition-all`).not.toMatch(
@@ -270,108 +266,18 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
     const glassCode = getTsxContent("glass");
     const extensionsCode = getTsxContent("extensions");
 
-    // Zero CriOS in SVG backdrop UA detection (iOS Chrome is WebKit, never Chromium)
+    // Pure CSS glass architecture: zero WebGL2 shaders, zero SVG feDisplacementMap hacks, lightweight payload
     for (const [label, code] of [
       ["primitives.json", primitivesCode],
       ["glass.json", glassCode],
     ] as const) {
-      expect(code, `${label} must not contain CriOS in SVG backdrop UA detection`).not.toContain(
-        "CriOS"
+      expect(code, `${label} must not contain CriOS UA hacks`).not.toContain("CriOS");
+      expect(code, `${label} must not ship WebGL2 shader engine`).not.toContain("webgl2");
+      expect(code, `${label} must not ship SVG feDisplacementMap filters`).not.toContain(
+        "feDisplacementMap"
       );
-      const helperMatch = code.match(
-        /function isChromiumSvgBackdropSupported\(\): boolean \{[\s\S]*?\n\}/
-      );
-      const restrictedMatch = code.match(
-        /function isGlassOpticsRestricted\(\): boolean \{[\s\S]*?\n\}/
-      );
-      const fnMatch = code.match(/function canUseToneSvgBackdrop\(\): boolean \{[\s\S]*?\n\}/);
-      expect(fnMatch, `${label} must define canUseToneSvgBackdrop()`).not.toBeNull();
-      const combinedTs = [helperMatch?.[0] ?? "", restrictedMatch?.[0] ?? "", fnMatch?.[0] ?? ""]
-        .filter(Boolean)
-        .join("\n");
-
-      // Behaviorally evaluate the extracted UA detector against iOS Chrome vs Desktop Chrome
-      const jsFnSource = ts.transpileModule(combinedTs, {
-        compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
-      }).outputText;
-      const runWithUa = (
-        userAgent: string,
-        opts: {
-          reducedTransparency?: boolean;
-          prefersContrast?: boolean;
-          forcedColors?: boolean;
-          platform?: string;
-          maxTouchPoints?: number;
-        } = {}
-      ): boolean =>
-        Boolean(
-          runInNewContext(`${jsFnSource}\ncanUseToneSvgBackdrop();`, {
-            window: {
-              matchMedia: (query: string) => ({
-                matches:
-                  (query.includes("prefers-reduced-transparency") &&
-                    Boolean(opts.reducedTransparency)) ||
-                  (query.includes("prefers-contrast") && Boolean(opts.prefersContrast)) ||
-                  (query.includes("forced-colors") && Boolean(opts.forcedColors)),
-              }),
-            },
-            navigator: {
-              userAgent,
-              platform: opts.platform ?? "MacIntel",
-              maxTouchPoints: opts.maxTouchPoints ?? 0,
-            },
-          })
-        );
-
-      expect(
-        runWithUa(
-          "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.0.0 Mobile/15E148 Safari/604.1",
-          { platform: "iPhone", maxTouchPoints: 5 }
-        ),
-        `${label} must disable SVG backdrop on iOS Chrome (CriOS)`
-      ).toBe(false);
-      expect(
-        runWithUa(
-          "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.0.0 Mobile/15E148 Safari/604.1",
-          { platform: "iPad", maxTouchPoints: 5 }
-        ),
-        `${label} must disable SVG backdrop on iPadOS CriOS`
-      ).toBe(false);
-      expect(
-        runWithUa(
-          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-          { platform: "MacIntel", maxTouchPoints: 5 }
-        ),
-        `${label} must disable SVG backdrop on iPadOS desktop-mode WebKit`
-      ).toBe(false);
-      expect(
-        runWithUa(
-          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-        ),
-        `${label} must allow SVG backdrop on desktop Chromium`
-      ).toBe(true);
-      expect(
-        runWithUa(
-          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-          { reducedTransparency: true }
-        ),
-        `${label} must respect prefers-reduced-transparency`
-      ).toBe(false);
-      expect(
-        runWithUa(
-          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-          { prefersContrast: true }
-        ),
-        `${label} must respect prefers-contrast: more`
-      ).toBe(false);
-      expect(
-        runWithUa(
-          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-          { forcedColors: true }
-        ),
-        `${label} must respect forced-colors: active`
-      ).toBe(false);
     }
+    expect(readRegistryText("glass.json").length).toBeLessThan(60_000);
 
     // Zero v9 ToneThemeKnobs leftovers in extensions.json and manifest.json
     expect(extensionsCode).not.toContain("ToneThemeKnobs");
@@ -382,7 +288,7 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
 
     const registryIndex = readRegistryJson<RegistryIndexDoc>("registry.json");
     expect(registryIndex.homepage).toBe("https://tonenote.chendahuang.com");
-    expect(registryIndex.items.length).toBeGreaterThanOrEqual(101);
+    expect(registryIndex.items.length).toBeGreaterThanOrEqual(100);
   });
 
   it("assigns modular installCommands in manifest.json for lightweight sub-packages", () => {
@@ -392,10 +298,7 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
     const expectedModularMap: ReadonlyArray<[string, string]> = [
       ["ToneGlass", "glass.json"],
       ["ToneProgressiveBlur", "glass.json"],
-      ["ToneLiquidLayer", "glass.json"],
-      ["ToneLiquidLens", "glass.json"],
-      ["ToneLiquidSurface", "glass.json"],
-      ["ToneLiquidActionButton", "glass.json"],
+      ["ToneActionButton", "glass.json"],
       ["ToneSlideToConfirm", "glass.json"],
       ["ToneAvatar", "avatar.json"],
       ["ToneEmptyState", "empty-state.json"],
@@ -473,9 +376,7 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
     const swift = readRegistryText("native/ToneTokens.swift");
     expect(swift).toContain("accessibilityReduceTransparency");
     expect(swift).toContain(".glassEffect");
-    expect(swift).toContain("public enum ToneLiquidPreset");
     expect(swift).toContain("public enum ToneGlassTier");
-    expect(swift).toContain("public struct ToneLiquidCanvasBackground");
     expect(swift).toContain("public struct ToneStageBackground");
     expect(swift).not.toContain("prismTop");
     expect(swift).toContain("public static let concentricDefault");
@@ -488,7 +389,6 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
     expect(compose).toContain("LocalToneColors");
     expect(compose).toContain("ToneTypography");
     expect(compose).toContain("toneGlassSurface");
-    expect(compose).toContain("enum class ToneLiquidPreset");
     expect(compose).toContain("enum class ToneGlassTier");
     expect(compose).toContain("fun Modifier.toneLiquidCanvas");
     expect(compose).toContain("fun Modifier.toneStageSurface");

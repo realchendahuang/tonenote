@@ -256,7 +256,7 @@ export interface CodePreviewCardProps {
   lang?: HighlightLanguage;
   align?: "center" | "start";
   minHeightClass?: string;
-  /** Optical subject rendered behind live WebGL2 glass demos on the quiet stage. */
+  /** Optical subject rendered behind live overlay glass demos on the quiet stage. */
   backdrop?: "none" | "grid" | "pills" | "pills-live";
   /** Vertical placement of children inside the stage (use "top" for dropdown/select popups). */
   verticalAlign?: "center" | "top";

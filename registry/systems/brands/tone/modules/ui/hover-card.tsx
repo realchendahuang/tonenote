@@ -4,7 +4,6 @@ import { PreviewCard as BasePreviewCard } from "@base-ui/react/preview-card";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { ToneGlassSurfaceContext } from "../glass";
-import { ToneLiquidLayer } from "../glass-liquid";
 import { useToneBasePortal } from "../portal";
 
 /**
@@ -82,7 +81,6 @@ export function ToneHoverCard({
                   className
                 )}
               >
-                <ToneLiquidLayer preset="dialog" />
                 <div className="relative z-10">
                   <ToneGlassSurfaceContext.Provider value={true}>
                     {children}

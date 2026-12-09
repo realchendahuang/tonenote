@@ -71,7 +71,7 @@ function ButtonDemo({ locale }: { locale: Locale }) {
 
   return (
     <div className="flex w-full max-w-xl flex-col items-center gap-7 py-2">
-      {/* Focal Clear WebGL2 Glass Button Directly Bending the 40px Optical Grid */}
+      {/* Focal Clear Overlay Glass Button on the 40px Optical Grid */}
       <ToneButton
         variant="glass"
         size="lg"
@@ -82,7 +82,7 @@ function ButtonDemo({ locale }: { locale: Locale }) {
         <span>{playing ? (isZh ? "暂停" : "Pause") : isZh ? "播放" : "Play"}</span>
       </ToneButton>
 
-      {/* Standard-Height Tinted & Clear WebGL2 Glass Variants */}
+      {/* Standard-Height Tinted & Clear Overlay Glass Variants */}
       <div className="flex flex-wrap items-center justify-center gap-2.5">
         <ToneButton variant="primary" className="h-10 rounded-full !bg-[#0088ff] px-5 !text-white">
           {isZh ? "钴蓝玻璃" : "Cobalt"}
@@ -246,7 +246,7 @@ function CardDemo({ locale }: { locale: Locale }) {
         <div className="mt-4 space-y-2.5">
           <div className="border-l-2 border-[#0a84ff] pl-2.5">
             <div className="truncate text-xs font-semibold text-[var(--tone-ink)]">
-              {isZh ? "WebGL2 光学内核" : "WebGL2 Optics"}
+              {isZh ? "浮层玻璃内核" : "Overlay Glass Core"}
             </div>
             <div className="truncate text-[11px] text-[var(--tone-ink-muted)]">
               Idle 0-rAF · 60fps
@@ -656,7 +656,7 @@ function InlineEditDemo({ locale }: { locale: Locale }) {
     isZh ? "空间设计系统 v12 规范" : "Spatial Design Spec v12"
   );
   const [summary, setSummary] = React.useState(
-    isZh ? "物理液态玻璃与中性画布规范" : "Liquid Glass optics and neutral canvas spec."
+    isZh ? "精工浮层玻璃与中性画布规范" : "Refined overlay glass and neutral canvas spec."
   );
 
   return (
@@ -764,8 +764,8 @@ function CarouselDemo({ locale }: { locale: Locale }) {
   const plates = [
     {
       code: "01",
-      tag: isZh ? "透明折射" : "Clear Optics",
-      title: isZh ? "WebGL2 0 模糊折弯边缘" : "WebGL2 0-Blur Refractive Bevels",
+      tag: isZh ? "透明浮层" : "Clear Overlay",
+      title: isZh ? "纯 CSS 0 模糊折弯边缘" : "Pure CSS 0-Blur Bevels",
       desc: isZh
         ? "透明玻璃按钮与触发器以 0 模糊直接折弯背后 40px 网格线与页面排版，零廉价雾霾。"
         : "Clear glass buttons & triggers bend crisp 40px lines and type at 0 blur with zero haze.",
@@ -964,14 +964,14 @@ export function Example() {
         name: "attached",
         type: "boolean",
         defaultValue: "true",
-        descriptionZh: "是否共享一整块连续 WebGL2 玻璃体与微线分隔。",
-        descriptionEn: "Share one continuous WebGL2 Liquid Glass body with hairline dividers.",
+        descriptionZh: "是否共享一整块连续浮层玻璃与微线分隔。",
+        descriptionEn: "Share one continuous overlay glass body with hairline dividers.",
       },
       {
         name: "variant",
         type: '"clear" | "tinted"',
         defaultValue: '"clear"',
-        descriptionZh: "连续玻璃体材质（透明折射或实色胶囊）。",
+        descriptionZh: "连续玻璃体材质（透明浮层或实色胶囊）。",
         descriptionEn: "Unified glass body material when attached.",
       },
       {
@@ -1076,9 +1076,9 @@ export function Example() {
         name: "variant",
         type: '"default" | "glass" | "subtle" | "outline"',
         defaultValue: '"default"',
-        descriptionZh: "default 为克制建筑素面卡；glass 启用 WebGL2 径向磨砂玻璃。",
+        descriptionZh: "default 为克制建筑素面卡；glass 启用纯 CSS 径向磨砂玻璃。",
         descriptionEn:
-          "Clean architectural panel by default; glass enables WebGL2 radial frosted glass.",
+          "Clean architectural panel by default; glass enables pure CSS radial frosted glass.",
       },
       {
         name: "elevated",

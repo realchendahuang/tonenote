@@ -1,21 +1,19 @@
 import {
-  GlassActionButton,
-  GlassCard,
-  GlassSlideToConfirm,
-  ToneLiquidSegmentedControl,
-} from "@registry/systems/brands/tone/modules/glass-liquid";
-import {
   ToneAccordion,
+  ToneActionButton,
   ToneButton,
   ToneButtonGroup,
+  ToneCard,
   ToneCheckbox,
   ToneDialog,
   ToneDialogAction,
   ToneDropdownMenu,
   ToneInput,
   TonePopover,
+  ToneSegmentedControl,
   ToneSelect,
   ToneSlider,
+  ToneSlideToConfirm,
   ToneSwitch,
   ToneToaster,
   toneToast,
@@ -88,51 +86,83 @@ function ButtonDemo({ locale }: { locale: Locale }) {
   return (
     <div className="relative isolate flex h-72 w-full max-w-xl items-center justify-center">
       <CenteredHairlineGrid />
-      <ToneButton
-        variant="glass"
-        size="lg"
-        swapKey={playing ? "pause" : "play"}
-        onClick={() => setPlaying((v) => !v)}
-        className="h-16 gap-2.5 px-8 text-[18px] font-semibold"
-      >
-        {playing ? (
-          <Pause className="size-5" strokeWidth={1.75} />
-        ) : (
-          <Play className="size-5" strokeWidth={1.75} />
-        )}
-        <span>{playing ? (isZh ? "暂停" : "Pause") : isZh ? "播放" : "Play"}</span>
-      </ToneButton>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <ToneButton
+          variant="primary"
+          size="lg"
+          swapKey={playing ? "pause" : "play"}
+          onClick={() => setPlaying((v) => !v)}
+          className="h-12 gap-2 px-6 text-[15px] font-semibold"
+        >
+          {playing ? (
+            <Pause className="size-4" strokeWidth={1.9} />
+          ) : (
+            <Play className="size-4" strokeWidth={1.9} />
+          )}
+          <span>{playing ? (isZh ? "暂停" : "Pause") : isZh ? "播放" : "Play"}</span>
+        </ToneButton>
+        <ToneButton
+          variant="accent"
+          size="lg"
+          onClick={() => setPlaying((v) => !v)}
+          className="h-12 px-6 text-[15px] font-semibold"
+        >
+          {isZh ? "立即发布" : "Publish"}
+        </ToneButton>
+        <ToneButton
+          variant="glass"
+          size="lg"
+          onClick={() => setPlaying((v) => !v)}
+          className="h-12 px-5 text-[15px] font-medium"
+        >
+          {isZh ? "浮层按钮" : "Overlay"}
+        </ToneButton>
+      </div>
     </div>
   );
 }
 
 /* ==========================================================================
- * 2. Merge — Gooey Droplet Async Action Button + Blue Distortion Wave
+ * 2. Merge — Async Action Button with Pending → Success Label Morph
  * ========================================================================== */
-
-const DEPLOY_WAVE_BLUE = ["#0b3fb8", "#0a6cff", "#5aa9ff", "#d6e9ff"] as const;
 
 function ActionButtonDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
-  const [run, setRun] = React.useState(0);
+  const [state, setState] = React.useState<"idle" | "pending" | "success">("idle");
+  const timersRef = React.useRef<number[]>([]);
+
+  React.useEffect(
+    () => () => {
+      for (const id of timersRef.current) window.clearTimeout(id);
+    },
+    []
+  );
+
+  const run = () => {
+    if (state === "pending") return;
+    setState("pending");
+    timersRef.current.push(
+      window.setTimeout(() => setState("success"), 1200),
+      window.setTimeout(() => setState("idle"), 2800)
+    );
+  };
 
   return (
     <div className="flex flex-col items-center gap-6">
-      <GlassActionButton
-        resetKey={run}
-        size="lg"
-        material="tinted"
-        className="bg-[#0a6cff] text-white"
+      <ToneActionButton
+        variant="primary"
+        state={state}
+        style={{ backgroundColor: "#0a6cff", color: "#ffffff" }}
+        className="h-12 gap-2 px-6 text-[15px] font-semibold"
         pendingLabel={isZh ? "正在部署" : "Deploying"}
         successLabel={isZh ? "已部署" : "Deployed"}
-        onAction={() => new Promise((r) => window.setTimeout(r, 1200))}
-        sweep={{ from: "center", colors: DEPLOY_WAVE_BLUE }}
+        onClick={run}
       >
         {isZh ? "部署到生产环境" : "Deploy to production"}
-      </GlassActionButton>
+      </ToneActionButton>
       <button
         type="button"
-        onClick={() => setRun((n) => n + 1)}
+        onClick={() => setState("idle")}
         className="flex cursor-pointer items-center gap-1.5 text-sm text-neutral-600 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
       >
         <RotateCcw className="size-3.5" strokeWidth={1.75} />
@@ -175,11 +205,11 @@ function TabsDemo({ locale }: { locale: Locale }) {
         </p>
         <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">{subtitle[range]}</p>
       </div>
-      <ToneLiquidSegmentedControl
-        aria-label={isZh ? "周期切换" : "Range"}
-        size="lg"
+      <ToneSegmentedControl
+        ariaLabel={isZh ? "周期切换" : "Range"}
+        size="md"
         value={range}
-        onValueChange={setRange}
+        onChange={setRange}
         options={[
           { value: "day", label: isZh ? "日" : "Day" },
           { value: "week", label: isZh ? "周" : "Week" },
@@ -245,18 +275,14 @@ function SlideToConfirmDemo({ locale }: { locale: Locale }) {
           >
             {isZh ? "稍后提醒" : "Snooze"}
           </button>
-          <GlassSlideToConfirm
+          <ToneSlideToConfirm
             size="lg"
             fill={false}
-            mirror
-            icon={<span className="size-4.5 rounded-[4px] bg-current" />}
-            fillClassName="bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
             successLabel={isZh ? "已关闭" : "Stopped"}
-            resetAfter={2400}
             onConfirm={() => {}}
           >
             {isZh ? "滑动关闭闹钟" : "Slide to stop"}
-          </GlassSlideToConfirm>
+          </ToneSlideToConfirm>
         </div>
       </div>
     </div>
@@ -349,7 +375,11 @@ function CardDemo({ locale }: { locale: Locale }) {
         <ColorPillRow shift={3} seconds={48} reverse />
       </div>
 
-      <GlassCard live className="flex size-44 flex-col justify-between p-4 text-left">
+      <ToneCard
+        variant="glass"
+        live
+        className="flex size-44 flex-col justify-between p-4 text-left"
+      >
         <div>
           <p className="flex items-center gap-1 text-[13px] font-semibold">
             <span>{isZh ? "上海" : "Tokyo"}</span>
@@ -364,9 +394,10 @@ function CardDemo({ locale }: { locale: Locale }) {
           <p>{isZh ? "晴朗" : "Clear"}</p>
           <p className="opacity-60">H:24° L:16°</p>
         </div>
-      </GlassCard>
+      </ToneCard>
 
-      <GlassCard
+      <ToneCard
+        variant="glass"
         live
         className="hidden h-44 w-64 flex-col justify-between p-5 text-left @min-[452px]:flex"
       >
@@ -396,7 +427,7 @@ function CardDemo({ locale }: { locale: Locale }) {
             </span>
           </li>
         </ul>
-      </GlassCard>
+      </ToneCard>
     </div>
   );
 }
@@ -693,16 +724,16 @@ function AccordionDemo({ locale }: { locale: Locale }) {
         items={[
           {
             id: "engine",
-            title: isZh ? "单一 WebGL2 渲染器" : "One WebGL2 context",
+            title: isZh ? "纯 CSS 精工浮层玻璃" : "Pure CSS overlay glass",
             content: isZh
-              ? "整个页面共享同一个 WebGL2 上下文，静止时完全停转，不会触发浏览器上下文上限。"
-              : "Every glass surface on the page shares one WebGL2 context and stops drawing at rest.",
+              ? "所有浮层只使用纯 CSS 毛玻璃，布局保持克制中性面，静止时零渲染开销。"
+              : "Every overlay is pure CSS frosted glass over restrained neutral panels, with zero draw cost at rest.",
           },
           {
             id: "fallback",
-            title: isZh ? "无 WebGL2 时如何降级？" : "What happens without WebGL2?",
+            title: isZh ? "无毛玻璃时如何降级？" : "What happens without blur?",
             content: isZh
-              ? "在不支持 WebGL2 或开启减少透明时自动保留干净的纯 CSS 外观，布局与可读性零损伤。"
+              ? "在不支持毛玻璃或开启减少透明时自动保留干净的实色降级，布局与可读性零损伤。"
               : "Every component keeps its crisp plain-CSS look automatically with zero blank boxes.",
           },
         ]}
@@ -729,12 +760,14 @@ function PopoverDemo({ locale }: { locale: Locale }) {
             className="h-12 gap-2 px-6 text-[15px] font-semibold"
           >
             <SlidersHorizontal className="size-4" strokeWidth={1.75} />
-            <span>{isZh ? "光学参数" : "Optics"}</span>
+            <span>{isZh ? "浮层玻璃" : "Overlay Glass"}</span>
           </ToneButton>
         }
       >
         <div className="w-52 p-1 text-sm">
-          <p className="font-medium text-[var(--tone-ink)]">{isZh ? "折射率 1.52" : "IOR 1.52"}</p>
+          <p className="font-medium text-[var(--tone-ink)]">
+            {isZh ? "磨砂浮层玻璃" : "Frosted overlay glass"}
+          </p>
         </div>
       </TonePopover>
     </div>
@@ -796,7 +829,7 @@ export const FLAGSHIP_LIQUID_DEMOS: Record<string, FlagshipDemoRecord> = {
   button: {
     Component: ButtonDemo,
     tempo: true,
-    source: `import { ToneButton } from '@/components/tone/ui/button'
+    source: `import { ToneButton } from '@/components/ui/button'
 import { Play, Pause } from 'lucide-react'
 import { useState } from 'react'
 
@@ -819,39 +852,41 @@ export function ClearGlassButtonDemo() {
   "liquid-action-button": {
     Component: ActionButtonDemo,
     tempo: true,
-    source: `import { GlassActionButton } from '@/components/tone/glass'
-
-const BLUE = ['#0b3fb8', '#0a6cff', '#5aa9ff', '#d6e9ff']
+    source: `import { ToneActionButton } from '@/components/ui/action-button'
+import { useState } from 'react'
 
 export function DeployActionDemo() {
+  const [state, setState] = useState<'idle' | 'pending' | 'success'>('idle')
+  const deploy = () => {
+    setState('pending')
+    setTimeout(() => setState('success'), 1200)
+  }
   return (
-    <GlassActionButton
-      size="lg"
-      material="tinted"
-      className="bg-[#0a6cff] text-white"
+    <ToneActionButton
+      variant="primary"
+      state={state}
       pendingLabel="Deploying"
       successLabel="Deployed"
-      onAction={() => new Promise((r) => setTimeout(r, 1200))}
-      sweep={{ from: 'center', colors: BLUE }}
+      onClick={deploy}
     >
       Deploy to production
-    </GlassActionButton>
+    </ToneActionButton>
   )
 }`,
   },
   tabs: {
     Component: TabsDemo,
-    source: `import { ToneLiquidSegmentedControl } from '@/components/tone/glass'
+    source: `import { ToneSegmentedControl } from '@/components/ui/segmented-control'
 import { useState } from 'react'
 
-export function TravellingLensTabsDemo() {
+export function RangeSegmentedDemo() {
   const [range, setRange] = useState<'day' | 'week' | 'month' | 'year'>('week')
   return (
-    <ToneLiquidSegmentedControl
-      aria-label="Range"
-      size="lg"
+    <ToneSegmentedControl
+      ariaLabel="Range"
+      size="md"
       value={range}
-      onValueChange={setRange}
+      onChange={setRange}
       options={[
         { value: 'day', label: 'Day' },
         { value: 'week', label: 'Week' },
@@ -864,30 +899,28 @@ export function TravellingLensTabsDemo() {
   },
   "slide-to-confirm": {
     Component: SlideToConfirmDemo,
-    source: `import { GlassSlideToConfirm } from '@/components/tone/glass'
+    source: `import { ToneSlideToConfirm } from '@/components/ui/slide-to-confirm'
 
 export function SlideToStopDemo() {
   return (
-    <GlassSlideToConfirm
+    <ToneSlideToConfirm
       size="lg"
       fill={false}
-      mirror
       successLabel="Stopped"
-      resetAfter={2400}
       onConfirm={() => {}}
     >
       Slide to stop
-    </GlassSlideToConfirm>
+    </ToneSlideToConfirm>
   )
 }`,
   },
   card: {
     Component: CardDemo,
-    source: `import { GlassCard } from '@/components/tone/glass'
+    source: `import { ToneCard } from '@/components/ui/card'
 
 export function FrostedRadialCardDemo() {
   return (
-    <GlassCard live className="flex size-44 flex-col justify-between p-4">
+    <ToneCard variant="glass" className="flex size-44 flex-col justify-between p-4">
       <div>
         <p className="text-[13px] font-semibold">Tokyo</p>
         <p className="mt-0.5 text-[44px] leading-none font-light">22°</p>
@@ -896,13 +929,13 @@ export function FrostedRadialCardDemo() {
         <p>Clear</p>
         <p className="opacity-60">H:24° L:16°</p>
       </div>
-    </GlassCard>
+    </ToneCard>
   )
 }`,
   },
   slider: {
     Component: SliderDemo,
-    source: `import { ToneSlider } from '@/components/tone/ui/slider'
+    source: `import { ToneSlider } from '@/components/ui/slider'
 import { useState } from 'react'
 
 export function BrightnessSliderDemo() {
@@ -922,7 +955,7 @@ export function BrightnessSliderDemo() {
   },
   switch: {
     Component: SwitchDemo,
-    source: `import { ToneSwitch } from '@/components/tone/ui/switch'
+    source: `import { ToneSwitch } from '@/components/ui/switch'
 import { useState } from 'react'
 
 export function NotificationsSwitchDemo() {
@@ -939,7 +972,7 @@ export function NotificationsSwitchDemo() {
   },
   checkbox: {
     Component: CheckboxDemo,
-    source: `import { ToneCheckbox } from '@/components/tone/ui/checkbox'
+    source: `import { ToneCheckbox } from '@/components/ui/checkbox'
 import { useState } from 'react'
 
 export function GlassCheckboxDemo() {
@@ -950,7 +983,7 @@ export function GlassCheckboxDemo() {
   select: {
     Component: SelectDemo,
     tempo: true,
-    source: `import { ToneSelect } from '@/components/tone/ui/select'
+    source: `import { ToneSelect } from '@/components/ui/select'
 import { useState } from 'react'
 
 export function DeliverySelectDemo() {
@@ -972,8 +1005,8 @@ export function DeliverySelectDemo() {
   "button-group": {
     Component: ButtonGroupDemo,
     tempo: true,
-    source: `import { ToneButton } from '@/components/tone/ui/button'
-import { ToneButtonGroup } from '@/components/tone/ui/button-group'
+    source: `import { ToneButton } from '@/components/ui/button'
+import { ToneButtonGroup } from '@/components/ui/button-group'
 
 export function GlassToolbarDemo() {
   return (
@@ -986,9 +1019,9 @@ export function GlassToolbarDemo() {
   },
   dialog: {
     Component: DialogDemo,
-    source: `import { ToneButton } from '@/components/tone/ui/button'
-import { ToneDialog, ToneDialogAction } from '@/components/tone/ui/dialog'
-import { ToneInput } from '@/components/tone/ui/input'
+    source: `import { ToneButton } from '@/components/ui/button'
+import { ToneDialog, ToneDialogAction } from '@/components/ui/dialog'
+import { ToneInput } from '@/components/ui/input'
 import { useState } from 'react'
 
 export function RenameBoardDialogDemo() {
@@ -1018,8 +1051,8 @@ export function RenameBoardDialogDemo() {
   },
   toaster: {
     Component: ToasterDemo,
-    source: `import { ToneButton } from '@/components/tone/ui/button'
-import { ToneToaster, toneToast } from '@/components/tone/ui/toaster'
+    source: `import { ToneButton } from '@/components/ui/button'
+import { ToneToaster, toneToast } from '@/components/ui/toaster'
 
 export function ToastDemo() {
   return (
@@ -1038,7 +1071,7 @@ export function ToastDemo() {
   },
   input: {
     Component: InputDemo,
-    source: `import { ToneInput } from '@/components/tone/ui/input'
+    source: `import { ToneInput } from '@/components/ui/input'
 
 export function GlassInputDemo() {
   return <ToneInput surface="glass" placeholder="Type to bend the grid…" className="rounded-full" />
@@ -1046,15 +1079,15 @@ export function GlassInputDemo() {
   },
   accordion: {
     Component: AccordionDemo,
-    source: `import { ToneAccordion } from '@/components/tone/ui/accordion'
+    source: `import { ToneAccordion } from '@/components/ui/accordion'
 
 export function GlassAccordionDemo() {
   return (
     <ToneAccordion
       defaultValue={['engine']}
       items={[
-        { value: 'engine', title: 'One WebGL2 context', content: 'Stops drawing at rest.' },
-        { value: 'fallback', title: 'CSS fallback', content: 'Plain CSS look without WebGL2.' },
+        { value: 'engine', title: 'Pure CSS overlay glass', content: 'Zero draw cost at rest.' },
+        { value: 'fallback', title: 'Solid fallback', content: 'Plain solid look without blur.' },
       ]}
     />
   )
@@ -1063,8 +1096,8 @@ export function GlassAccordionDemo() {
   popover: {
     Component: PopoverDemo,
     tempo: true,
-    source: `import { ToneButton } from '@/components/tone/ui/button'
-import { TonePopover } from '@/components/tone/ui/popover'
+    source: `import { ToneButton } from '@/components/ui/button'
+import { TonePopover } from '@/components/ui/popover'
 
 export function GlassPopoverDemo() {
   return (
@@ -1077,8 +1110,8 @@ export function GlassPopoverDemo() {
   "dropdown-menu": {
     Component: DropdownMenuDemo,
     tempo: true,
-    source: `import { ToneButton } from '@/components/tone/ui/button'
-import { ToneDropdownMenu } from '@/components/tone/ui/dropdown-menu'
+    source: `import { ToneButton } from '@/components/ui/button'
+import { ToneDropdownMenu } from '@/components/ui/dropdown-menu'
 
 export function GlassMenuDemo() {
   return (

@@ -80,65 +80,95 @@ interface DynamicPolishReview {
 
 const DOC_PAGES: ReadonlyArray<DocPage> = [
   {
-    id: "optics-pipeline",
+    id: "squircle-tokens",
     sectionZh: "图形内核",
     sectionEn: "Graphics Core",
-    navTitleZh: "折射着色管线",
-    navTitleEn: "Refraction Pass",
-    titleZh: "空间渲染引擎与折射着色管线",
-    titleEn: "Spatial Rendering & Refraction Pipeline",
+    navTitleZh: "连续圆角几何",
+    navTitleEn: "Squircle Geometry",
+    titleZh: "Apple G² 连续圆角与 Flexoki 主题引擎",
+    titleEn: "Apple G² Squircle & Flexoki Theme Engine",
     updatedZh: "14 分钟前",
     updatedEn: "14m ago",
     statusZh: "已审定",
     statusEn: "Approved",
     leadZh:
-      "为了在 120Hz 交互视口中以零抖动呈现真实的凸面玻璃边缘弯折，渲染管线将几何位移贴图与色散拆分前置至高斯柔化之前，确保光线棱边锐利通透。",
+      "Tone UI 不再手写圆角与色值：连续圆角由 getAppleSquirclePath 按 Apple G² 几何生成，主题由 deriveToneOklchTheme 从单份 Flexoki 基色派生，任意尺寸与任意品牌色都保持同一套曲率与色相家族。",
     leadEn:
-      "To render physically plausible convex glass bevels at 120Hz without shimmer, the pipeline runs SDF refraction and chromatic dispersion strictly before subtle blur.",
+      "Tone UI stops hand-writing radii and hex values: corners come from getAppleSquirclePath using Apple G² geometry, and themes derive from one Flexoki base via deriveToneOklchTheme, holding one curvature and hue family at any size.",
     sections: [
       {
-        id: "sdf-bevel",
-        headingZh: "超椭圆 SDF 边缘法线采样",
-        headingEn: "Squircle SDF Normal Sampling",
+        id: "squircle-path",
+        headingZh: "Apple G² 连续曲率路径",
+        headingEn: "Continuous-Curvature Squircle Path",
         paragraphsZh: [
-          "相比传统圆角矩形在切点处出现二阶导数跳变，L4 超椭圆有向距离场（SDF）在角部保持连续曲率变化，使镜面高光沿边缘平滑滑行而无折角断层。",
-          "位图编码将法线 X/Y 分量映射到 R/G 通道（128 为零偏移中心），并通过 64 阶 Snell 折射查找表缓存相同宽高比与圆角尺寸，实测单帧查表耗时低于 0.08ms。",
+          "CSS border-radius 在直边与圆角的切点处曲率从 0 直接跳到 1/r，肉眼可见折角；Apple G² 连续圆角用两段三次贝塞尔把曲率过渡铺开，中间以一段圆弧收口，高光沿边缘匀速滑行。",
+          "getAppleSquirclePath 接收 width / height / cornerRadius / cornerSmoothing（默认 0.6，等同 CALayerCornerCurve.continuous），输出可直接写入 SVG path 的 d 属性；同一套 {a, b, c, d, p} 参数镜像覆盖四角，任意尺寸下边缘偏差小于 0.02px。",
         ],
         paragraphsEn: [
-          "Unlike circular rounded rects whose curvature jumps discontinuously at tangency points, an L4 squircle SDF maintains smooth curvature so specular highlights glide evenly.",
-          "Normals encode X/Y displacement into R/G channels centered at 128 using a 64-entry Snell LUT cached by geometry key, keeping per-frame map lookup under 0.08ms.",
+          "CSS border-radius jumps curvature from 0 to 1/r at the tangency point, leaving a visible kink; Apple's G² corner spreads that transition over two cubic segments plus an arc so highlights glide evenly along the edge.",
+          "getAppleSquirclePath takes width/height/cornerRadius/cornerSmoothing (0.6 by default, matching CALayerCornerCurve.continuous) and returns a path d string; the same {a, b, c, d, p} offsets mirror across all four corners with sub-0.02px deviation at any size.",
         ],
       },
       {
-        id: "dispersion-order",
-        headingZh: "三通道色散与混合管线次序",
-        headingEn: "RGB Dispersion & Filter Ordering",
+        id: "oklch-derivation",
+        headingZh: "Flexoki 基色到 OKLCH 语义 Token",
+        headingEn: "Flexoki Base to OKLCH Semantic Tokens",
         paragraphsZh: [
-          "光学失真最常见的工程错误是先对底层背景执行大半径模糊再套用位移贴图——模糊后的像素丢失高频轮廓，导致棱边弯折肉眼几乎不可辨。",
-          "正确次序应对锐利源图执行红/绿/蓝三通道微错位位移（±1.2px ~ ±2.4px），再于边缘叠合轻度高斯柔化与 45° 双弧 Fresnel 镜面高光。",
+          "最容易漂移的做法是给亮/暗主题各写一份十六进制色表——两套色值数周内就会分叉，对比度门禁也失去共同参照。Tone UI 只保留一份 Flexoki 基色，其余色阶全部由 deriveToneOklchTheme 在 OKLCH 空间派生。",
+          "派生次序固定为：基色 → 中性 canvas → 语义 ink / border → 状态色（success / warning / risk）。每层只动 L 与 C、锁定 H，因此换品牌色时整套 Token 仍在同一色相家族，WCAG 对比度稳定落在 AA 基线之上。",
         ],
         paragraphsEn: [
-          "The most common refraction pitfall is applying heavy blur prior to displacement—pre-blurred pixels lose crisp edges, flattening the lens bevel.",
-          "Displacing sharp source pixels across R/G/B channels (±1.2px to ±2.4px) before light Gaussian softening preserves crisp prismatic refraction.",
+          "Maintaining a hex table per theme is the fastest way to drift: the two palettes diverge within weeks and the contrast gate loses its shared reference. Tone UI keeps one Flexoki base and derives every ramp with deriveToneOklchTheme in OKLCH space.",
+          "Derivation order is fixed: base → neutral canvas → semantic ink/border → status colors. Each layer shifts only L and C while H stays locked, so a brand swap keeps one hue family and WCAG contrast above the AA baseline.",
         ],
       },
     ],
-    reviewOriginalZh: "所有浮层统一先做 24px 模糊再叠加 80% 白色背景，保证文字绝对清晰。",
+    reviewOriginalZh: "亮色与暗色主题各维护一份十六进制色值表，圆角统一写死 border-radius: 16px。",
     reviewProposedZh:
-      "按通透档位解耦底色与折射参数：先对锐利底层执行 Snell 位移与微色散，再叠加 34%–44% 清透底色与自适应极性文字。",
+      "只维护一份 Flexoki 基色，由 deriveToneOklchTheme 在 OKLCH 空间派生双主题语义 Token；圆角改用 getAppleSquirclePath，cornerSmoothing 固定 0.6。",
     reviewOriginalEn:
-      "Apply 24px blur first and stack an 80% opaque white fill on every floating layer.",
+      "Keep a separate hex table for light and dark, and hardcode border-radius: 16px everywhere.",
     reviewProposedEn:
-      "Run Snell displacement and micro-dispersion on sharp source pixels before pairing a 34%–44% translucent tint with adaptive polarity ink.",
-    reviewRationaleZh: "彻底避免发闷奶白遮罩，让折射与色散在亮/暗双极肉眼可辨。",
+      "Keep one Flexoki base, derive both themes in OKLCH via deriveToneOklchTheme, and swap border-radius for getAppleSquirclePath at 0.6 smoothing.",
+    reviewRationaleZh:
+      "主题维护收敛为一次基色变更，双主题对比度同源可复算；圆角在任意尺寸下曲率连续，无折角断层。",
     reviewRationaleEn:
-      "Eliminates milky flat surfaces and restores visible bevel optics in both light and dark modes.",
-    codeFile: "src/optics/snell-pass.ts",
-    code: `export function evaluateSnellOffset(distIn: number, bezel: number, ior = 1.52): number {
-  const ratio = Math.min(1, Math.max(0, distIn / bezel));
-  const theta1 = Math.atan(Math.pow(1 - ratio, 3) / Math.pow(Math.max(1e-4, 1 - Math.pow(1 - ratio, 4)), 0.75));
-  const theta2 = Math.asin(Math.max(-0.999, Math.min(0.999, Math.sin(theta1) / ior)));
-  return Math.tan(theta1 - theta2);
+      "Theme work collapses to one base-color change with a single recomputable contrast gate; corners stay curvature-continuous at every size.",
+    codeFile: "src/tone/squircle.ts",
+    code: `function fmt(n: number): string {
+  return Number(n.toFixed(3)).toString();
+}
+
+export function getAppleSquirclePath({
+  width,
+  height,
+  cornerRadius,
+  cornerSmoothing = 0.6,
+}: SquirclePathOptions): string {
+  const r = Math.min(cornerRadius, Math.min(width, height) / 2);
+  const p = (1 + cornerSmoothing) * r;
+  const arc = 90 * (1 - cornerSmoothing);
+  const arcSection = Math.sin((arc / 2) * (Math.PI / 180)) * r * Math.SQRT2;
+  const c =
+    r * Math.tan(((90 - arc) / 4) * (Math.PI / 180)) * Math.cos((45 * cornerSmoothing * Math.PI) / 180);
+  const d = c * Math.tan((45 * cornerSmoothing * Math.PI) / 180);
+  const b = (p - arcSection - c - d) / 3;
+  const a = 2 * b;
+
+  // Top-right corner; the other three mirror the same {a, b, c, d, p} offsets.
+  return [
+    "M " + fmt(p) + " 0",
+    "L " + fmt(width - p) + " 0",
+    "C " +
+      fmt(width - p + a) + " 0 " +
+      fmt(width - p + a + b) + " 0 " +
+      fmt(width - p + a + b + c) + " " + fmt(d),
+    "A " + fmt(r) + " " + fmt(r) + " 0 0 1 " + fmt(width - d) + " " + fmt(p - a - b - c),
+    "C " +
+      fmt(width) + " " + fmt(p - a - b) + " " +
+      fmt(width) + " " + fmt(p - a) + " " +
+      fmt(width) + " " + fmt(p),
+  ].join(" ");
 }`,
   },
   {
@@ -196,7 +226,7 @@ const DOC_PAGES: ReadonlyArray<DocPage> = [
     reviewRationaleEn:
       "Cuts wire bandwidth by 94% under 1k-peer load and converges 30-minute offline edits in 48ms.",
     codeFile: "src/sync/crdt-channel.ts",
-    code: `export const syncChannel = createCrdtChannel("doc:optics-v4", {
+    code: `export const syncChannel = createCrdtChannel("doc:tone-v4", {
   coalesceMs: 120,
   snapshotEveryOps: 2048,
   offlineStore: "indexeddb",
@@ -293,8 +323,8 @@ function DocsShowcaseInner({ locale }: { locale: Locale }) {
   >([
     {
       id: "c-1",
-      docId: "optics-pipeline",
-      quote: "将几何位移贴图与色散拆分前置至高斯柔化之前，确保光线棱边锐利通透",
+      docId: "squircle-tokens",
+      quote: "以 getAppleSquirclePath 生成连续曲率圆角，替代 CSS border-radius 的切点折角",
       author: "林知夏",
       time: "10m",
     },
@@ -427,7 +457,7 @@ function DocsShowcaseInner({ locale }: { locale: Locale }) {
             <div className="flex items-center gap-2">
               <ToneMark className="h-5 w-5" />
               <span className="text-xs font-semibold tracking-[-0.015em]">
-                {isZh ? "Lumen 研发文档" : "Lumen Engineering"}
+                {isZh ? "Tone 研发文档" : "Tone Engineering"}
               </span>
             </div>
             <ToneBadge tone="secondary">RFC</ToneBadge>

@@ -15,7 +15,6 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
 import { ToneGlassSurfaceContext } from "../glass";
-import { ToneLiquidLayer } from "../glass-liquid";
 import { TONE_ICON_STROKE } from "../icons";
 import { TONE_EASE_OUT, TONE_REDUCED_TRANSITION, TONE_SPRING_FLUID } from "../motion-tokens";
 import {
@@ -260,7 +259,6 @@ export function ToneLightbox({
                 data-tone-glass-host=""
                 className="tone-glass-lens tone-glass-btn tone-glass-interactive tone-focus relative inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-visible rounded-full border text-[var(--tone-ink)]"
               >
-                <ToneLiquidLayer preset="clear" allowNested={true} />
                 <X size={16} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </button>
             </div>
@@ -288,7 +286,6 @@ export function ToneLightbox({
                     data-tone-glass-host=""
                     className="tone-glass-lens tone-glass-btn tone-glass-interactive tone-focus relative inline-flex h-10 w-10 cursor-pointer items-center justify-center overflow-visible rounded-full border text-[var(--tone-ink)]"
                   >
-                    <ToneLiquidLayer preset="clear" allowNested={true} />
                     <ChevronLeft size={18} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
                 </div>
@@ -361,7 +358,6 @@ export function ToneLightbox({
                     data-tone-glass-host=""
                     className="tone-glass-lens tone-glass-btn tone-glass-interactive tone-focus relative inline-flex h-10 w-10 cursor-pointer items-center justify-center overflow-visible rounded-full border text-[var(--tone-ink)]"
                   >
-                    <ToneLiquidLayer preset="clear" allowNested={true} />
                     <ChevronRight size={18} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
                 </div>
@@ -381,7 +377,6 @@ export function ToneLightbox({
                   data-tone-glass-surface="true"
                   className="tone-glass-floating relative inline-flex items-center gap-0.5 overflow-visible rounded-full border px-2 py-1 text-[var(--tone-ink)]"
                 >
-                  <ToneLiquidLayer preset="pill" allowNested={true} />
                   {hasMultiple && (
                     <>
                       <button

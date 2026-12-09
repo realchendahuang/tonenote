@@ -43,9 +43,9 @@ import {
   ToneCopyButton,
   ToneDialog,
   ToneFloatingBar,
+  ToneGlass,
   ToneInput,
   ToneKbd,
-  ToneLiquidSurface,
   TonePopover,
   ToneRollingNumber,
   ToneSegmentedControl,
@@ -595,10 +595,9 @@ export function ToneSplitPane({
                 : "bottom-3 left-1/2 -translate-x-1/2"
           )}
         >
-          <ToneLiquidSurface
+          <ToneGlass
             preset="clear"
             interactive
-            cursorLight
             data-tone-glass-skip=""
             className="pointer-events-auto inline-flex items-center"
           >
@@ -615,7 +614,7 @@ export function ToneSplitPane({
               )}
               <span>{restoreLabel}</span>
             </button>
-          </ToneLiquidSurface>
+          </ToneGlass>
         </div>
       )}
     </div>

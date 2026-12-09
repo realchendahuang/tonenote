@@ -107,8 +107,6 @@ import {
   ToneIcon,
   ToneInput,
   ToneKbd,
-  ToneLiquidLayer,
-  ToneLiquidSurface,
   type ToneLocale,
   TonePopover,
   TonePortal,
@@ -662,10 +660,9 @@ export function ToneSplitPane({
                 : "bottom-3 left-1/2 -translate-x-1/2"
           )}
         >
-          <ToneLiquidSurface
+          <ToneGlass
             preset="clear"
             interactive
-            cursorLight
             data-tone-glass-skip=""
             className="pointer-events-auto inline-flex items-center"
           >
@@ -682,7 +679,7 @@ export function ToneSplitPane({
               )}
               <span>{restoreLabel}</span>
             </button>
-          </ToneLiquidSurface>
+          </ToneGlass>
         </div>
       )}
     </div>
@@ -10972,14 +10969,14 @@ export function ToneArtifactCanvas({
       {/* Top Toolbar */}
       {surface === "glass" ? (
         <div className="border-b border-[var(--tone-border)] p-1.5">
-          <ToneLiquidSurface
+          <ToneGlass
             preset="pill"
             interactive={!reduced}
             data-tone-glass-skip=""
             className="rounded-[18px]"
           >
             {toolbarContent}
-          </ToneLiquidSurface>
+          </ToneGlass>
         </div>
       ) : (
         <div className="border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
@@ -11534,10 +11531,9 @@ export function ToneChatThread({
             transition={reduced ? { duration: 0.08 } : TONE_SPRING_SNAPPY}
             className="pointer-events-none absolute inset-x-0 bottom-3.5 z-10 flex justify-center px-4"
           >
-            <ToneLiquidSurface
+            <ToneGlass
               preset="clear"
               interactive={!reduced}
-              cursorLight={!reduced}
               data-tone-glass-skip=""
               className="pointer-events-auto"
             >
@@ -11562,7 +11558,7 @@ export function ToneChatThread({
                 <span>{isZh ? "回到底部" : "Jump to latest"}</span>
                 <ArrowDown size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </button>
-            </ToneLiquidSurface>
+            </ToneGlass>
           </motion.div>
         )}
       </AnimatePresence>
@@ -12235,7 +12231,6 @@ export function ToneContextTray({
   className = "",
 }: ToneContextTrayProps) {
   const isZh = useToneLocale(localeProp) === "zh";
-  const reduced = useReducedMotion();
   const [filter, setFilter] = React.useState<"all" | ToneContextItemCategory>("all");
 
   const categoryLabels: Record<ToneContextItemCategory, string> = {
@@ -12573,14 +12568,14 @@ export function ToneContextTray({
 
   if (surface === "glass") {
     return (
-      <ToneLiquidSurface
+      <ToneGlass
         preset="dialog"
         data-tone-glass-skip=""
         data-tone-context-tray="true"
         className={toneCn("rounded-[24px]", className)}
       >
         <div className="overflow-hidden rounded-[24px]">{trayInner}</div>
-      </ToneLiquidSurface>
+      </ToneGlass>
     );
   }
 
@@ -13278,7 +13273,6 @@ export function ToneMobileHeader({
   locale,
   className = "",
 }: ToneMobileHeaderProps) {
-  const reduced = useReducedMotion();
   const contextLocale = useToneLocale();
   const isZh = (locale ?? contextLocale) === "zh";
   const resolvedBackLabel = backLabel ?? (isZh ? "返回" : "Back");
@@ -13299,14 +13293,6 @@ export function ToneMobileHeader({
           data-tone-glass-skip=""
           className="tone-focus tone-tap-highlight-none tone-pressable relative inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-visible rounded-full text-[var(--tone-ink)]"
         >
-          <ToneLiquidLayer
-            preset="pill"
-            tone={glassTone}
-            frost={frost}
-            swell={!reduced}
-            cursorLight={!reduced}
-            allowNested
-          />
           <span className="relative z-10 inline-flex items-center justify-center">
             <ChevronLeft size={16} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
           </span>
@@ -13317,14 +13303,6 @@ export function ToneMobileHeader({
 
     const titlePillInner = (
       <>
-        <ToneLiquidLayer
-          preset="pill"
-          tone={glassTone}
-          frost={frost}
-          swell={Boolean(onTitleClick) && !reduced}
-          cursorLight={Boolean(onTitleClick) && !reduced}
-          allowNested
-        />
         <span className="relative z-10 flex min-w-0 items-center gap-1.5">
           <span
             style={{ fontSize: "var(--tone-text-sm)" }}
@@ -13663,12 +13641,6 @@ export function ToneBottomTabBar({
             }}
             className="tone-glass-floating pointer-events-auto relative w-full max-w-[380px] overflow-visible rounded-[var(--tone-radius-pill)] border p-1.5"
           >
-            <ToneLiquidLayer
-              preset="pill"
-              tone={glassTone}
-              frost={frost !== undefined ? frost / 100 : undefined}
-              cursorLight={!reduced}
-            />
             <ToneGlassSurfaceContext.Provider value={true}>
               <div
                 role="tablist"
@@ -14731,6 +14703,10 @@ export function ToneFloatingDock({
   locale,
   className = "",
 }: ToneFloatingDockProps) {
+  // Optical layer removed — optical props stay on the public API but are inert.
+  void frost;
+  void glassTone;
+
   const dockId = React.useId();
   const contextLocale = useToneLocale();
   const isZh = (locale ?? contextLocale) === "zh";
@@ -14809,14 +14785,6 @@ export function ToneFloatingDock({
           aria-label={resolvedAriaLabel}
           className="tone-glass-floating relative inline-flex max-w-full items-center gap-1 overflow-visible rounded-[var(--tone-radius-pill)] border p-1.5"
         >
-          <ToneLiquidLayer
-            preset={variant === "clear" ? "clear" : "pill"}
-            tone={glassTone}
-            frost={frost !== undefined ? frost / 100 : undefined}
-            swell={false}
-            pull={false}
-            cursorLight={!reduced}
-          />
           <ToneGlassSurfaceContext.Provider value={true}>
             <div
               role="tablist"
@@ -14913,14 +14881,6 @@ export function ToneFloatingDock({
               data-tone-glass-skip=""
               className="tone-glass-floating relative inline-flex h-[50px] items-center overflow-visible rounded-[var(--tone-radius-pill)] border p-1.5"
             >
-              <ToneLiquidLayer
-                preset={variant === "clear" ? "clear" : "pill"}
-                tone={glassTone}
-                frost={frost !== undefined ? frost / 100 : undefined}
-                swell={!reduced && !searchOpen}
-                pull={!reduced && !searchOpen}
-                cursorLight={!reduced}
-              />
               <ToneGlassSurfaceContext.Provider value={true}>
                 <div className="relative z-10 flex items-center">
               <AnimatePresence mode="wait" initial={false}>
@@ -15833,15 +15793,15 @@ export function ToneFluidTray({
 
   const surfaceShell =
     effectiveSurface === "glass" ? (
-      <ToneLiquidSurface
+      <ToneGlass
         preset="dialog"
         tone={glassTone}
-        frost={frost !== undefined ? frost / 100 : undefined}
+        frost={frost}
         data-tone-glass-skip=""
         className={toneCn("w-full rounded-[32px]", className)}
       >
         <div className="overflow-hidden rounded-[32px]">{innerBody}</div>
-      </ToneLiquidSurface>
+      </ToneGlass>
     ) : (
       <div
         data-tone-surface="solid"
@@ -16265,11 +16225,10 @@ export function ToneDynamicPill({
             className
           )}
         >
-          <ToneLiquidSurface
+          <ToneGlass
             preset="pill"
             interactive={!reduced}
-            cursorLight={!reduced}
-            frost={frost !== undefined ? frost / 100 : undefined}
+            frost={frost}
             tone={glassTone}
             data-tone-glass-skip=""
             className={toneCn(
@@ -16546,7 +16505,7 @@ export function ToneDynamicPill({
               )}
             </AnimatePresence>
             </div>
-          </ToneLiquidSurface>
+          </ToneGlass>
         </motion.div>
       )}
     </AnimatePresence>
@@ -16849,11 +16808,10 @@ export function ToneSelectionToolbar({
             data-tone-glass-skip=""
             className="z-[var(--tone-z-popover)]"
           >
-            <ToneLiquidSurface
+            <ToneGlass
               preset="pill"
               interactive={!reduced}
-              cursorLight={!reduced}
-              frost={frost !== undefined ? frost / 100 : undefined}
+              frost={frost}
               tone={glassTone}
               data-tone-glass-skip=""
               className="flex items-center gap-0.5 rounded-[var(--tone-radius-pill)] px-1.5 py-1"
@@ -16998,7 +16956,7 @@ export function ToneSelectionToolbar({
                   </motion.div>
                 )}
               </AnimatePresence>
-            </ToneLiquidSurface>
+            </ToneGlass>
           </motion.div>
         )}
       </AnimatePresence>
@@ -18855,13 +18813,13 @@ export function ToneSlashMenu({
 
   if (surface === "glass") {
     return (
-      <ToneLiquidSurface
+      <ToneGlass
         preset="dialog"
         data-tone-glass-skip=""
         className={toneCn("w-full max-w-[380px] rounded-[24px]", className)}
       >
         <div className="overflow-hidden rounded-[24px]">{body}</div>
-      </ToneLiquidSurface>
+      </ToneGlass>
     );
   }
 

@@ -18,8 +18,8 @@ import {
   TONE_ICON_STROKE,
   TONE_SPRING_FLUID,
   TONE_SPRING_SNAPPY,
+  ToneGlass,
   ToneGlassSurfaceContext,
-  ToneLiquidSurface,
   TonePortal,
   isImeComposing,
   toneCn,
@@ -284,15 +284,15 @@ export function ToneFluidTray({
 
   const surfaceShell =
     effectiveSurface === "glass" ? (
-      <ToneLiquidSurface
+      <ToneGlass
         preset="dialog"
         tone={glassTone}
-        frost={frost !== undefined ? frost / 100 : undefined}
+        frost={frost}
         data-tone-glass-skip=""
         className={toneCn("w-full rounded-[32px]", className)}
       >
         <div className="overflow-hidden rounded-[32px]">{innerBody}</div>
-      </ToneLiquidSurface>
+      </ToneGlass>
     ) : (
       <div
         data-tone-surface="solid"
@@ -716,11 +716,10 @@ export function ToneDynamicPill({
             className
           )}
         >
-          <ToneLiquidSurface
+          <ToneGlass
             preset="pill"
             interactive={!reduced}
-            cursorLight={!reduced}
-            frost={frost !== undefined ? frost / 100 : undefined}
+            frost={frost}
             tone={glassTone}
             data-tone-glass-skip=""
             className={toneCn(
@@ -997,7 +996,7 @@ export function ToneDynamicPill({
               )}
             </AnimatePresence>
             </div>
-          </ToneLiquidSurface>
+          </ToneGlass>
         </motion.div>
       )}
     </AnimatePresence>
@@ -1300,11 +1299,10 @@ export function ToneSelectionToolbar({
             data-tone-glass-skip=""
             className="z-[var(--tone-z-popover)]"
           >
-            <ToneLiquidSurface
+            <ToneGlass
               preset="pill"
               interactive={!reduced}
-              cursorLight={!reduced}
-              frost={frost !== undefined ? frost / 100 : undefined}
+              frost={frost}
               tone={glassTone}
               data-tone-glass-skip=""
               className="flex items-center gap-0.5 rounded-[var(--tone-radius-pill)] px-1.5 py-1"
@@ -1449,7 +1447,7 @@ export function ToneSelectionToolbar({
                   </motion.div>
                 )}
               </AnimatePresence>
-            </ToneLiquidSurface>
+            </ToneGlass>
           </motion.div>
         )}
       </AnimatePresence>

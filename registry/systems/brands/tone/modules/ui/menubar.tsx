@@ -5,7 +5,6 @@ import { Menubar as BaseMenubar } from "@base-ui/react/menubar";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { ToneGlassSurfaceContext } from "../glass";
-import { ToneLiquidLayer } from "../glass-liquid";
 import { useToneBasePortal } from "../portal";
 import { renderToneBaseMenuItems, type ToneDropdownMenuItem } from "./dropdown-menu";
 
@@ -85,7 +84,6 @@ export function ToneMenubar({
                     style={{ fontFamily: "var(--tone-font-sans)" }}
                     className="tone-glass-floating tone-popup-motion relative min-w-[192px] overflow-visible rounded-[22px] border p-1.5 outline-none"
                   >
-                    <ToneLiquidLayer preset="dialog" />
                     <div className="relative z-10">
                       <ToneGlassSurfaceContext.Provider value={true}>
                         {renderToneBaseMenuItems(menu.items, portal)}

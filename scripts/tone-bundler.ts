@@ -4,7 +4,6 @@ import ts from "typescript";
 
 export type ToneModularSliceName =
   | "glass"
-  | "glass-liquid"
   | "avatar"
   | "empty-state"
   | "icons"
@@ -70,150 +69,13 @@ interface BundleOptions {
   trailer?: string;
 }
 
-/** Directory (under `modules/`) holding the kit vendored from bilalgursen/liquid-glass. */
-const LIQUID_GLASS_VENDOR_DIR = "liquid-glass";
-
-/**
- * The MIT notice of the vendored kit. It travels with every bundle that inlines the kit
- * (`primitives.tsx` and `glass.json`), because the per-file headers do not survive bundling.
- */
-const LIQUID_GLASS_ATTRIBUTION = `/* ==========================================================================
- * Includes code vendored from bilalgursen/liquid-glass (MIT License).
- * Upstream: https://github.com/bilalgursen/liquid-glass
- *
- * MIT License
- *
- * Copyright (c) 2026 Bilal Abdullah Gürşen
- *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- * SOFTWARE.
- * ========================================================================== */`;
-
-function resolveModuleFile(modulesDir: string, stem: string): string | null {
-  for (const ext of [".ts", ".tsx", ".mts", ".cts"]) {
-    if (existsSync(join(modulesDir, `${stem}${ext}`))) return `${stem}${ext}`;
-  }
-  return null;
-}
-
-/**
- * Every `liquid-glass/**` module reachable from the Tone adapters, dependencies first.
- * The kit is inlined into a single scope, so the order has to respect the imports, and a
- * file nobody imports stays out of the bundle.
- */
-function resolveVendoredLiquidGlassEntries(modulesDir: string): BundleModuleEntry[] {
-  const roots = [
-    "liquid-engine.ts",
-    "liquid-snapshot.ts",
-    "liquid-sweep.ts",
-    "glass-controls.tsx",
-    "glass.tsx",
-    "glass-liquid.tsx",
-  ].filter((file) => existsSync(join(modulesDir, file)));
-
-  const depsOf = new Map<string, string[]>();
-  const visit = (relFile: string): void => {
-    if (depsOf.has(relFile)) return;
-    depsOf.set(relFile, []);
-    const source = readFileSync(join(modulesDir, relFile), "utf-8");
-    const sf = ts.createSourceFile(
-      relFile,
-      source,
-      ts.ScriptTarget.Latest,
-      true,
-      relFile.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS
-    );
-    const collectDynamicImports = (node: ts.Node) => {
-      if (
-        ts.isCallExpression(node) &&
-        node.expression.kind === ts.SyntaxKind.ImportKeyword &&
-        node.arguments.length === 1 &&
-        ts.isStringLiteral(node.arguments[0]!)
-      ) {
-        const spec = node.arguments[0]!.text;
-        if (spec.startsWith(".")) {
-          const stem = resolveLocalModuleStem(relFile, spec);
-          if (stem && stem.startsWith(`${LIQUID_GLASS_VENDOR_DIR}/`)) {
-            const target = resolveModuleFile(modulesDir, stem);
-            if (target) {
-              depsOf.get(relFile)?.push(target);
-              visit(target);
-            }
-          }
-        }
-      }
-      ts.forEachChild(node, collectDynamicImports);
-    };
-    for (const stmt of sf.statements) {
-      const spec =
-        ts.isImportDeclaration(stmt) && ts.isStringLiteral(stmt.moduleSpecifier)
-          ? stmt.moduleSpecifier.text
-          : ts.isExportDeclaration(stmt) &&
-              stmt.moduleSpecifier &&
-              ts.isStringLiteral(stmt.moduleSpecifier)
-            ? stmt.moduleSpecifier.text
-            : null;
-      if (spec && spec.startsWith(".")) {
-        const stem = resolveLocalModuleStem(relFile, spec);
-        if (stem && stem.startsWith(`${LIQUID_GLASS_VENDOR_DIR}/`)) {
-          const target = resolveModuleFile(modulesDir, stem);
-          if (!target) {
-            throw new Error(
-              `[tone-bundler] ${relFile} imports "${spec}", which does not exist under modules/${LIQUID_GLASS_VENDOR_DIR}`
-            );
-          }
-          depsOf.get(relFile)?.push(target);
-          visit(target);
-        }
-      }
-      collectDynamicImports(stmt);
-    }
-  };
-  for (const root of roots) visit(root);
-
-  const ordered: string[] = [];
-  const state = new Map<string, "visiting" | "done">();
-  const emit = (file: string, stack: string[]): void => {
-    const seen = state.get(file);
-    if (seen === "done") return;
-    if (seen === "visiting") {
-      throw new Error(
-        `[tone-bundler] circular import inside the vendored kit: ${[...stack, file].join(" -> ")}`
-      );
-    }
-    state.set(file, "visiting");
-    for (const dep of depsOf.get(file) ?? []) emit(dep, [...stack, file]);
-    state.set(file, "done");
-    if (file.startsWith(`${LIQUID_GLASS_VENDOR_DIR}/`)) ordered.push(file);
-  };
-  for (const root of roots) emit(root, []);
-
-  return ordered.map((file) => ({ file, stripExports: true }));
-}
+const LIQUID_GLASS_VENDOR_DIR = "__removed_liquid_glass__";
 
 const PRIMITIVES_CORE_PREFIX: ReadonlyArray<BundleModuleEntry> = [
   { file: "cn.ts" },
   { file: "format.ts" },
   { file: "motion-tokens.ts" },
-  { file: "liquid-snapshot.ts", stripExports: true },
-  { file: "liquid-engine.ts", stripExports: true },
   { file: "glass.tsx" },
-  { file: "glass-liquid.tsx" },
   { file: "icons.tsx" },
   { file: "avatar.tsx" },
   { file: "empty-state.tsx" },
@@ -323,12 +185,6 @@ function isPrimitiveSubmoduleImport(specifier: string): boolean {
     specifier === "./format" ||
     specifier === "./motion-tokens" ||
     specifier === "./glass" ||
-    specifier === "./glass-liquid" ||
-    specifier === "./liquid-engine" ||
-    specifier === "./liquid-snapshot" ||
-    specifier === "./liquid-sweep" ||
-    specifier === "./glass-controls" ||
-    specifier.startsWith("./liquid-glass/") ||
     specifier === "./icons" ||
     specifier === "./avatar" ||
     specifier === "./empty-state" ||
@@ -394,24 +250,8 @@ function resolvePrimitivesModuleEntries(modulesDir: string): BundleModuleEntry[]
     visit(name);
   }
 
-  const corePrefix: BundleModuleEntry[] = [];
-  for (const entry of PRIMITIVES_CORE_PREFIX) {
-    if (entry.file === "liquid-snapshot.ts") {
-      corePrefix.push(...resolveVendoredLiquidGlassEntries(modulesDir));
-    }
-    corePrefix.push(entry);
-    if (entry.file === "liquid-engine.ts") {
-      if (existsSync(join(modulesDir, "liquid-sweep.ts"))) {
-        corePrefix.push({ file: "liquid-sweep.ts", stripExports: true });
-      }
-      if (existsSync(join(modulesDir, "glass-controls.tsx"))) {
-        corePrefix.push({ file: "glass-controls.tsx" });
-      }
-    }
-  }
-
   return [
-    ...corePrefix,
+    ...PRIMITIVES_CORE_PREFIX,
     ...orderedUiNames.map((name) => ({ file: `ui/${name}.tsx` })),
     ...PRIMITIVES_CORE_SUFFIX,
   ];
@@ -1361,12 +1201,7 @@ export function assembleTonePrimitives(
   return bundleToneModules({
     modulesDir,
     entries: resolvePrimitivesModuleEntries(modulesDir),
-    headerComment: [
-      options.includeShowcaseDefault ? ASSEMBLED_FILE_BANNER : undefined,
-      LIQUID_GLASS_ATTRIBUTION,
-    ]
-      .filter(Boolean)
-      .join("\n"),
+    headerComment: options.includeShowcaseDefault ? ASSEMBLED_FILE_BANNER : undefined,
     trailer: options.includeShowcaseDefault ? SHOWCASE_DEFAULT_EXPORT_TRAILER : undefined,
   });
 }
@@ -1412,11 +1247,6 @@ function buildPrimitiveSymbolToRegistryItemMap(modulesDir: string): Map<string, 
   registerFile("format.ts", "format");
   registerFile("motion-tokens.ts", "motion");
   registerFile("glass.tsx", "glass");
-  registerFile("liquid-snapshot.ts", "glass");
-  registerFile("liquid-engine.ts", "glass");
-  registerFile("liquid-sweep.ts", "glass");
-  registerFile("glass-controls.tsx", "glass");
-  registerFile("glass-liquid.tsx", "glass");
   registerFile("icons.tsx", "icons");
   registerFile("avatar.tsx", "avatar");
   registerFile("empty-state.tsx", "empty-state");
@@ -1445,7 +1275,6 @@ function collectSliceAtomicDependencies(
 
   const knownSlices = new Set<string>([
     "glass",
-    "glass-liquid",
     "avatar",
     "empty-state",
     "icons",
@@ -1485,15 +1314,7 @@ function collectSliceAtomicDependencies(
       atomicItems.add("format");
     } else if (spec === "./motion-tokens") {
       atomicItems.add("motion");
-    } else if (
-      spec === "./glass" ||
-      spec === "./glass-liquid" ||
-      spec === "./liquid-engine" ||
-      spec === "./liquid-snapshot" ||
-      spec === "./liquid-sweep" ||
-      spec === "./glass-controls" ||
-      spec.startsWith("./liquid-glass/")
-    ) {
+    } else if (spec === "./glass") {
       atomicItems.add("glass");
     } else if (spec.startsWith("./ui/")) {
       const uiName = spec.slice(5).replace(/\.(?:tsx?|mts|cts)$/, "");
@@ -1533,43 +1354,17 @@ export function buildToneModularSlicesFromModules(
   const baseUrl = `${canonicalOrigin}/r/tone`;
   const symbolMap = buildPrimitiveSymbolToRegistryItemMap(modulesDir);
 
-  const glassEntries: BundleModuleEntry[] = [
-    { file: "cn.ts", stripExports: true },
-    ...resolveVendoredLiquidGlassEntries(modulesDir),
-    { file: "liquid-snapshot.ts", stripExports: true },
-    { file: "liquid-engine.ts", stripExports: true },
-  ];
-  if (existsSync(join(modulesDir, "liquid-sweep.ts"))) {
-    glassEntries.push({ file: "liquid-sweep.ts", stripExports: true });
-  }
-  if (existsSync(join(modulesDir, "glass-controls.tsx"))) {
-    glassEntries.push({ file: "glass-controls.tsx" });
-  }
-  glassEntries.push({ file: "glass.tsx" }, { file: "glass-liquid.tsx" });
-
   const glassContent = bundleToneModules({
     modulesDir,
-    entries: glassEntries,
-    headerComment: LIQUID_GLASS_ATTRIBUTION,
+    entries: [{ file: "cn.ts", stripExports: true }, { file: "glass.tsx" }],
     rewriteImport(specifier) {
-      if (
-        specifier === "./cn" ||
-        specifier === "./liquid-snapshot" ||
-        specifier === "./liquid-engine" ||
-        specifier === "./liquid-sweep" ||
-        specifier === "./glass-controls" ||
-        specifier === "./glass" ||
-        specifier === "./glass-liquid"
-      ) {
+      if (specifier === "./cn" || specifier === "./glass") {
         return null;
       }
       return undefined;
     },
   });
   const glassDependencies = collectExternalPackageDeps(glassContent, "glass.tsx");
-
-  const glassLiquidContent =
-    '"use client";\n\n// Compatibility re-export: Tone UI unifies CSS + WebGL2 Liquid Glass inside ./glass.\nexport * from "./glass";\n';
 
   const avatarContent = bundleToneModules({
     modulesDir,
@@ -1749,9 +1544,9 @@ function useToneLocale(locale?: ToneLocale): ToneLocale {
 
   return {
     glass: {
-      title: "Tone UI Physical WebGL2 Liquid Glass Optical Engine",
+      title: "Tone UI Pure CSS Refined Glass & Tactile Surfaces",
       description:
-        "Unified cross-browser singleton WebGL2 Liquid Glass engine (Idle 0-rAF, subtle cursorLight, MIRROR edge color reflection, press GLOW, rubber-band PULL, opt-in COHESION, underdamped liquid springs, 0.12 optical dispersion) with calibrated presets (clear 0-blur bevels, card 3px radial bend, dialog 10px frostMix 0.89, tinted, pill), full-screen optical sweep & page gather waves (toneSweepPage, toneGatherPage, toneLeanPage, tonePullPage), ToneLiquidPopup, domed WebGL2 ToneLiquidCheckbox / useToneLiquidCap, ToneSlideToConfirm (incl. 384x96 monochrome fill=false hero), ToneLiquidActionButton, ToneLiquidSlider, ToneLiquidSwitch, ToneLiquidLens, and ToneGlass.",
+        "Zero-WebGL pure CSS translucent glass primitives (ToneGlass, ToneGlassPill, ToneProgressiveBlur, ToneScrollHeader, ToneGlassSwap, ToneGlassReveal, ToneSpatialStage, ToneSpatialPin, ToneSlideToConfirm, ToneActionButton) using native browser backdrop-filter, calibrated 1px specular rims, and solid accessibility fallback.",
       layer: "L2",
       type: "registry:ui",
       path: "components/tone/glass.tsx",
@@ -1760,19 +1555,6 @@ function useToneLocale(locale?: ToneLocale): ToneLocale {
       registryDependencies: [`${baseUrl}/base.json`],
       atomicRegistryDependencies: [`${baseUrl}/base.json`],
       content: glassContent,
-    },
-    "glass-liquid": {
-      title: "Tone UI Liquid Glass Compatibility Re-Export",
-      description:
-        "Lightweight compatibility re-export pointing to the unified Tone UI Liquid Glass foundation (glass.json), keeping legacy glass-liquid.json installs seamless without duplicating the WebGL2 engine.",
-      layer: "L2",
-      type: "registry:ui",
-      path: "components/tone/glass-liquid.tsx",
-      target: "src/components/tone/glass-liquid.tsx",
-      dependencies: [],
-      registryDependencies: [`${baseUrl}/base.json`, `${baseUrl}/glass.json`],
-      atomicRegistryDependencies: [`${baseUrl}/base.json`, `${baseUrl}/glass.json`],
-      content: glassLiquidContent,
     },
     avatar: {
       title: "Tone UI Architectural SVG Avatar",
@@ -2527,20 +2309,9 @@ export function buildToneUiComponentItems(
       } else if (spec === "../motion-tokens") {
         rewritten = "@/lib/tone-motion";
         regDeps.add(`${baseUrl}/motion.json`);
-      } else if (
-        spec === "../glass" ||
-        spec === "../glass-liquid" ||
-        spec === "../liquid-engine" ||
-        spec === "../liquid-snapshot" ||
-        spec === "../liquid-sweep" ||
-        spec === "../glass-controls"
-      ) {
+      } else if (spec === "../glass") {
         rewritten = "@/components/tone/glass";
         regDeps.add(`${baseUrl}/glass.json`);
-      } else if (spec.startsWith("../liquid-glass/")) {
-        throw new Error(
-          `[tone-bundler] modules/ui/${name}.tsx must not import "${spec}": a ui/* registry item may only reach the vendored kit through ../glass-controls, which is bundled into glass.json.`
-        );
       } else if (spec === "../icons") {
         rewritten = "@/components/tone/icons";
         regDeps.add(`${baseUrl}/icons.json`);

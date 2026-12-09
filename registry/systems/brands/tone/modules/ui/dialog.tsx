@@ -7,7 +7,6 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { triggerToneSound } from "../format";
 import { ToneGlassSurfaceContext } from "../glass";
-import { ToneLiquidLayer } from "../glass-liquid";
 import {
   TONE_Z_MODAL_BASE,
   TonePortal,
@@ -453,7 +452,6 @@ export function ToneDialog({
                 className
               )}
             >
-              {!isSolid && <ToneLiquidLayer preset="dialog" />}
               {panelBody}
             </div>
           </div>
@@ -520,7 +518,6 @@ export function ToneDialog({
                     className
                   )}
                 >
-                  {!isSolid && <ToneLiquidLayer preset="dialog" />}
                   {panelBody}
                 </AlertDialog.Popup>
               </AlertDialog.Viewport>
@@ -592,7 +589,6 @@ export function ToneDialog({
                   className
                 )}
               >
-                {!isSolid && <ToneLiquidLayer preset="dialog" />}
                 {panelBody}
               </BaseDialog.Popup>
             </BaseDialog.Viewport>

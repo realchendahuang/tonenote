@@ -7,7 +7,6 @@ import { toneCn } from "./cn";
 import { ToneEmptyState } from "./empty-state";
 import { isToneSoundEnabled, setToneSoundEnabled, type ToneLocale, type ToneSoundKind, type ToneSoundOptions, triggerToneSound } from "./format";
 import { ToneGlassSurfaceContext, useToneGlassContext } from "./glass";
-import { ToneLiquidLayer } from "./glass-liquid";
 import { TONE_ICON_STROKE, ToneIconCheck, ToneIconSend } from "./icons";
 import { TONE_EASE_DRAWER, TONE_EASE_OUT, TONE_REDUCED_TRANSITION, TONE_SPRING_GENTLE, TONE_SPRING_SNAPPY, TONE_SPRING_TACTILE } from "./motion-tokens";
 import { isImeComposing, TonePortal, useDialogA11y, useIsomorphicLayoutEffect, useReducedMotion, useToneIsMobile, useToneLocale } from "./portal";
@@ -768,11 +767,6 @@ export function ToneStatefulButton({
         className
       )}
     >
-      <ToneLiquidLayer
-        preset={variant === "primary" || isFloatingSecondary ? "tinted" : "clear"}
-        disabled={status === "loading"}
-        allowNested={true}
-      />
       <AnimatePresence mode="popLayout" initial={false}>
         {status === "loading" && (
           <motion.span
@@ -986,7 +980,6 @@ export function ToneMorphCard({
                 transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_GENTLE}
                 className={`tone-glass-floating relative w-full ${maxWidthClass} overflow-visible rounded-[38px] border text-[var(--tone-ink)] outline-none`}
               >
-                <ToneLiquidLayer preset="dialog" />
                 <div className="relative z-10 overflow-hidden rounded-[inherit]">
                   <ToneGlassSurfaceContext.Provider value={true}>
                     <div className="flex items-start justify-between gap-3 border-b border-[var(--tone-border)] px-6 pt-5 pb-4">
@@ -1096,7 +1089,6 @@ export function ToneFloatingBar({
             data-tone-glass-surface="true"
             className="tone-floating-bar tone-glass-floating relative inline-flex flex-wrap items-center gap-2 overflow-visible rounded-full border px-3 py-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink)]"
           >
-            <ToneLiquidLayer preset="pill" allowNested={true} />
             <ToneGlassSurfaceContext.Provider value={true}>
               {count !== undefined && (
                 <span className="inline-flex items-center gap-1.5 pr-1 font-medium text-[var(--tone-ink)]">
@@ -2683,7 +2675,6 @@ export function TonePromptComposer({
         className
       )}
     >
-      <ToneLiquidLayer preset="card" allowNested={true} />
       <ToneGlassSurfaceContext.Provider value={true}>
       {/* Floating / Slash Command & @ Mention Completion Menu */}
       <AnimatePresence>
@@ -2713,7 +2704,6 @@ export function TonePromptComposer({
               data-tone-glass-preset="dialog"
               className="tone-glass-floating relative overflow-visible rounded-[22px] border"
             >
-              <ToneLiquidLayer preset="dialog" />
               <div className="tone-scrollbar relative z-10 max-h-56 overflow-y-auto rounded-[inherit] p-1.5">
             <div className="px-2 py-1 text-[length:var(--tone-text-2xs)] font-semibold tracking-[0.04em] text-[var(--tone-ink-faint)] uppercase">
               {activeTrigger.kind === "slash"

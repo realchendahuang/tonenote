@@ -107,7 +107,7 @@ const MCP_TOOLS = [
   {
     name: "get_design_tokens",
     description:
-      "Fetch design tokens for ANY of ToneNote's 212 system packs in CSS custom properties ('css'), Tailwind CSS v4 ('tailwind-v4'), shadcn/ui ('shadcn'), W3C DTCG 2025.10 ('dtcg'), Figma Variables native JSON ('figma'), or universal cross-platform native exports ('swiftui', 'compose', 'miniprogram').",
+      "Fetch design tokens for Tone UI in CSS custom properties ('css'), Tailwind CSS v4 ('tailwind-v4'), shadcn/ui ('shadcn'), W3C DTCG 2025.10 ('dtcg'), Figma Variables native JSON ('figma'), or cross-platform native exports ('swiftui', 'compose', 'miniprogram').",
     inputSchema: {
       type: "object",
       required: ["slug"],
@@ -176,7 +176,7 @@ const MCP_TOOLS = [
   {
     name: "recommend_design_system",
     description:
-      "Score all 212 ToneNote design systems against a product or aesthetic brief (English or Chinese) and return Top-N ranked recommendations with rationale, swatches, shadcn install command, native token URLs, and SKILL.md URL.",
+      "Recommend the best Tone UI configuration and component kit for a product or aesthetic brief (English or Chinese).",
     inputSchema: {
       type: "object",
       required: ["brief"],
@@ -289,8 +289,7 @@ const MCP_STATIC_RESOURCES = [
   {
     uri: "tonenote://systems",
     name: "ToneNote Design Systems Catalog",
-    description:
-      "Complete catalog of all 212 Brand References and Style Themes with metadata, clusters, swatches, and pack endpoints.",
+    description: "Complete Tone UI system metadata, swatches, and pack endpoints.",
     mimeType: "application/json",
   },
   ...RESOURCE_PACK_FILES.map((entry) => ({
@@ -306,7 +305,7 @@ const MCP_RESOURCE_TEMPLATES = [
     uriTemplate: "tonenote://packs/{slug}/{file}",
     name: "ToneNote Context Pack File",
     description:
-      "Read any core context pack file (SKILL.md, DESIGN.md, tokens.css, tailwind-v4.css, shadcn-theme.css, tokens.json, figma-variables.json, pack.json) for any of the 212 slugs.",
+      "Read any core Tone UI context pack file (SKILL.md, DESIGN.md, tokens.css, tailwind-v4.css, shadcn-theme.css, tokens.json, figma-variables.json, pack.json).",
     mimeType: "text/plain",
   },
 ] as const;
@@ -342,7 +341,7 @@ const MCP_PROMPTS = [
   {
     name: "migrate-to-tone-ui",
     description:
-      "Step-by-step migration workflow to adopt Tone UI v12.0 (Zinc solid paper × neutral Liquid Glass with dispersionPx=0, @base-ui/react primitives, Geist Variable + Geist Mono Variable typography, monochrome primary CTAs, and modular shadcn v3 registry slices).",
+      "Step-by-step migration workflow to adopt Tone UI (architectural neutral canvas, pure CSS refined glass overlays, tactile spring physics, OKLCH custom brand theming, @base-ui/react primitives, Geist + Tone CJK Sans typography, and lightweight modular shadcn v3 registry slices).",
     arguments: [
       {
         name: "stack",
@@ -1646,7 +1645,7 @@ Execution steps:
    \`npx shadcn@latest add ${origin}/r/tone/base.json ${origin}/r/tone/primitives.json\`
    (Optional modular slices: \`glass.json\`, \`avatar.json\`, \`empty-state.json\`, \`icons.json\`, \`charts.json\`, \`ai.json\`, \`mobile.json\`, \`fluid.json\`, \`editorial.json\`, \`ai-stream.json\`, \`data-grid.json\`, \`blocks.json\`; native token & glass bridges: \`${origin}/r/tone/native/{ToneTokens.swift,ToneTheme.kt,tone.wxss}\`).
 3. Use \`search_components({ slug: "tone", query })\` and \`get_component_spec({ slug: "tone", name })\` to map legacy UI components to Tone UI primitives without bloating context.
-4. Enforce Tone UI v12.0 invariants: Zinc solid paper for content (#ffffff / #09090b), monochrome inverted primary CTAs, neutral optical Liquid Glass for floating controls (dispersionPx=0 by default, optional optical="refraction", data-tone-surface="solid" fallback), \`@base-ui/react\` primitives, Geist Variable + Geist Mono Variable (ss09 slashed zero) + Tone CJK Sans typography, 1.5px optical icons, and zero \`transition-all\`.
+4. Enforce Tone UI invariants: Radix Sand warm-neutral canvas (#fdfdfc / #111110) with 90/9/1 color restraint, Flexoki 600/400 calibrated ink accents (or WCAG-verified OKLCH derivation), monochrome primary CTAs, Apple G² continuous squircle corners (--tone-corner-shape: superellipse(1.68)) + concentric radii, Shadow-Border & dark 1px top specular catchlights, pure CSS refined glass strictly on floating overlays (zero WebGL2, data-tone-surface="solid" fallback), \`@base-ui/react\` primitives, Geist Variable + Tone CJK Sans (400/500/600 weights, 15px body, zero serif UI / Cal Sans), 1.5–1.75px optical icons, zero explanatory filler subtitles, and zero \`transition-all\`.
 5. Run \`audit_ui_compliance({ slug: "tone", css, code })\` on migrated styles and components.`,
           },
         },
@@ -1822,7 +1821,7 @@ async function handleSingleRpc(
   }
 
   return {
-    httpStatus: 404,
+    httpStatus: 200,
     body: jsonRpcError(id, -32601, `Method not found: ${method}`),
   };
 }
@@ -1833,7 +1832,7 @@ mcpRouter.get("/", (c) => {
   const origin = resolveAllowedOrigin(new URL(c.req.url));
   return c.json(
     {
-      name: "ToneNote Remote MCP Server",
+      name: "Tone UI Remote MCP Server",
       version: MCP_SERVER_VERSION,
       transport: "streamable-http",
       protocolVersion: MCP_PROTOCOL_VERSION,
@@ -1845,11 +1844,11 @@ mcpRouter.get("/", (c) => {
       },
       tools: MCP_TOOLS.map((t) => ({ name: t.name, description: t.description })),
       resources: [
-        { uri: "tonenote://systems", description: "Complete 212-system catalog JSON" },
+        { uri: "tonenote://systems", description: "Tone UI system catalog JSON" },
         {
           uriTemplate: "tonenote://packs/{slug}/{file}",
           description:
-            "Per-system context pack files (SKILL.md, DESIGN.md, tokens.css, tailwind-v4.css, shadcn-theme.css, tokens.json, figma-variables.json, pack.json)",
+            "Tone UI context pack files (SKILL.md, DESIGN.md, tokens.css, tailwind-v4.css, shadcn-theme.css, tokens.json, figma-variables.json, pack.json)",
         },
       ],
       prompts: MCP_PROMPTS.map((p) => ({ name: p.name, description: p.description })),
@@ -1875,6 +1874,13 @@ mcpRouter.post("/", async (c) => {
   if (Array.isArray(rawPayload)) {
     if (rawPayload.length === 0) {
       return c.json(jsonRpcError(null, -32600, "Invalid Request: empty batch"), 400, headers);
+    }
+    if (rawPayload.length > 25) {
+      return c.json(
+        jsonRpcError(null, -32600, "Invalid Request: batch size exceeds limit of 25"),
+        400,
+        headers
+      );
     }
     const outcomes = await Promise.all(rawPayload.map((item) => handleSingleRpc(c, origin, item)));
     const responses = outcomes

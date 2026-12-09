@@ -1,7 +1,7 @@
 import * as React from "react";
 
 /**
- * Backdrops for the live WebGL2 demos.
+ * Backdrops for the live overlay glass demos.
  *
  * The glass bends whatever the DOM snapshot engine can read: flat colour and plain
  * DOM (shapes, lines, text). A gradient, a mask, an image or an SVG is invisible to

@@ -4,7 +4,6 @@ import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { triggerToneSound } from "../format";
-import { ToneLiquidLens } from "../glass-liquid";
 import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { triggerToneHaptic, useReducedMotion } from "../portal";
 
@@ -146,12 +145,14 @@ export function ToneSegmentedControl<T extends string>({
           />
         )}
         {active && (
-          <span
+          <motion.span
+            layoutId={`${segId}-active`}
+            transition={springTx}
             data-glass-highlight=""
             data-tone-glass-highlight=""
             aria-hidden="true"
             className={toneCn(
-              "pointer-events-none absolute inset-0 transition-opacity duration-100 [[data-glass-moving]_&]:opacity-0 [[data-tone-lens-moving='true']_&]:opacity-0",
+              "pointer-events-none absolute inset-0",
               isSolid
                 ? toneCn(
                     "bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]",
@@ -187,7 +188,6 @@ export function ToneSegmentedControl<T extends string>({
           className
         )}
       >
-        <ToneLiquidLens value={value} disabled={reduced} />
         {tabButtons}
       </div>
     </LayoutGroup>

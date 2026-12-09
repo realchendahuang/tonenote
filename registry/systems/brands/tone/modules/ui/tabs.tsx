@@ -5,7 +5,6 @@ import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { triggerToneSound } from "../format";
-import { ToneLiquidLens } from "../glass-liquid";
 import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { triggerToneHaptic, useReducedMotion } from "../portal";
 
@@ -230,7 +229,6 @@ export function ToneTabs<T extends string>({
             className
           )}
         >
-          {!isVertical && <ToneLiquidLens value={value ?? ""} disabled={reduced} />}
           {items.map((item) => {
             const active = item.value === value;
             const hovered = hoveredVal === item.value && !active && !item.disabled;
@@ -265,12 +263,14 @@ export function ToneTabs<T extends string>({
                   />
                 )}
                 {active && (
-                  <span
+                  <motion.span
+                    layoutId={`${tabId}-active`}
+                    transition={springTx}
                     data-glass-highlight=""
                     data-tone-glass-highlight=""
                     aria-hidden="true"
                     className={toneCn(
-                      "pointer-events-none absolute inset-0 transition-opacity duration-100 [[data-glass-moving]_&]:opacity-0 [[data-tone-lens-moving='true']_&]:opacity-0",
+                      "pointer-events-none absolute inset-0",
                       isSolid
                         ? "bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]"
                         : "tone-glass-pill-active bg-white dark:bg-neutral-700",

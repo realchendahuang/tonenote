@@ -5,7 +5,6 @@ import { X } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { ToneGlassSurfaceContext } from "../glass";
-import { ToneLiquidPopup } from "../glass-liquid";
 import { TONE_ICON_STROKE } from "../icons";
 import { resolveBaseUiButtonTrigger, useToneBasePortal, useToneLocale } from "../portal";
 
@@ -144,7 +143,6 @@ export function TonePopover({
                   className
                 )}
               >
-                {!isSolid && <ToneLiquidPopup mode="morph" />}
                 <div className="relative z-10">
                   <ToneGlassSurfaceContext.Provider value={!isSolid}>
                     {(title || showClose) && (

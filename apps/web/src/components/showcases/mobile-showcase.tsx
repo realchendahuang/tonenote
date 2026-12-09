@@ -268,8 +268,8 @@ function AppleMapsVectorBackdrop({ isDark, zoom }: { isDark: boolean; zoom: numb
         roadMajor: "#ffffff",
         roadCasing: "#d4d4d8",
         routeHalo: "#ffffff",
-        routeLine: "#0b7fff",
-        beaconOuter: "#0b7fff",
+        routeLine: "var(--tone-accent)",
+        beaconOuter: "var(--tone-accent)",
       };
 
   return (
@@ -353,7 +353,7 @@ function AppleMapsVectorBackdrop({ isDark, zoom }: { isDark: boolean; zoom: numb
           <path d="M-12 336L376 314" strokeWidth="6" />
         </g>
 
-        {/* Single Functional Accent (#0b7fff) Walking Route Polyline */}
+        {/* Single Functional Accent (var(--tone-accent)) Walking Route Polyline */}
         <path
           d="M126 512C142 438 176 392 194 334C210 284 188 242 214 192"
           stroke={palette.routeHalo}
@@ -686,7 +686,7 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
                       rounded="pill"
                       className="flex items-center justify-between px-3.5 py-2 text-xs font-medium"
                     >
-                      <span>{isZh ? "实时折射透镜" : "Live Refraction Lens"}</span>
+                      <span>{isZh ? "实时浮层玻璃" : "Live Overlay Glass"}</span>
                       <span className="tone-tabular font-mono text-[11px]">{frost}%</span>
                     </ToneGlass>
                   </div>
@@ -790,7 +790,7 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
                       style={{
                         backgroundColor: isDark ? "#13161e" : "#18181b",
                         backgroundImage:
-                          "radial-gradient(circle at 85% 20%, rgba(11,127,255,0.28), transparent 62%)",
+                          "radial-gradient(circle at 85% 20%, rgba(188,82,21,0.28), transparent 62%)",
                       }}
                       className="relative flex flex-col justify-between overflow-hidden rounded-[var(--tone-radius-xl)] border border-white/10 p-3 text-white shadow-[var(--tone-shadow-xs)]"
                     >
@@ -999,7 +999,7 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
             actions={[
               {
                 id: "scroll",
-                label: isZh ? "演示滚动折射" : "Demo Scroll Refraction",
+                label: isZh ? "演示滚动浮层玻璃" : "Demo Scroll Overlay Glass",
                 icon: <ArrowDownUp size={16} />,
                 onSelect: handleAutoScrollOptics,
               },

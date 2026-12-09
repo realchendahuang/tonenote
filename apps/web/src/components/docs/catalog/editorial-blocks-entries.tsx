@@ -204,12 +204,12 @@ function AnnotationThreadDemo({ locale }: { locale: Locale }) {
     {
       id: "t-1",
       quote: isZh
-        ? "按钮、滑块、开关与弹窗使用真实 WebGL2 物理光学渲染，页面面板保持克制素面。"
-        : "Buttons, sliders, switches & dialogs render in physical WebGL2 glass over plain architectural panels.",
+        ? "按钮、滑块、开关与弹窗使用纯 CSS 精工浮层玻璃，页面面板保持克制中性面。"
+        : "Buttons, sliders, switches & dialogs use pure CSS refined overlay glass over restrained neutral panels.",
       status: "open",
       suggestion: isZh
-        ? '控件与浮层默认使用 WebGL2 物理液态玻璃（静止 0-rAF），并保留 data-tone-surface="solid" 无障碍实色降级。'
-        : 'Controls and overlays use physical WebGL2 Liquid Glass (Idle 0-rAF) with data-tone-surface="solid" accessibility fallback.',
+        ? '控件与浮层默认使用纯 CSS 精工浮层玻璃，并保留 data-tone-surface="solid" 无障碍实色降级。'
+        : 'Controls and overlays use pure CSS refined overlay glass with data-tone-surface="solid" accessibility fallback.',
       comments: [
         {
           id: "c-1",
@@ -335,7 +335,7 @@ function BookmarkCardDemo({ locale }: { locale: Locale }) {
         domain="tonenote.chendahuang.com"
         description={
           isZh
-            ? "WebGL2 物理液态玻璃引擎、建筑级中性画布、Geist + Tone CJK 排印与完整无障碍降级。"
+            ? "纯 CSS 精工浮层玻璃、建筑级中性画布、Geist + Tone CJK 排印与完整无障碍降级。"
             : "4-tier Liquid Glass architecture, spatial canvas, Geist + Tone CJK baselines & 4 optical clarity stops."
         }
         meta={isZh ? "规格文档 · MIT" : "Specification · MIT"}
@@ -579,7 +579,7 @@ export function Example() {
                       <div className="text-[11px] font-medium text-[var(--tone-ink)]">
                         --tone-accent
                       </div>
-                      <div className="text-[10px] text-[var(--tone-ink-muted)]">#0B7FFF</div>
+                      <div className="text-[10px] text-[var(--tone-ink-muted)]">#BC5215</div>
                     </div>
                     <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3">
                       <div className="mb-2 h-6 w-full rounded bg-[var(--tone-primary)]" />
@@ -905,7 +905,7 @@ export function Example() {
         name: "surface",
         type: '"glass" | "solid"',
         defaultValue: '"glass"',
-        descriptionZh: "默认 WebGL2 径向磨砂玻璃浮层，支持无障碍实色降级。",
+        descriptionZh: "默认纯 CSS 径向磨砂浮层玻璃，支持无障碍实色降级。",
         descriptionEn: "T4 floating Liquid Glass by default, with accessible solid fallback.",
       },
       {
@@ -955,10 +955,10 @@ export function Example() {
       threads={[
         {
           id: "t-1",
-          quote: "Floating chrome defaults to 4-tier refractive Liquid Glass.",
+          quote: "Floating chrome defaults to refined overlay glass.",
           status: "open",
-          suggestion: "Floating chrome defaults to 4-tier Liquid Glass with Snell prism rim.",
-          comments: [{ id: "c-1", author: "Lin", body: "Add Snell prism rim note.", timestamp: "10:18" }],
+          suggestion: "Floating chrome defaults to refined overlay glass with a hairline rim.",
+          comments: [{ id: "c-1", author: "Lin", body: "Add hairline rim note.", timestamp: "10:18" }],
         },
       ]}
     />
@@ -994,7 +994,7 @@ export function Example() {
     renderThumbnail: () => (
       <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[9.5px]">
         <div className="border-l-2 border-[var(--tone-accent)] pl-2 text-[var(--tone-ink-muted)]">
-          “WebGL2 Liquid Glass...”
+          “Pure CSS overlay glass...”
         </div>
         <div className="flex items-center gap-1.5 text-[var(--tone-ink)]">
           <MessageSquare className="h-3 w-3 text-[var(--tone-accent-ink)]" />
@@ -1142,7 +1142,7 @@ export function Example() {
       index="01"
       eyebrow="Material Law"
       title="Glass on the controls, plain panels"
-      description="Real WebGL2 optical glass for controls & overlays; razor-clean neutral panels for page layout."
+      description="Pure CSS refined overlay glass for controls & overlays; razor-clean neutral panels for page layout."
       spacing="compact"
     >
       <div>Section body content</div>
@@ -1188,8 +1188,8 @@ export function Example() {
             title={isZh ? "控件用玻璃，面板用素面" : "Glass on controls, plain panels"}
             description={
               isZh
-                ? "左轨承载编号与导语，右侧在克制建筑面板上让物理 WebGL2 玻璃控件成为焦点。"
-                : "Left rail anchors ordinal index & summary while main column lets WebGL2 glass controls stand out."
+                ? "左轨承载编号与导语，右侧在克制中性面板上让精工浮层玻璃控件成为焦点。"
+                : "Left rail anchors ordinal index & summary while main column lets refined overlay glass controls stand out."
             }
             spacing="compact"
             bordered={false}
@@ -1212,8 +1212,8 @@ export function Example() {
                 </div>
                 <p className="mt-1 text-[var(--tone-ink-muted)]">
                   {isZh
-                    ? "实时折射控件、悬浮坞与弹层"
-                    : "Refractive controls, docks & floating chrome"}
+                    ? "精工浮层玻璃控件、悬浮坞与弹层"
+                    : "Overlay glass controls, docks & floating chrome"}
                 </p>
               </div>
             </div>
@@ -1756,7 +1756,7 @@ export function Example() {
         name: "surface",
         type: '"glass" | "solid"',
         defaultValue: '"glass"',
-        descriptionZh: "默认 WebGL2 径向磨砂玻璃浮层，支持无障碍实色降级。",
+        descriptionZh: "默认纯 CSS 径向磨砂浮层玻璃，支持无障碍实色降级。",
         descriptionEn: "T4 floating Liquid Glass by default, with accessible solid fallback.",
       },
       {

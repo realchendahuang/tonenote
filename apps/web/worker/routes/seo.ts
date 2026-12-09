@@ -28,6 +28,7 @@ const SHOWCASE_SCENE_IDS = [
   "issues",
   "docs",
   "mobile",
+  "spatial",
 ] as const;
 
 const SHOWCASE_SCENE_ID_SET = new Set<string>(SHOWCASE_SCENE_IDS);
@@ -288,15 +289,15 @@ export function resolvePageMeta(url: URL): PageMeta {
       robots: "index,follow",
       htmlLang,
       ogLocale,
-      title: locale === "en" ? "Foundations — Tone UI" : "基础规范 ｜ Tone UI",
+      title: locale === "en" ? "Foundations — Tone UI" : "设计规范 ｜ Tone UI",
       description:
         locale === "en"
-          ? "Tone UI L0 foundations: 14-step Zinc ladder, Geist Variable + Tone CJK Sans typography, neutral Liquid Glass, concentric radii & spring physics."
-          : "Tone UI L0 基础规范：14 阶 Zinc 中性色、Geist + CJK 字阶、中性液态玻璃、同心圆角与弹簧动效。",
+          ? "Tone UI L0 foundations: architectural neutral canvas, pure CSS refined glass overlays, OKLCH custom theming, Geist + Tone CJK Sans typography & spring physics."
+          : "Tone UI L0 设计规范：建筑级中性画布、纯 CSS 精工浮层玻璃、OKLCH 主题色引擎、Geist + CJK 排印、同心圆角与精密弹簧触感。",
       canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
       zhAlternateUrl,
       enAlternateUrl,
-      ogImageUrl: `${seoOrigin}/og/tone.svg`,
+      ogImageUrl: defaultOgImageUrl,
     };
   }
 
@@ -311,12 +312,12 @@ export function resolvePageMeta(url: URL): PageMeta {
       title: locale === "en" ? "Components — Tone UI" : "组件 ｜ Tone UI",
       description:
         locale === "en"
-          ? "Tone UI L1–L4 React component library built on @base-ui/react & Tailwind CSS v4 with live previews and shadcn CLI install."
-          : "Tone UI L1–L4 分层组件库：基于 @base-ui/react 与 Tailwind CSS v4，支持按业务场景筛选与 shadcn CLI 安装。",
+          ? "Tone UI L1–L4 React component system built on @base-ui/react & Tailwind CSS v4 with tactile springs, pure CSS refined glass, and shadcn CLI install."
+          : "Tone UI L1–L4 React 组件系统：基于 @base-ui/react 与 Tailwind CSS v4，轻盈无 WebGL2 包袱，支持按需 shadcn CLI 安装。",
       canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
       zhAlternateUrl,
       enAlternateUrl,
-      ogImageUrl: `${seoOrigin}/og/tone.svg`,
+      ogImageUrl: defaultOgImageUrl,
     };
   }
 
@@ -339,7 +340,7 @@ export function resolvePageMeta(url: URL): PageMeta {
       canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
       zhAlternateUrl,
       enAlternateUrl,
-      ogImageUrl: `${seoOrigin}/og/tone.svg`,
+      ogImageUrl: defaultOgImageUrl,
     };
   }
 
@@ -366,12 +367,12 @@ export function resolvePageMeta(url: URL): PageMeta {
               : "示例 ｜ Tone UI",
         description:
           locale === "en"
-            ? "7 interactive Tone UI page examples across desktop and mobile."
-            : "Tone UI 7 个桌面与移动端页面示例。",
+            ? `${SHOWCASE_SCENE_IDS.length} interactive Tone UI page examples across desktop and mobile.`
+            : `Tone UI ${SHOWCASE_SCENE_IDS.length} 个桌面与移动端完整交互页面示例。`,
         canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
         zhAlternateUrl,
         enAlternateUrl,
-        ogImageUrl: `${seoOrigin}/og/tone.svg`,
+        ogImageUrl: defaultOgImageUrl,
       };
     }
   }
@@ -447,12 +448,12 @@ export function resolvePageMeta(url: URL): PageMeta {
       title: locale === "en" ? "About — Tone UI" : "关于 ｜ Tone UI",
       description:
         locale === "en"
-          ? "Tone UI production Web component library with iOS 26, Android & MiniProgram native token and glass material bridges."
-          : "Tone UI Web 生产级组件库，配套 iOS 26 / Android / 小程序原生 Token 与玻璃材质桥接。",
+          ? "Tone UI architectural house design system with OKLCH custom theming, pure CSS refined glass, native iOS/Android/MiniProgram token bridges & Remote MCP."
+          : "Tone UI 建筑级母体设计系统：OKLCH 自定义主题色引擎、纯 CSS 精工浮层玻璃、跨端原生 Token 桥接与 Remote MCP。",
       canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
       zhAlternateUrl,
       enAlternateUrl,
-      ogImageUrl: `${seoOrigin}/og/tone.svg`,
+      ogImageUrl: defaultOgImageUrl,
     };
   }
 
@@ -464,15 +465,18 @@ export function resolvePageMeta(url: URL): PageMeta {
       robots: "index,follow",
       htmlLang,
       ogLocale,
-      title: "Tone UI",
+      title:
+        locale === "en"
+          ? "Tone UI — Architectural Design System"
+          : "Tone UI — 建筑级中性母体设计系统",
       description:
         locale === "en"
-          ? "Single-standard Zinc Paper × Neutral Liquid Glass Web component library with Geist + CJK typography, shadcn CLI, Remote MCP & native token bridges."
-          : "Tone UI 单一标准界面组件库：Zinc 实色纸面 × 浮空液态玻璃、Geist + CJK 排印、桌面与移动自适应，直出 shadcn CLI 与 Remote MCP。",
+          ? "Reusable architectural React design system built on Base UI & Tailwind v4: neutral canvas, pure CSS refined glass overlays, tactile spring physics, OKLCH theming & CJK typography."
+          : "面向全品类项目的建筑级 React 母体设计系统：纯净中性画布、纯 CSS 精工浮层玻璃、精密弹簧触感、OKLCH 自定义主题色与 CJK 排印。",
       canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
       zhAlternateUrl,
       enAlternateUrl,
-      ogImageUrl: `${seoOrigin}/og/tone.svg`,
+      ogImageUrl: defaultOgImageUrl,
     };
   }
 
@@ -536,48 +540,24 @@ seoRouter.get("/llms.txt", (c) => {
   const notMod = checkNotModified(c, etag, META_CACHE_CONTROL);
   if (notMod) return notMod;
 
-  const brandRows = tonenoteManifestIndex.systems
-    .filter((s) => s.kind === "brand")
-    .map(
-      (s) =>
-        `- **${s.name.en}** (\`${s.slug}\`, ${s.defaultMode}-first): ${s.tagline.en} — ${origin}/packs/${s.slug}/SKILL.md`
-    )
-    .join("\n");
+  const doc = `# Tone UI
 
-  const themeRows = tonenoteManifestIndex.systems
-    .filter((s) => s.kind === "theme")
-    .map(
-      (s) =>
-        `- **${s.name.en}** (\`${s.slug}\`, ${s.defaultMode}-first): ${s.tagline.en} — ${origin}/packs/${s.slug}/SKILL.md`
-    )
-    .join("\n");
+> Architectural neutral house design system for React 19 + Tailwind CSS v4 + @base-ui/react: pure CSS refined floating glass, tactile spring micro-physics, zero-dependency OKLCH custom brand theming, and CJK-first typography.
 
-  const doc = `# ToneNote · 氛围手册
-
-> Curating iconic UI aesthetics into context packs coding agents actually follow.
-> 收藏顶级界面美学，写成 AI 读得懂的氛围手册。
-
-## Discovery & Machine Endpoints
-- **Remote MCP Server v3.1 (Streamable HTTP JSON-RPC 2.0 + Batch)**: ${origin}/mcp
-  - Tools: \`list_design_systems\`, \`search_design_systems\`, \`recommend_design_system\`, \`audit_ui_compliance\`, \`get_system_skill\`, \`get_system_file\`, \`get_design_tokens\`, \`search_components\`, \`get_component_spec\`
-  - Resources: \`tonenote://systems\`, \`tonenote://packs/{slug}/{file}\`
-  - Prompts: \`apply-design-system\`, \`migrate-to-tone-ui\`, \`audit-ui-compliance\`
-- **Tone UI Flagship Single Standard (\`tone\`)**: Zinc solid paper × neutral Liquid Glass (\`dispersionPx=0\`), Geist Variable + Geist Mono Variable + Tone CJK Sans, \`@base-ui/react\` + Tailwind CSS v4
-  - shadcn v3 Registry: ${origin}/r/tone/registry.json · Manifest: ${origin}/r/tone/manifest.json · Compact AI Guide: ${origin}/r/tone/llms.txt
-  - Native Token & Glass Bridges (iOS 26 / Android / MiniProgram): \`${origin}/r/tone/native/{ToneTokens.swift,ToneTheme.kt,tone.wxss}\`
-- **Universal shadcn v3 Theme Registry (All 212 Systems)**: \`npx shadcn@latest add ${origin}/r/<slug>/theme.json\`
-- **Universal Cross-Platform Native Token Bridges (All 212 Systems)**: \`${origin}/packs/<slug>/native/{Tokens.swift,Theme.kt,tokens.wxss}\`
-- **Filterable Systems Catalog JSON**: ${origin}/api/systems?q=&kind=brand|theme&mode=light|dark&category=&cluster=
-- **Per-System Dynamic SVG OG Cards**: \`${origin}/og/<slug>.svg\`
-- **Full Expanded Index (all scene URLs)**: ${origin}/llms-full.txt
-- **Per-System Files**: \`/packs/<slug>/{SKILL.md,DESIGN.md,tokens.css,tailwind-v4.css,shadcn-theme.css,tokens.json,figma-variables.json,pack.json,primitives.tsx,examples/<scene>.tsx,native/Tokens.swift,native/Theme.kt,native/tokens.wxss,bundle.zip}\`
-- **CJK Mixed Typography Guardrails**: Append \`?cjk=1\` to \`SKILL.md\`, \`DESIGN.md\`, \`tokens.css\`, \`tailwind-v4.css\`, \`shadcn-theme.css\`, \`/r/<slug>/theme.json\`, or \`bundle.zip\`.
-
-## Brand References
-${brandRows}
-
-## Style Themes
-${themeRows}
+## Primary Endpoints
+- **Compact Component & Architecture Guide (Read First)**: ${origin}/r/tone/llms.txt
+- **Agent Entry Skill**: ${origin}/packs/tone/SKILL.md
+- **Design Spec**: ${origin}/packs/tone/DESIGN.md
+- **Remote MCP Server (Streamable HTTP JSON-RPC 2.0)**: ${origin}/mcp
+  - Tools: \`search_components\`, \`get_component_spec\`, \`get_design_tokens\`, \`audit_ui_compliance\`, \`get_system_skill\`, \`get_system_file\`
+- **shadcn/ui v3 Registry**: ${origin}/r/tone/registry.json
+- **Dynamic OKLCH Theme Override**: \`npx shadcn@latest add "${origin}/r/tone/theme.json?accent=cobalt&tint=pure&radius=balanced&surface=glass"\`
+- **AST Component Manifest**: ${origin}/r/tone/manifest.json
+- **Native Token Bridges**:
+  - SwiftUI (iOS 26): ${origin}/r/tone/native/ToneTokens.swift
+  - Jetpack Compose (Android): ${origin}/r/tone/native/ToneTheme.kt
+  - WeChat Mini Program (WXSS): ${origin}/r/tone/native/tone.wxss
+- **Full Expanded Index**: ${origin}/llms-full.txt
 `;
 
   return c.text(doc, 200, baseHeaders("text/plain; charset=utf-8", etag, META_CACHE_CONTROL));
@@ -619,13 +599,12 @@ ${examples}
     })
     .join("\n\n");
 
-  const doc = `# ToneNote · 氛围手册 (Full Index)
+  const doc = `# Tone UI (Full Index)
 
-> Curating iconic UI aesthetics into context packs coding agents actually follow.
-> 收藏顶级界面美学，写成 AI 读得懂的氛围手册。
+> Architectural neutral house design system with pure CSS refined glass overlays, tactile spring physics, OKLCH custom brand theming, and CJK-first typography.
 > Compact Index: ${origin}/llms.txt
-> Catalog JSON: ${origin}/api/systems.json
-> Remote MCP v3.1 (Tools + Resources + Prompts): ${origin}/mcp
+> Tone Component Guide: ${origin}/r/tone/llms.txt
+> Remote MCP (Tools + Resources + Prompts): ${origin}/mcp
 
 ${systemSections}
 `;
@@ -665,12 +644,6 @@ seoRouter.get("/sitemap.xml", (c) => {
       priority: "0.9",
     })),
     { path: "/about", priority: "0.85" },
-    { path: "/brands", priority: "0.85" },
-    { path: "/themes", priority: "0.85" },
-    ...tonenoteManifestIndex.systems.map((s) => ({
-      path: s.kind === "theme" ? `/themes/${s.slug}` : `/brands/${s.slug}`,
-      priority: "0.8",
-    })),
   ];
 
   const localizedEntries = localizedPages.flatMap(({ path, priority }) => {
@@ -702,9 +675,9 @@ ${alternates}
     <priority>0.8</priority>
   </url>`,
     `  <url>
-    <loc>${seoOrigin}/llms-full.txt</loc>
+    <loc>${seoOrigin}/r/tone/llms.txt</loc>
     <lastmod>${lastmod}</lastmod>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>`,
   ];
 

@@ -5,7 +5,6 @@ import { ChevronDown } from "lucide-react";
 import { motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { ToneLiquidLayer } from "../glass-liquid";
 import { TONE_ICON_STROKE } from "../icons";
 import { TONE_SPRING_SNAPPY } from "../motion-tokens";
 
@@ -88,7 +87,6 @@ export const ToneAccordion = React.forwardRef<HTMLDivElement, ToneAccordionProps
                 "overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] transition-colors data-[open]:border-[var(--tone-border-strong)]"
             )}
           >
-            {isGlass && <ToneLiquidLayer preset="card" allowNested={true} />}
             <div className={isGlass ? "relative z-10 overflow-hidden rounded-[inherit]" : undefined}>
               <BaseAccordion.Header className="m-0">
                 <BaseAccordion.Trigger

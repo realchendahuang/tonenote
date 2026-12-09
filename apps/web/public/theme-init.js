@@ -1,6 +1,8 @@
 (function () {
   try {
-    var stored = window.localStorage.getItem("tonenote-color-mode");
+    var stored =
+      window.localStorage.getItem("tone-ui-color-mode") ||
+      window.localStorage.getItem("tonenote-color-mode");
     var mode =
       stored === "dark" || stored === "light"
         ? stored
@@ -21,7 +23,7 @@
     }
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute("content", mode === "dark" ? "#08090a" : "#fbfbfc");
+      meta.setAttribute("content", mode === "dark" ? "#111110" : "#fdfdfc");
     }
     if (window.sessionStorage && window.sessionStorage.getItem("tone-entered")) {
       root.setAttribute("data-entered", "");

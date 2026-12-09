@@ -6,7 +6,6 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { ToneGlassSurfaceContext } from "../glass";
-import { ToneLiquidLayer } from "../glass-liquid";
 import { TONE_ICON_STROKE } from "../icons";
 import { TONE_EASE_OUT, TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import {
@@ -627,7 +626,6 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                   }}
                   className="tone-glass-floating relative min-w-[228px] overflow-visible rounded-[24px] border"
                 >
-                  <ToneLiquidLayer preset="dialog" />
                   <div className="relative z-10 overflow-hidden rounded-[inherit]">
                     <ToneGlassSurfaceContext.Provider value={true}>
                     <div className="flex items-center gap-2 border-b border-[var(--tone-border)] px-2.5 py-2">

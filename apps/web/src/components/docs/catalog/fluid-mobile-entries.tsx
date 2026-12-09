@@ -19,10 +19,7 @@ import {
   ToneSpatialPin,
   ToneSpatialStage,
 } from "@registry/systems/brands/tone/modules/glass";
-import {
-  ToneLiquidActionButton,
-  ToneSlideToConfirm,
-} from "@registry/systems/brands/tone/modules/glass-liquid";
+import { ToneActionButton, ToneSlideToConfirm } from "@registry/systems/brands/tone/primitives";
 import {
   ToneAnimatedItem,
   ToneAnimatedList,
@@ -116,7 +113,7 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
           "relative h-[280px] w-full overflow-hidden rounded-[20px] border",
           isObsidian
             ? planeMode === "obsidian"
-              ? "border-white/12 bg-[#08090a] text-white"
+              ? "border-white/12 bg-[#111110] text-white"
               : "border-white/12 bg-[#121315] text-white"
             : "border-[var(--tone-rail,var(--tone-border))] bg-[#ececee] text-[var(--tone-ink)]",
         ].join(" ")}
@@ -150,7 +147,7 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
                   className={[
                     "w-2.5 rounded-t-[3px]",
                     i === 3
-                      ? "bg-[#0b7fff]"
+                      ? "bg-[var(--tone-accent)]"
                       : isObsidian
                         ? i % 2 === 0
                           ? "bg-white/80"
@@ -182,7 +179,7 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
               className={[
                 "rounded-[var(--tone-radius-lg)] border p-3",
                 isObsidian
-                  ? "border-sky-400/30 bg-[#0b7fff]/18 text-sky-200"
+                  ? "border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]"
                   : "border-[#bfdbfe] bg-[#eff6ff] text-[#0066dd]",
               ].join(" ")}
             >
@@ -521,7 +518,7 @@ function FluidTrayDemo({ locale }: { locale: Locale }) {
               className={[
                 "h-16 rounded-lg border",
                 tone === "dark"
-                  ? "border-sky-400/20 bg-[#0b7fff]/10"
+                  ? "border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)]"
                   : "border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)]",
               ].join(" ")}
             />
@@ -1413,34 +1410,45 @@ function DesktopTitlebarDemo({ locale }: { locale: Locale }) {
 function LiquidActionButtonDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const [count, setCount] = React.useState(0);
+  const [deployState, setDeployState] = React.useState<"idle" | "pending" | "success">("idle");
+  const [verifyState, setVerifyState] = React.useState<"idle" | "pending" | "success">("idle");
+
+  const runCycle = React.useCallback(
+    (delay: number, setState: (next: "idle" | "pending" | "success") => void) => {
+      setState("pending");
+      window.setTimeout(() => {
+        setState("success");
+        setCount((c) => c + 1);
+        window.setTimeout(() => setState("idle"), 1600);
+      }, delay);
+    },
+    []
+  );
+
   return (
     <div className="flex flex-col items-center gap-4">
       <div className="flex flex-wrap items-center justify-center gap-3">
-        <ToneLiquidActionButton
-          material="tinted"
+        <ToneActionButton
+          variant="primary"
+          state={deployState}
           pendingLabel={isZh ? "同步中…" : "Syncing…"}
           successLabel={isZh ? "已同步" : "Synced"}
-          onAction={async () => {
-            await new Promise((r) => window.setTimeout(r, 750));
-            setCount((c) => c + 1);
-          }}
+          onClick={() => runCycle(750, setDeployState)}
         >
           {isZh ? "部署边缘节点" : "Deploy Edge"}
-        </ToneLiquidActionButton>
-        <ToneLiquidActionButton
-          material="clear"
+        </ToneActionButton>
+        <ToneActionButton
+          variant="glass"
+          state={verifyState}
           pendingLabel={isZh ? "校验中…" : "Checking…"}
           successLabel={isZh ? "通过" : "Verified"}
-          onAction={async () => {
-            await new Promise((r) => window.setTimeout(r, 650));
-            setCount((c) => c + 1);
-          }}
+          onClick={() => runCycle(650, setVerifyState)}
         >
           {isZh ? "清透透镜动作" : "Clear Lens Action"}
-        </ToneLiquidActionButton>
+        </ToneActionButton>
       </div>
       <span className="font-mono text-[11px] text-[var(--tone-ink-muted)]">
-        {isZh ? `已完成 ${count} 次异步光学闭环` : `${count} async optical cycle(s) completed`}
+        {isZh ? `已完成 ${count} 次异步动作闭环` : `${count} async cycle(s) completed`}
       </span>
     </div>
   );
@@ -1452,14 +1460,15 @@ function SlideToConfirmDemo({ locale }: { locale: Locale }) {
   return (
     <div className="flex w-full max-w-sm flex-col items-center gap-3">
       <ToneSlideToConfirm
-        label={isZh ? "向右滑动确认发布" : "Slide to confirm deploy"}
         pendingLabel={isZh ? "发布中…" : "Deploying…"}
         successLabel={isZh ? "已发布到生产" : "Live in production"}
         onConfirm={async () => {
           await new Promise((r) => window.setTimeout(r, 800));
           setConfirmed((n) => n + 1);
         }}
-      />
+      >
+        {isZh ? "向右滑动确认发布" : "Slide to confirm deploy"}
+      </ToneSlideToConfirm>
       <span className="font-mono text-[11px] text-[var(--tone-ink-muted)]">
         {confirmed > 0
           ? isZh
@@ -2049,39 +2058,65 @@ export function Example() {
   },
   {
     slug: "liquid-action-button",
-    name: "Liquid Action Button",
-    nameZh: "焦距液态动作按钮",
-    exportName: "ToneLiquidActionButton",
+    name: "Action Button",
+    nameZh: "异步动作按钮",
+    exportName: "ToneActionButton",
     category: "fluid",
     registryItem: "glass",
-    keywords: ["liquid", "webgl2", "action", "button", "pull", "mirror", "液态按钮", "焦点动作"],
-    code: `import { ToneLiquidActionButton } from "@/components/tone/glass";
+    keywords: ["action", "async", "pending", "button", "confirm", "异步按钮", "焦点动作"],
+    code: `import { ToneActionButton } from "@/components/ui/action-button";
 
 export function Example() {
   return (
-    <ToneLiquidActionButton
-      material="tinted"
+    <ToneActionButton
+      variant="primary"
+      state="idle"
       pendingLabel="Deploying…"
       successLabel="Deployed"
-      onAction={() => new Promise((r) => setTimeout(r, 800))}
+      onClick={() => deploy()}
     >
       Deploy Edge
-    </ToneLiquidActionButton>
+    </ToneActionButton>
   );
 }`,
     props: [
       {
-        name: "material",
-        type: '"clear" | "tinted"',
-        defaultValue: '"tinted"',
-        descriptionZh: "清透透镜或着色光学材质。",
-        descriptionEn: "Clear lens or tinted optical material.",
+        name: "state",
+        type: '"idle" | "pending" | "success" | "error"',
+        defaultValue: '"idle"',
+        descriptionZh: "动作状态，自动串联加载与成功文案形变。",
+        descriptionEn: "Action state driving pending and success label morphs.",
       },
       {
-        name: "onAction",
-        type: "() => Promise<void> | void",
-        descriptionZh: "异步动作回调，自动串联加载与成功形变。",
-        descriptionEn: "Async handler driving pending and success morphs.",
+        name: "variant",
+        type: '"primary" | "glass" | "secondary"',
+        defaultValue: '"glass"',
+        descriptionZh: "主色、玻璃透镜或次级表面。",
+        descriptionEn: "Primary, glass lens, or secondary surface.",
+      },
+      {
+        name: "pendingLabel",
+        type: "ReactNode",
+        descriptionZh: "进行中的替代文案。",
+        descriptionEn: "Label shown while pending.",
+      },
+      {
+        name: "successLabel",
+        type: "ReactNode",
+        descriptionZh: "成功后的替代文案。",
+        descriptionEn: "Label shown on success.",
+      },
+      {
+        name: "onClick",
+        type: "() => void",
+        descriptionZh: "点击回调；具体异步时序由调用方驱动 state。",
+        descriptionEn: "Click handler; the caller drives `state` over time.",
+      },
+      {
+        name: "children",
+        type: "ReactNode",
+        descriptionZh: "空闲态默认文案。",
+        descriptionEn: "Default idle label.",
       },
     ],
     renderDemo: (locale) => <LiquidActionButtonDemo locale={locale} />,
@@ -2103,27 +2138,29 @@ export function Example() {
   {
     slug: "slide-to-confirm",
     name: "Slide to Confirm",
-    nameZh: "液态滑动确认",
+    nameZh: "滑动确认",
     exportName: "ToneSlideToConfirm",
     category: "fluid",
     registryItem: "glass",
-    keywords: ["slide", "confirm", "gesture", "liquid", "webgl2", "滑动确认", "高危确认"],
-    code: `import { ToneSlideToConfirm } from "@/components/tone/glass";
+    keywords: ["slide", "confirm", "gesture", "tactile", "drag", "滑动确认", "高危确认"],
+    code: `import { ToneSlideToConfirm } from "@/components/ui/slide-to-confirm";
 
 export function Example() {
   return (
     <ToneSlideToConfirm
-      label="Slide to confirm deploy"
+      size="md"
       pendingLabel="Deploying…"
       successLabel="Confirmed"
       onConfirm={() => new Promise((r) => setTimeout(r, 800))}
-    />
+    >
+      Slide to confirm deploy
+    </ToneSlideToConfirm>
   );
 }`,
     props: [
       {
-        name: "label",
-        type: "string",
+        name: "children",
+        type: "ReactNode",
         descriptionZh: "滑轨引导提示文案。",
         descriptionEn: "Track prompt label.",
       },
@@ -2135,7 +2172,7 @@ export function Example() {
       },
       {
         name: "size",
-        type: '"sm" | "md"',
+        type: '"md" | "lg" | "xl" | "hero"',
         defaultValue: '"md"',
         descriptionZh: "轨道高度尺寸。",
         descriptionEn: "Track height size.",

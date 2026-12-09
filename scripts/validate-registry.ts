@@ -17,7 +17,6 @@ const ROOT = resolve(import.meta.dirname, "..");
 const SYSTEMS_ROOT = join(ROOT, "registry/systems");
 const SYSTEM_GROUPS: ReadonlyArray<{ kind: SystemKind; dirName: string; root: string }> = [
   { kind: "brand", dirName: "brands", root: join(SYSTEMS_ROOT, "brands") },
-  { kind: "theme", dirName: "themes", root: join(SYSTEMS_ROOT, "themes") },
 ];
 
 const VALID_CATEGORIES = new Set([

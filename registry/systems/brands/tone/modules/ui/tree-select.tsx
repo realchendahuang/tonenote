@@ -6,7 +6,6 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
 import { ToneGlassSurfaceContext } from "../glass";
-import { ToneLiquidLayer } from "../glass-liquid";
 import { TONE_ICON_STROKE } from "../icons";
 import {
   TONE_EASE_DRAWER,
@@ -734,7 +733,6 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                     }}
                     className="tone-glass-floating relative min-w-[248px] overflow-visible rounded-[24px] border"
                   >
-                    <ToneLiquidLayer preset="dialog" />
                     <div className="relative z-10 overflow-hidden rounded-[inherit]">
                       <ToneGlassSurfaceContext.Provider value={true}>
                         {treeContent(false)}
@@ -1249,7 +1247,6 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                     }}
                     className="tone-glass-floating relative max-w-[calc(100vw-16px)] overflow-visible rounded-[24px] border"
                   >
-                    <ToneLiquidLayer preset="dialog" />
                     <div className="relative z-10 overflow-x-auto rounded-[inherit]">
                       <ToneGlassSurfaceContext.Provider value={true}>
                         <div className="flex divide-x divide-[var(--tone-border-subtle)]">

@@ -52,9 +52,9 @@ import {
   ToneButton,
   ToneCodeBlock,
   ToneCopyButton,
+  ToneGlass,
   ToneHoverCard,
   ToneInput,
-  ToneLiquidSurface,
   TonePopover,
   ToneSegmentedControl,
   ToneSelect,
@@ -2473,14 +2473,14 @@ export function ToneArtifactCanvas({
       {/* Top Toolbar */}
       {surface === "glass" ? (
         <div className="border-b border-[var(--tone-border)] p-1.5">
-          <ToneLiquidSurface
+          <ToneGlass
             preset="pill"
             interactive={!reduced}
             data-tone-glass-skip=""
             className="rounded-[18px]"
           >
             {toolbarContent}
-          </ToneLiquidSurface>
+          </ToneGlass>
         </div>
       ) : (
         <div className="border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
@@ -3035,10 +3035,9 @@ export function ToneChatThread({
             transition={reduced ? { duration: 0.08 } : TONE_SPRING_SNAPPY}
             className="pointer-events-none absolute inset-x-0 bottom-3.5 z-10 flex justify-center px-4"
           >
-            <ToneLiquidSurface
+            <ToneGlass
               preset="clear"
               interactive={!reduced}
-              cursorLight={!reduced}
               data-tone-glass-skip=""
               className="pointer-events-auto"
             >
@@ -3063,7 +3062,7 @@ export function ToneChatThread({
                 <span>{isZh ? "回到底部" : "Jump to latest"}</span>
                 <ArrowDown size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </button>
-            </ToneLiquidSurface>
+            </ToneGlass>
           </motion.div>
         )}
       </AnimatePresence>
@@ -3736,7 +3735,6 @@ export function ToneContextTray({
   className = "",
 }: ToneContextTrayProps) {
   const isZh = useToneLocale(localeProp) === "zh";
-  const reduced = useReducedMotion();
   const [filter, setFilter] = React.useState<"all" | ToneContextItemCategory>("all");
 
   const categoryLabels: Record<ToneContextItemCategory, string> = {
@@ -4074,14 +4072,14 @@ export function ToneContextTray({
 
   if (surface === "glass") {
     return (
-      <ToneLiquidSurface
+      <ToneGlass
         preset="dialog"
         data-tone-glass-skip=""
         data-tone-context-tray="true"
         className={toneCn("rounded-[24px]", className)}
       >
         <div className="overflow-hidden rounded-[24px]">{trayInner}</div>
-      </ToneLiquidSurface>
+      </ToneGlass>
     );
   }
 

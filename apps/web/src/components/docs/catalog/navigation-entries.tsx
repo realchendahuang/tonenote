@@ -578,7 +578,7 @@ function TocDemo({ locale }: { locale: Locale }) {
     },
     {
       id: "toc-demo-tokens",
-      title: isZh ? "WebGL2 物理光学令牌" : "WebGL2 Optical Tokens",
+      title: isZh ? "浮层玻璃材质令牌" : "Overlay Glass Tokens",
       depth: 1,
       summary: isZh
         ? "基底、容器、透镜、浮空四级液态玻璃与空间光场令牌在亮/暗双极自动协同。"
@@ -586,12 +586,12 @@ function TocDemo({ locale }: { locale: Locale }) {
     },
     {
       id: "toc-demo-glass",
-      title: isZh ? "实时光学折射" : "Optical Refraction",
+      title: isZh ? "精工浮层玻璃" : "Refined Overlay Glass",
       depth: 1,
       badge: "v12",
       summary: isZh
-        ? "全系统组件默认启用 Snell 折射与 WebGL2 透镜物理，支持无障碍实色一键降级。"
-        : "Unified Snell refraction and WebGL2 lens physics enabled by default with solid a11y fallback.",
+        ? "全系统组件默认启用纯 CSS 精工浮层玻璃，支持无障碍实色一键降级。"
+        : "Unified pure CSS overlay glass enabled by default with solid a11y fallback.",
     },
     {
       id: "toc-demo-a11y",

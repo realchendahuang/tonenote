@@ -26,6 +26,15 @@ export default defineConfig({
               if (id.includes("node_modules/lucide-react")) {
                 return "lucide-icons";
               }
+              if (id.includes("node_modules/motion") || id.includes("node_modules/framer-motion")) {
+                return "motion-vendor";
+              }
+              if (id.includes("node_modules/@base-ui")) {
+                return "base-ui-vendor";
+              }
+              if (id.includes("node_modules/streamdown") || id.includes("node_modules/shiki")) {
+                return "markdown-vendor";
+              }
               if (id.includes("packages/core/src/generated/gallery-index")) {
                 return "gallery-index";
               }

@@ -5,7 +5,6 @@ import { ChevronDown } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { ToneGlassSurfaceContext } from "../glass";
-import { ToneLiquidLayer } from "../glass-liquid";
 import { TONE_ICON_STROKE } from "../icons";
 import { useToneBasePortal } from "../portal";
 
@@ -162,7 +161,6 @@ export function ToneNavigationMenu({
                 style={{ fontFamily: "var(--tone-font-sans)" }}
                 className="tone-glass-floating tone-popup-motion tone-nav-popup relative overflow-visible rounded-[24px] border text-[var(--tone-ink)] outline-none"
               >
-                <ToneLiquidLayer preset="dialog" />
                 <BaseNavigationMenu.Arrow className="relative z-10 flex transition-[left,transform] duration-200 ease-[var(--tone-ease-out)] data-[side=bottom]:top-[-5px] data-[side=top]:bottom-[-5px] data-[side=top]:rotate-180">
                   <span
                     aria-hidden="true"

@@ -4,7 +4,6 @@ import { AlertCircle, Eye, EyeOff, X } from "lucide-react";
 import { motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { ToneLiquidLayer } from "../glass-liquid";
 import { mergeRefs, useIsomorphicLayoutEffect, useReducedMotion, useToneLocale } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
 
@@ -184,14 +183,6 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
           useGlassClearDrop && canClear && "pr-11"
         )}
       >
-        {isGlassSurface && (
-          <ToneLiquidLayer
-            preset="clear"
-            droplet={useGlassClearDrop ? (canClear ? "apart" : "merged") : "none"}
-            disabled={effectiveDisabled}
-            allowNested={true}
-          />
-        )}
         {resolvedLeading && (
           <span
             aria-hidden="true"

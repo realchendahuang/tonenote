@@ -3,7 +3,6 @@
 import * as React from "react";
 import { toneCn } from "../cn";
 import { ToneGlassTierContext } from "../glass";
-import { ToneLiquidLayer } from "../glass-liquid";
 
 export type ToneCardVariant = "default" | "subtle" | "outline" | "glass" | "soft";
 export type ToneCardRadius = "xl" | "2xl" | "3xl";
@@ -38,6 +37,11 @@ export const ToneCard = React.forwardRef<HTMLDivElement, ToneCardProps>(function
   },
   ref
 ) {
+  // Optical layer removed — legacy optical props stay on the public API but are inert.
+  void live;
+  void backdrop;
+  void backdropRef;
+
   const isGlass = variant === "glass";
   const variantClass = isGlass
     ? "tone-glass-vessel relative overflow-visible border"
@@ -73,13 +77,6 @@ export const ToneCard = React.forwardRef<HTMLDivElement, ToneCardProps>(function
 
   const content = isGlass ? (
     <ToneGlassTierContext.Provider value="vessel">
-      <ToneLiquidLayer
-        preset="card"
-        live={live}
-        backdrop={backdrop}
-        backdropRef={backdropRef}
-        allowNested={true}
-      />
       {children}
     </ToneGlassTierContext.Provider>
   ) : (

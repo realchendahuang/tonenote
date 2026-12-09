@@ -1,20 +1,11 @@
-import {
-  ToneLiquidSwitch,
-  setToneGlassTempo,
-  useGlassTempo,
-} from "@registry/systems/brands/tone/modules/glass-liquid";
 import { Link, useRouterState } from "@tanstack/react-router";
 import type { Locale } from "@tonenote/core";
-import { ArrowRight, ArrowUp, ChevronRight } from "lucide-react";
+import { ArrowUp, ChevronRight } from "lucide-react";
 import * as React from "react";
 import { COMPONENT_CATALOG, COMPONENT_CATEGORIES } from "@/components/docs/component-catalog";
 import { SiteCodeBlock } from "@/components/site/code";
 import { Stage, column } from "@/components/site/frame";
-import { FLAGSHIP_LIQUID_DEMOS } from "@/components/site/liquid-demos";
-import {
-  LIQUID_GLASS_SHOWCASE,
-  type LiquidShowcaseMeta,
-} from "@/components/site/liquid-glass-catalog";
+import { LIQUID_GLASS_SHOWCASE } from "@/components/site/liquid-glass-catalog";
 import {
   getLocalizedComponentDetailRoute,
   getLocalizedComponentsRoute,
@@ -72,7 +63,7 @@ export function DocsSidebar({ activeSlug }: { activeSlug?: string }) {
             <span className="truncate">{isZh ? "介绍与总览" : "Introduction"}</span>
           </Link>
           <Link to={getLocalizedFoundationsRoute(locale)} className={SIDEBAR_ROW(onFoundations)}>
-            <span className="truncate">{isZh ? "设计规范与光学" : "Foundations"}</span>
+            <span className="truncate">{isZh ? "样式与主题" : "Foundations"}</span>
           </Link>
           <Link to={getLocalizedShowcasesRoute(locale)} className={SIDEBAR_ROW(onShowcases)}>
             <span className="truncate">{isZh ? "完整界面示例" : "Examples"}</span>
@@ -86,10 +77,10 @@ export function DocsSidebar({ activeSlug }: { activeSlug?: string }) {
           </button>
         </div>
 
-        {/* Group 2: Liquid Glass Flagship Set */}
+        {/* Group 2: Core Interactive Components */}
         <div className="flex flex-col gap-0.5">
           <p className="pb-2 pl-3 text-[length:var(--text-caption)] font-medium text-[var(--site-muted-fg)]">
-            {isZh ? "液态玻璃组件" : "Components"}
+            {isZh ? "核心组件" : "Components"}
           </p>
           {LIQUID_GLASS_SHOWCASE.map((item) => {
             const active = activeSlug === item.slug;
@@ -100,9 +91,7 @@ export function DocsSidebar({ activeSlug }: { activeSlug?: string }) {
                 params={{ name: item.slug }}
                 className={SIDEBAR_ROW(active)}
               >
-                <span className="truncate">
-                  {isZh ? item.title.zh.replace(/\s+\S+$/, "") : item.title.en}
-                </span>
+                <span className="truncate">{item.title[locale]}</span>
               </Link>
             );
           })}
@@ -273,41 +262,10 @@ export function DocsToc({
   );
 }
 
-/* ==========================================================================
- * Preview | Code Frame with Real WebGL2 Quick TempoSwitch
- * ========================================================================== */
-
-function TempoSwitch({ locale }: { locale: Locale }) {
-  const tempo = useGlassTempo();
-  React.useEffect(() => () => setToneGlassTempo("default"), []);
-  return (
-    <div
-      title={
-        locale === "zh"
-          ? "开启后加快玻璃切换与文字展开节拍"
-          : "Play glass swaps and menus at quick tempo"
-      }
-      className="flex items-center gap-2 pr-1"
-    >
-      <ToneLiquidSwitch
-        checked={tempo === "quick"}
-        onCheckedChange={(on) => setToneGlassTempo(on ? "quick" : "default")}
-        size="sm"
-        activeColor="#ff9500"
-        aria-label={locale === "zh" ? "快速节拍" : "Quick tempo"}
-      />
-      <span className="text-[length:var(--text-caption)] font-medium text-[var(--site-muted-fg)]">
-        {locale === "zh" ? "快速" : "Quick"}
-      </span>
-    </div>
-  );
-}
-
 export function DocPreviewFrame({
   filename,
   code,
   locale,
-  tempo = false,
   children,
 }: {
   filename: string;
@@ -348,122 +306,13 @@ export function DocPreviewFrame({
             );
           })}
         </div>
-
-        {tempo && (
-          <div className="ml-auto">
-            <TempoSwitch locale={locale} />
-          </div>
-        )}
       </div>
 
-      {/* Preview stays mounted so WebGL2 glass state survives peeking at the code tab */}
       <div className={tab === "preview" ? "" : "hidden"}>
         <Stage className="min-h-[340px] p-6 has-[>[data-bleed]]:px-0! sm:p-12">{children}</Stage>
       </div>
 
       {tab === "code" && <SiteCodeBlock code={code} locale={locale} bare />}
-    </div>
-  );
-}
-
-/* ==========================================================================
- * Live Component Tile Grid
- * ========================================================================== */
-
-function LiveShowcaseTile({
-  item,
-  locale,
-  index,
-  wide = false,
-}: {
-  item: LiquidShowcaseMeta;
-  locale: Locale;
-  index: number;
-  wide?: boolean;
-}) {
-  const demo = FLAGSHIP_LIQUID_DEMOS[item.slug];
-  const Demo = demo?.Component;
-  const stageRef = React.useRef<HTMLDivElement | null>(null);
-  const [mounted, setMounted] = React.useState(index < 3);
-
-  React.useEffect(() => {
-    if (mounted) return;
-    const el = stageRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") {
-      setMounted(true);
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setMounted(true);
-          io.disconnect();
-        }
-      },
-      { rootMargin: "320px 0px" }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [mounted]);
-
-  return (
-    <article
-      className={`group/tile @container relative flex min-w-0 flex-col overflow-hidden rounded-[28px] bg-[var(--site-stage)] ${
-        wide ? "sm:col-span-2" : ""
-      }`}
-    >
-      <div
-        ref={stageRef}
-        data-tone-liquid-stage=""
-        className={`flex w-full flex-1 items-center justify-center pt-14 pb-2 has-[>[data-bleed]]:px-0! sm:pt-20 sm:pb-6 ${
-          wide
-            ? "min-h-[320px] px-5 sm:min-h-[440px] sm:px-6"
-            : "min-h-[280px] px-5 sm:min-h-[400px] sm:px-6"
-        }`}
-      >
-        {mounted && Demo ? <Demo locale={locale} /> : null}
-      </div>
-
-      <Link
-        to={getLocalizedComponentDetailRoute(locale)}
-        params={{ name: item.slug }}
-        aria-label={`${locale === "zh" ? "打开组件" : "Open"}: ${item.title[locale]}`}
-        className="group/link relative flex items-center justify-between gap-6 px-7 pt-4 pb-6"
-      >
-        <span className="min-w-0 truncate text-[19px] leading-tight font-semibold tracking-[-0.02em] text-[var(--site-fg)]">
-          {item.title[locale]}
-        </span>
-        <span
-          aria-hidden="true"
-          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--site-fg)]/[0.06] text-[var(--site-fg)] transition-[background-color,translate] duration-150 group-hover/link:bg-[var(--site-fg)]/[0.11] motion-safe:group-hover/link:translate-x-0.5"
-        >
-          <ArrowRight className="size-4" strokeWidth={1.75} />
-        </span>
-      </Link>
-    </article>
-  );
-}
-
-/**
- * Hero Live Liquid Glass Tile Grid: Press first at full width,
- * followed by two-by-two generous stages.
- */
-export function LiquidComponentGrid({ locale }: { locale: Locale }) {
-  const [first, ...rest] = LIQUID_GLASS_SHOWCASE;
-  if (!first) return null;
-
-  return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      <LiveShowcaseTile item={first} locale={locale} index={0} wide />
-      {rest.map((item, idx) => (
-        <LiveShowcaseTile
-          key={item.slug}
-          item={item}
-          locale={locale}
-          index={idx + 1}
-          wide={Boolean(item.wide)}
-        />
-      ))}
     </div>
   );
 }

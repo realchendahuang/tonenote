@@ -1,15 +1,15 @@
 /* ==========================================================================
- * Lazy Registry Preview Utilities
- * - Loaded on demand only by BrandPreviewFrame (Detail, Preview & Quick Compare).
+ * Lazy Showcase Preview Utilities
+ * - Loaded on demand only by BrandPreviewFrame (Showcases).
  * - Uses tailwindcss/theme + tailwindcss/utilities with source(none) so Tailwind
- *   preflight/reset is never duplicated while all 212 preview systems stay 100% styled.
+ *   preflight/reset is never duplicated.
  * ========================================================================== */
 
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
-@source "../../../../registry/systems/**/*.tsx";
+@source "../../../../registry/systems/brands/tone/**/*.tsx";
 @source "../components/showcases/*.tsx";
-@source not "../../../../registry/systems/*/*/cover.tsx";
+@source not "../../../../registry/systems/brands/tone/cover.tsx";
 
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *, [data-tone-mode="dark"], [data-tone-mode="dark"] *));

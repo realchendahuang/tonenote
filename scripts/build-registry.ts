@@ -41,7 +41,6 @@ const TONE_DIR = join(SYSTEMS_ROOT, "brands/tone");
 const TONE_MODULES_DIR = join(TONE_DIR, "modules");
 const SYSTEM_GROUPS: ReadonlyArray<{ kind: SystemKind; root: string }> = [
   { kind: "brand", root: join(SYSTEMS_ROOT, "brands") },
-  { kind: "theme", root: join(SYSTEMS_ROOT, "themes") },
 ];
 const OUT_DIR = join(ROOT, "packages/core/src/generated");
 const PUBLIC_PACKS_DIR = join(ROOT, "apps/web/public/_packs");
@@ -57,7 +56,6 @@ const TONE_REGISTRY_FILES = [
   "extensions.json",
   "all.json",
   "glass.json",
-  "glass-liquid.json",
   "avatar.json",
   "empty-state.json",
   "icons.json",
@@ -546,7 +544,7 @@ function classifyExportedSymbol(
   name: string,
   source: ToneManifestSourceFile
 ): { kind: ParsedComponentSpec["kind"]; category: string } {
-  if (source === "blocks.tsx" || name.endsWith("Block")) {
+  if (source === "blocks.tsx") {
     return { kind: "component", category: "blocks" };
   }
   if (name === "ToneIcon" || /^ToneIcon[A-Z]/.test(name) || name === "ToneAnimatedIcon") {
@@ -1020,57 +1018,53 @@ function buildToneLlmsTxt(
 
   const displayVer = `v${TONE_UI_VERSION.split(".").slice(0, 2).join(".")}`;
 
-  return `# Tone UI (TN-BRAND-111 ${displayVer})
+  return `# Tone UI (${displayVer})
 
-> Physical WebGL2 Liquid Glass & Razor-Clean Architectural Neutral Studio design system for React 19 + Tailwind CSS v4 + \`@base-ui/react\` (zero Radix UI). Built on ONE clear principle: **real WebGL2 physical Liquid Glass on interactive controls, floating overlays, and focal media cards — over pure monochrome architectural studio panels** (\`#FBFBFC\` / \`#ECECEE\` Light, \`#08090A\` / \`#121315\` Dark, 1px hairline rails — zero pastel gradient fog, zero fake rainbow CSS borders, zero milky CSS-blur card spam). Powered by an idle-0-rAF singleton WebGL2 optical engine (\`cursorLight\`, \`MIRROR\`, press \`GLOW\`, rubber-band \`PULL\`, opt-in \`COHESION\`, underdamped liquid drop springs, \`0.12\` optical dispersion) with calibrated presets (\`clear\` 0-blur bevels, \`card\` 3px radial bend, \`dialog\` 10px \`frostMix 0.89\`, \`tinted\`, \`pill\`). Ships \`Geist Variable\` + \`Geist Mono Variable\` (\`ss09\` slashed-zero) + metric-calibrated \`Tone CJK Sans\`, 1.5px optical icons, **${stats.uiComponentCount}** standalone atomic UI components, **${stats.modularSliceCount}** modular slices across **5 layers (L0–L4)**, **${stats.blockCount}** data-driven business Blocks, native iOS 26 \`.glassEffect()\` / Android Compose / WeChat Mini Program bridges, and **${components.length}** reusable exports.
+> Reusable **Brand House Design System** grounded in proven open-source aesthetics for React 19 + Tailwind CSS v4 + \`@base-ui/react\` (zero Radix UI, zero WebGL2 DOM snapshots): **Radix Colors Sand 12-step warm-neutral surfaces** (\`#FDFDFC\` / \`#F3F3F2\` Light, \`#111110\` / \`#222220\` Dark), **Flexoki 600/400 ink-calibrated accents** (90/9/1 color restraint, WCAG 2.1 AA verified in light & dark), **Apple G² continuous squircle geometry** (\`--tone-corner-shape: superellipse(1.68)\` + concentric radii), **Shadow-Border & dark 1px top specular catchlights**, **pure CSS refined glass strictly on overlays**, modern bilingual sans-serif (\`Geist Variable\` + \`Tone CJK Sans\` at 100% scale, \`400/500/600\` weights, \`15px\` body, zero serif UI / \`Cal Sans\`), **${stats.uiComponentCount}** standalone atomic UI primitives, **${stats.modularSliceCount}** modular slices across **5 layers (L0–L4)**, **${stats.blockCount}** production business Blocks, native SwiftUI / Compose / WeChat Mini Program bridges, and **${components.length}** reusable exports.
 
-## 5 Physical Liquid Glass & Architectural Redlines (Non-Negotiable)
-1. **Glass on Controls, Overlays & Focal Media Cards; Plain Architectural Neutral Panels for Layouts**: Page chrome, sidebars, tables, forms, code blocks, and structural containers stay razor-clean monochrome neutral (\`#FBFBFC\` / \`#FFFFFF\` / \`#ECECEE\` Light; \`#08090A\` / \`#0D0E10\` / \`#121315\` Dark; 1px \`--tone-rail\` hairlines). Never smear pastel gradient fog across backgrounds, never add fake RGB rainbow CSS borders, and never coat structural wrappers in milky 20px CSS blur.
-2. **Real Singleton WebGL2 Optics (Idle 0-rAF) + Full-Screen Optical Waves**: Mount \`ToneLiquidLayer\` presets directly on controls & floating chrome—\`clear\` (\`blur=0\`, optical bevel bending crisp 40px \`.tone-optical-grid\` lines across \`ToneButton\`, single-body \`ToneButtonGroup\`, \`ToneInput surface="glass"\`, and \`ToneSelect\`), \`tinted\` (\`edgeClear=0.02\` silicon-gloss pills), \`card\` (\`bendMode="radial"\`, \`blur=3\`, zero harsh light outline), \`dialog\` (\`rounded-[38px]\`, \`blur=10.25\`, \`frostMix=0.89\`, \`0.3px\` hairline, \`data-tone-glass-skip=""\` self-snapshot guard, borderless interior + \`ToneDialogAction\`), \`ToneLiquidPopup\` (\`stretch\`/\`morph\` menus), domed WebGL2 \`ToneCheckbox\`, pure-white-to-magnifying-droplet \`ToneSlider\` (12px track, 1.86× droplet) & drag/flick \`ToneSwitch\` (64×28px), \`384×96px\` monochrome \`fill={false}\` \`ToneSlideToConfirm size="hero"\`, plus \`toneSweepPage\` (\`band\` theme wave + \`wave\` navigation) & \`toneGatherPage\` toast ripples. Keep tracks Apple-calibrated soft neutral (\`#C6C5C9\` / \`#34353B\`) + sky-blue accent (\`#3291FF\`), never harsh jet-black slider bars.
-3. **Zero Redundant Copy & Zero Candy Badges**: Keep UI copy minimal and direct—no design jargon, parenthetical explanations, or explanatory subtitles. Render table statuses borderless with \`<ToneBadge variant="plain" dot />\`.
-4. **Zero Serif, Geist + CJK Engineering & Optical Icons**: Use \`--tone-font-sans\` (\`Geist Variable\` + \`Tone CJK Sans\` 96% size-adjusted CJK stack) + \`.tone-tabular\` for KPI numbers and headings, \`formatToneNumber\` for typographic minus \`−\`, and \`ToneIcon\` (\`TONE_ICON_STROKE = 1.5\` + \`absoluteStrokeWidth\`) across UI icons. Reserve \`--tone-font-mono\` (\`Geist Mono Variable\` with \`ss09\` slashed-zero, zero scaled CJK override for 2ch alignment) for code, IDs, CLI commands, and \`--tone-font-kbd\` for \`<ToneKbd>\`.
-5. **Base UI A11y, Expressive Liquid Physics & Idle 0-rAF Discipline**: Never use \`transition-all\`, \`ease-in\`, or hover card lift/scale. Build overlays & form controls on \`@base-ui/react\`, wrap root in \`<ToneMotionRoot>\`, keep WebGL2 strictly idle-0-rAF at rest, keep Web Audio micro-acoustics opt-in (\`ToneSoundProvider\` default off), honor \`prefers-reduced-motion\`, \`prefers-reduced-transparency\`, \`prefers-contrast: more\`, \`forced-colors: active\`, and \`data-tone-surface="solid"\`, guard Enter-to-submit with IME composition checks, and only reference \`var(--tone-*)\` declared in \`tokens.css\`.
+## 5 Core Architectural Principles ("简约不简单，克制不放肆")
+1. **90/9/1 Color Restraint (Radix Sand × Flexoki)**: Keep 90% of every layout calm warm-neutral (\`--tone-bg\`, \`--tone-bg-surface\`, \`--tone-border\`), 9% monochrome typographic/CTA hierarchy (\`--tone-primary\`), and max 1% functional Flexoki brand accent (\`terracotta\`, \`obsidian\`, \`cobalt\`, \`forest\`, \`indigo\`, \`crimson\`, or any \`#RRGGBB\` hex at \`/r/tone/theme.json\`).
+2. **Apple G² Continuous Corners & Concentric Radii**: Rectangular surfaces default to \`--tone-corner-shape: superellipse(1.68)\` (60% smoothing) with nested radii obeying \`R_inner = max(2px, R_outer - pad)\`; pills and avatars stay true \`round\`.
+3. **Plain Neutral Panels for Layouts; Pure CSS Glass Strictly on Overlays**: Default cards, tables, forms, sidebars, and prose panels stay opaque neutral with light Shadow-Borders and dark 1px top specular catchlights (\`--tone-specular-top\`). Reserve \`<ToneGlass>\` strictly for floating headers, dialogs, popovers, and docks with \`data-tone-surface="solid"\` degradation.
+4. **Modern Bilingual Sans-Serif & Zero Filler Copy**: \`--tone-font-sans\` pairs \`Geist Variable\` with \`Tone CJK Sans\` (\`100%\` natural scale, \`400/500/600\` weights, \`15px\` default body, \`1.65–1.8\` CJK leading, \`tabular-nums\`). Never use Songti/serif in UI, never use \`Cal Sans\`, and never add redundant explanatory subtitles.
+5. **Tactile Micro-Physics & Accessibility**: Width-locked button loading, tactile press feedback (\`active:scale-[0.98]\`), double-ring \`:focus-visible\` (\`--tone-shadow-focus\`), explicit transitions (never \`transition-all\`), IME \`isComposing\` guards, and full \`prefers-reduced-motion\` support.
 
 ## 5-Layer Architecture & 30-Second Installation
 - **Complete Suite**: \`${addAllCmd}\`
-- **L0 · Foundations & Utilities**: \`base.json\` (architectural monochrome tokens + \`.tone-stage\` / \`.tone-optical-grid\` + achromatic glass fallbacks + Tailwind v4 bridge), \`utils.json\`, \`portal.json\`, \`format.json\`, \`motion.json\`, \`icons.json\` (1.5px \`ToneIcon\` + 24 animated icons)
+- **L0 · Foundations & Utilities**: \`base.json\` (architectural tokens + OKLCH theme variables + Tailwind v4 bridge), \`utils.json\`, \`portal.json\`, \`format.json\`, \`motion.json\`, \`icons.json\` (1.5px \`ToneIcon\` + 24 animated icons)
 - **L1 · Atomic Primitives (${stats.uiComponentCount} single-component \`ui/*.json\` + \`avatar.json\` / \`empty-state.json\`)**:
-  - Install any primitive individually, e.g. \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/button.json\` (\`switch\`, \`slider\`, \`segmented-control\`, \`card\`, \`dialog\`, \`split-button\`, \`inline-edit\`, \`time-picker\`, \`progress-ring\`, \`tree-select\`, \`lightbox\`, \`mention-input\`, \`color-picker\`, \`callout\`, \`toc\`, \`rating\`, \`carousel\`, and all Base UI primitives; controls using WebGL2 automatically resolve \`glass.json\`)
-- **L2 · Physical WebGL2 Liquid Glass, Spatial Chrome, Shells & Fluid**:
-  - \`glass.json\` (unified idle-0-rAF singleton WebGL2 optical engine + full-screen optical waves + presets \`clear\`/\`tinted\`/\`card\`/\`dialog\`/\`pill\`: \`ToneLiquidLayer\`, \`ToneLiquidPopup\`, \`ToneLiquidSurface\`, \`ToneLiquidLens\`, \`ToneLiquidCheckbox\` / \`useToneLiquidCap\`, \`ToneLiquidSegmentedControl\`, \`ToneLiquidActionButton\`, \`ToneSlideToConfirm\`, \`ToneLiquidSlider\`, \`ToneLiquidSwitch\`, \`toneSweepPage\`, \`toneGatherPage\`, \`toneLeanPage\`, \`tonePullPage\`, \`getToneLiquidEngine\`, \`ToneGlass\`, \`ToneGlassPill\`, \`ToneProgressiveBlur\`, \`ToneScrollHeader\`, \`ToneGlassSwap\`, \`ToneGlassReveal\`; \`glass-liquid.json\` kept as a lightweight compatibility re-export)
+  - Install any primitive individually, e.g. \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/button.json\` -> writes to \`src/components/ui/button.tsx\` (import from \`@/components/ui/button\`)
+- **L2 · Pure CSS Refined Glass, Shells, Fluid & Mobile**:
+  - \`glass.json\` (\`ToneGlass\`, \`ToneGlassPill\`, \`ToneProgressiveBlur\`, \`ToneScrollHeader\`, \`ToneGlassSwap\`, \`ToneGlassReveal\`, \`ToneSpatialStage\`, \`ToneSpatialPin\`, \`ToneSlideToConfirm\`, \`ToneActionButton\`)
   - \`fluid.json\` (\`ToneFluidTray\`, \`ToneDynamicPill\`, \`ToneSelectionToolbar\`)
   - \`shells.json\` (\`ToneAppShell\`, \`TonePageHeader\`, \`ToneSettingsSection\`)
   - \`mobile.json\` (\`ToneMobileHeader\`, \`ToneBottomTabBar\`, \`ToneFloatingDock\`, \`ToneActionSheet\`, \`ToneSwipeRow\`, \`TonePullRefresh\`, \`ToneDesktopTitlebar\`)
 - **L3 · Vertical Domain Kits**:
-  - \`patterns.json\` (SaaS workbench: \`ToneSplitPane\`, \`ToneDateRangePicker\`, \`ToneFilterBar\`, \`ToneShortcutRecorder\`, \`TonePropertyInspector\`, \`ToneMasterDetail\`, \`ToneNotificationCenter\`, \`ToneActivityFeed\`, \`ToneKanbanBoard\`, \`TonePermissionMatrix\`, \`ToneApiKeyList\`, \`TonePricingTable\`)
-  - \`ai.json\` (AI Agent Studio: \`ToneArtifactCanvas\`, \`ToneChatThread\`, \`ToneToolCallCard\`, \`ToneContextTray\`, \`ToneAgentGraph\`, \`ToneReasoningPanel\`, \`ToneCitationChip\`, \`ToneSourcesBar\`, \`ToneDiffViewer\`, \`ToneAgentTree\`, \`ToneTokenMeter\`, \`ToneAgentPlanCard\`)
-  - \`ai-stream.json\` (Streamdown: \`ToneStreamMarkdown\`, \`ToneInlineReview\`)
-  - \`charts.json\` (8-step + colorblind-safe SVG charts: \`ToneLineAreaChart\`, \`ToneBarChart\`, \`ToneComboChart\`, \`ToneSparkline\`, \`ToneDonutChart\`, \`ToneHeatmapGrid\`, \`ToneMatrixHeatmap\`, \`ToneFunnelChart\`, \`ToneRadialGauge\`, \`ToneBreakdownBar\`, \`ToneChartSyncProvider\`, \`ToneChartCard\`)
-  - \`data-grid.json\` (TanStack Table v9 + Virtual: \`ToneVirtualDataGrid\`)
-  - \`editorial.json\` (Brand Portal & Knowledge: \`ToneEditorialHero\`, \`ToneEditorialSection\`, \`ToneIndexedList\`, \`ToneFeatureStage\`, \`ToneDirectoryHeader\`, \`ToneDirectoryBar\`, \`ToneShowcaseCard\`, \`ToneActionTile\`, \`ToneMarquee\`, \`ToneSlashMenu\`, \`ToneAnnotationThread\`, \`ToneDocumentHeader\`, \`ToneBookmarkCard\`)
+  - \`patterns.json\`, \`ai.json\`, \`ai-stream.json\`, \`charts.json\`, \`data-grid.json\`, \`editorial.json\`
 - **L4 · Production Business Blocks (${stats.blockCount} data-driven templates)**:
   - \`blocks.json\`: \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/blocks.json\`
+- **Dynamic OKLCH Theme Override**: \`npx shadcn@latest add "${CANONICAL_ORIGIN}/r/tone/theme.json?accent=terracotta&tint=subtle&radius=balanced"\`
 - **Namespace (\`components.json\`)**: \`{ "registries": { "@tone": "${CANONICAL_ORIGIN}/r/tone/{name}.json" } }\`
 
-## Ergonomic Attributes (Single Architectural Standard)
-- \`data-tone-font-size\`: \`13 | 14 | 15 | 16\` (also accepts \`compact | comfortable | large\`; local UI type scale with 10px \`2xs\` floor and 20px \`xl-plus\` rung)
-- \`data-tone-density\`: \`compact\` (also \`data-density="compact"\`)
-- \`data-tone-surface\`: \`solid\` (accessibility opaque-surface opt-out)
+## Ergonomic & Theme Attributes
+- \`data-tone-font-size\`: \`13 | 14 | 15 | 16\`
+- \`data-tone-density\`: \`compact | default | spacious\`
+- \`data-tone-surface\`: \`glass | solid\`
 - \`data-tone-motion\`: \`fluid | crisp | instant\`
+- \`data-tone-tint\`: \`pure | subtle | warm\`
+- \`data-tone-radius\`: \`sharp | balanced | soft\`
 
 ## Component Inventory (${components.length} Exports)
 ${categoryLines.join("\n")}
 
-## Native Token & Physical Glass Bridges (Web Component Suite + Native iOS / Android / MiniProgram)
-- **SwiftUI (iOS 26 \`.glassEffect()\` + Architectural Studio Palette + \`ToneLiquidPreset\` & \`ToneStageBackground\` + Concentric Radius + \`ToneSFSymbol\` + \`ToneHaptics\` + \`ToneSound\`)**: \`${CANONICAL_ORIGIN}/r/tone/native/ToneTokens.swift\`
-- **Jetpack Compose (Material 3 + \`LocalToneColors\` + \`ToneLiquidPreset\` & \`toneStageSurface\` + \`reduceTransparency\` + Android 12+ \`RenderEffect\`/Haze + \`ToneMaterialIcon\` + \`ToneHaptics\`)**: \`${CANONICAL_ORIGIN}/r/tone/native/ToneTheme.kt\`
-- **WeChat Mini Program (WXSS + Monochrome Studio Ground + \`.tone-stage\` / \`.tone-optical-grid\` + Achromatic Glass Fallbacks + Concentric Radius + Progressive Edge Blur + \`.tone-prose\`)**: \`${CANONICAL_ORIGIN}/r/tone/native/tone.wxss\`
+## Native Token Bridges (iOS / Android / MiniProgram)
+- **SwiftUI (iOS 26)**: \`${CANONICAL_ORIGIN}/r/tone/native/ToneTokens.swift\`
+- **Jetpack Compose (Android)**: \`${CANONICAL_ORIGIN}/r/tone/native/ToneTheme.kt\`
+- **WeChat Mini Program (WXSS)**: \`${CANONICAL_ORIGIN}/r/tone/native/tone.wxss\`
 
-## AI Coding & Remote MCP Tools (Do NOT Load Full Source Files)
+## AI Coding & Remote MCP Tools
 - **Remote MCP Endpoint**: \`${CANONICAL_ORIGIN}/mcp\` (Streamable HTTP JSON-RPC 2.0)
-- \`search_components({ slug: "tone", query })\`: Search compact component specs before writing custom UI.
-- \`get_component_spec({ slug: "tone", name })\`: Fetch exact props schema, architecture layer, and minimal install command for one component.
-- \`get_design_tokens({ slug: "tone", format: "css" | "tailwind-v4" | "shadcn" | "dtcg" | "figma" | "swiftui" | "compose" | "miniprogram" })\`: Fetch web or native design tokens directly over MCP.
+- \`search_components({ slug: "tone", query })\` · \`get_component_spec({ slug: "tone", name })\` · \`get_design_tokens({ slug: "tone", format })\` · \`audit_ui_compliance\`
 - **Machine Manifest**: \`${CANONICAL_ORIGIN}/r/tone/manifest.json\`
 - **shadcn Registry Index**: \`${CANONICAL_ORIGIN}/r/tone/registry.json\`
 `;
@@ -1468,10 +1462,10 @@ function buildToneShadcnRegistry(
     native: nativeUrls,
     architecture: {
       layers: {
-        L0: "Monochrome studio ground tokens, 1px hairline rails, optical grid, typography, icons, motion & utilities",
-        L1: "Base UI atomic primitives combining physical WebGL2 Liquid Glass controls with crisp neutral panels (individual ui/*.json)",
-        L2: "Singleton idle-0-rAF WebGL2 Liquid Glass engine (clear/tinted/card/dialog/pill presets), spatial chrome, shells & fluid interactions",
-        L3: "Vertical domain kits (AI Studio, SaaS Patterns, Charts, Data Grid, Editorial) on architectural panels + WebGL2 controls",
+        L0: "Architectural neutral canvas tokens, OKLCH theme variables, typography, icons, motion & utilities",
+        L1: "Lightweight Base UI atomic primitives with tactile spring physics (individual ui/*.json, zero WebGL)",
+        L2: "Pure CSS refined floating glass (ToneGlass), tactile controls, shells, mobile & fluid chrome",
+        L3: "Vertical domain kits (AI Studio, SaaS Patterns, Charts, Data Grid, Editorial)",
         L4: "End-to-end data-driven production business Blocks",
       },
       uiComponentCount,
@@ -1479,10 +1473,12 @@ function buildToneShadcnRegistry(
       blockCount,
     },
     ergonomicAttributes: {
-      fontSize: ["13", "14", "15", "16", "compact", "comfortable", "large"],
-      density: ["comfortable", "compact"],
-      surface: ["liquid-glass", "solid"],
+      fontSize: ["13", "14", "15", "16"],
+      density: ["compact", "default", "spacious"],
+      surface: ["glass", "solid"],
       motion: ["fluid", "crisp", "instant"],
+      tint: ["pure", "subtle", "warm"],
+      radius: ["sharp", "balanced", "soft"],
     },
     summary: {
       totalExports: allComponents.length,

@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { toneCn } from "../cn";
-import { ToneLiquidLayer } from "../glass-liquid";
 
 export type ToneBadgeTone =
   | "neutral"
@@ -186,7 +185,6 @@ export const ToneBadge = React.forwardRef<HTMLSpanElement, ToneBadgeProps>(funct
         )}
         {...rest}
       >
-        <ToneLiquidLayer preset="clear" swell={false} pull={false} allowNested={true} />
         {dot && (
           <span aria-hidden="true" className={toneCn("h-1.5 w-1.5 shrink-0 rounded-full", pal.dot)} />
         )}

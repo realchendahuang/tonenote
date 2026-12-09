@@ -22,10 +22,10 @@ import {
   ToneAvatarGroup,
   ToneBadge,
   ToneButton,
+  ToneGlass,
   ToneIcon,
   ToneInput,
   ToneKbd,
-  ToneLiquidSurface,
   ToneTransitionPanel,
   formatToneNumber,
   isImeComposing,
@@ -1874,13 +1874,13 @@ export function ToneSlashMenu({
 
   if (surface === "glass") {
     return (
-      <ToneLiquidSurface
+      <ToneGlass
         preset="dialog"
         data-tone-glass-skip=""
         className={toneCn("w-full max-w-[380px] rounded-[24px]", className)}
       >
         <div className="overflow-hidden rounded-[24px]">{body}</div>
-      </ToneLiquidSurface>
+      </ToneGlass>
     );
   }
 

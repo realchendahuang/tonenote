@@ -26,7 +26,6 @@ import {
   ToneGlass,
   ToneGlassSurfaceContext,
   ToneKbd,
-  ToneLiquidLayer,
   ToneSheet,
   ToneTooltip,
   triggerToneHaptic,
@@ -102,7 +101,6 @@ export function ToneMobileHeader({
   locale,
   className = "",
 }: ToneMobileHeaderProps) {
-  const reduced = useReducedMotion();
   const contextLocale = useToneLocale();
   const isZh = (locale ?? contextLocale) === "zh";
   const resolvedBackLabel = backLabel ?? (isZh ? "返回" : "Back");
@@ -123,14 +121,6 @@ export function ToneMobileHeader({
           data-tone-glass-skip=""
           className="tone-focus tone-tap-highlight-none tone-pressable relative inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-visible rounded-full text-[var(--tone-ink)]"
         >
-          <ToneLiquidLayer
-            preset="pill"
-            tone={glassTone}
-            frost={frost}
-            swell={!reduced}
-            cursorLight={!reduced}
-            allowNested
-          />
           <span className="relative z-10 inline-flex items-center justify-center">
             <ChevronLeft size={16} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
           </span>
@@ -141,14 +131,6 @@ export function ToneMobileHeader({
 
     const titlePillInner = (
       <>
-        <ToneLiquidLayer
-          preset="pill"
-          tone={glassTone}
-          frost={frost}
-          swell={Boolean(onTitleClick) && !reduced}
-          cursorLight={Boolean(onTitleClick) && !reduced}
-          allowNested
-        />
         <span className="relative z-10 flex min-w-0 items-center gap-1.5">
           <span
             style={{ fontSize: "var(--tone-text-sm)" }}
@@ -487,12 +469,6 @@ export function ToneBottomTabBar({
             }}
             className="tone-glass-floating pointer-events-auto relative w-full max-w-[380px] overflow-visible rounded-[var(--tone-radius-pill)] border p-1.5"
           >
-            <ToneLiquidLayer
-              preset="pill"
-              tone={glassTone}
-              frost={frost !== undefined ? frost / 100 : undefined}
-              cursorLight={!reduced}
-            />
             <ToneGlassSurfaceContext.Provider value={true}>
               <div
                 role="tablist"
@@ -1555,6 +1531,10 @@ export function ToneFloatingDock({
   locale,
   className = "",
 }: ToneFloatingDockProps) {
+  // Optical layer removed — optical props stay on the public API but are inert.
+  void frost;
+  void glassTone;
+
   const dockId = React.useId();
   const contextLocale = useToneLocale();
   const isZh = (locale ?? contextLocale) === "zh";
@@ -1633,14 +1613,6 @@ export function ToneFloatingDock({
           aria-label={resolvedAriaLabel}
           className="tone-glass-floating relative inline-flex max-w-full items-center gap-1 overflow-visible rounded-[var(--tone-radius-pill)] border p-1.5"
         >
-          <ToneLiquidLayer
-            preset={variant === "clear" ? "clear" : "pill"}
-            tone={glassTone}
-            frost={frost !== undefined ? frost / 100 : undefined}
-            swell={false}
-            pull={false}
-            cursorLight={!reduced}
-          />
           <ToneGlassSurfaceContext.Provider value={true}>
             <div
               role="tablist"
@@ -1737,14 +1709,6 @@ export function ToneFloatingDock({
               data-tone-glass-skip=""
               className="tone-glass-floating relative inline-flex h-[50px] items-center overflow-visible rounded-[var(--tone-radius-pill)] border p-1.5"
             >
-              <ToneLiquidLayer
-                preset={variant === "clear" ? "clear" : "pill"}
-                tone={glassTone}
-                frost={frost !== undefined ? frost / 100 : undefined}
-                swell={!reduced && !searchOpen}
-                pull={!reduced && !searchOpen}
-                cursorLight={!reduced}
-              />
               <ToneGlassSurfaceContext.Provider value={true}>
                 <div className="relative z-10 flex items-center">
               <AnimatePresence mode="wait" initial={false}>

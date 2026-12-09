@@ -5,7 +5,6 @@ import { Check, ChevronRight } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { ToneGlassSurfaceContext } from "../glass";
-import { ToneLiquidPopup } from "../glass-liquid";
 import {
   resolveBaseUiButtonTrigger,
   triggerToneHaptic,
@@ -337,7 +336,6 @@ export function renderToneBaseMenuItems(
                   style={{ fontFamily: "var(--tone-font-sans)" }}
                   className="tone-glass-floating tone-popup-motion relative min-w-[184px] overflow-visible rounded-[22px] border p-1.5 outline-none"
                 >
-                  <ToneLiquidPopup mode="stretch" />
                   <div className="relative z-10">
                     <ToneGlassSurfaceContext.Provider value={true}>
                       {renderToneBaseMenuItems(item.children, portal)}
@@ -483,7 +481,6 @@ export function ToneDropdownMenu({
                 style={{ fontFamily: "var(--tone-font-sans)" }}
                 className="tone-glass-floating tone-popup-motion relative min-w-[192px] overflow-visible rounded-[22px] border p-1.5 outline-none"
               >
-                <ToneLiquidPopup mode="stretch" />
                 <div className="relative z-10">
                   <ToneGlassSurfaceContext.Provider value={true}>
                     {renderToneBaseMenuItems(items, portal)}

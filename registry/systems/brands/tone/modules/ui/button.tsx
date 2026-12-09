@@ -5,7 +5,6 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { triggerToneSound } from "../format";
 import { ToneGlassSwap, useToneGlassContext } from "../glass";
-import { ToneLiquidLayer, type ToneLiquidPreset } from "../glass-liquid";
 
 export interface ToneButtonGroupContextValue {
   attached: boolean;
@@ -17,6 +16,7 @@ export const ToneButtonGroupContext = React.createContext<ToneButtonGroupContext
 
 export type ToneButtonVariant =
   | "primary"
+  | "accent"
   | "secondary"
   | "outline"
   | "ghost"
@@ -34,13 +34,13 @@ export interface ToneButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEl
   variant?: ToneButtonVariant;
   size?: ToneButtonSize;
   loading?: boolean;
-  /** Play opt-in micro-acoustic cue when `ToneSoundProvider` is enabled (default `true` for primary/destructive). */
+  /** Play opt-in micro-acoustic cue when `ToneSoundProvider` is enabled. */
   sound?: boolean;
   /** Optional key that animates label transitions with `ToneGlassSwap`. */
   swapKey?: string | number;
-  /** Optional bounded backdrop element ref for WebGL2 clear-glass refraction. */
+  /** Deprecated compatibility prop kept as a no-op. */
   backdropRef?: React.RefObject<HTMLElement | null>;
-  /** Opt-in SDF liquid bridge fusion between adjacent buttons (default `false`). */
+  /** Deprecated compatibility prop kept as a no-op. */
   cohesion?: boolean;
   /** Render a custom host element (e.g. `<a href="...">` or router `<Link>`) with ToneButton styling. */
   render?: React.ReactElement<Record<string, unknown>>;
@@ -54,8 +54,8 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
     disabled = false,
     sound = true,
     swapKey,
-    backdropRef,
-    cohesion: cohesionProp,
+    backdropRef: _backdropRef,
+    cohesion: _cohesion,
     render,
     type = "button",
     className = "",
@@ -74,54 +74,45 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
   },
   ref
 ) {
+  void _backdropRef;
+  void _cohesion;
   const glassCtx = useToneGlassContext();
   const groupCtx = React.useContext(ToneButtonGroupContext);
   const inAttachedGroup = Boolean(groupCtx?.attached);
-  const effectiveCohesion = cohesionProp ?? Boolean(groupCtx?.cohesion);
   const isDisabled = disabled || loading;
   const resolvedVariant =
     variant === "seal" ? "primary" : variant === "danger" ? "destructive" : variant;
   const isFloatingSecondary =
     glassCtx.isInsideFloating &&
     (resolvedVariant === "secondary" || resolvedVariant === "outline");
-  const liquidPreset: ToneLiquidPreset | null =
-    inAttachedGroup || resolvedVariant === "ghost" || resolvedVariant === "link"
-      ? null
-      : isFloatingSecondary
-        ? "tinted"
-        : resolvedVariant === "glass" ||
-            resolvedVariant === "outline" ||
-            resolvedVariant === "secondary"
-          ? "clear"
-          : "tinted";
-  const useLiquid = liquidPreset !== null;
 
   const sizeClass: Record<ToneButtonSize, string> = inAttachedGroup
     ? {
-        xs: "h-[calc(var(--tone-control-h-sm)-8px)] px-2.5 text-[length:var(--tone-text-xs)] gap-1 rounded-full",
-        sm: "h-[calc(var(--tone-control-h-sm)-6px)] px-3 text-[length:var(--tone-text-sm)] gap-1.5 rounded-full",
-        md: "h-[calc(var(--tone-control-h-md)-6px)] px-3.5 text-[length:var(--tone-text-caption)] gap-1.5 rounded-full",
-        lg: "h-[calc(var(--tone-control-h-lg)-6px)] px-4.5 text-[length:var(--tone-text-base)] gap-2 rounded-full",
-        icon: "h-[calc(var(--tone-control-h-md)-6px)] w-[calc(var(--tone-control-h-md)-6px)] p-0 rounded-full",
+        xs: "h-[calc(var(--tone-control-h-sm)-6px)] px-2.5 text-[length:var(--tone-text-xs)] gap-1 rounded-[var(--tone-radius-sm)]",
+        sm: "h-[calc(var(--tone-control-h-sm)-4px)] px-3 text-[length:var(--tone-text-sm)] gap-1.5 rounded-[var(--tone-radius-sm)]",
+        md: "h-[calc(var(--tone-control-h-md)-4px)] px-3.5 text-[length:var(--tone-text-caption)] gap-1.5 rounded-[var(--tone-radius-sm)]",
+        lg: "h-[calc(var(--tone-control-h-lg)-4px)] px-4.5 text-[length:var(--tone-text-base)] gap-2 rounded-[var(--tone-radius-md)]",
+        icon: "h-[calc(var(--tone-control-h-md)-4px)] w-[calc(var(--tone-control-h-md)-4px)] p-0 rounded-[var(--tone-radius-sm)]",
         "icon-sm":
-          "h-[calc(var(--tone-control-h-sm)-6px)] w-[calc(var(--tone-control-h-sm)-6px)] p-0 rounded-full",
+          "h-[calc(var(--tone-control-h-sm)-4px)] w-[calc(var(--tone-control-h-sm)-4px)] p-0 rounded-[var(--tone-radius-sm)]",
         "icon-lg":
-          "h-[calc(var(--tone-control-h-lg)-6px)] w-[calc(var(--tone-control-h-lg)-6px)] p-0 rounded-full",
+          "h-[calc(var(--tone-control-h-lg)-4px)] w-[calc(var(--tone-control-h-lg)-4px)] p-0 rounded-[var(--tone-radius-md)]",
       }
     : {
-        xs: "h-[calc(var(--tone-control-h-sm)-4px)] px-2.5 text-[length:var(--tone-text-xs)] gap-1 rounded-full",
-        sm: "h-[var(--tone-control-h-sm)] px-3.5 text-[length:var(--tone-text-sm)] gap-1.5 rounded-full",
-        md: "h-[var(--tone-control-h-md)] px-4 text-[length:var(--tone-text-caption)] gap-1.5 rounded-full",
-        lg: "h-[var(--tone-control-h-lg)] px-5 text-[length:var(--tone-text-base)] gap-2 rounded-full",
-        icon: "h-[var(--tone-control-h-md)] w-[var(--tone-control-h-md)] p-0 rounded-full",
+        xs: "h-[calc(var(--tone-control-h-sm)-4px)] px-2.5 text-[length:var(--tone-text-xs)] gap-1 rounded-[var(--tone-radius-sm)]",
+        sm: "h-[var(--tone-control-h-sm)] px-3 text-[length:var(--tone-text-sm)] gap-1.5 rounded-[var(--tone-radius-md)]",
+        md: "h-[var(--tone-control-h-md)] px-4 text-[length:var(--tone-text-caption)] gap-1.5 rounded-[var(--tone-radius-md)]",
+        lg: "h-[var(--tone-control-h-lg)] px-5 text-[length:var(--tone-text-base)] gap-2 rounded-[var(--tone-radius-lg)]",
+        icon: "h-[var(--tone-control-h-md)] w-[var(--tone-control-h-md)] p-0 rounded-[var(--tone-radius-md)]",
         "icon-sm":
-          "h-[var(--tone-control-h-sm)] w-[var(--tone-control-h-sm)] p-0 rounded-full",
+          "h-[var(--tone-control-h-sm)] w-[var(--tone-control-h-sm)] p-0 rounded-[var(--tone-radius-md)]",
         "icon-lg":
-          "h-[var(--tone-control-h-lg)] w-[var(--tone-control-h-lg)] p-0 rounded-full",
+          "h-[var(--tone-control-h-lg)] w-[var(--tone-control-h-lg)] p-0 rounded-[var(--tone-radius-lg)]",
       };
 
   const variantClass: Record<
     | "primary"
+    | "accent"
     | "secondary"
     | "outline"
     | "ghost"
@@ -135,15 +126,17 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
   > = inAttachedGroup
     ? {
         primary:
-          "border-transparent bg-black/[0.09] text-[var(--tone-ink)] font-semibold hover:bg-black/[0.13] dark:bg-white/[0.16] dark:hover:bg-white/[0.22]",
+          "border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] font-semibold hover:bg-[var(--tone-primary-hover)]",
+        accent:
+          "border-transparent bg-[var(--tone-accent-solid)] text-[var(--tone-ink-on-accent)] font-semibold hover:bg-[var(--tone-accent-solid-hover)]",
         secondary:
-          "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:bg-black/[0.06] hover:text-[var(--tone-ink)] dark:hover:bg-white/[0.1]",
+          "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
         outline:
-          "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:bg-black/[0.06] hover:text-[var(--tone-ink)] dark:hover:bg-white/[0.1]",
+          "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
         ghost:
-          "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:bg-black/[0.06] hover:text-[var(--tone-ink)] dark:hover:bg-white/[0.1]",
+          "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
         soft:
-          "border-transparent bg-black/[0.06] text-[var(--tone-ink)] hover:bg-black/[0.1] dark:bg-white/[0.1] dark:hover:bg-white/[0.15]",
+          "border-transparent bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]",
         "soft-accent":
           "border-transparent bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]",
         "soft-danger":
@@ -152,29 +145,32 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
           "border-transparent bg-transparent text-[var(--tone-danger-ink)] hover:bg-[var(--tone-danger-soft)]",
         link: "border-transparent bg-transparent text-[var(--tone-accent-ink)] underline-offset-4 hover:underline px-1",
         glass:
-          "border-transparent bg-transparent text-[var(--tone-ink)] hover:bg-black/[0.06] dark:hover:bg-white/[0.1]",
+          "border-transparent bg-transparent text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]",
       }
     : {
         primary:
-          "tone-glass-interactive border-transparent bg-[color-mix(in_srgb,var(--tone-primary)_94%,white_6%)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-sm)] hover:bg-[var(--tone-primary-hover)] active:bg-[var(--tone-primary-active)]",
+          "tone-pressable border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-primary-hover)] active:bg-[var(--tone-primary-active)]",
+        accent:
+          "tone-pressable border-transparent bg-[var(--tone-accent-solid)] text-[var(--tone-ink-on-accent)] shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-accent-solid-hover)] active:bg-[var(--tone-accent-active)]",
         secondary: isFloatingSecondary
-          ? "tone-glass-interactive border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
-          : "tone-glass-lens tone-glass-interactive text-[var(--tone-ink)]",
+          ? "tone-pressable border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+          : "tone-pressable border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-subtle)]",
         outline: isFloatingSecondary
-          ? "tone-glass-interactive border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
-          : "tone-glass-lens tone-glass-interactive text-[var(--tone-ink)]",
+          ? "tone-pressable border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+          : "tone-pressable border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
         ghost:
           "tone-pressable bg-transparent text-[var(--tone-ink-secondary)] border-transparent hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
         soft:
-          "tone-glass-interactive border-transparent bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]",
+          "tone-pressable border-transparent bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]",
         "soft-accent":
-          "tone-glass-interactive border-transparent bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)] hover:bg-[color-mix(in_srgb,var(--tone-accent-soft)_88%,var(--tone-accent)_12%)]",
+          "tone-pressable border border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)] hover:brightness-[0.97]",
         "soft-danger":
-          "tone-glass-interactive border-transparent bg-[var(--tone-danger-soft)] text-[var(--tone-danger-ink)] hover:bg-[color-mix(in_srgb,var(--tone-danger-soft)_88%,var(--tone-danger)_12%)]",
+          "tone-pressable border border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)] text-[var(--tone-danger-ink)] hover:brightness-[0.97]",
         destructive:
-          "tone-glass-interactive border-transparent bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)] shadow-[var(--tone-shadow-sm)] hover:bg-[color-mix(in_srgb,var(--tone-danger-solid)_92%,black_8%)] active:bg-[color-mix(in_srgb,var(--tone-danger-solid)_82%,black_18%)]",
+          "tone-pressable border-transparent bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)] shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-danger-solid-hover)]",
         link: "bg-transparent text-[var(--tone-accent-ink)] border-transparent underline-offset-4 hover:underline px-1",
-        glass: "tone-glass-lens tone-glass-btn tone-glass-interactive text-[var(--tone-ink)]",
+        glass:
+          "tone-glass-lens tone-pressable text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)]",
       };
 
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -183,7 +179,7 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
       return;
     }
     if (sound) {
-      if (resolvedVariant === "primary") {
+      if (resolvedVariant === "primary" || resolvedVariant === "accent") {
         triggerToneSound("tick");
       } else if (resolvedVariant === "destructive" || resolvedVariant === "soft-danger") {
         triggerToneSound("pop");
@@ -193,8 +189,7 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
   };
 
   const mergedClassName = toneCn(
-    "tone-focus relative inline-flex items-center justify-center overflow-visible border font-medium whitespace-nowrap select-none",
-    useLiquid || inAttachedGroup ? "transition-colors duration-[var(--tone-dur-micro)]" : "",
+    "tone-focus relative inline-flex items-center justify-center border font-medium whitespace-nowrap select-none transition-[background-color,border-color,color,box-shadow,transform] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
     isDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
     sizeClass[size],
     variantClass[resolvedVariant],
@@ -206,22 +201,11 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
     ...style,
   };
 
-  const liquidLayer = useLiquid ? (
-    <ToneLiquidLayer
-      preset={liquidPreset}
-      disabled={isDisabled}
-      cohesion={effectiveCohesion}
-      backdropRef={backdropRef}
-      allowNested={true}
-    />
-  ) : null;
-
   const renderedChildren =
     swapKey !== undefined ? <ToneGlassSwap swapKey={swapKey}>{children}</ToneGlassSwap> : children;
 
   const content = (
     <>
-      {liquidLayer}
       {loading && (
         <Loader2
           size={size === "xs" ? 12 : 14}
@@ -238,25 +222,11 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
   if (render && React.isValidElement(render)) {
     const renderProps = render.props as Record<string, unknown>;
     const resolvedChildren =
-      renderProps.children !== undefined ? (
-        useLiquid ? (
-          <>
-            {liquidLayer}
-            {renderProps.children as React.ReactNode}
-          </>
-        ) : (
-          renderProps.children
-        )
-      ) : (
-        content
-      );
+      renderProps.children !== undefined ? (renderProps.children as React.ReactNode) : content;
     return React.cloneElement(render, {
       ...rest,
       ref,
       "data-tone-variant": resolvedVariant,
-      "data-tone-glass-host": useLiquid ? "" : undefined,
-      "data-tone-glass-tier": useLiquid ? "lens" : undefined,
-      "data-tone-glass-item": inAttachedGroup ? "" : undefined,
       "aria-busy": loading || undefined,
       "aria-disabled": isDisabled || undefined,
       style: { ...mergedStyle, ...(renderProps.style as React.CSSProperties | undefined) },
@@ -325,9 +295,6 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
       type={type}
       disabled={isDisabled}
       data-tone-variant={resolvedVariant}
-      data-tone-glass-host={useLiquid ? "" : undefined}
-      data-tone-glass-tier={useLiquid ? "lens" : undefined}
-      data-tone-glass-item={inAttachedGroup ? "" : undefined}
       aria-busy={loading || undefined}
       onClick={handleClick}
       onPointerMove={onPointerMove}

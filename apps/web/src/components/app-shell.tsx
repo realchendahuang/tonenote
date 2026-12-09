@@ -1,4 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { TONE_BRAND_HOUSE } from "@tonenote/core";
 import { ArrowRight, ChevronDown, Menu, Moon, Search, Sun, X } from "lucide-react";
 import * as React from "react";
 import { FrameRivets, column } from "@/components/site/frame";
@@ -54,7 +55,6 @@ function GitHubMark({ className = "size-4" }: { className?: string }) {
 
 /* ==========================================================================
  * Header Dock — Centered Floating Pill with Sliding Highlight & Morph Panel
- * Mirrors liquidglass.onemorethink.dev's site/header.tsx
  * ========================================================================== */
 
 type HighlightBox = { x: number; w: number; instant: boolean };
@@ -520,7 +520,7 @@ function MobileMenu({ onOpenAi }: { onOpenAi: () => void }) {
               </div>
 
               <div className="flex flex-col">
-                <p className={groupCls}>{isZh ? "液态玻璃组件" : "Liquid Glass"}</p>
+                <p className={groupCls}>{isZh ? "核心交互组件" : "Core Components"}</p>
                 {LIQUID_GLASS_SHOWCASE.map((item) => (
                   <Link
                     key={item.slug}
@@ -542,7 +542,7 @@ function MobileMenu({ onOpenAi }: { onOpenAi: () => void }) {
 }
 
 /* ==========================================================================
- * Language Switch — Sits Quietly in Footer (Exact liquidglass.onemorethink.dev)
+ * Language Switch — Sits Quietly in Footer
  * ========================================================================== */
 
 function FooterLangSwitch() {
@@ -622,13 +622,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className={`${column} flex h-16 items-center gap-6 px-4 sm:px-6`}>
           <FrameRivets at={["bl", "br"]} />
 
-          {/* Left: Clean Typographic Wordmark */}
+          {/* Left: Architectural Mark + Wordmark */}
           <div className="flex shrink-0 items-center">
             <Link
               to={getLocalizedHomeRoute(locale)}
-              aria-label="Tone UI"
-              className="flex items-center text-[var(--site-fg)] transition-opacity hover:opacity-80"
+              aria-label={TONE_BRAND_HOUSE.systemName}
+              className="flex items-center gap-2.5 text-[var(--site-fg)] transition-opacity hover:opacity-80"
             >
+              <ToneNoteMark size={24} />
               <ToneNoteWordmark />
             </Link>
           </div>
@@ -704,11 +705,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="col-span-2 flex flex-col items-start gap-4 lg:col-span-1">
             <Link
               to={getLocalizedHomeRoute(locale)}
-              aria-label="Tone UI"
-              className="flex items-center gap-3 text-[var(--site-fg)]"
+              aria-label={TONE_BRAND_HOUSE.systemName}
+              className="flex items-center gap-2.5 text-[var(--site-fg)]"
             >
-              <ToneNoteMark size={34} />
-              <ToneNoteWordmark className="text-[1.45rem]" />
+              <ToneNoteMark size={28} />
+              <ToneNoteWordmark className="text-[1.15rem]" />
             </Link>
           </div>
 
@@ -778,7 +779,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className={`${column} flex flex-wrap items-center justify-between gap-3 px-6 py-5 text-[length:var(--text-caption)] text-[var(--site-faint)] sm:px-10`}
           >
             <FrameRivets at={["tl", "tr"]} />
-            <p>Tone UI · MIT</p>
+            <p>
+              {TONE_BRAND_HOUSE.systemName} · {TONE_BRAND_HOUSE.license}
+            </p>
             <FooterLangSwitch />
           </div>
         </div>

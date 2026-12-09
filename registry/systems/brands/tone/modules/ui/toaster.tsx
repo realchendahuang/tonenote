@@ -3,9 +3,8 @@
 import { Loader2, X } from "lucide-react";
 import * as React from "react";
 import { triggerToneSound } from "../format";
-import { ToneLiquidLayer, toneGatherPage } from "../glass-liquid";
 import { TONE_ICON_STROKE } from "../icons";
-import { TonePortal, useIsomorphicLayoutEffect, useReducedMotion, useToneLocale } from "../portal";
+import { TonePortal, useIsomorphicLayoutEffect, useToneLocale } from "../portal";
 
 export type ToneToastPosition =
   | "bottom-right"
@@ -447,7 +446,6 @@ function ToneToastRow({
         data-tone-glass-surface="true"
         className="tone-glass-floating relative overflow-visible rounded-[22px] border px-3.5 py-2.5 text-[var(--tone-ink)]"
       >
-        <ToneLiquidLayer preset="dialog" slack={{ x: 24, y: 40 }} />
         <div
           className={`relative z-10 flex justify-between gap-2.5 transition-opacity duration-[var(--tone-dur-micro)] ${
             hasDescription ? "items-start" : "items-center"
@@ -545,41 +543,10 @@ export function ToneToaster({
   );
   const [expanded, setExpanded] = React.useState(false);
   const [heights, setHeights] = React.useState<Record<string, number>>({});
-  const reduced = useReducedMotion();
   const stackWrapRef = React.useRef<HTMLDivElement | null>(null);
-  const lastRippledIdRef = React.useRef<string | null>(null);
-  const lastRippleAtRef = React.useRef<number>(0);
 
   const isTop = position.startsWith("top-");
   const isLeft = position.endsWith("-left");
-  const newestToastId = toasts[0]?.id ?? null;
-
-  React.useEffect(() => {
-    if (!newestToastId || position === "inline" || reduced) return;
-    if (newestToastId === lastRippledIdRef.current) return;
-    const now = performance.now();
-    lastRippledIdRef.current = newestToastId;
-    if (now - lastRippleAtRef.current < 420) return;
-    lastRippleAtRef.current = now;
-    const anchor = stackWrapRef.current;
-    const cancel = toneGatherPage({
-      point:
-        anchor ??
-        (isTop
-          ? { x: window.innerWidth / 2, y: 56 }
-          : { x: window.innerWidth - 180, y: window.innerHeight - 110 }),
-      strength: 0.42,
-      duration: 720,
-      ripple: true,
-      rippleSplit: 2.2,
-      haze: 12,
-      keep: anchor ?? undefined,
-    });
-    return () => {
-      cancel();
-    };
-  }, [newestToastId, position, reduced, isTop]);
-
   React.useEffect(() => {
     if (position !== "inline") return;
     return () => {

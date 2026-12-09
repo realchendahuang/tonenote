@@ -4,7 +4,6 @@ import { Toolbar as BaseToolbar } from "@base-ui/react/toolbar";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { ToneGlassSurfaceContext } from "../glass";
-import { ToneLiquidLayer } from "../glass-liquid";
 
 export interface ToneToolbarProps {
   orientation?: "horizontal" | "vertical";
@@ -38,6 +37,10 @@ export const ToneToolbar = React.forwardRef<HTMLDivElement, ToneToolbarProps>(fu
   ref
 ) {
   const isVertical = orientation === "vertical";
+  // Optical layer removed — optical props stay on the public API but are inert.
+  void frost;
+  void glassTone;
+
   if (surface === "glass") {
     return (
       <div
@@ -51,13 +54,6 @@ export const ToneToolbar = React.forwardRef<HTMLDivElement, ToneToolbarProps>(fu
           className
         )}
       >
-        <ToneLiquidLayer
-          preset="pill"
-          frost={frost}
-          tone={glassTone}
-          disabled={disabled}
-          allowNested={true}
-        />
         <ToneGlassSurfaceContext.Provider value={true}>
           <BaseToolbar.Root
             ref={ref}

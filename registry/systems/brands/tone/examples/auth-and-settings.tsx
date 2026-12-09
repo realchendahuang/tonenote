@@ -35,10 +35,10 @@ import {
   ToneCopyButton,
   ToneFontSizeControl,
   type ToneFontSizeStep,
+  ToneGlass,
   ToneHoverHighlight,
   ToneIconTrash,
   ToneInput,
-  ToneLiquidSurface,
   ToneLocaleProvider,
   ToneMark,
   ToneMotionRoot,
@@ -356,9 +356,9 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
 
       <ToneTransitionPanel activeKey={pageView} direction={pageView === "settings" ? 1 : -1}>
         {pageView === "auth" ? (
-          /* Split-Screen Flagship Auth View — Restrained Obsidian Contours + Cool-White Optical Specular Beam */
+          /* Split-Screen Flagship Auth View — Restrained Obsidian Contours + Cool-White Specular Beam */
           <div className="grid min-h-[540px] grid-cols-1 @4xl:grid-cols-12">
-            {/* Left Architectural Obsidian Optical Grid Canvas */}
+            {/* Left Architectural Obsidian Hairline Canvas */}
             <aside
               data-tone-mode="dark"
               data-theme="dark"
@@ -404,8 +404,8 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                   {isZh ? "无密码硬件级工程访问" : "Hardware-backed passwordless access"}
                 </h2>
 
-                {/* Sculptural WebGL2 Frosted Radial Glass Card */}
-                <ToneLiquidSurface
+                {/* Sculptural Frosted Liquid Glass Session Card */}
+                <ToneGlass
                   preset="card"
                   tone="dark"
                   className="space-y-3 rounded-[24px] p-4"
@@ -433,7 +433,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                       <div className="tone-tabular mt-0.5 font-semibold text-[var(--tone-ink)]">4 Active</div>
                     </div>
                   </div>
-                </ToneLiquidSurface>
+                </ToneGlass>
               </div>
 
               <div className="relative z-10 flex items-center justify-between font-mono text-[11px] text-[var(--tone-ink-faint)]">

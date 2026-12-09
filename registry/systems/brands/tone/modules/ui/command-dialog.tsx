@@ -7,7 +7,6 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { ToneGlassSurfaceContext } from "../glass";
-import { ToneLiquidLayer } from "../glass-liquid";
 import { TONE_ICON_STROKE, ToneIconSearch } from "../icons";
 import { TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { isImeComposing, TONE_Z_MODAL_BASE, TonePortal, useToneBasePortal, useToneLocale } from "../portal";
@@ -288,7 +287,6 @@ export function ToneCommandDialog({
               onClick={(e) => e.stopPropagation()}
               className="tone-glass-floating relative w-full max-w-lg overflow-visible rounded-[30px] border text-[var(--tone-ink)] outline-none"
             >
-              <ToneLiquidLayer preset="dialog" />
               {commandBody}
             </div>
           </div>
@@ -349,7 +347,6 @@ export function ToneCommandDialog({
                   !isInstant && "tone-dialog-motion"
                 )}
               >
-                <ToneLiquidLayer preset="dialog" />
                 <BaseDialog.Title className="sr-only">
                   {isZh ? "指令面板" : "Command palette"}
                 </BaseDialog.Title>

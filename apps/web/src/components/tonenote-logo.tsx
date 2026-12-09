@@ -1,35 +1,55 @@
+import { getAppleSquirclePath, TONE_BRAND_HOUSE } from "@tonenote/core";
+
+const MARK_SQUIRCLE_PATH = getAppleSquirclePath({
+  width: 22.5,
+  height: 22.5,
+  cornerRadius: 5.4,
+  cornerSmoothing: 0.6,
+});
+
+/**
+ * Restrained architectural house mark framed in an Apple G² continuous squircle:
+ * Two crisp monochrome pillars + a single 1% brand accent dot.
+ * Letter-agnostic so renaming `TONE_BRAND_HOUSE.houseName` never conflicts with the geometry.
+ */
 export function ToneNoteMark({ className, size = 24 }: { className?: string; size?: number }) {
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 32 32"
+      viewBox="0 0 24 24"
       fill="none"
       aria-hidden="true"
       className={className}
     >
       <path
-        d="M0 10.6C0 4.2 4.2 0 10.6 0H21.4C27.8 0 32 4.2 32 10.6V21.4C32 27.8 27.8 32 21.4 32H10.6C4.2 32 0 27.8 0 21.4V10.6Z"
-        fill="currentColor"
+        d={MARK_SQUIRCLE_PATH}
+        transform="translate(0.75 0.75)"
+        fill="var(--tone-bg-surface, var(--site-surface))"
+        stroke="var(--site-border)"
+        strokeWidth="1.5"
       />
-      <rect x="7.5" y="8.5" width="17" height="2.7" rx="0.6" fill="var(--site-bg, #fbfbfc)" />
-      <rect x="14.65" y="8.5" width="2.7" height="15" rx="0.6" fill="var(--site-bg, #fbfbfc)" />
-      <circle cx="22.1" cy="21.1" r="2.35" fill="var(--site-bg, #fbfbfc)" />
+      <rect x="5" y="5.5" width="5.2" height="13" rx="1.8" fill="currentColor" />
+      <rect
+        x="12.2"
+        y="10.4"
+        width="6.8"
+        height="8.1"
+        rx="1.8"
+        fill="currentColor"
+        opacity="0.24"
+      />
+      <circle cx="15.6" cy="7.2" r="2.2" fill="var(--tone-accent, var(--site-brand))" />
     </svg>
   );
 }
 
-/**
- * Typographic header wordmark matching liquidglass.onemorethink.dev:
- * "Tone" light (300) + "UI" semibold (600), Geist, tight -0.03em tracking.
- */
 export function ToneNoteWordmark({ className = "" }: { className?: string }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-baseline text-[1.3125rem] leading-none tracking-[-0.03em] text-[var(--site-fg)] select-none ${className}`}
+      className={`inline-flex shrink-0 items-baseline text-[1.0625rem] leading-none font-semibold tracking-[-0.025em] text-[var(--site-fg)] select-none ${className}`}
     >
-      <span className="font-light">Tone</span>
-      <span className="font-semibold">UI</span>
+      <span>{TONE_BRAND_HOUSE.houseName}</span>
     </span>
   );
 }

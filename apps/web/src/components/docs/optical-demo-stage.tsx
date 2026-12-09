@@ -215,7 +215,7 @@ export function GlassBackdropArtwork({
             <stop offset="100%" stopColor="#18181b" />
           </linearGradient>
           <linearGradient id={`${uid}-beam`} x1="0" y1="0" x2="1" y2="0.25">
-            <stop offset="0%" stopColor="#0b7fff" stopOpacity="0.58" />
+            <stop offset="0%" stopColor="var(--tone-accent)" stopOpacity="0.58" />
             <stop offset="52%" stopColor="#60a5fa" stopOpacity="0.38" />
             <stop offset="100%" stopColor="#fafafa" stopOpacity="0.16" />
           </linearGradient>
@@ -292,7 +292,7 @@ export function GlassBackdropArtwork({
           <stop offset="100%" stopColor="#09090b" />
         </linearGradient>
         <linearGradient id={`${uid}-water`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#0b7fff" stopOpacity="0.22" />
+          <stop offset="0%" stopColor="var(--tone-accent)" stopOpacity="0.22" />
           <stop offset="100%" stopColor="#09090b" stopOpacity="0.06" />
         </linearGradient>
       </defs>
@@ -315,7 +315,7 @@ export function GlassBackdropArtwork({
         d="M282 108 C400 128, 522 140, 640 142 L640 150 C522 148, 400 136, 282 116 Z"
         fill="#f4f4f5"
       />
-      {/* Crisp vertical mullions for visible Snell refraction */}
+      {/* Crisp vertical mullions for visible overlay glass refraction */}
       <g stroke="#e0f2fe" strokeOpacity="0.4" strokeWidth="1.2">
         <line x1="336" y1="44" x2="336" y2="118" />
         <line x1="398" y1="56" x2="398" y2="130" />

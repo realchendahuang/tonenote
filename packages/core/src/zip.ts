@@ -174,20 +174,24 @@ async function deflateRawWeb(bytes: Uint8Array): Promise<Uint8Array> {
   }
   const stream = new CompressionStream("deflate-raw");
   const writer = stream.writable.getWriter();
+  const reader = stream.readable.getReader();
   const copy = new Uint8Array(bytes.byteLength);
   copy.set(bytes);
-  await writer.write(copy);
-  await writer.close();
 
-  const reader = stream.readable.getReader();
+  const writePromise = writer.write(copy).then(() => writer.close());
   const chunks: Uint8Array[] = [];
   let total = 0;
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    total += value.byteLength;
-  }
+  const readPromise = (async () => {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      total += value.byteLength;
+    }
+  })();
+
+  await Promise.all([writePromise, readPromise]);
+
   const out = new Uint8Array(total);
   let pos = 0;
   for (const chunk of chunks) {

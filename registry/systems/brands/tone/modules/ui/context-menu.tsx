@@ -4,7 +4,6 @@ import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { ToneGlassSurfaceContext } from "../glass";
-import { ToneLiquidPopup } from "../glass-liquid";
 import { triggerToneHaptic, useToneBasePortal, useToneIsMobile, useToneLocale } from "../portal";
 import {
   renderToneBaseMenuItems,
@@ -121,7 +120,6 @@ export function ToneContextMenu({
               style={{ fontFamily: "var(--tone-font-sans)" }}
               className="tone-glass-floating tone-popup-motion relative min-w-[192px] overflow-visible rounded-[22px] border p-1.5 outline-none"
             >
-              <ToneLiquidPopup mode="stretch" />
               <div className="relative z-10">
                 <ToneGlassSurfaceContext.Provider value={true}>
                   {renderToneBaseMenuItems(items, portal)}

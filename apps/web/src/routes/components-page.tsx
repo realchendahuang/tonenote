@@ -4,18 +4,14 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
-  BarChart3,
-  BookOpen,
-  Briefcase,
   Check,
   ChevronDown,
   Copy,
   FileText,
   Grid2x2,
+  LayoutList,
   Search,
   SlidersHorizontal,
-  Smartphone,
-  Sparkles,
   X,
 } from "lucide-react";
 import * as React from "react";
@@ -29,147 +25,10 @@ import {
 } from "@/components/docs/component-catalog";
 import { formatShadcnAddCommand } from "@/components/docs/install-command";
 import { SiteInstallCommand } from "@/components/site/code";
-import {
-  DocPreviewFrame,
-  DocsShell,
-  DocsToc,
-  LiquidComponentGrid,
-} from "@/components/site/docs-shell";
+import { DocPreviewFrame, DocsShell, DocsToc } from "@/components/site/docs-shell";
 import { CenteredHairlineGrid, FLAGSHIP_LIQUID_DEMOS } from "@/components/site/liquid-demos";
 import { getLocalizedComponentDetailRoute, getLocalizedComponentsRoute } from "@/lib/locale-url";
 import { useGallery } from "@/state/gallery-store";
-
-type ScenarioId = "saas" | "ai" | "analytics" | "mobile" | "portal";
-
-interface ScenarioKitSpec {
-  id: ScenarioId;
-  icon: React.ComponentType<{ className?: string }>;
-  titleZh: string;
-  titleEn: string;
-  matches: (entry: ComponentDocEntry) => boolean;
-}
-
-const SCENARIO_KITS: readonly ScenarioKitSpec[] = [
-  {
-    id: "saas",
-    icon: Briefcase,
-    titleZh: "SaaS 工作台",
-    titleEn: "SaaS Workspace",
-    matches: (e) =>
-      e.category === "patterns" ||
-      e.category === "form" ||
-      e.category === "overlay" ||
-      [
-        "button",
-        "button-group",
-        "split-button",
-        "inline-edit",
-        "badge",
-        "card",
-        "tabs",
-        "sidebar-nav",
-        "split-pane",
-        "app-shell",
-        "page-header",
-        "settings-section",
-        "data-table",
-        "descriptions",
-        "empty-state",
-        "toaster",
-        "settings-workspace-block",
-        "auth-glass-block",
-        "issue-workspace-block",
-        "billing-team-block",
-        "onboarding-wizard-block",
-      ].includes(e.slug),
-  },
-  {
-    id: "ai",
-    icon: Sparkles,
-    titleZh: "AI Agent 工作台",
-    titleEn: "AI Agent Studio",
-    matches: (e) =>
-      e.category === "ai" ||
-      [
-        "command-dialog",
-        "fluid-tray",
-        "dynamic-pill",
-        "selection-toolbar",
-        "mention-input",
-        "slash-menu",
-        "code-block",
-        "copy-button",
-        "stateful-button",
-        "ai-workspace-block",
-        "agent-studio-block",
-      ].includes(e.slug),
-  },
-  {
-    id: "analytics",
-    icon: BarChart3,
-    titleZh: "数据与 BI 看板",
-    titleEn: "Analytics & BI",
-    matches: (e) =>
-      e.category === "data" ||
-      [
-        "filter-bar",
-        "date-picker",
-        "date-range-picker",
-        "time-picker",
-        "date-time-picker",
-        "segmented-control",
-        "tabs",
-        "progress",
-        "progress-ring",
-        "meter",
-        "analytics-dashboard-block",
-      ].includes(e.slug),
-  },
-  {
-    id: "mobile",
-    icon: Smartphone,
-    titleZh: "跨端与移动应用",
-    titleEn: "Mobile & Adaptive",
-    matches: (e) =>
-      e.category === "mobile" ||
-      e.category === "fluid" ||
-      [
-        "sheet",
-        "drawer",
-        "dialog",
-        "lightbox",
-        "carousel",
-        "select",
-        "dropdown-menu",
-        "context-menu",
-        "app-shell",
-        "auth-glass-block",
-        "onboarding-wizard-block",
-      ].includes(e.slug),
-  },
-  {
-    id: "portal",
-    icon: BookOpen,
-    titleZh: "内容门户与文档",
-    titleEn: "Docs & Portal",
-    matches: (e) =>
-      e.category === "editorial" ||
-      [
-        "prose",
-        "code-block",
-        "callout",
-        "toc",
-        "accordion",
-        "breadcrumb",
-        "navigation-menu",
-        "scroll-header",
-        "progressive-blur",
-        "image-compare",
-        "editorial-portal-block",
-        "knowledge-docs-block",
-      ].includes(e.slug),
-  },
-];
 
 interface RelatedTarget {
   slug: string;
@@ -408,7 +267,7 @@ const DOC_H2 =
 const META_PILL_CLS =
   "press inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--site-border)] bg-[var(--site-bg)] px-2.5 text-[length:var(--text-caption)] font-medium text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]";
 
-const GLASS_REGISTRY_URL = "https://tonenote.chendahuang.com/r/tone/glass.json";
+const BASE_REGISTRY_URL = "https://tonenote.chendahuang.com/r/tone/base.json";
 
 function CopyInstallPill({ command, isZh }: { command: string; isZh: boolean }) {
   const [done, setDone] = React.useState(false);
@@ -449,26 +308,18 @@ function ComponentIndexGallery() {
   const [selectedCategory, setSelectedCategory] = React.useState<"all" | ComponentCategoryId>(
     "all"
   );
-  const [selectedScenario, setSelectedScenario] = React.useState<ScenarioId | null>(null);
+  const [viewMode, setViewMode] = React.useState<"index" | "preview">("index");
 
   React.useEffect(() => {
     document.title = isZh ? "组件 ｜ Tone UI" : "Components — Tone UI";
   }, [isZh]);
 
-  const activeScenarioObj = React.useMemo(
-    () => SCENARIO_KITS.find((s) => s.id === selectedScenario) ?? null,
-    [selectedScenario]
-  );
-
   const visibleCategories = React.useMemo(() => {
     return COMPONENT_CATEGORIES.map((cat) => ({
       category: cat,
-      total: COMPONENT_CATALOG.filter(
-        (item) =>
-          item.category === cat.id && (!activeScenarioObj || activeScenarioObj.matches(item))
-      ).length,
+      total: COMPONENT_CATALOG.filter((item) => item.category === cat.id).length,
     })).filter((g) => g.total > 0);
-  }, [activeScenarioObj]);
+  }, []);
 
   const filteredGroups = React.useMemo(() => {
     return COMPONENT_CATEGORIES.filter(
@@ -476,217 +327,229 @@ function ComponentIndexGallery() {
     )
       .map((cat) => {
         const items = COMPONENT_CATALOG.filter(
-          (item) =>
-            item.category === cat.id &&
-            matchesComponentQuery(item, query) &&
-            (!activeScenarioObj || activeScenarioObj.matches(item))
+          (item) => item.category === cat.id && matchesComponentQuery(item, query)
         );
         return { category: cat, items };
       })
       .filter((g) => g.items.length > 0);
-  }, [activeScenarioObj, query, selectedCategory]);
+  }, [query, selectedCategory]);
 
   const matchedCount = React.useMemo(
     () => filteredGroups.reduce((sum, g) => sum + g.items.length, 0),
     [filteredGroups]
   );
 
-  const hasActiveFilters =
-    Boolean(query.trim()) || selectedCategory !== "all" || selectedScenario !== null;
+  const hasActiveFilters = Boolean(query.trim()) || selectedCategory !== "all";
 
   const resetFilters = () => {
     setQuery("");
     setSelectedCategory("all");
-    setSelectedScenario(null);
   };
 
   return (
     <DocsShell>
       <div className="min-w-0 flex-1">
-        <article className="mx-auto flex w-full max-w-[980px] min-w-0 flex-col gap-10 py-10 md:py-14">
-          {/* Editorial Docs Header */}
-          <header className="flex flex-col gap-4 pb-2">
-            <h1 className="site-display text-[36px] leading-[1.05] tracking-[-0.01em] text-[var(--site-fg)] sm:text-[42px]">
-              {isZh ? "组件" : "Components"}
-            </h1>
-            <div className="flex flex-wrap items-center gap-2">
-              <CopyInstallPill
-                command={formatShadcnAddCommand(GLASS_REGISTRY_URL, "pnpm")}
-                isZh={isZh}
-              />
-              <a href="#install-glass" className={META_PILL_CLS}>
-                <span>{isZh ? "安装" : "Installation"}</span>
-              </a>
-              <a href="/r/tone/llms.txt" className={META_PILL_CLS}>
-                <FileText className="size-3.5" strokeWidth={1.6} />
-                <span className="font-mono">llms.txt</span>
-              </a>
-              <a href="#system-catalog" className={META_PILL_CLS}>
-                <span>{isZh ? "全部组件" : "Full catalog"}</span>
-              </a>
+        <article className="mx-auto flex w-full max-w-[980px] min-w-0 flex-col gap-7 py-10 md:py-14">
+          {/* Restrained Single-Row Header: Title + Search + Index/Preview Switch + Install Pill */}
+          <header className="flex flex-col gap-4 border-b border-[var(--site-border)] pb-5 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex items-baseline gap-2.5">
+              <h1 className="site-display text-[36px] leading-[1.05] tracking-[-0.02em] text-[var(--site-fg)] sm:text-[40px]">
+                {isZh ? "组件" : "Components"}
+              </h1>
+              <span className="tone-tabular font-mono text-[13px] text-[var(--site-faint)]">
+                {matchedCount}
+              </span>
             </div>
-          </header>
 
-          {/* 16 Flagship Live WebGL2 Liquid Glass Tiles */}
-          <section id="liquid-glass" aria-label={isZh ? "液态玻璃组件" : "Liquid Glass components"}>
-            <LiquidComponentGrid locale={locale} />
-          </section>
-
-          {/* One-Command Install */}
-          <section id="install-glass" className="flex scroll-mt-24 flex-col gap-4">
-            <h2 className={DOC_H2}>{isZh ? "安装" : "Installation"}</h2>
-            <SiteInstallCommand registryUrl={GLASS_REGISTRY_URL} locale={locale} />
-          </section>
-
-          {/* Full Component System Catalog */}
-          <section
-            id="system-catalog"
-            aria-label={isZh ? "完整组件目录" : "Full system catalog"}
-            className="flex scroll-mt-24 flex-col gap-6 border-t border-[var(--site-border)] pt-10"
-          >
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <h2 className="text-[length:var(--text-title)] font-semibold tracking-[-0.02em] text-[var(--site-fg)]">
-                {isZh ? "完整组件体系" : "Full system catalog"}
-              </h2>
-
-              <div className="relative w-full min-w-0 sm:w-64">
-                <Search className="pointer-events-none absolute top-1/2 left-3 z-10 size-3.5 -translate-y-1/2 text-[var(--site-faint)]" />
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative w-full min-w-0 sm:w-52">
+                <Search className="pointer-events-none absolute top-1/2 left-2.5 z-10 size-3.5 -translate-y-1/2 text-[var(--site-faint)]" />
                 <input
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder={isZh ? "搜索组件…" : "Search components…"}
+                  placeholder={isZh ? "搜索组件…" : "Search…"}
                   aria-label={isZh ? "搜索组件" : "Search components"}
-                  className="h-9 w-full min-w-0 rounded-lg border border-[var(--site-border)] bg-[var(--site-surface)] pr-3 pl-9 text-[length:var(--text-ui)] text-[var(--site-fg)] placeholder:text-[var(--site-faint)] focus-visible:outline-2 focus-visible:outline-[var(--site-ring)]"
+                  className="tone-focus h-8 w-full min-w-0 rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--site-surface)] pr-3 pl-8 text-[13px] text-[var(--site-fg)] placeholder:text-[var(--site-faint)]"
                 />
               </div>
-            </div>
 
-            {/* Clean Category & Scenario Filters */}
-            <div className="flex flex-col gap-2.5">
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div
+                role="group"
+                aria-label={isZh ? "展示方式" : "View mode"}
+                className="inline-flex h-8 items-center rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--site-muted)] p-0.5"
+              >
                 <button
                   type="button"
-                  onClick={() => setSelectedCategory("all")}
-                  className={`inline-flex h-7 press cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-[length:var(--text-caption)] font-medium transition-colors ${
-                    selectedCategory === "all"
-                      ? "border-[var(--site-border-strong)] bg-[var(--site-muted)] text-[var(--site-fg)]"
-                      : "border-[var(--site-border)] text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
+                  onClick={() => setViewMode("index")}
+                  aria-pressed={viewMode === "index"}
+                  className={`inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2.5 text-xs font-medium transition-colors ${
+                    viewMode === "index"
+                      ? "bg-[var(--site-surface)] text-[var(--site-fg)] shadow-[var(--tone-shadow-xs)]"
+                      : "text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
                   }`}
                 >
-                  <span>{isZh ? "全部" : "All"}</span>
+                  <LayoutList className="size-3.5" />
+                  <span>{isZh ? "索引" : "Index"}</span>
                 </button>
-
-                {visibleCategories.map(({ category }) => {
-                  const active = selectedCategory === category.id;
-                  return (
-                    <button
-                      key={category.id}
-                      type="button"
-                      onClick={() =>
-                        setSelectedCategory((prev) => (prev === category.id ? "all" : category.id))
-                      }
-                      className={`inline-flex h-7 press cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-[length:var(--text-caption)] font-medium transition-colors ${
-                        active
-                          ? "border-[var(--site-border-strong)] bg-[var(--site-muted)] text-[var(--site-fg)]"
-                          : "border-[var(--site-border)] text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
-                      }`}
-                    >
-                      <span>{isZh ? category.labelZh : category.labelEn}</span>
-                    </button>
-                  );
-                })}
+                <button
+                  type="button"
+                  onClick={() => setViewMode("preview")}
+                  aria-pressed={viewMode === "preview"}
+                  className={`inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2.5 text-xs font-medium transition-colors ${
+                    viewMode === "preview"
+                      ? "bg-[var(--site-surface)] text-[var(--site-fg)] shadow-[var(--tone-shadow-xs)]"
+                      : "text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
+                  }`}
+                >
+                  <Grid2x2 className="size-3.5" />
+                  <span>{isZh ? "预览" : "Preview"}</span>
+                </button>
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5">
-                {SCENARIO_KITS.map((kit) => {
-                  const Icon = kit.icon;
-                  const active = selectedScenario === kit.id;
-                  return (
-                    <button
-                      key={kit.id}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => {
-                        setSelectedScenario((prev) => (prev === kit.id ? null : kit.id));
-                        setSelectedCategory("all");
-                      }}
-                      className={`inline-flex h-7 press cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-[length:var(--text-caption)] font-medium transition-colors ${
-                        active
-                          ? "border-[var(--site-border-strong)] bg-[var(--site-muted)] text-[var(--site-fg)]"
-                          : "border-[var(--site-border)] text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
-                      }`}
-                    >
-                      <Icon className="size-3 opacity-80" />
-                      <span>{isZh ? kit.titleZh : kit.titleEn}</span>
-                    </button>
-                  );
-                })}
-
-                {hasActiveFilters ? (
-                  <button
-                    type="button"
-                    onClick={resetFilters}
-                    className="ml-auto inline-flex h-7 press cursor-pointer items-center gap-1 rounded-lg px-2 text-[length:var(--text-caption)] font-medium text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]"
-                  >
-                    <X className="size-3" />
-                    <span>{isZh ? "清空" : "Reset"}</span>
-                  </button>
-                ) : null}
-              </div>
+              <CopyInstallPill
+                command={formatShadcnAddCommand(BASE_REGISTRY_URL, "pnpm")}
+                isZh={isZh}
+              />
             </div>
+          </header>
 
+          {/* Single-Row Clean Category Tabs (Horizontally scrollable on mobile, clean wrap on desktop) */}
+          <div className="tone-no-scrollbar -mx-1 flex flex-nowrap items-center gap-1.5 overflow-x-auto px-1 pb-0.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+            <button
+              type="button"
+              onClick={() => setSelectedCategory("all")}
+              className={`tone-focus inline-flex h-7 shrink-0 cursor-pointer items-center rounded-full border px-3 text-xs font-medium whitespace-nowrap transition-colors ${
+                selectedCategory === "all"
+                  ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                  : "border-[var(--site-border)] bg-[var(--site-surface)] text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
+              }`}
+            >
+              {isZh ? "全部" : "All"}
+            </button>
+
+            {visibleCategories.map(({ category, total }) => {
+              const active = selectedCategory === category.id;
+              return (
+                <button
+                  key={category.id}
+                  type="button"
+                  onClick={() =>
+                    setSelectedCategory((prev) => (prev === category.id ? "all" : category.id))
+                  }
+                  className={`tone-focus inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-medium whitespace-nowrap transition-colors ${
+                    active
+                      ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                      : "border-[var(--site-border)] bg-[var(--site-surface)] text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
+                  }`}
+                >
+                  <span>{isZh ? category.labelZh : category.labelEn}</span>
+                  <span className="tone-tabular font-mono text-[11px] opacity-60">{total}</span>
+                </button>
+              );
+            })}
+
+            {hasActiveFilters ? (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="ml-auto inline-flex h-7 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-medium text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]"
+              >
+                <X className="size-3" />
+                <span>{isZh ? "重置" : "Reset"}</span>
+              </button>
+            ) : null}
+          </div>
+
+          {/* Clean Catalog Grid */}
+          <section
+            id="system-catalog"
+            aria-label={isZh ? "组件目录" : "Component catalog"}
+            className="min-w-0"
+          >
             {matchedCount === 0 ? (
-              <div className="space-y-3 rounded-2xl border border-[var(--site-border)] bg-[var(--site-stage)] px-6 py-14 text-center text-[length:var(--text-body-sm)] text-[var(--site-muted-fg)]">
+              <div className="space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--site-border)] bg-[var(--site-stage)] px-6 py-14 text-center text-sm text-[var(--site-muted-fg)]">
                 <p>{isZh ? "没有匹配的组件" : "No matching components"}</p>
                 {hasActiveFilters ? (
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="inline-flex h-8 press cursor-pointer items-center rounded-full border border-[var(--site-border)] bg-[var(--site-bg)] px-3.5 text-[length:var(--text-caption)] font-medium text-[var(--site-fg)]"
+                    className="inline-flex h-8 cursor-pointer items-center rounded-full border border-[var(--site-border)] bg-[var(--site-surface)] px-3.5 text-xs font-medium text-[var(--site-fg)]"
                   >
                     {isZh ? "重置筛选" : "Reset filters"}
                   </button>
                 ) : null}
               </div>
             ) : (
-              <div className="space-y-10">
+              <div className="space-y-9">
                 {filteredGroups.map(({ category, items }) => (
-                  <div key={category.id} className="min-w-0 space-y-3.5">
-                    <div className="border-b border-[var(--site-border)] pb-2">
-                      <h3 className="text-[length:var(--text-ui)] font-semibold text-[var(--site-fg)]">
+                  <div key={category.id} className="min-w-0 space-y-3">
+                    <div className="flex items-baseline justify-between border-b border-[var(--site-border)] pb-2">
+                      <h2 className="text-[14px] font-semibold text-[var(--site-fg)]">
                         {isZh ? category.labelZh : category.labelEn}
-                      </h3>
+                      </h2>
+                      <span className="tone-tabular font-mono text-[11px] text-[var(--site-faint)]">
+                        {items.length}
+                      </span>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                      {items.map((item) => (
-                        <article
-                          key={item.slug}
-                          className="group flex min-w-0 flex-col overflow-hidden rounded-[22px] bg-[var(--site-stage)]"
-                        >
-                          <LiveTileStage className="relative flex h-[196px] w-full items-center justify-center overflow-hidden p-4">
-                            {item.renderDemo(locale)}
-                          </LiveTileStage>
-
+                    {viewMode === "index" ? (
+                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                        {items.map((item) => (
                           <Link
+                            key={item.slug}
                             to={detailRoute}
                             params={{ name: item.slug }}
-                            className="group/link flex items-center justify-between gap-3 px-5 pt-2 pb-4"
+                            className="tone-card tone-focus group flex min-w-0 items-center justify-between gap-3 px-4 py-3.5 transition-[border-color,background-color,transform] duration-150 hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-subtle)]"
                           >
-                            <span className="min-w-0 flex-1 truncate text-[15px] font-semibold tracking-[-0.015em] text-[var(--site-fg)]">
-                              {item.name}
-                            </span>
-                            <span
-                              aria-hidden="true"
-                              className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--site-fg)]/[0.06] text-[var(--site-fg)] transition-[background-color,translate] duration-150 group-hover/link:bg-[var(--site-fg)]/[0.11] motion-safe:group-hover/link:translate-x-0.5"
-                            >
-                              <ArrowRight className="size-3.5" strokeWidth={1.75} />
-                            </span>
+                            <div className="min-w-0">
+                              <div className="truncate text-[14px] font-medium text-[var(--site-fg)]">
+                                {isZh ? item.nameZh : item.name}
+                              </div>
+                              <div className="mt-0.5 truncate font-mono text-[11.5px] text-[var(--site-faint)]">
+                                {item.name}
+                              </div>
+                            </div>
+                            <ArrowRight
+                              className="size-3.5 shrink-0 text-[var(--site-faint)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--site-fg)]"
+                              strokeWidth={1.75}
+                            />
                           </Link>
-                        </article>
-                      ))}
-                    </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                        {items.map((item) => (
+                          <article
+                            key={item.slug}
+                            className="tone-card group flex min-w-0 flex-col overflow-hidden"
+                          >
+                            <LiveTileStage className="relative flex h-[176px] w-full items-center justify-center overflow-hidden bg-[var(--site-stage)] p-4">
+                              {item.renderDemo(locale)}
+                            </LiveTileStage>
+
+                            <Link
+                              to={detailRoute}
+                              params={{ name: item.slug }}
+                              className="group/link flex items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] px-4 py-3"
+                            >
+                              <div className="min-w-0">
+                                <div className="truncate text-[14px] font-medium text-[var(--site-fg)]">
+                                  {isZh ? item.nameZh : item.name}
+                                </div>
+                                <div className="truncate font-mono text-[11px] text-[var(--site-faint)]">
+                                  {item.name}
+                                </div>
+                              </div>
+                              <ArrowRight
+                                className="size-3.5 shrink-0 text-[var(--site-faint)] transition-transform duration-150 group-hover/link:translate-x-0.5 group-hover/link:text-[var(--site-fg)]"
+                                strokeWidth={1.75}
+                              />
+                            </Link>
+                          </article>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>

@@ -4,7 +4,6 @@ import {
   ToneButton,
   ToneSwitch,
 } from "@registry/systems/brands/tone/primitives";
-import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
 import { Check, Copy, Download, ExternalLink, Sparkles, Terminal, X } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
@@ -29,10 +28,12 @@ export function AiDeliveryDialog() {
   const [pm, setPm] = usePackageManagerPreference("pnpm");
   const [copiedKey, setCopiedKey] = React.useState<string | null>(null);
 
-  const system = React.useMemo(
-    () => tonenoteGalleryIndex.systems.find((s) => s.slug === deliverySystemSlug),
-    [deliverySystemSlug]
-  );
+  const system = deliverySystemSlug
+    ? {
+        slug: "tone",
+        name: { zh: "Tone UI", en: "Tone UI" },
+      }
+    : null;
 
   React.useEffect(() => {
     setCopiedKey(null);
@@ -80,7 +81,7 @@ export function AiDeliveryDialog() {
     pm
   );
   const componentInstallCmd = formatShadcnAddCommand(
-    isTone ? `${origin}/r/tone/glass.json` : `${origin}/r/${slug}/theme.json?cjk=1`,
+    isTone ? `${origin}/r/tone/button.json` : `${origin}/r/${slug}/theme.json?cjk=1`,
     pm
   );
 
@@ -356,8 +357,8 @@ export function AiDeliveryDialog() {
                     key: "cli-comp",
                     label: isTone
                       ? isZh
-                        ? "液态玻璃"
-                        : "Liquid Glass"
+                        ? "按需原子组件（以 Button 为例）"
+                        : "Atomic Component (e.g. Button)"
                       : isZh
                         ? "主题变量 (CJK)"
                         : "Theme (CJK)",

@@ -31,10 +31,10 @@ import {
   ToneIconArrowRight,
   ToneIconBell,
   ToneIconLayers,
+  ToneGlass,
   ToneIconSearch,
   ToneIconTerminal,
   ToneKbd,
-  ToneLiquidSurface,
   ToneLocaleProvider,
   ToneMark,
   ToneMotionRoot,
@@ -85,8 +85,8 @@ const PERIOD_SERIES: Record<
 };
 
 const HERO_FRAME_LABELS = ["00s", "10s", "20s", "30s", "40s", "50s"];
-const HERO_FRAME_MS = [7.4, 6.8, 7.1, 6.4, 6.2, 5.9];
-const HERO_FRAME_BUDGET = [8.3, 8.3, 8.3, 8.3, 8.3, 8.3];
+const HERO_FRAME_MS = [12.4, 11.8, 12.1, 11.4, 10.2, 9.9];
+const HERO_FRAME_BUDGET = [16.7, 16.7, 16.7, 16.7, 16.7, 16.7];
 
 const CLI_INSTALL_CMD = "npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/glass.json";
 
@@ -132,10 +132,10 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
   const fireStackedToasts = React.useCallback(() => {
     const items = isZh
       ? [
-          { title: "着色器管线已编译 · Metal 3.2", tone: "neutral" as const },
-          { title: "Display P3 色彩校验通过 · 5.9ms", tone: "info" as const },
+          { title: "Token 编译完成 · tone@4.0", tone: "neutral" as const },
+          { title: "对比度校验通过 · WCAG AA", tone: "info" as const },
           {
-            title: "空间场景已同步至协作者视口",
+            title: "设计变量已同步至协作者",
             tone: "success" as const,
             action: {
               label: "撤回",
@@ -144,10 +144,10 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
           },
         ]
       : [
-          { title: "Shader pipeline compiled · Metal 3.2", tone: "neutral" as const },
-          { title: "Display P3 gamut verified · 5.9ms", tone: "info" as const },
+          { title: "Token build finished · tone@4.0", tone: "neutral" as const },
+          { title: "Contrast audit passed · WCAG AA", tone: "info" as const },
           {
-            title: "Spatial scene synced to collaborators",
+            title: "Theme variables synced to collaborators",
             tone: "success" as const,
             action: {
               label: "Undo",
@@ -195,26 +195,26 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
   const traceSteps: readonly ToneToolTraceStep[] = [
     {
       id: "t1",
-      tool: "profile_pass",
-      label: isZh ? "定位玻璃折射通道冗余采样" : "Isolated redundant refraction samples",
+      tool: "trace_tokens",
+      label: isZh ? "定位重复导入的主题 Token 依赖" : "Isolated duplicate theme token imports",
       status: "done",
       durationMs: 14,
     },
     {
       id: "t2",
-      tool: "patch_shader",
-      label: isZh ? "将 Snell 位移前置至高斯柔化之前" : "Moved Snell displacement ahead of blur",
+      tool: "patch_tokens",
+      label: isZh ? "将语义变量收敛至单一派生层" : "Collapsed semantic vars onto one derived layer",
       status: "done",
       durationMs: 22,
       diff: [
-        { kind: "del", line: "stageOrder = ['blur', 'displace', 'composite'];" },
-        { kind: "add", line: "stageOrder = ['displace', 'disperse', 'softBlur'];" },
+        { kind: "del", line: "const theme = { ...light, ...dark, accent: rawHex };" },
+        { kind: "add", line: "const theme = deriveToneOklchTheme({ accent, tint: 'subtle' });" },
       ],
     },
     {
       id: "t3",
-      tool: "verify_frame",
-      label: isZh ? "120fps 帧预算校验通过 (5.9ms)" : "120fps frame budget verified (5.9ms)",
+      tool: "verify_a11y",
+      label: isZh ? "P95 渲染延迟校验通过 (96ms)" : "P95 render latency verified (96ms)",
       status: "done",
       durationMs: 31,
     },
@@ -315,7 +315,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
             <div className="flex min-w-0 items-center gap-2.5">
               <ToneMark className="h-6 w-6 shrink-0" />
               <span className="truncate text-[15px] font-semibold tracking-[-0.02em]">
-                Lumen Studio
+                Tone Studio
               </span>
             </div>
 
@@ -324,7 +324,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
               className="hidden items-center gap-1 @3xl:flex"
             >
               {[
-                { label: isZh ? "光学引擎" : "Engine", ref: bentoRef },
+                { label: isZh ? "设计系统" : "Architecture", ref: bentoRef },
                 { label: isZh ? "定价" : "Pricing", ref: pricingRef },
                 { label: isZh ? "接入" : "Install", ref: cliRef },
               ].map((nav) => (
@@ -371,13 +371,13 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
       </ToneScrollHeader>
 
       <main className="flex flex-1 flex-col">
-        {/* Flagship Hero + Restrained Architectural Optics Stage (Fits Entirely Above the Fold) */}
+        {/* Flagship Hero + Restrained Architectural Stage (Fits Entirely Above the Fold) */}
         <section className="relative border-b border-[var(--tone-border)] px-5 pt-7 pb-10 @3xl:px-8 @3xl:pt-9 @3xl:pb-12">
           <div className="relative mx-auto max-w-6xl space-y-6">
             {/* Compact Centered Flagship Headline */}
             <div className="mx-auto max-w-2xl space-y-4 text-center">
               <h1 className="tone-display-heading text-balance text-3xl font-semibold tracking-[-0.03em] text-[var(--tone-ink)] @2xl:text-[42px] @2xl:leading-[1.12]">
-                {isZh ? "空间光学与实时渲染工作台" : "Spatial optics, rendered in real time"}
+              {isZh ? "统一多产品的设计与交付工作台" : "One workspace for design systems and delivery"}
               </h1>
 
               <div className="flex flex-wrap items-center justify-center gap-2.5 pt-0.5">
@@ -405,7 +405,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
               </div>
             </div>
 
-            {/* Layered Architectural Optics Stage: Flat Neutral Frame + Obsidian Optical Grid + Real WebGL2 Glass Islands */}
+            {/* Layered Architectural Stage: Flat Neutral Frame + Obsidian Hairline Grid + Real Liquid Glass Islands */}
             <div className="tone-stage rounded-[24px] border border-[var(--tone-rail)] p-1.5 @3xl:p-2.5">
               <div className="overflow-hidden rounded-[20px] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
                 {/* Crisp Architectural Obsidian Light-Field Viewport (Zero Pastel Fog, Pure Hairline Grid) */}
@@ -434,7 +434,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                       </linearGradient>
                     </defs>
 
-                    {/* Architectural glass refraction plane & calibrated concentric lens arcs */}
+                    {/* Architectural sheen plane & calibrated concentric hairline arcs */}
                     <polygon points="180,260 540,0 740,0 380,260" fill="url(#tn-land-sheen)" />
                     <g stroke="var(--tone-ink)" strokeOpacity="0.16" strokeWidth="1">
                       <circle cx="760" cy="130" r="76" />
@@ -455,20 +455,19 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                     <circle cx="760" cy="130" r="4" fill="var(--tone-control-accent)" />
                   </svg>
 
-                  {/* Top Floating WebGL2 Liquid Glass Navigation Island Directly Over Architectural Hairline Grid */}
+                  {/* Top Floating Liquid Glass Navigation Island Directly Over Architectural Hairline Grid */}
                   <div className="relative z-10 flex h-full flex-col justify-between p-3.5 @3xl:p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2.5">
-                      <ToneLiquidSurface
+                      <ToneGlass
                         preset="pill"
                         tone="dark"
-                        cursorLight
                         className="inline-flex items-center gap-1 p-1"
                       >
                         {(
                           [
-                            { id: "metrics", label: isZh ? "帧时间" : "Frame Time", icon: Activity },
-                            { id: "regions", label: isZh ? "色域节点" : "Color P3", icon: Globe },
-                            { id: "deploys", label: isZh ? "渲染队列" : "Render Queue", icon: Rocket },
+                            { id: "metrics", label: isZh ? "延迟" : "Latency", icon: Activity },
+                            { id: "regions", label: isZh ? "主题变量" : "Theme", icon: Globe },
+                            { id: "deploys", label: isZh ? "构建队列" : "Build Queue", icon: Rocket },
                           ] as const
                         ).map(({ id, label, icon: Icon }) => {
                           const active = heroTab === id;
@@ -489,9 +488,9 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                             </button>
                           );
                         })}
-                      </ToneLiquidSurface>
+                      </ToneGlass>
 
-                      <ToneLiquidSurface
+                      <ToneGlass
                         preset="clear"
                         tone="dark"
                         interactive
@@ -500,25 +499,24 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                       >
                         <span className="h-1.5 w-1.5 rounded-full bg-[var(--tone-control-accent)]" />
                         <span className="tone-tabular font-mono text-[11px]">
-                          {canaryLive ? "5.9ms · Raytrace ON" : "7.4ms · Raster"}
+                          {canaryLive ? "P95 96ms · Live sync" : "P95 128ms · Batch"}
                         </span>
-                      </ToneLiquidSurface>
+                      </ToneGlass>
                     </div>
 
-                    {/* Bottom Floating WebGL2 Liquid Glass HUD Dock Refracting Precision Grid & Optical Horizon */}
+                    {/* Bottom Floating Glass HUD Dock */}
                     <div className="flex flex-wrap items-end justify-between gap-3">
-                      <ToneLiquidSurface
+                      <ToneGlass
                         preset="pill"
                         tone="dark"
-                        cursorLight
                         className="flex flex-wrap items-center gap-4 rounded-[20px] px-4 py-2 text-[var(--tone-ink)]"
                       >
                         <div>
                           <div className="text-[10px] tracking-wider text-[var(--tone-ink-muted)] uppercase">
-                            {isZh ? "光学渲染管线" : "Optics Pipeline"}
+                            {isZh ? "设计系统状态" : "System Status"}
                           </div>
                           <div className="tone-tabular mt-0.5 text-sm font-semibold">
-                            120fps · Display P3 · Snell 1.52
+                            60fps · Radix Sand · Apple G²
                           </div>
                         </div>
                         <span className="hidden h-7 w-px bg-[var(--tone-border-strong)] @xl:inline-block" />
@@ -530,11 +528,11 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                             toast({
                               title: !canaryLive
                                 ? isZh
-                                  ? "已开启物理级光线追踪折射"
-                                  : "Enabled physical raytraced refraction"
+                                  ? "已开启实时同步"
+                                  : "Realtime sync enabled"
                                 : isZh
-                                  ? "已切换至快速光栅模式"
-                                  : "Switched to fast raster mode",
+                                  ? "已切换至手动发布"
+                                  : "Switched to manual publish",
                               tone: !canaryLive ? "success" : "neutral",
                             });
                           }}
@@ -542,18 +540,18 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                         >
                           {canaryLive
                             ? isZh
-                              ? "光追已开启"
-                              : "Raytrace ON"
+                              ? "实时同步已开启"
+                              : "Live sync ON"
                             : isZh
-                              ? "开启光追"
-                              : "Enable Raytrace"}
+                              ? "开启实时同步"
+                              : "Enable Live sync"}
                         </ToneButton>
-                      </ToneLiquidSurface>
+                      </ToneGlass>
                     </div>
                   </div>
                 </div>
 
-                {/* Live Telemetry & Inspector Deck Beneath the Optical Viewport */}
+                {/* Live Telemetry & Inspector Deck Beneath the Stage Canvas */}
                 <div className="p-3.5 @3xl:p-4">
                   {heroTab === "metrics" && (
                     <ToneLineAreaChart
@@ -561,14 +559,14 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                       series={[
                         {
                           id: "frame",
-                          label: isZh ? "单帧耗时" : "Frame ms",
+                          label: isZh ? "单次渲染耗时" : "Render ms",
                           data: HERO_FRAME_MS,
                           colorVar: "var(--tone-chart-4)",
                           area: true,
                         },
                         {
                           id: "budget",
-                          label: isZh ? "120Hz 预算" : "120Hz Budget",
+                          label: isZh ? "60Hz 预算" : "60Hz Budget",
                           data: HERO_FRAME_BUDGET,
                           colorVar: "var(--tone-chart-3)",
                           dashed: true,
@@ -582,12 +580,12 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                   {heroTab === "regions" && (
                     <div className="grid grid-cols-2 gap-2.5 @2xl:grid-cols-3">
                       {[
-                        { code: "Display P3", ms: "99.8%", rps: "ΔE 0.42" },
-                        { code: "Rec. 2020", ms: "94.2%", rps: "ΔE 0.68" },
-                        { code: "sRGB Linear", ms: "100%", rps: "ΔE 0.19" },
-                        { code: "ACEScg", ms: "16-bit", rps: "HDR10" },
-                        { code: "OKLCH Lab", ms: "Perceptual", rps: "WCAG AA" },
-                        { code: "Snell LUT", ms: "0.08ms", rps: "IOR 1.52" },
+                        { code: "Radix Sand", ms: "12 steps", rps: "Flexoki base" },
+                        { code: "OKLCH ramp", ms: "Locked H", rps: "ΔC ≤ 0.02" },
+                        { code: "APCA gate", ms: "75 / 90", rps: "AA+ · CI" },
+                        { code: "Apple G²", ms: "0.6 smoothing", rps: "12 / 16 / 24" },
+                        { code: "Token build", ms: "1.2s", rps: "312 vars" },
+                        { code: "Theme sync", ms: "96ms", rps: "P95 · 4 teams" },
                       ].map((r) => (
                         <div
                           key={r.code}
@@ -612,9 +610,9 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                   {heroTab === "deploys" && (
                     <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
                       {[
-                        { id: "JOB-904", svc: "pavilion-daylight.usd", ver: "4K HDR", status: "ready" as const },
-                        { id: "JOB-903", svc: "prism-refraction-lut.wgsl", ver: "Metal 3", status: "ready" as const },
-                        { id: "JOB-902", svc: "omotesando-night.exr", ver: "16-bit", status: "running" as const },
+                        { id: "JOB-904", svc: "tone-theme.build", ver: "312 vars", status: "ready" as const },
+                        { id: "JOB-903", svc: "registry/blocks.json", ver: "v4.0", status: "ready" as const },
+                        { id: "JOB-902", svc: "apps/web · next build", ver: "edge", status: "running" as const },
                       ].map((d) => (
                         <div
                           key={d.id}
@@ -637,8 +635,8 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                                 ? "已完成"
                                 : "Ready"
                               : isZh
-                                ? "渲染中"
-                                : "Rendering"}
+                                ? "构建中"
+                                : "Building"}
                           </ToneBadge>
                         </div>
                       ))}
@@ -672,7 +670,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
             <ToneCard className="flex flex-col justify-between @3xl:col-span-7">
               <ToneCardHeader className="items-center">
                 <div className="flex items-baseline gap-2.5">
-                  <ToneCardTitle>{isZh ? "渲染帧吞吐" : "Rendered Frames"}</ToneCardTitle>
+                  <ToneCardTitle>{isZh ? "组件调用吞吐" : "Component Renders"}</ToneCardTitle>
                   <span className="tone-tabular text-lg font-semibold tracking-[-0.02em] text-[var(--tone-ink)]">
                     <ToneRollingNumber value={periodData.total} />
                   </span>
@@ -698,23 +696,23 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                   series={[
                     {
                       id: "frames",
-                      label: isZh ? "渲染帧数" : "Frames",
+                      label: isZh ? "组件渲染数" : "Renders",
                       data: periodData.values,
                       colorVar: "var(--tone-chart-1)",
                     },
                   ]}
                   height={208}
                   showLegend={false}
-                  valueFormatter={(v) => `${v.toLocaleString("en-US")} f`}
+                  valueFormatter={(v) => `${v.toLocaleString("en-US")} r`}
                   locale={locale}
                 />
               </ToneCardContent>
             </ToneCard>
 
-            {/* Bento 2 (5 Cols): Precision Optics Controls (Showcases Tactile Droplet Switch & Slider) */}
+            {/* Bento 2 (5 Cols): Precision Design Controls (Showcases Tactile Droplet Switch & Slider) */}
             <ToneCard className="flex flex-col justify-between @3xl:col-span-5">
               <ToneCardHeader className="items-center">
-                <ToneCardTitle>{isZh ? "光学管线控制" : "Optics Controls"}</ToneCardTitle>
+                <ToneCardTitle>{isZh ? "设计系统控制" : "Design Controls"}</ToneCardTitle>
                 <ToneIcon
                   icon={SlidersHorizontal}
                   size="sm"
@@ -731,15 +729,15 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                         toast({
                           title: v
                             ? isZh
-                              ? "已开启实时折射预览"
-                              : "Live refraction preview enabled"
+                              ? "已开启实时同步"
+                              : "Realtime sync enabled"
                             : isZh
-                              ? "已切换为静态材质预览"
-                              : "Static material preview active",
+                              ? "已切换为手动发布"
+                              : "Manual publish active",
                           tone: "neutral",
                         });
                       }}
-                      label={isZh ? "实时折射与色散着色" : "Live refraction & dispersion"}
+                      label={isZh ? "实时同步与多人预览" : "Live sync & multiplayer preview"}
                     />
                     <ToneBadge variant="plain" tone={autoDeploy ? "success" : "neutral"} dot>
                       {autoDeploy ? "ON" : "OFF"}
@@ -749,7 +747,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                   <ToneCheckbox
                     checked={preCheck}
                     onCheckedChange={(v) => setPreCheck(v === true)}
-                    label={isZh ? "导出前校验 Display P3 对比度门禁" : "Enforce Display P3 contrast gate"}
+                    label={isZh ? "导出前校验 WCAG 对比度门禁" : "Enforce WCAG contrast gate"}
                   />
 
                   <ToneSlider
@@ -758,7 +756,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                     min={10}
                     max={100}
                     step={2}
-                    label={isZh ? "镜面高光强度" : "Specular intensity"}
+                    label={isZh ? "Token 派生彩度上限" : "Token chroma cap"}
                     formatValue={(v) => `${v}%`}
                   />
                 </div>
@@ -849,18 +847,18 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
 
               <ToneToolTrace
                 steps={traceSteps}
-                title={isZh ? "3 步着色诊断完成 · 67ms" : "3 shader checks · 67ms"}
+                title={isZh ? "3 步 Token 诊断完成 · 67ms" : "3 token checks · 67ms"}
                 defaultOpen={false}
               />
 
               <ToneApprovalCard
-                title={isZh ? "合并折射管线优化并同步 v4.0" : "Merge optics pass & sync v4.0"}
-                scope={["optics/snell.wgsl", "color/p3-lut.ts", "120fps verified"]}
+                title={isZh ? "合并 Token 派生重构并同步 v4.0" : "Merge token refactor & sync v4.0"}
+                scope={["core/theme-engine.ts", "core/squircle.ts", "a11y verified"]}
                 status={approvalStatus}
                 locale={locale}
                 onApprove={() => {
                   setApprovalStatus("approved");
-                  toast({ title: isZh ? "已批准合并渲染管线" : "Pipeline update approved", tone: "success" });
+                  toast({ title: isZh ? "已批准合并 Token 重构" : "Token refactor approved", tone: "success" });
                 }}
                 onReject={() => {
                   setApprovalStatus("rejected");
@@ -995,7 +993,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
           <div className="col-span-2 @3xl:col-span-2">
             <div className="flex items-center gap-2">
               <ToneMark className="h-5 w-5" />
-              <span className="text-sm font-semibold text-[var(--tone-ink)]">Lumen Studio</span>
+              <span className="text-sm font-semibold text-[var(--tone-ink)]">Tone Studio</span>
             </div>
           </div>
 

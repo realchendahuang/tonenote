@@ -1,7 +1,4 @@
-import {
-  useToneGlassGlint,
-  useToneLiquidRefraction,
-} from "@registry/systems/brands/tone/primitives";
+import { useToneGlassGlint } from "@registry/systems/brands/tone/primitives";
 import { Link } from "@tanstack/react-router";
 import type { ColorMode, Locale, SystemSceneId } from "@tonenote/core";
 import {
@@ -204,16 +201,6 @@ export function PreviewFloatingHud<TScene extends string = SystemSceneId>({
   const barGlint = useToneGlassGlint(true);
   const pillRef = React.useRef<HTMLButtonElement | null>(null);
   const barRef = React.useRef<HTMLDivElement | null>(null);
-  const pillOptics = useToneLiquidRefraction(pillRef, {
-    enabled: collapsed,
-    variant: "regular",
-    dispersion: 1.4,
-  });
-  const barOptics = useToneLiquidRefraction(barRef, {
-    enabled: !collapsed,
-    variant: "regular",
-    dispersion: 1.4,
-  });
 
   if (collapsed) {
     return (
@@ -227,10 +214,9 @@ export function PreviewFloatingHud<TScene extends string = SystemSceneId>({
           onPointerLeave={pillGlint.onPointerLeave}
           aria-label={copy.actions.showHud}
           title={copy.actions.showHud}
-          style={{ fontFamily: "var(--tone-font-sans)", ...pillOptics.backdropStyle }}
+          style={{ fontFamily: "var(--tone-font-sans)" }}
           className="tone-glass-floating tone-glass-interactive tone-pressable tone-focus fixed right-4 bottom-[max(1rem,var(--tone-safe-bottom))] z-[999] inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-pill)] px-3 text-[12px] font-medium text-[var(--tone-ink)]"
         >
-          {pillOptics.filterNode}
           <span className="relative z-10">{systemName}</span>
           <ChevronUp className="relative z-10 h-3.5 w-3.5 opacity-75" />
         </button>
@@ -245,10 +231,9 @@ export function PreviewFloatingHud<TScene extends string = SystemSceneId>({
         data-tone-glass-surface="true"
         onPointerMove={barGlint.onPointerMove}
         onPointerLeave={barGlint.onPointerLeave}
-        style={{ fontFamily: "var(--tone-font-sans)", ...barOptics.backdropStyle }}
+        style={{ fontFamily: "var(--tone-font-sans)" }}
         className="tone-glass-floating tone-floating-bar tone-glass-interactive fixed inset-x-3 bottom-[max(0.75rem,var(--tone-safe-bottom))] z-[999] mx-auto max-w-[calc(100vw-24px)] px-2.5 py-1.5 text-[12px] text-[var(--tone-ink)] sm:bottom-[max(1rem,var(--tone-safe-bottom))] sm:w-fit"
       >
-        {barOptics.filterNode}
         <div className="tone-no-scrollbar relative z-10 flex flex-nowrap items-center gap-1 overflow-x-auto">
           {onExitFullscreen ? (
             <button
