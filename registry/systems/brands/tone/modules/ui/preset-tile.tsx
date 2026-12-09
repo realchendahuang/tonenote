@@ -218,44 +218,50 @@ export function TonePresetTileGroup<T extends string>({
 
   const groupId = React.useId();
   const gridColsClass =
-    columns === 2 ? "grid-cols-2" : columns === 3 ? "grid-cols-3" : "grid-cols-4";
+    columns === 2
+      ? "grid-cols-2"
+      : columns === 3
+        ? "grid-cols-1 @xs:grid-cols-3"
+        : "grid-cols-2 @md:grid-cols-4";
 
   return (
     <LayoutGroup id={groupId}>
       <TonePresetTileGroupContext.Provider value={`${groupId}-active`}>
-        <div
-          ref={ref}
-          role="radiogroup"
-          aria-label={resolvedAriaLabel}
-          className={toneCn("grid gap-2", gridColsClass, className)}
-        >
-          {options.map((opt, idx) => {
-            const active = opt.value === value;
-            const isFocusable = active || (!hasActive && idx === firstEnabledIdx);
-            return (
-              <TonePresetTile
-                key={opt.value}
-                ref={(el) => {
-                  refs.current[idx] = el;
-                }}
-                role="radio"
-                aria-checked={active}
-                tabIndex={opt.disabled ? -1 : isFocusable ? 0 : -1}
-                icon={opt.icon}
-                label={opt.label}
-                meta={opt.meta}
-                active={active}
-                tone={tone}
-                disabled={opt.disabled}
-                haptic={haptic}
-                sound={sound}
-                onKeyDown={(e) => handleKeyDown(e, idx)}
-                onClick={() => {
-                  if (!opt.disabled) onValueChange(opt.value);
-                }}
-              />
-            );
-          })}
+        <div className="tone-container @container w-full min-w-0">
+          <div
+            ref={ref}
+            role="radiogroup"
+            aria-label={resolvedAriaLabel}
+            className={toneCn("grid gap-2", gridColsClass, className)}
+          >
+            {options.map((opt, idx) => {
+              const active = opt.value === value;
+              const isFocusable = active || (!hasActive && idx === firstEnabledIdx);
+              return (
+                <TonePresetTile
+                  key={opt.value}
+                  ref={(el) => {
+                    refs.current[idx] = el;
+                  }}
+                  role="radio"
+                  aria-checked={active}
+                  tabIndex={opt.disabled ? -1 : isFocusable ? 0 : -1}
+                  icon={opt.icon}
+                  label={opt.label}
+                  meta={opt.meta}
+                  active={active}
+                  tone={tone}
+                  disabled={opt.disabled}
+                  haptic={haptic}
+                  sound={sound}
+                  onKeyDown={(e) => handleKeyDown(e, idx)}
+                  onClick={() => {
+                    if (!opt.disabled) onValueChange(opt.value);
+                  }}
+                />
+              );
+            })}
+          </div>
         </div>
       </TonePresetTileGroupContext.Provider>
     </LayoutGroup>

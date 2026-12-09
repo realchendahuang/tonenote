@@ -35,9 +35,7 @@ const SystemPage = React.lazy(() =>
 const AboutPage = React.lazy(() =>
   import("@/routes/about-page").then((m) => ({ default: m.AboutPage }))
 );
-const AiDeliveryDialog = React.lazy(() =>
-  import("@/components/ai-delivery-dialog").then((m) => ({ default: m.AiDeliveryDialog }))
-);
+const AiPage = React.lazy(() => import("@/routes/ai-page").then((m) => ({ default: m.AiPage })));
 
 function SiteMotionRoot({ children }: { children: React.ReactNode }) {
   const reduced = useReducedMotion();
@@ -57,16 +55,6 @@ function RouteLoadingFallback() {
         <span>Tone UI</span>
       </span>
     </div>
-  );
-}
-
-function LazyDeliveryModal() {
-  const { deliverySystemSlug } = useGallery();
-  if (!deliverySystemSlug) return null;
-  return (
-    <React.Suspense fallback={null}>
-      <AiDeliveryDialog />
-    </React.Suspense>
   );
 }
 
@@ -149,7 +137,6 @@ const rootRoute = createRootRoute({
         <React.Suspense fallback={<RouteLoadingFallback />}>
           <Outlet />
         </React.Suspense>
-        <LazyDeliveryModal />
       </GalleryProvider>
     </SiteMotionRoot>
   ),
@@ -276,6 +263,21 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     component: AboutPage,
   });
 
+  const aiRoute = createRoute({
+    getParentRoute: () => galleryLayout,
+    path: "/ai",
+    validateSearch: validateHomeSearch,
+    beforeLoad: ({ search }) => {
+      if (isSupportedLocale(search.lang)) {
+        throw redirect({
+          href: `/${search.lang}/ai`,
+          replace: true,
+        });
+      }
+    },
+    component: AiPage,
+  });
+
   // Legacy multi-brand gallery routes redirect to localized /system (aligned with Worker 301)
   const brandsIndexRoute = createRoute({
     getParentRoute: () => parentRoute,
@@ -350,6 +352,7 @@ function createStorefrontBranch<TParent extends AnyRoute>(
       systemRoute,
       systemTopicRoute,
       aboutRoute,
+      aiRoute,
     ]),
     brandsIndexRoute,
     themesIndexRoute,

@@ -1425,8 +1425,7 @@ export function ToneSelectionToolbar({
                             ? `输入${activeInputAction.label}指令...`
                             : `${activeInputAction.label}...`)
                         }
-                        style={{ fontSize: "var(--tone-text-xs)" }}
-                        className="h-7 w-[200px] bg-transparent px-1 text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-faint)] focus:outline-none sm:w-[240px]"
+                        className="h-7 w-[min(200px,calc(100vw-130px))] bg-transparent px-1 text-[16px] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-faint)] focus:outline-none sm:w-[240px] sm:text-[length:var(--tone-text-xs)]"
                       />
 
                       <button

@@ -185,7 +185,7 @@ export function ToneMobileHeader({
           color: "var(--tone-ink)",
         }}
         className={[
-          "isolate z-[var(--tone-z-header)] flex w-full items-center justify-between gap-2 px-3 py-2",
+          "isolate z-[var(--tone-z-header)] flex w-full items-center justify-between gap-2 py-2 pl-[max(12px,var(--tone-safe-left))] pr-[max(12px,var(--tone-safe-right))]",
           sticky ? "sticky top-0" : "relative",
           safeTop ? "tone-pt-safe" : "",
           vtHeaderClass,
@@ -306,7 +306,7 @@ export function ToneMobileHeader({
           borderRadius: 0,
         }}
         className={[
-          "z-[var(--tone-z-header)] flex w-full items-center gap-2 border-x-0 border-t-0 px-3",
+          "z-[var(--tone-z-header)] flex w-full items-center gap-2 border-x-0 border-t-0 pl-[max(12px,var(--tone-safe-left))] pr-[max(12px,var(--tone-safe-right))]",
           sticky ? "sticky top-0" : "relative",
           bordered ? "border-b" : "border-b-0",
           safeTop ? "tone-pt-safe" : "",
@@ -332,7 +332,7 @@ export function ToneMobileHeader({
         color: "var(--tone-ink)",
       }}
       className={[
-        "isolate z-[var(--tone-z-header)] flex w-full items-center gap-2 px-3",
+        "isolate z-[var(--tone-z-header)] flex w-full items-center gap-2 pl-[max(12px,var(--tone-safe-left))] pr-[max(12px,var(--tone-safe-right))]",
         insideGlass ? "bg-[var(--tone-bg-surface)]" : "",
         sticky ? "sticky top-0" : "relative",
         bordered ? "border-b border-[var(--tone-rail)]" : "",
@@ -466,7 +466,7 @@ export function ToneBottomTabBar({
           className={[
             positionClass,
             vtTabBarClass,
-            "pointer-events-none isolate flex w-full justify-center px-3 pt-1.5 pb-[max(10px,var(--tone-safe-bottom))]",
+            "pointer-events-none isolate flex w-full justify-center pt-1.5 pl-[max(12px,var(--tone-safe-left))] pr-[max(12px,var(--tone-safe-right))] pb-[max(10px,var(--tone-safe-bottom))]",
             className,
           ]
             .filter(Boolean)
@@ -659,7 +659,7 @@ export function ToneBottomTabBar({
           className={[
             positionClass,
             vtTabBarClass,
-            "w-full border-x-0 border-t border-b-0 px-1.5 pt-1.5 pb-[max(6px,var(--tone-safe-bottom))]",
+            "w-full border-x-0 border-t border-b-0 pt-1.5 pl-[max(6px,var(--tone-safe-left))] pr-[max(6px,var(--tone-safe-right))] pb-[max(6px,var(--tone-safe-bottom))]",
             className,
           ]
             .filter(Boolean)
@@ -687,7 +687,7 @@ export function ToneBottomTabBar({
           positionClass,
           vtTabBarClass,
           insideGlass ? "bg-[var(--tone-bg-surface)]" : "",
-          "isolate w-full border-t border-[var(--tone-rail)] px-1.5 pt-1.5 pb-[max(6px,var(--tone-safe-bottom))]",
+          "isolate w-full border-t border-[var(--tone-rail)] pt-1.5 pl-[max(6px,var(--tone-safe-left))] pr-[max(6px,var(--tone-safe-right))] pb-[max(6px,var(--tone-safe-bottom))]",
           className,
         ]
           .filter(Boolean)

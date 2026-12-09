@@ -1,5 +1,13 @@
 "use client";
 
+import { DragDropProvider, useDraggable, useDroppable } from "@dnd-kit/react";
+import {
+  addDays as dfAddDays,
+  differenceInCalendarDays,
+  format as dfFormat,
+  isValid as dfIsValid,
+  parseISO,
+} from "date-fns";
 import {
   AlertTriangle,
   Bell,
@@ -33,6 +41,12 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
+import {
+  Group as ResizableGroup,
+  Panel as ResizablePanel,
+  Separator as ResizableSeparator,
+  useGroupRef,
+} from "react-resizable-panels";
 import {
   TONE_ICON_STROKE,
   TONE_SPRING_SNAPPY,
@@ -239,12 +253,12 @@ export function ToneSplitPane({
   const resolvedDefaultRatio = defaultRatio ?? (hasThird ? 0.24 : 0.42);
 
   const containerRef = React.useRef<HTMLDivElement | null>(null);
+  const groupRef = useGroupRef();
   // Always initialize from deterministic props to prevent SSR/client hydration mismatch;
   // hydrate persisted ratios from localStorage after mount in useEffect.
   const [internalRatio, setInternalRatio] = React.useState<number>(resolvedDefaultRatio);
   const [internalThirdRatio, setInternalThirdRatio] = React.useState<number>(defaultThirdRatio);
   const [internalCollapsed, setInternalCollapsed] = React.useState<ToneSplitPaneCollapsed>(null);
-  const [draggingHandle, setDraggingHandle] = React.useState<null | "primary" | "secondary">(null);
   const [narrowStack, setNarrowStack] = React.useState(false);
 
   React.useEffect(() => {
@@ -263,7 +277,6 @@ export function ToneSplitPane({
   const collapsed = controlledCollapsed !== undefined ? controlledCollapsed : internalCollapsed;
   const effectiveDir: "horizontal" | "vertical" =
     direction === "horizontal" && narrowStack ? "vertical" : direction;
-  const dragging = draggingHandle !== null;
 
   const persistRatios = React.useCallback(
     (r1: number, r3: number) => {
@@ -319,97 +332,11 @@ export function ToneSplitPane({
     return () => ro.disconnect();
   }, [stackBelow]);
 
-  const computePrimaryRatio = React.useCallback(
-    (clientX: number, clientY: number) => {
-      const el = containerRef.current;
-      if (!el) return ratio;
-      const rect = el.getBoundingClientRect();
-      const total = effectiveDir === "horizontal" ? rect.width : rect.height;
-      if (total <= 0) return ratio;
-      const offset = effectiveDir === "horizontal" ? clientX - rect.left : clientY - rect.top;
-      const minR = Math.min(0.45, minFirstPx / total);
-      const reservedTail = hasThird && collapsed !== "third" ? thirdRatio : 0;
-      const maxR = Math.max(minR + 0.05, 1 - reservedTail - minSecondPx / total);
-      return Math.max(minR, Math.min(maxR, offset / total));
-    },
-    [collapsed, effectiveDir, hasThird, minFirstPx, minSecondPx, ratio, thirdRatio]
-  );
-
-  const computeThirdRatio = React.useCallback(
-    (clientX: number, clientY: number) => {
-      const el = containerRef.current;
-      if (!el) return thirdRatio;
-      const rect = el.getBoundingClientRect();
-      const total = effectiveDir === "horizontal" ? rect.width : rect.height;
-      if (total <= 0) return thirdRatio;
-      const fromEnd = effectiveDir === "horizontal" ? rect.right - clientX : rect.bottom - clientY;
-      const minR = Math.min(0.4, minThirdPx / total);
-      const reservedHead = collapsed !== "first" ? ratio : 0;
-      const maxR = Math.max(minR + 0.05, 1 - reservedHead - minSecondPx / total);
-      return Math.max(minR, Math.min(maxR, fromEnd / total));
-    },
-    [collapsed, effectiveDir, minSecondPx, minThirdPx, ratio, thirdRatio]
-  );
-
-  const handlePointerDown =
-    (which: "primary" | "secondary") => (e: React.PointerEvent<HTMLDivElement>) => {
-      if (e.button !== 0) return;
-      e.preventDefault();
-      e.currentTarget.setPointerCapture(e.pointerId);
-      setDraggingHandle(which);
-      if (collapsed) setCollapsed(null);
-    };
-
-  const handlePointerMove =
-    (which: "primary" | "secondary") => (e: React.PointerEvent<HTMLDivElement>) => {
-      if (draggingHandle !== which) return;
-      if (which === "primary") setRatio(computePrimaryRatio(e.clientX, e.clientY));
-      else setThirdRatio(computeThirdRatio(e.clientX, e.clientY));
-    };
-
-  const handlePointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!draggingHandle) return;
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    }
-    setDraggingHandle(null);
-  };
-
   const canCollapseFirst =
     collapsible === true || collapsible === "first" || collapsible === "both";
   const canCollapseSecond = collapsible === "second" || collapsible === "both";
   const canCollapseThird =
     hasThird && (collapsible === true || collapsible === "both" || collapsible === "second");
-
-  const handleKeyDown =
-    (which: "primary" | "secondary") => (e: React.KeyboardEvent<HTMLDivElement>) => {
-      const step = e.shiftKey ? 0.1 : 0.03;
-      const decKey = effectiveDir === "horizontal" ? "ArrowLeft" : "ArrowUp";
-      const incKey = effectiveDir === "horizontal" ? "ArrowRight" : "ArrowDown";
-      if (e.key === decKey) {
-        e.preventDefault();
-        if (collapsed) setCollapsed(null);
-        if (which === "primary") setRatio(ratio - step);
-        else setThirdRatio(thirdRatio + step);
-      } else if (e.key === incKey) {
-        e.preventDefault();
-        if (collapsed) setCollapsed(null);
-        if (which === "primary") setRatio(ratio + step);
-        else setThirdRatio(thirdRatio - step);
-      } else if (e.key === "Enter" || e.key === "0") {
-        e.preventDefault();
-        setCollapsed(null);
-        if (which === "primary") setRatio(resolvedDefaultRatio);
-        else setThirdRatio(defaultThirdRatio);
-      } else if (canCollapseFirst && e.key === "Home") {
-        e.preventDefault();
-        setCollapsed(collapsed === "first" ? null : "first");
-      } else if ((canCollapseSecond || canCollapseThird) && e.key === "End") {
-        e.preventDefault();
-        const tailTarget: ToneSplitPaneCollapsed = hasThird ? "third" : "second";
-        setCollapsed(collapsed === tailTarget ? null : tailTarget);
-      }
-    };
 
   const firstPct =
     collapsed === "first"
@@ -421,39 +348,38 @@ export function ToneSplitPane({
   const secondPct = Math.max(0, Math.round((100 - firstPct - thirdPct) * 10) / 10);
   const isHoriz = effectiveDir === "horizontal";
 
+  const handleLayoutChanged = React.useCallback(
+    (layout: Record<string, number>) => {
+      const nextFirst = layout.first;
+      const nextThird = layout.third;
+      if (typeof nextFirst === "number" && collapsed !== "first") {
+        setRatio(nextFirst / 100);
+      }
+      if (hasThird && typeof nextThird === "number" && collapsed !== "third") {
+        setThirdRatio(nextThird / 100);
+      }
+    },
+    [collapsed, hasThird, setRatio, setThirdRatio]
+  );
+
   const renderDivider = (which: "primary" | "secondary") => {
-    const isActive = draggingHandle === which;
     const isPrimary = which === "primary";
     const showFirstBtn = isPrimary && canCollapseFirst;
     const showSecondBtn = isPrimary && !hasThird && canCollapseSecond;
     const showThirdBtn = !isPrimary && canCollapseThird;
 
     return (
-      <div
-        role="separator"
-        tabIndex={0}
-        aria-orientation={isHoriz ? "vertical" : "horizontal"}
-        aria-valuenow={Math.round(isPrimary ? firstPct : 100 - thirdPct)}
-        aria-valuemin={10}
-        aria-valuemax={90}
+      <ResizableSeparator
         aria-label={isZh ? "调整分栏宽度" : "Resize split pane"}
-        onPointerDown={handlePointerDown(which)}
-        onPointerMove={handlePointerMove(which)}
-        onPointerUp={handlePointerEnd}
-        onPointerCancel={handlePointerEnd}
         onDoubleClick={() => {
           setCollapsed(null);
           if (isPrimary) setRatio(resolvedDefaultRatio);
           else setThirdRatio(defaultThirdRatio);
         }}
-        onKeyDown={handleKeyDown(which)}
         className={[
-          "tone-focus group relative z-10 flex shrink-0 items-center justify-center touch-none",
+          "tone-focus group relative z-10 flex shrink-0 items-center justify-center touch-none bg-[var(--tone-border)] transition-colors data-[separator=active]:bg-[var(--tone-accent)]",
           isHoriz ? "w-px cursor-col-resize" : "h-px cursor-row-resize",
         ].join(" ")}
-        style={{
-          backgroundColor: isActive ? "var(--tone-accent)" : "var(--tone-border)",
-        }}
       >
         <span
           className={
@@ -465,21 +391,15 @@ export function ToneSplitPane({
         />
         <span
           className={[
-            "pointer-events-none absolute transition-colors",
+            "pointer-events-none absolute transition-colors bg-transparent group-hover:bg-[var(--tone-border-hover)] group-data-[separator=active]:bg-[var(--tone-accent)]",
             isHoriz ? "inset-y-0 w-[3px]" : "inset-x-0 h-[3px]",
-            isActive
-              ? "bg-[var(--tone-accent)]"
-              : "bg-transparent group-hover:bg-[var(--tone-border-hover)]",
           ].join(" ")}
           aria-hidden="true"
         />
         <span
           className={[
-            "pointer-events-none relative z-10 flex items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-faint)] shadow-[var(--tone-shadow-xs)] transition-opacity",
+            "pointer-events-none relative z-10 flex items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-faint)] opacity-80 shadow-[var(--tone-shadow-xs)] transition-opacity group-hover:opacity-100 group-data-[separator=active]:border-[var(--tone-accent)] group-data-[separator=active]:text-[var(--tone-accent-ink)] group-data-[separator=active]:opacity-100",
             isHoriz ? "h-7 w-3.5" : "h-3.5 w-7",
-            isActive
-              ? "opacity-100 border-[var(--tone-accent)] text-[var(--tone-accent-ink)]"
-              : "opacity-80 group-hover:opacity-100",
           ].join(" ")}
         >
           {isHoriz ? (
@@ -492,7 +412,7 @@ export function ToneSplitPane({
         {(showFirstBtn || showSecondBtn || showThirdBtn) && (
           <div
             onPointerDown={(e) => e.stopPropagation()}
-            className="absolute top-2 z-20 flex flex-col gap-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100"
+            className="tone-hover-reveal absolute top-2 z-20 flex flex-col gap-1"
           >
             {showFirstBtn && (
               <button
@@ -547,7 +467,7 @@ export function ToneSplitPane({
             )}
           </div>
         )}
-      </div>
+      </ResizableSeparator>
     );
   };
 
@@ -561,60 +481,56 @@ export function ToneSplitPane({
   return (
     <div
       ref={containerRef}
-      className={[
+      className={toneCn(
         "relative flex min-h-0 min-w-0 overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]",
-        isHoriz ? "flex-row" : "flex-col",
-        dragging ? "select-none" : "",
-        className,
-      ].join(" ")}
-    >
-      {/* First Pane */}
-      <div
-        style={{
-          flexBasis: `${firstPct}%`,
-          flexGrow: 0,
-          flexShrink: 0,
-          transition: dragging ? "none" : "flex-basis var(--tone-dur-control) var(--tone-ease-out)",
-        }}
-        className={`tone-scrollbar min-h-0 min-w-0 overflow-auto ${collapsed === "first" ? "hidden" : ""} ${firstClassName}`}
-      >
-        {first}
-      </div>
-
-      {collapsed !== "first" && (hasThird || collapsed !== "second") && renderDivider("primary")}
-
-      {/* Second Pane */}
-      <div
-        style={{
-          flexBasis: `${secondPct}%`,
-          flexGrow: 1,
-          flexShrink: 1,
-          transition: dragging ? "none" : "flex-basis var(--tone-dur-control) var(--tone-ease-out)",
-        }}
-        className={`tone-scrollbar min-h-0 min-w-0 overflow-auto ${collapsed === "second" ? "hidden" : ""} ${secondClassName}`}
-      >
-        {second}
-      </div>
-
-      {/* Optional Third Pane */}
-      {hasThird && (
-        <>
-          {collapsed !== "third" && renderDivider("secondary")}
-          <div
-            style={{
-              flexBasis: `${thirdPct}%`,
-              flexGrow: 0,
-              flexShrink: 0,
-              transition: dragging
-                ? "none"
-                : "flex-basis var(--tone-dur-control) var(--tone-ease-out)",
-            }}
-            className={`tone-scrollbar min-h-0 min-w-0 overflow-auto ${collapsed === "third" ? "hidden" : ""} ${thirdClassName}`}
-          >
-            {third}
-          </div>
-        </>
+        className
       )}
+    >
+      <ResizableGroup
+        key={`${effectiveDir}-${collapsed ?? "open"}-${hasThird ? 3 : 2}`}
+        groupRef={groupRef}
+        orientation={effectiveDir}
+        onLayoutChanged={handleLayoutChanged}
+        className="h-full w-full"
+      >
+        {collapsed !== "first" && (
+          <ResizablePanel
+            id="first"
+            defaultSize={`${firstPct}%`}
+            minSize={`${Math.min(40, Math.round((minFirstPx / 1000) * 100))}%`}
+            className={toneCn("tone-scrollbar min-h-0 min-w-0 overflow-auto", firstClassName)}
+          >
+            {first}
+          </ResizablePanel>
+        )}
+
+        {collapsed !== "first" && (hasThird || collapsed !== "second") && renderDivider("primary")}
+
+        {(hasThird || collapsed !== "second") && (
+          <ResizablePanel
+            id="second"
+            defaultSize={`${secondPct}%`}
+            minSize={`${Math.min(40, Math.round((minSecondPx / 1000) * 100))}%`}
+            className={toneCn("tone-scrollbar min-h-0 min-w-0 overflow-auto", secondClassName)}
+          >
+            {second}
+          </ResizablePanel>
+        )}
+
+        {hasThird && collapsed !== "third" && (
+          <>
+            {renderDivider("secondary")}
+            <ResizablePanel
+              id="third"
+              defaultSize={`${thirdPct}%`}
+              minSize={`${Math.min(40, Math.round((minThirdPx / 1000) * 100))}%`}
+              className={toneCn("tone-scrollbar min-h-0 min-w-0 overflow-auto", thirdClassName)}
+            >
+              {third}
+            </ResizablePanel>
+          </>
+        )}
+      </ResizableGroup>
 
       {/* Floating Liquid Glass Edge Restore Pill */}
       {collapsed !== null && (
@@ -698,29 +614,24 @@ export interface ToneDateRangePickerProps {
 }
 
 function formatIsoDate(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
+  return dfFormat(date, "yyyy-MM-dd");
 }
 
 function parseIsoDate(iso: string): Date | null {
-  const parts = iso.split("-").map(Number);
-  if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return null;
-  return new Date(parts[0], parts[1] - 1, parts[2]);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+  const dt = parseISO(iso);
+  return dfIsValid(dt) ? dt : null;
 }
 
 function addDays(base: Date, delta: number): Date {
-  const next = new Date(base.getFullYear(), base.getMonth(), base.getDate());
-  next.setDate(next.getDate() + delta);
-  return next;
+  return dfAddDays(base, delta);
 }
 
 function diffDaysInclusive(fromIso: string, toIso: string): number {
   const a = parseIsoDate(fromIso);
   const b = parseIsoDate(toIso);
   if (!a || !b) return 0;
-  return Math.max(1, Math.round(Math.abs(b.getTime() - a.getTime()) / 86_400_000) + 1);
+  return Math.max(1, Math.abs(differenceInCalendarDays(b, a)) + 1);
 }
 
 function createRangeFromAnchor(anchor: Date): ToneDateRange {
@@ -3105,10 +3016,9 @@ export function TonePropertyInspector({
                                 }
                               }}
                               style={{
-                                fontSize: "var(--tone-text-xs)",
                                 fontFamily: field.mono ? "var(--tone-font-mono)" : undefined,
                               }}
-                              className="tone-focus tone-tabular h-7 w-full rounded-[var(--tone-radius-sm)] border border-[var(--tone-accent)] bg-[var(--tone-bg-input)] px-2 text-[var(--tone-ink)] outline-none"
+                              className="tone-focus tone-tabular h-8 w-full rounded-[var(--tone-radius-sm)] border border-[var(--tone-accent)] bg-[var(--tone-bg-input)] px-2 text-[16px] text-[var(--tone-ink)] outline-none sm:h-7 sm:text-[length:var(--tone-text-xs)]"
                             />
                           ) : (
                             <button
@@ -3132,7 +3042,7 @@ export function TonePropertyInspector({
                                 size={10}
                                 strokeWidth={TONE_ICON_STROKE}
                                 absoluteStrokeWidth
-                                className="shrink-0 text-[var(--tone-ink-faint)] opacity-0 transition-opacity group-hover:opacity-100"
+                                className="tone-hover-reveal shrink-0 text-[var(--tone-ink-faint)]"
                               />
                             </button>
                           )}
@@ -3573,7 +3483,7 @@ export function ToneNotificationCenter({
       open={open}
       onOpenChange={setOpen}
       align={align}
-      className="w-[360px] overflow-hidden p-0"
+      className="w-[min(360px,calc(100vw-16px))] overflow-hidden p-0"
       trigger={triggerBtn}
     >
       {panelBody}
@@ -3877,6 +3787,177 @@ const KANBAN_PRIORITY_STYLE: Record<
   urgent: { labelZh: "紧急", labelEn: "Urgent", tone: "danger" },
 };
 
+function KanbanDroppableColumn({
+  id,
+  title,
+  disabled,
+  children,
+}: {
+  id: string;
+  title: string;
+  disabled: boolean;
+  children: (isDropTarget: boolean) => React.ReactNode;
+}) {
+  const { ref, isDropTarget } = useDroppable({ id, disabled });
+  return (
+    <section
+      ref={ref}
+      aria-label={title}
+      className={toneCn(
+        "flex w-[276px] shrink-0 flex-col rounded-[var(--tone-radius-xl)] border transition-colors",
+        isDropTarget
+          ? "border-[var(--tone-accent)] bg-[var(--tone-accent-soft)]"
+          : "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]"
+      )}
+    >
+      {children(isDropTarget)}
+    </section>
+  );
+}
+
+function KanbanDraggableCard({
+  card,
+  colIdx,
+  columnCount,
+  isSelected,
+  density,
+  isZh,
+  canMove,
+  onSelectCard,
+  onMoveByDelta,
+}: {
+  card: ToneKanbanCard;
+  colIdx: number;
+  columnCount: number;
+  isSelected: boolean;
+  density: "comfortable" | "compact";
+  isZh: boolean;
+  canMove: boolean;
+  onSelectCard?: (card: ToneKanbanCard) => void;
+  onMoveByDelta: (card: ToneKanbanCard, delta: -1 | 1) => void;
+}) {
+  const { ref, isDragging } = useDraggable({
+    id: card.id,
+    disabled: !canMove,
+    data: { columnId: card.columnId },
+  });
+  const pri = card.priority ? KANBAN_PRIORITY_STYLE[card.priority] : null;
+
+  return (
+    <div
+      ref={ref}
+      tabIndex={0}
+      onClick={() => onSelectCard?.(card)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onSelectCard?.(card);
+        } else if (e.key === "ArrowLeft" && (e.altKey || e.shiftKey)) {
+          e.preventDefault();
+          onMoveByDelta(card, -1);
+        } else if (e.key === "ArrowRight" && (e.altKey || e.shiftKey)) {
+          e.preventDefault();
+          onMoveByDelta(card, 1);
+        }
+      }}
+      className={toneCn(
+        "group tone-focus cursor-pointer rounded-[var(--tone-radius-lg)] border bg-[var(--tone-bg-surface)] text-left transition-colors",
+        density === "compact" ? "space-y-1.5 p-2.5" : "space-y-2.5 p-3",
+        isDragging
+          ? "tone-glass opacity-75 ring-2 ring-[var(--tone-ring)]"
+          : isSelected
+            ? "border-[var(--tone-primary)] bg-[var(--tone-bg-selected)]"
+            : "border-[var(--tone-border)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)]"
+      )}
+    >
+      <div className="flex items-center justify-between gap-2">
+        {card.code ? (
+          <span
+            style={{
+              fontFamily: "var(--tone-font-mono)",
+              fontSize: "var(--tone-text-2xs)",
+            }}
+            className="tone-tabular text-[var(--tone-ink-faint)]"
+          >
+            {card.code}
+          </span>
+        ) : (
+          <span />
+        )}
+
+        <div className="flex items-center gap-1">
+          {pri && (
+            <ToneBadge variant="plain" tone={pri.tone} dot>
+              {isZh ? pri.labelZh : pri.labelEn}
+            </ToneBadge>
+          )}
+          {canMove && (
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="tone-hover-reveal flex items-center"
+            >
+              {colIdx > 0 && (
+                <button
+                  type="button"
+                  aria-label={isZh ? "移至上一列" : "Move to previous column"}
+                  onClick={() => onMoveByDelta(card, -1)}
+                  className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                >
+                  <ChevronLeft size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                </button>
+              )}
+              {colIdx < columnCount - 1 && (
+                <button
+                  type="button"
+                  aria-label={isZh ? "移至下一列" : "Move to next column"}
+                  onClick={() => onMoveByDelta(card, 1)}
+                  className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                >
+                  <ChevronRight size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div
+        style={{ fontSize: "var(--tone-text-sm)" }}
+        className="leading-snug font-medium text-[var(--tone-ink)]"
+      >
+        {card.title}
+      </div>
+
+      {density !== "compact" && card.description && (
+        <p
+          style={{ fontSize: "var(--tone-text-xs)" }}
+          className="line-clamp-2 text-[var(--tone-ink-muted)]"
+        >
+          {card.description}
+        </p>
+      )}
+
+      {(card.tags?.length || card.assignee || card.meta) && (
+        <div className="flex items-center justify-between gap-2 pt-0.5">
+          <div className="flex min-w-0 flex-wrap items-center gap-1">
+            {card.tags?.slice(0, 2).map((tag) => (
+              <span
+                key={tag}
+                style={{ fontSize: "var(--tone-text-2xs)" }}
+                className="inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
+              >
+                {tag}
+              </span>
+            ))}
+            {card.meta}
+          </div>
+          {card.assignee && <ToneAvatar name={card.assignee} size="xs" />}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function ToneKanbanBoard({
   columns,
   cards,
@@ -3890,8 +3971,6 @@ export function ToneKanbanBoard({
 }: ToneKanbanBoardProps) {
   const isZh = useToneLocale(localeProp) === "zh";
   const [collapsedCols, setCollapsedCols] = React.useState<Set<string>>(() => new Set());
-  const [draggingId, setDraggingId] = React.useState<string | null>(null);
-  const [dropColId, setDropColId] = React.useState<string | null>(null);
   const [addingColId, setAddingColId] = React.useState<string | null>(null);
   const [newCardTitle, setNewCardTitle] = React.useState("");
 
@@ -3925,318 +4004,204 @@ export function ToneKanbanBoard({
   };
 
   return (
-    <div
-      className={toneCn("tone-scrollbar flex items-stretch gap-3 overflow-x-auto pb-2", className)}
-    >
-      {columns.map((col, colIdx) => {
-        const colCards = cards.filter((c) => c.columnId === col.id);
-        const isCollapsed = collapsedCols.has(col.id);
-        const overWip = col.wipLimit !== undefined && colCards.length > col.wipLimit;
-        const isDropTarget = dropColId === col.id && draggingId !== null;
-
-        if (isCollapsed) {
-          return (
-            <button
-              key={col.id}
-              type="button"
-              onClick={() => toggleCol(col.id)}
-              aria-label={isZh ? `展开列 ${col.title}` : `Expand column ${col.title}`}
-              className="tone-focus flex w-11 shrink-0 cursor-pointer flex-col items-center gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-3 text-[var(--tone-ink-muted)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
-            >
-              <span
-                className="h-2 w-2 shrink-0 rounded-full"
-                style={{ backgroundColor: col.dotColor ?? "var(--tone-ink-faint)" }}
-              />
-              <span
-                style={{ fontSize: "var(--tone-text-xs)" }}
-                className="tone-tabular font-semibold text-[var(--tone-ink)]"
-              >
-                {colCards.length}
-              </span>
-              <span
-                style={{ fontSize: "var(--tone-text-xs)", writingMode: "vertical-rl" }}
-                className="font-medium tracking-wide"
-              >
-                {col.title}
-              </span>
-            </button>
-          );
+    <DragDropProvider
+      onDragEnd={(event) => {
+        if (event.canceled || !onMoveCard) return;
+        const sourceId = event.operation.source?.id;
+        const targetId = event.operation.target?.id;
+        if (sourceId !== undefined && targetId !== undefined) {
+          onMoveCard(String(sourceId), String(targetId));
+          triggerToneHaptic("selection");
+          triggerToneSound("pop");
         }
+      }}
+    >
+      <div
+        className={toneCn(
+          "tone-scrollbar flex items-stretch gap-3 overflow-x-auto pb-2",
+          className
+        )}
+      >
+        {columns.map((col, colIdx) => {
+          const colCards = cards.filter((c) => c.columnId === col.id);
+          const isCollapsed = collapsedCols.has(col.id);
+          const overWip = col.wipLimit !== undefined && colCards.length > col.wipLimit;
 
-        return (
-          <section
-            key={col.id}
-            aria-label={col.title}
-            onDragOver={(e) => {
-              if (!onMoveCard) return;
-              e.preventDefault();
-              setDropColId(col.id);
-            }}
-            onDragLeave={() => {
-              if (dropColId === col.id) setDropColId(null);
-            }}
-            onDrop={(e) => {
-              e.preventDefault();
-              const cardId = e.dataTransfer.getData("text/plain") || draggingId;
-              if (cardId && onMoveCard) {
-                onMoveCard(cardId, col.id);
-                triggerToneHaptic("selection");
-                triggerToneSound("pop");
-              }
-              setDraggingId(null);
-              setDropColId(null);
-            }}
-            className={toneCn(
-              "flex w-[276px] shrink-0 flex-col rounded-[var(--tone-radius-xl)] border transition-colors",
-              isDropTarget
-                ? "border-[var(--tone-accent)] bg-[var(--tone-accent-soft)]"
-                : "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]"
-            )}
-          >
-            {/* Column Header */}
-            <div
-              className={toneCn(
-                "flex items-center justify-between gap-2 rounded-t-[var(--tone-radius-xl)] border-b px-3 py-2.5",
-                overWip
-                  ? "border-[var(--tone-warning-border)] bg-[var(--tone-warning-soft)]"
-                  : "border-[var(--tone-border-subtle)]"
-              )}
-            >
-              <div className="flex min-w-0 items-center gap-2">
+          if (isCollapsed) {
+            return (
+              <button
+                key={col.id}
+                type="button"
+                onClick={() => toggleCol(col.id)}
+                aria-label={isZh ? `展开列 ${col.title}` : `Expand column ${col.title}`}
+                className="tone-focus flex w-11 shrink-0 cursor-pointer flex-col items-center gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-3 text-[var(--tone-ink-muted)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+              >
                 <span
                   className="h-2 w-2 shrink-0 rounded-full"
                   style={{ backgroundColor: col.dotColor ?? "var(--tone-ink-faint)" }}
                 />
                 <span
-                  style={{ fontSize: "var(--tone-text-sm)" }}
-                  className="truncate font-semibold text-[var(--tone-ink)]"
+                  style={{ fontSize: "var(--tone-text-xs)" }}
+                  className="tone-tabular font-semibold text-[var(--tone-ink)]"
+                >
+                  {colCards.length}
+                </span>
+                <span
+                  style={{ fontSize: "var(--tone-text-xs)", writingMode: "vertical-rl" }}
+                  className="font-medium tracking-wide"
                 >
                   {col.title}
                 </span>
-                <span
-                  style={{ fontSize: "var(--tone-text-xs)", fontFamily: "var(--tone-font-mono)" }}
-                  className={toneCn(
-                    "tone-tabular rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 font-medium",
-                    overWip
-                      ? "text-[var(--tone-warning-ink)]"
-                      : "bg-[var(--tone-bg-muted)] text-[var(--tone-ink-muted)]"
-                  )}
-                >
-                  {colCards.length}
-                  {col.wipLimit !== undefined ? `/${col.wipLimit}` : ""}
-                </span>
-              </div>
+              </button>
+            );
+          }
 
-              <div className="flex shrink-0 items-center gap-0.5">
-                {overWip && (
-                  <AlertTriangle
-                    size={12}
-                    strokeWidth={TONE_ICON_STROKE}
-                    absoluteStrokeWidth
-                    className="mr-1 text-[var(--tone-warning-ink)]"
-                  />
-                )}
-                {onAddCard && (
-                  <button
-                    type="button"
-                    aria-label={isZh ? "新建卡片" : "Add card"}
-                    onClick={() => {
-                      setAddingColId(addingColId === col.id ? null : col.id);
-                      setNewCardTitle("");
-                    }}
-                    className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                  >
-                    <Plus size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                  </button>
-                )}
-                <button
-                  type="button"
-                  aria-label={isZh ? "折叠列" : "Collapse column"}
-                  onClick={() => toggleCol(col.id)}
-                  className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                >
-                  <PanelLeftClose size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                </button>
-              </div>
-            </div>
-
-            {/* Cards Stack */}
-            <div className="flex flex-1 flex-col gap-2 p-2.5">
-              {addingColId === col.id && onAddCard && (
-                <div className="space-y-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-2.5 shadow-[var(--tone-shadow-xs)]">
-                  <ToneInput
-                    autoFocus
-                    value={newCardTitle}
-                    onChange={(e) => setNewCardTitle(e.target.value)}
-                    placeholder={isZh ? "输入任务标题，回车创建..." : "Card title, press Enter..."}
-                    onKeyDown={(e) => {
-                      if (isImeComposing(e)) return;
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        submitAdd(col.id);
-                      } else if (e.key === "Escape") {
-                        setAddingColId(null);
-                      }
-                    }}
-                  />
-                  <div className="flex justify-end gap-1.5">
-                    <ToneButton variant="ghost" size="sm" onClick={() => setAddingColId(null)}>
-                      {isZh ? "取消" : "Cancel"}
-                    </ToneButton>
-                    <ToneButton
-                      variant="primary"
-                      size="sm"
-                      disabled={!newCardTitle.trim()}
-                      onClick={() => submitAdd(col.id)}
-                    >
-                      {isZh ? "添加" : "Add"}
-                    </ToneButton>
-                  </div>
-                </div>
-              )}
-
-              {colCards.map((card) => {
-                const isSelected = selectedCardId === card.id;
-                const isDragging = draggingId === card.id;
-                const pri = card.priority ? KANBAN_PRIORITY_STYLE[card.priority] : null;
-
-                return (
+          return (
+            <KanbanDroppableColumn
+              key={col.id}
+              id={col.id}
+              title={col.title}
+              disabled={!onMoveCard}
+            >
+              {() => (
+                <>
+                  {/* Column Header */}
                   <div
-                    key={card.id}
-                    draggable={Boolean(onMoveCard)}
-                    tabIndex={0}
-                    onDragStart={(e) => {
-                      setDraggingId(card.id);
-                      e.dataTransfer.setData("text/plain", card.id);
-                      e.dataTransfer.effectAllowed = "move";
-                    }}
-                    onDragEnd={() => {
-                      setDraggingId(null);
-                      setDropColId(null);
-                    }}
-                    onClick={() => onSelectCard?.(card)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        onSelectCard?.(card);
-                      } else if (e.key === "ArrowLeft" && (e.altKey || e.shiftKey)) {
-                        e.preventDefault();
-                        moveByDelta(card, -1);
-                      } else if (e.key === "ArrowRight" && (e.altKey || e.shiftKey)) {
-                        e.preventDefault();
-                        moveByDelta(card, 1);
-                      }
-                    }}
                     className={toneCn(
-                      "group tone-focus cursor-pointer rounded-[var(--tone-radius-lg)] border bg-[var(--tone-bg-surface)] text-left transition-colors",
-                      density === "compact" ? "space-y-1.5 p-2.5" : "space-y-2.5 p-3",
-                      isDragging
-                        ? "tone-glass opacity-75 ring-2 ring-[var(--tone-ring)]"
-                        : isSelected
-                          ? "border-[var(--tone-primary)] bg-[var(--tone-bg-selected)]"
-                          : "border-[var(--tone-border)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)]"
+                      "flex items-center justify-between gap-2 rounded-t-[var(--tone-radius-xl)] border-b px-3 py-2.5",
+                      overWip
+                        ? "border-[var(--tone-warning-border)] bg-[var(--tone-warning-soft)]"
+                        : "border-[var(--tone-border-subtle)]"
                     )}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      {card.code ? (
-                        <span
-                          style={{
-                            fontFamily: "var(--tone-font-mono)",
-                            fontSize: "var(--tone-text-2xs)",
-                          }}
-                          className="tone-tabular text-[var(--tone-ink-faint)]"
-                        >
-                          {card.code}
-                        </span>
-                      ) : (
-                        <span />
-                      )}
-
-                      <div className="flex items-center gap-1">
-                        {pri && (
-                          <ToneBadge variant="plain" tone={pri.tone} dot>
-                            {isZh ? pri.labelZh : pri.labelEn}
-                          </ToneBadge>
-                        )}
-                        {onMoveCard && (
-                          <div
-                            onClick={(e) => e.stopPropagation()}
-                            className="flex items-center opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100"
-                          >
-                            {colIdx > 0 && (
-                              <button
-                                type="button"
-                                aria-label={isZh ? "移至上一列" : "Move to previous column"}
-                                onClick={() => moveByDelta(card, -1)}
-                                className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                              >
-                                <ChevronLeft
-                                  size={11}
-                                  strokeWidth={TONE_ICON_STROKE}
-                                  absoluteStrokeWidth
-                                />
-                              </button>
-                            )}
-                            {colIdx < columns.length - 1 && (
-                              <button
-                                type="button"
-                                aria-label={isZh ? "移至下一列" : "Move to next column"}
-                                onClick={() => moveByDelta(card, 1)}
-                                className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                              >
-                                <ChevronRight
-                                  size={11}
-                                  strokeWidth={TONE_ICON_STROKE}
-                                  absoluteStrokeWidth
-                                />
-                              </button>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    <div
-                      style={{ fontSize: "var(--tone-text-sm)" }}
-                      className="leading-snug font-medium text-[var(--tone-ink)]"
-                    >
-                      {card.title}
-                    </div>
-
-                    {density !== "compact" && card.description && (
-                      <p
-                        style={{ fontSize: "var(--tone-text-xs)" }}
-                        className="line-clamp-2 text-[var(--tone-ink-muted)]"
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span
+                        className="h-2 w-2 shrink-0 rounded-full"
+                        style={{ backgroundColor: col.dotColor ?? "var(--tone-ink-faint)" }}
+                      />
+                      <span
+                        style={{ fontSize: "var(--tone-text-sm)" }}
+                        className="truncate font-semibold text-[var(--tone-ink)]"
                       >
-                        {card.description}
-                      </p>
-                    )}
+                        {col.title}
+                      </span>
+                      <span
+                        style={{
+                          fontSize: "var(--tone-text-xs)",
+                          fontFamily: "var(--tone-font-mono)",
+                        }}
+                        className={toneCn(
+                          "tone-tabular rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 font-medium",
+                          overWip
+                            ? "text-[var(--tone-warning-ink)]"
+                            : "bg-[var(--tone-bg-muted)] text-[var(--tone-ink-muted)]"
+                        )}
+                      >
+                        {colCards.length}
+                        {col.wipLimit !== undefined ? `/${col.wipLimit}` : ""}
+                      </span>
+                    </div>
 
-                    {(card.tags?.length || card.assignee || card.meta) && (
-                      <div className="flex items-center justify-between gap-2 pt-0.5">
-                        <div className="flex min-w-0 flex-wrap items-center gap-1">
-                          {card.tags?.slice(0, 2).map((tag) => (
-                            <span
-                              key={tag}
-                              style={{ fontSize: "var(--tone-text-2xs)" }}
-                              className="inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
-                            >
-                              {tag}
-                            </span>
-                          ))}
-                          {card.meta}
+                    <div className="flex shrink-0 items-center gap-0.5">
+                      {overWip && (
+                        <AlertTriangle
+                          size={12}
+                          strokeWidth={TONE_ICON_STROKE}
+                          absoluteStrokeWidth
+                          className="mr-1 text-[var(--tone-warning-ink)]"
+                        />
+                      )}
+                      {onAddCard && (
+                        <button
+                          type="button"
+                          aria-label={isZh ? "新建卡片" : "Add card"}
+                          onClick={() => {
+                            setAddingColId(addingColId === col.id ? null : col.id);
+                            setNewCardTitle("");
+                          }}
+                          className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                        >
+                          <Plus size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        aria-label={isZh ? "折叠列" : "Collapse column"}
+                        onClick={() => toggleCol(col.id)}
+                        className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                      >
+                        <PanelLeftClose
+                          size={12}
+                          strokeWidth={TONE_ICON_STROKE}
+                          absoluteStrokeWidth
+                        />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Cards Stack */}
+                  <div className="flex flex-1 flex-col gap-2 p-2.5">
+                    {addingColId === col.id && onAddCard && (
+                      <div className="space-y-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-2.5 shadow-[var(--tone-shadow-xs)]">
+                        <ToneInput
+                          autoFocus
+                          value={newCardTitle}
+                          onChange={(e) => setNewCardTitle(e.target.value)}
+                          placeholder={
+                            isZh ? "输入任务标题，回车创建..." : "Card title, press Enter..."
+                          }
+                          onKeyDown={(e) => {
+                            if (isImeComposing(e)) return;
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              submitAdd(col.id);
+                            } else if (e.key === "Escape") {
+                              setAddingColId(null);
+                            }
+                          }}
+                        />
+                        <div className="flex justify-end gap-1.5">
+                          <ToneButton
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setAddingColId(null)}
+                          >
+                            {isZh ? "取消" : "Cancel"}
+                          </ToneButton>
+                          <ToneButton
+                            variant="primary"
+                            size="sm"
+                            disabled={!newCardTitle.trim()}
+                            onClick={() => submitAdd(col.id)}
+                          >
+                            {isZh ? "添加" : "Add"}
+                          </ToneButton>
                         </div>
-                        {card.assignee && <ToneAvatar name={card.assignee} size="xs" />}
                       </div>
                     )}
+
+                    {colCards.map((card) => (
+                      <KanbanDraggableCard
+                        key={card.id}
+                        card={card}
+                        colIdx={colIdx}
+                        columnCount={columns.length}
+                        isSelected={selectedCardId === card.id}
+                        density={density}
+                        isZh={isZh}
+                        canMove={Boolean(onMoveCard)}
+                        onSelectCard={onSelectCard}
+                        onMoveByDelta={moveByDelta}
+                      />
+                    ))}
                   </div>
-                );
-              })}
-            </div>
-          </section>
-        );
-      })}
-    </div>
+                </>
+              )}
+            </KanbanDroppableColumn>
+          );
+        })}
+      </div>
+    </DragDropProvider>
   );
 }
 

@@ -519,7 +519,7 @@ function TokensTopic({ locale }: { locale: Locale }) {
               onChange={(e) => handleHexChange(e.target.value)}
               aria-label={isZh ? "输入自定义 HEX" : "Enter custom HEX"}
               spellCheck={false}
-              className="w-[68px] bg-transparent font-mono text-[11px] text-[var(--tone-ink)] uppercase focus:outline-none"
+              className="w-[84px] bg-transparent font-mono text-[16px] text-[var(--tone-ink)] uppercase focus:outline-none sm:w-[68px] sm:text-[11px]"
             />
           </div>
 

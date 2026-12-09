@@ -66,6 +66,15 @@ const INLINE_EDIT_SIZE_CLASS: Record<ToneInlineEditSize, string> = {
     "text-[length:var(--tone-text-2xl)] leading-[var(--tone-leading-tight)] font-semibold tracking-[var(--tone-tracking-tighter)] px-2.5 py-1",
 };
 
+/** Input editing scale uses 16px floor on mobile (<640px) to prevent iOS Safari focus auto-zoom */
+const INLINE_EDIT_INPUT_SIZE_CLASS: Record<ToneInlineEditSize, string> = {
+  sm: "text-[16px] sm:text-[length:var(--tone-text-sm)] leading-[var(--tone-leading-snug)] px-1.5 py-0.5",
+  md: "text-[16px] sm:text-[length:var(--tone-text-caption)] leading-[var(--tone-leading-normal)] px-2 py-1",
+  lg: "text-[length:var(--tone-text-lg)] leading-[var(--tone-leading-snug)] font-semibold tracking-[var(--tone-tracking-tight)] px-2 py-1",
+  display:
+    "text-[length:var(--tone-text-2xl)] leading-[var(--tone-leading-tight)] font-semibold tracking-[var(--tone-tracking-tighter)] px-2.5 py-1",
+};
+
 const INLINE_EDIT_ICON_SIZE: Record<ToneInlineEditSize, number> = {
   sm: 12,
   md: 13,
@@ -311,7 +320,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
                   style={multilineMinHeightStyle}
                   className={toneCn(
                     "pointer-events-none invisible col-start-1 row-start-1 whitespace-pre-wrap break-words rounded-[var(--tone-radius-md)] border border-transparent",
-                    INLINE_EDIT_SIZE_CLASS[size],
+                    INLINE_EDIT_INPUT_SIZE_CLASS[size],
                     inputClassName
                   )}
                 >
@@ -346,7 +355,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
                     errorMessage
                       ? "border-[var(--tone-danger)] shadow-[var(--tone-shadow-danger-focus)]"
                       : "border-[var(--tone-control-accent)] shadow-[var(--tone-shadow-input-focus)]",
-                    INLINE_EDIT_SIZE_CLASS[size],
+                    INLINE_EDIT_INPUT_SIZE_CLASS[size],
                     inputClassName
                   )}
                 />
@@ -357,7 +366,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
                   aria-hidden="true"
                   className={toneCn(
                     "pointer-events-none invisible col-start-1 row-start-1 min-w-[4ch] whitespace-pre rounded-[var(--tone-radius-md)] border border-transparent",
-                    INLINE_EDIT_SIZE_CLASS[size],
+                    INLINE_EDIT_INPUT_SIZE_CLASS[size],
                     inputClassName
                   )}
                 >
@@ -392,7 +401,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
                     errorMessage
                       ? "border-[var(--tone-danger)] shadow-[var(--tone-shadow-danger-focus)]"
                       : "border-[var(--tone-control-accent)] shadow-[var(--tone-shadow-input-focus)]",
-                    INLINE_EDIT_SIZE_CLASS[size],
+                    INLINE_EDIT_INPUT_SIZE_CLASS[size],
                     inputClassName
                   )}
                 />

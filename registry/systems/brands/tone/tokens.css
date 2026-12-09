@@ -398,8 +398,9 @@
   --tone-gap-inline: 6px;
   --tone-gap-field: 12px;
   --tone-gap-section: 24px;
-  --tone-page-px: 20px;
+  --tone-page-px: clamp(16px, 1rem + 1.5vw, 32px);
   --tone-grid-gutter: 20px;
+  /* Shared canonical breakpoint ladder (mirrored in JS TONE_BREAKPOINTS & Tailwind @theme) */
   --tone-bp-sm: 640px;
   --tone-bp-md: 768px;
   --tone-bp-lg: 1024px;
@@ -1408,6 +1409,8 @@ textarea,
 
 /* Global Subtle Adaptive Scrollbar (macOS-like Thin Neutral Thumb — Light & Dark) */
 html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   scrollbar-width: thin;
   scrollbar-color: var(--tone-border-strong) transparent;
 }
@@ -1819,13 +1822,49 @@ html::-webkit-scrollbar-thumb:hover {
   transform: translate(-50%, -50%);
 }
 
-/* Mobile Safe-Area & Touch Utilities */
+/* Mobile Safe-Area, Container Query & Touch Utilities */
 .tone-pt-safe {
   padding-top: var(--tone-safe-top);
 }
 
 .tone-pb-safe {
   padding-bottom: var(--tone-safe-bottom);
+}
+
+.tone-pl-safe {
+  padding-left: var(--tone-safe-left);
+}
+
+.tone-pr-safe {
+  padding-right: var(--tone-safe-right);
+}
+
+.tone-px-safe {
+  padding-left: var(--tone-safe-left);
+  padding-right: var(--tone-safe-right);
+}
+
+.tone-container {
+  container-type: inline-size;
+}
+
+/* Hover-only secondary actions stay hidden at rest on fine pointers, yet remain discoverable on touch screens */
+.tone-hover-reveal {
+  opacity: 0;
+  transition: opacity var(--tone-dur-micro) var(--tone-ease-out);
+}
+
+.group:hover .tone-hover-reveal,
+.group:focus-within .tone-hover-reveal,
+.tone-hover-reveal:focus-visible,
+.tone-hover-reveal:focus-within {
+  opacity: 1;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .tone-hover-reveal {
+    opacity: 0.85;
+  }
 }
 
 .tone-overscroll-contain {

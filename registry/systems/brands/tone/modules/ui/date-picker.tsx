@@ -253,7 +253,7 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
               }}
               side="bottom"
               align="start"
-              className={toneCn("w-[288px] p-3", popoverClassName)}
+              className={toneCn("w-[min(288px,calc(100vw-16px))] p-3", popoverClassName)}
               trigger={triggerButton}
             >
               {calendarBody}

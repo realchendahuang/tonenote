@@ -1,11 +1,11 @@
 "use client";
 
+import { OTPField as BaseOTPField } from "@base-ui/react/otp-field";
 import { AlertCircle } from "lucide-react";
-import { motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
-import { triggerToneHaptic, useReducedMotion, useToneLocale } from "../portal";
+import { triggerToneHaptic, useToneLocale } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
 
 export interface ToneOtpInputProps {
@@ -61,11 +61,7 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
     forwardedRef
   ) {
     const isZh = useToneLocale(localeProp) === "zh";
-    const reduced = useReducedMotion();
     const fieldCtx = useToneFieldContext();
-    const isControlled = controlledValue !== undefined;
-    const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue);
-    const value = isControlled ? controlledValue : uncontrolledValue;
     const explicitAriaLabel = ariaLabelKebab ?? ariaLabel;
     const resolvedLabelledBy =
       ariaLabelledbyProp ?? (!explicitAriaLabel ? fieldCtx?.labelId : undefined);
@@ -101,16 +97,7 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
         .filter(Boolean)
         .join(" ") || undefined;
 
-    const sanitizeOtp = React.useCallback(
-      (raw: string) =>
-        type === "alphanumeric"
-          ? raw
-              .replace(/[^a-zA-Z0-9]/g, "")
-              .toUpperCase()
-              .slice(0, length)
-          : raw.replace(/\D/g, "").slice(0, length),
-      [type, length]
-    );
+    const prevLenRef = React.useRef((controlledValue ?? defaultValue).length);
 
     const separatorSet = React.useMemo(() => {
       if (!separator) return new Set<number>();
@@ -121,171 +108,85 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
       return new Set<number>(separator);
     }, [separator, length]);
 
-    const inputRef = React.useRef<HTMLInputElement | null>(null);
-    const setRefs = React.useCallback(
-      (node: HTMLInputElement | null) => {
-        inputRef.current = node;
-        if (typeof forwardedRef === "function") forwardedRef(node);
-        else if (forwardedRef) forwardedRef.current = node;
-      },
-      [forwardedRef]
-    );
-    const [focused, setFocused] = React.useState(false);
-    const [selection, setSelection] = React.useState<{ start: number; end: number }>({
-      start: Math.min(value.length, Math.max(0, length - 1)),
-      end: Math.min(value.length, Math.max(0, length - 1)),
-    });
-
-    const cleanValue = React.useMemo(() => sanitizeOtp(value), [value, sanitizeOtp]);
-
-    const syncSelection = React.useCallback(
-      (el: HTMLInputElement | null) => {
-        if (!el) return;
-        const maxPos = Math.min(el.value.length, length);
-        const start = el.selectionStart ?? maxPos;
-        const end = el.selectionEnd ?? start;
-        setSelection({ start, end });
-      },
-      [length]
+    const normalizeValue = React.useCallback(
+      (raw: string) => (type === "alphanumeric" ? raw.toUpperCase() : raw),
+      [type]
     );
 
-    const commitValue = React.useCallback(
-      (raw: string) => {
-        const next = sanitizeOtp(raw);
-        if (next !== cleanValue) {
-          if (!isControlled) setUncontrolledValue(next);
-          onChange?.(next);
-          if (next.length === length) {
-            triggerToneHaptic("success");
-            triggerToneSound("confirm");
-            onComplete?.(next);
-          } else if (next.length > cleanValue.length) {
-            triggerToneHaptic("selection");
-            triggerToneSound("tick");
-          }
+    const handleValueChange = React.useCallback(
+      (next: string) => {
+        if (next.length > prevLenRef.current && next.length < length) {
+          triggerToneHaptic("selection");
+          triggerToneSound("tick");
         }
-        window.requestAnimationFrame(() => syncSelection(inputRef.current));
+        prevLenRef.current = next.length;
+        onChange?.(next);
       },
-      [cleanValue, isControlled, length, onChange, onComplete, sanitizeOtp, syncSelection]
+      [length, onChange]
     );
 
-    const hasRangeSelection = focused && selection.end > selection.start;
-    const activeCursorIdx = Math.min(
-      length - 1,
-      selection.start === selection.end ? selection.start : selection.end - 1
+    const handleValueComplete = React.useCallback(
+      (next: string) => {
+        triggerToneHaptic("success");
+        triggerToneSound("confirm");
+        onComplete?.(next);
+      },
+      [onComplete]
     );
 
     return (
       <div
         className={toneCn("inline-flex min-w-0 flex-col", errorMessage && "space-y-1.5", className)}
       >
-        <div
-          className="relative inline-flex items-center gap-1.5 select-none"
-          onClick={() => {
-            if (!effectiveDisabled) inputRef.current?.focus();
-          }}
+        <BaseOTPField.Root
+          id={effectiveId}
+          name={resolvedName}
+          length={length}
+          value={controlledValue}
+          defaultValue={controlledValue === undefined ? defaultValue : undefined}
+          onValueChange={handleValueChange}
+          onValueComplete={handleValueComplete}
+          validationType={type === "alphanumeric" ? "alphanumeric" : "numeric"}
+          normalizeValue={normalizeValue}
+          mask={mask}
+          disabled={effectiveDisabled}
+          autoComplete="one-time-code"
+          inputMode={type === "alphanumeric" ? "text" : "numeric"}
+          aria-label={resolvedAriaLabel}
+          aria-labelledby={resolvedLabelledBy}
+          aria-describedby={describedBy}
+          aria-invalid={hasError ? true : ariaInvalidProp}
+          className="inline-flex items-center gap-1.5 select-none"
         >
-          <input
-            ref={setRefs}
-            id={effectiveId}
-            name={resolvedName}
-            type="text"
-            inputMode={type === "alphanumeric" ? "text" : "numeric"}
-            pattern={type === "alphanumeric" ? "[A-Za-z0-9]*" : "[0-9]*"}
-            autoComplete="one-time-code"
-            autoCapitalize={type === "alphanumeric" ? "characters" : "off"}
-            autoCorrect="off"
-            spellCheck={false}
-            autoFocus={autoFocus}
-            maxLength={length}
-            disabled={effectiveDisabled}
-            aria-label={resolvedAriaLabel}
-            aria-labelledby={resolvedLabelledBy}
-            aria-describedby={describedBy}
-            aria-invalid={hasError ? true : ariaInvalidProp}
-            value={cleanValue}
-            onChange={(e) => commitValue(e.target.value)}
-            onPaste={(e) => {
-              const pasted = e.clipboardData.getData("text");
-              if (!pasted) return;
-              e.preventDefault();
-              const el = e.currentTarget;
-              const start = el.selectionStart ?? cleanValue.length;
-              const end = el.selectionEnd ?? cleanValue.length;
-              const cleanedPaste =
-                type === "alphanumeric"
-                  ? pasted.replace(/[^a-zA-Z0-9]/g, "").toUpperCase()
-                  : pasted.replace(/\D/g, "");
-              const merged = `${cleanValue.slice(0, start)}${cleanedPaste}${cleanValue.slice(end)}`;
-              commitValue(merged);
-            }}
-            onFocus={(e) => {
-              setFocused(true);
-              syncSelection(e.currentTarget);
-            }}
-            onBlur={() => setFocused(false)}
-            onSelect={(e) => syncSelection(e.currentTarget)}
-            onKeyUp={(e) => syncSelection(e.currentTarget)}
-            onClick={(e) => syncSelection(e.currentTarget)}
-            className={toneCn(
-              "absolute inset-0 z-10 h-full w-full border-0 bg-transparent text-[16px] text-transparent caret-transparent opacity-0 outline-none",
-              effectiveDisabled ? "cursor-not-allowed" : "cursor-text"
-            )}
-          />
-          {Array.from({ length }, (_, idx) => {
-            const char = cleanValue[idx] ?? "";
-            const isSelectedRange =
-              hasRangeSelection && idx >= selection.start && idx < selection.end;
-            const isActiveSlot = focused && !hasRangeSelection && idx === activeCursorIdx;
-            const showCaret = isActiveSlot && !char;
-            return (
-              <React.Fragment key={idx}>
-                {idx > 0 && separatorSet.has(idx) && (
-                  <span
-                    aria-hidden="true"
-                    className="mx-0.5 h-[1.5px] w-2 shrink-0 rounded-full bg-[var(--tone-border-strong)]"
-                  />
-                )}
-                <div
+          {Array.from({ length }, (_, idx) => (
+            <React.Fragment key={idx}>
+              {idx > 0 && separatorSet.has(idx) && (
+                <BaseOTPField.Separator
                   aria-hidden="true"
-                  data-active={isActiveSlot || isSelectedRange ? "true" : undefined}
-                  data-filled={char ? "true" : undefined}
-                  style={{ fontFamily: "var(--tone-font-mono)" }}
-                  className={toneCn(
-                    "tone-tabular relative flex h-[var(--tone-control-h-lg)] w-[var(--tone-control-h-md)] items-center justify-center rounded-[var(--tone-radius-md)] border text-[length:var(--tone-text-base)] font-semibold text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)]",
-                    hasError
-                      ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
-                      : isActiveSlot || isSelectedRange
-                        ? "border-[var(--tone-accent)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-focus)]"
-                        : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)]",
-                    effectiveDisabled && "opacity-45"
-                  )}
-                >
-                  {mask && char ? (
-                    <span className="h-2 w-2 rounded-full bg-[var(--tone-ink)]" />
-                  ) : (
-                    <span>{char}</span>
-                  )}
-                  {showCaret &&
-                    (reduced ? (
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute h-4 w-[1.5px] rounded-full bg-[var(--tone-ink)] opacity-90"
-                      />
-                    ) : (
-                      <motion.span
-                        aria-hidden="true"
-                        initial={{ opacity: 0.9 }}
-                        animate={{ opacity: [0.9, 0.15, 0.9] }}
-                        transition={{ duration: 1, repeat: Infinity, ease: "easeInOut" }}
-                        className="pointer-events-none absolute h-4 w-[1.5px] rounded-full bg-[var(--tone-ink)]"
-                      />
-                    ))}
-                </div>
-              </React.Fragment>
-            );
-          })}
-        </div>
+                  className="mx-0.5 h-[1.5px] w-2 shrink-0 rounded-full bg-[var(--tone-border-strong)]"
+                />
+              )}
+              <BaseOTPField.Input
+                ref={idx === 0 ? forwardedRef : undefined}
+                autoFocus={autoFocus && idx === 0}
+                aria-label={
+                  resolvedAriaLabel
+                    ? `${resolvedAriaLabel} ${idx + 1}`
+                    : isZh
+                      ? `第 ${idx + 1} 位验证码`
+                      : `Verification code digit ${idx + 1}`
+                }
+                aria-invalid={hasError ? true : undefined}
+                style={{ fontFamily: "var(--tone-font-mono)" }}
+                className={toneCn(
+                  "tone-tabular tone-focus relative flex h-[var(--tone-control-h-lg)] w-[var(--tone-control-h-md)] items-center justify-center rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] text-center text-[16px] font-semibold text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] focus:border-[var(--tone-accent)] focus:shadow-[var(--tone-shadow-focus)] focus:outline-none sm:text-[length:var(--tone-text-base)]",
+                  hasError ? "border-[var(--tone-danger)]" : "border-[var(--tone-border-control)]",
+                  effectiveDisabled && "cursor-not-allowed opacity-45"
+                )}
+              />
+            </React.Fragment>
+          ))}
+        </BaseOTPField.Root>
         {errorMessage && !fieldCtx?.errorMessage && (
           <p
             id={errorId}

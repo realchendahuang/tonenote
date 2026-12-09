@@ -10,12 +10,14 @@ export type LocalizedSystemRoute = "/zh/system" | "/en/system";
 export type LocalizedSystemTopicRoute = "/zh/system/$topic" | "/en/system/$topic";
 export type LocalizedThemesRoute = "/zh/themes" | "/en/themes";
 export type LocalizedAboutRoute = "/zh/about" | "/en/about";
+export type LocalizedAiRoute = "/zh/ai" | "/en/ai";
 export type LocalizedGalleryRoute = LocalizedHomeRoute | LocalizedThemesRoute;
 export type LocalizedNavRoute =
   | LocalizedHomeRoute
   | LocalizedComponentsRoute
   | LocalizedSystemRoute
-  | LocalizedAboutRoute;
+  | LocalizedAboutRoute
+  | LocalizedAiRoute;
 export type LocalizedDetailRoute =
   | "/zh/brands/$slug"
   | "/en/brands/$slug"
@@ -52,6 +54,10 @@ export function getLocalizedThemesRoute(locale: Locale): LocalizedThemesRoute {
 
 export function getLocalizedAboutRoute(locale: Locale): LocalizedAboutRoute {
   return locale === "en" ? "/en/about" : "/zh/about";
+}
+
+export function getLocalizedAiRoute(locale: Locale): LocalizedAiRoute {
+  return locale === "en" ? "/en/ai" : "/zh/ai";
 }
 
 export function getLocalizedGalleryRoute(locale: Locale, kind: SystemKind): LocalizedGalleryRoute {

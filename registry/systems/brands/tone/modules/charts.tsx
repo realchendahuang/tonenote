@@ -1,5 +1,14 @@
 "use client";
 
+import { extent as d3Extent } from "d3-array";
+import { scaleLinear as d3ScaleLinear } from "d3-scale";
+import {
+  area as d3Area,
+  curveLinear,
+  curveMonotoneX,
+  curveStepAfter,
+  line as d3Line,
+} from "d3-shape";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { ToneRollingNumber, useReducedMotion, useToneLocale } from "../primitives";
@@ -358,27 +367,38 @@ function useToneChart<T extends ChartSeriesBase>(
       }
     }
 
-    const rawMax = domainValues.length
-      ? bar
-        ? Math.max(0, ...domainValues)
-        : Math.max(...domainValues)
-      : 100;
-    const rawMin = domainValues.length ? Math.min(0, ...domainValues) : 0;
+    const [extMin, extMax] = d3Extent(domainValues);
+    const rawMax = extMax !== undefined ? (bar ? Math.max(0, extMax) : extMax) : 100;
+    const rawMin = extMin !== undefined ? Math.min(0, extMin) : 0;
     const sp = rawMax - rawMin || Math.abs(rawMax) || 1;
-    minVal = domainValues.length && rawMin < 0 ? rawMin - sp * (bar ? 0.08 : 0.05) : rawMin;
-    const pMax = domainValues.length ? (rawMax > 0 ? rawMax + sp * 0.1 : Math.max(0, rawMax)) : 100;
-    maxVal = pMax === minVal ? minVal + 1 : pMax;
+    const paddedMin =
+      domainValues.length && rawMin < 0 ? rawMin - sp * (bar ? 0.08 : 0.05) : rawMin;
+    const paddedMax = domainValues.length
+      ? rawMax > 0
+        ? rawMax + sp * 0.1
+        : Math.max(0, rawMax)
+      : 100;
+
+    const scale = d3ScaleLinear()
+      .domain([paddedMin, paddedMax === paddedMin ? paddedMin + 1 : paddedMax])
+      .nice(4);
+    const [niceMin, niceMax] = scale.domain();
+    minVal = niceMin ?? 0;
+    maxVal = niceMax ?? 100;
+    const computedTicks = scale.ticks(4);
     ticks =
-      bar && minVal < 0 && maxVal > 0
-        ? [minVal, minVal / 2, 0, maxVal / 2, maxVal]
-        : [0, 0.33, 0.66, 1].map((t) => minVal + (maxVal - minVal) * t);
+      computedTicks.length >= 3
+        ? computedTicks
+        : bar && minVal < 0 && maxVal > 0
+          ? [minVal, minVal / 2, 0, maxVal / 2, maxVal]
+          : [0, 0.33, 0.66, 1].map((t) => minVal + (maxVal - minVal) * t);
   }
 
   const span = Math.abs(maxVal - minVal) || 1;
-  const valPos = (v: number) =>
-    isHoriz
-      ? padLeft + ((v - minVal) / span) * plotW
-      : padTop + plotH - ((v - minVal) / span) * plotH;
+  const valueScale = d3ScaleLinear()
+    .domain([minVal, maxVal === minVal ? minVal + 1 : maxVal])
+    .range(isHoriz ? [padLeft, padLeft + plotW] : [padTop + plotH, padTop]);
+  const valPos = (v: number) => valueScale(v);
 
   return {
     wrapRef,
@@ -709,34 +729,21 @@ interface Point2D {
   y: number;
 }
 
+function resolveD3Curve(curve: ToneChartCurve) {
+  if (curve === "step") return curveStepAfter;
+  if (curve === "linear") return curveLinear;
+  return curveMonotoneX;
+}
+
 function buildCurvePath(pts: ReadonlyArray<Point2D>, curve: ToneChartCurve): string {
   const n = pts.length;
   if (n === 0) return "";
   if (n === 1) return `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
-  if (curve === "step") {
-    let d = `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
-    for (let i = 0; i < n - 1; i++) {
-      d += ` H ${pts[i + 1].x.toFixed(2)} V ${pts[i + 1].y.toFixed(2)}`;
-    }
-    return d;
-  }
-  if (curve === "linear" || n === 2) {
-    return pts
-      .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`)
-      .join(" ");
-  }
-  const dx = Array.from({ length: n - 1 }, (_, i) => pts[i + 1].x - pts[i].x);
-  const m = dx.map((d, i) => (d !== 0 ? (pts[i + 1].y - pts[i].y) / d : 0));
-  const t = Array.from<number>({ length: n }).fill(0);
-  t[0] = m[0];
-  t[n - 1] = m[n - 2];
-  for (let i = 1; i < n - 1; i++) t[i] = m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2;
-  let d = `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
-  for (let i = 0; i < n - 1; i++) {
-    const s = dx[i] / 3;
-    d += ` C ${(pts[i].x + s).toFixed(2)} ${(pts[i].y + t[i] * s).toFixed(2)}, ${(pts[i + 1].x - s).toFixed(2)} ${(pts[i + 1].y - t[i + 1] * s).toFixed(2)}, ${pts[i + 1].x.toFixed(2)} ${pts[i + 1].y.toFixed(2)}`;
-  }
-  return d;
+  const generator = d3Line<Point2D>()
+    .x((d) => d.x)
+    .y((d) => d.y)
+    .curve(resolveD3Curve(curve));
+  return generator(pts) ?? "";
 }
 
 function buildStackedAreaPath(
@@ -745,17 +752,17 @@ function buildStackedAreaPath(
   curve: ToneChartCurve
 ): string {
   if (topPts.length === 0 || basePts.length === 0) return "";
-  const topPath = buildCurvePath(topPts, curve);
-  if (curve === "step") {
-    let rev = ` L ${basePts[basePts.length - 1].x.toFixed(2)} ${basePts[basePts.length - 1].y.toFixed(2)}`;
-    for (let i = basePts.length - 1; i > 0; i--) {
-      rev += ` V ${basePts[i - 1].y.toFixed(2)} H ${basePts[i - 1].x.toFixed(2)}`;
-    }
-    return `${topPath}${rev} Z`;
-  }
-  const revBase = [...basePts].reverse();
-  const basePath = buildCurvePath(revBase, curve);
-  return `${topPath} L${basePath.slice(1)} Z`;
+  const pairs = topPts.map((top, i) => ({
+    x: top.x,
+    y0: basePts[i]?.y ?? top.y,
+    y1: top.y,
+  }));
+  const generator = d3Area<{ x: number; y0: number; y1: number }>()
+    .x((d) => d.x)
+    .y0((d) => d.y0)
+    .y1((d) => d.y1)
+    .curve(resolveD3Curve(curve));
+  return generator(pairs) ?? "";
 }
 
 /* --- 3.1 ToneLineAreaChart --- */
@@ -2373,14 +2380,22 @@ export interface ToneComboChartProps {
 
 function computeAxisScale(values: ReadonlyArray<number>, includeZero: boolean) {
   const finite = values.filter((v) => Number.isFinite(v));
-  const rawMax = finite.length ? (includeZero ? Math.max(0, ...finite) : Math.max(...finite)) : 100;
-  const rawMin = finite.length ? (includeZero ? Math.min(0, ...finite) : Math.min(...finite)) : 0;
+  const [extMin, extMax] = d3Extent(finite);
+  const rawMax = extMax !== undefined ? (includeZero ? Math.max(0, extMax) : extMax) : 100;
+  const rawMin = extMin !== undefined ? (includeZero ? Math.min(0, extMin) : extMin) : 0;
   const sp = rawMax - rawMin || Math.abs(rawMax) || 1;
-  const minVal = finite.length && (rawMin < 0 || !includeZero) ? rawMin - sp * 0.08 : rawMin;
-  const pMax = finite.length ? (rawMax > 0 ? rawMax + sp * 0.1 : Math.max(0, rawMax)) : 100;
-  const maxVal = pMax === minVal ? minVal + 1 : pMax;
+  const paddedMin = finite.length && (rawMin < 0 || !includeZero) ? rawMin - sp * 0.08 : rawMin;
+  const paddedMax = finite.length ? (rawMax > 0 ? rawMax + sp * 0.1 : Math.max(0, rawMax)) : 100;
+  const scale = d3ScaleLinear()
+    .domain([paddedMin, paddedMax === paddedMin ? paddedMin + 1 : paddedMax])
+    .nice(4);
+  const [minVal = 0, maxVal = 100] = scale.domain();
   const span = Math.abs(maxVal - minVal) || 1;
-  const ticks = [0, 0.33, 0.66, 1].map((t) => minVal + (maxVal - minVal) * t);
+  const computedTicks = scale.ticks(4);
+  const ticks =
+    computedTicks.length >= 3
+      ? computedTicks
+      : [0, 0.33, 0.66, 1].map((t) => minVal + (maxVal - minVal) * t);
   return { minVal, maxVal, span, ticks };
 }
 

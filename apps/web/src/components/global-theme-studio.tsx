@@ -285,13 +285,13 @@ export function GlobalThemeStudio() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -6, scale: 0.97 }}
           transition={STUDIO_SPRING}
-          className="fixed top-[72px] right-4 z-50 w-[calc(100vw-32px)] max-w-[348px] origin-top-right sm:right-6"
+          className="fixed top-[calc(72px+var(--tone-safe-top))] right-[max(1rem,var(--tone-safe-right))] z-50 max-h-[calc(100dvh-88px-var(--tone-safe-top)-var(--tone-safe-bottom))] w-[calc(100vw-32px)] max-w-[348px] origin-top-right sm:right-[max(1.5rem,var(--tone-safe-right))]"
         >
           <ToneGlass
             tier="floating"
             rounded="xl"
             frost={86}
-            className="flex flex-col gap-3 p-4 text-[var(--tone-ink)]"
+            className="tone-scrollbar flex max-h-[calc(100dvh-88px-var(--tone-safe-top)-var(--tone-safe-bottom))] flex-col gap-3 overflow-y-auto overscroll-contain p-4 text-[var(--tone-ink)]"
           >
             {/* Row 1 · Quiet Header */}
             <div className="flex items-center justify-between gap-2">
@@ -569,7 +569,7 @@ export function GlobalThemeStudio() {
                   onChange={(e) => handleHexChange(e.target.value)}
                   spellCheck={false}
                   aria-label="HEX"
-                  className="w-full min-w-0 bg-transparent font-mono text-[12px] text-[var(--tone-ink)] uppercase focus:outline-none"
+                  className="w-full min-w-0 bg-transparent font-mono text-[16px] text-[var(--tone-ink)] uppercase focus:outline-none sm:text-[12px]"
                 />
               </label>
 

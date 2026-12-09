@@ -1520,28 +1520,6 @@ function buildToneShadcnRegistry(
     },
   };
 
-  const allItem = {
-    $schema: "https://ui.shadcn.com/schema/registry-item.json",
-    name: "all",
-    type: "registry:block",
-    title: "Tone UI Complete Architectural Design System",
-    description:
-      "Installs Tone UI architectural warm-neutral CSS tokens, Tailwind v4 @theme inline bridge, all atomic @base-ui/react primitives, pure CSS refined floating glass, 1.5px icons, 24 animated icons, fluid interactions, and production domain kits.",
-    dependencies: ["@base-ui/react", "@react-symbols/icons", "lucide-react", "motion"],
-    registryDependencies: [
-      `${baseUrl}/base.json`,
-      `${baseUrl}/primitives.json`,
-      ...(hasExtensions ? [`${baseUrl}/extensions.json`] : []),
-    ],
-    files: [],
-    meta: {
-      version: TONE_UI_VERSION,
-      slug: "tone",
-      layer: "L4" as ToneArchitectureLayer,
-      contentHash,
-    },
-  };
-
   const modularSlices = buildToneModularSlicesFromModules(TONE_MODULES_DIR, CANONICAL_ORIGIN);
   const modularItems = Object.entries(modularSlices).map(([name, spec]) => ({
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
@@ -1596,6 +1574,55 @@ function buildToneShadcnRegistry(
       contentHash,
     },
   }));
+
+  const allLookup = new Map<string, { dependencies: string[]; registryDependencies?: string[] }>([
+    ["base", baseItem],
+    ["primitives", primitivesItem],
+    ["extensions", extensionsItem],
+    ...modularItems.map(
+      (i) => [i.name, i] as [string, { dependencies: string[]; registryDependencies?: string[] }]
+    ),
+    ...uiComponentItems.map(
+      (i) => [i.name, i] as [string, { dependencies: string[]; registryDependencies?: string[] }]
+    ),
+  ]);
+  const allVisited = new Set<string>();
+  const allDeps = new Set<string>();
+  const allQueue: string[] = ["base", "primitives", ...(hasExtensions ? ["extensions"] : [])];
+  while (allQueue.length > 0) {
+    const current = allQueue.shift()!;
+    if (allVisited.has(current)) continue;
+    allVisited.add(current);
+    const node = allLookup.get(current);
+    if (!node) continue;
+    for (const dep of node.dependencies) allDeps.add(dep);
+    for (const regDep of node.registryDependencies ?? []) {
+      const m = /\/([^/]+)\.json$/.exec(regDep);
+      if (m?.[1] && !allVisited.has(m[1])) allQueue.push(m[1]);
+    }
+  }
+
+  const allItem = {
+    $schema: "https://ui.shadcn.com/schema/registry-item.json",
+    name: "all",
+    type: "registry:block",
+    title: "Tone UI Complete Architectural Design System",
+    description:
+      "Installs Tone UI architectural warm-neutral CSS tokens, Tailwind v4 @theme inline bridge, all atomic @base-ui/react primitives, pure CSS refined floating glass, 1.5px icons, 24 animated icons, fluid interactions, and production domain kits.",
+    dependencies: [...allDeps].sort((a, b) => a.localeCompare(b)),
+    registryDependencies: [
+      `${baseUrl}/base.json`,
+      `${baseUrl}/primitives.json`,
+      ...(hasExtensions ? [`${baseUrl}/extensions.json`] : []),
+    ],
+    files: [],
+    meta: {
+      version: TONE_UI_VERSION,
+      slug: "tone",
+      layer: "L4" as ToneArchitectureLayer,
+      contentHash,
+    },
+  };
 
   const registryIndex = {
     $schema: "https://ui.shadcn.com/schema/registry.json",

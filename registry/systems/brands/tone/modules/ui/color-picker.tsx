@@ -1,5 +1,12 @@
 "use client";
 
+import {
+  clampRgb,
+  converter as culoriConverter,
+  formatHex as culoriFormatHex,
+  formatHex8 as culoriFormatHex8,
+  parse as culoriParse,
+} from "culori";
 import { Check, ChevronDown, Copy, Pipette } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
@@ -95,192 +102,78 @@ const COLOR_PICKER_CHECKERBOARD_STYLE: React.CSSProperties = {
   backgroundSize: "10px 10px",
 };
 
+const toCuloriRgb = culoriConverter("rgb");
+const toCuloriHsv = culoriConverter("hsv");
+const toCuloriOklch = culoriConverter("oklch");
+
 function clampColorNum(n: number, min: number, max: number): number {
   if (!Number.isFinite(n)) return min;
   return Math.min(max, Math.max(min, n));
 }
 
 function colorPickerHsvaToRgba(hsva: ColorPickerHsva): ColorPickerRgba {
-  const h = ((hsva.h % 360) + 360) % 360;
-  const s = clampColorNum(hsva.s, 0, 100) / 100;
-  const v = clampColorNum(hsva.v, 0, 100) / 100;
-  const c = v * s;
-  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
-  const m = v - c;
-  let r1 = 0;
-  let g1 = 0;
-  let b1 = 0;
-  if (h < 60) {
-    r1 = c;
-    g1 = x;
-  } else if (h < 120) {
-    r1 = x;
-    g1 = c;
-  } else if (h < 180) {
-    g1 = c;
-    b1 = x;
-  } else if (h < 240) {
-    g1 = x;
-    b1 = c;
-  } else if (h < 300) {
-    r1 = x;
-    b1 = c;
-  } else {
-    r1 = c;
-    b1 = x;
-  }
+  const rgb = clampRgb(
+    toCuloriRgb({
+      mode: "hsv",
+      h: ((hsva.h % 360) + 360) % 360,
+      s: clampColorNum(hsva.s, 0, 100) / 100,
+      v: clampColorNum(hsva.v, 0, 100) / 100,
+      alpha: clampColorNum(hsva.a, 0, 1),
+    })
+  );
   return {
-    r: Math.round((r1 + m) * 255),
-    g: Math.round((g1 + m) * 255),
-    b: Math.round((b1 + m) * 255),
-    a: clampColorNum(hsva.a, 0, 1),
+    r: Math.round(clampColorNum(rgb.r, 0, 1) * 255),
+    g: Math.round(clampColorNum(rgb.g, 0, 1) * 255),
+    b: Math.round(clampColorNum(rgb.b, 0, 1) * 255),
+    a: clampColorNum(rgb.alpha ?? hsva.a, 0, 1),
   };
 }
 
 function colorPickerRgbaToHsva(rgba: ColorPickerRgba): ColorPickerHsva {
-  const r = clampColorNum(rgba.r, 0, 255) / 255;
-  const g = clampColorNum(rgba.g, 0, 255) / 255;
-  const b = clampColorNum(rgba.b, 0, 255) / 255;
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const d = max - min;
-  let h = 0;
-  if (d > 1e-6) {
-    if (max === r) h = 60 * (((g - b) / d) % 6);
-    else if (max === g) h = 60 * ((b - r) / d + 2);
-    else h = 60 * ((r - g) / d + 4);
-  }
-  if (h < 0) h += 360;
-  const s = max <= 1e-6 ? 0 : (d / max) * 100;
-  const v = max * 100;
+  const hsv = toCuloriHsv({
+    mode: "rgb",
+    r: clampColorNum(rgba.r, 0, 255) / 255,
+    g: clampColorNum(rgba.g, 0, 255) / 255,
+    b: clampColorNum(rgba.b, 0, 255) / 255,
+    alpha: clampColorNum(rgba.a, 0, 1),
+  });
   return {
-    h: Math.round(h * 10) / 10,
-    s: Math.round(s * 10) / 10,
-    v: Math.round(v * 10) / 10,
-    a: Math.round(clampColorNum(rgba.a, 0, 1) * 100) / 100,
+    h: Math.round(clampColorNum(hsv.h ?? 0, 0, 360) * 10) / 10,
+    s: Math.round(clampColorNum(hsv.s, 0, 1) * 1000) / 10,
+    v: Math.round(clampColorNum(hsv.v, 0, 1) * 1000) / 10,
+    a: Math.round(clampColorNum(hsv.alpha ?? rgba.a, 0, 1) * 100) / 100,
   };
-}
-
-function colorPickerSrgbToLinear(c: number): number {
-  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-}
-
-function colorPickerLinearToSrgb(c: number): number {
-  const clamped = clampColorNum(c, 0, 1);
-  return clamped <= 0.0031308 ? 12.92 * clamped : 1.055 * clamped ** (1 / 2.4) - 0.055;
 }
 
 function colorPickerRgbaToOklch(rgba: ColorPickerRgba): ColorPickerOklch {
-  const r = colorPickerSrgbToLinear(rgba.r / 255);
-  const g = colorPickerSrgbToLinear(rgba.g / 255);
-  const b = colorPickerSrgbToLinear(rgba.b / 255);
-
-  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
-  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
-  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-
-  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
-  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
-  const bk = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
-
-  const C = Math.hypot(a, bk);
-  let H = (Math.atan2(bk, a) * 180) / Math.PI;
-  if (H < 0) H += 360;
-
+  const oklch = toCuloriOklch({
+    mode: "rgb",
+    r: clampColorNum(rgba.r, 0, 255) / 255,
+    g: clampColorNum(rgba.g, 0, 255) / 255,
+    b: clampColorNum(rgba.b, 0, 255) / 255,
+    alpha: clampColorNum(rgba.a, 0, 1),
+  });
+  const c = Math.max(0, oklch.c ?? 0);
   return {
-    l: clampColorNum(L, 0, 1),
-    c: Math.max(0, C),
-    h: C < 0.0005 ? 0 : H,
-    a: clampColorNum(rgba.a, 0, 1),
-  };
-}
-
-function colorPickerOklchToRgba(oklch: ColorPickerOklch): ColorPickerRgba {
-  const rad = (oklch.h * Math.PI) / 180;
-  const a = oklch.c * Math.cos(rad);
-  const b = oklch.c * Math.sin(rad);
-
-  const l_ = oklch.l + 0.3963377774 * a + 0.2158037573 * b;
-  const m_ = oklch.l - 0.1055613458 * a - 0.0638541728 * b;
-  const s_ = oklch.l - 0.0894841775 * a - 1.291485548 * b;
-
-  const l = l_ * l_ * l_;
-  const m = m_ * m_ * m_;
-  const s = s_ * s_ * s_;
-
-  const lr = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
-  const lg = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
-  const lb = -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s;
-
-  return {
-    r: Math.round(colorPickerLinearToSrgb(lr) * 255),
-    g: Math.round(colorPickerLinearToSrgb(lg) * 255),
-    b: Math.round(colorPickerLinearToSrgb(lb) * 255),
-    a: clampColorNum(oklch.a, 0, 1),
+    l: clampColorNum(oklch.l ?? 0, 0, 1),
+    c,
+    h: c < 0.0005 ? 0 : (((oklch.h ?? 0) % 360) + 360) % 360,
+    a: clampColorNum(oklch.alpha ?? rgba.a, 0, 1),
   };
 }
 
 function parseColorPickerString(raw?: string): ColorPickerHsva | null {
   if (!raw) return null;
-  const str = raw.trim();
-
-  // HEX (#rgb, #rgba, #rrggbb, #rrggbbaa)
-  const hexMatch = str.match(/^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
-  if (hexMatch) {
-    let hex = hexMatch[1]!;
-    if (hex.length === 3 || hex.length === 4) {
-      hex = hex
-        .split("")
-        .map((c) => c + c)
-        .join("");
-    }
-    const r = Number.parseInt(hex.slice(0, 2), 16);
-    const g = Number.parseInt(hex.slice(2, 4), 16);
-    const b = Number.parseInt(hex.slice(4, 6), 16);
-    const a = hex.length === 8 ? Number.parseInt(hex.slice(6, 8), 16) / 255 : 1;
-    return colorPickerRgbaToHsva({ r, g, b, a });
-  }
-
-  // RGB / RGBA
-  const rgbMatch = str.match(
-    /^rgba?\(\s*([\d.]+)\s*[,\s]\s*([\d.]+)\s*[,\s]\s*([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/i
-  );
-  if (rgbMatch) {
-    const r = Number(rgbMatch[1]);
-    const g = Number(rgbMatch[2]);
-    const b = Number(rgbMatch[3]);
-    let a = 1;
-    if (rgbMatch[4]) {
-      a = rgbMatch[4].endsWith("%")
-        ? Number.parseFloat(rgbMatch[4]) / 100
-        : Number.parseFloat(rgbMatch[4]);
-    }
-    if ([r, g, b, a].every(Number.isFinite)) {
-      return colorPickerRgbaToHsva({ r, g, b, a });
-    }
-  }
-
-  // OKLCH
-  const oklchMatch = str.match(
-    /^oklch\(\s*([\d.]+%?)\s+([\d.]+)\s+([\d.]+)(?:deg)?(?:\s*\/\s*([\d.]+%?))?\s*\)$/i
-  );
-  if (oklchMatch) {
-    const rawL = oklchMatch[1]!;
-    const l = rawL.endsWith("%") ? Number.parseFloat(rawL) / 100 : Number.parseFloat(rawL);
-    const c = Number.parseFloat(oklchMatch[2]!);
-    const h = Number.parseFloat(oklchMatch[3]!);
-    let a = 1;
-    if (oklchMatch[4]) {
-      a = oklchMatch[4].endsWith("%")
-        ? Number.parseFloat(oklchMatch[4]) / 100
-        : Number.parseFloat(oklchMatch[4]);
-    }
-    if ([l, c, h, a].every(Number.isFinite)) {
-      return colorPickerRgbaToHsva(colorPickerOklchToRgba({ l, c, h, a }));
-    }
-  }
-
-  return null;
+  const parsed = culoriParse(raw.trim());
+  if (!parsed) return null;
+  const rgb = clampRgb(toCuloriRgb(parsed));
+  if (!rgb) return null;
+  return colorPickerRgbaToHsva({
+    r: Math.round(clampColorNum(rgb.r, 0, 1) * 255),
+    g: Math.round(clampColorNum(rgb.g, 0, 1) * 255),
+    b: Math.round(clampColorNum(rgb.b, 0, 1) * 255),
+    a: clampColorNum(rgb.alpha ?? 1, 0, 1),
+  });
 }
 
 function formatColorPickerOutput(
@@ -292,12 +185,15 @@ function formatColorPickerOutput(
   const alpha = showAlpha ? Math.round(clampColorNum(rgba.a, 0, 1) * 100) / 100 : 1;
 
   if (format === "hex") {
-    const toHex = (n: number) => clampColorNum(Math.round(n), 0, 255).toString(16).padStart(2, "0");
-    const base = `#${toHex(rgba.r)}${toHex(rgba.g)}${toHex(rgba.b)}`;
-    if (showAlpha && alpha < 1) {
-      return `${base}${toHex(alpha * 255)}`.toUpperCase();
-    }
-    return base.toUpperCase();
+    const rgbColor = {
+      mode: "rgb" as const,
+      r: clampColorNum(rgba.r, 0, 255) / 255,
+      g: clampColorNum(rgba.g, 0, 255) / 255,
+      b: clampColorNum(rgba.b, 0, 255) / 255,
+      alpha,
+    };
+    const hex = showAlpha && alpha < 1 ? culoriFormatHex8(rgbColor) : culoriFormatHex(rgbColor);
+    return (hex ?? "#000000").toUpperCase();
   }
 
   if (format === "rgb") {
@@ -948,7 +844,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                 }
               }}
               style={{ fontFamily: "var(--tone-font-mono)" }}
-              className="tone-tabular h-8 min-w-0 flex-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3 text-[length:var(--tone-text-xs)] text-[var(--tone-ink)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] outline-none focus:border-[var(--tone-accent)] focus:shadow-[var(--tone-shadow-focus)]"
+              className="tone-tabular h-8 min-w-0 flex-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3 text-[16px] text-[var(--tone-ink)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] outline-none focus:border-[var(--tone-accent)] focus:shadow-[var(--tone-shadow-focus)] sm:text-[length:var(--tone-text-xs)]"
             />
             {showCopy && (
               <button
@@ -1045,7 +941,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
             }}
             side="bottom"
             align="start"
-            className="w-[264px] p-3"
+            className="w-[min(264px,calc(100vw-16px))] p-3"
             trigger={triggerButton}
           >
             {pickerPanel}

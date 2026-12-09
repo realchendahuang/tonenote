@@ -1,5 +1,6 @@
 "use client";
 
+import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
@@ -14,8 +15,8 @@ export interface ToneCarouselSlideProps extends React.HTMLAttributes<HTMLDivElem
 }
 
 /**
- * Individual snap slide inside `ToneCarousel`. Optional — `ToneCarousel` automatically wraps
- * direct children into snap-aligned slides if you pass plain elements.
+ * Individual slide inside `ToneCarousel`. Optional — `ToneCarousel` automatically wraps
+ * direct children into Embla slides if you pass plain elements.
  */
 export const ToneCarouselSlide = React.forwardRef<HTMLDivElement, ToneCarouselSlideProps>(
   function ToneCarouselSlide({ className = "", children, ...rest }, ref) {
@@ -24,7 +25,7 @@ export const ToneCarouselSlide = React.forwardRef<HTMLDivElement, ToneCarouselSl
         ref={ref}
         role="group"
         aria-roledescription="slide"
-        className={toneCn("min-w-0 shrink-0 snap-start", className)}
+        className={toneCn("min-w-0 shrink-0", className)}
         {...rest}
       >
         {children}
@@ -65,8 +66,9 @@ export interface ToneCarouselProps extends React.HTMLAttributes<HTMLDivElement> 
 }
 
 /**
- * Native CSS Scroll Snap carousel with floating Liquid Glass prev/next controls, expanding
- * indicator dots, keyboard `ArrowLeft`/`ArrowRight` navigation, and reduced-motion-safe autoplay.
+ * Touch-physics carousel powered by `embla-carousel-react` with floating Liquid Glass
+ * prev/next controls, expanding indicator dots, keyboard `ArrowLeft`/`ArrowRight` navigation,
+ * and reduced-motion-safe autoplay.
  */
 export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
   function ToneCarousel(
@@ -114,12 +116,16 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
       Math.min(maxIndex, isControlled ? controlledIndex : uncontrolledIdx)
     );
 
-    const trackRef = React.useRef<HTMLDivElement | null>(null);
-    const slideRefs = React.useRef<Array<HTMLDivElement | null>>([]);
+    const [emblaRef, emblaApi] = useEmblaCarousel({
+      loop,
+      align,
+      containScroll: loop ? false : "trimSnaps",
+      startIndex: activeIndex,
+      duration: reduced ? 0 : 24,
+    });
+
     const dotRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
-    const scrollRafRef = React.useRef<number | null>(null);
     const pausedRef = React.useRef(false);
-    const isSyncingFromPropRef = React.useRef(false);
 
     const setActiveIndex = React.useCallback(
       (next: number) => {
@@ -130,8 +136,31 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
       [maxIndex, isControlled, onIndexChange]
     );
 
+    // Sync Embla selection events -> React state
+    React.useEffect(() => {
+      if (!emblaApi) return;
+      const onSelect = () => {
+        const snap = emblaApi.selectedScrollSnap();
+        setActiveIndex(snap);
+      };
+      emblaApi.on("select", onSelect);
+      emblaApi.on("reInit", onSelect);
+      return () => {
+        emblaApi.off("select", onSelect);
+        emblaApi.off("reInit", onSelect);
+      };
+    }, [emblaApi, setActiveIndex]);
+
+    // Sync controlled index -> Embla viewport
+    React.useEffect(() => {
+      if (!emblaApi || !isControlled) return;
+      if (emblaApi.selectedScrollSnap() !== activeIndex) {
+        emblaApi.scrollTo(activeIndex, reduced);
+      }
+    }, [emblaApi, isControlled, activeIndex, reduced]);
+
     const scrollToSlide = React.useCallback(
-      (targetIdx: number, behaviorOverride?: ScrollBehavior) => {
+      (targetIdx: number) => {
         if (slideCount === 0) return;
         let resolved = targetIdx;
         if (loop) {
@@ -140,82 +169,13 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
         } else {
           resolved = Math.max(0, Math.min(maxIndex, targetIdx));
         }
-
-        const track = trackRef.current;
-        const slideEl = slideRefs.current[resolved];
-        if (track && slideEl) {
-          const targetLeft =
-            align === "center"
-              ? slideEl.offsetLeft - (track.clientWidth - slideEl.clientWidth) / 2
-              : slideEl.offsetLeft;
-          track.scrollTo({
-            left: Math.max(0, targetLeft),
-            behavior: behaviorOverride ?? (reduced ? "auto" : "smooth"),
-          });
+        if (emblaApi) {
+          emblaApi.scrollTo(resolved, reduced);
         }
         setActiveIndex(resolved);
       },
-      [slideCount, loop, maxIndex, align, reduced, setActiveIndex]
+      [slideCount, loop, maxIndex, emblaApi, reduced, setActiveIndex]
     );
-
-    // Sync controlled index changes to scroll position
-    React.useEffect(() => {
-      if (!isControlled) return;
-      isSyncingFromPropRef.current = true;
-      const track = trackRef.current;
-      const slideEl = slideRefs.current[activeIndex];
-      if (track && slideEl) {
-        const targetLeft =
-          align === "center"
-            ? slideEl.offsetLeft - (track.clientWidth - slideEl.clientWidth) / 2
-            : slideEl.offsetLeft;
-        if (Math.abs(track.scrollLeft - Math.max(0, targetLeft)) > 4) {
-          track.scrollTo({
-            left: Math.max(0, targetLeft),
-            behavior: reduced ? "auto" : "smooth",
-          });
-        }
-      }
-      const timer = window.setTimeout(() => {
-        isSyncingFromPropRef.current = false;
-      }, 260);
-      return () => window.clearTimeout(timer);
-    }, [isControlled, activeIndex, align, reduced]);
-
-    // Scroll position -> active index sync
-    const handleScroll = () => {
-      if (isSyncingFromPropRef.current) return;
-      if (scrollRafRef.current !== null) return;
-      scrollRafRef.current = window.requestAnimationFrame(() => {
-        scrollRafRef.current = null;
-        const track = trackRef.current;
-        if (!track) return;
-        const anchorX =
-          align === "center" ? track.scrollLeft + track.clientWidth / 2 : track.scrollLeft;
-
-        let nearestIdx = 0;
-        let nearestDist = Infinity;
-        for (let i = 0; i <= maxIndex; i += 1) {
-          const el = slideRefs.current[i];
-          if (!el) continue;
-          const elAnchor = align === "center" ? el.offsetLeft + el.clientWidth / 2 : el.offsetLeft;
-          const dist = Math.abs(elAnchor - anchorX);
-          if (dist < nearestDist) {
-            nearestDist = dist;
-            nearestIdx = i;
-          }
-        }
-        if (nearestIdx !== activeIndex) {
-          setActiveIndex(nearestIdx);
-        }
-      });
-    };
-
-    React.useEffect(() => {
-      return () => {
-        if (scrollRafRef.current !== null) window.cancelAnimationFrame(scrollRafRef.current);
-      };
-    }, []);
 
     // Reduced-motion-safe & interaction-aware autoplay
     React.useEffect(() => {
@@ -365,36 +325,23 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
         {...rest}
       >
         <div className="relative overflow-hidden rounded-[var(--tone-radius-xl)]">
-          <div
-            ref={trackRef}
-            onScroll={handleScroll}
-            style={{ gap: `${gap}px` }}
-            className={toneCn(
-              "tone-no-scrollbar flex snap-x snap-mandatory overflow-x-auto",
-              !reduced && "scroll-smooth",
-              viewportClassName
-            )}
-          >
-            {slides.map((child, idx) => (
-              <div
-                key={idx}
-                ref={(el) => {
-                  slideRefs.current[idx] = el;
-                }}
-                role="group"
-                aria-roledescription="slide"
-                aria-label={
-                  isZh ? `第 ${idx + 1} 张，共 ${slideCount} 张` : `${idx + 1} of ${slideCount}`
-                }
-                style={{ width: slideWidthStyle }}
-                className={toneCn(
-                  "min-w-0 shrink-0",
-                  align === "center" ? "snap-center" : "snap-start"
-                )}
-              >
-                {child}
-              </div>
-            ))}
+          <div ref={emblaRef} className={toneCn("overflow-hidden select-none", viewportClassName)}>
+            <div style={{ gap: `${gap}px` }} className="flex touch-pan-y">
+              {slides.map((child, idx) => (
+                <div
+                  key={idx}
+                  role="group"
+                  aria-roledescription="slide"
+                  aria-label={
+                    isZh ? `第 ${idx + 1} 张，共 ${slideCount} 张` : `${idx + 1} of ${slideCount}`
+                  }
+                  style={{ flex: `0 0 ${slideWidthStyle}` }}
+                  className="min-w-0"
+                >
+                  {child}
+                </div>
+              ))}
+            </div>
           </div>
 
           {showArrows && maxIndex > 0 && (

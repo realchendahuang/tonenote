@@ -54,7 +54,7 @@ export const ToneMenubar = React.forwardRef<HTMLDivElement, ToneMenubarProps>(fu
 
   return (
     <LayoutGroup id={menubarId}>
-      <div ref={ref} className={toneCn("inline-flex", className)}>
+      <div ref={ref} className={toneCn("inline-flex max-w-full min-w-0", className)}>
         <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
         <BaseMenubar
           disabled={disabled}
@@ -62,7 +62,7 @@ export const ToneMenubar = React.forwardRef<HTMLDivElement, ToneMenubarProps>(fu
           aria-label={resolvedAriaLabel}
           onMouseLeave={() => setHoveredId(null)}
           style={{ fontFamily: "var(--tone-font-sans)" }}
-          className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1"
+          className="tone-no-scrollbar inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1"
         >
           {menus.map((menu) => {
             const isItemDisabled = Boolean(disabled || menu.disabled);
@@ -75,7 +75,7 @@ export const ToneMenubar = React.forwardRef<HTMLDivElement, ToneMenubarProps>(fu
                     if (!isItemDisabled) setHoveredId(menu.id);
                   }}
                   className={toneCn(
-                    "tone-pressable tone-focus relative inline-flex h-[calc(var(--tone-control-h-md)-8px)] items-center rounded-[var(--tone-radius-sm)] px-2.5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)] data-[popup-open]:bg-[var(--tone-bg-selected)] data-[popup-open]:text-[var(--tone-ink)] select-none",
+                    "tone-pressable tone-focus relative inline-flex h-[calc(var(--tone-control-h-md)-8px)] shrink-0 items-center rounded-[var(--tone-radius-sm)] px-2.5 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)] data-[popup-open]:bg-[var(--tone-bg-selected)] data-[popup-open]:text-[var(--tone-ink)] select-none",
                     isItemDisabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                   )}
                 >
@@ -116,7 +116,7 @@ export const ToneMenubar = React.forwardRef<HTMLDivElement, ToneMenubarProps>(fu
                         data-tone-glass-preset="dialog"
                         data-tone-glass-surface="true"
                         style={{ fontFamily: "var(--tone-font-sans)" }}
-                        className="tone-glass-floating tone-popup-motion relative min-w-[192px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 outline-none"
+                        className="tone-glass-floating tone-popup-motion relative max-w-[calc(100vw-16px)] min-w-[192px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 outline-none"
                       >
                         <div className="relative z-10">
                           <ToneGlassSurfaceContext.Provider value={true}>

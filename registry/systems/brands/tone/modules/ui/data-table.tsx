@@ -1,12 +1,31 @@
 "use client";
 
+import {
+  type ColumnDef,
+  type ColumnVisibilityState,
+  type PaginationState,
+  type RowData,
+  type SortingState,
+  columnFilteringFeature,
+  columnVisibilityFeature,
+  createFilteredRowModel,
+  createPaginatedRowModel,
+  createSortedRowModel,
+  filterFns,
+  globalFilteringFeature,
+  rowPaginationFeature,
+  rowSortingFeature,
+  sortFns,
+  tableFeatures,
+  useTable,
+} from "@tanstack/react-table";
 import { ArrowDown, ArrowUp, ArrowUpDown, Search, SlidersHorizontal, X } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { ToneEmptyState } from "../empty-state";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
-import { useToneIsMobile, useToneLocale } from "../portal";
+import { useToneContainerBelow, useToneIsMobile, useToneLocale } from "../portal";
 import { ToneButton } from "./button";
 import { ToneCheckbox } from "./checkbox";
 import { ToneCombobox } from "./combobox";
@@ -71,7 +90,22 @@ export interface ToneDataTableProps<T> {
   className?: string;
 }
 
-export function ToneDataTable<T>({
+const DATA_TABLE_FEATURES = tableFeatures({
+  rowSortingFeature,
+  columnFilteringFeature,
+  globalFilteringFeature,
+  rowPaginationFeature,
+  columnVisibilityFeature,
+  sortedRowModel: createSortedRowModel(),
+  filteredRowModel: createFilteredRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  sortFns,
+  filterFns,
+});
+
+type DataTableFeatures = typeof DATA_TABLE_FEATURES;
+
+export function ToneDataTable<T extends RowData>({
   data,
   columns,
   getRowId,
@@ -106,7 +140,11 @@ export function ToneDataTable<T>({
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
   const isMobile = useToneIsMobile();
-  const renderCards = (forceMobileView || isMobile) && mobileView === "cards";
+  const { containerRef, isCompact } = useToneContainerBelow(
+    540,
+    mobileView === "cards" && !forceMobileView
+  );
+  const renderCards = (forceMobileView || isMobile || isCompact) && mobileView === "cards";
 
   const [internalQuery, setInternalQuery] = React.useState("");
   const [internalFacetValues, setInternalFacetValues] = React.useState<Record<string, string[]>>(
@@ -203,18 +241,10 @@ export function ToneDataTable<T>({
     return result;
   }, [data, facets]);
 
-  const filtered = React.useMemo(() => {
-    if (manual) return data;
-    const q = query.trim().toLowerCase();
+  const facetFilteredData = React.useMemo(() => {
+    if (manual) return [...data];
+    if (facets.length === 0) return [...data];
     return data.filter((row) => {
-      if (q && searchKeys && searchKeys.length > 0) {
-        const match = searchKeys.some((k) =>
-          String(row[k] ?? "")
-            .toLowerCase()
-            .includes(q)
-        );
-        if (!match) return false;
-      }
       for (const facet of facets) {
         const activeVals = facetValues[facet.id];
         if (activeVals && activeVals.length > 0) {
@@ -223,32 +253,87 @@ export function ToneDataTable<T>({
       }
       return true;
     });
-  }, [manual, data, query, searchKeys, facets, facetValues]);
+  }, [manual, data, facets, facetValues]);
 
-  const sorted = React.useMemo(() => {
-    if (manual || !sort) return filtered;
-    const col = columns.find((c) => c.id === sort.id);
-    if (!col?.sortValue) return filtered;
-    const copy = [...filtered];
-    copy.sort((a, b) => {
-      const va = col.sortValue!(a);
-      const vb = col.sortValue!(b);
-      const cmp =
-        typeof va === "number" && typeof vb === "number"
-          ? va - vb
-          : String(va).localeCompare(String(vb));
-      return sort.dir === "asc" ? cmp : -cmp;
-    });
-    return copy;
-  }, [manual, filtered, sort, columns]);
+  const tanStackColumns = React.useMemo<Array<ColumnDef<DataTableFeatures, T>>>(
+    () =>
+      columns.map((col) => ({
+        id: col.id,
+        accessorFn: (row: T) => (col.sortValue ? col.sortValue(row) : ""),
+        header: () => col.header,
+        enableSorting: Boolean(col.sortable && col.sortValue),
+        enableHiding: col.header.trim().length > 0,
+        enableGlobalFilter: false,
+      })),
+    [columns]
+  );
 
-  const totalItems = totalCount ?? sorted.length;
+  const sortingState = React.useMemo<SortingState>(
+    () => (sort ? [{ id: sort.id, desc: sort.dir === "desc" }] : []),
+    [sort]
+  );
+
+  const columnVisibilityState = React.useMemo<ColumnVisibilityState>(() => {
+    const vis: ColumnVisibilityState = {};
+    for (const col of columns) {
+      if (hiddenColIds[col.id]) vis[col.id] = false;
+    }
+    return vis;
+  }, [columns, hiddenColIds]);
+
   const safePageSize = Math.max(1, activePageSize);
+  const paginationState = React.useMemo<PaginationState>(
+    () => ({
+      pageIndex: Math.max(0, page - 1),
+      pageSize: safePageSize,
+    }),
+    [page, safePageSize]
+  );
+
+  const table = useTable<DataTableFeatures, T>({
+    features: DATA_TABLE_FEATURES,
+    data: facetFilteredData,
+    columns: tanStackColumns,
+    getRowId: (row) => getRowId(row),
+    manualSorting: manual,
+    manualFiltering: manual,
+    manualPagination: manual,
+    autoResetPageIndex: false,
+    rowCount: manual ? totalCount : undefined,
+    globalFilterFn: (row, _columnId, filterValue) => {
+      const q = String(filterValue ?? "")
+        .trim()
+        .toLowerCase();
+      if (!q || !searchKeys || searchKeys.length === 0) return true;
+      return searchKeys.some((k) =>
+        String(row.original[k] ?? "")
+          .toLowerCase()
+          .includes(q)
+      );
+    },
+    state: {
+      sorting: sortingState,
+      globalFilter: manual ? "" : query,
+      pagination: paginationState,
+      columnVisibility: columnVisibilityState,
+    },
+  });
+
+  const filteredRowCount = manual ? data.length : table.getFilteredRowModel().rows.length;
+  const totalItems = totalCount ?? filteredRowCount;
   const pageCount = Math.max(1, Math.ceil(totalItems / safePageSize));
   const currentPage = Math.min(Math.max(1, page), pageCount);
-  const pageRows = manual
-    ? data
-    : sorted.slice((currentPage - 1) * safePageSize, currentPage * safePageSize);
+
+  // If currentPage was clamped below requested page, slice from sorted model cleanly
+  const pageRows = React.useMemo(() => {
+    if (manual) return data;
+    if (currentPage === page) {
+      return table.getRowModel().rows.map((r) => r.original);
+    }
+    const allSorted = table.getSortedRowModel().rows;
+    const start = (currentPage - 1) * safePageSize;
+    return allSorted.slice(start, start + safePageSize).map((r) => r.original);
+  }, [manual, data, currentPage, page, safePageSize, table]);
 
   const hasFilters =
     query.trim().length > 0 || Object.values(facetValues).some((arr) => arr.length > 0);
@@ -262,9 +347,10 @@ export function ToneDataTable<T>({
   );
 
   const visibleColumns = React.useMemo(() => {
-    const visible = columns.filter((col) => !hiddenColIds[col.id]);
+    const visibleIds = new Set(table.getVisibleLeafColumns().map((c) => c.id));
+    const visible = columns.filter((col) => visibleIds.has(col.id));
     return visible.length > 0 ? visible : columns.slice(0, 1);
-  }, [columns, hiddenColIds]);
+  }, [columns, table, columnVisibilityState]);
 
   const hiddenCount = React.useMemo(
     () => toggleableColumns.filter((col) => hiddenColIds[col.id]).length,
@@ -306,7 +392,10 @@ export function ToneDataTable<T>({
     : totalItems > Math.min(initialPageSize, safePageSize) || pageCount > 1;
 
   return (
-    <div className={toneCn("min-w-0 space-y-3", className)}>
+    <div
+      ref={containerRef}
+      className={toneCn("tone-container @container min-w-0 space-y-3", className)}
+    >
       {/* Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">

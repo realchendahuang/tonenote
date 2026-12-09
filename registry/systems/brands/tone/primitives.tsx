@@ -5,11 +5,15 @@
 
 import { Accordion as BaseAccordion } from "@base-ui/react/accordion";
 import { AlertDialog } from "@base-ui/react/alert-dialog";
+import { Avatar as BaseAvatar } from "@base-ui/react/avatar";
 import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 import { CheckboxGroup as BaseCheckboxGroup } from "@base-ui/react/checkbox-group";
 import { Collapsible as BaseCollapsible } from "@base-ui/react/collapsible";
+import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
+import { DirectionProvider as BaseDirectionProvider } from "@base-ui/react/direction-provider";
+import { Drawer as BaseDrawer } from "@base-ui/react/drawer";
 import { Field as BaseField } from "@base-ui/react/field";
 import { Fieldset as BaseFieldset } from "@base-ui/react/fieldset";
 import { Form as BaseForm } from "@base-ui/react/form";
@@ -18,20 +22,95 @@ import { Menubar as BaseMenubar } from "@base-ui/react/menubar";
 import { Meter as BaseMeter } from "@base-ui/react/meter";
 import { NavigationMenu as BaseNavigationMenu } from "@base-ui/react/navigation-menu";
 import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
+import { OTPField as BaseOTPField } from "@base-ui/react/otp-field";
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { PreviewCard as BasePreviewCard } from "@base-ui/react/preview-card";
+import { Progress as BaseProgress } from "@base-ui/react/progress";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 import { ScrollArea as BaseScrollArea } from "@base-ui/react/scroll-area";
 import { Select as BaseSelect } from "@base-ui/react/select";
+import { Separator as BaseSeparator } from "@base-ui/react/separator";
 import { Slider as BaseSlider } from "@base-ui/react/slider";
 import { Switch as BaseSwitch } from "@base-ui/react/switch";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
+import { Toast as BaseToast } from "@base-ui/react/toast";
 import { Toggle as BaseToggle } from "@base-ui/react/toggle";
 import { ToggleGroup as BaseToggleGroup } from "@base-ui/react/toggle-group";
 import { Toolbar as BaseToolbar } from "@base-ui/react/toolbar";
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
+import {
+  autoUpdate,
+  computePosition,
+  flip,
+  offset as floatingOffset,
+  type Placement as FloatingPlacement,
+  shift,
+  size as floatingSize,
+} from "@floating-ui/react";
+import uFuzzy from "@leeoniya/ufuzzy";
+import NumberFlow, { type Format as NumberFlowFormat } from "@number-flow/react";
 import { FileIcon } from "@react-symbols/icons/utils";
+import langBash from "@shikijs/langs/bash";
+import langCss from "@shikijs/langs/css";
+import langDiff from "@shikijs/langs/diff";
+import langGo from "@shikijs/langs/go";
+import langHtml from "@shikijs/langs/html";
+import langJavascript from "@shikijs/langs/javascript";
+import langJson from "@shikijs/langs/json";
+import langJsx from "@shikijs/langs/jsx";
+import langKotlin from "@shikijs/langs/kotlin";
+import langMarkdown from "@shikijs/langs/markdown";
+import langPython from "@shikijs/langs/python";
+import langRust from "@shikijs/langs/rust";
+import langSql from "@shikijs/langs/sql";
+import langSwift from "@shikijs/langs/swift";
+import langTsx from "@shikijs/langs/tsx";
+import langTypescript from "@shikijs/langs/typescript";
+import langYaml from "@shikijs/langs/yaml";
+import { useField, useForm, useStore } from "@tanstack/react-form";
+import {
+  type ColumnDef,
+  columnFilteringFeature,
+  columnVisibilityFeature,
+  type ColumnVisibilityState,
+  createFilteredRowModel,
+  createPaginatedRowModel,
+  createSortedRowModel,
+  filterFns,
+  globalFilteringFeature,
+  type PaginationState,
+  type RowData,
+  rowPaginationFeature,
+  rowSortingFeature,
+  sortFns,
+  type SortingState,
+  tableFeatures,
+  useTable,
+} from "@tanstack/react-table";
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { type ClassValue, clsx } from "clsx";
+import {
+  clampRgb,
+  converter as culoriConverter,
+  formatHex as culoriFormatHex,
+  formatHex8 as culoriFormatHex8,
+  parse as culoriParse,
+} from "culori";
+import {
+  addDays as dfAddDays,
+  addMonths as dfAddMonths,
+  eachDayOfInterval,
+  endOfMonth,
+  endOfWeek,
+  format as dfFormat,
+  isSameMonth,
+  isValid as dfIsValid,
+  parseISO,
+  startOfMonth,
+  startOfWeek,
+} from "date-fns";
+import useEmblaCarousel from "embla-carousel-react";
 import {
   AlertCircle,
   AlertOctagon,
@@ -101,290 +180,29 @@ import {
 } from "motion/react";
 import * as React from "react";
 import { createPortal } from "react-dom";
+import { createCssVariablesTheme, createHighlighterCoreSync, type ThemedToken } from "shiki/core";
+import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
+import { extendTailwindMerge } from "tailwind-merge";
 
 /* ==========================================================================
- * 0. Core Infrastructure Primitives (Class Merge, SSR Layout, Portal, Stack, Floating)
+ * 0. Core Infrastructure Primitives (Class Merge)
  * ========================================================================== */
 
-const DISPLAY_TOKENS = new Set([
-  "hidden",
-  "block",
-  "inline-block",
-  "inline",
-  "flex",
-  "inline-flex",
-  "grid",
-  "inline-grid",
-  "table",
-  "table-row",
-  "table-cell",
-  "inline-table",
-  "contents",
-  "flow-root",
-]);
-
-const POSITION_TOKENS = new Set(["static", "fixed", "absolute", "relative", "sticky"]);
-
-const TEXT_SIZE_TOKENS = new Set([
-  "text-2xs",
-  "text-xs",
-  "text-sm",
-  "text-base",
-  "text-lg",
-  "text-xl",
-  "text-2xl",
-  "text-3xl",
-  "text-4xl",
-  "text-5xl",
-  "text-6xl",
-  "text-7xl",
-  "text-8xl",
-  "text-9xl",
-]);
-
-const TEXT_ALIGN_TOKENS = new Set([
-  "text-left",
-  "text-center",
-  "text-right",
-  "text-justify",
-  "text-start",
-  "text-end",
-]);
-
-const TEXT_WRAP_TOKENS = new Set(["text-wrap", "text-nowrap", "text-balance", "text-pretty"]);
-
-const TEXT_OVERFLOW_TOKENS = new Set(["text-ellipsis", "text-clip"]);
-
-const BG_SIZE_TOKENS = new Set(["bg-auto", "bg-cover", "bg-contain"]);
-
-const BG_POSITION_TOKENS = new Set([
-  "bg-center",
-  "bg-top",
-  "bg-bottom",
-  "bg-left",
-  "bg-right",
-  "bg-left-bottom",
-  "bg-left-top",
-  "bg-right-bottom",
-  "bg-right-top",
-]);
-
-const BG_ATTACHMENT_TOKENS = new Set(["bg-fixed", "bg-local", "bg-scroll"]);
-
-const FLEX_DIRECTION_TOKENS = new Set([
-  "flex-row",
-  "flex-row-reverse",
-  "flex-col",
-  "flex-col-reverse",
-]);
-
-const FLEX_WRAP_TOKENS = new Set(["flex-wrap", "flex-wrap-reverse", "flex-nowrap"]);
-
-const FONT_WEIGHT_TOKENS = new Set([
-  "font-thin",
-  "font-extralight",
-  "font-light",
-  "font-normal",
-  "font-medium",
-  "font-semibold",
-  "font-bold",
-  "font-extrabold",
-  "font-black",
-]);
-
-const FONT_FAMILY_TOKENS = new Set(["font-sans", "font-serif", "font-mono"]);
-
-const BORDER_STYLE_TOKENS = new Set([
-  "border-solid",
-  "border-dashed",
-  "border-dotted",
-  "border-double",
-  "border-hidden",
-  "border-none",
-]);
-
-function splitClassModifiers(token: string): { prefix: string; base: string } {
-  let depth = 0;
-  let lastColon = -1;
-  for (let i = 0; i < token.length; i += 1) {
-    const ch = token[i];
-    if (ch === "[") depth += 1;
-    else if (ch === "]") depth = Math.max(0, depth - 1);
-    else if (ch === ":" && depth === 0) lastColon = i;
-  }
-  if (lastColon === -1) return { prefix: "", base: token };
-  return {
-    prefix: token.slice(0, lastColon + 1),
-    base: token.slice(lastColon + 1),
-  };
-}
-
-function getConflictGroups(base: string): { group: string; clears?: string[] } | null {
-  const clean = base.startsWith("!") ? base.slice(1) : base;
-  if (DISPLAY_TOKENS.has(clean)) return { group: "display" };
-  if (POSITION_TOKENS.has(clean)) return { group: "position" };
-  if (TEXT_ALIGN_TOKENS.has(clean)) return { group: "text-align" };
-  if (TEXT_WRAP_TOKENS.has(clean)) return { group: "text-wrap" };
-  if (TEXT_OVERFLOW_TOKENS.has(clean)) return { group: "text-overflow" };
-  if (FLEX_DIRECTION_TOKENS.has(clean)) return { group: "flex-direction" };
-  if (FLEX_WRAP_TOKENS.has(clean)) return { group: "flex-wrap" };
-  if (FONT_WEIGHT_TOKENS.has(clean)) return { group: "font-weight" };
-  if (FONT_FAMILY_TOKENS.has(clean)) return { group: "font-family" };
-  if (BORDER_STYLE_TOKENS.has(clean)) return { group: "border-style" };
-
-  if (clean === "shrink" || clean.startsWith("shrink-")) return { group: "shrink" };
-  if (clean === "grow" || clean.startsWith("grow-")) return { group: "grow" };
-  if (clean.startsWith("opacity-")) return { group: "opacity" };
-  if (clean.startsWith("leading-")) return { group: "leading" };
-  if (clean.startsWith("tracking-")) return { group: "tracking" };
-
-  if (clean === "border-collapse" || clean === "border-separate") {
-    return { group: "border-collapse" };
-  }
-  if (clean.startsWith("border-spacing-")) return { group: "border-spacing" };
-  if (
-    clean === "border" ||
-    /^border-(0|2|4|8)$/.test(clean) ||
-    /^border-\[(length:|\d)/.test(clean)
-  ) {
-    return {
-      group: "border-width",
-      clears: [
-        "border-x-width",
-        "border-y-width",
-        "border-t-width",
-        "border-r-width",
-        "border-b-width",
-        "border-l-width",
-      ],
-    };
-  }
-  if (/^border-x(-(0|2|4|8|\[(length:|\d).*\]))?$/.test(clean)) {
-    return { group: "border-x-width", clears: ["border-l-width", "border-r-width"] };
-  }
-  if (/^border-y(-(0|2|4|8|\[(length:|\d).*\]))?$/.test(clean)) {
-    return { group: "border-y-width", clears: ["border-t-width", "border-b-width"] };
-  }
-  if (/^border-t(-(0|2|4|8|\[(length:|\d).*\]))?$/.test(clean)) return { group: "border-t-width" };
-  if (/^border-r(-(0|2|4|8|\[(length:|\d).*\]))?$/.test(clean)) return { group: "border-r-width" };
-  if (/^border-b(-(0|2|4|8|\[(length:|\d).*\]))?$/.test(clean)) return { group: "border-b-width" };
-  if (/^border-l(-(0|2|4|8|\[(length:|\d).*\]))?$/.test(clean)) return { group: "border-l-width" };
-  if (clean.startsWith("border-") && !/^border-(t|r|b|l|x|y|s|e)-/.test(clean)) {
-    return { group: "border-color" };
-  }
-
-  if (TEXT_SIZE_TOKENS.has(clean) || /^text-\[(length:|\d)/.test(clean)) {
-    return { group: "text-size" };
-  }
-  if (/^text-shadow(-|$)/.test(clean)) return { group: "text-shadow" };
-  if (clean.startsWith("text-")) return { group: "text-color" };
-
-  if (clean.startsWith("p-")) return { group: "p", clears: ["px", "py", "pt", "pr", "pb", "pl"] };
-  if (clean.startsWith("px-")) return { group: "px", clears: ["pl", "pr"] };
-  if (clean.startsWith("py-")) return { group: "py", clears: ["pt", "pb"] };
-  if (clean.startsWith("pt-")) return { group: "pt" };
-  if (clean.startsWith("pr-")) return { group: "pr" };
-  if (clean.startsWith("pb-")) return { group: "pb" };
-  if (clean.startsWith("pl-")) return { group: "pl" };
-
-  if (/^-?m-/.test(clean)) return { group: "m", clears: ["mx", "my", "mt", "mr", "mb", "ml"] };
-  if (/^-?mx-/.test(clean)) return { group: "mx", clears: ["ml", "mr"] };
-  if (/^-?my-/.test(clean)) return { group: "my", clears: ["mt", "mb"] };
-  if (/^-?mt-/.test(clean)) return { group: "mt" };
-  if (/^-?mr-/.test(clean)) return { group: "mr" };
-  if (/^-?mb-/.test(clean)) return { group: "mb" };
-  if (/^-?ml-/.test(clean)) return { group: "ml" };
-
-  if (clean.startsWith("w-")) return { group: "w" };
-  if (clean.startsWith("min-w-")) return { group: "min-w" };
-  if (clean.startsWith("max-w-")) return { group: "max-w" };
-  if (clean.startsWith("h-")) return { group: "h" };
-  if (clean.startsWith("min-h-")) return { group: "min-h" };
-  if (clean.startsWith("max-h-")) return { group: "max-h" };
-
-  if (clean.startsWith("gap-x-")) return { group: "gap-x" };
-  if (clean.startsWith("gap-y-")) return { group: "gap-y" };
-  if (clean.startsWith("gap-")) return { group: "gap", clears: ["gap-x", "gap-y"] };
-
-  if (clean.startsWith("overflow-x-")) return { group: "overflow-x" };
-  if (clean.startsWith("overflow-y-")) return { group: "overflow-y" };
-  if (clean.startsWith("overflow-"))
-    return { group: "overflow", clears: ["overflow-x", "overflow-y"] };
-
-  if (/^rounded(-|$)/.test(clean) && !/^rounded-(t|r|b|l|tl|tr|br|bl|s|e)-/.test(clean)) {
-    return { group: "rounded" };
-  }
-  if (BG_SIZE_TOKENS.has(clean) || clean.startsWith("bg-[length:")) return { group: "bg-size" };
-  if (BG_POSITION_TOKENS.has(clean) || clean.startsWith("bg-[position:")) {
-    return { group: "bg-position" };
-  }
-  if (/^bg-(no-repeat|repeat(-x|-y|-round|-space)?)$/.test(clean)) return { group: "bg-repeat" };
-  if (BG_ATTACHMENT_TOKENS.has(clean)) return { group: "bg-attachment" };
-  if (clean.startsWith("bg-clip-")) return { group: "bg-clip" };
-  if (clean.startsWith("bg-origin-")) return { group: "bg-origin" };
-  if (clean.startsWith("bg-blend-")) return { group: "bg-blend" };
-  if (
-    clean === "bg-none" ||
-    /^bg-(gradient|linear|radial|conic)-/.test(clean) ||
-    /^bg-\[(url|image):/.test(clean) ||
-    clean.startsWith("bg-[url(")
-  ) {
-    return { group: "bg-image" };
-  }
-  if (clean.startsWith("bg-")) return { group: "bg-color" };
-  if (clean.startsWith("z-")) return { group: "z" };
-  if (clean.startsWith("justify-")) return { group: "justify" };
-  if (clean.startsWith("items-")) return { group: "items" };
-  if (clean.startsWith("cursor-")) return { group: "cursor" };
-  if (/^shadow(-|$)/.test(clean)) return { group: "shadow" };
-
-  return null;
-}
+const toneTwMerge = extendTailwindMerge({
+  extend: {
+    classGroups: {
+      "font-size": [{ text: ["2xs"] }],
+    },
+  },
+});
 
 /**
- * Lightweight conflict-aware Tailwind class merger (zero external dependencies).
- * Correctly resolves `hidden` vs `flex/inline-flex/block/grid`, spacing, sizing, typography,
- * overflow, positioning and surface overrides per responsive/state modifier prefix.
+ * Conflict-aware Tailwind CSS v4 class merger powered by `clsx` + `tailwind-merge`.
+ * Resolves display, spacing, sizing, typography (including `text-2xs`), opacity,
+ * and semantic CSS variable utilities cleanly across responsive and state modifiers.
  */
-export function toneCn(...inputs: ReadonlyArray<string | false | null | undefined>): string {
-  const tokens: string[] = [];
-  for (const input of inputs) {
-    if (!input) continue;
-    const parts = input.trim().split(/\s+/);
-    for (const part of parts) {
-      if (part) tokens.push(part);
-    }
-  }
-  if (tokens.length <= 1) return tokens[0] ?? "";
-
-  const result: Array<string | null> = [];
-  const groupIndex = new Map<string, number>();
-
-  for (const token of tokens) {
-    const { prefix, base } = splitClassModifiers(token);
-    const conflict = getConflictGroups(base);
-    if (conflict) {
-      const key = `${prefix}${conflict.group}`;
-      const prevIdx = groupIndex.get(key);
-      if (prevIdx !== undefined) {
-        result[prevIdx] = null;
-      }
-      if (conflict.clears) {
-        for (const sub of conflict.clears) {
-          const subKey = `${prefix}${sub}`;
-          const subIdx = groupIndex.get(subKey);
-          if (subIdx !== undefined) {
-            result[subIdx] = null;
-            groupIndex.delete(subKey);
-          }
-        }
-      }
-      groupIndex.set(key, result.length);
-    }
-    result.push(token);
-  }
-
-  return result.filter(Boolean).join(" ");
+export function toneCn(...inputs: ClassValue[]): string {
+  return toneTwMerge(clsx(inputs));
 }
 
 /** Standard shadcn/ui alias for `toneCn`. */
@@ -3494,12 +3312,6 @@ export function ToneAvatar({
   compactInitials?: boolean;
   className?: string;
 }) {
-  const [imgFailed, setImgFailed] = React.useState(false);
-
-  React.useEffect(() => {
-    setImgFailed(false);
-  }, [src]);
-
   const sizeConfig = {
     xs: {
       box: "h-6 w-6",
@@ -3564,15 +3376,17 @@ export function ToneAvatar({
 
   return (
     <span className={toneCn("relative inline-flex shrink-0", className)}>
-      {src && !imgFailed ? (
-        <img
-          src={src}
-          alt={name}
-          onError={() => setImgFailed(true)}
-          className={`${radiusClass} border border-[var(--tone-border)] object-cover ${sizeConfig.box}`}
-        />
-      ) : (
-        <span
+      <BaseAvatar.Root
+        className={`relative inline-flex items-center justify-center overflow-hidden ${radiusClass} select-none ${sizeConfig.box}`}
+      >
+        {src && (
+          <BaseAvatar.Image
+            src={src}
+            alt={name}
+            className={`${radiusClass} h-full w-full border border-[var(--tone-border)] object-cover`}
+          />
+        )}
+        <BaseAvatar.Fallback
           role="img"
           aria-label={name}
           style={{
@@ -3581,7 +3395,7 @@ export function ToneAvatar({
               : `linear-gradient(${angle}deg, color-mix(in srgb, ${palette.hue} 11%, var(--tone-bg-surface)) 0%, color-mix(in srgb, ${palette.hue} 18%, var(--tone-bg-muted)) 100%)`,
             borderColor: `color-mix(in srgb, ${palette.hue} 20%, var(--tone-border))`,
           }}
-          className={`relative inline-flex items-center justify-center overflow-hidden ${radiusClass} border select-none ${sizeConfig.box}`}
+          className={`relative inline-flex h-full w-full items-center justify-center overflow-hidden ${radiusClass} border select-none`}
         >
           {!initials && <ToneAvatarAmbientDisc seed={resolvedSeed} />}
           {initials && (
@@ -3595,8 +3409,8 @@ export function ToneAvatar({
               {initials}
             </span>
           )}
-        </span>
-      )}
+        </BaseAvatar.Fallback>
+      </BaseAvatar.Root>
       {statusColor && status && (
         <>
           <span
@@ -4285,17 +4099,24 @@ export function ToneEmptyState({
 const ToneLocaleContext = React.createContext<"zh" | "en">("zh");
 
 /**
- * Provides default UI locale (`"zh"` or `"en"`) to all Tone UI primitives.
+ * Provides default UI locale (`"zh"` or `"en"`) and optional Base UI writing direction
+ * (`"ltr"` | `"rtl"`) to all Tone UI primitives.
  * Explicit component `locale` props always take precedence over this provider.
  */
 export function ToneLocaleProvider({
   locale = "zh",
+  dir = "ltr",
   children,
 }: {
   locale?: "zh" | "en";
+  dir?: "ltr" | "rtl";
   children: React.ReactNode;
 }) {
-  return <ToneLocaleContext.Provider value={locale}>{children}</ToneLocaleContext.Provider>;
+  return (
+    <BaseDirectionProvider direction={dir}>
+      <ToneLocaleContext.Provider value={locale}>{children}</ToneLocaleContext.Provider>
+    </BaseDirectionProvider>
+  );
 }
 
 /**
@@ -4314,33 +4135,104 @@ export const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
 
 /**
- * SSR-safe CSS media query observer. Returns `false` on the server and syncs on mount.
+ * Canonical Tone UI responsive breakpoints (px), synced 1:1 with `tokens.css` (`--tone-bp-*`)
+ * and Tailwind CSS `@theme` breakpoints.
+ */
+export const TONE_BREAKPOINTS = {
+  sm: 640,
+  md: 768,
+  lg: 1024,
+  xl: 1280,
+  "2xl": 1536,
+} as const;
+
+export type ToneBreakpointKey = keyof typeof TONE_BREAKPOINTS;
+
+const getServerMediaQuerySnapshot = () => false;
+
+/**
+ * SSR-safe, hydration-safe CSS media query observer powered by `useSyncExternalStore`.
+ * Returns `false` during SSR/hydration and reads `window.matchMedia(query).matches` synchronously
+ * on client render, preventing desktop-to-mobile first-paint flicker on mobile devices.
  */
 export function useToneMediaQuery(query: string): boolean {
-  const [matches, setMatches] = React.useState(false);
+  const subscribe = React.useCallback(
+    (onStoreChange: () => void) => {
+      if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+        return () => {};
+      }
+      const mq = window.matchMedia(query);
+      if (typeof mq.addEventListener === "function") {
+        mq.addEventListener("change", onStoreChange);
+        return () => mq.removeEventListener("change", onStoreChange);
+      }
+      mq.addListener(onStoreChange);
+      return () => mq.removeListener(onStoreChange);
+    },
+    [query]
+  );
 
-  React.useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
-    const mq = window.matchMedia(query);
-    const update = () => setMatches(mq.matches);
-    update();
-    if (typeof mq.addEventListener === "function") {
-      mq.addEventListener("change", update);
-      return () => mq.removeEventListener("change", update);
+  const getSnapshot = React.useCallback(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return false;
     }
-    mq.addListener(update);
-    return () => mq.removeListener(update);
+    return window.matchMedia(query).matches;
   }, [query]);
 
-  return matches;
+  return React.useSyncExternalStore(subscribe, getSnapshot, getServerMediaQuerySnapshot);
 }
 
 /**
- * Viewport mobile breakpoint hook. Defaults to `< 768px` (`(max-width: 767px)`).
+ * Viewport mobile breakpoint hook. Defaults to `< 768px` (`TONE_BREAKPOINTS.md`).
  */
-export function useToneIsMobile(breakpointPx = 768): boolean {
+export function useToneIsMobile(breakpointPx: number = TONE_BREAKPOINTS.md): boolean {
   const maxWidth = Math.max(0, Math.floor(breakpointPx) - 1);
   return useToneMediaQuery(`(max-width: ${maxWidth}px)`);
+}
+
+/**
+ * Container-aware responsive width observer. Tracks an element's own inline size via `ResizeObserver`
+ * so complex widgets (DataTable, DataGrid, cards) can collapse to compact/card layouts when nested
+ * inside narrow sidebars or drawers on wide desktop viewports.
+ * Returns `false` when unmeasured (`width === 0`, e.g. SSR or jsdom).
+ */
+export function useToneContainerBelow(
+  thresholdPx = 560,
+  enabled = true
+): {
+  containerRef: (node: HTMLElement | null) => void;
+  isCompact: boolean;
+} {
+  const [el, setEl] = React.useState<HTMLElement | null>(null);
+  const [isCompact, setIsCompact] = React.useState(false);
+
+  const containerRef = React.useCallback((node: HTMLElement | null) => {
+    setEl(node);
+  }, []);
+
+  useIsomorphicLayoutEffect(() => {
+    if (!enabled || !el) {
+      setIsCompact(false);
+      return;
+    }
+    const update = (w: number) => {
+      if (w <= 0) return;
+      const next = w < thresholdPx;
+      setIsCompact((prev) => (prev === next ? prev : next));
+    };
+    update(el.getBoundingClientRect().width);
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (!entry) return;
+      const inlineSize = entry.borderBoxSize?.[0]?.inlineSize ?? entry.contentRect.width;
+      update(inlineSize);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [el, enabled, thresholdPx]);
+
+  return { containerRef, isCompact };
 }
 
 export type ToneHapticKind =
@@ -5204,9 +5096,61 @@ export interface ToneFloatingOptions {
   padding?: number;
 }
 
+function toFloatingPlacement(
+  placement: "top" | "bottom" | "left" | "right",
+  align: "start" | "center" | "end"
+): FloatingPlacement {
+  return align === "center" ? placement : `${placement}-${align}`;
+}
+
+function getOriginCalibration(
+  floating: HTMLElement,
+  originProbeRef: React.RefObject<HTMLElement | null> | null
+): {
+  originLeft: number;
+  originTop: number;
+  boundary?: { x: number; y: number; width: number; height: number };
+} {
+  let originLeft = 0;
+  let originTop = 0;
+  let boundary: { x: number; y: number; width: number; height: number } | undefined;
+
+  const originProbe =
+    originProbeRef?.current ??
+    floating
+      .closest<HTMLElement>("[data-tone-portal-layer]")
+      ?.querySelector<HTMLElement>("[data-tone-origin-probe]") ??
+    null;
+
+  if (originProbe) {
+    const or = originProbe.getBoundingClientRect();
+    originLeft = or.left;
+    originTop = or.top;
+    if (Math.abs(originLeft) > 0.5 || Math.abs(originTop) > 0.5) {
+      const host = originProbe.closest<HTMLElement>("[data-tn-brand]") ?? originProbe.parentElement;
+      if (host) {
+        const hr = host.getBoundingClientRect();
+        const left = Math.max(0, hr.left);
+        const top = Math.max(0, hr.top);
+        const right = Math.min(window.innerWidth, hr.right);
+        const bottom = Math.min(window.innerHeight, hr.bottom);
+        boundary = {
+          x: left,
+          y: top,
+          width: Math.max(0, right - left),
+          height: Math.max(0, bottom - top),
+        };
+      }
+    }
+  }
+
+  return { originLeft, originTop, boundary };
+}
+
 /**
- * Viewport-safe floating positioning hook with automatic flip, shift clamping, scroll/resize sync,
- * and fixed-origin calibration for `contain: layout paint` preview frames.
+ * Viewport-safe floating positioning hook powered by `@floating-ui/react` with automatic
+ * flip, shift clamping, scroll/resize `autoUpdate`, and fixed-origin calibration for
+ * `contain: layout paint` preview frames.
  */
 export function useFloatingPosition(
   triggerRef: React.RefObject<HTMLElement | null>,
@@ -5240,100 +5184,54 @@ export function useFloatingPosition(
     const floating = floatingRef.current;
     if (!trigger || !floating || typeof window === "undefined") return;
 
-    const tr = trigger.getBoundingClientRect();
-    const fr = floating.getBoundingClientRect();
-    const floatW = matchWidth ? Math.max(tr.width, fr.width || tr.width) : fr.width || 180;
-    const floatH = fr.height || 160;
+    const { originLeft, originTop, boundary } = getOriginCalibration(floating, originProbeRef);
+    const desired = toFloatingPlacement(placement, align);
+    let matchedWidth: number | undefined;
 
-    // Calibrate fixed coordinate origin (handles ToneNote `contain: layout paint` preview boxes seamlessly)
-    let originLeft = 0;
-    let originTop = 0;
-    let boundLeft = 0;
-    let boundTop = 0;
-    let boundRight = window.innerWidth;
-    let boundBottom = window.innerHeight;
+    const middleware = [
+      floatingOffset(offset),
+      flip({ padding, ...(boundary ? { boundary } : {}) }),
+      shift({ padding, ...(boundary ? { boundary } : {}) }),
+      ...(matchWidth
+        ? [
+            floatingSize({
+              padding,
+              apply({ rects }) {
+                matchedWidth = Math.round(rects.reference.width * 10) / 10;
+              },
+            }),
+          ]
+        : []),
+    ];
 
-    const originProbe =
-      originProbeRef?.current ??
-      floating
-        .closest<HTMLElement>("[data-tone-portal-layer]")
-        ?.querySelector<HTMLElement>("[data-tone-origin-probe]") ??
-      null;
-    if (originProbe) {
-      const or = originProbe.getBoundingClientRect();
-      originLeft = or.left;
-      originTop = or.top;
-      if (Math.abs(originLeft) > 0.5 || Math.abs(originTop) > 0.5) {
-        const host =
-          originProbe.closest<HTMLElement>("[data-tn-brand]") ?? originProbe.parentElement;
-        if (host) {
-          const hr = host.getBoundingClientRect();
-          boundLeft = Math.max(0, hr.left);
-          boundTop = Math.max(0, hr.top);
-          boundRight = Math.min(window.innerWidth, hr.right);
-          boundBottom = Math.min(window.innerHeight, hr.bottom);
-        }
-      }
-    }
+    void computePosition(trigger, floating, {
+      strategy: "fixed",
+      placement: desired,
+      middleware,
+    }).then(({ x, y, placement: resolved }) => {
+      const side = resolved.split("-")[0] as "top" | "bottom" | "left" | "right";
+      const nextLeft = Math.round((x - originLeft) * 10) / 10;
+      const nextTop = Math.round((y - originTop) * 10) / 10;
+      const nextWidth = matchWidth
+        ? (matchedWidth ?? Math.round(trigger.getBoundingClientRect().width * 10) / 10)
+        : undefined;
 
-    let resolvedPlacement: "top" | "bottom" | "left" | "right" = placement;
-    const spaceBelow = boundBottom - tr.bottom - padding;
-    const spaceAbove = tr.top - boundTop - padding;
-    const spaceRight = boundRight - tr.right - padding;
-    const spaceLeft = tr.left - boundLeft - padding;
-
-    if (placement === "bottom" && floatH + offset > spaceBelow && spaceAbove > spaceBelow) {
-      resolvedPlacement = "top";
-    } else if (placement === "top" && floatH + offset > spaceAbove && spaceBelow > spaceAbove) {
-      resolvedPlacement = "bottom";
-    } else if (placement === "right" && floatW + offset > spaceRight && spaceLeft > spaceRight) {
-      resolvedPlacement = "left";
-    } else if (placement === "left" && floatW + offset > spaceLeft && spaceRight > spaceLeft) {
-      resolvedPlacement = "right";
-    }
-
-    let vpLeft = tr.left;
-    let vpTop = tr.bottom + offset;
-
-    if (resolvedPlacement === "bottom" || resolvedPlacement === "top") {
-      vpTop = resolvedPlacement === "bottom" ? tr.bottom + offset : tr.top - floatH - offset;
-      if (align === "end") vpLeft = tr.right - floatW;
-      else if (align === "center") vpLeft = tr.left + tr.width / 2 - floatW / 2;
-      else vpLeft = tr.left;
-    } else {
-      vpLeft = resolvedPlacement === "right" ? tr.right + offset : tr.left - floatW - offset;
-      if (align === "end") vpTop = tr.bottom - floatH;
-      else if (align === "center") vpTop = tr.top + tr.height / 2 - floatH / 2;
-      else vpTop = tr.top;
-    }
-
-    const minLeft = boundLeft + padding;
-    const maxLeft = Math.max(minLeft, boundRight - padding - floatW);
-    const minTop = boundTop + padding;
-    const maxTop = Math.max(minTop, boundBottom - padding - floatH);
-
-    vpLeft = Math.min(Math.max(vpLeft, minLeft), maxLeft);
-    vpTop = Math.min(Math.max(vpTop, minTop), maxTop);
-
-    const nextLeft = Math.round((vpLeft - originLeft) * 10) / 10;
-    const nextTop = Math.round((vpTop - originTop) * 10) / 10;
-    const nextWidth = matchWidth ? Math.round(tr.width * 10) / 10 : undefined;
-
-    setPos((prev) =>
-      prev.ready &&
-      prev.left === nextLeft &&
-      prev.top === nextTop &&
-      prev.width === nextWidth &&
-      prev.actualPlacement === resolvedPlacement
-        ? prev
-        : {
-            left: nextLeft,
-            top: nextTop,
-            width: nextWidth,
-            actualPlacement: resolvedPlacement,
-            ready: true,
-          }
-    );
+      setPos((prev) =>
+        prev.ready &&
+        prev.left === nextLeft &&
+        prev.top === nextTop &&
+        prev.width === nextWidth &&
+        prev.actualPlacement === side
+          ? prev
+          : {
+              left: nextLeft,
+              top: nextTop,
+              width: nextWidth,
+              actualPlacement: side,
+              ready: true,
+            }
+      );
+    });
   }, [triggerRef, originProbeRef, placement, align, offset, matchWidth, padding]);
 
   useIsomorphicLayoutEffect(() => {
@@ -5341,29 +5239,13 @@ export function useFloatingPosition(
       setPos((prev) => (prev.ready ? { ...prev, ready: false } : prev));
       return;
     }
-    update();
-    const initRafId = window.requestAnimationFrame(update);
-    let relayoutRafId: number | null = null;
-    const scheduleRelayout = () => {
-      if (relayoutRafId !== null) return;
-      relayoutRafId = window.requestAnimationFrame(() => {
-        relayoutRafId = null;
-        update();
-      });
-    };
-    window.addEventListener("scroll", scheduleRelayout, { capture: true, passive: true });
-    window.addEventListener("resize", scheduleRelayout, { passive: true });
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(scheduleRelayout) : null;
-    if (triggerRef.current) ro?.observe(triggerRef.current);
-    if (floatingRef.current) ro?.observe(floatingRef.current);
-
-    return () => {
-      window.cancelAnimationFrame(initRafId);
-      if (relayoutRafId !== null) window.cancelAnimationFrame(relayoutRafId);
-      window.removeEventListener("scroll", scheduleRelayout, true);
-      window.removeEventListener("resize", scheduleRelayout);
-      ro?.disconnect();
-    };
+    const trigger = triggerRef.current;
+    const floating = floatingRef.current;
+    if (!trigger || !floating) {
+      const rafId = window.requestAnimationFrame(update);
+      return () => window.cancelAnimationFrame(rafId);
+    }
+    return autoUpdate(trigger, floating, update);
   }, [open, update, triggerRef]);
 
   const style: React.CSSProperties = {
@@ -5377,6 +5259,98 @@ export function useFloatingPosition(
   return {
     floatingRef,
     style,
+    actualPlacement: pos.actualPlacement,
+    ready: pos.ready,
+    update,
+  };
+}
+
+export interface ToneVirtualElement {
+  getBoundingClientRect: () => DOMRect;
+  getClientRects?: () => DOMRectList | DOMRect[];
+  contextElement?: Element;
+}
+
+/**
+ * Floating UI virtual-element positioning helper for carets (e.g. `@mention` menus)
+ * and DOM text selections (e.g. `ToneSelectionToolbar`).
+ */
+export function useToneVirtualFloating(
+  virtualElement: ToneVirtualElement | null,
+  open: boolean,
+  options?: ToneFloatingOptions
+): {
+  floatingRef: React.RefObject<HTMLDivElement | null>;
+  style: React.CSSProperties;
+  actualPlacement: "top" | "bottom" | "left" | "right";
+  ready: boolean;
+  update: () => void;
+} {
+  const placement = options?.placement ?? "bottom";
+  const align = options?.align ?? "start";
+  const offset = options?.offset ?? 6;
+  const padding = options?.padding ?? 8;
+
+  const floatingRef = React.useRef<HTMLDivElement | null>(null);
+  const originProbeRef = React.useContext(TonePortalOriginContext);
+  const [pos, setPos] = React.useState<{
+    left: number;
+    top: number;
+    actualPlacement: "top" | "bottom" | "left" | "right";
+    ready: boolean;
+  }>({ left: 0, top: 0, actualPlacement: placement, ready: false });
+
+  const update = React.useCallback(() => {
+    const floating = floatingRef.current;
+    if (!virtualElement || !floating || typeof window === "undefined") return;
+
+    const { originLeft, originTop, boundary } = getOriginCalibration(floating, originProbeRef);
+    const desired = toFloatingPlacement(placement, align);
+
+    void computePosition(virtualElement, floating, {
+      strategy: "fixed",
+      placement: desired,
+      middleware: [
+        floatingOffset(offset),
+        flip({ padding, ...(boundary ? { boundary } : {}) }),
+        shift({ padding, ...(boundary ? { boundary } : {}) }),
+      ],
+    }).then(({ x, y, placement: resolved }) => {
+      const side = resolved.split("-")[0] as "top" | "bottom" | "left" | "right";
+      const nextLeft = Math.round((x - originLeft) * 10) / 10;
+      const nextTop = Math.round((y - originTop) * 10) / 10;
+      setPos((prev) =>
+        prev.ready &&
+        prev.left === nextLeft &&
+        prev.top === nextTop &&
+        prev.actualPlacement === side
+          ? prev
+          : { left: nextLeft, top: nextTop, actualPlacement: side, ready: true }
+      );
+    });
+  }, [virtualElement, originProbeRef, placement, align, offset, padding]);
+
+  useIsomorphicLayoutEffect(() => {
+    if (!open || !virtualElement) {
+      setPos((prev) => (prev.ready ? { ...prev, ready: false } : prev));
+      return;
+    }
+    const floating = floatingRef.current;
+    if (!floating) {
+      const rafId = window.requestAnimationFrame(update);
+      return () => window.cancelAnimationFrame(rafId);
+    }
+    return autoUpdate(virtualElement, floating, update);
+  }, [open, virtualElement, update]);
+
+  return {
+    floatingRef,
+    style: {
+      position: "fixed",
+      left: pos.left,
+      top: pos.top,
+      visibility: pos.ready ? "visible" : "hidden",
+    },
     actualPlacement: pos.actualPlacement,
     ready: pos.ready,
     update,
@@ -7069,9 +7043,10 @@ export const ToneSeparator = React.forwardRef<HTMLDivElement, ToneSeparatorProps
   ) {
     if (orientation === "horizontal" && label !== undefined) {
       return (
-        <div
+        <BaseSeparator
           ref={ref}
-          role={decorative ? "none" : "separator"}
+          orientation="horizontal"
+          role={decorative ? "none" : undefined}
           aria-orientation={decorative ? undefined : "horizontal"}
           className={toneCn("flex w-full items-center gap-3", className)}
           {...rest}
@@ -7081,14 +7056,15 @@ export const ToneSeparator = React.forwardRef<HTMLDivElement, ToneSeparatorProps
             {label}
           </span>
           <span aria-hidden="true" className="h-px flex-1 bg-[var(--tone-border)]" />
-        </div>
+        </BaseSeparator>
       );
     }
 
     return (
-      <div
+      <BaseSeparator
         ref={ref}
-        role={decorative ? "none" : "separator"}
+        orientation={orientation}
+        role={decorative ? "none" : undefined}
         aria-orientation={decorative ? undefined : orientation}
         className={toneCn(
           orientation === "vertical"
@@ -7968,135 +7944,6 @@ export const Callout = ToneCallout;
 export type CalloutVariant = ToneCalloutVariant;
 export type CalloutProps = ToneCalloutProps;
 
-interface ToneRollingToken {
-  key: string;
-  char: string;
-  digit?: number;
-}
-
-function tokenizeRollingNumber(rawNumeric: string, asciiMinus: boolean): ToneRollingToken[] {
-  const tokens: ToneRollingToken[] = [];
-  let body = rawNumeric;
-
-  if (body.startsWith("-") || body.startsWith("\u2212")) {
-    tokens.push({ key: "sign", char: asciiMinus ? "-" : "\u2212" });
-    body = body.slice(1);
-  } else if (body.startsWith("+")) {
-    tokens.push({ key: "sign", char: "+" });
-    body = body.slice(1);
-  }
-
-  const firstDigitIdx = body.search(/\d/);
-  if (firstDigitIdx < 0) {
-    const occ = new Map<string, number>();
-    for (let i = 0; i < body.length; i += 1) {
-      const ch = body[i]!;
-      const count = occ.get(ch) ?? 0;
-      occ.set(ch, count + 1);
-      tokens.push({ key: `txt-${ch}-${count}`, char: ch });
-    }
-    return tokens;
-  }
-
-  let lastDigitIdx = body.length - 1;
-  while (lastDigitIdx > firstDigitIdx && !/\d/.test(body[lastDigitIdx]!)) {
-    lastDigitIdx -= 1;
-  }
-
-  const leading = body.slice(0, firstDigitIdx);
-  const core = body.slice(firstDigitIdx, lastDigitIdx + 1);
-  const trailing = body.slice(lastDigitIdx + 1);
-
-  if (leading) {
-    const leadOcc = new Map<string, number>();
-    for (let i = 0; i < leading.length; i += 1) {
-      const ch = leading[i]!;
-      const count = leadOcc.get(ch) ?? 0;
-      leadOcc.set(ch, count + 1);
-      tokens.push({ key: `lead-${ch}-${count}`, char: ch });
-    }
-  }
-
-  const dotIdx = core.indexOf(".");
-  const intPart = dotIdx >= 0 ? core.slice(0, dotIdx) : core;
-  const fracPart = dotIdx >= 0 ? core.slice(dotIdx + 1) : "";
-
-  // Key integer digits & group separators right-to-left from the decimal boundary
-  // so 99 -> 100 or 999 -> 1,000 smoothly inserts new leading columns without disturbing lower places.
-  let intDigitPos = 0;
-  const intTokens: ToneRollingToken[] = [];
-  const sepOcc = new Map<string, number>();
-  for (let i = intPart.length - 1; i >= 0; i -= 1) {
-    const ch = intPart[i]!;
-    if (ch >= "0" && ch <= "9") {
-      intTokens.push({ key: `int-${intDigitPos}`, char: ch, digit: Number(ch) });
-      intDigitPos += 1;
-    } else {
-      const sepKey = `${intDigitPos}-${ch}`;
-      const count = sepOcc.get(sepKey) ?? 0;
-      sepOcc.set(sepKey, count + 1);
-      intTokens.push({ key: `sep-${sepKey}-${count}`, char: ch });
-    }
-  }
-  intTokens.reverse();
-  tokens.push(...intTokens);
-
-  if (dotIdx >= 0) {
-    tokens.push({ key: "dec", char: "." });
-    for (let i = 0; i < fracPart.length; i += 1) {
-      const ch = fracPart[i]!;
-      if (ch >= "0" && ch <= "9") {
-        tokens.push({ key: `frac-${i}`, char: ch, digit: Number(ch) });
-      } else {
-        tokens.push({ key: `frac-s-${i}-${ch}`, char: ch });
-      }
-    }
-  }
-
-  if (trailing) {
-    const trailOcc = new Map<string, number>();
-    for (let i = 0; i < trailing.length; i += 1) {
-      const ch = trailing[i]!;
-      const count = trailOcc.get(ch) ?? 0;
-      trailOcc.set(ch, count + 1);
-      tokens.push({ key: `trail-${ch}-${count}`, char: ch });
-    }
-  }
-
-  return tokens;
-}
-
-const ROLLING_DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
-
-const COMPACT_MULTIPLIERS: Record<string, number> = {
-  k: 1e3,
-  K: 1e3,
-  m: 1e6,
-  M: 1e6,
-  b: 1e9,
-  B: 1e9,
-  t: 1e12,
-  T: 1e12,
-  万: 1e4,
-  亿: 1e8,
-};
-
-function parseComparableNumeric(raw: number | string): number | null {
-  if (typeof raw === "number") {
-    return Number.isFinite(raw) ? raw : null;
-  }
-  const normalized = raw
-    .replace(/\u2212/g, "-")
-    .replace(/,/g, "")
-    .trim();
-  const match = normalized.match(/([+-]?\d+(?:\.\d+)?)\s*([kKmMbBtT万亿])?/);
-  if (!match) return null;
-  const base = Number(match[1]);
-  if (!Number.isFinite(base)) return null;
-  const mult = match[2] ? (COMPACT_MULTIPLIERS[match[2]] ?? 1) : 1;
-  return base * mult;
-}
-
 export interface ToneRollingNumberProps {
   value: number | string;
   prefix?: string;
@@ -8119,10 +7966,9 @@ export interface ToneRollingNumberProps {
 }
 
 /**
- * NumberFlow-grade per-digit vertical drum cylinder with smooth column-width interpolation,
- * soft edge mask fade, trend-aware directional enter/exit with micro-blur & column stagger,
- * layout-animated prefix/suffix tracking, unified `formatToneNumber` locale/compact/currency/percent support,
- * typographic minus `−` (`\u2212`), decimal & thousand-separator anchoring, and tabular-nums parity.
+ * Animated rolling number powered by `@number-flow/react` with unified `formatToneNumber`
+ * locale/compact/currency/percent support, typographic minus `−` (`\u2212`), reduced-motion
+ * parity, and tabular-nums alignment.
  */
 export function ToneRollingNumber({
   value,
@@ -8138,37 +7984,13 @@ export function ToneRollingNumber({
   percent = false,
   signDisplay = "auto",
   trend = "auto",
-  stagger = true,
   fallback = "—",
   className = "",
 }: ToneRollingNumberProps) {
   const reduced = useReducedMotion();
   const locale = useToneLocale(localeProp);
 
-  const comparable = React.useMemo(() => parseComparableNumeric(value), [value]);
-  const trendStateRef = React.useRef<{
-    curr: number | null;
-    dir: 1 | -1 | 0;
-  }>({ curr: comparable, dir: 0 });
-
-  if (comparable !== trendStateRef.current.curr) {
-    const prev = trendStateRef.current.curr;
-    const nextDir: 1 | -1 | 0 =
-      prev !== null && comparable !== null
-        ? comparable > prev
-          ? 1
-          : comparable < prev
-            ? -1
-            : 0
-        : 0;
-    trendStateRef.current = { curr: comparable, dir: nextDir };
-  }
-
-  const resolvedDir: 1 | -1 | 0 = trend === "auto" ? trendStateRef.current.dir : trend;
-  const enterY = resolvedDir < 0 ? "-0.42em" : "0.42em";
-  const exitY = resolvedDir < 0 ? "0.42em" : "-0.42em";
-
-  const { formatted, signToken, bodyTokens, digitCount } = React.useMemo(() => {
+  const formatted = React.useMemo(() => {
     const rawNumeric =
       typeof value === "string"
         ? value
@@ -8182,19 +8004,14 @@ export function ToneRollingNumber({
             signDisplay,
             fallback,
           });
-
-    const numTokens = tokenizeRollingNumber(rawNumeric, asciiMinus);
-    const hasSign = numTokens[0]?.key === "sign";
-    const sTok = hasSign ? numTokens[0]! : null;
-    const restToks = hasSign ? numTokens.slice(1) : numTokens;
-    const displayBody = restToks.map((t) => t.char).join("");
-    const totalDigits = restToks.reduce((acc, t) => acc + (t.digit !== undefined ? 1 : 0), 0);
-    return {
-      formatted: `${sTok ? sTok.char : ""}${prefix}${displayBody}${suffix}`,
-      signToken: sTok,
-      bodyTokens: restToks,
-      digitCount: totalDigits,
-    };
+    if (rawNumeric.startsWith("-") || rawNumeric.startsWith("\u2212")) {
+      const sign = asciiMinus ? "-" : "\u2212";
+      return `${sign}${prefix}${rawNumeric.slice(1)}${suffix}`;
+    }
+    if (rawNumeric.startsWith("+")) {
+      return `+${prefix}${rawNumeric.slice(1)}${suffix}`;
+    }
+    return `${prefix}${rawNumeric}${suffix}`;
   }, [
     value,
     prefix,
@@ -8209,126 +8026,97 @@ export function ToneRollingNumber({
     fallback,
   ]);
 
-  const springTransition = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_FLUID;
-  const tokenInitial = reduced
-    ? false
-    : { opacity: 0, y: enterY, scale: 0.92, filter: "blur(2px)" };
-  const tokenAnimate = reduced
-    ? { opacity: 1 }
-    : { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" };
-  const tokenExit = reduced
-    ? { opacity: 0 }
-    : { opacity: 0, y: exitY, scale: 0.92, filter: "blur(2px)" };
+  const canUseNumberFlow = typeof value === "number" && Number.isFinite(value);
 
-  const tokenDigitRanks = React.useMemo(() => {
-    const ranks: number[] = [];
-    let seen = 0;
-    for (const tok of bodyTokens) {
-      if (tok.digit === undefined) {
-        ranks.push(-1);
-      } else {
-        ranks.push(Math.max(0, digitCount - 1 - seen));
-        seen += 1;
-      }
+  const flowConfig = React.useMemo(() => {
+    if (!canUseNumberFlow) return null;
+    const numericVal = value as number;
+    const isNegative = numericVal < 0;
+    const isPositive = numericVal > 0;
+    const signStr =
+      signDisplay === "never"
+        ? ""
+        : isNegative
+          ? asciiMinus
+            ? "-"
+            : "\u2212"
+          : signDisplay === "always" || (signDisplay === "exceptZero" && isPositive)
+            ? "+"
+            : "";
+
+    const fmt: NumberFlowFormat = {};
+    if (currency) {
+      fmt.style = "currency";
+      fmt.currency = currency;
+    } else if (percent) {
+      fmt.style = "percent";
     }
-    return ranks;
-  }, [bodyTokens, digitCount]);
+    if (compact) {
+      fmt.notation = "compact";
+      fmt.compactDisplay = "short";
+    }
+    if (decimals !== undefined) {
+      fmt.minimumFractionDigits = decimals;
+      fmt.maximumFractionDigits = decimals;
+    }
+
+    return {
+      absValue: Math.abs(numericVal),
+      signStr,
+      format: fmt,
+      locales: locale === "zh" ? "zh-CN" : "en-US",
+    };
+  }, [
+    canUseNumberFlow,
+    value,
+    signDisplay,
+    asciiMinus,
+    currency,
+    percent,
+    compact,
+    decimals,
+    locale,
+  ]);
+
+  if (!flowConfig) {
+    return (
+      <span
+        className={toneCn("tone-tabular inline-flex items-baseline", className)}
+        aria-label={formatted}
+      >
+        {formatted}
+      </span>
+    );
+  }
 
   return (
     <span
       className={toneCn("tone-tabular inline-flex items-baseline", className)}
       aria-label={formatted}
     >
-      <span className="inline-flex items-baseline" aria-hidden="true">
-        <AnimatePresence initial={false} mode="popLayout">
-          {signToken && (
-            <motion.span
-              key={`sign-${signToken.char}`}
-              layout={!reduced ? "position" : false}
-              initial={tokenInitial}
-              animate={tokenAnimate}
-              exit={tokenExit}
-              transition={springTransition}
-              className="inline-block"
-            >
-              {signToken.char}
-            </motion.span>
-          )}
-        </AnimatePresence>
-      </span>
-      {prefix && (
-        <motion.span
-          layout={!reduced ? "position" : false}
-          transition={springTransition}
-          className={toneCn("inline-block", prefixClassName)}
-          aria-hidden="true"
-        >
-          {prefix}
-        </motion.span>
+      {flowConfig.signStr && (
+        <span aria-hidden="true" className="inline-block">
+          {flowConfig.signStr}
+        </span>
       )}
-      <span className="inline-flex items-baseline" aria-hidden="true">
-        <AnimatePresence initial={false} mode="popLayout">
-          {bodyTokens.map((tok, tokIdx) => {
-            if (tok.digit === undefined) {
-              return (
-                <motion.span
-                  key={tok.key}
-                  layout={!reduced ? "position" : false}
-                  initial={tokenInitial}
-                  animate={tokenAnimate}
-                  exit={tokenExit}
-                  transition={springTransition}
-                  className="inline-block"
-                >
-                  {tok.char}
-                </motion.span>
-              );
-            }
-            const digit = tok.digit;
-            const rankFromRight = tokenDigitRanks[tokIdx] ?? 0;
-            const columnDelay = !reduced && stagger ? Math.min(rankFromRight * 0.016, 0.08) : 0;
-            const drumTransition =
-              columnDelay > 0 ? { ...springTransition, delay: columnDelay } : springTransition;
-            return (
-              <motion.span
-                key={tok.key}
-                layout={!reduced ? "position" : false}
-                initial={tokenInitial}
-                animate={tokenAnimate}
-                exit={tokenExit}
-                transition={springTransition}
-                className="tone-digit-window inline-flex h-[1.12em] overflow-hidden align-baseline leading-[1.12]"
-              >
-                <motion.span
-                  initial={false}
-                  animate={{ y: `${-digit * 10}%` }}
-                  transition={drumTransition}
-                  className="flex flex-col items-center leading-[1.12]"
-                  style={{ height: "1000%" }}
-                >
-                  {ROLLING_DIGITS.map((d) => (
-                    <span
-                      key={d}
-                      className="flex h-[10%] items-center justify-center leading-[1.12]"
-                    >
-                      {d}
-                    </span>
-                  ))}
-                </motion.span>
-              </motion.span>
-            );
-          })}
-        </AnimatePresence>
-      </span>
+      {prefix && (
+        <span aria-hidden="true" className={toneCn("inline-block", prefixClassName)}>
+          {prefix}
+        </span>
+      )}
+      <NumberFlow
+        value={flowConfig.absValue}
+        locales={flowConfig.locales}
+        format={flowConfig.format}
+        trend={trend === "auto" ? undefined : trend}
+        animated={!reduced}
+        respectMotionPreference
+        aria-hidden="true"
+      />
       {suffix && (
-        <motion.span
-          layout={!reduced ? "position" : false}
-          transition={springTransition}
-          className={toneCn("inline-block", suffixClassName)}
-          aria-hidden="true"
-        >
+        <span aria-hidden="true" className={toneCn("inline-block", suffixClassName)}>
           {suffix}
-        </motion.span>
+        </span>
       )}
     </span>
   );
@@ -8381,10 +8169,24 @@ export const ToneProgress = React.forwardRef<HTMLDivElement, ToneProgressProps>(
     const resolvedAriaLabel = label ?? ariaLabelAttr ?? ariaLabel ?? (isZh ? "进度" : "Progress");
 
     return (
-      <div ref={ref} className={toneCn("w-full min-w-0 space-y-1.5", className)} {...rest}>
+      <BaseProgress.Root
+        ref={ref}
+        value={indeterminate ? null : Math.round(pct)}
+        max={100}
+        aria-label={resolvedAriaLabel}
+        data-indeterminate={indeterminate ? "true" : undefined}
+        className={toneCn("w-full min-w-0 space-y-1.5", className)}
+        {...rest}
+      >
         {(label || (showValue && !indeterminate)) && (
           <div className="flex items-center justify-between gap-2 text-[length:var(--tone-text-sm)]">
-            <span className="truncate font-medium text-[var(--tone-ink-secondary)]">{label}</span>
+            {label ? (
+              <BaseProgress.Label className="truncate font-medium text-[var(--tone-ink-secondary)]">
+                {label}
+              </BaseProgress.Label>
+            ) : (
+              <span />
+            )}
             {showValue && !indeterminate && (
               <ToneRollingNumber
                 value={Math.round(pct)}
@@ -8395,50 +8197,55 @@ export const ToneProgress = React.forwardRef<HTMLDivElement, ToneProgressProps>(
             )}
           </div>
         )}
-        <div
-          role="progressbar"
-          aria-label={resolvedAriaLabel}
-          aria-valuenow={indeterminate ? undefined : Math.round(pct)}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          data-indeterminate={indeterminate ? "true" : undefined}
+        <BaseProgress.Track
           className={`relative w-full overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)] ${
             size === "md" ? "h-2.5" : "h-1.5"
           }`}
         >
           {indeterminate ? (
             reduced ? (
-              <div
-                style={{ backgroundColor: fill, opacity: 0.65 }}
-                className="mx-auto h-full w-2/5 rounded-[var(--tone-radius-pill)]"
+              <BaseProgress.Indicator
+                style={{ backgroundColor: fill, opacity: 0.65, width: "40%" }}
+                className="mx-auto h-full rounded-[var(--tone-radius-pill)]"
               />
             ) : (
-              <motion.div
-                initial={{ x: "-100%" }}
-                animate={{ x: "320%" }}
-                transition={{
-                  duration: 1.45,
-                  repeat: Infinity,
-                  ease: [0.4, 0, 0.2, 1] as const,
-                }}
-                style={{ backgroundColor: fill }}
-                className="h-full w-[34%] rounded-[var(--tone-radius-pill)]"
+              <BaseProgress.Indicator
+                render={
+                  <motion.div
+                    initial={{ x: "-100%" }}
+                    animate={{ x: "320%" }}
+                    transition={{
+                      duration: 1.45,
+                      repeat: Infinity,
+                      ease: [0.4, 0, 0.2, 1] as const,
+                    }}
+                  />
+                }
+                style={{ backgroundColor: fill, width: "34%" }}
+                className="h-full rounded-[var(--tone-radius-pill)]"
               />
             )
           ) : (
-            <motion.div
-              initial={reduced ? false : { scaleX: 0 }}
-              animate={{ scaleX: pct / 100 }}
-              transition={reduced ? { duration: 0 } : { duration: 0.55, ease: TONE_EASE_DRAWER }}
+            <BaseProgress.Indicator
+              render={
+                <motion.div
+                  initial={reduced ? false : { scaleX: 0 }}
+                  animate={{ scaleX: pct / 100 }}
+                  transition={
+                    reduced ? { duration: 0 } : { duration: 0.55, ease: TONE_EASE_DRAWER }
+                  }
+                />
+              }
               style={{
                 backgroundColor: fill,
+                width: "100%",
                 transformOrigin: "left center",
               }}
-              className="h-full w-full rounded-[var(--tone-radius-pill)] transition-colors duration-300"
+              className="h-full rounded-[var(--tone-radius-pill)] transition-colors duration-300"
             />
           )}
-        </div>
-      </div>
+        </BaseProgress.Track>
+      </BaseProgress.Root>
     );
   }
 );
@@ -11459,44 +11266,50 @@ export function TonePresetTileGroup<T extends string>({
 
   const groupId = React.useId();
   const gridColsClass =
-    columns === 2 ? "grid-cols-2" : columns === 3 ? "grid-cols-3" : "grid-cols-4";
+    columns === 2
+      ? "grid-cols-2"
+      : columns === 3
+        ? "grid-cols-1 @xs:grid-cols-3"
+        : "grid-cols-2 @md:grid-cols-4";
 
   return (
     <LayoutGroup id={groupId}>
       <TonePresetTileGroupContext.Provider value={`${groupId}-active`}>
-        <div
-          ref={ref}
-          role="radiogroup"
-          aria-label={resolvedAriaLabel}
-          className={toneCn("grid gap-2", gridColsClass, className)}
-        >
-          {options.map((opt, idx) => {
-            const active = opt.value === value;
-            const isFocusable = active || (!hasActive && idx === firstEnabledIdx);
-            return (
-              <TonePresetTile
-                key={opt.value}
-                ref={(el) => {
-                  refs.current[idx] = el;
-                }}
-                role="radio"
-                aria-checked={active}
-                tabIndex={opt.disabled ? -1 : isFocusable ? 0 : -1}
-                icon={opt.icon}
-                label={opt.label}
-                meta={opt.meta}
-                active={active}
-                tone={tone}
-                disabled={opt.disabled}
-                haptic={haptic}
-                sound={sound}
-                onKeyDown={(e) => handleKeyDown(e, idx)}
-                onClick={() => {
-                  if (!opt.disabled) onValueChange(opt.value);
-                }}
-              />
-            );
-          })}
+        <div className="tone-container @container w-full min-w-0">
+          <div
+            ref={ref}
+            role="radiogroup"
+            aria-label={resolvedAriaLabel}
+            className={toneCn("grid gap-2", gridColsClass, className)}
+          >
+            {options.map((opt, idx) => {
+              const active = opt.value === value;
+              const isFocusable = active || (!hasActive && idx === firstEnabledIdx);
+              return (
+                <TonePresetTile
+                  key={opt.value}
+                  ref={(el) => {
+                    refs.current[idx] = el;
+                  }}
+                  role="radio"
+                  aria-checked={active}
+                  tabIndex={opt.disabled ? -1 : isFocusable ? 0 : -1}
+                  icon={opt.icon}
+                  label={opt.label}
+                  meta={opt.meta}
+                  active={active}
+                  tone={tone}
+                  disabled={opt.disabled}
+                  haptic={haptic}
+                  sound={sound}
+                  onKeyDown={(e) => handleKeyDown(e, idx)}
+                  onClick={() => {
+                    if (!opt.disabled) onValueChange(opt.value);
+                  }}
+                />
+              );
+            })}
+          </div>
         </div>
       </TonePresetTileGroupContext.Provider>
     </LayoutGroup>
@@ -12762,8 +12575,6 @@ function acquireToneScaleBackground(protectedNode?: HTMLElement | null): boolean
       ) as HTMLElement | undefined) ??
       null;
     if (!candidate) return false;
-    // CSS Transforms §2: transforming an ancestor makes it the containing block for descendant
-    // `position: fixed` overlays. Never scale an ancestor containing this sheet or any active modal.
     const containsProtected =
       Boolean(protectedNode && candidate.contains(protectedNode)) ||
       Boolean(
@@ -12860,10 +12671,8 @@ export function ToneSheet({
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
   const portalCtxContainer = React.useContext(TonePortalContext);
+  const portal = useToneBasePortal();
   const panelRef = React.useRef<HTMLDivElement | null>(null);
-  const scrollBodyRef = React.useRef<HTMLDivElement | null>(null);
-  const bodyTouchStartYRef = React.useRef<number | null>(null);
-  const bodyDragHandedOffRef = React.useRef<boolean>(false);
   const dragControls = useDragControls();
   const reduced = useReducedMotion();
   const sheetId = React.useId();
@@ -12871,11 +12680,23 @@ export function ToneSheet({
   const subtitleId = subtitle ? `${sheetId}-desc` : undefined;
   const resolvedDescribedBy =
     [ariaDescribedbyKebab, ariaDescribedby, subtitleId].filter(Boolean).join(" ") || undefined;
-  const { zIndex } = useDialogA11y(open, panelRef, onClose, {
+
+  const useBaseDrawer = !contained && !portal.isInline;
+
+  // For contained mode, keep full local dialog a11y; for BaseDrawer mode, coordinate dynamic modal stack z-index & top-only Escape.
+  const { zIndex: stackZIndex, isTop } = useModalStack(
+    open && useBaseDrawer,
+    closeOnEscape && !closeDisabled ? onClose : undefined,
+    "modal"
+  );
+  const { zIndex: inlineZIndex } = useDialogA11y(open && !useBaseDrawer, panelRef, onClose, {
     closeOnEscape: closeOnEscape && !closeDisabled,
-    lockScroll: !contained,
+    lockScroll: !contained && !useBaseDrawer,
   });
+  const zIndex = useBaseDrawer ? stackZIndex : inlineZIndex;
+
   const isBottom = side === "bottom";
+  useToneVisualViewport({ enabled: open && !contained });
 
   const sortedSnaps = React.useMemo(() => {
     if (!isBottom || !snapPoints || snapPoints.length === 0) return [] as number[];
@@ -12947,6 +12768,288 @@ export function ToneSheet({
     };
   }, [open, scaleBackground, reduced, contained, portalCtxContainer]);
 
+  const handleBaseOpenChange = React.useCallback(
+    (nextOpen: boolean, details: { reason: string; cancel: () => void }) => {
+      if (nextOpen) return;
+      if (closeDisabled) {
+        details.cancel();
+        return;
+      }
+      // Escape is handled deterministically via `useModalStack` so Dialog + Sheet nesting closes top-only.
+      if (details.reason === "escape-key") {
+        details.cancel();
+        return;
+      }
+      if (!isTop && details.reason === "outside-press") {
+        details.cancel();
+        return;
+      }
+      if (details.reason === "outside-press" && !closeOnBackdropClick) {
+        details.cancel();
+        return;
+      }
+      onClose();
+    },
+    [closeDisabled, isTop, closeOnBackdropClick, onClose]
+  );
+
+  const layoutClass = isBottom
+    ? "items-end justify-center"
+    : side === "left"
+      ? "justify-start"
+      : "justify-end";
+
+  const panelShapeClass = isBottom
+    ? contained
+      ? "max-h-[86%] w-full rounded-t-[var(--tone-radius-xl)] border-t"
+      : sortedSnaps.length > 0
+        ? "max-h-[calc(96dvh-var(--tone-keyboard-inset))] w-full max-w-2xl rounded-t-[var(--tone-radius-xl)] border-t"
+        : "max-h-[calc(85dvh-var(--tone-keyboard-inset))] w-full max-w-2xl rounded-t-[var(--tone-radius-xl)] border-t"
+    : side === "left"
+      ? "h-full w-full max-w-md border-r pl-[var(--tone-safe-left)]"
+      : "h-full w-full max-w-md border-l pr-[var(--tone-safe-right)]";
+
+  const hasHeader = Boolean(title || subtitle);
+
+  const renderInnerContent = (forBaseDrawer: boolean) => (
+    <div className="relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden rounded-[inherit]">
+      <ToneGlassSurfaceContext.Provider value={true}>
+        {isBottom && (
+          <div
+            onPointerDown={
+              !forBaseDrawer
+                ? (e) => {
+                    if (!reduced && (closeOnBackdropClick || sortedSnaps.length > 1)) {
+                      dragControls.start(e);
+                    }
+                  }
+                : undefined
+            }
+            onDoubleClick={() => {
+              if (sortedSnaps.length > 1) {
+                commitSnapIdx((snapIdx + 1) % sortedSnaps.length);
+              }
+            }}
+            className="flex shrink-0 cursor-grab touch-none flex-col items-center gap-1.5 pt-2.5 pb-1 active:cursor-grabbing"
+          >
+            <span
+              aria-hidden="true"
+              className="h-1 w-9 rounded-full bg-[var(--tone-border-strong)]"
+            />
+            {sortedSnaps.length > 1 && (
+              <div
+                className="flex items-center gap-0.5"
+                role="group"
+                aria-label={isZh ? "抽屉高度档位" : "Sheet snap points"}
+              >
+                {sortedSnaps.map((snap, idx) => (
+                  <button
+                    key={snap}
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      commitSnapIdx(idx);
+                    }}
+                    aria-label={`${Math.round(snap * 100)}%`}
+                    aria-pressed={idx === snapIdx}
+                    className="tone-focus group inline-flex h-8 min-w-[32px] cursor-pointer items-center justify-center rounded-full"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={toneCn(
+                        "h-1.5 rounded-full transition-[width,background-color] duration-[var(--tone-dur-micro)]",
+                        idx === snapIdx
+                          ? "w-5 bg-[var(--tone-ink)]"
+                          : "w-1.5 bg-[var(--tone-border-strong)] group-hover:bg-[var(--tone-ink-muted)]"
+                      )}
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+        {hasHeader && (
+          <div
+            onPointerDown={
+              !forBaseDrawer && isBottom
+                ? (e) => {
+                    if (
+                      !reduced &&
+                      (closeOnBackdropClick || sortedSnaps.length > 1) &&
+                      !(e.target as HTMLElement).closest("button")
+                    ) {
+                      dragControls.start(e);
+                    }
+                  }
+                : undefined
+            }
+            className={toneCn(
+              "flex shrink-0 items-start justify-between gap-3 border-b border-[var(--tone-border)] px-5",
+              isBottom ? "cursor-grab touch-none pt-2 pb-3 active:cursor-grabbing" : "py-4"
+            )}
+          >
+            <div className="min-w-0 space-y-0.5">
+              {title &&
+                (forBaseDrawer ? (
+                  <BaseDrawer.Title
+                    id={titleId}
+                    className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em]"
+                  >
+                    {title}
+                  </BaseDrawer.Title>
+                ) : (
+                  <h2
+                    id={titleId}
+                    className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em]"
+                  >
+                    {title}
+                  </h2>
+                ))}
+              {subtitle &&
+                (forBaseDrawer ? (
+                  <BaseDrawer.Description
+                    id={subtitleId}
+                    className="text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]"
+                  >
+                    {subtitle}
+                  </BaseDrawer.Description>
+                ) : (
+                  <p
+                    id={subtitleId}
+                    className="text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]"
+                  >
+                    {subtitle}
+                  </p>
+                ))}
+            </div>
+            <ToneButton
+              variant="ghost"
+              size="icon-sm"
+              disabled={closeDisabled}
+              onClick={() => {
+                if (!closeDisabled) onClose();
+              }}
+              aria-label={isZh ? "关闭抽屉" : "Close drawer"}
+            >
+              <X size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            </ToneButton>
+          </div>
+        )}
+        <div
+          className={toneCn(
+            "tone-scrollbar tone-overscroll-contain min-h-0 flex-1 overflow-y-auto px-5 py-4",
+            isBottom &&
+              !footer &&
+              "pb-[max(16px,calc(var(--tone-safe-bottom)+var(--tone-keyboard-inset)))]"
+          )}
+        >
+          {children}
+        </div>
+        {footer && (
+          <div
+            className={toneCn(
+              "flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-[var(--tone-border)] px-5 pt-3",
+              isBottom
+                ? "pb-[max(16px,calc(var(--tone-safe-bottom)+var(--tone-keyboard-inset)))]"
+                : "pb-[calc(0.75rem+var(--tone-safe-bottom)+var(--tone-keyboard-inset))]"
+            )}
+          >
+            {footer}
+          </div>
+        )}
+      </ToneGlassSurfaceContext.Provider>
+    </div>
+  );
+
+  // Client viewport drawer powered by `@base-ui/react/drawer` with native swipe, snap points & focus management
+  if (useBaseDrawer) {
+    const swipeDirection = side === "left" ? "left" : side === "right" ? "right" : "down";
+    return (
+      <>
+        <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
+        <BaseDrawer.Root
+          open={open}
+          modal={false}
+          swipeDirection={swipeDirection}
+          disablePointerDismissal={!closeOnBackdropClick || closeDisabled}
+          snapPoints={sortedSnaps.length > 0 ? sortedSnaps : undefined}
+          snapPoint={activeSnapFraction}
+          onSnapPointChange={(nextSnap) => {
+            if (typeof nextSnap === "number") {
+              commitSnapIdx(resolveSnapIdx(nextSnap));
+            }
+          }}
+          onOpenChange={handleBaseOpenChange}
+        >
+          <BaseDrawer.Portal container={portal.container}>
+            <div
+              data-tone-portal-layer="true"
+              data-tone-glass-skip=""
+              {...portal.attrs}
+              className={portal.className || undefined}
+              style={{
+                display: "contents",
+                ...(portal.inlineVars as React.CSSProperties),
+              }}
+            >
+              <BaseDrawer.Backdrop
+                data-tone-glass-skip=""
+                onClick={closeOnBackdropClick && !closeDisabled ? onClose : undefined}
+                style={{
+                  backgroundColor: "var(--tone-scrim)",
+                  zIndex,
+                }}
+                className="tone-modal-scrim tone-popup-motion fixed inset-0"
+              />
+              <BaseDrawer.Viewport
+                data-tone-glass-skip=""
+                style={{
+                  fontFamily: "var(--tone-font-sans)",
+                  zIndex,
+                }}
+                className={`pointer-events-none fixed inset-0 flex antialiased ${layoutClass}`}
+              >
+                <BaseDrawer.Popup
+                  ref={panelRef}
+                  role={role}
+                  aria-modal="true"
+                  aria-labelledby={titleId}
+                  aria-label={titleId ? undefined : isZh ? "抽屉" : "Sheet"}
+                  aria-describedby={resolvedDescribedBy}
+                  data-tone-glass-skip=""
+                  data-tone-glass-host=""
+                  data-tone-glass-shadow="css"
+                  data-tone-glass-preset="dialog"
+                  data-tone-glass-surface="true"
+                  data-snap-point={
+                    activeSnapFraction !== undefined ? String(activeSnapFraction) : undefined
+                  }
+                  style={{
+                    zIndex,
+                    ...(isBottom && activeSnapFraction !== undefined
+                      ? { height: `${Math.round(activeSnapFraction * 100)}dvh` }
+                      : {}),
+                  }}
+                  className={toneCn(
+                    "tone-glass-floating pointer-events-auto relative flex flex-col overflow-visible text-[var(--tone-ink)] outline-none",
+                    panelShapeClass,
+                    className
+                  )}
+                >
+                  <BaseDrawer.Content className="flex min-h-0 flex-1 flex-col">
+                    {renderInnerContent(true)}
+                  </BaseDrawer.Content>
+                </BaseDrawer.Popup>
+              </BaseDrawer.Viewport>
+            </div>
+          </BaseDrawer.Portal>
+        </BaseDrawer.Root>
+      </>
+    );
+  }
+
+  // Contained / SSR inline fallback preserves semantic sheet markup and snap attributes cleanly
   const initialMotion = reduced
     ? { opacity: 0 }
     : isBottom
@@ -12974,24 +13077,6 @@ export function ToneSheet({
       : side === "left"
         ? { x: "-100%", transition: { duration: 0.22, ease: TONE_EASE_DRAWER } }
         : { x: "100%", transition: { duration: 0.22, ease: TONE_EASE_DRAWER } };
-
-  const layoutClass = isBottom
-    ? "items-end justify-center"
-    : side === "left"
-      ? "justify-start"
-      : "justify-end";
-
-  const panelShapeClass = isBottom
-    ? contained
-      ? "max-h-[86%] w-full rounded-t-[var(--tone-radius-xl)] border-t"
-      : sortedSnaps.length > 0
-        ? "max-h-[96dvh] w-full max-w-2xl rounded-t-[var(--tone-radius-xl)] border-t"
-        : "max-h-[85vh] w-full max-w-2xl rounded-t-[var(--tone-radius-xl)] border-t"
-    : side === "left"
-      ? "h-full w-full max-w-md border-r"
-      : "h-full w-full max-w-md border-l";
-
-  const hasHeader = Boolean(title || subtitle);
 
   const sheetLayer = (
     <AnimatePresence>
@@ -13048,38 +13133,6 @@ export function ToneSheet({
             dragConstraints={sortedSnaps.length > 1 ? { top: -240, bottom: 0 } : { top: 0 }}
             dragElastic={{ top: sortedSnaps.length > 1 ? 0.2 : 0.05, bottom: 0.45 }}
             dragSnapToOrigin
-            onDragEnd={(_, info) => {
-              if (!isBottom) return;
-              if (sortedSnaps.length > 0) {
-                const vh = typeof window !== "undefined" ? Math.max(320, window.innerHeight) : 800;
-                const currentFrac = activeSnapFraction ?? sortedSnaps[0]!;
-                const projectedDeltaY = info.offset.y + info.velocity.y * 0.16;
-                const dismissRequested =
-                  closeOnBackdropClick &&
-                  ((snapIdx === 0 && (info.offset.y > 90 || info.velocity.y > 420)) ||
-                    info.velocity.y > 950 ||
-                    currentFrac - projectedDeltaY / vh < sortedSnaps[0]! * 0.55);
-                if (dismissRequested) {
-                  onClose();
-                  return;
-                }
-                const targetFrac = currentFrac - projectedDeltaY / vh;
-                let bestIdx = snapIdx;
-                let bestDist = Infinity;
-                sortedSnaps.forEach((s, i) => {
-                  const d = Math.abs(s - targetFrac);
-                  if (d < bestDist) {
-                    bestDist = d;
-                    bestIdx = i;
-                  }
-                });
-                commitSnapIdx(bestIdx);
-                return;
-              }
-              if (closeOnBackdropClick && (info.offset.y > 90 || info.velocity.y > 400)) {
-                onClose();
-              }
-            }}
             onClick={(e) => e.stopPropagation()}
             className={toneCn(
               "tone-glass-floating relative flex flex-col overflow-visible text-[var(--tone-ink)] outline-none",
@@ -13087,169 +13140,7 @@ export function ToneSheet({
               className
             )}
           >
-            <div className="relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden rounded-[inherit]">
-              <ToneGlassSurfaceContext.Provider value={true}>
-                {isBottom && (
-                  <div
-                    onPointerDown={(e) => {
-                      if (!reduced && (closeOnBackdropClick || sortedSnaps.length > 1)) {
-                        dragControls.start(e);
-                      }
-                    }}
-                    onDoubleClick={() => {
-                      if (sortedSnaps.length > 1) {
-                        commitSnapIdx((snapIdx + 1) % sortedSnaps.length);
-                      }
-                    }}
-                    className="flex shrink-0 cursor-grab touch-none flex-col items-center gap-1.5 pt-2.5 pb-1 active:cursor-grabbing"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="h-1 w-9 rounded-full bg-[var(--tone-border-strong)]"
-                    />
-                    {sortedSnaps.length > 1 && (
-                      <div
-                        className="flex items-center gap-0.5"
-                        role="group"
-                        aria-label={isZh ? "抽屉高度档位" : "Sheet snap points"}
-                      >
-                        {sortedSnaps.map((snap, idx) => (
-                          <button
-                            key={snap}
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              commitSnapIdx(idx);
-                            }}
-                            aria-label={`${Math.round(snap * 100)}%`}
-                            aria-pressed={idx === snapIdx}
-                            className="tone-focus group inline-flex h-8 min-w-[32px] cursor-pointer items-center justify-center rounded-full"
-                          >
-                            <span
-                              aria-hidden="true"
-                              className={toneCn(
-                                "h-1.5 rounded-full transition-[width,background-color] duration-[var(--tone-dur-micro)]",
-                                idx === snapIdx
-                                  ? "w-5 bg-[var(--tone-ink)]"
-                                  : "w-1.5 bg-[var(--tone-border-strong)] group-hover:bg-[var(--tone-ink-muted)]"
-                              )}
-                            />
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-                {hasHeader && (
-                  <div
-                    onPointerDown={
-                      isBottom
-                        ? (e) => {
-                            if (
-                              !reduced &&
-                              (closeOnBackdropClick || sortedSnaps.length > 1) &&
-                              !(e.target as HTMLElement).closest("button")
-                            ) {
-                              dragControls.start(e);
-                            }
-                          }
-                        : undefined
-                    }
-                    className={toneCn(
-                      "flex shrink-0 items-start justify-between gap-3 border-b border-[var(--tone-border)] px-5",
-                      isBottom ? "cursor-grab touch-none pt-2 pb-3 active:cursor-grabbing" : "py-4"
-                    )}
-                  >
-                    <div className="min-w-0 space-y-0.5">
-                      {title && (
-                        <h2
-                          id={titleId}
-                          className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em]"
-                        >
-                          {title}
-                        </h2>
-                      )}
-                      {subtitle && (
-                        <p
-                          id={subtitleId}
-                          className="text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]"
-                        >
-                          {subtitle}
-                        </p>
-                      )}
-                    </div>
-                    <ToneButton
-                      variant="ghost"
-                      size="icon-sm"
-                      disabled={closeDisabled}
-                      onClick={() => {
-                        if (!closeDisabled) onClose();
-                      }}
-                      aria-label={isZh ? "关闭抽屉" : "Close drawer"}
-                    >
-                      <X size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                    </ToneButton>
-                  </div>
-                )}
-                <div
-                  ref={scrollBodyRef}
-                  onPointerDown={
-                    isBottom
-                      ? (e) => {
-                          bodyTouchStartYRef.current = e.clientY;
-                          bodyDragHandedOffRef.current = false;
-                        }
-                      : undefined
-                  }
-                  onPointerMove={
-                    isBottom
-                      ? (e) => {
-                          if (
-                            reduced ||
-                            bodyDragHandedOffRef.current ||
-                            bodyTouchStartYRef.current === null ||
-                            (!closeOnBackdropClick && sortedSnaps.length <= 1)
-                          ) {
-                            return;
-                          }
-                          const body = scrollBodyRef.current;
-                          const dy = e.clientY - bodyTouchStartYRef.current;
-                          if (body && body.scrollTop <= 0 && dy > 6) {
-                            bodyDragHandedOffRef.current = true;
-                            dragControls.start(e);
-                          }
-                        }
-                      : undefined
-                  }
-                  onPointerUp={() => {
-                    bodyTouchStartYRef.current = null;
-                    bodyDragHandedOffRef.current = false;
-                  }}
-                  onPointerCancel={() => {
-                    bodyTouchStartYRef.current = null;
-                    bodyDragHandedOffRef.current = false;
-                  }}
-                  className={toneCn(
-                    "tone-scrollbar tone-overscroll-contain min-h-0 flex-1 overflow-y-auto px-5 py-4",
-                    isBottom && !footer && "pb-[max(16px,var(--tone-safe-bottom))]"
-                  )}
-                >
-                  {children}
-                </div>
-                {footer && (
-                  <div
-                    className={toneCn(
-                      "flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-[var(--tone-border)] px-5 pt-3",
-                      isBottom
-                        ? "pb-[max(16px,var(--tone-safe-bottom))]"
-                        : "pb-[calc(0.75rem+var(--tone-safe-bottom))]"
-                    )}
-                  >
-                    {footer}
-                  </div>
-                )}
-              </ToneGlassSurfaceContext.Provider>
-            </div>
+            {renderInnerContent(false)}
           </motion.div>
         </motion.div>
       )}
@@ -13404,7 +13295,7 @@ export function ToneDialogBody({
     <div
       data-tone-dialog-body=""
       className={toneCn(
-        "tone-scrollbar max-h-[min(75vh,640px)] overflow-y-auto px-6 py-3",
+        "tone-scrollbar max-h-[min(calc(75dvh-var(--tone-keyboard-inset)),640px)] overflow-y-auto px-6 py-3",
         className
       )}
       {...rest}
@@ -13463,6 +13354,7 @@ export function ToneDialog({
   const isZh = locale === "zh";
   const isMobile = useToneIsMobile();
   const useSheet = role !== "alertdialog" && (forceMobileSheet || (mobileSheet && isMobile));
+  useToneVisualViewport({ enabled: open && !useSheet });
   const panelRef = React.useRef<HTMLDivElement | null>(null);
   const portal = useToneBasePortal();
   const dialogId = React.useId();
@@ -13653,7 +13545,7 @@ export function ToneDialog({
           (title ? (
             <div
               data-tone-dialog-body=""
-              className="tone-scrollbar max-h-[min(75vh,640px)] overflow-y-auto px-6 py-3"
+              className="tone-scrollbar max-h-[min(calc(75dvh-var(--tone-keyboard-inset)),640px)] overflow-y-auto px-6 py-3"
             >
               {children}
             </div>
@@ -13691,7 +13583,7 @@ export function ToneDialog({
               fontFamily: "var(--tone-font-sans)",
               zIndex,
             }}
-            className="tone-modal-scrim fixed inset-0 flex items-center justify-center p-4 antialiased"
+            className="tone-modal-scrim fixed inset-0 flex items-center justify-center p-4 pb-[max(1rem,calc(1rem+var(--tone-keyboard-inset)))] antialiased"
           >
             <div
               ref={panelRef}
@@ -13756,7 +13648,7 @@ export function ToneDialog({
                   fontFamily: "var(--tone-font-sans)",
                   zIndex,
                 }}
-                className="pointer-events-none fixed inset-0 flex items-center justify-center p-4 antialiased"
+                className="pointer-events-none fixed inset-0 flex items-center justify-center p-4 pb-[max(1rem,calc(1rem+var(--tone-keyboard-inset)))] antialiased"
               >
                 <AlertDialog.Popup
                   ref={panelRef}
@@ -14492,6 +14384,88 @@ export interface ToneComboboxProps {
   className?: string;
 }
 
+function VirtualizedComboboxItems({
+  items,
+  selectedValues,
+}: {
+  items: ReadonlyArray<ToneComboboxOption>;
+  selectedValues: ReadonlyArray<string>;
+}) {
+  const scrollRef = React.useRef<HTMLDivElement | null>(null);
+  // oxlint-disable-next-line react/incompatible-library
+  const virtualizer = useVirtualizer({
+    count: items.length,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: (i) => (items[i]?.description ? 48 : 34),
+    overscan: 8,
+  });
+
+  return (
+    <div ref={scrollRef} className="tone-scrollbar max-h-56 overflow-y-auto p-1">
+      <div
+        style={{
+          height: `${virtualizer.getTotalSize()}px`,
+          position: "relative",
+          width: "100%",
+        }}
+      >
+        {virtualizer.getVirtualItems().map((vRow) => {
+          const opt = items[vRow.index]!;
+          const active = selectedValues.includes(opt.value);
+          return (
+            <div
+              key={opt.value}
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                width: "100%",
+                transform: `translateY(${vRow.start}px)`,
+              }}
+            >
+              <BaseCombobox.Item
+                value={opt.value}
+                disabled={opt.disabled}
+                className={toneCn(
+                  "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-sm)] text-[var(--tone-ink)] transition-colors data-[highlighted]:bg-[var(--tone-bg-hover)]",
+                  opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
+                )}
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <span
+                    className={[
+                      "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors",
+                      active
+                        ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                        : "border-[var(--tone-border-strong)] bg-transparent",
+                    ].join(" ")}
+                  >
+                    {active && <Check size={10} strokeWidth={1.75} absoluteStrokeWidth />}
+                  </span>
+                  {opt.icon}
+                  <span className="min-w-0">
+                    <span className="block truncate">{opt.label}</span>
+                    {opt.description && (
+                      <span className="block truncate text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                        {opt.description}
+                      </span>
+                    )}
+                  </span>
+                </span>
+                {opt.count !== undefined && (
+                  <span className="tone-tabular text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                    {opt.count}
+                  </span>
+                )}
+              </BaseCombobox.Item>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProps>(
   function ToneCombobox(
     {
@@ -14532,6 +14506,8 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
     const locale = useToneLocale(localeProp);
     const isZh = locale === "zh";
     const fieldCtx = useToneFieldContext();
+    const triggerAnchorRef = React.useRef<HTMLDivElement | null>(null);
+    const portal = useToneBasePortal(triggerAnchorRef);
     const resolvedName = name ?? fieldCtx?.name;
     const formError = useToneFormError(resolvedName);
     const effectiveId = idProp ?? fieldCtx?.controlId;
@@ -14550,13 +14526,12 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
 
     const [open, setOpen] = React.useState(false);
     const [query, setQuery] = React.useState("");
-    const [activeIdx, setActiveIdx] = React.useState(0);
-    const triggerAnchorRef = React.useRef<HTMLDivElement | null>(null);
+    const [highlightedIdx, setHighlightedIdx] = React.useState<number>(0);
+    const lastNavDirRef = React.useRef<1 | -1>(1);
+    const searchInputRef = React.useRef<HTMLInputElement | null>(null);
     const triggerBtnRef = React.useRef<HTMLButtonElement | null>(null);
-    const optionRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
     const listboxId = React.useId();
     const errorId = React.useId();
-    const reduced = useReducedMotion();
     const isMobile = useToneIsMobile();
     const useSheet = forceMobileSheet || (isMobile && mobileSheet);
     const sheetTitle = mobileTitle ?? label ?? resolvedPlaceholder;
@@ -14592,21 +14567,13 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
       }
     }, []);
     const { zIndex } = useModalStack(open && !useSheet, closeAndRestoreFocus, "floating");
-    const {
-      floatingRef,
-      style: floatingStyle,
-      actualPlacement,
-    } = useFloatingPosition(triggerAnchorRef, open && !useSheet, {
-      placement: "bottom",
-      align: "start",
-      offset: 6,
-      matchWidth: resolvedMatchWidth,
-    });
 
     const selectedValues = React.useMemo(
       () => (Array.isArray(value) ? value : value ? [value] : []),
       [value]
     );
+
+    const optionByValue = React.useMemo(() => new Map(options.map((o) => [o.value, o])), [options]);
 
     const localFilter = shouldFilter ?? !onSearch;
     const filtered = React.useMemo(() => {
@@ -14622,15 +14589,18 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
     }, [options, query, localFilter]);
 
     const groupedFiltered = React.useMemo(() => {
-      const map = new Map<string, Array<{ opt: ToneComboboxOption; flatIdx: number }>>();
-      filtered.forEach((opt, flatIdx) => {
+      const map = new Map<string, ToneComboboxOption[]>();
+      for (const opt of filtered) {
         const g = opt.group ?? "";
         const list = map.get(g) ?? [];
-        list.push({ opt, flatIdx });
+        list.push(opt);
         map.set(g, list);
-      });
+      }
       return Array.from(map.entries());
     }, [filtered]);
+
+    const hasGroups = groupedFiltered.some(([g]) => g.length > 0);
+    const shouldVirtualize = !hasGroups && filtered.length > 60;
 
     const trimmedQuery = query.trim();
     const canCreate =
@@ -14647,29 +14617,21 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
       onSearch?.(next);
     };
 
-    React.useEffect(() => {
-      const firstEnabled = filtered.findIndex((o) => !o.disabled);
-      setActiveIdx(firstEnabled >= 0 ? firstEnabled : 0);
-    }, [query, open, filtered]);
-
-    React.useEffect(() => {
-      if (!open) {
-        setQuery("");
-        return;
-      }
-      if (useSheet) return;
-      const onOutside = (e: MouseEvent) => {
-        const target = e.target as Node;
-        if (triggerAnchorRef.current?.contains(target) || floatingRef.current?.contains(target)) {
-          return;
-        }
-        setOpen(false);
-      };
-      document.addEventListener("mousedown", onOutside);
-      return () => {
-        document.removeEventListener("mousedown", onOutside);
-      };
-    }, [open, useSheet, floatingRef]);
+    useIsomorphicLayoutEffect(() => {
+      if (!open || useSheet) return;
+      const current = filtered[highlightedIdx];
+      if (!current?.disabled) return;
+      if (!filtered.some((o) => !o.disabled)) return;
+      const inputEl = searchInputRef.current;
+      if (!inputEl) return;
+      inputEl.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: lastNavDirRef.current > 0 ? "ArrowDown" : "ArrowUp",
+          bubbles: true,
+          cancelable: true,
+        })
+      );
+    }, [open, useSheet, highlightedIdx, filtered]);
 
     const commitValue = (next: string | string[]) => {
       if (!isControlled) setUncontrolledValue(next);
@@ -14678,7 +14640,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
 
     const toggleVal = (val: string) => {
       if (effectiveDisabled) return;
-      const targetOpt = options.find((o) => o.value === val);
+      const targetOpt = optionByValue.get(val);
       if (targetOpt?.disabled) return;
       if (multiple) {
         const next = selectedValues.includes(val)
@@ -14687,8 +14649,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
         commitValue(next);
       } else {
         commitValue(val);
-        setOpen(false);
-        triggerBtnRef.current?.focus();
+        closeAndRestoreFocus();
       }
     };
 
@@ -14701,16 +14662,15 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
         }
       } else {
         commitValue(trimmedQuery);
-        setOpen(false);
-        triggerBtnRef.current?.focus();
+        closeAndRestoreFocus();
       }
       setQuery("");
     };
 
-    const selectedOptions = React.useMemo(() => {
-      const map = new Map(options.map((o) => [o.value, o]));
-      return selectedValues.map((v) => map.get(v) ?? { value: v, label: v });
-    }, [options, selectedValues]);
+    const selectedOptions = React.useMemo(
+      () => selectedValues.map((v) => optionByValue.get(v) ?? { value: v, label: v }),
+      [optionByValue, selectedValues]
+    );
 
     const visibleSelectedTags =
       multiple && maxVisibleTags > 0 && selectedOptions.length > maxVisibleTags
@@ -14721,124 +14681,61 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
         ? selectedOptions.slice(maxVisibleTags)
         : [];
 
-    const safeActiveIdx =
-      filtered.length > 0 && filtered[activeIdx] && !filtered[activeIdx]!.disabled
-        ? activeIdx
-        : filtered.findIndex((o) => !o.disabled);
-
-    React.useEffect(() => {
-      if (!open || useSheet || safeActiveIdx < 0) return;
-      const el = optionRefs.current[safeActiveIdx];
-      if (el && typeof el.scrollIntoView === "function") {
-        el.scrollIntoView({ block: "nearest" });
-      }
-    }, [open, useSheet, safeActiveIdx]);
-
-    const moveActive = (delta: 1 | -1) => {
-      if (filtered.length === 0) return;
-      let next = safeActiveIdx < 0 ? (delta > 0 ? -1 : 0) : safeActiveIdx;
-      for (let step = 0; step < filtered.length; step += 1) {
-        next = (next + delta + filtered.length) % filtered.length;
-        if (!filtered[next]?.disabled) {
-          setActiveIdx(next);
-          return;
-        }
-      }
-    };
-
-    const handleTriggerKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
-      if (effectiveDisabled) return;
-      if (!open && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
-        e.preventDefault();
-        setOpen(true);
-      }
-    };
-
-    const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-      if (isImeComposing(e)) return;
-      if (e.key === "ArrowDown" && filtered.length > 0) {
-        e.preventDefault();
-        moveActive(1);
-      } else if (e.key === "ArrowUp" && filtered.length > 0) {
-        e.preventDefault();
-        moveActive(-1);
-      } else if (e.key === "Home" && filtered.length > 0) {
-        e.preventDefault();
-        const first = filtered.findIndex((o) => !o.disabled);
-        if (first >= 0) setActiveIdx(first);
-      } else if (e.key === "End" && filtered.length > 0) {
-        e.preventDefault();
-        for (let i = filtered.length - 1; i >= 0; i -= 1) {
-          if (!filtered[i]?.disabled) {
-            setActiveIdx(i);
-            break;
+    const handleBaseOpenChange = React.useCallback(
+      (nextOpen: boolean, details: { reason: string }) => {
+        setOpen(nextOpen);
+        if (!nextOpen) {
+          setQuery("");
+          if (details.reason === "escape-key" || details.reason === "item-press") {
+            if (typeof window !== "undefined") {
+              window.requestAnimationFrame(() => {
+                triggerBtnRef.current?.focus();
+              });
+            }
           }
         }
-      } else if (e.key === "Enter") {
-        e.preventDefault();
-        if (safeActiveIdx >= 0 && filtered[safeActiveIdx] && !filtered[safeActiveIdx]!.disabled) {
-          toggleVal(filtered[safeActiveIdx]!.value);
-        } else if (canCreate) {
-          handleCreate();
-        }
-      } else if (e.key === "Escape") {
-        e.preventDefault();
-        closeAndRestoreFocus();
-      }
-    };
+      },
+      []
+    );
 
-    return (
-      <div
-        ref={triggerAnchorRef}
-        className={toneCn(
-          "relative inline-flex min-w-0 flex-col align-top",
-          errorMessage && "space-y-1",
-          className
-        )}
-      >
-        {resolvedName &&
-          (multiple ? (
-            selectedValues.map((v) => (
-              <input
-                key={v}
-                type="hidden"
-                name={resolvedName}
-                value={v}
-                disabled={effectiveDisabled}
-              />
-            ))
-          ) : (
-            <input
-              type="hidden"
-              name={resolvedName}
-              value={selectedValues[0] ?? ""}
-              disabled={effectiveDisabled}
-              required={effectiveRequired}
-            />
-          ))}
-        {triggerVariant === "dashed" ? (
-          <button
-            ref={mergeRefs(triggerBtnRef, forwardedRef)}
-            id={effectiveId}
-            type="button"
-            role="combobox"
-            disabled={effectiveDisabled}
-            aria-expanded={open}
-            aria-haspopup="listbox"
-            aria-invalid={hasError ? true : ariaInvalidProp}
-            aria-describedby={describedBy}
-            aria-labelledby={resolvedLabelledBy}
-            aria-required={effectiveRequired || ariaRequiredProp || undefined}
-            onKeyDown={handleTriggerKeyDown}
-            onClick={() => {
-              if (!effectiveDisabled) setOpen((v) => !v);
-            }}
-            className={toneCn(
-              "tone-pressable tone-focus inline-flex h-[var(--tone-control-h-sm)] items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-dashed border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
-              hasError && "border-[var(--tone-danger)]",
-              effectiveDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
-            )}
-          >
+    const handleBaseValueChange = React.useCallback(
+      (nextVal: string | string[] | null) => {
+        if (effectiveDisabled) return;
+        if (multiple) {
+          const arr = Array.isArray(nextVal) ? nextVal : nextVal ? [nextVal] : [];
+          commitValue(arr);
+        } else {
+          const single = typeof nextVal === "string" ? nextVal : "";
+          commitValue(single);
+          closeAndRestoreFocus();
+        }
+      },
+      [effectiveDisabled, multiple, closeAndRestoreFocus]
+    );
+
+    const renderTriggerInner = (isBaseTrigger: boolean) => {
+      const commonTriggerProps = {
+        ref: mergeRefs(triggerBtnRef, forwardedRef),
+        id: effectiveId,
+        type: "button" as const,
+        role: "combobox" as const,
+        disabled: effectiveDisabled,
+        "aria-expanded": open,
+        "aria-haspopup": "listbox" as const,
+        "aria-invalid": hasError ? true : ariaInvalidProp,
+        "aria-describedby": describedBy,
+        "aria-labelledby": resolvedLabelledBy,
+        "aria-required": effectiveRequired || ariaRequiredProp || undefined,
+      };
+
+      if (triggerVariant === "dashed") {
+        const dashedClass = toneCn(
+          "tone-pressable tone-focus inline-flex h-[var(--tone-control-h-sm)] items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-dashed border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
+          hasError && "border-[var(--tone-danger)]",
+          effectiveDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
+        );
+        const dashedContent = (
+          <>
             <Plus
               size={13}
               strokeWidth={TONE_ICON_STROKE}
@@ -14867,95 +14764,157 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                 )}
               </>
             )}
-          </button>
-        ) : (
-          <div
-            style={{ minHeight: "var(--tone-control-h-md)" }}
-            className={toneCn(
-              "flex w-full flex-wrap items-center justify-between gap-1.5 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] px-2.5 py-1 text-left text-[length:var(--tone-text-caption)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-focus)]",
-              hasError
-                ? "border-[var(--tone-danger)]"
-                : "border-[var(--tone-border-control)] hover:border-[var(--tone-border-hover)]",
-              effectiveDisabled && "opacity-50"
-            )}
+          </>
+        );
+        if (isBaseTrigger) {
+          return (
+            <BaseCombobox.Trigger {...commonTriggerProps} className={dashedClass}>
+              {dashedContent}
+            </BaseCombobox.Trigger>
+          );
+        }
+        return (
+          <button
+            {...commonTriggerProps}
+            onClick={() => {
+              if (!effectiveDisabled) setOpen((v) => !v);
+            }}
+            className={dashedClass}
           >
-            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
-              {multiple &&
-                visibleSelectedTags.map((opt) => (
-                  <span
-                    key={opt.value}
-                    className="inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]"
-                  >
-                    <span>{opt.label}</span>
-                    <button
-                      type="button"
-                      disabled={effectiveDisabled}
-                      aria-label={isZh ? `移除 ${opt.label}` : `Remove ${opt.label}`}
-                      onClick={() => toggleVal(opt.value)}
-                      className="tone-focus tone-touch-target inline-flex cursor-pointer items-center justify-center rounded text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-                    >
-                      <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                    </button>
-                  </span>
-                ))}
-              {multiple && hiddenSelectedTags.length > 0 && (
+            {dashedContent}
+          </button>
+        );
+      }
+
+      const inputTriggerAriaLabel =
+        label ?? (resolvedLabelledBy || fieldCtx?.hasLabel ? undefined : resolvedPlaceholder);
+      const inputBtnClass = toneCn(
+        "tone-focus flex min-w-[64px] flex-1 items-center justify-between gap-1.5 rounded-[var(--tone-radius-sm)] py-0.5 text-left",
+        effectiveDisabled ? "cursor-not-allowed" : "cursor-pointer"
+      );
+      const inputBtnContent = (
+        <>
+          {selectedOptions.length === 0 ? (
+            <span className="truncate px-0.5 text-[var(--tone-ink-faint)]">
+              {resolvedPlaceholder}
+            </span>
+          ) : multiple ? (
+            <span className="sr-only">{label ?? resolvedPlaceholder}</span>
+          ) : (
+            <span className="truncate px-0.5 text-[var(--tone-ink)]">
+              {selectedOptions[0]?.label}
+            </span>
+          )}
+          <ChevronDown
+            size={14}
+            strokeWidth={TONE_ICON_STROKE}
+            absoluteStrokeWidth
+            className={`ml-auto shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ${
+              open ? "rotate-180" : ""
+            }`}
+          />
+        </>
+      );
+
+      return (
+        <div
+          style={{ minHeight: "var(--tone-control-h-md)" }}
+          className={toneCn(
+            "flex w-full flex-wrap items-center justify-between gap-1.5 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] px-2.5 py-1 text-left text-[length:var(--tone-text-caption)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-focus)]",
+            hasError
+              ? "border-[var(--tone-danger)]"
+              : "border-[var(--tone-border-control)] hover:border-[var(--tone-border-hover)]",
+            effectiveDisabled && "opacity-50"
+          )}
+        >
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
+            {multiple &&
+              visibleSelectedTags.map((opt) => (
                 <span
-                  title={hiddenSelectedTags.map((o) => o.label).join(", ")}
-                  className="tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]"
+                  key={opt.value}
+                  className="inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]"
                 >
-                  +{hiddenSelectedTags.length}
+                  <span>{opt.label}</span>
+                  <button
+                    type="button"
+                    disabled={effectiveDisabled}
+                    aria-label={isZh ? `移除 ${opt.label}` : `Remove ${opt.label}`}
+                    onClick={() => toggleVal(opt.value)}
+                    className="tone-focus tone-touch-target inline-flex cursor-pointer items-center justify-center rounded text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                  >
+                    <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  </button>
                 </span>
-              )}
+              ))}
+            {multiple && hiddenSelectedTags.length > 0 && (
+              <span
+                title={hiddenSelectedTags.map((o) => o.label).join(", ")}
+                className="tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]"
+              >
+                +{hiddenSelectedTags.length}
+              </span>
+            )}
+            {isBaseTrigger ? (
+              <BaseCombobox.Trigger
+                {...commonTriggerProps}
+                aria-label={inputTriggerAriaLabel}
+                className={inputBtnClass}
+              >
+                {inputBtnContent}
+              </BaseCombobox.Trigger>
+            ) : (
               <button
-                ref={mergeRefs(triggerBtnRef, forwardedRef)}
-                id={effectiveId}
-                type="button"
-                role="combobox"
-                disabled={effectiveDisabled}
-                aria-expanded={open}
-                aria-haspopup="listbox"
-                aria-label={
-                  label ??
-                  (resolvedLabelledBy || fieldCtx?.hasLabel ? undefined : resolvedPlaceholder)
-                }
-                aria-labelledby={resolvedLabelledBy}
-                aria-describedby={describedBy}
-                aria-invalid={hasError ? true : ariaInvalidProp}
-                aria-required={effectiveRequired || ariaRequiredProp || undefined}
-                onKeyDown={handleTriggerKeyDown}
+                {...commonTriggerProps}
+                aria-label={inputTriggerAriaLabel}
                 onClick={() => {
                   if (!effectiveDisabled) setOpen((v) => !v);
                 }}
-                className={toneCn(
-                  "tone-focus flex min-w-[64px] flex-1 items-center justify-between gap-1.5 rounded-[var(--tone-radius-sm)] py-0.5 text-left",
-                  effectiveDisabled ? "cursor-not-allowed" : "cursor-pointer"
-                )}
+                className={inputBtnClass}
               >
-                {selectedOptions.length === 0 ? (
-                  <span className="truncate px-0.5 text-[var(--tone-ink-faint)]">
-                    {resolvedPlaceholder}
-                  </span>
-                ) : multiple ? (
-                  <span className="sr-only">{label ?? resolvedPlaceholder}</span>
-                ) : (
-                  <span className="truncate px-0.5 text-[var(--tone-ink)]">
-                    {selectedOptions[0]?.label}
-                  </span>
-                )}
-                <ChevronDown
-                  size={14}
-                  strokeWidth={TONE_ICON_STROKE}
-                  absoluteStrokeWidth
-                  className={`ml-auto shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ${
-                    open ? "rotate-180" : ""
-                  }`}
-                />
+                {inputBtnContent}
               </button>
-            </div>
+            )}
           </div>
-        )}
+        </div>
+      );
+    };
 
-        {useSheet ? (
+    const hiddenInputs = resolvedName && (
+      <>
+        {multiple ? (
+          selectedValues.map((v) => (
+            <input
+              key={v}
+              type="hidden"
+              name={resolvedName}
+              value={v}
+              disabled={effectiveDisabled}
+            />
+          ))
+        ) : (
+          <input
+            type="hidden"
+            name={resolvedName}
+            value={selectedValues[0] ?? ""}
+            disabled={effectiveDisabled}
+            required={effectiveRequired}
+          />
+        )}
+      </>
+    );
+
+    if (useSheet) {
+      return (
+        <div
+          ref={triggerAnchorRef}
+          className={toneCn(
+            "relative inline-flex min-w-0 flex-col align-top",
+            errorMessage && "space-y-1",
+            className
+          )}
+        >
+          {hiddenInputs}
+          {renderTriggerInner(false)}
           <ToneSheet
             open={open}
             onClose={closeMenu}
@@ -14979,12 +14938,15 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                   aria-label={resolvedSearchPlaceholder}
                   value={query}
                   onChange={(e) => handleQueryInput(e.target.value)}
-                  onKeyDown={handleSearchKeyDown}
+                  onKeyDown={(e) => {
+                    if (isImeComposing(e)) return;
+                    if (e.key === "Enter" && canCreate) {
+                      e.preventDefault();
+                      handleCreate();
+                    }
+                  }}
                   placeholder={resolvedSearchPlaceholder}
                   aria-controls={listboxId}
-                  aria-activedescendant={
-                    safeActiveIdx >= 0 ? `${listboxId}-opt-${safeActiveIdx}` : undefined
-                  }
                   className="w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-sm)]"
                 />
                 {loading && (
@@ -15018,12 +14980,11 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                           {groupName}
                         </div>
                       )}
-                      {entries.map(({ opt, flatIdx }) => {
+                      {entries.map((opt) => {
                         const active = selectedValues.includes(opt.value);
                         return (
                           <button
                             key={opt.value}
-                            id={`${listboxId}-opt-${flatIdx}`}
                             type="button"
                             role="option"
                             disabled={opt.disabled}
@@ -15101,142 +15062,160 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
               )}
             </div>
           </ToneSheet>
-        ) : (
-          <TonePortal anchorRef={triggerAnchorRef}>
-            <AnimatePresence>
-              {open && (
-                <div
-                  ref={floatingRef}
+          {errorMessage && !fieldCtx?.errorMessage && (
+            <p
+              id={errorId}
+              role="alert"
+              className="flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
+            >
+              <AlertCircle size={12} strokeWidth={1.5} absoluteStrokeWidth className="shrink-0" />
+              <span>{errorMessage}</span>
+            </p>
+          )}
+        </div>
+      );
+    }
+
+    const baseValue = multiple ? selectedValues : (selectedValues[0] ?? null);
+
+    return (
+      <div
+        ref={triggerAnchorRef}
+        className={toneCn(
+          "relative inline-flex min-w-0 flex-col align-top",
+          errorMessage && "space-y-1",
+          className
+        )}
+      >
+        <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
+        {hiddenInputs}
+        <BaseCombobox.Root
+          items={filtered.map((o) => o.value)}
+          multiple={multiple as never}
+          value={baseValue as never}
+          onValueChange={handleBaseValueChange as never}
+          open={open}
+          onOpenChange={handleBaseOpenChange}
+          inputValue={query}
+          onInputValueChange={(nextQuery) => handleQueryInput(nextQuery)}
+          onItemHighlighted={(_val, details) => {
+            if (typeof details.index === "number" && details.index >= 0) {
+              setHighlightedIdx(details.index);
+            }
+          }}
+          filter={null}
+          autoHighlight={"always" as unknown as boolean}
+          disabled={effectiveDisabled}
+          itemToStringLabel={(val) => optionByValue.get(String(val))?.label ?? String(val)}
+        >
+          {renderTriggerInner(true)}
+          <BaseCombobox.Portal container={portal.container}>
+            <div
+              data-tone-portal-layer="true"
+              data-tone-glass-skip=""
+              {...portal.attrs}
+              className={portal.className || undefined}
+              style={{
+                display: "contents",
+                ...(portal.inlineVars as React.CSSProperties),
+              }}
+            >
+              <BaseCombobox.Positioner
+                anchor={triggerAnchorRef}
+                side="bottom"
+                align="start"
+                sideOffset={6}
+                collisionPadding={8}
+                style={{ zIndex }}
+                className="outline-none"
+              >
+                <BaseCombobox.Popup
+                  finalFocus={triggerBtnRef}
                   data-tone-glass-skip=""
-                  style={{ ...floatingStyle, zIndex }}
-                  onBlur={(e) => {
-                    const nextTarget = e.relatedTarget as Node | null;
-                    if (
-                      nextTarget &&
-                      (floatingRef.current?.contains(nextTarget) ||
-                        triggerAnchorRef.current?.contains(nextTarget))
-                    ) {
-                      return;
-                    }
-                    setOpen(false);
+                  data-tone-glass-host=""
+                  data-tone-glass-shadow="css"
+                  data-tone-glass-preset="dialog"
+                  data-tone-glass-surface="true"
+                  style={{
+                    fontFamily: "var(--tone-font-sans)",
+                    minWidth: resolvedMatchWidth
+                      ? "max(var(--anchor-width, 228px), 228px)"
+                      : "228px",
                   }}
+                  className="tone-glass-floating tone-popup-motion relative max-w-[calc(100vw-16px)] overflow-visible rounded-[var(--tone-radius-lg)] border outline-none"
                 >
-                  <motion.div
-                    data-side={actualPlacement}
-                    data-tone-glass-skip=""
-                    data-tone-glass-host=""
-                    data-tone-glass-shadow="css"
-                    data-tone-glass-preset="dialog"
-                    data-tone-glass-surface="true"
-                    initial={
-                      reduced
-                        ? { opacity: 0 }
-                        : {
-                            opacity: 0,
-                            scale: 0.96,
-                            y: actualPlacement === "top" ? 6 : -6,
-                          }
-                    }
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={
-                      reduced
-                        ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
-                        : {
-                            opacity: 0,
-                            scale: 0.97,
-                            y: actualPlacement === "top" ? 4 : -4,
-                            transition: { duration: 0.12, ease: TONE_EASE_OUT },
-                          }
-                    }
-                    transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
-                    style={{
-                      fontFamily: "var(--tone-font-sans)",
-                      transformOrigin: actualPlacement === "top" ? "bottom left" : "top left",
-                    }}
-                    className="tone-glass-floating relative min-w-[228px] overflow-visible rounded-[var(--tone-radius-lg)] border"
-                  >
-                    <div className="relative z-10 overflow-hidden rounded-[inherit]">
-                      <ToneGlassSurfaceContext.Provider value={true}>
-                        <div className="flex items-center gap-2 border-b border-[var(--tone-border)] px-2.5 py-2">
-                          <Search
+                  <div className="relative z-10 overflow-hidden rounded-[inherit]">
+                    <ToneGlassSurfaceContext.Provider value={true}>
+                      <div className="flex items-center gap-2 border-b border-[var(--tone-border)] px-2.5 py-2">
+                        <Search
+                          size={13}
+                          strokeWidth={TONE_ICON_STROKE}
+                          absoluteStrokeWidth
+                          className="shrink-0 text-[var(--tone-ink-faint)]"
+                        />
+                        <BaseCombobox.Input
+                          ref={searchInputRef}
+                          aria-label={resolvedSearchPlaceholder}
+                          placeholder={resolvedSearchPlaceholder}
+                          onKeyDown={(e) => {
+                            if (isImeComposing(e)) return;
+                            if (e.key === "ArrowDown") {
+                              lastNavDirRef.current = 1;
+                            } else if (e.key === "ArrowUp") {
+                              lastNavDirRef.current = -1;
+                            }
+                            if (e.key === "Enter" && filtered.length === 0 && canCreate) {
+                              e.preventDefault();
+                              handleCreate();
+                            }
+                          }}
+                          className="w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-sm)]"
+                        />
+                        {loading && (
+                          <Loader2
                             size={13}
                             strokeWidth={TONE_ICON_STROKE}
                             absoluteStrokeWidth
-                            className="shrink-0 text-[var(--tone-ink-faint)]"
+                            className="tone-spinner shrink-0 text-[var(--tone-ink-faint)]"
                           />
-                          <input
-                            type="text"
-                            role="combobox"
-                            aria-expanded={open}
-                            aria-autocomplete="list"
-                            aria-label={resolvedSearchPlaceholder}
-                            value={query}
-                            onChange={(e) => handleQueryInput(e.target.value)}
-                            onKeyDown={handleSearchKeyDown}
-                            placeholder={resolvedSearchPlaceholder}
-                            autoFocus
-                            aria-controls={listboxId}
-                            aria-activedescendant={
-                              safeActiveIdx >= 0 ? `${listboxId}-opt-${safeActiveIdx}` : undefined
-                            }
-                            className="w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-sm)]"
+                        )}
+                      </div>
+                      <BaseCombobox.List
+                        id={listboxId}
+                        aria-multiselectable={multiple || undefined}
+                        className={
+                          shouldVirtualize ? "" : "tone-scrollbar max-h-56 overflow-y-auto p-1"
+                        }
+                      >
+                        {loading && filtered.length === 0 ? (
+                          <div className="py-5 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                            {isZh ? "搜索中..." : "Searching..."}
+                          </div>
+                        ) : filtered.length === 0 && !canCreate ? (
+                          <BaseCombobox.Empty className="py-5 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                            {resolvedEmptyLabel}
+                          </BaseCombobox.Empty>
+                        ) : shouldVirtualize ? (
+                          <VirtualizedComboboxItems
+                            items={filtered}
+                            selectedValues={selectedValues}
                           />
-                          {loading && (
-                            <Loader2
-                              size={13}
-                              strokeWidth={TONE_ICON_STROKE}
-                              absoluteStrokeWidth
-                              className="tone-spinner shrink-0 text-[var(--tone-ink-faint)]"
-                            />
-                          )}
-                        </div>
-                        <div
-                          id={listboxId}
-                          role="listbox"
-                          aria-multiselectable={multiple || undefined}
-                          className="tone-scrollbar max-h-56 overflow-y-auto p-1"
-                        >
-                          {loading && filtered.length === 0 ? (
-                            <div className="py-5 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
-                              {isZh ? "搜索中..." : "Searching..."}
-                            </div>
-                          ) : filtered.length === 0 && !canCreate ? (
-                            <div className="py-5 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
-                              {resolvedEmptyLabel}
-                            </div>
-                          ) : (
-                            groupedFiltered.map(([groupName, entries]) => (
-                              <div key={groupName || "__default"} className="mb-1 last:mb-0">
-                                {groupName && (
-                                  <div className="px-2 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]">
-                                    {groupName}
-                                  </div>
-                                )}
-                                {entries.map(({ opt, flatIdx }) => {
+                        ) : (
+                          groupedFiltered.map(([groupName, entries]) =>
+                            groupName ? (
+                              <BaseCombobox.Group key={groupName} className="mb-1 last:mb-0">
+                                <BaseCombobox.GroupLabel className="px-2 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]">
+                                  {groupName}
+                                </BaseCombobox.GroupLabel>
+                                {entries.map((opt) => {
                                   const active = selectedValues.includes(opt.value);
-                                  const highlighted = flatIdx === safeActiveIdx;
                                   return (
-                                    <button
+                                    <BaseCombobox.Item
                                       key={opt.value}
-                                      ref={(el) => {
-                                        optionRefs.current[flatIdx] = el;
-                                      }}
-                                      id={`${listboxId}-opt-${flatIdx}`}
-                                      type="button"
-                                      role="option"
-                                      tabIndex={-1}
+                                      value={opt.value}
                                       disabled={opt.disabled}
-                                      aria-selected={active}
-                                      onMouseDown={(e) => e.preventDefault()}
-                                      onMouseEnter={() => {
-                                        if (!opt.disabled) setActiveIdx(flatIdx);
-                                      }}
-                                      onClick={() => toggleVal(opt.value)}
                                       className={toneCn(
-                                        "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-sm)] text-[var(--tone-ink)] transition-colors",
-                                        highlighted
-                                          ? "bg-[var(--tone-bg-hover)]"
-                                          : "hover:bg-[var(--tone-bg-hover)]",
+                                        "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-sm)] text-[var(--tone-ink)] transition-colors data-[highlighted]:bg-[var(--tone-bg-hover)]",
                                         opt.disabled
                                           ? "cursor-not-allowed opacity-45"
                                           : "cursor-pointer"
@@ -15274,53 +15253,101 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                                           {opt.count}
                                         </span>
                                       )}
-                                    </button>
+                                    </BaseCombobox.Item>
+                                  );
+                                })}
+                              </BaseCombobox.Group>
+                            ) : (
+                              <div key="__default" className="mb-1 last:mb-0">
+                                {entries.map((opt) => {
+                                  const active = selectedValues.includes(opt.value);
+                                  return (
+                                    <BaseCombobox.Item
+                                      key={opt.value}
+                                      value={opt.value}
+                                      disabled={opt.disabled}
+                                      className={toneCn(
+                                        "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-sm)] text-[var(--tone-ink)] transition-colors data-[highlighted]:bg-[var(--tone-bg-hover)]",
+                                        opt.disabled
+                                          ? "cursor-not-allowed opacity-45"
+                                          : "cursor-pointer"
+                                      )}
+                                    >
+                                      <span className="flex min-w-0 items-center gap-2">
+                                        <span
+                                          className={[
+                                            "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors",
+                                            active
+                                              ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                                              : "border-[var(--tone-border-strong)] bg-transparent",
+                                          ].join(" ")}
+                                        >
+                                          {active && (
+                                            <Check
+                                              size={10}
+                                              strokeWidth={1.75}
+                                              absoluteStrokeWidth
+                                            />
+                                          )}
+                                        </span>
+                                        {opt.icon}
+                                        <span className="min-w-0">
+                                          <span className="block truncate">{opt.label}</span>
+                                          {opt.description && (
+                                            <span className="block truncate text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                                              {opt.description}
+                                            </span>
+                                          )}
+                                        </span>
+                                      </span>
+                                      {opt.count !== undefined && (
+                                        <span className="tone-tabular text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                                          {opt.count}
+                                        </span>
+                                      )}
+                                    </BaseCombobox.Item>
                                   );
                                 })}
                               </div>
-                            ))
-                          )}
-                        </div>
-                        {canCreate && (
-                          <div className="border-t border-[var(--tone-border)] p-1">
-                            <button
-                              type="button"
-                              onClick={handleCreate}
-                              className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-accent-ink)] hover:bg-[var(--tone-bg-hover)]"
-                            >
-                              <span className="inline-flex min-w-0 items-center gap-1.5">
-                                <Plus
-                                  size={13}
-                                  strokeWidth={TONE_ICON_STROKE}
-                                  absoluteStrokeWidth
-                                />
-                                <span className="truncate">
-                                  {isZh ? `创建 "${trimmedQuery}"` : `Create "${trimmedQuery}"`}
-                                </span>
+                            )
+                          )
+                        )}
+                      </BaseCombobox.List>
+                      {canCreate && (
+                        <div className="border-t border-[var(--tone-border)] p-1">
+                          <button
+                            type="button"
+                            onClick={handleCreate}
+                            className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-accent-ink)] hover:bg-[var(--tone-bg-hover)]"
+                          >
+                            <span className="inline-flex min-w-0 items-center gap-1.5">
+                              <Plus size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                              <span className="truncate">
+                                {isZh ? `创建 "${trimmedQuery}"` : `Create "${trimmedQuery}"`}
                               </span>
-                              <ToneKbd>↵</ToneKbd>
-                            </button>
-                          </div>
-                        )}
-                        {multiple && selectedValues.length > 0 && (
-                          <div className="border-t border-[var(--tone-border)] p-1">
-                            <button
-                              type="button"
-                              onClick={() => commitValue([])}
-                              className="tone-focus w-full cursor-pointer rounded-[var(--tone-radius-sm)] py-1 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                            >
-                              {isZh ? "清除" : "Clear"}
-                            </button>
-                          </div>
-                        )}
-                      </ToneGlassSurfaceContext.Provider>
-                    </div>
-                  </motion.div>
-                </div>
-              )}
-            </AnimatePresence>
-          </TonePortal>
-        )}
+                            </span>
+                            <ToneKbd>↵</ToneKbd>
+                          </button>
+                        </div>
+                      )}
+                      {multiple && selectedValues.length > 0 && (
+                        <div className="border-t border-[var(--tone-border)] p-1">
+                          <button
+                            type="button"
+                            onClick={() => commitValue([])}
+                            className="tone-focus w-full cursor-pointer rounded-[var(--tone-radius-sm)] py-1 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                          >
+                            {isZh ? "清除" : "Clear"}
+                          </button>
+                        </div>
+                      )}
+                    </ToneGlassSurfaceContext.Provider>
+                  </div>
+                </BaseCombobox.Popup>
+              </BaseCombobox.Positioner>
+            </div>
+          </BaseCombobox.Portal>
+        </BaseCombobox.Root>
         {errorMessage && !fieldCtx?.errorMessage && (
           <p
             id={errorId}
@@ -16036,7 +16063,7 @@ export function renderToneBaseMenuItems(
                   data-tone-glass-preset="dialog"
                   data-tone-glass-surface="true"
                   style={{ fontFamily: "var(--tone-font-sans)" }}
-                  className="tone-glass-floating tone-popup-motion relative min-w-[184px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 outline-none"
+                  className="tone-glass-floating tone-popup-motion relative max-w-[calc(100vw-16px)] min-w-[184px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 outline-none"
                 >
                   <div className="relative z-10">
                     <ToneGlassSurfaceContext.Provider value={true}>
@@ -16211,7 +16238,7 @@ export function ToneDropdownMenu({
                 data-tone-glass-preset="dialog"
                 data-tone-glass-surface="true"
                 style={{ fontFamily: "var(--tone-font-sans)" }}
-                className="tone-glass-floating tone-popup-motion relative min-w-[192px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 outline-none"
+                className="tone-glass-floating tone-popup-motion relative max-w-[calc(100vw-16px)] min-w-[192px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 outline-none"
               >
                 <div className="relative z-10">
                   <ToneGlassSurfaceContext.Provider value={true}>
@@ -16336,7 +16363,7 @@ export function ToneContextMenu({
               data-tone-glass-preset="dialog"
               data-tone-glass-surface="true"
               style={{ fontFamily: "var(--tone-font-sans)" }}
-              className="tone-glass-floating tone-popup-motion relative min-w-[192px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 outline-none"
+              className="tone-glass-floating tone-popup-motion relative max-w-[calc(100vw-16px)] min-w-[192px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 outline-none"
             >
               <div className="relative z-10">
                 <ToneGlassSurfaceContext.Provider value={true}>
@@ -16396,7 +16423,7 @@ export const ToneMenubar = React.forwardRef<HTMLDivElement, ToneMenubarProps>(fu
 
   return (
     <LayoutGroup id={menubarId}>
-      <div ref={ref} className={toneCn("inline-flex", className)}>
+      <div ref={ref} className={toneCn("inline-flex max-w-full min-w-0", className)}>
         <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
         <BaseMenubar
           disabled={disabled}
@@ -16404,7 +16431,7 @@ export const ToneMenubar = React.forwardRef<HTMLDivElement, ToneMenubarProps>(fu
           aria-label={resolvedAriaLabel}
           onMouseLeave={() => setHoveredId(null)}
           style={{ fontFamily: "var(--tone-font-sans)" }}
-          className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1"
+          className="tone-no-scrollbar inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1"
         >
           {menus.map((menu) => {
             const isItemDisabled = Boolean(disabled || menu.disabled);
@@ -16417,7 +16444,7 @@ export const ToneMenubar = React.forwardRef<HTMLDivElement, ToneMenubarProps>(fu
                     if (!isItemDisabled) setHoveredId(menu.id);
                   }}
                   className={toneCn(
-                    "tone-pressable tone-focus relative inline-flex h-[calc(var(--tone-control-h-md)-8px)] items-center rounded-[var(--tone-radius-sm)] px-2.5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)] data-[popup-open]:bg-[var(--tone-bg-selected)] data-[popup-open]:text-[var(--tone-ink)] select-none",
+                    "tone-pressable tone-focus relative inline-flex h-[calc(var(--tone-control-h-md)-8px)] shrink-0 items-center rounded-[var(--tone-radius-sm)] px-2.5 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)] data-[popup-open]:bg-[var(--tone-bg-selected)] data-[popup-open]:text-[var(--tone-ink)] select-none",
                     isItemDisabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                   )}
                 >
@@ -16458,7 +16485,7 @@ export const ToneMenubar = React.forwardRef<HTMLDivElement, ToneMenubarProps>(fu
                         data-tone-glass-preset="dialog"
                         data-tone-glass-surface="true"
                         style={{ fontFamily: "var(--tone-font-sans)" }}
-                        className="tone-glass-floating tone-popup-motion relative min-w-[192px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 outline-none"
+                        className="tone-glass-floating tone-popup-motion relative max-w-[calc(100vw-16px)] min-w-[192px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 outline-none"
                       >
                         <div className="relative z-10">
                           <ToneGlassSurfaceContext.Provider value={true}>
@@ -16713,6 +16740,11 @@ export interface ToneCommandItem {
   onSelect?: () => void;
 }
 
+const commandFuzzy = new uFuzzy({
+  intraMode: 1,
+  unicode: true,
+});
+
 function renderCommandLabelMatch(label: string, query: string): React.ReactNode {
   const q = query.trim();
   if (!q) return label;
@@ -16760,18 +16792,29 @@ export function ToneCommandDialog({
   const { isTop, zIndex } = useModalStack(open, onClose, "modal");
 
   const grouped = React.useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const matched = items.filter((item) => {
-      if (!q) return true;
-      const kwText =
-        typeof item.keywords === "string" ? item.keywords : (item.keywords?.join(" ") ?? "");
-      return (
-        item.label.toLowerCase().includes(q) ||
-        item.group.toLowerCase().includes(q) ||
-        (item.hint?.toLowerCase().includes(q) ?? false) ||
-        kwText.toLowerCase().includes(q)
-      );
-    });
+    const rawQuery = query.trim();
+    let matched: ToneCommandItem[];
+    if (!rawQuery) {
+      matched = items;
+    } else {
+      const haystacks = items.map((item) => {
+        const kwText =
+          typeof item.keywords === "string" ? item.keywords : (item.keywords?.join(" ") ?? "");
+        return `${item.label} ${item.group} ${item.hint ?? ""} ${kwText}`;
+      });
+      const [idxs, info, order] = commandFuzzy.search(haystacks, rawQuery, 0, 1e3);
+      if (idxs && idxs.length > 0) {
+        if (info && order) {
+          matched = order.map((oIdx) => items[info.idx[oIdx]!]!).filter(Boolean);
+        } else {
+          matched = idxs.map((idx) => items[idx]!).filter(Boolean);
+        }
+      } else {
+        // Fallback for non-space-delimited CJK or punctuation substrings
+        const q = rawQuery.toLowerCase();
+        matched = items.filter((_, i) => haystacks[i]!.toLowerCase().includes(q));
+      }
+    }
     const map = new Map<string, ToneCommandItem[]>();
     for (const item of matched) {
       const bucket = map.get(item.group) ?? [];
@@ -16894,6 +16937,7 @@ export function ToneCommandDialog({
   }, [open, isTop, onClose, grouped.flat, safeIndex]);
 
   const cmdId = React.useId();
+  useToneVisualViewport({ enabled: open });
   const listboxId = `${cmdId}-listbox`;
   const activeOptionId = safeIndex >= 0 ? `${cmdId}-opt-${safeIndex}` : undefined;
   const resolvedPlaceholder = placeholder ?? (isZh ? "搜索指令..." : "Search commands...");
@@ -16931,7 +16975,7 @@ export function ToneCommandDialog({
             id={listboxId}
             role="listbox"
             aria-label={isZh ? "指令列表" : "Command list"}
-            className="tone-scrollbar max-h-72 overflow-y-auto p-1.5"
+            className="tone-scrollbar max-h-[min(18rem,calc(100dvh-9rem-var(--tone-keyboard-inset)))] overflow-y-auto p-1.5"
           >
             {grouped.entries.length === 0 ? (
               <div className="py-10 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
@@ -17059,7 +17103,7 @@ export function ToneCommandDialog({
               fontFamily: "var(--tone-font-sans)",
               zIndex,
             }}
-            className="tone-modal-scrim fixed inset-0 flex items-start justify-center p-4 pt-16 antialiased sm:pt-24"
+            className="tone-modal-scrim fixed inset-0 flex items-start justify-center p-4 pt-[max(1rem,var(--tone-safe-top))] pb-[max(1rem,var(--tone-keyboard-inset))] antialiased sm:pt-24"
           >
             <div
               ref={panelRef}
@@ -17128,7 +17172,7 @@ export function ToneCommandDialog({
                 fontFamily: "var(--tone-font-sans)",
                 zIndex,
               }}
-              className="pointer-events-none fixed inset-0 flex items-start justify-center p-4 pt-16 antialiased sm:pt-24"
+              className="pointer-events-none fixed inset-0 flex items-start justify-center p-4 pt-[max(1rem,var(--tone-safe-top))] pb-[max(1rem,var(--tone-keyboard-inset))] antialiased sm:pt-24"
             >
               <BaseDialog.Popup
                 ref={panelRef}
@@ -17189,15 +17233,12 @@ export interface ToneToastPromiseMessages<T = unknown> {
   error: string | ((err: unknown) => string);
 }
 
-interface InternalToast extends ToneToastItem {
-  mounted: boolean;
-  removing: boolean;
-}
-
-interface ToastTimerEntry {
-  timeoutId: number | null;
-  remaining: number;
-  startedAt: number;
+interface ToneToastData {
+  tone?: ToneToastItem["tone"];
+  icon?: React.ReactNode;
+  action?: { label: string; onClick: () => void };
+  loading?: boolean;
+  sound?: boolean;
 }
 
 function playToneToastCue(tone?: ToneToastItem["tone"], sound?: boolean, loading?: boolean) {
@@ -17207,176 +17248,91 @@ function playToneToastCue(tone?: ToneToastItem["tone"], sound?: boolean, loading
   else triggerToneSound("pop");
 }
 
-function createToneToastStore() {
-  let toasts: InternalToast[] = [];
-  let paused = false;
-  const listeners = new Set<() => void>();
-  const timers = new Map<string, ToastTimerEntry>();
-  const removeTimers = new Map<string, number>();
-
-  const emit = () => {
-    listeners.forEach((fn) => fn());
-  };
-
-  const clearTimer = (id: string) => {
-    const entry = timers.get(id);
-    if (entry?.timeoutId != null && typeof window !== "undefined") {
-      window.clearTimeout(entry.timeoutId);
-    }
-    timers.delete(id);
-  };
-
-  const dismiss = (id?: string) => {
-    if (id === undefined) {
-      for (const t of toasts) clearTimer(t.id);
-      if (typeof window !== "undefined") {
-        removeTimers.forEach((rt) => window.clearTimeout(rt));
-      }
-      removeTimers.clear();
-      toasts = [];
-      emit();
-      return;
-    }
-    clearTimer(id);
-    toasts = toasts.map((t) => (t.id === id ? { ...t, removing: true } : t));
-    emit();
-    if (typeof window === "undefined") {
-      toasts = toasts.filter((t) => t.id !== id);
-      emit();
-      return;
-    }
-    const prevRemove = removeTimers.get(id);
-    if (prevRemove !== undefined) window.clearTimeout(prevRemove);
-    const rt = window.setTimeout(() => {
-      removeTimers.delete(id);
-      toasts = toasts.filter((t) => t.id !== id);
-      emit();
-    }, 180);
-    removeTimers.set(id, rt);
-  };
-
-  const scheduleDismiss = (id: string, ms: number) => {
-    clearTimer(id);
-    if (ms <= 0 || typeof window === "undefined") return;
-    if (paused) {
-      timers.set(id, { timeoutId: null, remaining: ms, startedAt: Date.now() });
-      return;
-    }
-    const timeoutId = window.setTimeout(() => dismiss(id), ms);
-    timers.set(id, { timeoutId, remaining: ms, startedAt: Date.now() });
-  };
-
-  const add = (item: Omit<ToneToastItem, "id">): string => {
-    const id = `tone-t-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-    const nextList = [{ ...item, id, mounted: false, removing: false }, ...toasts];
-    if (nextList.length > 6) {
-      for (const evicted of nextList.slice(6)) {
-        clearTimer(evicted.id);
-        const rt = removeTimers.get(evicted.id);
-        if (rt !== undefined && typeof window !== "undefined") {
-          window.clearTimeout(rt);
-        }
-        removeTimers.delete(evicted.id);
-      }
-    }
-    toasts = nextList.slice(0, 6);
-    playToneToastCue(item.tone, item.sound, item.loading);
-    emit();
-    if (typeof window !== "undefined") {
-      window.requestAnimationFrame(() => {
-        window.requestAnimationFrame(() => {
-          toasts = toasts.map((t) => (t.id === id ? { ...t, mounted: true } : t));
-          emit();
-        });
-      });
-    } else {
-      toasts = toasts.map((t) => (t.id === id ? { ...t, mounted: true } : t));
-    }
-    const dur = item.duration ?? (item.loading ? 0 : 4200);
-    if (dur > 0) scheduleDismiss(id, dur);
-    return id;
-  };
-
-  const update = (id: string, patch: Partial<Omit<ToneToastItem, "id">>) => {
-    let found = false;
-    let updatedItem: InternalToast | null = null;
-    toasts = toasts.map((t) => {
-      if (t.id !== id) return t;
-      found = true;
-      updatedItem = { ...t, ...patch, removing: false };
-      return updatedItem;
-    });
-    if (!found) return;
-    if (patch.loading === false && updatedItem) {
-      const nextToast = updatedItem as InternalToast;
-      playToneToastCue(nextToast.tone, nextToast.sound, false);
-    }
-    emit();
-    if (patch.duration !== undefined) {
-      scheduleDismiss(id, patch.duration);
-    } else if (patch.loading === false) {
-      scheduleDismiss(id, 4200);
-    }
-  };
-
-  const pauseAll = () => {
-    if (paused || typeof window === "undefined") return;
-    paused = true;
-    const now = Date.now();
-    timers.forEach((entry) => {
-      if (entry.timeoutId !== null) {
-        window.clearTimeout(entry.timeoutId);
-        entry.timeoutId = null;
-        entry.remaining = Math.max(0, entry.remaining - (now - entry.startedAt));
-      }
-    });
-  };
-
-  const resumeAll = () => {
-    if (!paused || typeof window === "undefined") return;
-    paused = false;
-    const now = Date.now();
-    timers.forEach((entry, id) => {
-      if (entry.timeoutId === null && entry.remaining > 0) {
-        const nextDelay = Math.max(600, entry.remaining);
-        entry.startedAt = now;
-        entry.remaining = nextDelay;
-        entry.timeoutId = window.setTimeout(() => dismiss(id), nextDelay);
-      }
-    });
-  };
-
-  const cleanup = () => {
-    if (typeof window !== "undefined") {
-      timers.forEach((e) => {
-        if (e.timeoutId !== null) window.clearTimeout(e.timeoutId);
-      });
-      removeTimers.forEach((rt) => window.clearTimeout(rt));
-    }
-    timers.clear();
-    removeTimers.clear();
-  };
-
+function toBaseToastOptions(item: Omit<ToneToastItem, "id">) {
+  const tone = item.tone ?? "neutral";
+  const timeout = item.duration ?? (item.loading ? 0 : 4200);
   return {
-    subscribe: (listener: () => void) => {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
-    getSnapshot: () => toasts,
-    add,
-    update,
-    dismiss,
-    pauseAll,
-    resumeAll,
-    cleanup,
+    title: item.title,
+    description: item.description,
+    type: tone,
+    timeout,
+    // Keep Base UI's internal viewport sr-only announcer on polite so `BaseToast.Root`
+    // remains the single canonical `role="alert" aria-live="assertive"` node for destructive toasts.
+    priority: "low" as const,
+    data: {
+      tone,
+      icon: item.icon,
+      action: item.action,
+      loading: item.loading,
+      sound: item.sound,
+    } satisfies ToneToastData,
   };
 }
 
-const globalToastStore = createToneToastStore();
+function toToneToastItem(t: BaseToast.Root.ToastObject<ToneToastData>): ToneToastItem {
+  const data = t.data;
+  const resolvedTitle =
+    typeof t.title === "string" ? t.title : typeof t.title === "number" ? String(t.title) : "";
+  const resolvedDescription =
+    typeof t.description === "string"
+      ? t.description
+      : typeof t.description === "number"
+        ? String(t.description)
+        : undefined;
+  return {
+    id: t.id,
+    title: resolvedTitle,
+    description: resolvedDescription,
+    tone: data?.tone ?? (t.type as ToneToastItem["tone"]) ?? "neutral",
+    icon: data?.icon,
+    action: data?.action,
+    duration: t.timeout,
+    loading: data?.loading,
+    sound: data?.sound,
+  };
+}
 
-const EMPTY_TOASTS: InternalToast[] = [];
+const globalToastManager = BaseToast.createToastManager<ToneToastData>();
+
+function addToManager(
+  manager: ReturnType<typeof BaseToast.createToastManager<ToneToastData>>,
+  item: Omit<ToneToastItem, "id">
+): string {
+  playToneToastCue(item.tone, item.sound, item.loading);
+  return manager.add(toBaseToastOptions(item));
+}
+
+function updateInManager(
+  manager: ReturnType<typeof BaseToast.createToastManager<ToneToastData>>,
+  id: string,
+  patch: Partial<Omit<ToneToastItem, "id">>
+): void {
+  manager.update(id, (prev) => {
+    const prevData = prev.data ?? {};
+    const nextTone = patch.tone ?? prevData.tone ?? "neutral";
+    const nextLoading = patch.loading ?? prevData.loading;
+    const nextSound = patch.sound ?? prevData.sound;
+    if (patch.loading === false) {
+      playToneToastCue(nextTone, nextSound, false);
+    }
+    const nextTimeout =
+      patch.duration !== undefined ? patch.duration : patch.loading === false ? 4200 : prev.timeout;
+    return {
+      ...(patch.title !== undefined ? { title: patch.title } : {}),
+      ...(patch.description !== undefined ? { description: patch.description } : {}),
+      type: nextTone,
+      timeout: nextTimeout,
+      priority: "low" as const,
+      data: {
+        tone: nextTone,
+        icon: patch.icon !== undefined ? patch.icon : prevData.icon,
+        action: patch.action !== undefined ? patch.action : prevData.action,
+        loading: nextLoading,
+        sound: nextSound,
+      },
+    };
+  });
+}
 
 type ToneToastCallable = ((item: Omit<ToneToastItem, "id"> | string) => string) & {
   success: (title: string, opts?: Omit<ToneToastItem, "id" | "title" | "tone">) => string;
@@ -17393,31 +17349,31 @@ type ToneToastCallable = ((item: Omit<ToneToastItem, "id"> | string) => string) 
 };
 
 /**
- * Imperative toast API backed by module-level external store (`useSyncExternalStore`).
+ * Imperative toast API backed by `@base-ui/react/toast` (`createToastManager`).
  * Works both inside and outside React components alongside `<ToneToaster />`.
  */
 export const toneToast: ToneToastCallable = Object.assign(
   (item: Omit<ToneToastItem, "id"> | string) =>
-    globalToastStore.add(typeof item === "string" ? { title: item } : item),
+    addToManager(globalToastManager, typeof item === "string" ? { title: item } : item),
   {
     success: (title: string, opts?: Omit<ToneToastItem, "id" | "title" | "tone">) =>
-      globalToastStore.add({ ...opts, title, tone: "success" }),
+      addToManager(globalToastManager, { ...opts, title, tone: "success" }),
     error: (title: string, opts?: Omit<ToneToastItem, "id" | "title" | "tone">) =>
-      globalToastStore.add({ ...opts, title, tone: "destructive" }),
+      addToManager(globalToastManager, { ...opts, title, tone: "destructive" }),
     info: (title: string, opts?: Omit<ToneToastItem, "id" | "title" | "tone">) =>
-      globalToastStore.add({ ...opts, title, tone: "info" }),
+      addToManager(globalToastManager, { ...opts, title, tone: "info" }),
     warning: (title: string, opts?: Omit<ToneToastItem, "id" | "title" | "tone">) =>
-      globalToastStore.add({ ...opts, title, tone: "warning" }),
+      addToManager(globalToastManager, { ...opts, title, tone: "warning" }),
     loading: (title: string, opts?: Omit<ToneToastItem, "id" | "title" | "loading">) =>
-      globalToastStore.add({ duration: 0, ...opts, title, loading: true }),
+      addToManager(globalToastManager, { duration: 0, ...opts, title, loading: true }),
     update: (id: string, patch: Partial<Omit<ToneToastItem, "id">>) =>
-      globalToastStore.update(id, patch),
-    dismiss: (id?: string) => globalToastStore.dismiss(id),
+      updateInManager(globalToastManager, id, patch),
+    dismiss: (id?: string) => globalToastManager.close(id),
     promise: <T,>(
       promiseOrFactory: Promise<T> | (() => Promise<T>),
       messages: ToneToastPromiseMessages<T>
     ): Promise<T> => {
-      const id = globalToastStore.add({
+      const id = addToManager(globalToastManager, {
         title: messages.loading,
         tone: "info",
         loading: true,
@@ -17428,7 +17384,7 @@ export const toneToast: ToneToastCallable = Object.assign(
         (data) => {
           const title =
             typeof messages.success === "function" ? messages.success(data) : messages.success;
-          globalToastStore.update(id, {
+          updateInManager(globalToastManager, id, {
             title,
             tone: "success",
             loading: false,
@@ -17437,7 +17393,7 @@ export const toneToast: ToneToastCallable = Object.assign(
         },
         (err) => {
           const title = typeof messages.error === "function" ? messages.error(err) : messages.error;
-          globalToastStore.update(id, {
+          updateInManager(globalToastManager, id, {
             title,
             tone: "destructive",
             loading: false,
@@ -17451,33 +17407,30 @@ export const toneToast: ToneToastCallable = Object.assign(
 );
 
 interface ToastContextValue {
-  toasts: InternalToast[];
+  toasts: ToneToastItem[];
   toast: (item: Omit<ToneToastItem, "id">) => string;
-  dismiss: (id: string) => void;
+  dismiss: (id?: string) => void;
   update: (id: string, patch: Partial<Omit<ToneToastItem, "id">>) => void;
 }
 
 const ToastContext = React.createContext<ToastContextValue | null>(null);
 
-export function useToneToast() {
+const EMPTY_TOASTS: ToneToastItem[] = [];
+
+export function useToneToast(): ToastContextValue {
   const ctx = React.useContext(ToastContext);
-  const globalToasts = React.useSyncExternalStore(
-    globalToastStore.subscribe,
-    globalToastStore.getSnapshot,
-    () => EMPTY_TOASTS
-  );
   if (ctx) return ctx;
   return {
-    toasts: globalToasts,
-    toast: (item: Omit<ToneToastItem, "id">) => globalToastStore.add(item),
-    dismiss: (id: string) => globalToastStore.dismiss(id),
+    toasts: EMPTY_TOASTS,
+    toast: (item: Omit<ToneToastItem, "id">) => addToManager(globalToastManager, item),
+    dismiss: (id?: string) => globalToastManager.close(id),
     update: (id: string, patch: Partial<Omit<ToneToastItem, "id">>) =>
-      globalToastStore.update(id, patch),
+      updateInManager(globalToastManager, id, patch),
   };
 }
 
 function ToneToastRow({
-  item,
+  toast,
   index,
   offset,
   expanded,
@@ -17487,7 +17440,7 @@ function ToneToastRow({
   onMeasure,
   onDismiss,
 }: {
-  item: InternalToast;
+  toast: BaseToast.Root.ToastObject<ToneToastData>;
   index: number;
   offset: number;
   expanded: boolean;
@@ -17499,46 +17452,12 @@ function ToneToastRow({
 }) {
   const isZh = useToneLocale(locale) === "zh";
   const ref = React.useRef<HTMLDivElement | null>(null);
-  const dragRef = React.useRef<{
-    pointerId: number;
-    startX: number;
-    startTime: number;
-    active: boolean;
-  }>({
-    pointerId: -1,
-    startX: 0,
-    startTime: 0,
-    active: false,
-  });
+  const item = toToneToastItem(toast);
 
   useIsomorphicLayoutEffect(() => {
     const el = ref.current;
     if (el) onMeasure(item.id, el.offsetHeight);
   }, [item.id, item.title, item.description, onMeasure]);
-
-  const computeTopTransform = () => {
-    if (item.removing) {
-      return `translate3d(${isLeft ? -24 : 24}px, ${offset}px, 0) scale(0.96)`;
-    }
-    if (!item.mounted) {
-      return "translate3d(0, -100%, 0) scale(0.96)";
-    }
-    if (expanded) {
-      return `translate3d(0, ${offset}px, 0) scale(1)`;
-    }
-    return `translate3d(0, ${index * 10}px, 0) scale(${Math.max(0.85, 1 - index * 0.05)})`;
-  };
-
-  const resetDrag = () => {
-    dragRef.current.active = false;
-    dragRef.current.pointerId = -1;
-    if (ref.current) {
-      ref.current.style.transition =
-        "transform 280ms var(--tone-ease-spring-snappy), opacity 200ms ease-out";
-      ref.current.style.opacity = "";
-      ref.current.style.transform = isTop ? computeTopTransform() : "";
-    }
-  };
 
   const toneDot = {
     neutral: "var(--tone-ink)",
@@ -17550,12 +17469,27 @@ function ToneToastRow({
 
   const visible = index < 3;
   const hasDescription = Boolean(item.description);
+  const isAlert = item.tone === "destructive";
+  const isEnding = toast.transitionStatus === "ending";
+
+  const computeTopTransform = () => {
+    if (isEnding) {
+      return `translate3d(${isLeft ? -24 : 24}px, ${offset}px, 0) scale(0.96)`;
+    }
+    if (toast.transitionStatus === "starting") {
+      return "translate3d(0, -100%, 0) scale(0.96)";
+    }
+    if (expanded) {
+      return `translate3d(0, ${offset}px, 0) scale(1)`;
+    }
+    return `translate3d(0, ${index * 10}px, 0) scale(${Math.max(0.85, 1 - index * 0.05)})`;
+  };
 
   const rowStyle: React.CSSProperties = {
     "--tone-toast-index": index,
     "--tone-toast-offset": `${offset}px`,
     zIndex: 40 - index,
-    ...(item.removing
+    ...(isEnding
       ? {
           opacity: 0,
           filter: "blur(6px)",
@@ -17572,84 +17506,23 @@ function ToneToastRow({
       : {}),
   } as React.CSSProperties;
 
-  const isAlert = item.tone === "destructive";
-
   return (
-    <div
+    <BaseToast.Root
       ref={ref}
+      toast={toast}
+      swipeDirection={isLeft ? ["left", "down"] : ["right", "down"]}
       role={isAlert ? "alert" : "status"}
       aria-live={isAlert ? "assertive" : "polite"}
       aria-atomic="true"
       data-tone-glass-skip=""
-      data-mounted={item.mounted ? "true" : "false"}
+      data-mounted={toast.transitionStatus !== "starting" ? "true" : "false"}
       data-expanded={expanded ? "true" : "false"}
       data-visible={visible ? "true" : "false"}
-      data-removing={item.removing ? "true" : "false"}
+      data-removing={isEnding ? "true" : "false"}
       style={rowStyle}
-      onPointerDown={(e) => {
-        if (e.pointerType === "mouse" && e.button !== 0) return;
-        if ((e.target as HTMLElement).closest("button")) return;
-        dragRef.current = {
-          pointerId: e.pointerId,
-          startX: e.clientX,
-          startTime: performance.now(),
-          active: true,
-        };
-        try {
-          e.currentTarget.setPointerCapture?.(e.pointerId);
-        } catch {
-          // Ignore synthetic pointer events
-        }
-      }}
-      onPointerMove={(e) => {
-        if (!dragRef.current.active || dragRef.current.pointerId !== e.pointerId || !ref.current) {
-          return;
-        }
-        const rawDx = e.clientX - dragRef.current.startX;
-        const dismissDir = isLeft ? -1 : 1;
-        const aligned = rawDx * dismissDir;
-        const dx = aligned < 0 ? Math.max(-20, aligned * 0.22) * dismissDir : rawDx;
-        const yOffset = isTop ? (expanded ? offset : index * 10) : expanded ? -offset : index * -10;
-        const fade = aligned > 0 ? Math.max(0.25, 1 - aligned / 220) : 1;
-        ref.current.style.transition = "none";
-        ref.current.style.opacity = String(fade);
-        ref.current.style.transform = `translate3d(${dx.toFixed(1)}px, ${yOffset}px, 0)`;
-      }}
-      onPointerUp={(e) => {
-        if (!dragRef.current.active || dragRef.current.pointerId !== e.pointerId || !ref.current) {
-          return;
-        }
-        const dx = e.clientX - dragRef.current.startX;
-        const dt = Math.max(1, performance.now() - dragRef.current.startTime);
-        const dismissDir = isLeft ? -1 : 1;
-        const aligned = dx * dismissDir;
-        const velocity = aligned / dt;
-        try {
-          if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
-            e.currentTarget.releasePointerCapture?.(e.pointerId);
-          }
-        } catch {
-          // Ignore synthetic pointer events
-        }
-        resetDrag();
-        if (aligned > 72 || (aligned > 24 && velocity > 0.22)) {
-          onDismiss(item.id);
-        }
-      }}
-      onPointerCancel={(e) => {
-        if (dragRef.current.pointerId !== e.pointerId) return;
-        try {
-          if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
-            e.currentTarget.releasePointerCapture?.(e.pointerId);
-          }
-        } catch {
-          // Ignore synthetic pointer events
-        }
-        resetDrag();
-      }}
       className="tone-toast touch-pan-y overflow-visible select-none"
     >
-      <div
+      <BaseToast.Content
         data-tone-glass-skip=""
         data-tone-glass-host=""
         data-tone-glass-shadow="css"
@@ -17686,20 +17559,19 @@ function ToneToastRow({
               />
             )}
             <div className="min-w-0 flex-1">
-              <div className="truncate text-[length:var(--tone-text-caption)] font-medium">
+              <BaseToast.Title className="truncate text-[length:var(--tone-text-caption)] font-medium">
                 {item.title}
-              </div>
+              </BaseToast.Title>
               {item.description && (
-                <div className="mt-0.5 line-clamp-2 text-[length:var(--tone-text-xs)] leading-snug text-[var(--tone-ink-muted)]">
+                <BaseToast.Description className="mt-0.5 line-clamp-2 text-[length:var(--tone-text-xs)] leading-snug text-[var(--tone-ink-muted)]">
                   {item.description}
-                </div>
+                </BaseToast.Description>
               )}
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
             {item.action && (
-              <button
-                type="button"
+              <BaseToast.Action
                 data-tone-glass-item=""
                 onClick={() => {
                   item.action?.onClick();
@@ -17708,20 +17580,18 @@ function ToneToastRow({
                 className="tone-pressable tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] transition-colors hover:bg-[var(--tone-bg-hover)]"
               >
                 {item.action.label}
-              </button>
+              </BaseToast.Action>
             )}
-            <button
-              type="button"
+            <BaseToast.Close
               aria-label={isZh ? "关闭通知" : "Dismiss toast"}
-              onClick={() => onDismiss(item.id)}
               className="tone-focus tone-touch-target cursor-pointer rounded-[var(--tone-radius-sm)] p-0.5 text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            </button>
+            </BaseToast.Close>
           </div>
         </div>
-      </div>
-    </div>
+      </BaseToast.Content>
+    </BaseToast.Root>
   );
 }
 
@@ -17734,60 +17604,51 @@ const TONE_TOAST_POSITION_CLASS: Record<Exclude<ToneToastPosition, "inline">, st
   "top-center": "left-1/2 -translate-x-1/2 top-[calc(1rem+var(--tone-safe-top,0px))]",
 };
 
-export function ToneToaster({
+function ToneToasterInner({
   children,
-  position = "bottom-right",
-  locale: localeProp,
-  className = "",
+  manager,
+  position,
+  locale,
+  className,
 }: {
   children?: React.ReactNode;
-  position?: ToneToastPosition;
-  locale?: ToneLocale;
-  className?: string;
+  manager: ReturnType<typeof BaseToast.createToastManager<ToneToastData>>;
+  position: ToneToastPosition;
+  locale: ToneLocale;
+  className: string;
 }) {
-  const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
-  const localStoreRef = React.useRef<ReturnType<typeof createToneToastStore> | null>(null);
-  if (position === "inline" && !localStoreRef.current) {
-    localStoreRef.current = createToneToastStore();
-  }
-  const store = position === "inline" ? localStoreRef.current! : globalToastStore;
-
-  const toasts = React.useSyncExternalStore(store.subscribe, store.getSnapshot, () => EMPTY_TOASTS);
+  const toastManager = BaseToast.useToastManager<ToneToastData>();
+  const rawToasts = toastManager.toasts;
+  // Newest toast sits at index 0 to match stacked deck visual hierarchy
+  const orderedToasts = React.useMemo(() => [...rawToasts].reverse(), [rawToasts]);
   const [expanded, setExpanded] = React.useState(false);
   const [heights, setHeights] = React.useState<Record<string, number>>({});
-  const stackWrapRef = React.useRef<HTMLDivElement | null>(null);
 
   const isTop = position.startsWith("top-");
   const isLeft = position.endsWith("-left");
-  React.useEffect(() => {
-    if (position !== "inline") return;
-    return () => {
-      localStoreRef.current?.cleanup();
-    };
-  }, [position]);
 
   React.useEffect(() => {
     setHeights((prev) => {
-      const activeIds = new Set(toasts.map((t) => t.id));
+      const activeIds = new Set(orderedToasts.map((t) => t.id));
       let changed = false;
       const next: Record<string, number> = {};
       for (const key of Object.keys(prev)) {
-        if (activeIds.has(key)) {
-          next[key] = prev[key]!;
-        } else {
-          changed = true;
-        }
+        if (activeIds.has(key)) next[key] = prev[key]!;
+        else changed = true;
       }
       return changed ? next : prev;
     });
-  }, [toasts]);
+  }, [orderedToasts]);
 
-  const dismiss = React.useCallback((id: string) => store.dismiss(id), [store]);
-  const toast = React.useCallback((item: Omit<ToneToastItem, "id">) => store.add(item), [store]);
+  const dismiss = React.useCallback((id?: string) => manager.close(id), [manager]);
+  const toast = React.useCallback(
+    (item: Omit<ToneToastItem, "id">) => addToManager(manager, item),
+    [manager]
+  );
   const update = React.useCallback(
-    (id: string, patch: Partial<Omit<ToneToastItem, "id">>) => store.update(id, patch),
-    [store]
+    (id: string, patch: Partial<Omit<ToneToastItem, "id">>) => updateInManager(manager, id, patch),
+    [manager]
   );
 
   const handleMeasure = React.useCallback((id: string, height: number) => {
@@ -17797,38 +17658,32 @@ export function ToneToaster({
   const offsets = React.useMemo(() => {
     const map: Record<string, number> = {};
     let acc = 0;
-    for (const item of toasts) {
+    for (const item of orderedToasts) {
       map[item.id] = acc;
       acc += (heights[item.id] ?? 44) + 10;
     }
     return map;
-  }, [toasts, heights]);
+  }, [orderedToasts, heights]);
 
-  const ctxValue = React.useMemo(
-    () => ({ toasts, toast, dismiss, update }),
-    [toasts, toast, dismiss, update]
+  const toneItems = React.useMemo(
+    () => orderedToasts.map((t) => toToneToastItem(t)),
+    [orderedToasts]
   );
 
-  const handleEnter = () => {
-    setExpanded(true);
-    store.pauseAll();
-  };
-
-  const handleLeave = () => {
-    setExpanded(false);
-    store.resumeAll();
-  };
+  const ctxValue = React.useMemo<ToastContextValue>(
+    () => ({ toasts: toneItems, toast, dismiss, update }),
+    [toneItems, toast, dismiss, update]
+  );
 
   const stackEl = (
     <div
-      ref={stackWrapRef}
       data-tone-glass-skip=""
-      onMouseEnter={handleEnter}
-      onMouseLeave={handleLeave}
-      onFocus={handleEnter}
+      onMouseEnter={() => setExpanded(true)}
+      onMouseLeave={() => setExpanded(false)}
+      onFocus={() => setExpanded(true)}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-          handleLeave();
+          setExpanded(false);
         }
       }}
       className={
@@ -17837,7 +17692,7 @@ export function ToneToaster({
           : "tone-toast-stack isolate h-14 w-full"
       }
     >
-      {expanded && toasts.length > 1 && position !== "inline" && (
+      {expanded && orderedToasts.length > 1 && position !== "inline" && (
         <div
           aria-hidden="true"
           data-tone-glass-skip=""
@@ -17853,10 +17708,10 @@ export function ToneToaster({
           <div className="tone-edge-blur-slice" />
         </div>
       )}
-      {toasts.map((item, idx) => (
+      {orderedToasts.map((item, idx) => (
         <ToneToastRow
           key={item.id}
-          item={item}
+          toast={item}
           index={idx}
           offset={offsets[item.id] ?? 0}
           expanded={expanded}
@@ -17870,38 +17725,65 @@ export function ToneToaster({
     </div>
   );
 
-  // Keep live region containers permanently mounted so assistive technologies register them
-  // before the first toast arrives (preventing dropped initial announcements).
   return (
     <ToastContext.Provider value={ctxValue}>
       {children}
       {position === "inline" ? (
-        <div
+        <BaseToast.Viewport
           role="region"
           aria-label={isZh ? "通知消息" : "Notifications"}
           aria-live="polite"
-          className={toneCn(toasts.length === 0 && "sr-only", className)}
+          className={toneCn(orderedToasts.length === 0 && "sr-only", className)}
         >
-          {toasts.length > 0 ? stackEl : null}
-        </div>
+          {orderedToasts.length > 0 ? stackEl : null}
+        </BaseToast.Viewport>
       ) : (
         <TonePortal>
-          <div
+          <BaseToast.Viewport
             role="region"
             aria-label={isZh ? "通知消息" : "Notifications"}
             aria-live="polite"
             className={toneCn(
               "fixed z-[var(--tone-z-toast)] w-[min(340px,calc(100vw-2rem))]",
               TONE_TOAST_POSITION_CLASS[position],
-              toasts.length === 0 && "pointer-events-none h-0 overflow-hidden",
+              orderedToasts.length === 0 && "pointer-events-none h-0 overflow-hidden",
               className
             )}
           >
-            {toasts.length > 0 ? stackEl : null}
-          </div>
+            {orderedToasts.length > 0 ? stackEl : null}
+          </BaseToast.Viewport>
         </TonePortal>
       )}
     </ToastContext.Provider>
+  );
+}
+
+export function ToneToaster({
+  children,
+  position = "bottom-right",
+  locale: localeProp,
+  className = "",
+}: {
+  children?: React.ReactNode;
+  position?: ToneToastPosition;
+  locale?: ToneLocale;
+  className?: string;
+}) {
+  const locale = useToneLocale(localeProp);
+  const localManagerRef = React.useRef<ReturnType<
+    typeof BaseToast.createToastManager<ToneToastData>
+  > | null>(null);
+  if (position === "inline" && !localManagerRef.current) {
+    localManagerRef.current = BaseToast.createToastManager<ToneToastData>();
+  }
+  const manager = position === "inline" ? localManagerRef.current! : globalToastManager;
+
+  return (
+    <BaseToast.Provider toastManager={manager} limit={6} timeout={4200}>
+      <ToneToasterInner manager={manager} position={position} locale={locale} className={className}>
+        {children}
+      </ToneToasterInner>
+    </BaseToast.Provider>
   );
 }
 
@@ -18807,11 +18689,7 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
     forwardedRef
   ) {
     const isZh = useToneLocale(localeProp) === "zh";
-    const reduced = useReducedMotion();
     const fieldCtx = useToneFieldContext();
-    const isControlled = controlledValue !== undefined;
-    const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue);
-    const value = isControlled ? controlledValue : uncontrolledValue;
     const explicitAriaLabel = ariaLabelKebab ?? ariaLabel;
     const resolvedLabelledBy =
       ariaLabelledbyProp ?? (!explicitAriaLabel ? fieldCtx?.labelId : undefined);
@@ -18847,16 +18725,7 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
         .filter(Boolean)
         .join(" ") || undefined;
 
-    const sanitizeOtp = React.useCallback(
-      (raw: string) =>
-        type === "alphanumeric"
-          ? raw
-              .replace(/[^a-zA-Z0-9]/g, "")
-              .toUpperCase()
-              .slice(0, length)
-          : raw.replace(/\D/g, "").slice(0, length),
-      [type, length]
-    );
+    const prevLenRef = React.useRef((controlledValue ?? defaultValue).length);
 
     const separatorSet = React.useMemo(() => {
       if (!separator) return new Set<number>();
@@ -18867,171 +18736,85 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
       return new Set<number>(separator);
     }, [separator, length]);
 
-    const inputRef = React.useRef<HTMLInputElement | null>(null);
-    const setRefs = React.useCallback(
-      (node: HTMLInputElement | null) => {
-        inputRef.current = node;
-        if (typeof forwardedRef === "function") forwardedRef(node);
-        else if (forwardedRef) forwardedRef.current = node;
-      },
-      [forwardedRef]
-    );
-    const [focused, setFocused] = React.useState(false);
-    const [selection, setSelection] = React.useState<{ start: number; end: number }>({
-      start: Math.min(value.length, Math.max(0, length - 1)),
-      end: Math.min(value.length, Math.max(0, length - 1)),
-    });
-
-    const cleanValue = React.useMemo(() => sanitizeOtp(value), [value, sanitizeOtp]);
-
-    const syncSelection = React.useCallback(
-      (el: HTMLInputElement | null) => {
-        if (!el) return;
-        const maxPos = Math.min(el.value.length, length);
-        const start = el.selectionStart ?? maxPos;
-        const end = el.selectionEnd ?? start;
-        setSelection({ start, end });
-      },
-      [length]
+    const normalizeValue = React.useCallback(
+      (raw: string) => (type === "alphanumeric" ? raw.toUpperCase() : raw),
+      [type]
     );
 
-    const commitValue = React.useCallback(
-      (raw: string) => {
-        const next = sanitizeOtp(raw);
-        if (next !== cleanValue) {
-          if (!isControlled) setUncontrolledValue(next);
-          onChange?.(next);
-          if (next.length === length) {
-            triggerToneHaptic("success");
-            triggerToneSound("confirm");
-            onComplete?.(next);
-          } else if (next.length > cleanValue.length) {
-            triggerToneHaptic("selection");
-            triggerToneSound("tick");
-          }
+    const handleValueChange = React.useCallback(
+      (next: string) => {
+        if (next.length > prevLenRef.current && next.length < length) {
+          triggerToneHaptic("selection");
+          triggerToneSound("tick");
         }
-        window.requestAnimationFrame(() => syncSelection(inputRef.current));
+        prevLenRef.current = next.length;
+        onChange?.(next);
       },
-      [cleanValue, isControlled, length, onChange, onComplete, sanitizeOtp, syncSelection]
+      [length, onChange]
     );
 
-    const hasRangeSelection = focused && selection.end > selection.start;
-    const activeCursorIdx = Math.min(
-      length - 1,
-      selection.start === selection.end ? selection.start : selection.end - 1
+    const handleValueComplete = React.useCallback(
+      (next: string) => {
+        triggerToneHaptic("success");
+        triggerToneSound("confirm");
+        onComplete?.(next);
+      },
+      [onComplete]
     );
 
     return (
       <div
         className={toneCn("inline-flex min-w-0 flex-col", errorMessage && "space-y-1.5", className)}
       >
-        <div
-          className="relative inline-flex items-center gap-1.5 select-none"
-          onClick={() => {
-            if (!effectiveDisabled) inputRef.current?.focus();
-          }}
+        <BaseOTPField.Root
+          id={effectiveId}
+          name={resolvedName}
+          length={length}
+          value={controlledValue}
+          defaultValue={controlledValue === undefined ? defaultValue : undefined}
+          onValueChange={handleValueChange}
+          onValueComplete={handleValueComplete}
+          validationType={type === "alphanumeric" ? "alphanumeric" : "numeric"}
+          normalizeValue={normalizeValue}
+          mask={mask}
+          disabled={effectiveDisabled}
+          autoComplete="one-time-code"
+          inputMode={type === "alphanumeric" ? "text" : "numeric"}
+          aria-label={resolvedAriaLabel}
+          aria-labelledby={resolvedLabelledBy}
+          aria-describedby={describedBy}
+          aria-invalid={hasError ? true : ariaInvalidProp}
+          className="inline-flex items-center gap-1.5 select-none"
         >
-          <input
-            ref={setRefs}
-            id={effectiveId}
-            name={resolvedName}
-            type="text"
-            inputMode={type === "alphanumeric" ? "text" : "numeric"}
-            pattern={type === "alphanumeric" ? "[A-Za-z0-9]*" : "[0-9]*"}
-            autoComplete="one-time-code"
-            autoCapitalize={type === "alphanumeric" ? "characters" : "off"}
-            autoCorrect="off"
-            spellCheck={false}
-            autoFocus={autoFocus}
-            maxLength={length}
-            disabled={effectiveDisabled}
-            aria-label={resolvedAriaLabel}
-            aria-labelledby={resolvedLabelledBy}
-            aria-describedby={describedBy}
-            aria-invalid={hasError ? true : ariaInvalidProp}
-            value={cleanValue}
-            onChange={(e) => commitValue(e.target.value)}
-            onPaste={(e) => {
-              const pasted = e.clipboardData.getData("text");
-              if (!pasted) return;
-              e.preventDefault();
-              const el = e.currentTarget;
-              const start = el.selectionStart ?? cleanValue.length;
-              const end = el.selectionEnd ?? cleanValue.length;
-              const cleanedPaste =
-                type === "alphanumeric"
-                  ? pasted.replace(/[^a-zA-Z0-9]/g, "").toUpperCase()
-                  : pasted.replace(/\D/g, "");
-              const merged = `${cleanValue.slice(0, start)}${cleanedPaste}${cleanValue.slice(end)}`;
-              commitValue(merged);
-            }}
-            onFocus={(e) => {
-              setFocused(true);
-              syncSelection(e.currentTarget);
-            }}
-            onBlur={() => setFocused(false)}
-            onSelect={(e) => syncSelection(e.currentTarget)}
-            onKeyUp={(e) => syncSelection(e.currentTarget)}
-            onClick={(e) => syncSelection(e.currentTarget)}
-            className={toneCn(
-              "absolute inset-0 z-10 h-full w-full border-0 bg-transparent text-[16px] text-transparent caret-transparent opacity-0 outline-none",
-              effectiveDisabled ? "cursor-not-allowed" : "cursor-text"
-            )}
-          />
-          {Array.from({ length }, (_, idx) => {
-            const char = cleanValue[idx] ?? "";
-            const isSelectedRange =
-              hasRangeSelection && idx >= selection.start && idx < selection.end;
-            const isActiveSlot = focused && !hasRangeSelection && idx === activeCursorIdx;
-            const showCaret = isActiveSlot && !char;
-            return (
-              <React.Fragment key={idx}>
-                {idx > 0 && separatorSet.has(idx) && (
-                  <span
-                    aria-hidden="true"
-                    className="mx-0.5 h-[1.5px] w-2 shrink-0 rounded-full bg-[var(--tone-border-strong)]"
-                  />
-                )}
-                <div
+          {Array.from({ length }, (_, idx) => (
+            <React.Fragment key={idx}>
+              {idx > 0 && separatorSet.has(idx) && (
+                <BaseOTPField.Separator
                   aria-hidden="true"
-                  data-active={isActiveSlot || isSelectedRange ? "true" : undefined}
-                  data-filled={char ? "true" : undefined}
-                  style={{ fontFamily: "var(--tone-font-mono)" }}
-                  className={toneCn(
-                    "tone-tabular relative flex h-[var(--tone-control-h-lg)] w-[var(--tone-control-h-md)] items-center justify-center rounded-[var(--tone-radius-md)] border text-[length:var(--tone-text-base)] font-semibold text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)]",
-                    hasError
-                      ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
-                      : isActiveSlot || isSelectedRange
-                        ? "border-[var(--tone-accent)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-focus)]"
-                        : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)]",
-                    effectiveDisabled && "opacity-45"
-                  )}
-                >
-                  {mask && char ? (
-                    <span className="h-2 w-2 rounded-full bg-[var(--tone-ink)]" />
-                  ) : (
-                    <span>{char}</span>
-                  )}
-                  {showCaret &&
-                    (reduced ? (
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute h-4 w-[1.5px] rounded-full bg-[var(--tone-ink)] opacity-90"
-                      />
-                    ) : (
-                      <motion.span
-                        aria-hidden="true"
-                        initial={{ opacity: 0.9 }}
-                        animate={{ opacity: [0.9, 0.15, 0.9] }}
-                        transition={{ duration: 1, repeat: Infinity, ease: "easeInOut" }}
-                        className="pointer-events-none absolute h-4 w-[1.5px] rounded-full bg-[var(--tone-ink)]"
-                      />
-                    ))}
-                </div>
-              </React.Fragment>
-            );
-          })}
-        </div>
+                  className="mx-0.5 h-[1.5px] w-2 shrink-0 rounded-full bg-[var(--tone-border-strong)]"
+                />
+              )}
+              <BaseOTPField.Input
+                ref={idx === 0 ? forwardedRef : undefined}
+                autoFocus={autoFocus && idx === 0}
+                aria-label={
+                  resolvedAriaLabel
+                    ? `${resolvedAriaLabel} ${idx + 1}`
+                    : isZh
+                      ? `第 ${idx + 1} 位验证码`
+                      : `Verification code digit ${idx + 1}`
+                }
+                aria-invalid={hasError ? true : undefined}
+                style={{ fontFamily: "var(--tone-font-mono)" }}
+                className={toneCn(
+                  "tone-tabular tone-focus relative flex h-[var(--tone-control-h-lg)] w-[var(--tone-control-h-md)] items-center justify-center rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] text-center text-[16px] font-semibold text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] focus:border-[var(--tone-accent)] focus:shadow-[var(--tone-shadow-focus)] focus:outline-none sm:text-[length:var(--tone-text-base)]",
+                  hasError ? "border-[var(--tone-danger)]" : "border-[var(--tone-border-control)]",
+                  effectiveDisabled && "cursor-not-allowed opacity-45"
+                )}
+              />
+            </React.Fragment>
+          ))}
+        </BaseOTPField.Root>
         {errorMessage && !fieldCtx?.errorMessage && (
           <p
             id={errorId}
@@ -20615,7 +20398,7 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
                     data-tone-glass-shadow="css"
                     data-tone-glass-surface="true"
                     style={{ fontFamily: "var(--tone-font-sans)" }}
-                    className="tone-glass-floating tone-popup-motion relative min-w-[200px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 outline-none"
+                    className="tone-glass-floating tone-popup-motion relative max-w-[calc(100vw-16px)] min-w-[200px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 outline-none"
                   >
                     <div className="relative z-10">
                       <ToneGlassSurfaceContext.Provider value={true}>
@@ -20696,6 +20479,15 @@ export interface ToneInlineEditProps {
 const INLINE_EDIT_SIZE_CLASS: Record<ToneInlineEditSize, string> = {
   sm: "text-[length:var(--tone-text-sm)] leading-[var(--tone-leading-snug)] px-1.5 py-0.5",
   md: "text-[length:var(--tone-text-caption)] leading-[var(--tone-leading-normal)] px-2 py-1",
+  lg: "text-[length:var(--tone-text-lg)] leading-[var(--tone-leading-snug)] font-semibold tracking-[var(--tone-tracking-tight)] px-2 py-1",
+  display:
+    "text-[length:var(--tone-text-2xl)] leading-[var(--tone-leading-tight)] font-semibold tracking-[var(--tone-tracking-tighter)] px-2.5 py-1",
+};
+
+/** Input editing scale uses 16px floor on mobile (<640px) to prevent iOS Safari focus auto-zoom */
+const INLINE_EDIT_INPUT_SIZE_CLASS: Record<ToneInlineEditSize, string> = {
+  sm: "text-[16px] sm:text-[length:var(--tone-text-sm)] leading-[var(--tone-leading-snug)] px-1.5 py-0.5",
+  md: "text-[16px] sm:text-[length:var(--tone-text-caption)] leading-[var(--tone-leading-normal)] px-2 py-1",
   lg: "text-[length:var(--tone-text-lg)] leading-[var(--tone-leading-snug)] font-semibold tracking-[var(--tone-tracking-tight)] px-2 py-1",
   display:
     "text-[length:var(--tone-text-2xl)] leading-[var(--tone-leading-tight)] font-semibold tracking-[var(--tone-tracking-tighter)] px-2.5 py-1",
@@ -20946,7 +20738,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
                   style={multilineMinHeightStyle}
                   className={toneCn(
                     "pointer-events-none invisible col-start-1 row-start-1 whitespace-pre-wrap break-words rounded-[var(--tone-radius-md)] border border-transparent",
-                    INLINE_EDIT_SIZE_CLASS[size],
+                    INLINE_EDIT_INPUT_SIZE_CLASS[size],
                     inputClassName
                   )}
                 >
@@ -20981,7 +20773,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
                     errorMessage
                       ? "border-[var(--tone-danger)] shadow-[var(--tone-shadow-danger-focus)]"
                       : "border-[var(--tone-control-accent)] shadow-[var(--tone-shadow-input-focus)]",
-                    INLINE_EDIT_SIZE_CLASS[size],
+                    INLINE_EDIT_INPUT_SIZE_CLASS[size],
                     inputClassName
                   )}
                 />
@@ -20992,7 +20784,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
                   aria-hidden="true"
                   className={toneCn(
                     "pointer-events-none invisible col-start-1 row-start-1 min-w-[4ch] whitespace-pre rounded-[var(--tone-radius-md)] border border-transparent",
-                    INLINE_EDIT_SIZE_CLASS[size],
+                    INLINE_EDIT_INPUT_SIZE_CLASS[size],
                     inputClassName
                   )}
                 >
@@ -21027,7 +20819,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
                     errorMessage
                       ? "border-[var(--tone-danger)] shadow-[var(--tone-shadow-danger-focus)]"
                       : "border-[var(--tone-control-accent)] shadow-[var(--tone-shadow-input-focus)]",
-                    INLINE_EDIT_SIZE_CLASS[size],
+                    INLINE_EDIT_INPUT_SIZE_CLASS[size],
                     inputClassName
                   )}
                 />
@@ -21170,6 +20962,7 @@ export interface ToneFormProps extends Omit<React.FormHTMLAttributes<HTMLFormEle
 
 /**
  * Accessible form container powered by `@base-ui/react/form` with consolidated server/client validation errors.
+ * Pairs seamlessly with `@tanstack/react-form` (`useToneForm` + `ToneFormField`).
  */
 export const ToneForm = React.forwardRef<HTMLFormElement, ToneFormProps>(function ToneForm(
   {
@@ -21263,6 +21056,67 @@ export const ToneFieldset = React.forwardRef<HTMLFieldSetElement, ToneFieldsetPr
 
 ToneFieldset.displayName = "ToneFieldset";
 
+/**
+ * Extracts a human-readable validation message from TanStack Form / Standard Schema
+ * (`zod`, `valibot`, `arktype`) or string error arrays.
+ */
+export function extractToneFieldError(
+  errors: ReadonlyArray<unknown> | undefined
+): string | undefined {
+  if (!errors || errors.length === 0) return undefined;
+  for (const item of errors) {
+    if (typeof item === "string" && item.trim().length > 0) return item;
+    if (
+      item &&
+      typeof item === "object" &&
+      "message" in item &&
+      typeof (item as { message?: unknown }).message === "string"
+    ) {
+      const msg = (item as { message: string }).message;
+      if (msg.trim().length > 0) return msg;
+    }
+  }
+  return undefined;
+}
+
+export interface ToneTanStackFieldLike {
+  name: string;
+  state: {
+    meta: {
+      isTouched: boolean;
+      errors: ReadonlyArray<unknown>;
+    };
+  };
+}
+
+export interface ToneFormFieldProps extends Omit<ToneFieldProps, "name" | "error"> {
+  /** Field API object passed by `<form.Field>` from `@tanstack/react-form` (`useToneForm`). */
+  field: ToneTanStackFieldLike;
+  /** Show validation error even before the field has been blurred/touched (default `false`). */
+  showUntouchedError?: boolean;
+}
+
+/**
+ * Adapter component bridging a `@tanstack/react-form` (`useToneForm`) field directly into `ToneField`,
+ * supporting Standard Schema (`zod` / `valibot` / `arktype`) validation issues out of the box.
+ */
+export function ToneFormField({
+  field,
+  showUntouchedError = false,
+  ...fieldProps
+}: ToneFormFieldProps) {
+  const errorMsg =
+    showUntouchedError || field.state.meta.isTouched
+      ? extractToneFieldError(field.state.meta.errors)
+      : undefined;
+  return <ToneField name={field.name} error={errorMsg} {...fieldProps} />;
+}
+
+/** Canonical `@tanstack/react-form` hooks re-exported for Tone UI forms (Standard Schema ready). */
+export const useToneForm = useForm;
+export const useToneFormField = useField;
+export const useToneFormStore = useStore;
+
 export const Form = ToneForm;
 export const Fieldset = ToneFieldset;
 export type FormProps = ToneFormProps;
@@ -21304,33 +21158,18 @@ export interface ToneCalendarProps extends Omit<
 }
 
 function parseIsoDate(iso?: string): { year: number; month: number; day: number } | null {
-  if (!iso) return null;
-  const parts = iso.split("-").map(Number);
-  const [y, m, d] = parts;
-  if (
-    parts.length !== 3 ||
-    !Number.isFinite(y) ||
-    !Number.isFinite(m) ||
-    !Number.isFinite(d) ||
-    y! < 1900 ||
-    m! < 1 ||
-    m! > 12 ||
-    d! < 1 ||
-    d! > 31
-  ) {
-    return null;
-  }
-  return { year: y!, month: m! - 1, day: d! };
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+  const dt = parseISO(iso);
+  if (!dfIsValid(dt) || dt.getFullYear() < 1900) return null;
+  return { year: dt.getFullYear(), month: dt.getMonth(), day: dt.getDate() };
 }
 
 function formatIsoDate(year: number, month: number, day: number): string {
-  return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  return dfFormat(new Date(year, month, day), "yyyy-MM-dd");
 }
 
 function addMonthsClamped(year: number, month: number, day: number, deltaMonths: number): Date {
-  const targetFirst = new Date(year, month + deltaMonths, 1);
-  const maxDay = new Date(targetFirst.getFullYear(), targetFirst.getMonth() + 1, 0).getDate();
-  return new Date(targetFirst.getFullYear(), targetFirst.getMonth(), Math.min(day, maxDay));
+  return dfAddMonths(new Date(year, month, day), deltaMonths);
 }
 
 const SSR_FALLBACK_VIEW = { year: 2026, month: 0 };
@@ -21479,7 +21318,7 @@ export const ToneCalendar = React.forwardRef<HTMLDivElement, ToneCalendarProps>(
       userNavigatedRef.current = true;
       setSlideDir(delta >= 0 ? 1 : -1);
       setView((prev) => {
-        const next = new Date(prev.year, prev.month + delta, 1);
+        const next = dfAddMonths(new Date(prev.year, prev.month, 1), delta);
         return { year: next.getFullYear(), month: next.getMonth() };
       });
     };
@@ -21524,41 +21363,18 @@ export const ToneCalendar = React.forwardRef<HTMLDivElement, ToneCalendarProps>(
     const weekdays =
       weekStartsOn === 1 ? [...weekdaysBase.slice(1), weekdaysBase[0]!] : weekdaysBase;
 
-    const firstWeekdayRaw = new Date(view.year, view.month, 1).getDay();
-    const leadingOffset = (firstWeekdayRaw - weekStartsOn + 7) % 7;
-    const daysInMonth = new Date(view.year, view.month + 1, 0).getDate();
-    const prevMonthDays = new Date(view.year, view.month, 0).getDate();
-
+    const viewDate = new Date(view.year, view.month, 1);
+    const gridStart = startOfWeek(startOfMonth(viewDate), { weekStartsOn });
+    const gridEnd = endOfWeek(endOfMonth(viewDate), { weekStartsOn });
     const cells: Array<{
       iso: string;
       day: number;
       outside: boolean;
-    }> = [];
-
-    for (let i = leadingOffset - 1; i >= 0; i -= 1) {
-      const prevDate = new Date(view.year, view.month - 1, prevMonthDays - i);
-      cells.push({
-        iso: formatIsoDate(prevDate.getFullYear(), prevDate.getMonth(), prevDate.getDate()),
-        day: prevDate.getDate(),
-        outside: true,
-      });
-    }
-    for (let d = 1; d <= daysInMonth; d += 1) {
-      cells.push({
-        iso: formatIsoDate(view.year, view.month, d),
-        day: d,
-        outside: false,
-      });
-    }
-    const trailing = (7 - (cells.length % 7)) % 7;
-    for (let d = 1; d <= trailing; d += 1) {
-      const nextDate = new Date(view.year, view.month + 1, d);
-      cells.push({
-        iso: formatIsoDate(nextDate.getFullYear(), nextDate.getMonth(), nextDate.getDate()),
-        day: nextDate.getDate(),
-        outside: true,
-      });
-    }
+    }> = eachDayOfInterval({ start: gridStart, end: gridEnd }).map((dt) => ({
+      iso: dfFormat(dt, "yyyy-MM-dd"),
+      day: dt.getDate(),
+      outside: !isSameMonth(dt, viewDate),
+    }));
 
     // Roving tabindex: exactly one cell in the grid has tabIndex={0}
     const tabStopIso = React.useMemo(() => {
@@ -21586,12 +21402,8 @@ export const ToneCalendar = React.forwardRef<HTMLDivElement, ToneCalendarProps>(
           const step = stepDays === 0 ? 1 : stepDays;
           let found: Date | null = null;
           for (let i = 1; i <= 45; i += 1) {
-            const probe = new Date(
-              nextDate.getFullYear(),
-              nextDate.getMonth(),
-              nextDate.getDate() + i * step
-            );
-            const probeIso = formatIsoDate(probe.getFullYear(), probe.getMonth(), probe.getDate());
+            const probe = dfAddDays(nextDate, i * step);
+            const probeIso = dfFormat(probe, "yyyy-MM-dd");
             if (!checkDisabled(probeIso)) {
               found = probe;
               candidateIso = probeIso;
@@ -22186,7 +21998,7 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
               }}
               side="bottom"
               align="start"
-              className={toneCn("w-[288px] p-3", popoverClassName)}
+              className={toneCn("w-[min(288px,calc(100vw-16px))] p-3", popoverClassName)}
               trigger={triggerButton}
             >
               {calendarBody}
@@ -22978,7 +22790,12 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
               }}
               side="bottom"
               align="start"
-              className={toneCn("p-3", showSeconds || use12Hour ? "w-[272px]" : "w-[236px]")}
+              className={toneCn(
+                "p-3",
+                showSeconds || use12Hour
+                  ? "w-[min(272px,calc(100vw-16px))]"
+                  : "w-[min(236px,calc(100vw-16px))]"
+              )}
               trigger={triggerButton}
             >
               {panelBody}
@@ -23173,7 +22990,7 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
 
     const desktopContent = (
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-        <div className="w-[262px] shrink-0">
+        <div className="w-[min(262px,calc(100vw-40px))] shrink-0">
           <ToneCalendar
             embedded
             value={currentDate}
@@ -23187,7 +23004,12 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
           />
         </div>
         <div className="w-px self-stretch bg-[var(--tone-border-subtle)] max-sm:hidden" />
-        <div className={toneCn("min-w-0", showSeconds || use12Hour ? "w-[214px]" : "w-[186px]")}>
+        <div
+          className={toneCn(
+            "min-w-0",
+            showSeconds || use12Hour ? "w-full sm:w-[214px]" : "w-full sm:w-[186px]"
+          )}
+        >
           <TimePickerPanelBody
             parts={currentTime}
             showSeconds={showSeconds}
@@ -24151,7 +23973,12 @@ export function ToneStepper({
   }
 
   return (
-    <div className={toneCn("flex items-start", className)}>
+    <div
+      className={toneCn(
+        "tone-no-scrollbar flex w-full max-w-full items-start overflow-x-auto pb-0.5",
+        className
+      )}
+    >
       {steps.map((step, idx) => {
         const status = resolveStatus(step, idx);
         const clickable = Boolean(onStepClick) && !step.disabled;
@@ -24163,7 +23990,7 @@ export function ToneStepper({
               aria-current={status === "active" ? "step" : undefined}
               onClick={() => clickable && onStepClick?.(idx)}
               className={toneCn(
-                "tone-focus group flex items-start gap-2 rounded-[var(--tone-radius-md)] text-left",
+                "tone-focus group flex shrink-0 items-start gap-2 rounded-[var(--tone-radius-md)] text-left",
                 clickable ? "cursor-pointer" : "cursor-default",
                 step.disabled && "opacity-45"
               )}
@@ -24801,6 +24628,10 @@ export interface ToneTreeViewProps extends Omit<React.HTMLAttributes<HTMLDivElem
     node: ToneTreeNode,
     state: { isBranch: boolean; isOpen: boolean }
   ) => React.ReactNode;
+  /** Enable `@tanstack/react-virtual` row virtualization (defaults to auto when > 120 visible nodes). */
+  virtualize?: boolean;
+  /** Scroll viewport max height when virtualized (default `360`). */
+  maxHeight?: number | string;
   locale?: ToneLocale;
   className?: string;
 }
@@ -24834,6 +24665,8 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
       defaultCheckedIds = [],
       onCheckedChange,
       renderIcon,
+      virtualize,
+      maxHeight = 360,
       locale: localeProp,
       className = "",
       "aria-label": ariaLabelProp,
@@ -24894,19 +24727,29 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
     const itemRefs = React.useRef<Record<string, HTMLDivElement | null>>({});
     const treeId = React.useId();
 
+    const scrollRef = React.useRef<HTMLDivElement | null>(null);
+
     const visibleEntries = React.useMemo(() => {
-      const out: Array<{ node: ToneTreeNode; parentId: string | null }> = [];
-      const walk = (list: ReadonlyArray<ToneTreeNode>, parentId: string | null) => {
+      const out: Array<{ node: ToneTreeNode; parentId: string | null; depth: number }> = [];
+      const walk = (list: ReadonlyArray<ToneTreeNode>, parentId: string | null, depth: number) => {
         for (const node of list) {
-          out.push({ node, parentId });
+          out.push({ node, parentId, depth });
           if (isToneTreeBranchNode(node) && expandedSet.has(node.id) && node.children?.length) {
-            walk(node.children, node.id);
+            walk(node.children, node.id, depth + 1);
           }
         }
       };
-      walk(nodes, null);
+      walk(nodes, null, 0);
       return out;
     }, [nodes, expandedSet]);
+
+    const shouldVirtualize = virtualize ?? visibleEntries.length > 120;
+    const rowVirtualizer = useVirtualizer({
+      count: shouldVirtualize ? visibleEntries.length : 0,
+      getScrollElement: () => scrollRef.current,
+      estimateSize: () => 30,
+      overscan: 10,
+    });
 
     const tabStopId = React.useMemo(() => {
       if (focusedId && visibleEntries.some((e) => e.node.id === focusedId && !e.node.disabled)) {
@@ -25191,6 +25034,173 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
         );
       });
 
+    const renderVirtualRows = () => (
+      <div
+        ref={scrollRef}
+        style={{ maxHeight: typeof maxHeight === "number" ? `${maxHeight}px` : maxHeight }}
+        className="tone-scrollbar overflow-y-auto"
+      >
+        <div
+          style={{
+            height: `${rowVirtualizer.getTotalSize()}px`,
+            position: "relative",
+            width: "100%",
+          }}
+        >
+          {rowVirtualizer.getVirtualItems().map((vRow) => {
+            const entry = visibleEntries[vRow.index]!;
+            const { node, parentId, depth } = entry;
+            const isBranch = isToneTreeBranchNode(node);
+            const isOpen = expandedSet.has(node.id);
+            const isSelected = selectedId === node.id;
+            const isTabStop = !node.disabled && node.id === tabStopId;
+
+            let checkState: "checked" | "indeterminate" | "unchecked" = "unchecked";
+            if (checkable) {
+              const descendants = collectTreeDescendantIds(node);
+              const count = descendants.filter((id) => checkedSet.has(id)).length;
+              if (count === descendants.length) checkState = "checked";
+              else if (count > 0) checkState = "indeterminate";
+            }
+
+            return (
+              <div
+                key={node.id}
+                ref={(el) => {
+                  itemRefs.current[node.id] = el;
+                }}
+                role="treeitem"
+                tabIndex={isTabStop ? 0 : -1}
+                aria-expanded={isBranch ? isOpen : undefined}
+                aria-selected={isSelected}
+                aria-disabled={node.disabled || undefined}
+                aria-checked={
+                  checkable
+                    ? checkState === "checked"
+                      ? true
+                      : checkState === "indeterminate"
+                        ? "mixed"
+                        : false
+                    : undefined
+                }
+                aria-level={depth + 1}
+                onFocus={(e) => {
+                  if (e.target === e.currentTarget) setFocusedId(node.id);
+                }}
+                onKeyDown={(e) => handleTreeKeyDown(e, node, parentId)}
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  width: "100%",
+                  transform: `translateY(${vRow.start}px)`,
+                }}
+                className="outline-none"
+              >
+                <div
+                  onClick={() => {
+                    if (node.disabled) return;
+                    setFocusedId(node.id);
+                    itemRefs.current[node.id]?.focus();
+                    if (isBranch) setExpandedFor(node.id, !isOpen);
+                    onSelect?.(node.id);
+                  }}
+                  style={{ paddingLeft: `${depth * 14 + 8}px` }}
+                  className={toneCn(
+                    "tone-pressable tone-focus relative flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] py-1.5 pr-2.5 text-left text-[length:var(--tone-text-sm)] transition-colors",
+                    isSelected
+                      ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
+                      : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                    node.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
+                  )}
+                >
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    {isBranch ? (
+                      <span
+                        className={toneCn(
+                          "inline-flex shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)]",
+                          isOpen && "rotate-90"
+                        )}
+                      >
+                        <ChevronRight
+                          size={12}
+                          strokeWidth={TONE_ICON_STROKE}
+                          absoluteStrokeWidth
+                        />
+                      </span>
+                    ) : (
+                      <span className="inline-block w-3 shrink-0" />
+                    )}
+                    {checkable && (
+                      <span
+                        aria-hidden="true"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleCheckNode(node);
+                        }}
+                        className={toneCn(
+                          "inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[4px] border transition-colors",
+                          checkState !== "unchecked"
+                            ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                            : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)]"
+                        )}
+                      >
+                        {checkState === "checked" && (
+                          <Check size={10} strokeWidth={1.75} absoluteStrokeWidth />
+                        )}
+                        {checkState === "indeterminate" && (
+                          <Minus size={10} strokeWidth={1.75} absoluteStrokeWidth />
+                        )}
+                      </span>
+                    )}
+                    {node.icon !== undefined ? (
+                      <span className="inline-flex shrink-0 text-[var(--tone-ink-muted)]">
+                        {node.icon}
+                      </span>
+                    ) : renderIcon ? (
+                      <span className="inline-flex shrink-0 text-[var(--tone-ink-muted)]">
+                        {renderIcon(node, { isBranch, isOpen })}
+                      </span>
+                    ) : resolvedVariant === "files" ? (
+                      isBranch ? (
+                        <ToneIconFolder
+                          size={14}
+                          active={isOpen}
+                          className="text-[var(--tone-ink-muted)]"
+                        />
+                      ) : (
+                        <FileIcon
+                          fileName={node.label}
+                          autoAssign
+                          aria-hidden="true"
+                          className="h-3.5 w-3.5 shrink-0"
+                        />
+                      )
+                    ) : null}
+                    <span
+                      style={
+                        resolvedVariant === "files"
+                          ? { fontFamily: "var(--tone-font-mono)" }
+                          : { fontFamily: "var(--tone-font-sans)" }
+                      }
+                      className="truncate text-[length:var(--tone-text-sm)]"
+                    >
+                      {node.label}
+                    </span>
+                  </span>
+                  {node.badge && (
+                    <span className="inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
+                      {node.badge}
+                    </span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+
     return (
       <LayoutGroup id={treeId}>
         <div
@@ -25214,7 +25224,7 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
           )}
           {...rest}
         >
-          {renderNodes(nodes, 0, null)}
+          {shouldVirtualize ? renderVirtualRows() : renderNodes(nodes, 0, null)}
         </div>
       </LayoutGroup>
     );
@@ -26027,7 +26037,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                       fontFamily: "var(--tone-font-sans)",
                       transformOrigin: actualPlacement === "top" ? "bottom left" : "top left",
                     }}
-                    className="tone-glass-floating relative min-w-[248px] overflow-visible rounded-[var(--tone-radius-lg)] border"
+                    className="tone-glass-floating relative max-w-[calc(100vw-16px)] min-w-[248px] overflow-visible rounded-[var(--tone-radius-lg)] border"
                   >
                     <div className="relative z-10 overflow-hidden rounded-[inherit]">
                       <ToneGlassSurfaceContext.Provider value={true}>
@@ -26804,6 +26814,10 @@ export type ToneCodeLanguage =
   | "jsx"
   | "js"
   | "css"
+  | "html"
+  | "yaml"
+  | "markdown"
+  | "md"
   | "bash"
   | "sh"
   | "json"
@@ -26855,334 +26869,95 @@ export interface ToneCodeBlockProps {
   collapsible?: boolean;
   /** Maximum lines visible before collapsing (automatically enables collapse bar when exceeded). */
   maxVisibleLines?: number;
-  /** Disable built-in zero-dependency syntax highlighting (default `true`). */
+  /** Enable Shiki TextMate syntax highlighting (default `true`). */
   highlight?: boolean;
   locale?: ToneLocale;
   className?: string;
 }
 
-type TokenKind =
-  | "plain"
-  | "comment"
-  | "string"
-  | "keyword"
-  | "type"
-  | "number"
-  | "tag"
-  | "attr"
-  | "punct";
+const TONE_SHIKI_THEME_NAME = "tone-css-vars";
 
-interface CodeToken {
-  kind: TokenKind;
-  text: string;
+const TONE_SHIKI_CSS_VARS: React.CSSProperties = {
+  "--tone-shiki-foreground": "var(--tone-ink)",
+  "--tone-shiki-background": "transparent",
+  "--tone-shiki-token-constant": "var(--tone-warning-ink)",
+  "--tone-shiki-token-string": "var(--tone-success-ink)",
+  "--tone-shiki-token-comment": "var(--tone-ink-faint)",
+  "--tone-shiki-token-keyword": "var(--tone-ai-ink)",
+  "--tone-shiki-token-parameter": "var(--tone-danger-ink)",
+  "--tone-shiki-token-function": "var(--tone-info-ink)",
+  "--tone-shiki-token-string-expression": "var(--tone-success-ink)",
+  "--tone-shiki-token-punctuation": "var(--tone-ink-muted)",
+  "--tone-shiki-token-link": "var(--tone-accent-ink)",
+} as React.CSSProperties;
+
+interface ToneShikiSyncHighlighter {
+  codeToTokens: (
+    code: string,
+    options: { lang: string; theme: string }
+  ) => { tokens: ThemedToken[][] };
 }
 
-const TOKEN_COLOR_STYLE: Record<TokenKind, React.CSSProperties | undefined> = {
-  plain: undefined,
-  comment: { color: "var(--tone-ink-faint)", fontStyle: "italic" },
-  string: { color: "var(--tone-success-ink)" },
-  keyword: { color: "var(--tone-ai-ink)" },
-  type: { color: "var(--tone-info-ink)" },
-  number: { color: "var(--tone-warning-ink)" },
-  tag: { color: "var(--tone-accent-ink)" },
-  attr: { color: "var(--tone-danger-ink)" },
-  punct: { color: "var(--tone-ink-muted)" },
-};
+let toneShikiHighlighter: ToneShikiSyncHighlighter | null = null;
 
-const TS_KEYWORDS = new Set([
-  "import",
-  "export",
-  "from",
-  "default",
-  "function",
-  "return",
-  "const",
-  "let",
-  "var",
-  "type",
-  "interface",
-  "extends",
-  "implements",
-  "class",
-  "new",
-  "async",
-  "await",
-  "if",
-  "else",
-  "for",
-  "while",
-  "switch",
-  "case",
-  "break",
-  "continue",
-  "try",
-  "catch",
-  "finally",
-  "throw",
-  "typeof",
-  "keyof",
-  "readonly",
-  "as",
-  "in",
-  "of",
-  "true",
-  "false",
-  "null",
-  "undefined",
-  "void",
-]);
+function getToneShikiHighlighter(): ToneShikiSyncHighlighter | null {
+  if (toneShikiHighlighter) return toneShikiHighlighter;
+  try {
+    const theme = createCssVariablesTheme({
+      name: TONE_SHIKI_THEME_NAME,
+      variablePrefix: "--tone-shiki-",
+      variableDefaults: {},
+      fontStyle: true,
+    });
+    toneShikiHighlighter = createHighlighterCoreSync({
+      themes: [theme],
+      langs: [
+        langTsx,
+        langTypescript,
+        langJsx,
+        langJavascript,
+        langCss,
+        langHtml,
+        langYaml,
+        langMarkdown,
+        langBash,
+        langJson,
+        langPython,
+        langSql,
+        langGo,
+        langRust,
+        langSwift,
+        langKotlin,
+        langDiff,
+      ],
+      engine: createJavaScriptRegexEngine({ forgiving: true }),
+    });
+    return toneShikiHighlighter;
+  } catch {
+    return null;
+  }
+}
 
-const BASH_KEYWORDS = new Set([
-  "npx",
-  "pnpm",
-  "npm",
-  "yarn",
-  "bun",
-  "git",
-  "cd",
-  "ls",
-  "cat",
-  "echo",
-  "export",
-  "curl",
-  "node",
-  "tsx",
-  "shadcn",
-  "add",
-  "install",
-  "run",
-  "build",
-  "dev",
-]);
-
-const CODE_PY_KEYWORDS = new Set([
-  "def",
-  "class",
-  "return",
-  "import",
-  "from",
-  "as",
-  "if",
-  "elif",
-  "else",
-  "for",
-  "while",
-  "in",
-  "not",
-  "and",
-  "or",
-  "is",
-  "with",
-  "try",
-  "except",
-  "finally",
-  "raise",
-  "yield",
-  "async",
-  "await",
-  "lambda",
-  "pass",
-  "break",
-  "continue",
-  "True",
-  "False",
-  "None",
-  "self",
-]);
-
-const CODE_SQL_KEYWORDS = new Set([
-  "SELECT",
-  "FROM",
-  "WHERE",
-  "INSERT",
-  "INTO",
-  "VALUES",
-  "UPDATE",
-  "SET",
-  "DELETE",
-  "CREATE",
-  "TABLE",
-  "INDEX",
-  "ALTER",
-  "DROP",
-  "JOIN",
-  "LEFT",
-  "RIGHT",
-  "INNER",
-  "OUTER",
-  "ON",
-  "GROUP",
-  "BY",
-  "ORDER",
-  "HAVING",
-  "LIMIT",
-  "OFFSET",
-  "AS",
-  "AND",
-  "OR",
-  "NOT",
-  "NULL",
-  "IS",
-  "IN",
-  "EXISTS",
-  "CASE",
-  "WHEN",
-  "THEN",
-  "ELSE",
-  "END",
-  "DISTINCT",
-  "COUNT",
-  "SUM",
-  "AVG",
-  "MIN",
-  "MAX",
-  "ASC",
-  "DESC",
-  "WITH",
-  "UNION",
-  "RETURNING",
-]);
-
-const CODE_GO_KEYWORDS = new Set([
-  "package",
-  "import",
-  "func",
-  "return",
-  "var",
-  "const",
-  "type",
-  "struct",
-  "interface",
-  "map",
-  "chan",
-  "go",
-  "defer",
-  "select",
-  "case",
-  "default",
-  "if",
-  "else",
-  "for",
-  "range",
-  "switch",
-  "break",
-  "continue",
-  "true",
-  "false",
-  "nil",
-  "err",
-  "error",
-]);
-
-const CODE_RUST_KEYWORDS = new Set([
-  "fn",
-  "let",
-  "mut",
-  "pub",
-  "struct",
-  "enum",
-  "impl",
-  "trait",
-  "for",
-  "in",
-  "while",
-  "loop",
-  "if",
-  "else",
-  "match",
-  "return",
-  "use",
-  "mod",
-  "crate",
-  "super",
-  "self",
-  "Self",
-  "async",
-  "await",
-  "move",
-  "where",
-  "type",
-  "const",
-  "static",
-  "ref",
-  "true",
-  "false",
-  "Some",
-  "None",
-  "Ok",
-  "Err",
-]);
-
-const CODE_SWIFT_KEYWORDS = new Set([
-  "import",
-  "struct",
-  "class",
-  "enum",
-  "protocol",
-  "extension",
-  "func",
-  "var",
-  "let",
-  "return",
-  "if",
-  "else",
-  "guard",
-  "switch",
-  "case",
-  "default",
-  "for",
-  "in",
-  "while",
-  "async",
-  "await",
-  "throws",
-  "try",
-  "catch",
-  "some",
-  "any",
-  "public",
-  "private",
-  "internal",
-  "static",
-  "self",
-  "true",
-  "false",
-  "nil",
-]);
-
-const CODE_KOTLIN_KEYWORDS = new Set([
-  "package",
-  "import",
-  "fun",
-  "val",
-  "var",
-  "class",
-  "data",
-  "sealed",
-  "object",
-  "interface",
-  "override",
-  "private",
-  "public",
-  "internal",
-  "suspend",
-  "return",
-  "if",
-  "else",
-  "when",
-  "for",
-  "in",
-  "while",
-  "try",
-  "catch",
-  "finally",
-  "null",
-  "true",
-  "false",
-  "this",
-  "super",
-  "companion",
-]);
+function resolveShikiLang(lang: ToneCodeLanguage): string {
+  switch (lang) {
+    case "ts":
+      return "typescript";
+    case "js":
+      return "javascript";
+    case "sh":
+      return "bash";
+    case "py":
+      return "python";
+    case "rs":
+      return "rust";
+    case "kt":
+      return "kotlin";
+    case "md":
+      return "markdown";
+    default:
+      return lang;
+  }
+}
 
 function inferCodeLanguage(tab?: ToneCodeTab, fallback?: ToneCodeLanguage): ToneCodeLanguage {
   if (tab?.language) return tab.language;
@@ -27196,6 +26971,11 @@ function inferCodeLanguage(tab?: ToneCodeTab, fallback?: ToneCodeLanguage): Tone
   if (label.endsWith(".swift") || label.includes("swift")) return "swift";
   if (label.endsWith(".kt") || label.endsWith(".kts") || label.includes("kotlin")) return "kotlin";
   if (label.endsWith(".css") || label.includes("css")) return "css";
+  if (label.endsWith(".html") || label.endsWith(".htm")) return "html";
+  if (label.endsWith(".yml") || label.endsWith(".yaml")) return "yaml";
+  if (label.endsWith(".md") || label.endsWith(".mdx") || label.includes("markdown")) {
+    return "markdown";
+  }
   if (label.endsWith(".json") || label.includes("json")) return "json";
   if (
     label.endsWith(".sh") ||
@@ -27219,8 +26999,9 @@ function inferCodeLanguage(tab?: ToneCodeTab, fallback?: ToneCodeLanguage): Tone
   const sample = (tab?.code ?? "").trimStart();
   if (sample.startsWith("diff --git") || /^@@\s+-\d+/.test(sample)) return "diff";
   if (sample.startsWith("{") || sample.startsWith("[")) return "json";
-  if (sample.startsWith("--") || sample.startsWith(":root") || sample.startsWith("@import"))
+  if (sample.startsWith("--") || sample.startsWith(":root") || sample.startsWith("@import")) {
     return "css";
+  }
   if (/^(?:SELECT|INSERT|UPDATE|DELETE|CREATE|WITH)\b/i.test(sample)) return "sql";
   if (/^(?:def|class|from\s+\S+\s+import)\b/.test(sample)) return "python";
   if (/^package\s+\w+/.test(sample) && /\bfunc\b/.test(sample)) return "go";
@@ -27231,224 +27012,35 @@ function inferCodeLanguage(tab?: ToneCodeTab, fallback?: ToneCodeLanguage): Tone
   return "tsx";
 }
 
-function tokenizeCodeLine(line: string, lang: ToneCodeLanguage): CodeToken[] {
-  if (!line || lang === "text") return [{ kind: "plain", text: line || " " }];
-  if (lang === "diff") {
-    if (line.startsWith("@@")) return [{ kind: "type", text: line }];
-    if (line.startsWith("+++") || line.startsWith("---") || line.startsWith("diff ")) {
-      return [{ kind: "comment", text: line }];
-    }
-    return [{ kind: "plain", text: line }];
+function highlightWithShiki(code: string, lang: ToneCodeLanguage): ThemedToken[][] | null {
+  if (lang === "text") return null;
+  const hl = getToneShikiHighlighter();
+  if (!hl) return null;
+  try {
+    return hl.codeToTokens(code, {
+      lang: resolveShikiLang(lang),
+      theme: TONE_SHIKI_THEME_NAME,
+    }).tokens;
+  } catch {
+    return null;
   }
+}
 
-  const isPy = lang === "python" || lang === "py";
-  const isSql = lang === "sql";
-  const isGo = lang === "go";
-  const isRust = lang === "rust" || lang === "rs";
-  const isSwift = lang === "swift";
-  const isKotlin = lang === "kotlin" || lang === "kt";
-  const isBash = lang === "bash" || lang === "sh";
-
-  const tokens: CodeToken[] = [];
-  let i = 0;
-  const len = line.length;
-
-  const push = (kind: TokenKind, text: string) => {
-    if (!text) return;
-    const prev = tokens[tokens.length - 1];
-    if (prev && prev.kind === kind) {
-      prev.text += text;
-    } else {
-      tokens.push({ kind, text });
-    }
-  };
-
-  while (i < len) {
-    const ch = line[i]!;
-    const rest = line.slice(i);
-
-    // Line & block comments
-    const isLineComment =
-      isBash || isPy ? ch === "#" : isSql ? rest.startsWith("--") : rest.startsWith("//");
-    if (isLineComment || rest.startsWith("/*")) {
-      if (rest.startsWith("/*")) {
-        const end = rest.indexOf("*/", 2);
-        const slice = end >= 0 ? rest.slice(0, end + 2) : rest;
-        push("comment", slice);
-        i += slice.length;
-        continue;
-      }
-      push("comment", rest);
-      break;
-    }
-
-    // Decorators / annotations / Rust attributes
-    if ((isPy || isSwift || isKotlin) && ch === "@") {
-      const decMatch = rest.match(/^@[A-Za-z_][A-Za-z0-9_.]*/);
-      if (decMatch) {
-        push("attr", decMatch[0]);
-        i += decMatch[0].length;
-        continue;
-      }
-    }
-    if (isRust && rest.startsWith("#[")) {
-      const end = rest.indexOf("]");
-      const slice = end >= 0 ? rest.slice(0, end + 1) : rest;
-      push("attr", slice);
-      i += slice.length;
-      continue;
-    }
-
-    // Strings & template literals
-    if (ch === '"' || ch === "'" || ch === "`") {
-      let j = i + 1;
-      while (j < len) {
-        if (line[j] === "\\" && j + 1 < len) {
-          j += 2;
-          continue;
-        }
-        if (line[j] === ch) {
-          j += 1;
-          break;
-        }
-        j += 1;
-      }
-      const strText = line.slice(i, j);
-      if (lang === "json" && /^\s*:/.test(line.slice(j))) {
-        push("attr", strText);
-      } else {
-        push("string", strText);
-      }
-      i = j;
-      continue;
-    }
-
-    // CSS custom properties & at-rules
-    if (lang === "css") {
-      const cssVar = rest.match(/^--[a-zA-Z0-9_-]+/);
-      if (cssVar) {
-        push("attr", cssVar[0]);
-        i += cssVar[0].length;
-        continue;
-      }
-      const atRule = rest.match(/^@[a-zA-Z-]+/);
-      if (atRule) {
-        push("keyword", atRule[0]);
-        i += atRule[0].length;
-        continue;
-      }
-      const hex = rest.match(/^#[0-9a-fA-F]{3,8}\b/);
-      if (hex) {
-        push("number", hex[0]);
-        i += hex[0].length;
-        continue;
-      }
-    }
-
-    // Bash flags & URLs
-    if (isBash) {
-      const urlMatch = rest.match(/^https?:\/\/[^\s"'`]+/);
-      if (urlMatch) {
-        push("string", urlMatch[0]);
-        i += urlMatch[0].length;
-        continue;
-      }
-      const flagMatch = rest.match(/^--?[a-zA-Z0-9_-]+/);
-      if (flagMatch && (i === 0 || /\s/.test(line[i - 1]!))) {
-        push("attr", flagMatch[0]);
-        i += flagMatch[0].length;
-        continue;
-      }
-    }
-
-    // JSX tags: <ToneButton or </ToneButton
-    if ((lang === "tsx" || lang === "jsx" || lang === "ts" || lang === "js") && ch === "<") {
-      const tagMatch = rest.match(/^<\/?([A-Za-z][A-Za-z0-9_.-]*)/);
-      if (tagMatch) {
-        const prefix = rest.startsWith("</") ? "</" : "<";
-        push("punct", prefix);
-        push("tag", tagMatch[1]!);
-        i += tagMatch[0].length;
-        continue;
-      }
-    }
-
-    // Numbers & CSS numeric units
-    const numMatch = rest.match(/^(?:\b\d+(?:\.\d+)?(?:px|rem|em|%|ms|s|deg|vw|vh)?\b)/);
-    if (numMatch && (i === 0 || !/[A-Za-z0-9_$]/.test(line[i - 1]!))) {
-      push("number", numMatch[0]);
-      i += numMatch[0].length;
-      continue;
-    }
-
-    // Identifiers, keywords, types, JSX attributes
-    const wordMatch = rest.match(/^[A-Za-z_$][A-Za-z0-9_$-]*/);
-    if (wordMatch) {
-      const word = wordMatch[0];
-      const nextChar = line[i + word.length];
-      if (isBash) {
-        push(BASH_KEYWORDS.has(word) ? "keyword" : "plain", word);
-      } else if (lang === "json") {
-        push(word === "true" || word === "false" || word === "null" ? "keyword" : "plain", word);
-      } else if (lang === "css") {
-        push(nextChar === ":" ? "type" : "plain", word);
-      } else if (isSql) {
-        push(CODE_SQL_KEYWORDS.has(word.toUpperCase()) ? "keyword" : "plain", word);
-      } else if (isPy) {
-        push(CODE_PY_KEYWORDS.has(word) ? "keyword" : /^[A-Z]/.test(word) ? "type" : "plain", word);
-      } else if (isGo) {
-        push(CODE_GO_KEYWORDS.has(word) ? "keyword" : /^[A-Z]/.test(word) ? "type" : "plain", word);
-      } else if (isRust) {
-        push(
-          CODE_RUST_KEYWORDS.has(word)
-            ? "keyword"
-            : nextChar === "!"
-              ? "tag"
-              : /^[A-Z]/.test(word)
-                ? "type"
-                : "plain",
-          word
-        );
-      } else if (isSwift) {
-        push(
-          CODE_SWIFT_KEYWORDS.has(word) ? "keyword" : /^[A-Z]/.test(word) ? "type" : "plain",
-          word
-        );
-      } else if (isKotlin) {
-        push(
-          CODE_KOTLIN_KEYWORDS.has(word) ? "keyword" : /^[A-Z]/.test(word) ? "type" : "plain",
-          word
-        );
-      } else if (TS_KEYWORDS.has(word)) {
-        push("keyword", word);
-      } else if (nextChar === "=" && line[i + word.length + 1] !== "=") {
-        push("attr", word);
-      } else if (/^[A-Z]/.test(word)) {
-        push("type", word);
-      } else {
-        push("plain", word);
-      }
-      i += word.length;
-      continue;
-    }
-
-    // Punctuation & operators
-    if (/[{}()[\].,:;?+\-*/=<>!&|^~]/.test(ch)) {
-      push("punct", ch);
-      i += 1;
-      continue;
-    }
-
-    push("plain", ch);
-    i += 1;
+function getTokenStyle(token: ThemedToken): React.CSSProperties | undefined {
+  const style: React.CSSProperties = {};
+  if (token.color) style.color = token.color;
+  if (token.fontStyle) {
+    if (token.fontStyle & 1) style.fontStyle = "italic";
+    if (token.fontStyle & 2) style.fontWeight = 600;
+    if (token.fontStyle & 4) style.textDecoration = "underline";
   }
-
-  return tokens;
+  return Object.keys(style).length > 0 ? style : undefined;
 }
 
 /**
- * Multi-tab or single-file precision code viewer with zero-dependency semantic syntax highlighting,
- * inline diff lines, long-code collapsing, line highlighting, tabular line numbers, wrap toggle, and animated copy.
+ * Multi-tab or single-file precision code viewer powered by synchronous zero-WASM Shiki
+ * (`shiki/core` + JS regex engine + `--tone-*` CSS variables theme), with inline diff lines,
+ * long-code collapsing, line highlighting, tabular line numbers, wrap toggle, and animated copy.
  */
 export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps>(
   function ToneCodeBlock(
@@ -27506,11 +27098,16 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
     }, [resolvedTabs, activeId]);
 
     const current = resolvedTabs.find((t) => t.id === activeId) ?? resolvedTabs[0];
+    const currentCode = current?.code ?? "";
     const currentLang = React.useMemo(
       () => inferCodeLanguage(current, language),
       [current, language]
     );
-    const lines = React.useMemo(() => (current?.code ?? "").split("\n"), [current?.code]);
+    const lines = React.useMemo(() => currentCode.split("\n"), [currentCode]);
+    const shikiLines = React.useMemo(
+      () => (highlight ? highlightWithShiki(currentCode, currentLang) : null),
+      [highlight, currentCode, currentLang]
+    );
     const highlightedSet = React.useMemo(() => {
       const src = current?.highlightLines ?? rootHighlightLines ?? [];
       return new Set(src);
@@ -27645,7 +27242,7 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
             className="relative"
           >
             <pre
-              style={{ fontFamily: "var(--tone-font-mono)" }}
+              style={{ fontFamily: "var(--tone-font-mono)", ...TONE_SHIKI_CSS_VARS }}
               className={toneCn(
                 "tone-scrollbar py-3 text-[length:var(--tone-text-sm)] leading-[1.68] text-[var(--tone-ink)]",
                 wrapped ? "overflow-x-hidden" : "overflow-x-auto"
@@ -27661,7 +27258,7 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
                     removedSet.has(lineNo) ||
                     (currentLang === "diff" && line.startsWith("-") && !line.startsWith("---"));
                   const isHighlighted = !isAdded && !isRemoved && highlightedSet.has(lineNo);
-                  const tokens = highlight ? tokenizeCodeLine(line, currentLang) : null;
+                  const lineTokens = shikiLines?.[i];
                   return (
                     <div
                       key={i}
@@ -27712,10 +27309,10 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
                           wrapped ? "break-words whitespace-pre-wrap" : "whitespace-pre"
                         )}
                       >
-                        {tokens
-                          ? tokens.map((tok, tIdx) => (
-                              <span key={tIdx} style={TOKEN_COLOR_STYLE[tok.kind]}>
-                                {tok.text}
+                        {lineTokens && lineTokens.length > 0
+                          ? lineTokens.map((tok, tIdx) => (
+                              <span key={tIdx} style={getTokenStyle(tok)}>
+                                {tok.content}
                               </span>
                             ))
                           : line || " "}
@@ -29914,7 +29511,7 @@ export const ToneMentionInput = React.forwardRef<
                 data-tone-glass-host=""
                 data-tone-glass-shadow="css"
                 data-tone-glass-preset="dialog"
-                className="tone-glass-floating relative w-[272px] overflow-visible rounded-[var(--tone-radius-lg)] border"
+                className="tone-glass-floating relative w-[min(272px,calc(100vw-16px))] overflow-visible rounded-[var(--tone-radius-lg)] border"
               >
                 <div className="relative z-10 overflow-hidden rounded-[inherit]">
                   <ToneGlassSurfaceContext.Provider value={true}>
@@ -30120,192 +29717,78 @@ const COLOR_PICKER_CHECKERBOARD_STYLE: React.CSSProperties = {
   backgroundSize: "10px 10px",
 };
 
+const toCuloriRgb = culoriConverter("rgb");
+const toCuloriHsv = culoriConverter("hsv");
+const toCuloriOklch = culoriConverter("oklch");
+
 function clampColorNum(n: number, min: number, max: number): number {
   if (!Number.isFinite(n)) return min;
   return Math.min(max, Math.max(min, n));
 }
 
 function colorPickerHsvaToRgba(hsva: ColorPickerHsva): ColorPickerRgba {
-  const h = ((hsva.h % 360) + 360) % 360;
-  const s = clampColorNum(hsva.s, 0, 100) / 100;
-  const v = clampColorNum(hsva.v, 0, 100) / 100;
-  const c = v * s;
-  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
-  const m = v - c;
-  let r1 = 0;
-  let g1 = 0;
-  let b1 = 0;
-  if (h < 60) {
-    r1 = c;
-    g1 = x;
-  } else if (h < 120) {
-    r1 = x;
-    g1 = c;
-  } else if (h < 180) {
-    g1 = c;
-    b1 = x;
-  } else if (h < 240) {
-    g1 = x;
-    b1 = c;
-  } else if (h < 300) {
-    r1 = x;
-    b1 = c;
-  } else {
-    r1 = c;
-    b1 = x;
-  }
+  const rgb = clampRgb(
+    toCuloriRgb({
+      mode: "hsv",
+      h: ((hsva.h % 360) + 360) % 360,
+      s: clampColorNum(hsva.s, 0, 100) / 100,
+      v: clampColorNum(hsva.v, 0, 100) / 100,
+      alpha: clampColorNum(hsva.a, 0, 1),
+    })
+  );
   return {
-    r: Math.round((r1 + m) * 255),
-    g: Math.round((g1 + m) * 255),
-    b: Math.round((b1 + m) * 255),
-    a: clampColorNum(hsva.a, 0, 1),
+    r: Math.round(clampColorNum(rgb.r, 0, 1) * 255),
+    g: Math.round(clampColorNum(rgb.g, 0, 1) * 255),
+    b: Math.round(clampColorNum(rgb.b, 0, 1) * 255),
+    a: clampColorNum(rgb.alpha ?? hsva.a, 0, 1),
   };
 }
 
 function colorPickerRgbaToHsva(rgba: ColorPickerRgba): ColorPickerHsva {
-  const r = clampColorNum(rgba.r, 0, 255) / 255;
-  const g = clampColorNum(rgba.g, 0, 255) / 255;
-  const b = clampColorNum(rgba.b, 0, 255) / 255;
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const d = max - min;
-  let h = 0;
-  if (d > 1e-6) {
-    if (max === r) h = 60 * (((g - b) / d) % 6);
-    else if (max === g) h = 60 * ((b - r) / d + 2);
-    else h = 60 * ((r - g) / d + 4);
-  }
-  if (h < 0) h += 360;
-  const s = max <= 1e-6 ? 0 : (d / max) * 100;
-  const v = max * 100;
+  const hsv = toCuloriHsv({
+    mode: "rgb",
+    r: clampColorNum(rgba.r, 0, 255) / 255,
+    g: clampColorNum(rgba.g, 0, 255) / 255,
+    b: clampColorNum(rgba.b, 0, 255) / 255,
+    alpha: clampColorNum(rgba.a, 0, 1),
+  });
   return {
-    h: Math.round(h * 10) / 10,
-    s: Math.round(s * 10) / 10,
-    v: Math.round(v * 10) / 10,
-    a: Math.round(clampColorNum(rgba.a, 0, 1) * 100) / 100,
+    h: Math.round(clampColorNum(hsv.h ?? 0, 0, 360) * 10) / 10,
+    s: Math.round(clampColorNum(hsv.s, 0, 1) * 1000) / 10,
+    v: Math.round(clampColorNum(hsv.v, 0, 1) * 1000) / 10,
+    a: Math.round(clampColorNum(hsv.alpha ?? rgba.a, 0, 1) * 100) / 100,
   };
-}
-
-function colorPickerSrgbToLinear(c: number): number {
-  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-}
-
-function colorPickerLinearToSrgb(c: number): number {
-  const clamped = clampColorNum(c, 0, 1);
-  return clamped <= 0.0031308 ? 12.92 * clamped : 1.055 * clamped ** (1 / 2.4) - 0.055;
 }
 
 function colorPickerRgbaToOklch(rgba: ColorPickerRgba): ColorPickerOklch {
-  const r = colorPickerSrgbToLinear(rgba.r / 255);
-  const g = colorPickerSrgbToLinear(rgba.g / 255);
-  const b = colorPickerSrgbToLinear(rgba.b / 255);
-
-  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
-  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
-  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-
-  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
-  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
-  const bk = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
-
-  const C = Math.hypot(a, bk);
-  let H = (Math.atan2(bk, a) * 180) / Math.PI;
-  if (H < 0) H += 360;
-
+  const oklch = toCuloriOklch({
+    mode: "rgb",
+    r: clampColorNum(rgba.r, 0, 255) / 255,
+    g: clampColorNum(rgba.g, 0, 255) / 255,
+    b: clampColorNum(rgba.b, 0, 255) / 255,
+    alpha: clampColorNum(rgba.a, 0, 1),
+  });
+  const c = Math.max(0, oklch.c ?? 0);
   return {
-    l: clampColorNum(L, 0, 1),
-    c: Math.max(0, C),
-    h: C < 0.0005 ? 0 : H,
-    a: clampColorNum(rgba.a, 0, 1),
-  };
-}
-
-function colorPickerOklchToRgba(oklch: ColorPickerOklch): ColorPickerRgba {
-  const rad = (oklch.h * Math.PI) / 180;
-  const a = oklch.c * Math.cos(rad);
-  const b = oklch.c * Math.sin(rad);
-
-  const l_ = oklch.l + 0.3963377774 * a + 0.2158037573 * b;
-  const m_ = oklch.l - 0.1055613458 * a - 0.0638541728 * b;
-  const s_ = oklch.l - 0.0894841775 * a - 1.291485548 * b;
-
-  const l = l_ * l_ * l_;
-  const m = m_ * m_ * m_;
-  const s = s_ * s_ * s_;
-
-  const lr = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
-  const lg = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
-  const lb = -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s;
-
-  return {
-    r: Math.round(colorPickerLinearToSrgb(lr) * 255),
-    g: Math.round(colorPickerLinearToSrgb(lg) * 255),
-    b: Math.round(colorPickerLinearToSrgb(lb) * 255),
-    a: clampColorNum(oklch.a, 0, 1),
+    l: clampColorNum(oklch.l ?? 0, 0, 1),
+    c,
+    h: c < 0.0005 ? 0 : (((oklch.h ?? 0) % 360) + 360) % 360,
+    a: clampColorNum(oklch.alpha ?? rgba.a, 0, 1),
   };
 }
 
 function parseColorPickerString(raw?: string): ColorPickerHsva | null {
   if (!raw) return null;
-  const str = raw.trim();
-
-  // HEX (#rgb, #rgba, #rrggbb, #rrggbbaa)
-  const hexMatch = str.match(/^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
-  if (hexMatch) {
-    let hex = hexMatch[1]!;
-    if (hex.length === 3 || hex.length === 4) {
-      hex = hex
-        .split("")
-        .map((c) => c + c)
-        .join("");
-    }
-    const r = Number.parseInt(hex.slice(0, 2), 16);
-    const g = Number.parseInt(hex.slice(2, 4), 16);
-    const b = Number.parseInt(hex.slice(4, 6), 16);
-    const a = hex.length === 8 ? Number.parseInt(hex.slice(6, 8), 16) / 255 : 1;
-    return colorPickerRgbaToHsva({ r, g, b, a });
-  }
-
-  // RGB / RGBA
-  const rgbMatch = str.match(
-    /^rgba?\(\s*([\d.]+)\s*[,\s]\s*([\d.]+)\s*[,\s]\s*([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/i
-  );
-  if (rgbMatch) {
-    const r = Number(rgbMatch[1]);
-    const g = Number(rgbMatch[2]);
-    const b = Number(rgbMatch[3]);
-    let a = 1;
-    if (rgbMatch[4]) {
-      a = rgbMatch[4].endsWith("%")
-        ? Number.parseFloat(rgbMatch[4]) / 100
-        : Number.parseFloat(rgbMatch[4]);
-    }
-    if ([r, g, b, a].every(Number.isFinite)) {
-      return colorPickerRgbaToHsva({ r, g, b, a });
-    }
-  }
-
-  // OKLCH
-  const oklchMatch = str.match(
-    /^oklch\(\s*([\d.]+%?)\s+([\d.]+)\s+([\d.]+)(?:deg)?(?:\s*\/\s*([\d.]+%?))?\s*\)$/i
-  );
-  if (oklchMatch) {
-    const rawL = oklchMatch[1]!;
-    const l = rawL.endsWith("%") ? Number.parseFloat(rawL) / 100 : Number.parseFloat(rawL);
-    const c = Number.parseFloat(oklchMatch[2]!);
-    const h = Number.parseFloat(oklchMatch[3]!);
-    let a = 1;
-    if (oklchMatch[4]) {
-      a = oklchMatch[4].endsWith("%")
-        ? Number.parseFloat(oklchMatch[4]) / 100
-        : Number.parseFloat(oklchMatch[4]);
-    }
-    if ([l, c, h, a].every(Number.isFinite)) {
-      return colorPickerRgbaToHsva(colorPickerOklchToRgba({ l, c, h, a }));
-    }
-  }
-
-  return null;
+  const parsed = culoriParse(raw.trim());
+  if (!parsed) return null;
+  const rgb = clampRgb(toCuloriRgb(parsed));
+  if (!rgb) return null;
+  return colorPickerRgbaToHsva({
+    r: Math.round(clampColorNum(rgb.r, 0, 1) * 255),
+    g: Math.round(clampColorNum(rgb.g, 0, 1) * 255),
+    b: Math.round(clampColorNum(rgb.b, 0, 1) * 255),
+    a: clampColorNum(rgb.alpha ?? 1, 0, 1),
+  });
 }
 
 function formatColorPickerOutput(
@@ -30317,12 +29800,15 @@ function formatColorPickerOutput(
   const alpha = showAlpha ? Math.round(clampColorNum(rgba.a, 0, 1) * 100) / 100 : 1;
 
   if (format === "hex") {
-    const toHex = (n: number) => clampColorNum(Math.round(n), 0, 255).toString(16).padStart(2, "0");
-    const base = `#${toHex(rgba.r)}${toHex(rgba.g)}${toHex(rgba.b)}`;
-    if (showAlpha && alpha < 1) {
-      return `${base}${toHex(alpha * 255)}`.toUpperCase();
-    }
-    return base.toUpperCase();
+    const rgbColor = {
+      mode: "rgb" as const,
+      r: clampColorNum(rgba.r, 0, 255) / 255,
+      g: clampColorNum(rgba.g, 0, 255) / 255,
+      b: clampColorNum(rgba.b, 0, 255) / 255,
+      alpha,
+    };
+    const hex = showAlpha && alpha < 1 ? culoriFormatHex8(rgbColor) : culoriFormatHex(rgbColor);
+    return (hex ?? "#000000").toUpperCase();
   }
 
   if (format === "rgb") {
@@ -30973,7 +30459,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                 }
               }}
               style={{ fontFamily: "var(--tone-font-mono)" }}
-              className="tone-tabular h-8 min-w-0 flex-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3 text-[length:var(--tone-text-xs)] text-[var(--tone-ink)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] outline-none focus:border-[var(--tone-accent)] focus:shadow-[var(--tone-shadow-focus)]"
+              className="tone-tabular h-8 min-w-0 flex-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3 text-[16px] text-[var(--tone-ink)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] outline-none focus:border-[var(--tone-accent)] focus:shadow-[var(--tone-shadow-focus)] sm:text-[length:var(--tone-text-xs)]"
             />
             {showCopy && (
               <button
@@ -31070,7 +30556,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
             }}
             side="bottom"
             align="start"
-            className="w-[264px] p-3"
+            className="w-[min(264px,calc(100vw-16px))] p-3"
             trigger={triggerButton}
           >
             {pickerPanel}
@@ -31510,8 +30996,8 @@ export interface ToneCarouselSlideProps extends React.HTMLAttributes<HTMLDivElem
 }
 
 /**
- * Individual snap slide inside `ToneCarousel`. Optional — `ToneCarousel` automatically wraps
- * direct children into snap-aligned slides if you pass plain elements.
+ * Individual slide inside `ToneCarousel`. Optional — `ToneCarousel` automatically wraps
+ * direct children into Embla slides if you pass plain elements.
  */
 export const ToneCarouselSlide = React.forwardRef<HTMLDivElement, ToneCarouselSlideProps>(
   function ToneCarouselSlide({ className = "", children, ...rest }, ref) {
@@ -31520,7 +31006,7 @@ export const ToneCarouselSlide = React.forwardRef<HTMLDivElement, ToneCarouselSl
         ref={ref}
         role="group"
         aria-roledescription="slide"
-        className={toneCn("min-w-0 shrink-0 snap-start", className)}
+        className={toneCn("min-w-0 shrink-0", className)}
         {...rest}
       >
         {children}
@@ -31561,8 +31047,9 @@ export interface ToneCarouselProps extends React.HTMLAttributes<HTMLDivElement> 
 }
 
 /**
- * Native CSS Scroll Snap carousel with floating Liquid Glass prev/next controls, expanding
- * indicator dots, keyboard `ArrowLeft`/`ArrowRight` navigation, and reduced-motion-safe autoplay.
+ * Touch-physics carousel powered by `embla-carousel-react` with floating Liquid Glass
+ * prev/next controls, expanding indicator dots, keyboard `ArrowLeft`/`ArrowRight` navigation,
+ * and reduced-motion-safe autoplay.
  */
 export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
   function ToneCarousel(
@@ -31610,12 +31097,16 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
       Math.min(maxIndex, isControlled ? controlledIndex : uncontrolledIdx)
     );
 
-    const trackRef = React.useRef<HTMLDivElement | null>(null);
-    const slideRefs = React.useRef<Array<HTMLDivElement | null>>([]);
+    const [emblaRef, emblaApi] = useEmblaCarousel({
+      loop,
+      align,
+      containScroll: loop ? false : "trimSnaps",
+      startIndex: activeIndex,
+      duration: reduced ? 0 : 24,
+    });
+
     const dotRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
-    const scrollRafRef = React.useRef<number | null>(null);
     const pausedRef = React.useRef(false);
-    const isSyncingFromPropRef = React.useRef(false);
 
     const setActiveIndex = React.useCallback(
       (next: number) => {
@@ -31626,8 +31117,31 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
       [maxIndex, isControlled, onIndexChange]
     );
 
+    // Sync Embla selection events -> React state
+    React.useEffect(() => {
+      if (!emblaApi) return;
+      const onSelect = () => {
+        const snap = emblaApi.selectedScrollSnap();
+        setActiveIndex(snap);
+      };
+      emblaApi.on("select", onSelect);
+      emblaApi.on("reInit", onSelect);
+      return () => {
+        emblaApi.off("select", onSelect);
+        emblaApi.off("reInit", onSelect);
+      };
+    }, [emblaApi, setActiveIndex]);
+
+    // Sync controlled index -> Embla viewport
+    React.useEffect(() => {
+      if (!emblaApi || !isControlled) return;
+      if (emblaApi.selectedScrollSnap() !== activeIndex) {
+        emblaApi.scrollTo(activeIndex, reduced);
+      }
+    }, [emblaApi, isControlled, activeIndex, reduced]);
+
     const scrollToSlide = React.useCallback(
-      (targetIdx: number, behaviorOverride?: ScrollBehavior) => {
+      (targetIdx: number) => {
         if (slideCount === 0) return;
         let resolved = targetIdx;
         if (loop) {
@@ -31636,82 +31150,13 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
         } else {
           resolved = Math.max(0, Math.min(maxIndex, targetIdx));
         }
-
-        const track = trackRef.current;
-        const slideEl = slideRefs.current[resolved];
-        if (track && slideEl) {
-          const targetLeft =
-            align === "center"
-              ? slideEl.offsetLeft - (track.clientWidth - slideEl.clientWidth) / 2
-              : slideEl.offsetLeft;
-          track.scrollTo({
-            left: Math.max(0, targetLeft),
-            behavior: behaviorOverride ?? (reduced ? "auto" : "smooth"),
-          });
+        if (emblaApi) {
+          emblaApi.scrollTo(resolved, reduced);
         }
         setActiveIndex(resolved);
       },
-      [slideCount, loop, maxIndex, align, reduced, setActiveIndex]
+      [slideCount, loop, maxIndex, emblaApi, reduced, setActiveIndex]
     );
-
-    // Sync controlled index changes to scroll position
-    React.useEffect(() => {
-      if (!isControlled) return;
-      isSyncingFromPropRef.current = true;
-      const track = trackRef.current;
-      const slideEl = slideRefs.current[activeIndex];
-      if (track && slideEl) {
-        const targetLeft =
-          align === "center"
-            ? slideEl.offsetLeft - (track.clientWidth - slideEl.clientWidth) / 2
-            : slideEl.offsetLeft;
-        if (Math.abs(track.scrollLeft - Math.max(0, targetLeft)) > 4) {
-          track.scrollTo({
-            left: Math.max(0, targetLeft),
-            behavior: reduced ? "auto" : "smooth",
-          });
-        }
-      }
-      const timer = window.setTimeout(() => {
-        isSyncingFromPropRef.current = false;
-      }, 260);
-      return () => window.clearTimeout(timer);
-    }, [isControlled, activeIndex, align, reduced]);
-
-    // Scroll position -> active index sync
-    const handleScroll = () => {
-      if (isSyncingFromPropRef.current) return;
-      if (scrollRafRef.current !== null) return;
-      scrollRafRef.current = window.requestAnimationFrame(() => {
-        scrollRafRef.current = null;
-        const track = trackRef.current;
-        if (!track) return;
-        const anchorX =
-          align === "center" ? track.scrollLeft + track.clientWidth / 2 : track.scrollLeft;
-
-        let nearestIdx = 0;
-        let nearestDist = Infinity;
-        for (let i = 0; i <= maxIndex; i += 1) {
-          const el = slideRefs.current[i];
-          if (!el) continue;
-          const elAnchor = align === "center" ? el.offsetLeft + el.clientWidth / 2 : el.offsetLeft;
-          const dist = Math.abs(elAnchor - anchorX);
-          if (dist < nearestDist) {
-            nearestDist = dist;
-            nearestIdx = i;
-          }
-        }
-        if (nearestIdx !== activeIndex) {
-          setActiveIndex(nearestIdx);
-        }
-      });
-    };
-
-    React.useEffect(() => {
-      return () => {
-        if (scrollRafRef.current !== null) window.cancelAnimationFrame(scrollRafRef.current);
-      };
-    }, []);
 
     // Reduced-motion-safe & interaction-aware autoplay
     React.useEffect(() => {
@@ -31861,36 +31306,23 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
         {...rest}
       >
         <div className="relative overflow-hidden rounded-[var(--tone-radius-xl)]">
-          <div
-            ref={trackRef}
-            onScroll={handleScroll}
-            style={{ gap: `${gap}px` }}
-            className={toneCn(
-              "tone-no-scrollbar flex snap-x snap-mandatory overflow-x-auto",
-              !reduced && "scroll-smooth",
-              viewportClassName
-            )}
-          >
-            {slides.map((child, idx) => (
-              <div
-                key={idx}
-                ref={(el) => {
-                  slideRefs.current[idx] = el;
-                }}
-                role="group"
-                aria-roledescription="slide"
-                aria-label={
-                  isZh ? `第 ${idx + 1} 张，共 ${slideCount} 张` : `${idx + 1} of ${slideCount}`
-                }
-                style={{ width: slideWidthStyle }}
-                className={toneCn(
-                  "min-w-0 shrink-0",
-                  align === "center" ? "snap-center" : "snap-start"
-                )}
-              >
-                {child}
-              </div>
-            ))}
+          <div ref={emblaRef} className={toneCn("overflow-hidden select-none", viewportClassName)}>
+            <div style={{ gap: `${gap}px` }} className="flex touch-pan-y">
+              {slides.map((child, idx) => (
+                <div
+                  key={idx}
+                  role="group"
+                  aria-roledescription="slide"
+                  aria-label={
+                    isZh ? `第 ${idx + 1} 张，共 ${slideCount} 张` : `${idx + 1} of ${slideCount}`
+                  }
+                  style={{ flex: `0 0 ${slideWidthStyle}` }}
+                  className="min-w-0"
+                >
+                  {child}
+                </div>
+              ))}
+            </div>
           </div>
 
           {showArrows && maxIndex > 0 && (
@@ -32145,7 +31577,7 @@ export function ToneApprovalCard({
                   value={param.value}
                   onChange={(e) => onParameterChange(param.key, e.target.value)}
                   style={{ fontFamily: "var(--tone-font-mono)" }}
-                  className="tone-focus h-7 min-w-[140px] flex-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-2.5 text-right text-[length:var(--tone-text-xs)] text-[var(--tone-ink)] sm:max-w-[240px]"
+                  className="tone-focus h-8 min-w-[140px] flex-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-2.5 text-right text-[16px] text-[var(--tone-ink)] sm:h-7 sm:max-w-[240px] sm:text-[length:var(--tone-text-xs)]"
                 />
               ) : (
                 <span
@@ -32194,7 +31626,7 @@ export function ToneApprovalCard({
               rejectReasonPlaceholder ??
               (isZh ? "说明暂缓或修改建议（可选）..." : "Reason or guidance (optional)...")
             }
-            className="tone-focus h-8 min-w-0 flex-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3 text-[length:var(--tone-text-sm)] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-faint)]"
+            className="tone-focus h-8 min-w-0 flex-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3 text-[16px] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-sm)]"
           />
           <div className="flex shrink-0 items-center gap-1.5">
             <ToneButton
@@ -32457,7 +31889,22 @@ export interface ToneDataTableProps<T> {
   className?: string;
 }
 
-export function ToneDataTable<T>({
+const DATA_TABLE_FEATURES = tableFeatures({
+  rowSortingFeature,
+  columnFilteringFeature,
+  globalFilteringFeature,
+  rowPaginationFeature,
+  columnVisibilityFeature,
+  sortedRowModel: createSortedRowModel(),
+  filteredRowModel: createFilteredRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  sortFns,
+  filterFns,
+});
+
+type DataTableFeatures = typeof DATA_TABLE_FEATURES;
+
+export function ToneDataTable<T extends RowData>({
   data,
   columns,
   getRowId,
@@ -32492,7 +31939,11 @@ export function ToneDataTable<T>({
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
   const isMobile = useToneIsMobile();
-  const renderCards = (forceMobileView || isMobile) && mobileView === "cards";
+  const { containerRef, isCompact } = useToneContainerBelow(
+    540,
+    mobileView === "cards" && !forceMobileView
+  );
+  const renderCards = (forceMobileView || isMobile || isCompact) && mobileView === "cards";
 
   const [internalQuery, setInternalQuery] = React.useState("");
   const [internalFacetValues, setInternalFacetValues] = React.useState<Record<string, string[]>>(
@@ -32589,18 +32040,10 @@ export function ToneDataTable<T>({
     return result;
   }, [data, facets]);
 
-  const filtered = React.useMemo(() => {
-    if (manual) return data;
-    const q = query.trim().toLowerCase();
+  const facetFilteredData = React.useMemo(() => {
+    if (manual) return [...data];
+    if (facets.length === 0) return [...data];
     return data.filter((row) => {
-      if (q && searchKeys && searchKeys.length > 0) {
-        const match = searchKeys.some((k) =>
-          String(row[k] ?? "")
-            .toLowerCase()
-            .includes(q)
-        );
-        if (!match) return false;
-      }
       for (const facet of facets) {
         const activeVals = facetValues[facet.id];
         if (activeVals && activeVals.length > 0) {
@@ -32609,32 +32052,87 @@ export function ToneDataTable<T>({
       }
       return true;
     });
-  }, [manual, data, query, searchKeys, facets, facetValues]);
+  }, [manual, data, facets, facetValues]);
 
-  const sorted = React.useMemo(() => {
-    if (manual || !sort) return filtered;
-    const col = columns.find((c) => c.id === sort.id);
-    if (!col?.sortValue) return filtered;
-    const copy = [...filtered];
-    copy.sort((a, b) => {
-      const va = col.sortValue!(a);
-      const vb = col.sortValue!(b);
-      const cmp =
-        typeof va === "number" && typeof vb === "number"
-          ? va - vb
-          : String(va).localeCompare(String(vb));
-      return sort.dir === "asc" ? cmp : -cmp;
-    });
-    return copy;
-  }, [manual, filtered, sort, columns]);
+  const tanStackColumns = React.useMemo<Array<ColumnDef<DataTableFeatures, T>>>(
+    () =>
+      columns.map((col) => ({
+        id: col.id,
+        accessorFn: (row: T) => (col.sortValue ? col.sortValue(row) : ""),
+        header: () => col.header,
+        enableSorting: Boolean(col.sortable && col.sortValue),
+        enableHiding: col.header.trim().length > 0,
+        enableGlobalFilter: false,
+      })),
+    [columns]
+  );
 
-  const totalItems = totalCount ?? sorted.length;
+  const sortingState = React.useMemo<SortingState>(
+    () => (sort ? [{ id: sort.id, desc: sort.dir === "desc" }] : []),
+    [sort]
+  );
+
+  const columnVisibilityState = React.useMemo<ColumnVisibilityState>(() => {
+    const vis: ColumnVisibilityState = {};
+    for (const col of columns) {
+      if (hiddenColIds[col.id]) vis[col.id] = false;
+    }
+    return vis;
+  }, [columns, hiddenColIds]);
+
   const safePageSize = Math.max(1, activePageSize);
+  const paginationState = React.useMemo<PaginationState>(
+    () => ({
+      pageIndex: Math.max(0, page - 1),
+      pageSize: safePageSize,
+    }),
+    [page, safePageSize]
+  );
+
+  const table = useTable<DataTableFeatures, T>({
+    features: DATA_TABLE_FEATURES,
+    data: facetFilteredData,
+    columns: tanStackColumns,
+    getRowId: (row) => getRowId(row),
+    manualSorting: manual,
+    manualFiltering: manual,
+    manualPagination: manual,
+    autoResetPageIndex: false,
+    rowCount: manual ? totalCount : undefined,
+    globalFilterFn: (row, _columnId, filterValue) => {
+      const q = String(filterValue ?? "")
+        .trim()
+        .toLowerCase();
+      if (!q || !searchKeys || searchKeys.length === 0) return true;
+      return searchKeys.some((k) =>
+        String(row.original[k] ?? "")
+          .toLowerCase()
+          .includes(q)
+      );
+    },
+    state: {
+      sorting: sortingState,
+      globalFilter: manual ? "" : query,
+      pagination: paginationState,
+      columnVisibility: columnVisibilityState,
+    },
+  });
+
+  const filteredRowCount = manual ? data.length : table.getFilteredRowModel().rows.length;
+  const totalItems = totalCount ?? filteredRowCount;
   const pageCount = Math.max(1, Math.ceil(totalItems / safePageSize));
   const currentPage = Math.min(Math.max(1, page), pageCount);
-  const pageRows = manual
-    ? data
-    : sorted.slice((currentPage - 1) * safePageSize, currentPage * safePageSize);
+
+  // If currentPage was clamped below requested page, slice from sorted model cleanly
+  const pageRows = React.useMemo(() => {
+    if (manual) return data;
+    if (currentPage === page) {
+      return table.getRowModel().rows.map((r) => r.original);
+    }
+    const allSorted = table.getSortedRowModel().rows;
+    const start = (currentPage - 1) * safePageSize;
+    return allSorted.slice(start, start + safePageSize).map((r) => r.original);
+  }, [manual, data, currentPage, page, safePageSize, table]);
 
   const hasFilters =
     query.trim().length > 0 || Object.values(facetValues).some((arr) => arr.length > 0);
@@ -32648,9 +32146,10 @@ export function ToneDataTable<T>({
   );
 
   const visibleColumns = React.useMemo(() => {
-    const visible = columns.filter((col) => !hiddenColIds[col.id]);
+    const visibleIds = new Set(table.getVisibleLeafColumns().map((c) => c.id));
+    const visible = columns.filter((col) => visibleIds.has(col.id));
     return visible.length > 0 ? visible : columns.slice(0, 1);
-  }, [columns, hiddenColIds]);
+  }, [columns, table, columnVisibilityState]);
 
   const hiddenCount = React.useMemo(
     () => toggleableColumns.filter((col) => hiddenColIds[col.id]).length,
@@ -32692,7 +32191,10 @@ export function ToneDataTable<T>({
     : totalItems > Math.min(initialPageSize, safePageSize) || pageCount > 1;
 
   return (
-    <div className={toneCn("min-w-0 space-y-3", className)}>
+    <div
+      ref={containerRef}
+      className={toneCn("tone-container @container min-w-0 space-y-3", className)}
+    >
       {/* Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">

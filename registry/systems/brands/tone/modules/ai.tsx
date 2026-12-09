@@ -2,6 +2,21 @@
 
 import { FileIcon } from "@react-symbols/icons/utils";
 import {
+  Background,
+  BackgroundVariant,
+  type Edge as FlowEdge,
+  Handle,
+  MarkerType,
+  MiniMap,
+  type Node as FlowNode,
+  type NodeProps as FlowNodeProps,
+  Position,
+  ReactFlow,
+  useEdgesState,
+  useNodesState,
+} from "@xyflow/react";
+import { diffWordsWithSpace, structuredPatch } from "diff";
+import {
   AlertCircle,
   ArrowDown,
   ArrowUpRight,
@@ -572,6 +587,9 @@ export interface ToneDiffViewerProps {
   defaultViewMode?: "unified" | "split";
   onViewModeChange?: (mode: "unified" | "split") => void;
   onDecision?: (hunkId: string, decision: "accepted" | "rejected" | "pending") => void;
+  /** Optional raw before/after text to auto-generate Myers diff hunks via `diff` (`structuredPatch`). */
+  oldCode?: string;
+  newCode?: string;
   onApplyAll?: () => void;
   locale?: "zh" | "en";
   className?: string;
@@ -582,8 +600,40 @@ interface WordDiffSegment {
   changed: boolean;
 }
 
-function tokenizeDiffWords(text: string): string[] {
-  return text.match(/\s+|[A-Za-z0-9_]+|./gu) ?? [];
+/**
+ * Generates structured `ToneDiffHunk[]` from two raw text buffers using Myers diff (`diff` `structuredPatch`).
+ */
+export function createToneDiffHunks(
+  oldCode: string,
+  newCode: string,
+  options?: { filename?: string; context?: number }
+): ToneDiffHunk[] {
+  const file = options?.filename ?? "file";
+  const patch = structuredPatch(file, file, oldCode, newCode, "", "", {
+    context: options?.context ?? 3,
+  });
+  return patch.hunks.map((hunk, idx) => {
+    let oldLine = hunk.oldStart;
+    let newLine = hunk.newStart;
+    const lines: ToneDiffLine[] = [];
+    for (const raw of hunk.lines) {
+      if (raw.startsWith("\\")) continue;
+      const prefix = raw[0];
+      const content = raw.slice(1);
+      if (prefix === "+") {
+        lines.push({ kind: "add", newLine: newLine++, content });
+      } else if (prefix === "-") {
+        lines.push({ kind: "del", oldLine: oldLine++, content });
+      } else {
+        lines.push({ kind: "context", oldLine: oldLine++, newLine: newLine++, content });
+      }
+    }
+    return {
+      id: `hunk-${idx + 1}`,
+      header: `@@ -${hunk.oldStart},${hunk.oldLines} +${hunk.newStart},${hunk.newLines} @@`,
+      lines,
+    };
+  });
 }
 
 function computeWordDiffPair(
@@ -596,44 +646,29 @@ function computeWordDiffPair(
       newSegs: [{ text: newText, changed: false }],
     };
   }
-  const oldTokens = tokenizeDiffWords(oldText);
-  const newTokens = tokenizeDiffWords(newText);
-
-  let prefix = 0;
-  const minLen = Math.min(oldTokens.length, newTokens.length);
-  while (prefix < minLen && oldTokens[prefix] === newTokens[prefix]) {
-    prefix += 1;
-  }
-
-  let oldEnd = oldTokens.length;
-  let newEnd = newTokens.length;
-  while (oldEnd > prefix && newEnd > prefix && oldTokens[oldEnd - 1] === newTokens[newEnd - 1]) {
-    oldEnd -= 1;
-    newEnd -= 1;
-  }
-
-  // Avoid noisy full-line highlights when lines share no prefix or suffix at all
-  if (prefix === 0 && oldEnd === oldTokens.length && newEnd === newTokens.length) {
+  const parts = diffWordsWithSpace(oldText, newText);
+  const hasShared = parts.some((p) => !p.added && !p.removed && p.value.trim().length > 0);
+  if (!hasShared) {
     return {
       oldSegs: [{ text: oldText, changed: false }],
       newSegs: [{ text: newText, changed: false }],
     };
   }
-
-  const buildSegs = (tokens: string[], start: number, end: number): WordDiffSegment[] => {
-    const out: WordDiffSegment[] = [];
-    const pre = tokens.slice(0, start).join("");
-    const mid = tokens.slice(start, end).join("");
-    const suf = tokens.slice(end).join("");
-    if (pre) out.push({ text: pre, changed: false });
-    if (mid) out.push({ text: mid, changed: true });
-    if (suf) out.push({ text: suf, changed: false });
-    return out.length > 0 ? out : [{ text: "", changed: false }];
-  };
-
+  const oldSegs: WordDiffSegment[] = [];
+  const newSegs: WordDiffSegment[] = [];
+  for (const part of parts) {
+    if (part.removed) {
+      oldSegs.push({ text: part.value, changed: true });
+    } else if (part.added) {
+      newSegs.push({ text: part.value, changed: true });
+    } else {
+      oldSegs.push({ text: part.value, changed: false });
+      newSegs.push({ text: part.value, changed: false });
+    }
+  }
   return {
-    oldSegs: buildSegs(oldTokens, prefix, oldEnd),
-    newSegs: buildSegs(newTokens, prefix, newEnd),
+    oldSegs: oldSegs.length > 0 ? oldSegs : [{ text: "", changed: false }],
+    newSegs: newSegs.length > 0 ? newSegs : [{ text: "", changed: false }],
   };
 }
 
@@ -839,6 +874,8 @@ export function ToneDiffViewer({
   filename,
   language,
   hunks,
+  oldCode,
+  newCode,
   files,
   activeFileId: controlledFileId,
   onActiveFileChange,
@@ -859,6 +896,14 @@ export function ToneDiffViewer({
   const [internalFileId, setInternalFileId] = React.useState<string>(() => files?.[0]?.id ?? "");
   const [expandedContexts, setExpandedContexts] = React.useState<Set<string>>(() => new Set());
 
+  const computedHunks = React.useMemo(() => {
+    if (hunks && hunks.length > 0) return hunks;
+    if (oldCode !== undefined && newCode !== undefined) {
+      return createToneDiffHunks(oldCode, newCode, { filename });
+    }
+    return hunks ?? [];
+  }, [hunks, oldCode, newCode, filename]);
+
   const hasMultiFiles = Boolean(files && files.length > 0);
   const activeFile: ToneDiffFile = React.useMemo(() => {
     if (files && files.length > 0) {
@@ -869,9 +914,9 @@ export function ToneDiffViewer({
       id: "__single__",
       filename: filename ?? "untitled",
       language,
-      hunks: hunks ?? [],
+      hunks: computedHunks,
     };
-  }, [files, controlledFileId, internalFileId, filename, language, hunks]);
+  }, [files, controlledFileId, internalFileId, filename, language, computedHunks]);
 
   const activeHunks = activeFile.hunks;
 
@@ -2059,7 +2104,7 @@ export function ToneAgentPlanCard({
                     type="button"
                     aria-label={isZh ? "移除步骤" : "Remove step"}
                     onClick={() => onRemoveStep(step.id)}
-                    className="tone-focus tone-touch-target shrink-0 cursor-pointer rounded-[var(--tone-radius-sm)] p-1 text-[var(--tone-ink-faint)] opacity-0 transition-opacity group-hover:opacity-100 hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] focus-visible:opacity-100"
+                    className="tone-focus tone-touch-target tone-hover-reveal shrink-0 cursor-pointer rounded-[var(--tone-radius-sm)] p-1 text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   >
                     <Trash2 size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
@@ -4420,6 +4465,12 @@ export interface ToneAgentGraphProps {
   selectedNodeId?: string | null;
   onSelectNode?: (node: ToneAgentGraphNode | null) => void;
   defaultZoom?: number;
+  /** Optional canvas height in px (auto-derived from DAG layout when omitted). */
+  height?: number;
+  /** Allow dragging agent nodes interactively across the canvas (default `true`). */
+  draggable?: boolean;
+  /** Show an opt-in Tone-themed React Flow minimap in the corner (default `false`). */
+  showMiniMap?: boolean;
   locale?: "zh" | "en";
   className?: string;
 }
@@ -4535,6 +4586,133 @@ function computeDagLayout(
   return { positions, width, height };
 }
 
+const AGENT_GRAPH_STATUS_DOT_COLOR: Record<ToneAgentGraphNode["status"], string> = {
+  queued: "var(--tone-ink-faint)",
+  running: "var(--tone-accent)",
+  done: "var(--tone-success)",
+  error: "var(--tone-danger)",
+};
+
+const AGENT_GRAPH_STATUS_BADGE_TONE: Record<
+  ToneAgentGraphNode["status"],
+  "neutral" | "accent" | "success" | "danger"
+> = {
+  queued: "neutral",
+  running: "accent",
+  done: "success",
+  error: "danger",
+};
+
+interface ToneAgentFlowNodeData extends Record<string, unknown> {
+  agentNode: ToneAgentGraphNode;
+  isSelected: boolean;
+  reduced: boolean;
+  onSelect: (node: ToneAgentGraphNode) => void;
+}
+
+type ToneAgentFlowNodeType = FlowNode<ToneAgentFlowNodeData, "toneAgent">;
+
+function ToneAgentFlowNodeCard({ data }: FlowNodeProps<ToneAgentFlowNodeType>) {
+  const { agentNode, isSelected, reduced, onSelect } = data;
+  const dur = formatToolDuration(agentNode.durationMs);
+
+  return (
+    <div style={{ width: DAG_NODE_W, height: DAG_NODE_H }} className="relative">
+      <Handle
+        type="target"
+        position={Position.Left}
+        style={{
+          width: 7,
+          height: 7,
+          border: "1.5px solid var(--tone-border-strong)",
+          background: "var(--tone-bg-surface)",
+        }}
+      />
+      <button
+        type="button"
+        onClick={() => onSelect(agentNode)}
+        style={{
+          width: DAG_NODE_W,
+          height: DAG_NODE_H,
+          borderColor: isSelected
+            ? "var(--tone-accent)"
+            : agentNode.status === "error"
+              ? "var(--tone-danger-border)"
+              : "var(--tone-border)",
+        }}
+        className={toneCn(
+          "tone-focus flex cursor-pointer flex-col justify-between rounded-[var(--tone-radius-lg)] border bg-[var(--tone-bg-surface)] px-3 py-2 text-left transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)]",
+          isSelected ? "shadow-[var(--tone-shadow-sm)]" : "shadow-[var(--tone-shadow-xs)]"
+        )}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span
+              className={toneCn(
+                "h-2 w-2 shrink-0 rounded-full",
+                agentNode.status === "running" && !reduced && "animate-pulse"
+              )}
+              style={{ backgroundColor: AGENT_GRAPH_STATUS_DOT_COLOR[agentNode.status] }}
+            />
+            <span
+              style={{ fontSize: "var(--tone-text-xs)" }}
+              className="truncate font-semibold text-[var(--tone-ink)]"
+            >
+              {agentNode.name}
+            </span>
+          </div>
+          {agentNode.role && (
+            <span
+              style={{
+                fontFamily: "var(--tone-font-mono)",
+                fontSize: "var(--tone-text-2xs)",
+              }}
+              className="inline-block max-w-[68px] shrink-0 truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
+            >
+              {agentNode.role}
+            </span>
+          )}
+        </div>
+
+        <div
+          style={{
+            fontFamily: "var(--tone-font-mono)",
+            fontSize: "var(--tone-text-2xs)",
+          }}
+          className="tone-tabular flex items-center justify-between gap-2 text-[var(--tone-ink-faint)]"
+        >
+          <span>{dur ?? agentNode.status}</span>
+          {agentNode.tokens !== undefined && (
+            <span>{formatCompactTokens(agentNode.tokens)} tok</span>
+          )}
+        </div>
+      </button>
+      <Handle
+        type="source"
+        position={Position.Right}
+        style={{
+          width: 7,
+          height: 7,
+          border: "1.5px solid var(--tone-border-strong)",
+          background: "var(--tone-bg-surface)",
+        }}
+      />
+    </div>
+  );
+}
+
+const TONE_AGENT_NODE_TYPES = {
+  toneAgent: ToneAgentFlowNodeCard,
+};
+
+interface ToneFlowViewportController {
+  zoomTo: (zoom: number, options?: { duration?: number }) => Promise<boolean> | void;
+  setViewport: (
+    viewport: { x: number; y: number; zoom: number },
+    options?: { duration?: number }
+  ) => Promise<boolean> | void;
+}
+
 export function ToneAgentGraph({
   nodes,
   edges,
@@ -4542,15 +4720,19 @@ export function ToneAgentGraph({
   selectedNodeId: controlledSelected,
   onSelectNode,
   defaultZoom = 1,
+  height: heightProp,
+  draggable = true,
+  showMiniMap = false,
   locale: localeProp,
   className = "",
 }: ToneAgentGraphProps) {
   const isZh = useToneLocale(localeProp) === "zh";
   const reduced = useReducedMotion();
-  const markerBaseId = React.useId().replace(/:/g, "");
 
   const [internalSelectedId, setInternalSelectedId] = React.useState<string | null>(null);
-  const [zoom, setZoom] = React.useState<number>(() => Math.max(0.6, Math.min(1.4, defaultZoom)));
+  const clampedInitialZoom = Math.max(0.6, Math.min(1.4, defaultZoom));
+  const [zoom, setZoom] = React.useState<number>(clampedInitialZoom);
+  const flowInstanceRef = React.useRef<ToneFlowViewportController | null>(null);
 
   const selectedId = controlledSelected !== undefined ? controlledSelected : internalSelectedId;
   const selectedNode = React.useMemo(
@@ -4560,37 +4742,124 @@ export function ToneAgentGraph({
 
   const layout = React.useMemo(() => computeDagLayout(nodes, edges), [nodes, edges]);
 
-  const handleSelect = (node: ToneAgentGraphNode) => {
-    const next = selectedId === node.id ? null : node;
-    if (controlledSelected === undefined) setInternalSelectedId(next?.id ?? null);
-    triggerToneHaptic("selection");
-    triggerToneSound("tick");
-    onSelectNode?.(next);
-  };
+  const handleSelect = React.useCallback(
+    (node: ToneAgentGraphNode) => {
+      const next = selectedId === node.id ? null : node;
+      if (controlledSelected === undefined) setInternalSelectedId(next?.id ?? null);
+      triggerToneHaptic("selection");
+      triggerToneSound("tick");
+      onSelectNode?.(next);
+    },
+    [selectedId, controlledSelected, onSelectNode]
+  );
+
+  const computedFlowNodes = React.useMemo<ToneAgentFlowNodeType[]>(() => {
+    const out: ToneAgentFlowNodeType[] = [];
+    for (const node of nodes) {
+      const pos = layout.positions.get(node.id);
+      if (!pos) continue;
+      out.push({
+        id: node.id,
+        type: "toneAgent",
+        position: { x: pos.x, y: pos.y },
+        width: DAG_NODE_W,
+        height: DAG_NODE_H,
+        draggable,
+        selected: selectedId === node.id,
+        data: {
+          agentNode: node,
+          isSelected: selectedId === node.id,
+          reduced,
+          onSelect: handleSelect,
+        },
+      });
+    }
+    return out;
+  }, [nodes, layout, draggable, selectedId, reduced, handleSelect]);
+
+  const computedFlowEdges = React.useMemo<FlowEdge[]>(() => {
+    const out: FlowEdge[] = [];
+    edges.forEach((edge, idx) => {
+      const src = layout.positions.get(edge.from);
+      const dst = layout.positions.get(edge.to);
+      if (!src || !dst) return;
+      const isRetry = Boolean(edge.retry);
+      const isActive =
+        Boolean(edge.critical) || (src.node.status === "done" && dst.node.status === "running");
+      const strokeColor = isRetry
+        ? "var(--tone-warning)"
+        : isActive
+          ? "var(--tone-accent)"
+          : "var(--tone-border-strong)";
+
+      out.push({
+        id: edge.id ?? `${edge.from}-${edge.to}-${idx}`,
+        source: edge.from,
+        target: edge.to,
+        type: "default",
+        animated: (isActive || isRetry) && !reduced,
+        label: edge.label,
+        labelStyle: {
+          fill: "var(--tone-ink-muted)",
+          fontSize: 10,
+          fontFamily: "var(--tone-font-mono)",
+        },
+        labelBgStyle: {
+          fill: "var(--tone-bg-surface)",
+          stroke: "var(--tone-border)",
+          strokeWidth: 1,
+        },
+        labelBgPadding: [6, 3],
+        labelBgBorderRadius: 9,
+        style: {
+          stroke: strokeColor,
+          strokeWidth: isActive ? 2 : 1.5,
+          strokeDasharray: isRetry ? "4 4" : undefined,
+        },
+        markerEnd: {
+          type: MarkerType.ArrowClosed,
+          color: strokeColor,
+          width: 14,
+          height: 14,
+        },
+      });
+    });
+    return out;
+  }, [edges, layout, reduced]);
+
+  const [flowNodes, setFlowNodes, onNodesChange] =
+    useNodesState<ToneAgentFlowNodeType>(computedFlowNodes);
+  const [flowEdges, setFlowEdges, onEdgesChange] = useEdgesState<FlowEdge>(computedFlowEdges);
+
+  React.useEffect(() => {
+    setFlowNodes((prev) => {
+      const prevPosMap = new Map(prev.map((n) => [n.id, n.position]));
+      return computedFlowNodes.map((n) => ({
+        ...n,
+        position: prevPosMap.get(n.id) ?? n.position,
+      }));
+    });
+  }, [computedFlowNodes, setFlowNodes]);
+
+  React.useEffect(() => {
+    setFlowEdges(computedFlowEdges);
+  }, [computedFlowEdges, setFlowEdges]);
 
   const adjustZoom = (delta: number) => {
-    setZoom((prev) => Math.max(0.6, Math.min(1.4, Math.round((prev + delta) * 100) / 100)));
+    const next = Math.max(0.6, Math.min(1.4, Math.round((zoom + delta) * 100) / 100));
+    setZoom(next);
+    void flowInstanceRef.current?.zoomTo(next, { duration: reduced ? 0 : 160 });
   };
 
-  const statusDotColor: Record<ToneAgentGraphNode["status"], string> = {
-    queued: "var(--tone-ink-faint)",
-    running: "var(--tone-accent)",
-    done: "var(--tone-success)",
-    error: "var(--tone-danger)",
+  const resetZoom = () => {
+    setZoom(1);
+    void flowInstanceRef.current?.setViewport(
+      { x: 0, y: 0, zoom: 1 },
+      { duration: reduced ? 0 : 180 }
+    );
   };
 
-  const statusBadgeTone: Record<
-    ToneAgentGraphNode["status"],
-    "neutral" | "accent" | "success" | "danger"
-  > = {
-    queued: "neutral",
-    running: "accent",
-    done: "success",
-    error: "danger",
-  };
-
-  const scaledW = Math.ceil(layout.width * zoom);
-  const scaledH = Math.ceil(layout.height * zoom);
+  const canvasHeight = heightProp ?? Math.max(220, Math.min(440, layout.height + 24));
 
   return (
     <div
@@ -4639,7 +4908,7 @@ export function ToneAgentGraph({
           </button>
           <button
             type="button"
-            onClick={() => setZoom(1)}
+            onClick={resetZoom}
             style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
             className="tone-focus tone-tabular h-6 min-w-[44px] cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
           >
@@ -4657,220 +4926,54 @@ export function ToneAgentGraph({
         </div>
       </div>
 
-      {/* Scrollable DAG Canvas */}
-      <div className="tone-scrollbar overflow-auto bg-[var(--tone-bg-recessed)] p-2">
-        <div style={{ width: scaledW, height: scaledH }} className="relative mx-auto">
-          <div
-            style={{
-              width: layout.width,
-              height: layout.height,
-              transform: `scale(${zoom})`,
-              transformOrigin: "top left",
-            }}
-            className="relative"
-          >
-            {/* SVG Edges Layer */}
-            <svg
-              width={layout.width}
-              height={layout.height}
-              viewBox={`0 0 ${layout.width} ${layout.height}`}
-              className="pointer-events-none absolute inset-0"
-              aria-hidden="true"
-            >
-              <defs>
-                <marker
-                  id={`${markerBaseId}-default`}
-                  viewBox="0 0 10 10"
-                  refX={8}
-                  refY={5}
-                  markerWidth={5}
-                  markerHeight={5}
-                  orient="auto-start-reverse"
-                >
-                  <path d="M 0 1 L 8 5 L 0 9 z" fill="var(--tone-border-strong)" />
-                </marker>
-                <marker
-                  id={`${markerBaseId}-active`}
-                  viewBox="0 0 10 10"
-                  refX={8}
-                  refY={5}
-                  markerWidth={5}
-                  markerHeight={5}
-                  orient="auto-start-reverse"
-                >
-                  <path d="M 0 1 L 8 5 L 0 9 z" fill="var(--tone-accent)" />
-                </marker>
-                <marker
-                  id={`${markerBaseId}-retry`}
-                  viewBox="0 0 10 10"
-                  refX={8}
-                  refY={5}
-                  markerWidth={5}
-                  markerHeight={5}
-                  orient="auto-start-reverse"
-                >
-                  <path d="M 0 1 L 8 5 L 0 9 z" fill="var(--tone-warning)" />
-                </marker>
-              </defs>
-
-              {edges.map((edge, idx) => {
-                const src = layout.positions.get(edge.from);
-                const dst = layout.positions.get(edge.to);
-                if (!src || !dst) return null;
-
-                const isRetry = Boolean(edge.retry);
-                const isActive =
-                  Boolean(edge.critical) ||
-                  (src.node.status === "done" && dst.node.status === "running");
-
-                let pathD = "";
-                let midX = 0;
-                let midY = 0;
-
-                if (isRetry) {
-                  const x1 = src.x + DAG_NODE_W / 2;
-                  const y1 = src.y;
-                  const x2 = dst.x + DAG_NODE_W / 2;
-                  const y2 = dst.y;
-                  const arcY = Math.min(y1, y2) - 24;
-                  pathD = `M ${x1} ${y1} C ${x1} ${arcY}, ${x2} ${arcY}, ${x2} ${y2}`;
-                  midX = (x1 + x2) / 2;
-                  midY = arcY + 4;
-                } else {
-                  const x1 = src.x + DAG_NODE_W;
-                  const y1 = src.y + DAG_NODE_H / 2;
-                  const x2 = dst.x;
-                  const y2 = dst.y + DAG_NODE_H / 2;
-                  const dx = Math.max(28, Math.abs(x2 - x1) * 0.48);
-                  pathD = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
-                  midX = (x1 + x2) / 2;
-                  midY = (y1 + y2) / 2;
-                }
-
-                const strokeColor = isRetry
-                  ? "var(--tone-warning)"
-                  : isActive
-                    ? "var(--tone-accent)"
-                    : "var(--tone-border-strong)";
-
-                const markerId = isRetry
-                  ? `${markerBaseId}-retry`
-                  : isActive
-                    ? `${markerBaseId}-active`
-                    : `${markerBaseId}-default`;
-
-                return (
-                  <g key={edge.id ?? `${edge.from}-${edge.to}-${idx}`}>
-                    <path
-                      d={pathD}
-                      fill="none"
-                      stroke={strokeColor}
-                      strokeWidth={isActive ? 2 : 1.5}
-                      strokeDasharray={isRetry ? "4 4" : undefined}
-                      markerEnd={`url(#${markerId})`}
-                    />
-                    {edge.label && (
-                      <g transform={`translate(${midX}, ${midY})`}>
-                        <rect
-                          x={-32}
-                          y={-9}
-                          width={64}
-                          height={18}
-                          rx={9}
-                          fill="var(--tone-bg-surface)"
-                          stroke="var(--tone-border)"
-                          strokeWidth={1}
-                        />
-                        <text
-                          textAnchor="middle"
-                          dominantBaseline="central"
-                          fill="var(--tone-ink-muted)"
-                          fontSize={10}
-                          fontFamily="var(--tone-font-mono)"
-                        >
-                          {edge.label}
-                        </text>
-                      </g>
-                    )}
-                  </g>
-                );
-              })}
-            </svg>
-
-            {/* Positioned Agent Node Cards */}
-            {nodes.map((node) => {
-              const pos = layout.positions.get(node.id);
-              if (!pos) return null;
-              const isSelected = selectedId === node.id;
-              const dur = formatToolDuration(node.durationMs);
-
-              return (
-                <button
-                  key={node.id}
-                  type="button"
-                  onClick={() => handleSelect(node)}
-                  style={{
-                    left: pos.x,
-                    top: pos.y,
-                    width: DAG_NODE_W,
-                    height: DAG_NODE_H,
-                    borderColor: isSelected
-                      ? "var(--tone-accent)"
-                      : node.status === "error"
-                        ? "var(--tone-danger-border)"
-                        : "var(--tone-border)",
-                  }}
-                  className={toneCn(
-                    "tone-focus absolute flex cursor-pointer flex-col justify-between rounded-[var(--tone-radius-lg)] border bg-[var(--tone-bg-surface)] px-3 py-2 text-left transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)]",
-                    isSelected ? "shadow-[var(--tone-shadow-sm)]" : "shadow-[var(--tone-shadow-xs)]"
-                  )}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-1.5">
-                      <span
-                        className={toneCn(
-                          "h-2 w-2 shrink-0 rounded-full",
-                          node.status === "running" && !reduced && "animate-pulse"
-                        )}
-                        style={{ backgroundColor: statusDotColor[node.status] }}
-                      />
-                      <span
-                        style={{ fontSize: "var(--tone-text-xs)" }}
-                        className="truncate font-semibold text-[var(--tone-ink)]"
-                      >
-                        {node.name}
-                      </span>
-                    </div>
-                    {node.role && (
-                      <span
-                        style={{
-                          fontFamily: "var(--tone-font-mono)",
-                          fontSize: "var(--tone-text-2xs)",
-                        }}
-                        className="inline-block max-w-[68px] shrink-0 truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
-                      >
-                        {node.role}
-                      </span>
-                    )}
-                  </div>
-
-                  <div
-                    style={{
-                      fontFamily: "var(--tone-font-mono)",
-                      fontSize: "var(--tone-text-2xs)",
-                    }}
-                    className="tone-tabular flex items-center justify-between gap-2 text-[var(--tone-ink-faint)]"
-                  >
-                    <span>{dur ?? node.status}</span>
-                    {node.tokens !== undefined && (
-                      <span>{formatCompactTokens(node.tokens)} tok</span>
-                    )}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+      {/* Interactive React Flow DAG Canvas */}
+      <div
+        style={{ height: canvasHeight }}
+        className="relative w-full bg-[var(--tone-bg-recessed)]"
+      >
+        <ReactFlow<ToneAgentFlowNodeType, FlowEdge>
+          nodes={flowNodes}
+          edges={flowEdges}
+          nodeTypes={TONE_AGENT_NODE_TYPES}
+          onNodesChange={onNodesChange}
+          onEdgesChange={onEdgesChange}
+          onInit={(inst) => {
+            flowInstanceRef.current = inst;
+          }}
+          onMoveEnd={(_evt, viewport) => {
+            setZoom(Math.max(0.6, Math.min(1.4, Math.round(viewport.zoom * 100) / 100)));
+          }}
+          defaultViewport={{ x: 0, y: 0, zoom: clampedInitialZoom }}
+          minZoom={0.6}
+          maxZoom={1.4}
+          width={layout.width}
+          height={canvasHeight}
+          nodesDraggable={draggable}
+          nodesConnectable={false}
+          elementsSelectable
+          panOnDrag
+          proOptions={{ hideAttribution: true }}
+        >
+          <Background
+            variant={BackgroundVariant.Dots}
+            gap={18}
+            size={1}
+            color="var(--tone-border)"
+          />
+          {showMiniMap && (
+            <MiniMap
+              pannable
+              zoomable
+              style={{
+                backgroundColor: "var(--tone-bg-surface)",
+                border: "1px solid var(--tone-border)",
+                borderRadius: "var(--tone-radius-md)",
+              }}
+              nodeColor="var(--tone-border-strong)"
+              maskColor="color-mix(in srgb, var(--tone-bg-recessed) 65%, transparent)"
+            />
+          )}
+        </ReactFlow>
       </div>
 
       {/* Selected Node Inspector Drawer */}
@@ -4898,7 +5001,11 @@ export function ToneAgentGraph({
                     {selectedNode.name}
                   </span>
                   {selectedNode.role && <ToneBadge tone="outline">{selectedNode.role}</ToneBadge>}
-                  <ToneBadge variant="soft" tone={statusBadgeTone[selectedNode.status]} dot>
+                  <ToneBadge
+                    variant="soft"
+                    tone={AGENT_GRAPH_STATUS_BADGE_TONE[selectedNode.status]}
+                    dot
+                  >
                     {selectedNode.status}
                   </ToneBadge>
                 </div>

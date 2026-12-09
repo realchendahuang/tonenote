@@ -1,22 +1,39 @@
 "use client";
 
+import { DirectionProvider as BaseDirectionProvider } from "@base-ui/react/direction-provider";
+import {
+  autoUpdate,
+  computePosition,
+  flip,
+  offset as floatingOffset,
+  type Placement as FloatingPlacement,
+  shift,
+  size as floatingSize,
+} from "@floating-ui/react";
 import * as React from "react";
 import { createPortal } from "react-dom";
 
 const ToneLocaleContext = React.createContext<"zh" | "en">("zh");
 
 /**
- * Provides default UI locale (`"zh"` or `"en"`) to all Tone UI primitives.
+ * Provides default UI locale (`"zh"` or `"en"`) and optional Base UI writing direction
+ * (`"ltr"` | `"rtl"`) to all Tone UI primitives.
  * Explicit component `locale` props always take precedence over this provider.
  */
 export function ToneLocaleProvider({
   locale = "zh",
+  dir = "ltr",
   children,
 }: {
   locale?: "zh" | "en";
+  dir?: "ltr" | "rtl";
   children: React.ReactNode;
 }) {
-  return <ToneLocaleContext.Provider value={locale}>{children}</ToneLocaleContext.Provider>;
+  return (
+    <BaseDirectionProvider direction={dir}>
+      <ToneLocaleContext.Provider value={locale}>{children}</ToneLocaleContext.Provider>
+    </BaseDirectionProvider>
+  );
 }
 
 /**
@@ -35,33 +52,104 @@ export const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
 
 /**
- * SSR-safe CSS media query observer. Returns `false` on the server and syncs on mount.
+ * Canonical Tone UI responsive breakpoints (px), synced 1:1 with `tokens.css` (`--tone-bp-*`)
+ * and Tailwind CSS `@theme` breakpoints.
+ */
+export const TONE_BREAKPOINTS = {
+  sm: 640,
+  md: 768,
+  lg: 1024,
+  xl: 1280,
+  "2xl": 1536,
+} as const;
+
+export type ToneBreakpointKey = keyof typeof TONE_BREAKPOINTS;
+
+const getServerMediaQuerySnapshot = () => false;
+
+/**
+ * SSR-safe, hydration-safe CSS media query observer powered by `useSyncExternalStore`.
+ * Returns `false` during SSR/hydration and reads `window.matchMedia(query).matches` synchronously
+ * on client render, preventing desktop-to-mobile first-paint flicker on mobile devices.
  */
 export function useToneMediaQuery(query: string): boolean {
-  const [matches, setMatches] = React.useState(false);
+  const subscribe = React.useCallback(
+    (onStoreChange: () => void) => {
+      if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+        return () => {};
+      }
+      const mq = window.matchMedia(query);
+      if (typeof mq.addEventListener === "function") {
+        mq.addEventListener("change", onStoreChange);
+        return () => mq.removeEventListener("change", onStoreChange);
+      }
+      mq.addListener(onStoreChange);
+      return () => mq.removeListener(onStoreChange);
+    },
+    [query]
+  );
 
-  React.useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
-    const mq = window.matchMedia(query);
-    const update = () => setMatches(mq.matches);
-    update();
-    if (typeof mq.addEventListener === "function") {
-      mq.addEventListener("change", update);
-      return () => mq.removeEventListener("change", update);
+  const getSnapshot = React.useCallback(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return false;
     }
-    mq.addListener(update);
-    return () => mq.removeListener(update);
+    return window.matchMedia(query).matches;
   }, [query]);
 
-  return matches;
+  return React.useSyncExternalStore(subscribe, getSnapshot, getServerMediaQuerySnapshot);
 }
 
 /**
- * Viewport mobile breakpoint hook. Defaults to `< 768px` (`(max-width: 767px)`).
+ * Viewport mobile breakpoint hook. Defaults to `< 768px` (`TONE_BREAKPOINTS.md`).
  */
-export function useToneIsMobile(breakpointPx = 768): boolean {
+export function useToneIsMobile(breakpointPx: number = TONE_BREAKPOINTS.md): boolean {
   const maxWidth = Math.max(0, Math.floor(breakpointPx) - 1);
   return useToneMediaQuery(`(max-width: ${maxWidth}px)`);
+}
+
+/**
+ * Container-aware responsive width observer. Tracks an element's own inline size via `ResizeObserver`
+ * so complex widgets (DataTable, DataGrid, cards) can collapse to compact/card layouts when nested
+ * inside narrow sidebars or drawers on wide desktop viewports.
+ * Returns `false` when unmeasured (`width === 0`, e.g. SSR or jsdom).
+ */
+export function useToneContainerBelow(
+  thresholdPx = 560,
+  enabled = true
+): {
+  containerRef: (node: HTMLElement | null) => void;
+  isCompact: boolean;
+} {
+  const [el, setEl] = React.useState<HTMLElement | null>(null);
+  const [isCompact, setIsCompact] = React.useState(false);
+
+  const containerRef = React.useCallback((node: HTMLElement | null) => {
+    setEl(node);
+  }, []);
+
+  useIsomorphicLayoutEffect(() => {
+    if (!enabled || !el) {
+      setIsCompact(false);
+      return;
+    }
+    const update = (w: number) => {
+      if (w <= 0) return;
+      const next = w < thresholdPx;
+      setIsCompact((prev) => (prev === next ? prev : next));
+    };
+    update(el.getBoundingClientRect().width);
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (!entry) return;
+      const inlineSize = entry.borderBoxSize?.[0]?.inlineSize ?? entry.contentRect.width;
+      update(inlineSize);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [el, enabled, thresholdPx]);
+
+  return { containerRef, isCompact };
 }
 
 export type ToneHapticKind =
@@ -925,9 +1013,61 @@ export interface ToneFloatingOptions {
   padding?: number;
 }
 
+function toFloatingPlacement(
+  placement: "top" | "bottom" | "left" | "right",
+  align: "start" | "center" | "end"
+): FloatingPlacement {
+  return align === "center" ? placement : `${placement}-${align}`;
+}
+
+function getOriginCalibration(
+  floating: HTMLElement,
+  originProbeRef: React.RefObject<HTMLElement | null> | null
+): {
+  originLeft: number;
+  originTop: number;
+  boundary?: { x: number; y: number; width: number; height: number };
+} {
+  let originLeft = 0;
+  let originTop = 0;
+  let boundary: { x: number; y: number; width: number; height: number } | undefined;
+
+  const originProbe =
+    originProbeRef?.current ??
+    floating
+      .closest<HTMLElement>("[data-tone-portal-layer]")
+      ?.querySelector<HTMLElement>("[data-tone-origin-probe]") ??
+    null;
+
+  if (originProbe) {
+    const or = originProbe.getBoundingClientRect();
+    originLeft = or.left;
+    originTop = or.top;
+    if (Math.abs(originLeft) > 0.5 || Math.abs(originTop) > 0.5) {
+      const host = originProbe.closest<HTMLElement>("[data-tn-brand]") ?? originProbe.parentElement;
+      if (host) {
+        const hr = host.getBoundingClientRect();
+        const left = Math.max(0, hr.left);
+        const top = Math.max(0, hr.top);
+        const right = Math.min(window.innerWidth, hr.right);
+        const bottom = Math.min(window.innerHeight, hr.bottom);
+        boundary = {
+          x: left,
+          y: top,
+          width: Math.max(0, right - left),
+          height: Math.max(0, bottom - top),
+        };
+      }
+    }
+  }
+
+  return { originLeft, originTop, boundary };
+}
+
 /**
- * Viewport-safe floating positioning hook with automatic flip, shift clamping, scroll/resize sync,
- * and fixed-origin calibration for `contain: layout paint` preview frames.
+ * Viewport-safe floating positioning hook powered by `@floating-ui/react` with automatic
+ * flip, shift clamping, scroll/resize `autoUpdate`, and fixed-origin calibration for
+ * `contain: layout paint` preview frames.
  */
 export function useFloatingPosition(
   triggerRef: React.RefObject<HTMLElement | null>,
@@ -961,100 +1101,54 @@ export function useFloatingPosition(
     const floating = floatingRef.current;
     if (!trigger || !floating || typeof window === "undefined") return;
 
-    const tr = trigger.getBoundingClientRect();
-    const fr = floating.getBoundingClientRect();
-    const floatW = matchWidth ? Math.max(tr.width, fr.width || tr.width) : fr.width || 180;
-    const floatH = fr.height || 160;
+    const { originLeft, originTop, boundary } = getOriginCalibration(floating, originProbeRef);
+    const desired = toFloatingPlacement(placement, align);
+    let matchedWidth: number | undefined;
 
-    // Calibrate fixed coordinate origin (handles ToneNote `contain: layout paint` preview boxes seamlessly)
-    let originLeft = 0;
-    let originTop = 0;
-    let boundLeft = 0;
-    let boundTop = 0;
-    let boundRight = window.innerWidth;
-    let boundBottom = window.innerHeight;
+    const middleware = [
+      floatingOffset(offset),
+      flip({ padding, ...(boundary ? { boundary } : {}) }),
+      shift({ padding, ...(boundary ? { boundary } : {}) }),
+      ...(matchWidth
+        ? [
+            floatingSize({
+              padding,
+              apply({ rects }) {
+                matchedWidth = Math.round(rects.reference.width * 10) / 10;
+              },
+            }),
+          ]
+        : []),
+    ];
 
-    const originProbe =
-      originProbeRef?.current ??
-      floating
-        .closest<HTMLElement>("[data-tone-portal-layer]")
-        ?.querySelector<HTMLElement>("[data-tone-origin-probe]") ??
-      null;
-    if (originProbe) {
-      const or = originProbe.getBoundingClientRect();
-      originLeft = or.left;
-      originTop = or.top;
-      if (Math.abs(originLeft) > 0.5 || Math.abs(originTop) > 0.5) {
-        const host =
-          originProbe.closest<HTMLElement>("[data-tn-brand]") ?? originProbe.parentElement;
-        if (host) {
-          const hr = host.getBoundingClientRect();
-          boundLeft = Math.max(0, hr.left);
-          boundTop = Math.max(0, hr.top);
-          boundRight = Math.min(window.innerWidth, hr.right);
-          boundBottom = Math.min(window.innerHeight, hr.bottom);
-        }
-      }
-    }
+    void computePosition(trigger, floating, {
+      strategy: "fixed",
+      placement: desired,
+      middleware,
+    }).then(({ x, y, placement: resolved }) => {
+      const side = resolved.split("-")[0] as "top" | "bottom" | "left" | "right";
+      const nextLeft = Math.round((x - originLeft) * 10) / 10;
+      const nextTop = Math.round((y - originTop) * 10) / 10;
+      const nextWidth = matchWidth
+        ? (matchedWidth ?? Math.round(trigger.getBoundingClientRect().width * 10) / 10)
+        : undefined;
 
-    let resolvedPlacement: "top" | "bottom" | "left" | "right" = placement;
-    const spaceBelow = boundBottom - tr.bottom - padding;
-    const spaceAbove = tr.top - boundTop - padding;
-    const spaceRight = boundRight - tr.right - padding;
-    const spaceLeft = tr.left - boundLeft - padding;
-
-    if (placement === "bottom" && floatH + offset > spaceBelow && spaceAbove > spaceBelow) {
-      resolvedPlacement = "top";
-    } else if (placement === "top" && floatH + offset > spaceAbove && spaceBelow > spaceAbove) {
-      resolvedPlacement = "bottom";
-    } else if (placement === "right" && floatW + offset > spaceRight && spaceLeft > spaceRight) {
-      resolvedPlacement = "left";
-    } else if (placement === "left" && floatW + offset > spaceLeft && spaceRight > spaceLeft) {
-      resolvedPlacement = "right";
-    }
-
-    let vpLeft = tr.left;
-    let vpTop = tr.bottom + offset;
-
-    if (resolvedPlacement === "bottom" || resolvedPlacement === "top") {
-      vpTop = resolvedPlacement === "bottom" ? tr.bottom + offset : tr.top - floatH - offset;
-      if (align === "end") vpLeft = tr.right - floatW;
-      else if (align === "center") vpLeft = tr.left + tr.width / 2 - floatW / 2;
-      else vpLeft = tr.left;
-    } else {
-      vpLeft = resolvedPlacement === "right" ? tr.right + offset : tr.left - floatW - offset;
-      if (align === "end") vpTop = tr.bottom - floatH;
-      else if (align === "center") vpTop = tr.top + tr.height / 2 - floatH / 2;
-      else vpTop = tr.top;
-    }
-
-    const minLeft = boundLeft + padding;
-    const maxLeft = Math.max(minLeft, boundRight - padding - floatW);
-    const minTop = boundTop + padding;
-    const maxTop = Math.max(minTop, boundBottom - padding - floatH);
-
-    vpLeft = Math.min(Math.max(vpLeft, minLeft), maxLeft);
-    vpTop = Math.min(Math.max(vpTop, minTop), maxTop);
-
-    const nextLeft = Math.round((vpLeft - originLeft) * 10) / 10;
-    const nextTop = Math.round((vpTop - originTop) * 10) / 10;
-    const nextWidth = matchWidth ? Math.round(tr.width * 10) / 10 : undefined;
-
-    setPos((prev) =>
-      prev.ready &&
-      prev.left === nextLeft &&
-      prev.top === nextTop &&
-      prev.width === nextWidth &&
-      prev.actualPlacement === resolvedPlacement
-        ? prev
-        : {
-            left: nextLeft,
-            top: nextTop,
-            width: nextWidth,
-            actualPlacement: resolvedPlacement,
-            ready: true,
-          }
-    );
+      setPos((prev) =>
+        prev.ready &&
+        prev.left === nextLeft &&
+        prev.top === nextTop &&
+        prev.width === nextWidth &&
+        prev.actualPlacement === side
+          ? prev
+          : {
+              left: nextLeft,
+              top: nextTop,
+              width: nextWidth,
+              actualPlacement: side,
+              ready: true,
+            }
+      );
+    });
   }, [triggerRef, originProbeRef, placement, align, offset, matchWidth, padding]);
 
   useIsomorphicLayoutEffect(() => {
@@ -1062,29 +1156,13 @@ export function useFloatingPosition(
       setPos((prev) => (prev.ready ? { ...prev, ready: false } : prev));
       return;
     }
-    update();
-    const initRafId = window.requestAnimationFrame(update);
-    let relayoutRafId: number | null = null;
-    const scheduleRelayout = () => {
-      if (relayoutRafId !== null) return;
-      relayoutRafId = window.requestAnimationFrame(() => {
-        relayoutRafId = null;
-        update();
-      });
-    };
-    window.addEventListener("scroll", scheduleRelayout, { capture: true, passive: true });
-    window.addEventListener("resize", scheduleRelayout, { passive: true });
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(scheduleRelayout) : null;
-    if (triggerRef.current) ro?.observe(triggerRef.current);
-    if (floatingRef.current) ro?.observe(floatingRef.current);
-
-    return () => {
-      window.cancelAnimationFrame(initRafId);
-      if (relayoutRafId !== null) window.cancelAnimationFrame(relayoutRafId);
-      window.removeEventListener("scroll", scheduleRelayout, true);
-      window.removeEventListener("resize", scheduleRelayout);
-      ro?.disconnect();
-    };
+    const trigger = triggerRef.current;
+    const floating = floatingRef.current;
+    if (!trigger || !floating) {
+      const rafId = window.requestAnimationFrame(update);
+      return () => window.cancelAnimationFrame(rafId);
+    }
+    return autoUpdate(trigger, floating, update);
   }, [open, update, triggerRef]);
 
   const style: React.CSSProperties = {
@@ -1098,6 +1176,98 @@ export function useFloatingPosition(
   return {
     floatingRef,
     style,
+    actualPlacement: pos.actualPlacement,
+    ready: pos.ready,
+    update,
+  };
+}
+
+export interface ToneVirtualElement {
+  getBoundingClientRect: () => DOMRect;
+  getClientRects?: () => DOMRectList | DOMRect[];
+  contextElement?: Element;
+}
+
+/**
+ * Floating UI virtual-element positioning helper for carets (e.g. `@mention` menus)
+ * and DOM text selections (e.g. `ToneSelectionToolbar`).
+ */
+export function useToneVirtualFloating(
+  virtualElement: ToneVirtualElement | null,
+  open: boolean,
+  options?: ToneFloatingOptions
+): {
+  floatingRef: React.RefObject<HTMLDivElement | null>;
+  style: React.CSSProperties;
+  actualPlacement: "top" | "bottom" | "left" | "right";
+  ready: boolean;
+  update: () => void;
+} {
+  const placement = options?.placement ?? "bottom";
+  const align = options?.align ?? "start";
+  const offset = options?.offset ?? 6;
+  const padding = options?.padding ?? 8;
+
+  const floatingRef = React.useRef<HTMLDivElement | null>(null);
+  const originProbeRef = React.useContext(TonePortalOriginContext);
+  const [pos, setPos] = React.useState<{
+    left: number;
+    top: number;
+    actualPlacement: "top" | "bottom" | "left" | "right";
+    ready: boolean;
+  }>({ left: 0, top: 0, actualPlacement: placement, ready: false });
+
+  const update = React.useCallback(() => {
+    const floating = floatingRef.current;
+    if (!virtualElement || !floating || typeof window === "undefined") return;
+
+    const { originLeft, originTop, boundary } = getOriginCalibration(floating, originProbeRef);
+    const desired = toFloatingPlacement(placement, align);
+
+    void computePosition(virtualElement, floating, {
+      strategy: "fixed",
+      placement: desired,
+      middleware: [
+        floatingOffset(offset),
+        flip({ padding, ...(boundary ? { boundary } : {}) }),
+        shift({ padding, ...(boundary ? { boundary } : {}) }),
+      ],
+    }).then(({ x, y, placement: resolved }) => {
+      const side = resolved.split("-")[0] as "top" | "bottom" | "left" | "right";
+      const nextLeft = Math.round((x - originLeft) * 10) / 10;
+      const nextTop = Math.round((y - originTop) * 10) / 10;
+      setPos((prev) =>
+        prev.ready &&
+        prev.left === nextLeft &&
+        prev.top === nextTop &&
+        prev.actualPlacement === side
+          ? prev
+          : { left: nextLeft, top: nextTop, actualPlacement: side, ready: true }
+      );
+    });
+  }, [virtualElement, originProbeRef, placement, align, offset, padding]);
+
+  useIsomorphicLayoutEffect(() => {
+    if (!open || !virtualElement) {
+      setPos((prev) => (prev.ready ? { ...prev, ready: false } : prev));
+      return;
+    }
+    const floating = floatingRef.current;
+    if (!floating) {
+      const rafId = window.requestAnimationFrame(update);
+      return () => window.cancelAnimationFrame(rafId);
+    }
+    return autoUpdate(virtualElement, floating, update);
+  }, [open, virtualElement, update]);
+
+  return {
+    floatingRef,
+    style: {
+      position: "fixed",
+      left: pos.left,
+      top: pos.top,
+      visibility: pos.ready ? "visible" : "hidden",
+    },
     actualPlacement: pos.actualPlacement,
     ready: pos.ready,
     update,

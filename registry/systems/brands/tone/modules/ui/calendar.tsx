@@ -1,5 +1,18 @@
 "use client";
 
+import {
+  addDays as dfAddDays,
+  addMonths as dfAddMonths,
+  eachDayOfInterval,
+  endOfMonth,
+  endOfWeek,
+  format as dfFormat,
+  isSameMonth,
+  isValid as dfIsValid,
+  parseISO,
+  startOfMonth,
+  startOfWeek,
+} from "date-fns";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
@@ -44,33 +57,18 @@ export interface ToneCalendarProps extends Omit<
 }
 
 function parseIsoDate(iso?: string): { year: number; month: number; day: number } | null {
-  if (!iso) return null;
-  const parts = iso.split("-").map(Number);
-  const [y, m, d] = parts;
-  if (
-    parts.length !== 3 ||
-    !Number.isFinite(y) ||
-    !Number.isFinite(m) ||
-    !Number.isFinite(d) ||
-    y! < 1900 ||
-    m! < 1 ||
-    m! > 12 ||
-    d! < 1 ||
-    d! > 31
-  ) {
-    return null;
-  }
-  return { year: y!, month: m! - 1, day: d! };
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+  const dt = parseISO(iso);
+  if (!dfIsValid(dt) || dt.getFullYear() < 1900) return null;
+  return { year: dt.getFullYear(), month: dt.getMonth(), day: dt.getDate() };
 }
 
 function formatIsoDate(year: number, month: number, day: number): string {
-  return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  return dfFormat(new Date(year, month, day), "yyyy-MM-dd");
 }
 
 function addMonthsClamped(year: number, month: number, day: number, deltaMonths: number): Date {
-  const targetFirst = new Date(year, month + deltaMonths, 1);
-  const maxDay = new Date(targetFirst.getFullYear(), targetFirst.getMonth() + 1, 0).getDate();
-  return new Date(targetFirst.getFullYear(), targetFirst.getMonth(), Math.min(day, maxDay));
+  return dfAddMonths(new Date(year, month, day), deltaMonths);
 }
 
 const SSR_FALLBACK_VIEW = { year: 2026, month: 0 };
@@ -219,7 +217,7 @@ export const ToneCalendar = React.forwardRef<HTMLDivElement, ToneCalendarProps>(
       userNavigatedRef.current = true;
       setSlideDir(delta >= 0 ? 1 : -1);
       setView((prev) => {
-        const next = new Date(prev.year, prev.month + delta, 1);
+        const next = dfAddMonths(new Date(prev.year, prev.month, 1), delta);
         return { year: next.getFullYear(), month: next.getMonth() };
       });
     };
@@ -264,41 +262,18 @@ export const ToneCalendar = React.forwardRef<HTMLDivElement, ToneCalendarProps>(
     const weekdays =
       weekStartsOn === 1 ? [...weekdaysBase.slice(1), weekdaysBase[0]!] : weekdaysBase;
 
-    const firstWeekdayRaw = new Date(view.year, view.month, 1).getDay();
-    const leadingOffset = (firstWeekdayRaw - weekStartsOn + 7) % 7;
-    const daysInMonth = new Date(view.year, view.month + 1, 0).getDate();
-    const prevMonthDays = new Date(view.year, view.month, 0).getDate();
-
+    const viewDate = new Date(view.year, view.month, 1);
+    const gridStart = startOfWeek(startOfMonth(viewDate), { weekStartsOn });
+    const gridEnd = endOfWeek(endOfMonth(viewDate), { weekStartsOn });
     const cells: Array<{
       iso: string;
       day: number;
       outside: boolean;
-    }> = [];
-
-    for (let i = leadingOffset - 1; i >= 0; i -= 1) {
-      const prevDate = new Date(view.year, view.month - 1, prevMonthDays - i);
-      cells.push({
-        iso: formatIsoDate(prevDate.getFullYear(), prevDate.getMonth(), prevDate.getDate()),
-        day: prevDate.getDate(),
-        outside: true,
-      });
-    }
-    for (let d = 1; d <= daysInMonth; d += 1) {
-      cells.push({
-        iso: formatIsoDate(view.year, view.month, d),
-        day: d,
-        outside: false,
-      });
-    }
-    const trailing = (7 - (cells.length % 7)) % 7;
-    for (let d = 1; d <= trailing; d += 1) {
-      const nextDate = new Date(view.year, view.month + 1, d);
-      cells.push({
-        iso: formatIsoDate(nextDate.getFullYear(), nextDate.getMonth(), nextDate.getDate()),
-        day: nextDate.getDate(),
-        outside: true,
-      });
-    }
+    }> = eachDayOfInterval({ start: gridStart, end: gridEnd }).map((dt) => ({
+      iso: dfFormat(dt, "yyyy-MM-dd"),
+      day: dt.getDate(),
+      outside: !isSameMonth(dt, viewDate),
+    }));
 
     // Roving tabindex: exactly one cell in the grid has tabIndex={0}
     const tabStopIso = React.useMemo(() => {
@@ -326,12 +301,8 @@ export const ToneCalendar = React.forwardRef<HTMLDivElement, ToneCalendarProps>(
           const step = stepDays === 0 ? 1 : stepDays;
           let found: Date | null = null;
           for (let i = 1; i <= 45; i += 1) {
-            const probe = new Date(
-              nextDate.getFullYear(),
-              nextDate.getMonth(),
-              nextDate.getDate() + i * step
-            );
-            const probeIso = formatIsoDate(probe.getFullYear(), probe.getMonth(), probe.getDate());
+            const probe = dfAddDays(nextDate, i * step);
+            const probeIso = dfFormat(probe, "yyyy-MM-dd");
             if (!checkDisabled(probeIso)) {
               found = probe;
               candidateIso = probeIso;

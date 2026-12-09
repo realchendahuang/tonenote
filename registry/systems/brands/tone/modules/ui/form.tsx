@@ -2,9 +2,10 @@
 
 import { Fieldset as BaseFieldset } from "@base-ui/react/fieldset";
 import { Form as BaseForm } from "@base-ui/react/form";
+import { useField, useForm, useStore } from "@tanstack/react-form";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { ToneFormErrorsContext } from "./field";
+import { ToneField, ToneFormErrorsContext, type ToneFieldProps } from "./field";
 
 export interface ToneFormProps extends Omit<React.FormHTMLAttributes<HTMLFormElement>, "onSubmit"> {
   errors?: Record<string, string | string[]>;
@@ -15,6 +16,7 @@ export interface ToneFormProps extends Omit<React.FormHTMLAttributes<HTMLFormEle
 
 /**
  * Accessible form container powered by `@base-ui/react/form` with consolidated server/client validation errors.
+ * Pairs seamlessly with `@tanstack/react-form` (`useToneForm` + `ToneFormField`).
  */
 export const ToneForm = React.forwardRef<HTMLFormElement, ToneFormProps>(function ToneForm(
   {
@@ -107,6 +109,67 @@ export const ToneFieldset = React.forwardRef<HTMLFieldSetElement, ToneFieldsetPr
 );
 
 ToneFieldset.displayName = "ToneFieldset";
+
+/**
+ * Extracts a human-readable validation message from TanStack Form / Standard Schema
+ * (`zod`, `valibot`, `arktype`) or string error arrays.
+ */
+export function extractToneFieldError(
+  errors: ReadonlyArray<unknown> | undefined
+): string | undefined {
+  if (!errors || errors.length === 0) return undefined;
+  for (const item of errors) {
+    if (typeof item === "string" && item.trim().length > 0) return item;
+    if (
+      item &&
+      typeof item === "object" &&
+      "message" in item &&
+      typeof (item as { message?: unknown }).message === "string"
+    ) {
+      const msg = (item as { message: string }).message;
+      if (msg.trim().length > 0) return msg;
+    }
+  }
+  return undefined;
+}
+
+export interface ToneTanStackFieldLike {
+  name: string;
+  state: {
+    meta: {
+      isTouched: boolean;
+      errors: ReadonlyArray<unknown>;
+    };
+  };
+}
+
+export interface ToneFormFieldProps extends Omit<ToneFieldProps, "name" | "error"> {
+  /** Field API object passed by `<form.Field>` from `@tanstack/react-form` (`useToneForm`). */
+  field: ToneTanStackFieldLike;
+  /** Show validation error even before the field has been blurred/touched (default `false`). */
+  showUntouchedError?: boolean;
+}
+
+/**
+ * Adapter component bridging a `@tanstack/react-form` (`useToneForm`) field directly into `ToneField`,
+ * supporting Standard Schema (`zod` / `valibot` / `arktype`) validation issues out of the box.
+ */
+export function ToneFormField({
+  field,
+  showUntouchedError = false,
+  ...fieldProps
+}: ToneFormFieldProps) {
+  const errorMsg =
+    showUntouchedError || field.state.meta.isTouched
+      ? extractToneFieldError(field.state.meta.errors)
+      : undefined;
+  return <ToneField name={field.name} error={errorMsg} {...fieldProps} />;
+}
+
+/** Canonical `@tanstack/react-form` hooks re-exported for Tone UI forms (Standard Schema ready). */
+export const useToneForm = useForm;
+export const useToneFormField = useField;
+export const useToneFormStore = useStore;
 
 export const Form = ToneForm;
 export const Fieldset = ToneFieldset;

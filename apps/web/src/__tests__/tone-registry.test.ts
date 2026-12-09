@@ -269,9 +269,29 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
     const allItem = readRegistryJson<RegistryItemDoc>("all.json");
     expect(allItem.dependencies).toEqual([
       "@base-ui/react",
+      "@dnd-kit/react",
+      "@floating-ui/react",
+      "@leeoniya/ufuzzy",
+      "@number-flow/react",
       "@react-symbols/icons",
+      "@shikijs/langs",
+      "@tanstack/react-form",
+      "@tanstack/react-table",
+      "@tanstack/react-virtual",
+      "@xyflow/react",
+      "clsx",
+      "culori",
+      "d3-array",
+      "d3-scale",
+      "d3-shape",
+      "date-fns",
+      "diff",
+      "embla-carousel-react",
       "lucide-react",
       "motion",
+      "react-resizable-panels",
+      "shiki",
+      "tailwind-merge",
     ]);
     expect(allItem.registryDependencies).toEqual(
       expect.arrayContaining([

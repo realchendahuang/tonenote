@@ -773,6 +773,26 @@ export function resolvePageMeta(url: URL): PageMeta {
     };
   }
 
+  if (normalizedSection === "/ai") {
+    const zhAlternateUrl = `${seoOrigin}/zh/ai`;
+    const enAlternateUrl = `${seoOrigin}/en/ai`;
+    return {
+      status: 200,
+      robots: "index,follow",
+      htmlLang,
+      ogLocale,
+      title: locale === "en" ? "For AI — Tone UI" : "给 AI 用 ｜ Tone UI",
+      description:
+        locale === "en"
+          ? "Install the ETag live-synced Tone UI Agent Skill, copy AI prompts, configure Remote MCP, inspect AST endpoints, and audit code against RFC 2119 rules."
+          : "一键安装联动官网唯一真源的 Tone UI Live-Sync Agent Skill，获取 AI 提示词、Remote MCP 配置、AST 端点与 RFC 2119 红线自检。",
+      canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
+      zhAlternateUrl,
+      enAlternateUrl,
+      ogImageUrl: defaultOgImageUrl,
+    };
+  }
+
   if (normalizedSection === "/about") {
     const zhAlternateUrl = `${seoOrigin}/zh/about`;
     const enAlternateUrl = `${seoOrigin}/en/about`;
@@ -1044,6 +1064,7 @@ seoRouter.get("/sitemap.xml", (c) => {
       path: `/components/${item.slug}`,
       priority: "0.85",
     })),
+    { path: "/ai", priority: "0.9" },
     { path: "/about", priority: "0.85" },
   ];
 

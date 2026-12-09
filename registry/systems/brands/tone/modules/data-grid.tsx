@@ -39,6 +39,7 @@ import {
 } from "lucide-react";
 import * as React from "react";
 import {
+  TONE_BREAKPOINTS,
   TONE_ICON_STROKE,
   ToneBadge,
   ToneButton,
@@ -53,6 +54,7 @@ import {
   triggerToneHaptic,
   triggerToneSound,
   useReducedMotion,
+  useToneContainerBelow,
   useToneIsMobile,
   useToneLocale,
 } from "../primitives";
@@ -260,8 +262,9 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
   const activeLocale = useToneLocale(locale);
   const isZh = activeLocale === "zh";
   const reduced = useReducedMotion();
-  const detectedMobile = useToneIsMobile(768);
-  const isMobile = forceMobile ?? detectedMobile;
+  const detectedMobile = useToneIsMobile(TONE_BREAKPOINTS.md);
+  const { containerRef, isCompact } = useToneContainerBelow(560, forceMobile === undefined);
+  const isMobile = forceMobile ?? (detectedMobile || isCompact);
 
   const hasSubRows = Boolean(renderSubRow);
   const columnFiltersEnabled =
@@ -725,9 +728,10 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
 
   return (
     <div
+      ref={containerRef}
       data-tone-virtual-grid="true"
       className={toneCn(
-        "tone-card relative flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--tone-radius-xl)]",
+        "tone-card tone-container @container relative flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--tone-radius-xl)]",
         className
       )}
     >
@@ -736,7 +740,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
         <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5">
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
             {enableFiltering && (
-              <div className="relative flex min-w-[200px] flex-1 items-center sm:max-w-[300px]">
+              <div className="relative flex min-w-[min(200px,100%)] flex-1 items-center sm:max-w-[300px]">
                 <Search
                   size={14}
                   strokeWidth={TONE_ICON_STROKE}

@@ -2329,7 +2329,7 @@ function SearchingTopic({ locale }: { locale: Locale }) {
                 isZh ? "搜索命令、页面或 --tone 变量…" : "Search actions, pages, or --tone tokens…"
               }
               aria-label={isZh ? "搜索命令" : "Search commands"}
-              className="tone-focus min-w-0 flex-1 rounded-[var(--tone-radius-sm)] bg-transparent text-[13.5px] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-faint)]"
+              className="tone-focus min-w-0 flex-1 rounded-[var(--tone-radius-sm)] bg-transparent text-[16px] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-faint)] sm:text-[13.5px]"
             />
             {query ? (
               <button

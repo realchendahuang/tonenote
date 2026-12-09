@@ -1,5 +1,6 @@
 "use client";
 
+import { Toast as BaseToast } from "@base-ui/react/toast";
 import { Loader2, X } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
@@ -35,15 +36,12 @@ export interface ToneToastPromiseMessages<T = unknown> {
   error: string | ((err: unknown) => string);
 }
 
-interface InternalToast extends ToneToastItem {
-  mounted: boolean;
-  removing: boolean;
-}
-
-interface ToastTimerEntry {
-  timeoutId: number | null;
-  remaining: number;
-  startedAt: number;
+interface ToneToastData {
+  tone?: ToneToastItem["tone"];
+  icon?: React.ReactNode;
+  action?: { label: string; onClick: () => void };
+  loading?: boolean;
+  sound?: boolean;
 }
 
 function playToneToastCue(tone?: ToneToastItem["tone"], sound?: boolean, loading?: boolean) {
@@ -53,176 +51,91 @@ function playToneToastCue(tone?: ToneToastItem["tone"], sound?: boolean, loading
   else triggerToneSound("pop");
 }
 
-function createToneToastStore() {
-  let toasts: InternalToast[] = [];
-  let paused = false;
-  const listeners = new Set<() => void>();
-  const timers = new Map<string, ToastTimerEntry>();
-  const removeTimers = new Map<string, number>();
-
-  const emit = () => {
-    listeners.forEach((fn) => fn());
-  };
-
-  const clearTimer = (id: string) => {
-    const entry = timers.get(id);
-    if (entry?.timeoutId != null && typeof window !== "undefined") {
-      window.clearTimeout(entry.timeoutId);
-    }
-    timers.delete(id);
-  };
-
-  const dismiss = (id?: string) => {
-    if (id === undefined) {
-      for (const t of toasts) clearTimer(t.id);
-      if (typeof window !== "undefined") {
-        removeTimers.forEach((rt) => window.clearTimeout(rt));
-      }
-      removeTimers.clear();
-      toasts = [];
-      emit();
-      return;
-    }
-    clearTimer(id);
-    toasts = toasts.map((t) => (t.id === id ? { ...t, removing: true } : t));
-    emit();
-    if (typeof window === "undefined") {
-      toasts = toasts.filter((t) => t.id !== id);
-      emit();
-      return;
-    }
-    const prevRemove = removeTimers.get(id);
-    if (prevRemove !== undefined) window.clearTimeout(prevRemove);
-    const rt = window.setTimeout(() => {
-      removeTimers.delete(id);
-      toasts = toasts.filter((t) => t.id !== id);
-      emit();
-    }, 180);
-    removeTimers.set(id, rt);
-  };
-
-  const scheduleDismiss = (id: string, ms: number) => {
-    clearTimer(id);
-    if (ms <= 0 || typeof window === "undefined") return;
-    if (paused) {
-      timers.set(id, { timeoutId: null, remaining: ms, startedAt: Date.now() });
-      return;
-    }
-    const timeoutId = window.setTimeout(() => dismiss(id), ms);
-    timers.set(id, { timeoutId, remaining: ms, startedAt: Date.now() });
-  };
-
-  const add = (item: Omit<ToneToastItem, "id">): string => {
-    const id = `tone-t-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-    const nextList = [{ ...item, id, mounted: false, removing: false }, ...toasts];
-    if (nextList.length > 6) {
-      for (const evicted of nextList.slice(6)) {
-        clearTimer(evicted.id);
-        const rt = removeTimers.get(evicted.id);
-        if (rt !== undefined && typeof window !== "undefined") {
-          window.clearTimeout(rt);
-        }
-        removeTimers.delete(evicted.id);
-      }
-    }
-    toasts = nextList.slice(0, 6);
-    playToneToastCue(item.tone, item.sound, item.loading);
-    emit();
-    if (typeof window !== "undefined") {
-      window.requestAnimationFrame(() => {
-        window.requestAnimationFrame(() => {
-          toasts = toasts.map((t) => (t.id === id ? { ...t, mounted: true } : t));
-          emit();
-        });
-      });
-    } else {
-      toasts = toasts.map((t) => (t.id === id ? { ...t, mounted: true } : t));
-    }
-    const dur = item.duration ?? (item.loading ? 0 : 4200);
-    if (dur > 0) scheduleDismiss(id, dur);
-    return id;
-  };
-
-  const update = (id: string, patch: Partial<Omit<ToneToastItem, "id">>) => {
-    let found = false;
-    let updatedItem: InternalToast | null = null;
-    toasts = toasts.map((t) => {
-      if (t.id !== id) return t;
-      found = true;
-      updatedItem = { ...t, ...patch, removing: false };
-      return updatedItem;
-    });
-    if (!found) return;
-    if (patch.loading === false && updatedItem) {
-      const nextToast = updatedItem as InternalToast;
-      playToneToastCue(nextToast.tone, nextToast.sound, false);
-    }
-    emit();
-    if (patch.duration !== undefined) {
-      scheduleDismiss(id, patch.duration);
-    } else if (patch.loading === false) {
-      scheduleDismiss(id, 4200);
-    }
-  };
-
-  const pauseAll = () => {
-    if (paused || typeof window === "undefined") return;
-    paused = true;
-    const now = Date.now();
-    timers.forEach((entry) => {
-      if (entry.timeoutId !== null) {
-        window.clearTimeout(entry.timeoutId);
-        entry.timeoutId = null;
-        entry.remaining = Math.max(0, entry.remaining - (now - entry.startedAt));
-      }
-    });
-  };
-
-  const resumeAll = () => {
-    if (!paused || typeof window === "undefined") return;
-    paused = false;
-    const now = Date.now();
-    timers.forEach((entry, id) => {
-      if (entry.timeoutId === null && entry.remaining > 0) {
-        const nextDelay = Math.max(600, entry.remaining);
-        entry.startedAt = now;
-        entry.remaining = nextDelay;
-        entry.timeoutId = window.setTimeout(() => dismiss(id), nextDelay);
-      }
-    });
-  };
-
-  const cleanup = () => {
-    if (typeof window !== "undefined") {
-      timers.forEach((e) => {
-        if (e.timeoutId !== null) window.clearTimeout(e.timeoutId);
-      });
-      removeTimers.forEach((rt) => window.clearTimeout(rt));
-    }
-    timers.clear();
-    removeTimers.clear();
-  };
-
+function toBaseToastOptions(item: Omit<ToneToastItem, "id">) {
+  const tone = item.tone ?? "neutral";
+  const timeout = item.duration ?? (item.loading ? 0 : 4200);
   return {
-    subscribe: (listener: () => void) => {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
-    getSnapshot: () => toasts,
-    add,
-    update,
-    dismiss,
-    pauseAll,
-    resumeAll,
-    cleanup,
+    title: item.title,
+    description: item.description,
+    type: tone,
+    timeout,
+    // Keep Base UI's internal viewport sr-only announcer on polite so `BaseToast.Root`
+    // remains the single canonical `role="alert" aria-live="assertive"` node for destructive toasts.
+    priority: "low" as const,
+    data: {
+      tone,
+      icon: item.icon,
+      action: item.action,
+      loading: item.loading,
+      sound: item.sound,
+    } satisfies ToneToastData,
   };
 }
 
-const globalToastStore = createToneToastStore();
+function toToneToastItem(t: BaseToast.Root.ToastObject<ToneToastData>): ToneToastItem {
+  const data = t.data;
+  const resolvedTitle =
+    typeof t.title === "string" ? t.title : typeof t.title === "number" ? String(t.title) : "";
+  const resolvedDescription =
+    typeof t.description === "string"
+      ? t.description
+      : typeof t.description === "number"
+        ? String(t.description)
+        : undefined;
+  return {
+    id: t.id,
+    title: resolvedTitle,
+    description: resolvedDescription,
+    tone: data?.tone ?? (t.type as ToneToastItem["tone"]) ?? "neutral",
+    icon: data?.icon,
+    action: data?.action,
+    duration: t.timeout,
+    loading: data?.loading,
+    sound: data?.sound,
+  };
+}
 
-const EMPTY_TOASTS: InternalToast[] = [];
+const globalToastManager = BaseToast.createToastManager<ToneToastData>();
+
+function addToManager(
+  manager: ReturnType<typeof BaseToast.createToastManager<ToneToastData>>,
+  item: Omit<ToneToastItem, "id">
+): string {
+  playToneToastCue(item.tone, item.sound, item.loading);
+  return manager.add(toBaseToastOptions(item));
+}
+
+function updateInManager(
+  manager: ReturnType<typeof BaseToast.createToastManager<ToneToastData>>,
+  id: string,
+  patch: Partial<Omit<ToneToastItem, "id">>
+): void {
+  manager.update(id, (prev) => {
+    const prevData = prev.data ?? {};
+    const nextTone = patch.tone ?? prevData.tone ?? "neutral";
+    const nextLoading = patch.loading ?? prevData.loading;
+    const nextSound = patch.sound ?? prevData.sound;
+    if (patch.loading === false) {
+      playToneToastCue(nextTone, nextSound, false);
+    }
+    const nextTimeout =
+      patch.duration !== undefined ? patch.duration : patch.loading === false ? 4200 : prev.timeout;
+    return {
+      ...(patch.title !== undefined ? { title: patch.title } : {}),
+      ...(patch.description !== undefined ? { description: patch.description } : {}),
+      type: nextTone,
+      timeout: nextTimeout,
+      priority: "low" as const,
+      data: {
+        tone: nextTone,
+        icon: patch.icon !== undefined ? patch.icon : prevData.icon,
+        action: patch.action !== undefined ? patch.action : prevData.action,
+        loading: nextLoading,
+        sound: nextSound,
+      },
+    };
+  });
+}
 
 type ToneToastCallable = ((item: Omit<ToneToastItem, "id"> | string) => string) & {
   success: (title: string, opts?: Omit<ToneToastItem, "id" | "title" | "tone">) => string;
@@ -239,31 +152,31 @@ type ToneToastCallable = ((item: Omit<ToneToastItem, "id"> | string) => string) 
 };
 
 /**
- * Imperative toast API backed by module-level external store (`useSyncExternalStore`).
+ * Imperative toast API backed by `@base-ui/react/toast` (`createToastManager`).
  * Works both inside and outside React components alongside `<ToneToaster />`.
  */
 export const toneToast: ToneToastCallable = Object.assign(
   (item: Omit<ToneToastItem, "id"> | string) =>
-    globalToastStore.add(typeof item === "string" ? { title: item } : item),
+    addToManager(globalToastManager, typeof item === "string" ? { title: item } : item),
   {
     success: (title: string, opts?: Omit<ToneToastItem, "id" | "title" | "tone">) =>
-      globalToastStore.add({ ...opts, title, tone: "success" }),
+      addToManager(globalToastManager, { ...opts, title, tone: "success" }),
     error: (title: string, opts?: Omit<ToneToastItem, "id" | "title" | "tone">) =>
-      globalToastStore.add({ ...opts, title, tone: "destructive" }),
+      addToManager(globalToastManager, { ...opts, title, tone: "destructive" }),
     info: (title: string, opts?: Omit<ToneToastItem, "id" | "title" | "tone">) =>
-      globalToastStore.add({ ...opts, title, tone: "info" }),
+      addToManager(globalToastManager, { ...opts, title, tone: "info" }),
     warning: (title: string, opts?: Omit<ToneToastItem, "id" | "title" | "tone">) =>
-      globalToastStore.add({ ...opts, title, tone: "warning" }),
+      addToManager(globalToastManager, { ...opts, title, tone: "warning" }),
     loading: (title: string, opts?: Omit<ToneToastItem, "id" | "title" | "loading">) =>
-      globalToastStore.add({ duration: 0, ...opts, title, loading: true }),
+      addToManager(globalToastManager, { duration: 0, ...opts, title, loading: true }),
     update: (id: string, patch: Partial<Omit<ToneToastItem, "id">>) =>
-      globalToastStore.update(id, patch),
-    dismiss: (id?: string) => globalToastStore.dismiss(id),
+      updateInManager(globalToastManager, id, patch),
+    dismiss: (id?: string) => globalToastManager.close(id),
     promise: <T,>(
       promiseOrFactory: Promise<T> | (() => Promise<T>),
       messages: ToneToastPromiseMessages<T>
     ): Promise<T> => {
-      const id = globalToastStore.add({
+      const id = addToManager(globalToastManager, {
         title: messages.loading,
         tone: "info",
         loading: true,
@@ -274,7 +187,7 @@ export const toneToast: ToneToastCallable = Object.assign(
         (data) => {
           const title =
             typeof messages.success === "function" ? messages.success(data) : messages.success;
-          globalToastStore.update(id, {
+          updateInManager(globalToastManager, id, {
             title,
             tone: "success",
             loading: false,
@@ -283,7 +196,7 @@ export const toneToast: ToneToastCallable = Object.assign(
         },
         (err) => {
           const title = typeof messages.error === "function" ? messages.error(err) : messages.error;
-          globalToastStore.update(id, {
+          updateInManager(globalToastManager, id, {
             title,
             tone: "destructive",
             loading: false,
@@ -297,33 +210,30 @@ export const toneToast: ToneToastCallable = Object.assign(
 );
 
 interface ToastContextValue {
-  toasts: InternalToast[];
+  toasts: ToneToastItem[];
   toast: (item: Omit<ToneToastItem, "id">) => string;
-  dismiss: (id: string) => void;
+  dismiss: (id?: string) => void;
   update: (id: string, patch: Partial<Omit<ToneToastItem, "id">>) => void;
 }
 
 const ToastContext = React.createContext<ToastContextValue | null>(null);
 
-export function useToneToast() {
+const EMPTY_TOASTS: ToneToastItem[] = [];
+
+export function useToneToast(): ToastContextValue {
   const ctx = React.useContext(ToastContext);
-  const globalToasts = React.useSyncExternalStore(
-    globalToastStore.subscribe,
-    globalToastStore.getSnapshot,
-    () => EMPTY_TOASTS
-  );
   if (ctx) return ctx;
   return {
-    toasts: globalToasts,
-    toast: (item: Omit<ToneToastItem, "id">) => globalToastStore.add(item),
-    dismiss: (id: string) => globalToastStore.dismiss(id),
+    toasts: EMPTY_TOASTS,
+    toast: (item: Omit<ToneToastItem, "id">) => addToManager(globalToastManager, item),
+    dismiss: (id?: string) => globalToastManager.close(id),
     update: (id: string, patch: Partial<Omit<ToneToastItem, "id">>) =>
-      globalToastStore.update(id, patch),
+      updateInManager(globalToastManager, id, patch),
   };
 }
 
 function ToneToastRow({
-  item,
+  toast,
   index,
   offset,
   expanded,
@@ -333,7 +243,7 @@ function ToneToastRow({
   onMeasure,
   onDismiss,
 }: {
-  item: InternalToast;
+  toast: BaseToast.Root.ToastObject<ToneToastData>;
   index: number;
   offset: number;
   expanded: boolean;
@@ -345,46 +255,12 @@ function ToneToastRow({
 }) {
   const isZh = useToneLocale(locale) === "zh";
   const ref = React.useRef<HTMLDivElement | null>(null);
-  const dragRef = React.useRef<{
-    pointerId: number;
-    startX: number;
-    startTime: number;
-    active: boolean;
-  }>({
-    pointerId: -1,
-    startX: 0,
-    startTime: 0,
-    active: false,
-  });
+  const item = toToneToastItem(toast);
 
   useIsomorphicLayoutEffect(() => {
     const el = ref.current;
     if (el) onMeasure(item.id, el.offsetHeight);
   }, [item.id, item.title, item.description, onMeasure]);
-
-  const computeTopTransform = () => {
-    if (item.removing) {
-      return `translate3d(${isLeft ? -24 : 24}px, ${offset}px, 0) scale(0.96)`;
-    }
-    if (!item.mounted) {
-      return "translate3d(0, -100%, 0) scale(0.96)";
-    }
-    if (expanded) {
-      return `translate3d(0, ${offset}px, 0) scale(1)`;
-    }
-    return `translate3d(0, ${index * 10}px, 0) scale(${Math.max(0.85, 1 - index * 0.05)})`;
-  };
-
-  const resetDrag = () => {
-    dragRef.current.active = false;
-    dragRef.current.pointerId = -1;
-    if (ref.current) {
-      ref.current.style.transition =
-        "transform 280ms var(--tone-ease-spring-snappy), opacity 200ms ease-out";
-      ref.current.style.opacity = "";
-      ref.current.style.transform = isTop ? computeTopTransform() : "";
-    }
-  };
 
   const toneDot = {
     neutral: "var(--tone-ink)",
@@ -396,12 +272,27 @@ function ToneToastRow({
 
   const visible = index < 3;
   const hasDescription = Boolean(item.description);
+  const isAlert = item.tone === "destructive";
+  const isEnding = toast.transitionStatus === "ending";
+
+  const computeTopTransform = () => {
+    if (isEnding) {
+      return `translate3d(${isLeft ? -24 : 24}px, ${offset}px, 0) scale(0.96)`;
+    }
+    if (toast.transitionStatus === "starting") {
+      return "translate3d(0, -100%, 0) scale(0.96)";
+    }
+    if (expanded) {
+      return `translate3d(0, ${offset}px, 0) scale(1)`;
+    }
+    return `translate3d(0, ${index * 10}px, 0) scale(${Math.max(0.85, 1 - index * 0.05)})`;
+  };
 
   const rowStyle: React.CSSProperties = {
     "--tone-toast-index": index,
     "--tone-toast-offset": `${offset}px`,
     zIndex: 40 - index,
-    ...(item.removing
+    ...(isEnding
       ? {
           opacity: 0,
           filter: "blur(6px)",
@@ -418,84 +309,23 @@ function ToneToastRow({
       : {}),
   } as React.CSSProperties;
 
-  const isAlert = item.tone === "destructive";
-
   return (
-    <div
+    <BaseToast.Root
       ref={ref}
+      toast={toast}
+      swipeDirection={isLeft ? ["left", "down"] : ["right", "down"]}
       role={isAlert ? "alert" : "status"}
       aria-live={isAlert ? "assertive" : "polite"}
       aria-atomic="true"
       data-tone-glass-skip=""
-      data-mounted={item.mounted ? "true" : "false"}
+      data-mounted={toast.transitionStatus !== "starting" ? "true" : "false"}
       data-expanded={expanded ? "true" : "false"}
       data-visible={visible ? "true" : "false"}
-      data-removing={item.removing ? "true" : "false"}
+      data-removing={isEnding ? "true" : "false"}
       style={rowStyle}
-      onPointerDown={(e) => {
-        if (e.pointerType === "mouse" && e.button !== 0) return;
-        if ((e.target as HTMLElement).closest("button")) return;
-        dragRef.current = {
-          pointerId: e.pointerId,
-          startX: e.clientX,
-          startTime: performance.now(),
-          active: true,
-        };
-        try {
-          e.currentTarget.setPointerCapture?.(e.pointerId);
-        } catch {
-          // Ignore synthetic pointer events
-        }
-      }}
-      onPointerMove={(e) => {
-        if (!dragRef.current.active || dragRef.current.pointerId !== e.pointerId || !ref.current) {
-          return;
-        }
-        const rawDx = e.clientX - dragRef.current.startX;
-        const dismissDir = isLeft ? -1 : 1;
-        const aligned = rawDx * dismissDir;
-        const dx = aligned < 0 ? Math.max(-20, aligned * 0.22) * dismissDir : rawDx;
-        const yOffset = isTop ? (expanded ? offset : index * 10) : expanded ? -offset : index * -10;
-        const fade = aligned > 0 ? Math.max(0.25, 1 - aligned / 220) : 1;
-        ref.current.style.transition = "none";
-        ref.current.style.opacity = String(fade);
-        ref.current.style.transform = `translate3d(${dx.toFixed(1)}px, ${yOffset}px, 0)`;
-      }}
-      onPointerUp={(e) => {
-        if (!dragRef.current.active || dragRef.current.pointerId !== e.pointerId || !ref.current) {
-          return;
-        }
-        const dx = e.clientX - dragRef.current.startX;
-        const dt = Math.max(1, performance.now() - dragRef.current.startTime);
-        const dismissDir = isLeft ? -1 : 1;
-        const aligned = dx * dismissDir;
-        const velocity = aligned / dt;
-        try {
-          if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
-            e.currentTarget.releasePointerCapture?.(e.pointerId);
-          }
-        } catch {
-          // Ignore synthetic pointer events
-        }
-        resetDrag();
-        if (aligned > 72 || (aligned > 24 && velocity > 0.22)) {
-          onDismiss(item.id);
-        }
-      }}
-      onPointerCancel={(e) => {
-        if (dragRef.current.pointerId !== e.pointerId) return;
-        try {
-          if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
-            e.currentTarget.releasePointerCapture?.(e.pointerId);
-          }
-        } catch {
-          // Ignore synthetic pointer events
-        }
-        resetDrag();
-      }}
       className="tone-toast touch-pan-y overflow-visible select-none"
     >
-      <div
+      <BaseToast.Content
         data-tone-glass-skip=""
         data-tone-glass-host=""
         data-tone-glass-shadow="css"
@@ -532,20 +362,19 @@ function ToneToastRow({
               />
             )}
             <div className="min-w-0 flex-1">
-              <div className="truncate text-[length:var(--tone-text-caption)] font-medium">
+              <BaseToast.Title className="truncate text-[length:var(--tone-text-caption)] font-medium">
                 {item.title}
-              </div>
+              </BaseToast.Title>
               {item.description && (
-                <div className="mt-0.5 line-clamp-2 text-[length:var(--tone-text-xs)] leading-snug text-[var(--tone-ink-muted)]">
+                <BaseToast.Description className="mt-0.5 line-clamp-2 text-[length:var(--tone-text-xs)] leading-snug text-[var(--tone-ink-muted)]">
                   {item.description}
-                </div>
+                </BaseToast.Description>
               )}
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
             {item.action && (
-              <button
-                type="button"
+              <BaseToast.Action
                 data-tone-glass-item=""
                 onClick={() => {
                   item.action?.onClick();
@@ -554,20 +383,18 @@ function ToneToastRow({
                 className="tone-pressable tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] transition-colors hover:bg-[var(--tone-bg-hover)]"
               >
                 {item.action.label}
-              </button>
+              </BaseToast.Action>
             )}
-            <button
-              type="button"
+            <BaseToast.Close
               aria-label={isZh ? "关闭通知" : "Dismiss toast"}
-              onClick={() => onDismiss(item.id)}
               className="tone-focus tone-touch-target cursor-pointer rounded-[var(--tone-radius-sm)] p-0.5 text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            </button>
+            </BaseToast.Close>
           </div>
         </div>
-      </div>
-    </div>
+      </BaseToast.Content>
+    </BaseToast.Root>
   );
 }
 
@@ -580,60 +407,51 @@ const TONE_TOAST_POSITION_CLASS: Record<Exclude<ToneToastPosition, "inline">, st
   "top-center": "left-1/2 -translate-x-1/2 top-[calc(1rem+var(--tone-safe-top,0px))]",
 };
 
-export function ToneToaster({
+function ToneToasterInner({
   children,
-  position = "bottom-right",
-  locale: localeProp,
-  className = "",
+  manager,
+  position,
+  locale,
+  className,
 }: {
   children?: React.ReactNode;
-  position?: ToneToastPosition;
-  locale?: ToneLocale;
-  className?: string;
+  manager: ReturnType<typeof BaseToast.createToastManager<ToneToastData>>;
+  position: ToneToastPosition;
+  locale: ToneLocale;
+  className: string;
 }) {
-  const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
-  const localStoreRef = React.useRef<ReturnType<typeof createToneToastStore> | null>(null);
-  if (position === "inline" && !localStoreRef.current) {
-    localStoreRef.current = createToneToastStore();
-  }
-  const store = position === "inline" ? localStoreRef.current! : globalToastStore;
-
-  const toasts = React.useSyncExternalStore(store.subscribe, store.getSnapshot, () => EMPTY_TOASTS);
+  const toastManager = BaseToast.useToastManager<ToneToastData>();
+  const rawToasts = toastManager.toasts;
+  // Newest toast sits at index 0 to match stacked deck visual hierarchy
+  const orderedToasts = React.useMemo(() => [...rawToasts].reverse(), [rawToasts]);
   const [expanded, setExpanded] = React.useState(false);
   const [heights, setHeights] = React.useState<Record<string, number>>({});
-  const stackWrapRef = React.useRef<HTMLDivElement | null>(null);
 
   const isTop = position.startsWith("top-");
   const isLeft = position.endsWith("-left");
-  React.useEffect(() => {
-    if (position !== "inline") return;
-    return () => {
-      localStoreRef.current?.cleanup();
-    };
-  }, [position]);
 
   React.useEffect(() => {
     setHeights((prev) => {
-      const activeIds = new Set(toasts.map((t) => t.id));
+      const activeIds = new Set(orderedToasts.map((t) => t.id));
       let changed = false;
       const next: Record<string, number> = {};
       for (const key of Object.keys(prev)) {
-        if (activeIds.has(key)) {
-          next[key] = prev[key]!;
-        } else {
-          changed = true;
-        }
+        if (activeIds.has(key)) next[key] = prev[key]!;
+        else changed = true;
       }
       return changed ? next : prev;
     });
-  }, [toasts]);
+  }, [orderedToasts]);
 
-  const dismiss = React.useCallback((id: string) => store.dismiss(id), [store]);
-  const toast = React.useCallback((item: Omit<ToneToastItem, "id">) => store.add(item), [store]);
+  const dismiss = React.useCallback((id?: string) => manager.close(id), [manager]);
+  const toast = React.useCallback(
+    (item: Omit<ToneToastItem, "id">) => addToManager(manager, item),
+    [manager]
+  );
   const update = React.useCallback(
-    (id: string, patch: Partial<Omit<ToneToastItem, "id">>) => store.update(id, patch),
-    [store]
+    (id: string, patch: Partial<Omit<ToneToastItem, "id">>) => updateInManager(manager, id, patch),
+    [manager]
   );
 
   const handleMeasure = React.useCallback((id: string, height: number) => {
@@ -643,38 +461,32 @@ export function ToneToaster({
   const offsets = React.useMemo(() => {
     const map: Record<string, number> = {};
     let acc = 0;
-    for (const item of toasts) {
+    for (const item of orderedToasts) {
       map[item.id] = acc;
       acc += (heights[item.id] ?? 44) + 10;
     }
     return map;
-  }, [toasts, heights]);
+  }, [orderedToasts, heights]);
 
-  const ctxValue = React.useMemo(
-    () => ({ toasts, toast, dismiss, update }),
-    [toasts, toast, dismiss, update]
+  const toneItems = React.useMemo(
+    () => orderedToasts.map((t) => toToneToastItem(t)),
+    [orderedToasts]
   );
 
-  const handleEnter = () => {
-    setExpanded(true);
-    store.pauseAll();
-  };
-
-  const handleLeave = () => {
-    setExpanded(false);
-    store.resumeAll();
-  };
+  const ctxValue = React.useMemo<ToastContextValue>(
+    () => ({ toasts: toneItems, toast, dismiss, update }),
+    [toneItems, toast, dismiss, update]
+  );
 
   const stackEl = (
     <div
-      ref={stackWrapRef}
       data-tone-glass-skip=""
-      onMouseEnter={handleEnter}
-      onMouseLeave={handleLeave}
-      onFocus={handleEnter}
+      onMouseEnter={() => setExpanded(true)}
+      onMouseLeave={() => setExpanded(false)}
+      onFocus={() => setExpanded(true)}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-          handleLeave();
+          setExpanded(false);
         }
       }}
       className={
@@ -683,7 +495,7 @@ export function ToneToaster({
           : "tone-toast-stack isolate h-14 w-full"
       }
     >
-      {expanded && toasts.length > 1 && position !== "inline" && (
+      {expanded && orderedToasts.length > 1 && position !== "inline" && (
         <div
           aria-hidden="true"
           data-tone-glass-skip=""
@@ -699,10 +511,10 @@ export function ToneToaster({
           <div className="tone-edge-blur-slice" />
         </div>
       )}
-      {toasts.map((item, idx) => (
+      {orderedToasts.map((item, idx) => (
         <ToneToastRow
           key={item.id}
-          item={item}
+          toast={item}
           index={idx}
           offset={offsets[item.id] ?? 0}
           expanded={expanded}
@@ -716,38 +528,65 @@ export function ToneToaster({
     </div>
   );
 
-  // Keep live region containers permanently mounted so assistive technologies register them
-  // before the first toast arrives (preventing dropped initial announcements).
   return (
     <ToastContext.Provider value={ctxValue}>
       {children}
       {position === "inline" ? (
-        <div
+        <BaseToast.Viewport
           role="region"
           aria-label={isZh ? "通知消息" : "Notifications"}
           aria-live="polite"
-          className={toneCn(toasts.length === 0 && "sr-only", className)}
+          className={toneCn(orderedToasts.length === 0 && "sr-only", className)}
         >
-          {toasts.length > 0 ? stackEl : null}
-        </div>
+          {orderedToasts.length > 0 ? stackEl : null}
+        </BaseToast.Viewport>
       ) : (
         <TonePortal>
-          <div
+          <BaseToast.Viewport
             role="region"
             aria-label={isZh ? "通知消息" : "Notifications"}
             aria-live="polite"
             className={toneCn(
               "fixed z-[var(--tone-z-toast)] w-[min(340px,calc(100vw-2rem))]",
               TONE_TOAST_POSITION_CLASS[position],
-              toasts.length === 0 && "pointer-events-none h-0 overflow-hidden",
+              orderedToasts.length === 0 && "pointer-events-none h-0 overflow-hidden",
               className
             )}
           >
-            {toasts.length > 0 ? stackEl : null}
-          </div>
+            {orderedToasts.length > 0 ? stackEl : null}
+          </BaseToast.Viewport>
         </TonePortal>
       )}
     </ToastContext.Provider>
+  );
+}
+
+export function ToneToaster({
+  children,
+  position = "bottom-right",
+  locale: localeProp,
+  className = "",
+}: {
+  children?: React.ReactNode;
+  position?: ToneToastPosition;
+  locale?: ToneLocale;
+  className?: string;
+}) {
+  const locale = useToneLocale(localeProp);
+  const localManagerRef = React.useRef<ReturnType<
+    typeof BaseToast.createToastManager<ToneToastData>
+  > | null>(null);
+  if (position === "inline" && !localManagerRef.current) {
+    localManagerRef.current = BaseToast.createToastManager<ToneToastData>();
+  }
+  const manager = position === "inline" ? localManagerRef.current! : globalToastManager;
+
+  return (
+    <BaseToast.Provider toastManager={manager} limit={6} timeout={4200}>
+      <ToneToasterInner manager={manager} position={position} locale={locale} className={className}>
+        {children}
+      </ToneToasterInner>
+    </BaseToast.Provider>
   );
 }
 

@@ -8,6 +8,7 @@ import { LIQUID_GLASS_SHOWCASE } from "@/components/site/liquid-glass-catalog";
 import { ToneNoteMark, ToneNoteWordmark } from "@/components/tonenote-logo";
 import {
   getLocalizedAboutRoute,
+  getLocalizedAiRoute,
   getLocalizedComponentDetailRoute,
   getLocalizedComponentsRoute,
   getLocalizedHomeRoute,
@@ -271,7 +272,7 @@ function HeaderLangSwitch() {
  * Mobile Menu — Full-Screen Architectural Sheet with Matching Rails & Rivets
  * ========================================================================== */
 
-function MobileMenu({ onOpenAi }: { onOpenAi: () => void }) {
+function MobileMenu() {
   const { locale, setLocale, mode, toggleMode } = useGallery();
   const isZh = locale === "zh";
   const [open, setOpen] = React.useState(false);
@@ -318,7 +319,7 @@ function MobileMenu({ onOpenAi }: { onOpenAi: () => void }) {
           role="dialog"
           aria-modal="true"
           aria-label={isZh ? "导航菜单" : "Navigation menu"}
-          className="fixed inset-0 z-50 flex flex-col bg-[var(--site-bg)] focus:outline-none md:hidden"
+          className="tone-pt-safe tone-px-safe fixed inset-0 z-50 flex flex-col bg-[var(--site-bg)] focus:outline-none md:hidden"
         >
           <div className="border-b border-[var(--site-rail)]">
             <div className={`${column} flex h-16 items-center gap-6 px-4 sm:px-6`}>
@@ -366,7 +367,7 @@ function MobileMenu({ onOpenAi }: { onOpenAi: () => void }) {
           </div>
 
           <div
-            className={`${column} min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-6 pb-10`}
+            className={`${column} min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-6 pb-[max(2.5rem,var(--tone-safe-bottom))]`}
           >
             <nav
               aria-label={isZh ? "移动导航" : "Mobile navigation"}
@@ -441,16 +442,13 @@ function MobileMenu({ onOpenAi }: { onOpenAi: () => void }) {
                 >
                   {isZh ? "关于" : "About"}
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOpen(false);
-                    onOpenAi();
-                  }}
-                  className={`${rowCls} cursor-pointer text-left`}
+                <Link
+                  to={getLocalizedAiRoute(locale)}
+                  onClick={() => setOpen(false)}
+                  className={rowCls}
                 >
                   <span>{isZh ? "给 AI 用" : "For AI"}</span>
-                </button>
+                </Link>
               </div>
 
               <div className="flex flex-col">
@@ -518,11 +516,12 @@ function FooterLangSwitch() {
  * ========================================================================== */
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { locale, mode, toggleMode, openDeliveryFor } = useGallery();
+  const { locale, mode, toggleMode } = useGallery();
   const isZh = locale === "zh";
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const section = resolveSection(pathname);
   const home = isHomePath(pathname);
+  const isAiPage = stripLocalePrefix(pathname) === "/ai";
   const themeBtnRef = React.useRef<HTMLButtonElement | null>(null);
 
   const [scrolled, setScrolled] = React.useState(false);
@@ -596,7 +595,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-[var(--site-bg)] font-sans text-[var(--site-fg)] antialiased">
       {/* Sticky Architectural Header */}
-      <header className="tone-vt-persist-header sticky top-0 z-40 w-full border-b border-[var(--site-rail)]">
+      <header className="tone-vt-persist-header tone-pt-safe tone-px-safe sticky top-0 z-40 w-full border-b border-[var(--site-rail)]">
         {/* Independent -z-10 blur layer so fixed/portal overlays aren't trapped */}
         <div
           aria-hidden="true"
@@ -696,17 +695,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               className="mx-0.5 hidden h-4 w-px bg-[var(--site-border)] md:block"
             />
 
-            <button
-              type="button"
+            <Link
+              to={getLocalizedAiRoute(locale)}
+              aria-current={isAiPage ? "page" : undefined}
               data-for-ai-trigger=""
-              onClick={() => openDeliveryFor("tone")}
-              className="tone-focus hidden h-8 press cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-3 text-[12.5px] font-medium whitespace-nowrap text-[var(--tone-ink-on-primary)] transition-[background-color,opacity,scale] duration-150 hover:bg-[var(--tone-primary-hover)] md:inline-flex"
+              className={`tone-focus hidden h-8 press cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-3 text-[12.5px] font-medium whitespace-nowrap transition-[background-color,color,opacity,scale] duration-150 md:inline-flex ${
+                isAiPage
+                  ? "bg-[var(--tone-accent)] text-[var(--tone-ink-on-accent)] hover:bg-[var(--tone-accent-solid-hover)]"
+                  : "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)]"
+              }`}
             >
               <Sparkles className="size-3.5 shrink-0" strokeWidth={1.75} />
               <span>{isZh ? "给 AI 用" : "For AI"}</span>
-            </button>
+            </Link>
 
-            <MobileMenu onOpenAi={() => openDeliveryFor("tone")} />
+            <MobileMenu />
           </div>
         </div>
       </header>
@@ -717,7 +720,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Editorial 4-Column Architectural Footer */}
-      <footer className="mt-auto w-full border-t border-[var(--site-rail)]">
+      <footer className="tone-px-safe tone-pb-safe mt-auto w-full border-t border-[var(--site-rail)]">
         <div
           className={`${column} grid grid-cols-2 gap-10 px-6 pt-14 pb-10 sm:px-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]`}
         >
@@ -764,13 +767,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <a href="/r/tone/llms.txt" className={footLink}>
               llms.txt
             </a>
-            <button
-              type="button"
-              onClick={() => openDeliveryFor("tone")}
-              className={`${footLink} cursor-pointer text-left`}
-            >
+            <Link to={getLocalizedAiRoute(locale)} className={footLink}>
               {isZh ? "给 AI 用" : "For AI"}
-            </button>
+            </Link>
             <a href={REPO_URL} target="_blank" rel="noreferrer" className={footLink}>
               GitHub
             </a>

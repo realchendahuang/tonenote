@@ -1,5 +1,6 @@
 "use client";
 
+import { Drawer as BaseDrawer } from "@base-ui/react/drawer";
 import { X } from "lucide-react";
 import { AnimatePresence, motion, useDragControls } from "motion/react";
 import * as React from "react";
@@ -18,9 +19,12 @@ import {
   TonePortalContext,
   triggerToneHaptic,
   useDialogA11y,
+  useModalStack,
   useReducedMotion,
+  useToneBasePortal,
   useToneLocale,
 } from "../portal";
+import { useToneVisualViewport } from "../visual-viewport";
 import { ToneButton } from "./button";
 
 let toneScaleBgCount = 0;
@@ -49,8 +53,6 @@ function acquireToneScaleBackground(protectedNode?: HTMLElement | null): boolean
       ) as HTMLElement | undefined) ??
       null;
     if (!candidate) return false;
-    // CSS Transforms §2: transforming an ancestor makes it the containing block for descendant
-    // `position: fixed` overlays. Never scale an ancestor containing this sheet or any active modal.
     const containsProtected =
       Boolean(protectedNode && candidate.contains(protectedNode)) ||
       Boolean(
@@ -147,10 +149,8 @@ export function ToneSheet({
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
   const portalCtxContainer = React.useContext(TonePortalContext);
+  const portal = useToneBasePortal();
   const panelRef = React.useRef<HTMLDivElement | null>(null);
-  const scrollBodyRef = React.useRef<HTMLDivElement | null>(null);
-  const bodyTouchStartYRef = React.useRef<number | null>(null);
-  const bodyDragHandedOffRef = React.useRef<boolean>(false);
   const dragControls = useDragControls();
   const reduced = useReducedMotion();
   const sheetId = React.useId();
@@ -158,11 +158,23 @@ export function ToneSheet({
   const subtitleId = subtitle ? `${sheetId}-desc` : undefined;
   const resolvedDescribedBy =
     [ariaDescribedbyKebab, ariaDescribedby, subtitleId].filter(Boolean).join(" ") || undefined;
-  const { zIndex } = useDialogA11y(open, panelRef, onClose, {
+
+  const useBaseDrawer = !contained && !portal.isInline;
+
+  // For contained mode, keep full local dialog a11y; for BaseDrawer mode, coordinate dynamic modal stack z-index & top-only Escape.
+  const { zIndex: stackZIndex, isTop } = useModalStack(
+    open && useBaseDrawer,
+    closeOnEscape && !closeDisabled ? onClose : undefined,
+    "modal"
+  );
+  const { zIndex: inlineZIndex } = useDialogA11y(open && !useBaseDrawer, panelRef, onClose, {
     closeOnEscape: closeOnEscape && !closeDisabled,
-    lockScroll: !contained,
+    lockScroll: !contained && !useBaseDrawer,
   });
+  const zIndex = useBaseDrawer ? stackZIndex : inlineZIndex;
+
   const isBottom = side === "bottom";
+  useToneVisualViewport({ enabled: open && !contained });
 
   const sortedSnaps = React.useMemo(() => {
     if (!isBottom || !snapPoints || snapPoints.length === 0) return [] as number[];
@@ -234,6 +246,288 @@ export function ToneSheet({
     };
   }, [open, scaleBackground, reduced, contained, portalCtxContainer]);
 
+  const handleBaseOpenChange = React.useCallback(
+    (nextOpen: boolean, details: { reason: string; cancel: () => void }) => {
+      if (nextOpen) return;
+      if (closeDisabled) {
+        details.cancel();
+        return;
+      }
+      // Escape is handled deterministically via `useModalStack` so Dialog + Sheet nesting closes top-only.
+      if (details.reason === "escape-key") {
+        details.cancel();
+        return;
+      }
+      if (!isTop && details.reason === "outside-press") {
+        details.cancel();
+        return;
+      }
+      if (details.reason === "outside-press" && !closeOnBackdropClick) {
+        details.cancel();
+        return;
+      }
+      onClose();
+    },
+    [closeDisabled, isTop, closeOnBackdropClick, onClose]
+  );
+
+  const layoutClass = isBottom
+    ? "items-end justify-center"
+    : side === "left"
+      ? "justify-start"
+      : "justify-end";
+
+  const panelShapeClass = isBottom
+    ? contained
+      ? "max-h-[86%] w-full rounded-t-[var(--tone-radius-xl)] border-t"
+      : sortedSnaps.length > 0
+        ? "max-h-[calc(96dvh-var(--tone-keyboard-inset))] w-full max-w-2xl rounded-t-[var(--tone-radius-xl)] border-t"
+        : "max-h-[calc(85dvh-var(--tone-keyboard-inset))] w-full max-w-2xl rounded-t-[var(--tone-radius-xl)] border-t"
+    : side === "left"
+      ? "h-full w-full max-w-md border-r pl-[var(--tone-safe-left)]"
+      : "h-full w-full max-w-md border-l pr-[var(--tone-safe-right)]";
+
+  const hasHeader = Boolean(title || subtitle);
+
+  const renderInnerContent = (forBaseDrawer: boolean) => (
+    <div className="relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden rounded-[inherit]">
+      <ToneGlassSurfaceContext.Provider value={true}>
+        {isBottom && (
+          <div
+            onPointerDown={
+              !forBaseDrawer
+                ? (e) => {
+                    if (!reduced && (closeOnBackdropClick || sortedSnaps.length > 1)) {
+                      dragControls.start(e);
+                    }
+                  }
+                : undefined
+            }
+            onDoubleClick={() => {
+              if (sortedSnaps.length > 1) {
+                commitSnapIdx((snapIdx + 1) % sortedSnaps.length);
+              }
+            }}
+            className="flex shrink-0 cursor-grab touch-none flex-col items-center gap-1.5 pt-2.5 pb-1 active:cursor-grabbing"
+          >
+            <span
+              aria-hidden="true"
+              className="h-1 w-9 rounded-full bg-[var(--tone-border-strong)]"
+            />
+            {sortedSnaps.length > 1 && (
+              <div
+                className="flex items-center gap-0.5"
+                role="group"
+                aria-label={isZh ? "抽屉高度档位" : "Sheet snap points"}
+              >
+                {sortedSnaps.map((snap, idx) => (
+                  <button
+                    key={snap}
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      commitSnapIdx(idx);
+                    }}
+                    aria-label={`${Math.round(snap * 100)}%`}
+                    aria-pressed={idx === snapIdx}
+                    className="tone-focus group inline-flex h-8 min-w-[32px] cursor-pointer items-center justify-center rounded-full"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={toneCn(
+                        "h-1.5 rounded-full transition-[width,background-color] duration-[var(--tone-dur-micro)]",
+                        idx === snapIdx
+                          ? "w-5 bg-[var(--tone-ink)]"
+                          : "w-1.5 bg-[var(--tone-border-strong)] group-hover:bg-[var(--tone-ink-muted)]"
+                      )}
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+        {hasHeader && (
+          <div
+            onPointerDown={
+              !forBaseDrawer && isBottom
+                ? (e) => {
+                    if (
+                      !reduced &&
+                      (closeOnBackdropClick || sortedSnaps.length > 1) &&
+                      !(e.target as HTMLElement).closest("button")
+                    ) {
+                      dragControls.start(e);
+                    }
+                  }
+                : undefined
+            }
+            className={toneCn(
+              "flex shrink-0 items-start justify-between gap-3 border-b border-[var(--tone-border)] px-5",
+              isBottom ? "cursor-grab touch-none pt-2 pb-3 active:cursor-grabbing" : "py-4"
+            )}
+          >
+            <div className="min-w-0 space-y-0.5">
+              {title &&
+                (forBaseDrawer ? (
+                  <BaseDrawer.Title
+                    id={titleId}
+                    className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em]"
+                  >
+                    {title}
+                  </BaseDrawer.Title>
+                ) : (
+                  <h2
+                    id={titleId}
+                    className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em]"
+                  >
+                    {title}
+                  </h2>
+                ))}
+              {subtitle &&
+                (forBaseDrawer ? (
+                  <BaseDrawer.Description
+                    id={subtitleId}
+                    className="text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]"
+                  >
+                    {subtitle}
+                  </BaseDrawer.Description>
+                ) : (
+                  <p
+                    id={subtitleId}
+                    className="text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]"
+                  >
+                    {subtitle}
+                  </p>
+                ))}
+            </div>
+            <ToneButton
+              variant="ghost"
+              size="icon-sm"
+              disabled={closeDisabled}
+              onClick={() => {
+                if (!closeDisabled) onClose();
+              }}
+              aria-label={isZh ? "关闭抽屉" : "Close drawer"}
+            >
+              <X size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            </ToneButton>
+          </div>
+        )}
+        <div
+          className={toneCn(
+            "tone-scrollbar tone-overscroll-contain min-h-0 flex-1 overflow-y-auto px-5 py-4",
+            isBottom &&
+              !footer &&
+              "pb-[max(16px,calc(var(--tone-safe-bottom)+var(--tone-keyboard-inset)))]"
+          )}
+        >
+          {children}
+        </div>
+        {footer && (
+          <div
+            className={toneCn(
+              "flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-[var(--tone-border)] px-5 pt-3",
+              isBottom
+                ? "pb-[max(16px,calc(var(--tone-safe-bottom)+var(--tone-keyboard-inset)))]"
+                : "pb-[calc(0.75rem+var(--tone-safe-bottom)+var(--tone-keyboard-inset))]"
+            )}
+          >
+            {footer}
+          </div>
+        )}
+      </ToneGlassSurfaceContext.Provider>
+    </div>
+  );
+
+  // Client viewport drawer powered by `@base-ui/react/drawer` with native swipe, snap points & focus management
+  if (useBaseDrawer) {
+    const swipeDirection = side === "left" ? "left" : side === "right" ? "right" : "down";
+    return (
+      <>
+        <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
+        <BaseDrawer.Root
+          open={open}
+          modal={false}
+          swipeDirection={swipeDirection}
+          disablePointerDismissal={!closeOnBackdropClick || closeDisabled}
+          snapPoints={sortedSnaps.length > 0 ? sortedSnaps : undefined}
+          snapPoint={activeSnapFraction}
+          onSnapPointChange={(nextSnap) => {
+            if (typeof nextSnap === "number") {
+              commitSnapIdx(resolveSnapIdx(nextSnap));
+            }
+          }}
+          onOpenChange={handleBaseOpenChange}
+        >
+          <BaseDrawer.Portal container={portal.container}>
+            <div
+              data-tone-portal-layer="true"
+              data-tone-glass-skip=""
+              {...portal.attrs}
+              className={portal.className || undefined}
+              style={{
+                display: "contents",
+                ...(portal.inlineVars as React.CSSProperties),
+              }}
+            >
+              <BaseDrawer.Backdrop
+                data-tone-glass-skip=""
+                onClick={closeOnBackdropClick && !closeDisabled ? onClose : undefined}
+                style={{
+                  backgroundColor: "var(--tone-scrim)",
+                  zIndex,
+                }}
+                className="tone-modal-scrim tone-popup-motion fixed inset-0"
+              />
+              <BaseDrawer.Viewport
+                data-tone-glass-skip=""
+                style={{
+                  fontFamily: "var(--tone-font-sans)",
+                  zIndex,
+                }}
+                className={`pointer-events-none fixed inset-0 flex antialiased ${layoutClass}`}
+              >
+                <BaseDrawer.Popup
+                  ref={panelRef}
+                  role={role}
+                  aria-modal="true"
+                  aria-labelledby={titleId}
+                  aria-label={titleId ? undefined : isZh ? "抽屉" : "Sheet"}
+                  aria-describedby={resolvedDescribedBy}
+                  data-tone-glass-skip=""
+                  data-tone-glass-host=""
+                  data-tone-glass-shadow="css"
+                  data-tone-glass-preset="dialog"
+                  data-tone-glass-surface="true"
+                  data-snap-point={
+                    activeSnapFraction !== undefined ? String(activeSnapFraction) : undefined
+                  }
+                  style={{
+                    zIndex,
+                    ...(isBottom && activeSnapFraction !== undefined
+                      ? { height: `${Math.round(activeSnapFraction * 100)}dvh` }
+                      : {}),
+                  }}
+                  className={toneCn(
+                    "tone-glass-floating pointer-events-auto relative flex flex-col overflow-visible text-[var(--tone-ink)] outline-none",
+                    panelShapeClass,
+                    className
+                  )}
+                >
+                  <BaseDrawer.Content className="flex min-h-0 flex-1 flex-col">
+                    {renderInnerContent(true)}
+                  </BaseDrawer.Content>
+                </BaseDrawer.Popup>
+              </BaseDrawer.Viewport>
+            </div>
+          </BaseDrawer.Portal>
+        </BaseDrawer.Root>
+      </>
+    );
+  }
+
+  // Contained / SSR inline fallback preserves semantic sheet markup and snap attributes cleanly
   const initialMotion = reduced
     ? { opacity: 0 }
     : isBottom
@@ -261,24 +555,6 @@ export function ToneSheet({
       : side === "left"
         ? { x: "-100%", transition: { duration: 0.22, ease: TONE_EASE_DRAWER } }
         : { x: "100%", transition: { duration: 0.22, ease: TONE_EASE_DRAWER } };
-
-  const layoutClass = isBottom
-    ? "items-end justify-center"
-    : side === "left"
-      ? "justify-start"
-      : "justify-end";
-
-  const panelShapeClass = isBottom
-    ? contained
-      ? "max-h-[86%] w-full rounded-t-[var(--tone-radius-xl)] border-t"
-      : sortedSnaps.length > 0
-        ? "max-h-[96dvh] w-full max-w-2xl rounded-t-[var(--tone-radius-xl)] border-t"
-        : "max-h-[85vh] w-full max-w-2xl rounded-t-[var(--tone-radius-xl)] border-t"
-    : side === "left"
-      ? "h-full w-full max-w-md border-r"
-      : "h-full w-full max-w-md border-l";
-
-  const hasHeader = Boolean(title || subtitle);
 
   const sheetLayer = (
     <AnimatePresence>
@@ -335,38 +611,6 @@ export function ToneSheet({
             dragConstraints={sortedSnaps.length > 1 ? { top: -240, bottom: 0 } : { top: 0 }}
             dragElastic={{ top: sortedSnaps.length > 1 ? 0.2 : 0.05, bottom: 0.45 }}
             dragSnapToOrigin
-            onDragEnd={(_, info) => {
-              if (!isBottom) return;
-              if (sortedSnaps.length > 0) {
-                const vh = typeof window !== "undefined" ? Math.max(320, window.innerHeight) : 800;
-                const currentFrac = activeSnapFraction ?? sortedSnaps[0]!;
-                const projectedDeltaY = info.offset.y + info.velocity.y * 0.16;
-                const dismissRequested =
-                  closeOnBackdropClick &&
-                  ((snapIdx === 0 && (info.offset.y > 90 || info.velocity.y > 420)) ||
-                    info.velocity.y > 950 ||
-                    currentFrac - projectedDeltaY / vh < sortedSnaps[0]! * 0.55);
-                if (dismissRequested) {
-                  onClose();
-                  return;
-                }
-                const targetFrac = currentFrac - projectedDeltaY / vh;
-                let bestIdx = snapIdx;
-                let bestDist = Infinity;
-                sortedSnaps.forEach((s, i) => {
-                  const d = Math.abs(s - targetFrac);
-                  if (d < bestDist) {
-                    bestDist = d;
-                    bestIdx = i;
-                  }
-                });
-                commitSnapIdx(bestIdx);
-                return;
-              }
-              if (closeOnBackdropClick && (info.offset.y > 90 || info.velocity.y > 400)) {
-                onClose();
-              }
-            }}
             onClick={(e) => e.stopPropagation()}
             className={toneCn(
               "tone-glass-floating relative flex flex-col overflow-visible text-[var(--tone-ink)] outline-none",
@@ -374,169 +618,7 @@ export function ToneSheet({
               className
             )}
           >
-            <div className="relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden rounded-[inherit]">
-              <ToneGlassSurfaceContext.Provider value={true}>
-                {isBottom && (
-                  <div
-                    onPointerDown={(e) => {
-                      if (!reduced && (closeOnBackdropClick || sortedSnaps.length > 1)) {
-                        dragControls.start(e);
-                      }
-                    }}
-                    onDoubleClick={() => {
-                      if (sortedSnaps.length > 1) {
-                        commitSnapIdx((snapIdx + 1) % sortedSnaps.length);
-                      }
-                    }}
-                    className="flex shrink-0 cursor-grab touch-none flex-col items-center gap-1.5 pt-2.5 pb-1 active:cursor-grabbing"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="h-1 w-9 rounded-full bg-[var(--tone-border-strong)]"
-                    />
-                    {sortedSnaps.length > 1 && (
-                      <div
-                        className="flex items-center gap-0.5"
-                        role="group"
-                        aria-label={isZh ? "抽屉高度档位" : "Sheet snap points"}
-                      >
-                        {sortedSnaps.map((snap, idx) => (
-                          <button
-                            key={snap}
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              commitSnapIdx(idx);
-                            }}
-                            aria-label={`${Math.round(snap * 100)}%`}
-                            aria-pressed={idx === snapIdx}
-                            className="tone-focus group inline-flex h-8 min-w-[32px] cursor-pointer items-center justify-center rounded-full"
-                          >
-                            <span
-                              aria-hidden="true"
-                              className={toneCn(
-                                "h-1.5 rounded-full transition-[width,background-color] duration-[var(--tone-dur-micro)]",
-                                idx === snapIdx
-                                  ? "w-5 bg-[var(--tone-ink)]"
-                                  : "w-1.5 bg-[var(--tone-border-strong)] group-hover:bg-[var(--tone-ink-muted)]"
-                              )}
-                            />
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-                {hasHeader && (
-                  <div
-                    onPointerDown={
-                      isBottom
-                        ? (e) => {
-                            if (
-                              !reduced &&
-                              (closeOnBackdropClick || sortedSnaps.length > 1) &&
-                              !(e.target as HTMLElement).closest("button")
-                            ) {
-                              dragControls.start(e);
-                            }
-                          }
-                        : undefined
-                    }
-                    className={toneCn(
-                      "flex shrink-0 items-start justify-between gap-3 border-b border-[var(--tone-border)] px-5",
-                      isBottom ? "cursor-grab touch-none pt-2 pb-3 active:cursor-grabbing" : "py-4"
-                    )}
-                  >
-                    <div className="min-w-0 space-y-0.5">
-                      {title && (
-                        <h2
-                          id={titleId}
-                          className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em]"
-                        >
-                          {title}
-                        </h2>
-                      )}
-                      {subtitle && (
-                        <p
-                          id={subtitleId}
-                          className="text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]"
-                        >
-                          {subtitle}
-                        </p>
-                      )}
-                    </div>
-                    <ToneButton
-                      variant="ghost"
-                      size="icon-sm"
-                      disabled={closeDisabled}
-                      onClick={() => {
-                        if (!closeDisabled) onClose();
-                      }}
-                      aria-label={isZh ? "关闭抽屉" : "Close drawer"}
-                    >
-                      <X size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                    </ToneButton>
-                  </div>
-                )}
-                <div
-                  ref={scrollBodyRef}
-                  onPointerDown={
-                    isBottom
-                      ? (e) => {
-                          bodyTouchStartYRef.current = e.clientY;
-                          bodyDragHandedOffRef.current = false;
-                        }
-                      : undefined
-                  }
-                  onPointerMove={
-                    isBottom
-                      ? (e) => {
-                          if (
-                            reduced ||
-                            bodyDragHandedOffRef.current ||
-                            bodyTouchStartYRef.current === null ||
-                            (!closeOnBackdropClick && sortedSnaps.length <= 1)
-                          ) {
-                            return;
-                          }
-                          const body = scrollBodyRef.current;
-                          const dy = e.clientY - bodyTouchStartYRef.current;
-                          if (body && body.scrollTop <= 0 && dy > 6) {
-                            bodyDragHandedOffRef.current = true;
-                            dragControls.start(e);
-                          }
-                        }
-                      : undefined
-                  }
-                  onPointerUp={() => {
-                    bodyTouchStartYRef.current = null;
-                    bodyDragHandedOffRef.current = false;
-                  }}
-                  onPointerCancel={() => {
-                    bodyTouchStartYRef.current = null;
-                    bodyDragHandedOffRef.current = false;
-                  }}
-                  className={toneCn(
-                    "tone-scrollbar tone-overscroll-contain min-h-0 flex-1 overflow-y-auto px-5 py-4",
-                    isBottom && !footer && "pb-[max(16px,var(--tone-safe-bottom))]"
-                  )}
-                >
-                  {children}
-                </div>
-                {footer && (
-                  <div
-                    className={toneCn(
-                      "flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-[var(--tone-border)] px-5 pt-3",
-                      isBottom
-                        ? "pb-[max(16px,var(--tone-safe-bottom))]"
-                        : "pb-[calc(0.75rem+var(--tone-safe-bottom))]"
-                    )}
-                  >
-                    {footer}
-                  </div>
-                )}
-              </ToneGlassSurfaceContext.Provider>
-            </div>
+            {renderInnerContent(false)}
           </motion.div>
         </motion.div>
       )}

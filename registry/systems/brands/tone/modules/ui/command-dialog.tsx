@@ -1,6 +1,7 @@
 "use client";
 
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
+import uFuzzy from "@leeoniya/ufuzzy";
 import { CornerDownLeft } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
@@ -18,6 +19,7 @@ import {
   useToneBasePortal,
   useToneLocale,
 } from "../portal";
+import { useToneVisualViewport } from "../visual-viewport";
 import { ToneKbd } from "./kbd";
 
 export interface ToneCommandItem {
@@ -32,6 +34,11 @@ export interface ToneCommandItem {
   disabled?: boolean;
   onSelect?: () => void;
 }
+
+const commandFuzzy = new uFuzzy({
+  intraMode: 1,
+  unicode: true,
+});
 
 function renderCommandLabelMatch(label: string, query: string): React.ReactNode {
   const q = query.trim();
@@ -80,18 +87,29 @@ export function ToneCommandDialog({
   const { isTop, zIndex } = useModalStack(open, onClose, "modal");
 
   const grouped = React.useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const matched = items.filter((item) => {
-      if (!q) return true;
-      const kwText =
-        typeof item.keywords === "string" ? item.keywords : (item.keywords?.join(" ") ?? "");
-      return (
-        item.label.toLowerCase().includes(q) ||
-        item.group.toLowerCase().includes(q) ||
-        (item.hint?.toLowerCase().includes(q) ?? false) ||
-        kwText.toLowerCase().includes(q)
-      );
-    });
+    const rawQuery = query.trim();
+    let matched: ToneCommandItem[];
+    if (!rawQuery) {
+      matched = items;
+    } else {
+      const haystacks = items.map((item) => {
+        const kwText =
+          typeof item.keywords === "string" ? item.keywords : (item.keywords?.join(" ") ?? "");
+        return `${item.label} ${item.group} ${item.hint ?? ""} ${kwText}`;
+      });
+      const [idxs, info, order] = commandFuzzy.search(haystacks, rawQuery, 0, 1e3);
+      if (idxs && idxs.length > 0) {
+        if (info && order) {
+          matched = order.map((oIdx) => items[info.idx[oIdx]!]!).filter(Boolean);
+        } else {
+          matched = idxs.map((idx) => items[idx]!).filter(Boolean);
+        }
+      } else {
+        // Fallback for non-space-delimited CJK or punctuation substrings
+        const q = rawQuery.toLowerCase();
+        matched = items.filter((_, i) => haystacks[i]!.toLowerCase().includes(q));
+      }
+    }
     const map = new Map<string, ToneCommandItem[]>();
     for (const item of matched) {
       const bucket = map.get(item.group) ?? [];
@@ -214,6 +232,7 @@ export function ToneCommandDialog({
   }, [open, isTop, onClose, grouped.flat, safeIndex]);
 
   const cmdId = React.useId();
+  useToneVisualViewport({ enabled: open });
   const listboxId = `${cmdId}-listbox`;
   const activeOptionId = safeIndex >= 0 ? `${cmdId}-opt-${safeIndex}` : undefined;
   const resolvedPlaceholder = placeholder ?? (isZh ? "搜索指令..." : "Search commands...");
@@ -251,7 +270,7 @@ export function ToneCommandDialog({
             id={listboxId}
             role="listbox"
             aria-label={isZh ? "指令列表" : "Command list"}
-            className="tone-scrollbar max-h-72 overflow-y-auto p-1.5"
+            className="tone-scrollbar max-h-[min(18rem,calc(100dvh-9rem-var(--tone-keyboard-inset)))] overflow-y-auto p-1.5"
           >
             {grouped.entries.length === 0 ? (
               <div className="py-10 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
@@ -379,7 +398,7 @@ export function ToneCommandDialog({
               fontFamily: "var(--tone-font-sans)",
               zIndex,
             }}
-            className="tone-modal-scrim fixed inset-0 flex items-start justify-center p-4 pt-16 antialiased sm:pt-24"
+            className="tone-modal-scrim fixed inset-0 flex items-start justify-center p-4 pt-[max(1rem,var(--tone-safe-top))] pb-[max(1rem,var(--tone-keyboard-inset))] antialiased sm:pt-24"
           >
             <div
               ref={panelRef}
@@ -448,7 +467,7 @@ export function ToneCommandDialog({
                 fontFamily: "var(--tone-font-sans)",
                 zIndex,
               }}
-              className="pointer-events-none fixed inset-0 flex items-start justify-center p-4 pt-16 antialiased sm:pt-24"
+              className="pointer-events-none fixed inset-0 flex items-start justify-center p-4 pt-[max(1rem,var(--tone-safe-top))] pb-[max(1rem,var(--tone-keyboard-inset))] antialiased sm:pt-24"
             >
               <BaseDialog.Popup
                 ref={panelRef}

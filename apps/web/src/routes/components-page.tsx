@@ -659,7 +659,7 @@ function ComponentIndexGallery() {
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={isZh ? "搜索组件…" : "Search…"}
                   aria-label={isZh ? "搜索组件" : "Search components"}
-                  className="tone-focus h-8 w-full min-w-0 rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--site-surface)] pr-3 pl-8 text-[13px] text-[var(--site-fg)] placeholder:text-[var(--site-faint)]"
+                  className="tone-focus h-8 w-full min-w-0 rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--site-surface)] pr-3 pl-8 text-[16px] text-[var(--site-fg)] placeholder:text-[var(--site-faint)] sm:text-[13px]"
                 />
               </div>
 
@@ -1094,7 +1094,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
           onChange={(e) => setQuery(e.target.value)}
           placeholder={isZh ? "搜索组件…" : "Search components…"}
           aria-label={isZh ? "搜索组件" : "Search components"}
-          className="h-9 w-full min-w-0 rounded-lg border border-[var(--site-border)] bg-[var(--site-surface)] pr-2.5 pl-8 text-[length:var(--text-ui)] text-[var(--site-fg)] placeholder:text-[var(--site-faint)]"
+          className="h-9 w-full min-w-0 rounded-lg border border-[var(--site-border)] bg-[var(--site-surface)] pr-2.5 pl-8 text-[16px] text-[var(--site-fg)] placeholder:text-[var(--site-faint)] sm:text-[length:var(--text-ui)]"
         />
       </div>
 
@@ -1333,46 +1333,48 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
           <section id="api" className="flex scroll-mt-24 flex-col gap-3">
             <h2 className={DOC_H2}>{isZh ? "API" : "API"}</h2>
 
-            <div className="overflow-x-auto rounded-xl border border-[var(--site-border)] bg-[var(--site-bg)]">
-              <table className="w-full min-w-[540px] border-collapse text-left">
-                <thead>
-                  <tr className="border-b border-[var(--site-border)] text-[length:var(--text-caption)] font-medium text-[var(--site-muted-fg)]">
-                    <th className="w-[44%] px-4 py-3 font-medium">{isZh ? "属性" : "Prop"}</th>
-                    <th className="w-[34%] px-4 py-3 font-medium">{isZh ? "类型" : "Type"}</th>
-                    <th className="px-4 py-3 font-medium">{isZh ? "默认值" : "Default"}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--site-border)]">
-                  {visibleProps.map((prop) => {
-                    const desc = isZh
-                      ? (prop.descriptionZh ?? prop.descriptionEn)
-                      : (prop.descriptionEn ?? prop.descriptionZh);
-                    return (
-                      <tr key={prop.name} className="align-top">
-                        <td className="px-4 py-3.5">
-                          <code className="font-mono text-[length:var(--text-ui)] font-medium text-[var(--site-fg)]">
-                            {prop.name}
-                            {prop.required ? (
-                              <span className="ml-0.5 text-[var(--tone-danger)]">*</span>
+            <div className="overflow-hidden rounded-xl border border-[var(--site-border)] bg-[var(--site-bg)]">
+              <div className="tone-scrollbar overflow-x-auto">
+                <table className="w-full min-w-[540px] border-collapse text-left">
+                  <thead>
+                    <tr className="border-b border-[var(--site-border)] text-[length:var(--text-caption)] font-medium text-[var(--site-muted-fg)]">
+                      <th className="w-[44%] px-4 py-3 font-medium">{isZh ? "属性" : "Prop"}</th>
+                      <th className="w-[34%] px-4 py-3 font-medium">{isZh ? "类型" : "Type"}</th>
+                      <th className="px-4 py-3 font-medium">{isZh ? "默认值" : "Default"}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--site-border)]">
+                    {visibleProps.map((prop) => {
+                      const desc = isZh
+                        ? (prop.descriptionZh ?? prop.descriptionEn)
+                        : (prop.descriptionEn ?? prop.descriptionZh);
+                      return (
+                        <tr key={prop.name} className="align-top">
+                          <td className="px-4 py-3.5">
+                            <code className="font-mono text-[length:var(--text-ui)] font-medium text-[var(--site-fg)]">
+                              {prop.name}
+                              {prop.required ? (
+                                <span className="ml-0.5 text-[var(--tone-danger)]">*</span>
+                              ) : null}
+                            </code>
+                            {desc ? (
+                              <p className="mt-1 text-[length:var(--text-body-sm)] leading-relaxed text-[var(--site-muted-fg)]">
+                                {desc}
+                              </p>
                             ) : null}
-                          </code>
-                          {desc ? (
-                            <p className="mt-1 text-[length:var(--text-body-sm)] leading-relaxed text-[var(--site-muted-fg)]">
-                              {desc}
-                            </p>
-                          ) : null}
-                        </td>
-                        <td className="px-4 py-3.5 font-mono text-[length:var(--text-caption)] [overflow-wrap:anywhere] text-[var(--tok-tag)]">
-                          {prop.type}
-                        </td>
-                        <td className="px-4 py-3.5 font-mono text-[length:var(--text-caption)] [overflow-wrap:anywhere] text-[var(--site-muted-fg)]">
-                          {prop.defaultValue ?? "—"}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                          </td>
+                          <td className="px-4 py-3.5 font-mono text-[length:var(--text-caption)] [overflow-wrap:anywhere] text-[var(--tok-tag)]">
+                            {prop.type}
+                          </td>
+                          <td className="px-4 py-3.5 font-mono text-[length:var(--text-caption)] [overflow-wrap:anywhere] text-[var(--site-muted-fg)]">
+                            {prop.defaultValue ?? "—"}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
 
               {mergedProps.length > visibleProps.length || showAllProps ? (
                 <div className="border-t border-[var(--site-border)] bg-[var(--site-stage)] px-4 py-2.5 text-center">

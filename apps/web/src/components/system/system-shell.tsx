@@ -232,7 +232,7 @@ function SidebarTree({
           onChange={(e) => onFilterChange(e.target.value)}
           placeholder={isZh ? "搜索…" : "Search…"}
           aria-label={isZh ? "搜索设计系统" : "Search design system"}
-          className="tone-focus h-8 w-full rounded-[var(--tone-radius-md)] border border-transparent bg-[var(--site-muted)]/60 pr-7 pl-8 text-[13px] text-[var(--site-fg)] transition-colors placeholder:text-[var(--site-faint)] focus:border-[var(--tone-border)] focus:bg-[var(--tone-bg-surface)]"
+          className="tone-focus h-8 w-full rounded-[var(--tone-radius-md)] border border-transparent bg-[var(--site-muted)]/60 pr-7 pl-8 text-[16px] text-[var(--site-fg)] transition-colors placeholder:text-[var(--site-faint)] focus:border-[var(--tone-border)] focus:bg-[var(--tone-bg-surface)] sm:text-[13px]"
         />
         {isFiltering ? (
           <button

@@ -1,9 +1,13 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
+  createToneDiffHunks,
   ToneActionSheet,
   ToneActionTile,
+  ToneAgentGraph,
   ToneAgentPlanCard,
   ToneAppShell,
   ToneBottomTabBar,
@@ -12,6 +16,7 @@ import {
   ToneCitationChip,
   ToneDateRangePicker,
   ToneDesktopTitlebar,
+  ToneDiffViewer,
   ToneDirectoryBar,
   ToneDirectoryHeader,
   ToneDynamicPill,
@@ -22,6 +27,7 @@ import {
   ToneFloatingDock,
   ToneFluidTray,
   ToneIndexedList,
+  ToneKanbanBoard,
   ToneLineAreaChart,
   ToneMarquee,
   ToneMatrixHeatmap,
@@ -58,6 +64,8 @@ import {
   type ToneVirtualGridColumn,
 } from "../../../../registry/systems/brands/tone/modules/data-grid.tsx";
 import {
+  TONE_BREAKPOINTS,
+  extractToneFieldError,
   isToneSoundEnabled,
   resolveToneGlassOptics,
   setToneSoundEnabled,
@@ -65,6 +73,7 @@ import {
   ToneAlert,
   ToneAnimatedItem,
   ToneAnimatedList,
+  ToneApprovalCard,
   ToneArcSlider,
   ToneAspectRatio,
   ToneAvatar,
@@ -943,15 +952,14 @@ describe("Tone UI v12.0 Base UI primitives, progressive blur, micro-acoustics, a
     const otpHtml = renderToStaticMarkup(
       <ToneOtpInput length={6} value="428" onChange={() => {}} ariaLabel="验证码" />
     );
-    // Single hidden/accessible OTP input paired with 6 visual digit cells (input-otp pattern)
+    // Base UI @base-ui/react/otp-field renders 6 slot inputs + 1 hidden validation input
     const otpInputs = otpHtml.match(/<input\b/g) ?? [];
-    expect(otpInputs.length).toBe(1);
+    expect(otpInputs.length).toBe(7);
     expect(otpHtml).toMatch(/inputmode="numeric"/i);
     expect(otpHtml).toMatch(/autocomplete="one-time-code"/i);
-    expect(otpHtml).toMatch(/maxlength="6"/i);
-    expect(otpHtml).toContain(">4<");
-    expect(otpHtml).toContain(">2<");
-    expect(otpHtml).toContain(">8<");
+    expect(otpHtml).toContain('value="4"');
+    expect(otpHtml).toContain('value="2"');
+    expect(otpHtml).toContain('value="8"');
   });
 });
 
@@ -2593,5 +2601,170 @@ describe("Tone UI zero-coverage slices: bilingual rendering & architectural cont
     expect(zhHtml).not.toContain('href="javascript:');
     expect(enHtml).not.toContain('href="javascript:');
     expect(enHtml).not.toMatch(/[\u4e00-\u9fff]/);
+  });
+
+  it("enforces responsive layout, container queries, safe-area, keyboard inset & touch contracts", () => {
+    expect(TONE_BREAKPOINTS).toEqual({
+      sm: 640,
+      md: 768,
+      lg: 1024,
+      xl: 1280,
+      "2xl": 1536,
+    });
+
+    const repoRoot = resolve(import.meta.dirname, "../../../..");
+    const tokensCss = readFileSync(
+      resolve(repoRoot, "registry/systems/brands/tone/tokens.css"),
+      "utf-8"
+    );
+    const indexHtml = readFileSync(resolve(repoRoot, "apps/web/index.html"), "utf-8");
+
+    expect(indexHtml).toContain("viewport-fit=cover");
+    expect(tokensCss).toContain("--tone-page-px: clamp(");
+    expect(tokensCss).toContain("-webkit-text-size-adjust: 100%");
+    expect(tokensCss).toContain(".tone-px-safe");
+    expect(tokensCss).toContain(".tone-container");
+    expect(tokensCss).toContain("container-type: inline-size");
+    expect(tokensCss).toContain(".tone-hover-reveal");
+    expect(tokensCss).toContain("@media (hover: none), (pointer: coarse)");
+
+    const responsiveMarkup = renderWithInlinePortals(
+      <ToneLocaleProvider locale="zh">
+        <ToneAppShell sidebar={<div>Nav</div>}>
+          <div>Main</div>
+        </ToneAppShell>
+        <TonePresetTileGroup
+          columns={4}
+          value="a"
+          onValueChange={() => {}}
+          options={[
+            { value: "a", label: "A", icon: <span>A</span> },
+            { value: "b", label: "B", icon: <span>B</span> },
+            { value: "c", label: "C", icon: <span>C</span> },
+            { value: "d", label: "D", icon: <span>D</span> },
+          ]}
+        />
+        <ToneMenubar
+          menus={[{ id: "file", label: "File", items: [{ id: "new", label: "New" }] }]}
+        />
+        <ToneStepper
+          currentIndex={0}
+          steps={[
+            { id: "s1", label: "Plan" },
+            { id: "s2", label: "Ship" },
+          ]}
+        />
+        <ToneApprovalCard
+          title="Deploy"
+          parameters={[{ key: "env", value: "prod", editable: true }]}
+          onParameterChange={() => {}}
+          onApprove={() => {}}
+          onReject={() => {}}
+        />
+        <ToneSheet open onClose={() => {}} side="bottom" title="Drawer">
+          <div>Body</div>
+        </ToneSheet>
+        <ToneDialog open onClose={() => {}} title="Modal">
+          <div>Dialog body</div>
+        </ToneDialog>
+        <ToneCommandDialog
+          open
+          onClose={() => {}}
+          items={[{ id: "cmd-1", group: "Actions", label: "Run" }]}
+        />
+      </ToneLocaleProvider>
+    );
+
+    expect(responsiveMarkup).toContain("tone-container");
+    expect(responsiveMarkup).toContain("@container");
+    expect(responsiveMarkup).toContain("grid-cols-2 @md:grid-cols-4");
+    expect(responsiveMarkup).toContain("overflow-x-auto");
+    expect(responsiveMarkup).toContain("text-[16px]");
+    expect(responsiveMarkup).toContain("var(--tone-keyboard-inset)");
+    expect(responsiveMarkup).toContain("var(--tone-safe-left)");
+    expect(responsiveMarkup).toContain("85dvh");
+    expect(responsiveMarkup).toContain("75dvh");
+  });
+
+  it("verifies integrated stack engines (Shiki sync CSS vars, Myers diff, Standard Schema errors, React Flow, Embla, culori, dnd-kit)", () => {
+    const codeHtml = renderToStaticMarkup(
+      <ToneLocaleProvider locale="en">
+        <ToneCodeBlock code={"const count: number = 42;\nexport default count;"} language="ts" />
+      </ToneLocaleProvider>
+    );
+    expect(codeHtml).toContain("--tone-shiki-token-keyword");
+    expect(codeHtml).toContain("const");
+
+    const hunks = createToneDiffHunks(
+      "const a = 1;\nconst b = 2;\n",
+      "const a = 1;\nconst b = 3;\n",
+      {
+        filename: "sample.ts",
+      }
+    );
+    expect(hunks.length).toBeGreaterThanOrEqual(1);
+    const diffHtml = renderToStaticMarkup(
+      <ToneLocaleProvider locale="en">
+        <ToneDiffViewer
+          filename="sample.ts"
+          oldCode={"const a = 1;\nconst b = 2;\n"}
+          newCode={"const a = 1;\nconst b = 3;\n"}
+        />
+      </ToneLocaleProvider>
+    );
+    expect(diffHtml).toContain("sample.ts");
+    expect(diffHtml).toContain("<mark");
+
+    expect(extractToneFieldError(["Required field"])).toBe("Required field");
+    expect(extractToneFieldError([{ message: "Invalid email" }])).toBe("Invalid email");
+    expect(extractToneFieldError([])).toBeUndefined();
+
+    const graphHtml = renderToStaticMarkup(
+      <ToneLocaleProvider locale="en">
+        <ToneAgentGraph
+          nodes={[
+            { id: "plan", name: "Planner", role: "llm", status: "done", durationMs: 420 },
+            { id: "exec", name: "Executor", role: "tool", status: "running", tokens: 1200 },
+          ]}
+          edges={[{ from: "plan", to: "exec", label: "dispatch", critical: true }]}
+        />
+      </ToneLocaleProvider>
+    );
+    expect(graphHtml).toContain("react-flow");
+    expect(graphHtml).toContain("Planner");
+    expect(graphHtml).toContain("Executor");
+
+    const carouselHtml = renderToStaticMarkup(
+      <ToneLocaleProvider locale="en">
+        <ToneCarousel>
+          <div>Slide A</div>
+          <div>Slide B</div>
+        </ToneCarousel>
+      </ToneLocaleProvider>
+    );
+    expect(carouselHtml).toContain("Slide A");
+    expect(carouselHtml).toContain("Slide B");
+
+    const colorHtml = renderToStaticMarkup(
+      <ToneLocaleProvider locale="en">
+        <ToneColorPicker defaultValue="oklch(0.606 0.214 256.4)" defaultFormat="hex" />
+      </ToneLocaleProvider>
+    );
+    expect(colorHtml).toMatch(/#[0-9A-F]{6}/);
+
+    const kanbanHtml = renderToStaticMarkup(
+      <ToneLocaleProvider locale="en">
+        <ToneKanbanBoard
+          columns={[
+            { id: "todo", title: "To Do" },
+            { id: "done", title: "Done" },
+          ]}
+          cards={[{ id: "c1", columnId: "todo", title: "Integrate stack" }]}
+          onMoveCard={() => {}}
+        />
+      </ToneLocaleProvider>
+    );
+    expect(kanbanHtml).toContain("To Do");
+    expect(kanbanHtml).toContain("Integrate stack");
   });
 });

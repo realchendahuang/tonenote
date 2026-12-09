@@ -1,5 +1,6 @@
 "use client";
 
+import { Avatar as BaseAvatar } from "@base-ui/react/avatar";
 import * as React from "react";
 import { toneCn } from "./cn";
 
@@ -171,12 +172,6 @@ export function ToneAvatar({
   compactInitials?: boolean;
   className?: string;
 }) {
-  const [imgFailed, setImgFailed] = React.useState(false);
-
-  React.useEffect(() => {
-    setImgFailed(false);
-  }, [src]);
-
   const sizeConfig = {
     xs: {
       box: "h-6 w-6",
@@ -241,15 +236,17 @@ export function ToneAvatar({
 
   return (
     <span className={toneCn("relative inline-flex shrink-0", className)}>
-      {src && !imgFailed ? (
-        <img
-          src={src}
-          alt={name}
-          onError={() => setImgFailed(true)}
-          className={`${radiusClass} border border-[var(--tone-border)] object-cover ${sizeConfig.box}`}
-        />
-      ) : (
-        <span
+      <BaseAvatar.Root
+        className={`relative inline-flex items-center justify-center overflow-hidden ${radiusClass} select-none ${sizeConfig.box}`}
+      >
+        {src && (
+          <BaseAvatar.Image
+            src={src}
+            alt={name}
+            className={`${radiusClass} h-full w-full border border-[var(--tone-border)] object-cover`}
+          />
+        )}
+        <BaseAvatar.Fallback
           role="img"
           aria-label={name}
           style={{
@@ -258,7 +255,7 @@ export function ToneAvatar({
               : `linear-gradient(${angle}deg, color-mix(in srgb, ${palette.hue} 11%, var(--tone-bg-surface)) 0%, color-mix(in srgb, ${palette.hue} 18%, var(--tone-bg-muted)) 100%)`,
             borderColor: `color-mix(in srgb, ${palette.hue} 20%, var(--tone-border))`,
           }}
-          className={`relative inline-flex items-center justify-center overflow-hidden ${radiusClass} border select-none ${sizeConfig.box}`}
+          className={`relative inline-flex h-full w-full items-center justify-center overflow-hidden ${radiusClass} border select-none`}
         >
           {!initials && <ToneAvatarAmbientDisc seed={resolvedSeed} />}
           {initials && (
@@ -272,8 +269,8 @@ export function ToneAvatar({
               {initials}
             </span>
           )}
-        </span>
-      )}
+        </BaseAvatar.Fallback>
+      </BaseAvatar.Root>
       {statusColor && status && (
         <>
           <span

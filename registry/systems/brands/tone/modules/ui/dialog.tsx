@@ -14,6 +14,7 @@ import {
   useToneIsMobile,
   useToneLocale,
 } from "../portal";
+import { useToneVisualViewport } from "../visual-viewport";
 import { ToneButton } from "./button";
 import { ToneSheet } from "./sheet";
 
@@ -156,7 +157,7 @@ export function ToneDialogBody({
     <div
       data-tone-dialog-body=""
       className={toneCn(
-        "tone-scrollbar max-h-[min(75vh,640px)] overflow-y-auto px-6 py-3",
+        "tone-scrollbar max-h-[min(calc(75dvh-var(--tone-keyboard-inset)),640px)] overflow-y-auto px-6 py-3",
         className
       )}
       {...rest}
@@ -215,6 +216,7 @@ export function ToneDialog({
   const isZh = locale === "zh";
   const isMobile = useToneIsMobile();
   const useSheet = role !== "alertdialog" && (forceMobileSheet || (mobileSheet && isMobile));
+  useToneVisualViewport({ enabled: open && !useSheet });
   const panelRef = React.useRef<HTMLDivElement | null>(null);
   const portal = useToneBasePortal();
   const dialogId = React.useId();
@@ -405,7 +407,7 @@ export function ToneDialog({
           (title ? (
             <div
               data-tone-dialog-body=""
-              className="tone-scrollbar max-h-[min(75vh,640px)] overflow-y-auto px-6 py-3"
+              className="tone-scrollbar max-h-[min(calc(75dvh-var(--tone-keyboard-inset)),640px)] overflow-y-auto px-6 py-3"
             >
               {children}
             </div>
@@ -443,7 +445,7 @@ export function ToneDialog({
               fontFamily: "var(--tone-font-sans)",
               zIndex,
             }}
-            className="tone-modal-scrim fixed inset-0 flex items-center justify-center p-4 antialiased"
+            className="tone-modal-scrim fixed inset-0 flex items-center justify-center p-4 pb-[max(1rem,calc(1rem+var(--tone-keyboard-inset)))] antialiased"
           >
             <div
               ref={panelRef}
@@ -508,7 +510,7 @@ export function ToneDialog({
                   fontFamily: "var(--tone-font-sans)",
                   zIndex,
                 }}
-                className="pointer-events-none fixed inset-0 flex items-center justify-center p-4 antialiased"
+                className="pointer-events-none fixed inset-0 flex items-center justify-center p-4 pb-[max(1rem,calc(1rem+var(--tone-keyboard-inset)))] antialiased"
               >
                 <AlertDialog.Popup
                   ref={panelRef}

@@ -1773,8 +1773,7 @@ export function ToneSlashMenu({
             placeholder={
               placeholder ?? (isZh ? "筛选块类型或 AI 指令…" : "Filter blocks or AI actions…")
             }
-            style={{ fontSize: "var(--tone-text-xs)" }}
-            className="min-w-0 flex-1 bg-transparent text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)]"
+            className="min-w-0 flex-1 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-xs)]"
           />
           {query && (
             <button
@@ -2382,7 +2381,7 @@ export function ToneDocumentHeader({
                     size={13}
                     strokeWidth={TONE_ICON_STROKE}
                     absoluteStrokeWidth
-                    className="shrink-0 text-[var(--tone-ink-faint)] opacity-0 transition-opacity group-hover:opacity-100"
+                    className="tone-hover-reveal shrink-0 text-[var(--tone-ink-faint)]"
                   />
                 </button>
               ) : (

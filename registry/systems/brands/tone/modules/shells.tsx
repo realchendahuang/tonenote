@@ -3,6 +3,7 @@
 import { GitCompareArrows, Keyboard, Menu, PanelRight, X } from "lucide-react";
 import * as React from "react";
 import {
+  TONE_BREAKPOINTS,
   TONE_ICON_STROKE,
   ToneScrollHeader,
   ToneSheet,
@@ -135,8 +136,8 @@ export function ToneAppShell({
   const resolvedMainId = mainIdProp ?? `tone-main-${autoMainId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
-  const isMobileViewport = useToneIsMobile(768);
-  const isCompactInspectorViewport = useToneIsMobile(1024);
+  const isMobileViewport = useToneIsMobile(TONE_BREAKPOINTS.md);
+  const isCompactInspectorViewport = useToneIsMobile(TONE_BREAKPOINTS.lg);
   const isMobile = forceMobile ?? isMobileViewport;
   const useSheetInspector =
     forceMobile === true || (forceMobile !== false && isCompactInspectorViewport);
@@ -339,11 +340,20 @@ export function ToneAppShell({
           tabIndex={-1}
           style={{
             maxWidth: maxWidth === "full" ? undefined : SHELL_CONTAINER_VARS[maxWidth],
-            paddingInline: padded ? "var(--tone-page-px)" : undefined,
+            paddingLeft: padded
+              ? contained
+                ? "var(--tone-page-px)"
+                : "max(var(--tone-page-px), var(--tone-safe-left))"
+              : undefined,
+            paddingRight: padded
+              ? contained
+                ? "var(--tone-page-px)"
+                : "max(var(--tone-page-px), var(--tone-safe-right))"
+              : undefined,
             paddingTop: padded ? "var(--tone-space-6)" : undefined,
           }}
           className={[
-            "mx-auto w-full min-w-0 flex-1 outline-none",
+            "tone-container @container mx-auto w-full min-w-0 flex-1 outline-none",
             enableViewTransition ? "tone-vt-main" : "",
             padded
               ? showMobileBar

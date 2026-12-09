@@ -177,7 +177,12 @@ export function ToneStepper({
   }
 
   return (
-    <div className={toneCn("flex items-start", className)}>
+    <div
+      className={toneCn(
+        "tone-no-scrollbar flex w-full max-w-full items-start overflow-x-auto pb-0.5",
+        className
+      )}
+    >
       {steps.map((step, idx) => {
         const status = resolveStatus(step, idx);
         const clickable = Boolean(onStepClick) && !step.disabled;
@@ -189,7 +194,7 @@ export function ToneStepper({
               aria-current={status === "active" ? "step" : undefined}
               onClick={() => clickable && onStepClick?.(idx)}
               className={toneCn(
-                "tone-focus group flex items-start gap-2 rounded-[var(--tone-radius-md)] text-left",
+                "tone-focus group flex shrink-0 items-start gap-2 rounded-[var(--tone-radius-md)] text-left",
                 clickable ? "cursor-pointer" : "cursor-default",
                 step.disabled && "opacity-45"
               )}

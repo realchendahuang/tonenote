@@ -778,7 +778,12 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
               }}
               side="bottom"
               align="start"
-              className={toneCn("p-3", showSeconds || use12Hour ? "w-[272px]" : "w-[236px]")}
+              className={toneCn(
+                "p-3",
+                showSeconds || use12Hour
+                  ? "w-[min(272px,calc(100vw-16px))]"
+                  : "w-[min(236px,calc(100vw-16px))]"
+              )}
               trigger={triggerButton}
             >
               {panelBody}
@@ -973,7 +978,7 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
 
     const desktopContent = (
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-        <div className="w-[262px] shrink-0">
+        <div className="w-[min(262px,calc(100vw-40px))] shrink-0">
           <ToneCalendar
             embedded
             value={currentDate}
@@ -987,7 +992,12 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
           />
         </div>
         <div className="w-px self-stretch bg-[var(--tone-border-subtle)] max-sm:hidden" />
-        <div className={toneCn("min-w-0", showSeconds || use12Hour ? "w-[214px]" : "w-[186px]")}>
+        <div
+          className={toneCn(
+            "min-w-0",
+            showSeconds || use12Hour ? "w-full sm:w-[214px]" : "w-full sm:w-[186px]"
+          )}
+        >
           <TimePickerPanelBody
             parts={currentTime}
             showSeconds={showSeconds}

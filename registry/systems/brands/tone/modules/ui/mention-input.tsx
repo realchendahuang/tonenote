@@ -643,7 +643,7 @@ export const ToneMentionInput = React.forwardRef<
                 data-tone-glass-host=""
                 data-tone-glass-shadow="css"
                 data-tone-glass-preset="dialog"
-                className="tone-glass-floating relative w-[272px] overflow-visible rounded-[var(--tone-radius-lg)] border"
+                className="tone-glass-floating relative w-[min(272px,calc(100vw-16px))] overflow-visible rounded-[var(--tone-radius-lg)] border"
               >
                 <div className="relative z-10 overflow-hidden rounded-[inherit]">
                   <ToneGlassSurfaceContext.Provider value={true}>

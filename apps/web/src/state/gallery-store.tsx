@@ -10,7 +10,11 @@ import {
 } from "@tonenote/core";
 import * as React from "react";
 import { flushSync } from "react-dom";
-import { buildLocalizedHref, resolveLocaleFromLocation } from "@/lib/locale-url";
+import {
+  buildLocalizedHref,
+  getLocalizedAiRoute,
+  resolveLocaleFromLocation,
+} from "@/lib/locale-url";
 
 export type SiteColorMode = "light" | "dark";
 
@@ -446,10 +450,12 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     [location.pathname, location.searchStr, router]
   );
 
-  const openDeliveryFor = React.useCallback((slug: string, sceneId?: SystemSceneId) => {
-    setDeliverySystemSlug(slug);
-    setDeliveryInitialScene(sceneId ?? null);
-  }, []);
+  const openDeliveryFor = React.useCallback(
+    (_slug: string, _sceneId?: SystemSceneId) => {
+      void router.navigate({ to: getLocalizedAiRoute(locale) });
+    },
+    [locale, router]
+  );
 
   const closeDelivery = React.useCallback(() => {
     setDeliverySystemSlug(null);

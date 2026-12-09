@@ -2338,38 +2338,41 @@ export function buildToneUiComponentItems(
 
   const cnPath = join(modulesDir, "cn.ts");
   if (existsSync(cnPath)) {
+    const cnSource = readFileSync(cnPath, "utf-8");
     items.utils = {
       title: "Tone UI Class Merge Utilities (cn / toneCn)",
       description:
-        "Zero-dependency conflict-aware Tailwind class merger exporting both shadcn `cn` and `toneCn` (installed to lib/tone-cn.ts to avoid overwriting host lib/utils.ts).",
+        "Conflict-aware Tailwind CSS v4 class merger powered by clsx + tailwind-merge exporting both shadcn `cn` and `toneCn` (installed to lib/tone-cn.ts to avoid overwriting host lib/utils.ts).",
       layer: "L0",
       type: "registry:lib",
       fileType: "registry:lib",
       path: "lib/tone-cn.ts",
-      dependencies: [],
+      dependencies: collectExternalPackageDeps(cnSource, "cn.ts"),
       registryDependencies: [],
-      content: readFileSync(cnPath, "utf-8"),
+      content: cnSource,
     };
   }
 
   const portalPath = join(modulesDir, "portal.tsx");
   if (existsSync(portalPath)) {
+    const portalSource = readFileSync(portalPath, "utf-8");
     items.portal = {
       title: "Tone UI Scoped Portal, Locale & A11y Helpers",
       description:
-        "Shared scope-aware portal, locale provider, reduced-motion, haptic, and dialog accessibility hooks for Tone UI components.",
+        "Shared scope-aware portal, locale/direction provider, Floating UI positioning, reduced-motion, haptic, and dialog accessibility hooks for Tone UI components.",
       layer: "L0",
       type: "registry:lib",
       fileType: "registry:lib",
       path: "lib/tone-portal.tsx",
-      dependencies: [],
+      dependencies: collectExternalPackageDeps(portalSource, "portal.tsx"),
       registryDependencies: [`${baseUrl}/base.json`],
-      content: readFileSync(portalPath, "utf-8"),
+      content: portalSource,
     };
   }
 
   const formatPath = join(modulesDir, "format.ts");
   if (existsSync(formatPath)) {
+    const formatSource = readFileSync(formatPath, "utf-8");
     items.format = {
       title: "Tone UI Number Formatter & Micro-Acoustics",
       description:
@@ -2378,14 +2381,15 @@ export function buildToneUiComponentItems(
       type: "registry:lib",
       fileType: "registry:lib",
       path: "lib/tone-format.ts",
-      dependencies: [],
+      dependencies: collectExternalPackageDeps(formatSource, "format.ts"),
       registryDependencies: [],
-      content: readFileSync(formatPath, "utf-8"),
+      content: formatSource,
     };
   }
 
   const motionPath = join(modulesDir, "motion-tokens.ts");
   if (existsSync(motionPath)) {
+    const motionSource = readFileSync(motionPath, "utf-8");
     items.motion = {
       title: "Tone UI Spring & Easing Motion Tokens",
       description:
@@ -2394,14 +2398,15 @@ export function buildToneUiComponentItems(
       type: "registry:lib",
       fileType: "registry:lib",
       path: "lib/tone-motion.ts",
-      dependencies: ["motion"],
+      dependencies: collectExternalPackageDeps(motionSource, "motion-tokens.ts"),
       registryDependencies: [],
-      content: readFileSync(motionPath, "utf-8"),
+      content: motionSource,
     };
   }
 
   const visualViewportPath = join(modulesDir, "visual-viewport.ts");
   if (existsSync(visualViewportPath)) {
+    const visualViewportSource = readFileSync(visualViewportPath, "utf-8");
     items["visual-viewport"] = {
       title: "Tone UI Visual Viewport Hook",
       description:
@@ -2410,9 +2415,9 @@ export function buildToneUiComponentItems(
       type: "registry:lib",
       fileType: "registry:lib",
       path: "lib/tone-visual-viewport.ts",
-      dependencies: [],
+      dependencies: collectExternalPackageDeps(visualViewportSource, "visual-viewport.ts"),
       registryDependencies: [],
-      content: readFileSync(visualViewportPath, "utf-8"),
+      content: visualViewportSource,
     };
   }
 

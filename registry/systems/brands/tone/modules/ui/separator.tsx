@@ -1,5 +1,6 @@
 "use client";
 
+import { Separator as BaseSeparator } from "@base-ui/react/separator";
 import * as React from "react";
 import { toneCn } from "../cn";
 
@@ -16,9 +17,10 @@ export const ToneSeparator = React.forwardRef<HTMLDivElement, ToneSeparatorProps
   ) {
     if (orientation === "horizontal" && label !== undefined) {
       return (
-        <div
+        <BaseSeparator
           ref={ref}
-          role={decorative ? "none" : "separator"}
+          orientation="horizontal"
+          role={decorative ? "none" : undefined}
           aria-orientation={decorative ? undefined : "horizontal"}
           className={toneCn("flex w-full items-center gap-3", className)}
           {...rest}
@@ -28,14 +30,15 @@ export const ToneSeparator = React.forwardRef<HTMLDivElement, ToneSeparatorProps
             {label}
           </span>
           <span aria-hidden="true" className="h-px flex-1 bg-[var(--tone-border)]" />
-        </div>
+        </BaseSeparator>
       );
     }
 
     return (
-      <div
+      <BaseSeparator
         ref={ref}
-        role={decorative ? "none" : "separator"}
+        orientation={orientation}
+        role={decorative ? "none" : undefined}
         aria-orientation={decorative ? undefined : orientation}
         className={toneCn(
           orientation === "vertical"

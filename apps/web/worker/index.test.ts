@@ -245,6 +245,8 @@ describe("Tone UI Hono Edge Worker", () => {
     expect(sitemap).toContain("/en/system/materials</loc>");
     expect(sitemap).toContain("/zh/system/accessibility</loc>");
     expect(sitemap).toContain("/en/system/platforms</loc>");
+    expect(sitemap).toContain("/en/ai</loc>");
+    expect(sitemap).toContain("/zh/ai</loc>");
     expect(sitemap).toContain("/zh/components</loc>");
     expect(sitemap).not.toContain("/foundations");
     expect(sitemap).not.toContain("/showcases");
@@ -259,6 +261,16 @@ describe("Tone UI Hono Edge Worker", () => {
     expect(homeMeta.ogLocale).toBe("en_US");
     expect(homeMeta.canonicalUrl).toBe("https://tonenote.chendahuang.com/en");
     expect(homeMeta.ogImageUrl).toMatch(/\.png$/);
+
+    const enAiMeta = resolvePageMeta(new URL("https://tonenote.chendahuang.com/en/ai"));
+    expect(enAiMeta.status).toBe(200);
+    expect(enAiMeta.title).toContain("For AI");
+    expect(enAiMeta.htmlLang).toBe("en");
+
+    const zhAiMeta = resolvePageMeta(new URL("https://tonenote.chendahuang.com/zh/ai"));
+    expect(zhAiMeta.status).toBe(200);
+    expect(zhAiMeta.title).toContain("给 AI 用");
+    expect(zhAiMeta.htmlLang).toBe("zh-CN");
 
     const systemMeta = resolvePageMeta(new URL("https://tonenote.chendahuang.com/zh/system"));
     expect(systemMeta.status).toBe(200);
