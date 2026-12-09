@@ -1,71 +1,131 @@
+<div align="center">
+
+<a href="https://tonenote.chendahuang.com/en">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./apps/web/public/logo-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./apps/web/public/logo.svg" />
+    <img src="./apps/web/public/logo.svg" width="68" height="68" alt="Tone UI Brand Mark" />
+  </picture>
+</a>
+
 # Tone UI
 
-> **建筑级中性母体设计系统 · 纯 CSS 精工浮层玻璃 · 精密弹簧触感 · OKLCH 自定义主题色引擎**  
-> 面向全品类 Web 与 AI 应用的可复用开源 UI 体系：`React 19 + Tailwind CSS v4 + @base-ui/react + lucide-react + motion/react`（零 Radix UI，零 WebGL2 DOM 快照包袱）。以 **90% 克制耐看的建筑级中性骨架** 搭配 **10% 可自由定制的 OKLCH 品牌主题色与精工浮层玻璃**，同步提供 iOS 26 SwiftUI / Jetpack Compose / 微信小程序原生 Token 桥接与 Remote MCP。  
-> 官网与文档：`https://tonenote.chendahuang.com`
+**Open-Source Brand House Design System · Simple, not simplistic; restrained, not loud**
+
+*Radix Sand × Flexoki 90/9/1 · Apple G² Continuous Corners · Base UI + Tailwind CSS v4 · W3C DTCG & Remote MCP*
+
+**English** · [简体中文](./README.zh-CN.md) · [Live Site](https://tonenote.chendahuang.com/en) · [Design System (39 Specs)](https://tonenote.chendahuang.com/en/system) · [Components (180 Demos)](https://tonenote.chendahuang.com/en/components) · [Master Spec](./docs/05-brand-design-system-spec.md)
+
+<p>
+  <a href="https://github.com/realchendahuang/tonenote/actions/workflows/ci.yml">
+    <img src="https://github.com/realchendahuang/tonenote/actions/workflows/ci.yml/badge.svg" alt="CI" />
+  </a>
+  <a href="https://tonenote.chendahuang.com/en">
+    <img src="https://img.shields.io/badge/Docs-tonenote.chendahuang.com-bc5215?style=flat-square" alt="Live Documentation" />
+  </a>
+  <a href="./CHANGELOG.md">
+    <img src="https://img.shields.io/badge/Version-v12.0-1a1a17?style=flat-square" alt="Version v12.0" />
+  </a>
+  <a href="https://tonenote.chendahuang.com/en/components">
+    <img src="https://img.shields.io/badge/Stack-React%2019%20%C2%B7%20Tailwind%20v4%20%C2%B7%20Base%20UI-4e4d49?style=flat-square" alt="React 19 · Tailwind v4 · Base UI" />
+  </a>
+  <a href="https://github.com/realchendahuang/tonenote/stargazers">
+    <img src="https://img.shields.io/github/stars/realchendahuang/tonenote?style=flat-square&color=bc5215" alt="GitHub Stars" />
+  </a>
+  <a href="./LICENSE">
+    <img src="https://img.shields.io/github/license/realchendahuang/tonenote?style=flat-square&color=1a1a17" alt="MIT License" />
+  </a>
+</p>
+
+<a href="https://tonenote.chendahuang.com/en">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-overview-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-overview-light.png" />
+    <img src="./docs/assets/preview-overview-light.png" alt="Tone UI Overview" width="100%" />
+  </picture>
+</a>
+
+</div>
 
 ---
 
-## 核心哲学与四大签名
+**Tone UI (`TN-BRAND-111`, v12.0)** is an open-source Brand House Design System built for modern Web, desktop, and AI-native applications on **`React 19 + Tailwind CSS v4 + @base-ui/react + lucide-react + motion/react`** (zero Radix UI, zero WebGL2 DOM-snapshot bloat).
 
-> **黄金法则：Plain architectural neutral panels for layouts; pure CSS refined glass strictly for overlays; OKLCH-derived brand accent for identity.**
-
-1. **OKLCH 主题色配方引擎（一套母体，长出不同产品）**
-   - 内置 **6 套经过 WCAG 2.1 AA 亮/暗双检的签名主色**（钴蓝 `cobalt` / 墨黑 `obsidian` / 陶土 `terracotta` / 松柏 `forest` / 深靛 `indigo` / 绯红 `crimson`），并支持任意自定义 `#RRGGBB` 品牌色实时推导全套语义变量。
-   - 提供三大顶层母体旋钮：
-     - **中性画布底色（`tint`）**：`pure`（纯建筑冷灰 `#FBFBFC` / `#08090A`）、`subtle`（1.5% 品牌色相微染呼吸感）、`warm`（温润纸面微暖灰）；
-     - **同心圆角几何（`radius`）**：`sharp`（利落 4–8px）、`balanced`（经典 6–12px）、`soft`（柔和 10–18px）；
-     - **浮层材质（`surface`）**：`glass`（纯 CSS 精工浮层玻璃）或 `solid`（高对比纯实色退回）。
-2. **纯 CSS 精工浮层玻璃（零 WebGL2，零 DOM 快照，100% 生产可靠）**
-   - 浏览器原生合成 `backdrop-filter` + 标定双层 `1px` 内高光描边（specular rim）+ 明暗自适应微润色，仅用于 Sticky 顶栏、⌘K 命令面板、Dialog/Sheet、Popover、Toast 与悬浮 Dock。
-   - 底层滚动列表、数据图表与 AI 流式对话实时同步不穿帮，自动响应 `prefers-reduced-transparency`、`prefers-contrast: more`、`forced-colors` 与 `data-tone-surface="solid"`。
-3. **轻盈原子原语 + 精密物理弹簧触感**
-   - 每个 L1 原子组件（`button.json` / `switch.json` / `slider.json` / `checkbox.json` 等）体积仅 **数 KB**，源码清澈可控。
-   - `ToneSwitch` 支持拖拽与按压胶囊拉伸，`ToneSlider` 支持单/双滑块与色温光谱轨道，`ToneSegmentedControl` / `ToneTabs` 采用 `motion/react` 弹簧胶囊位移，克制、顺手且零黑盒。
-4. **CJK 优先双语排印 + AI-Native 交付**
-   - `Geist Variable` + `Tone CJK Sans`（`size-adjust: 96%` 精准对齐中西文 x-height，零巨型中文 Webfont 阻塞）+ `Geist Mono Variable`（`ss09` 斜杠零与 `2ch` 严格对齐）。
-   - 输入框全量内置 `isComposing` 输入法护栏、`formatToneNumber` 输出真正排版减号 `−` 与本地化单位（`万`/`亿`）。
-   - 直出 `/r/tone/registry.json`、`/r/tone/manifest.json`、`/r/tone/llms.txt`、`/packs/tone/SKILL.md` 与 Remote MCP（`/mcp`）。
+Grounded in **90% Radix Sand warm-neutral architectural surfaces + 9% monochrome ink hierarchy + 1% Flexoki / OKLCH brand accent**, Tone UI ships from a single source of truth to **shadcn/ui v3 Registry**, **W3C DTCG 2025.10**, **Figma Variables JSON**, **SwiftUI / Jetpack Compose / WeChat Mini Program native bridges**, and a **Streamable HTTP Remote MCP** server with RFC 2119 compliance auditing.
 
 ---
 
-## L0–L4 五层架构
+## Preview
 
-| 层级 | 定位 | Registry 交付 | 代表能力 |
+| Light Mode (`#FDFDFC` Radix Sand) | Dark Mode (`#111110` Warm Charcoal) |
+| :---: | :---: |
+| ![Tone UI Overview Light](./docs/assets/preview-overview-light.png) | ![Tone UI Overview Dark](./docs/assets/preview-overview-dark.png) |
+| *Interactive Overview & Overlay Glass* | *Warm Dark Ground + 1px Top Specular Catchlight* |
+| ![Design System Spec Light](./docs/assets/preview-system-light.png) | ![Design System Spec Dark](./docs/assets/preview-system-dark.png) |
+| *Design System (`/system`) · 5 Groups, 39 Single-Topic Specs* | *Live OKLCH Accent Switcher & Surface Layer Anatomy* |
+| ![Components Workbench Light](./docs/assets/preview-components-light.png) | ![Components Workbench Dark](./docs/assets/preview-components-dark.png) |
+| *Component Workbench (`/components`) · 180 Live Demos* | *82 Atomic Primitives · 14 Modular Slices · 10 Production Blocks* |
+
+---
+
+## Core Philosophy & Five Signatures
+
+> **Charter**: *Plain architectural neutral panels for layouts; pure CSS refined glass strictly for overlays; 90/9/1 Radix Sand × Flexoki color restraint; zero redundant explanatory copy.*
+
+1. **90/9/1 Radix Sand × Flexoki Palette + Dynamic OKLCH Engine**
+   - Warm-neutral grounds (`#fdfdfc` / `#ffffff` Light, `#111110` / `#151514` Dark) paired with **6 hand-calibrated WCAG 2.1 AA presets** (`terracotta`, `obsidian`, `cobalt`, `forest`, `indigo`, `crimson`), plus real-time OKLCH derivation for any custom `#RRGGBB` across 11 light/dark semantic tokens.
+2. **Apple G² Continuous Curvature & Concentric Radii Law**
+   - Rectangular panels, interactive controls, and the letter-agnostic Brand House emblem default to `corner-shape: superellipse(1.75)` (with cross-browser exact Bézier fallback `getAppleSquirclePath`), locking a 5-step radius ladder (`6 / 10 / 16 / 22 / 9999px`) and concentric nesting `R_inner = max(2px, R_outer - pad)`. Pills, switches, and avatars preserve pure `round` arcs.
+3. **Three-Tier Density, Overlay-Only Pure CSS Glass & 5-Layer Resilience**
+   - Container-scoped `[data-tone-density="compact" | "default" | "spacious"]` controls height, spacing, and rhythm alongside 6 responsive breakpoints and an 8-tier Z-index system.
+   - Layout panels stay solid with zero blur (Light Shadow-Border + Dark `1px` top specular catchlight); 4-tier pure CSS glass (`Substrate / Vessel / Lens / Floating`) is strictly confined to overlays, with automatic degradation for `data-tone-surface="solid"`, `prefers-reduced-motion`, `prefers-reduced-transparency`, `prefers-contrast: more`, `forced-colors`, and `@media print`.
+4. **Modern Bilingual Sans Typography, Spatial Transitions & Tactile Micro-Craft**
+   - `Geist Variable` + `Tone CJK Sans` (`size-adjust: 100%`, zero bloated CJK webfonts, serif & `Cal Sans` banned) + `Geist Mono Variable` (`ss09` slashed zero), locked to `400 / 500 / 600` weights and `15px` default body (supporting `data-tone-font-size="13|14|15|16"`).
+   - Width-locked anti-jitter Loading buttons, double-ring `:focus-visible`, spatial route transitions (`TonePageTransition` + View Transitions API: `180ms / 120ms`, `0px` sibling / `14px` hierarchical travel), CJK IME `isComposing` guards, `formatToneNumber`, and opt-in Web Audio micro-acoustics.
+5. **Human + AI-Native Dual-Track Delivery**
+   - **For Humans**: 5 groups, **39 interactive single-topic specifications** at [System (`/en/system`)](https://tonenote.chendahuang.com/en/system) and **180 live demos** at [Components (`/en/components`)](https://tonenote.chendahuang.com/en/components).
+   - **For AI Agents**: AST-generated `/r/tone/registry.json`, `/r/tone/manifest.json` (101 delivery items / 452 exports), `/r/tone/llms.txt`, `/r/tone/docs/<name>.md`, `/packs/tone/SKILL.md`, `/packs/tone/DESIGN.md`, W3C DTCG `tokens.json`, `figma-variables.json`, and Remote MCP (`/mcp`) with RFC 2119 `audit_ui_compliance`.
+
+---
+
+## L0–L4 Five-Layer Architecture
+
+| Layer | Role | Registry Artifacts | Highlights |
 | :--- | :--- | :--- | :--- |
-| **L0 · Foundations** | 建筑中性画布、OKLCH 主题令牌、排版、图标与动效 | `base.json`、`theme.json`、`utils.json`、`portal.json`、`format.json`、`motion.json`、`icons.json` | 中性建筑色板、OKLCH 动态主题覆盖、Geist + Tone CJK Sans、`ToneIcon`（1.5px + 24 动效图标） |
-| **L1 · Atomic Primitives** | 零 Radix、零 WebGL2 的 Base UI 原子件 | **81 个独立原子 `ui/*.json`** + `avatar.json`、`empty-state.json` | `ToneButton`（含 `primary` / `accent` / `glass`）、`ToneSwitch`、`ToneSlider`、`ToneCheckbox`、`ToneSegmentedControl`、`ToneTabs`、`ToneDialog`、`ToneCommandDialog`、`ToneSelect`、`ToneCard` 等 |
-| **L2 · Refined Glass & Shells** | 纯 CSS 精工浮层玻璃、流体与跨端壳层 | `glass.json`、`fluid.json`、`shells.json`、`mobile.json` | `ToneGlass`、`ToneGlassPill`、`ToneProgressiveBlur`、`ToneScrollHeader`、`ToneSlideToConfirm`、`ToneActionButton`、`ToneAppShell`、`ToneBottomTabBar`、`ToneFloatingDock` |
-| **L3 · Vertical Domain Kits** | 四大垂直业务场景套件 | `patterns.json`、`ai.json`、`ai-stream.json`、`charts.json`、`data-grid.json`、`editorial.json` | SaaS 工作台套件、AI Agent Studio（`ArtifactCanvas` / `ChatThread` / `ToolCallCard` / `DiffViewer` / `StreamMarkdown`）、8 阶色盲友好 SVG 图表、TanStack 虚拟网格、文档与门户套件 |
-| **L4 · Production Blocks** | 端到端业务页面模板 | `blocks.json`（**10 套业务 Blocks**） | `ToneAuthGlassBlock`、`ToneSettingsWorkspaceBlock`、`ToneAiWorkspaceBlock`、`ToneAnalyticsDashboardBlock`、`ToneEditorialPortalBlock`、`ToneAgentStudioBlock`、`ToneIssueWorkspaceBlock`、`ToneBillingTeamBlock`、`ToneOnboardingWizardBlock`、`ToneKnowledgeDocsBlock` |
+| **L0 · Foundations** | Architectural neutral canvas, OKLCH tokens, density, typography, icons & motion | `base.json`, `theme.json`, `utils.json`, `portal.json`, `format.json`, `motion.json`, `icons.json` | Radix Sand + Flexoki semantic tokens, 3-tier Density, Geist + Tone CJK, `ToneIcon` (1.5px stroke + 24 animated icons + 32 cross-platform mappings), Web Audio micro-acoustics |
+| **L1 · Atomic Primitives** | Zero-Radix, zero-WebGL2 Base UI primitives | **82 atomic `ui/*.json`** + `avatar.json`, `empty-state.json` | `ToneButton` (width-locked Loading + `primary`/`accent`/`glass`), `ToneSwitch`, `ToneSlider`, `ToneCheckbox`, `ToneSegmentedControl`, `ToneTabs`, `ToneDialog`, `ToneCommandDialog`, `ToneSelect`, `ToneCard`, `TonePageTransition`, `ToneTreeView`, `ToneFileDropzone` |
+| **L2 · Refined Glass & Shells** | Pure CSS overlay glass, fluid chrome & cross-platform shells | `glass.json`, `fluid.json`, `shells.json`, `mobile.json` | `ToneGlass`, `ToneGlassPill`, `ToneProgressiveBlur`, `ToneScrollHeader`, `ToneSlideToConfirm`, `ToneActionButton`, `ToneAppShell`, `ToneBottomTabBar`, `ToneFloatingDock` |
+| **L3 · Vertical Domain Kits** | Four production vertical kits | `patterns.json`, `ai.json`, `ai-stream.json`, `charts.json`, `data-grid.json`, `editorial.json` | SaaS workbench kits, AI Agent Studio (`ArtifactCanvas`, `ChatThread`, `ToolCallCard`, `DiffViewer`, `StreamMarkdown`), colorblind-safe SVG charts, TanStack virtualized grid, editorial & portal kits |
+| **L4 · Production Blocks** | End-to-end application page templates | `blocks.json` (**10 Blocks**) | `ToneAuthGlassBlock`, `ToneSettingsWorkspaceBlock`, `ToneAiWorkspaceBlock`, `ToneAnalyticsDashboardBlock`, `ToneEditorialPortalBlock`, `ToneAgentStudioBlock`, `ToneIssueWorkspaceBlock`, `ToneBillingTeamBlock`, `ToneOnboardingWizardBlock`, `ToneKnowledgeDocsBlock` |
 
 ---
 
-## 快速接入
+## Quick Start
 
-### 1. shadcn/ui v3 Registry（Web 推荐）
+### 1. shadcn/ui v3 Registry (Recommended for Web)
 
 ```bash
-# 1) 安装 L0 建筑中性画布令牌与 Tailwind CSS v4 桥接
+# 1) Install L0 architectural neutral canvas tokens (Radix Sand, Density, Breakpoints, Apple G² & Tailwind v4 bridge)
 pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/base.json
 
-# 2) 可选：一键拉取你定制的 OKLCH 品牌主题色（支持预设或任意 #RRGGBB）
-pnpm dlx shadcn@latest add "https://tonenote.chendahuang.com/r/tone/theme.json?accent=terracotta&tint=subtle&radius=balanced"
+# 2) Optional: pull a calibrated Flexoki / OKLCH brand accent (6 presets or any #RRGGBB)
+pnpm dlx shadcn@latest add "https://tonenote.chendahuang.com/r/tone/theme.json?accent=terracotta"
 
-# 3) 按需安装任意单个 L1 原子组件（写入 src/components/ui/*.tsx）
+# 3) Install any individual L1 atomic primitive (writes to src/components/ui/*.tsx)
 pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/button.json
 pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/segmented-control.json
 pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/switch.json
 pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/dialog.json
+pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/page-transition.json
 
-# 4) 按需安装 L2–L4 模块切片
+# 4) Install L2–L4 modular slices on demand
 pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/glass.json
 pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/shells.json
 pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/ai.json
 pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/blocks.json
 ```
 
-在项目 `components.json` 中配置命名空间后可直接按 `@tone/<name>` 安装：
+Configure the `@tone` registry namespace in `components.json` to install via `@tone/<name>`:
 
 ```json
 {
@@ -75,7 +135,7 @@ pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/blocks.json
 }
 ```
 
-### 2. 原生端 Token 桥接（SwiftUI / Compose / 小程序）
+### 2. Native Token Bridges (SwiftUI / Jetpack Compose / WeChat Mini Program)
 
 ```bash
 curl -fsSL https://tonenote.chendahuang.com/r/tone/native/ToneTokens.swift -o ToneTokens.swift
@@ -83,24 +143,43 @@ curl -fsSL https://tonenote.chendahuang.com/r/tone/native/ToneTheme.kt -o ToneTh
 curl -fsSL https://tonenote.chendahuang.com/r/tone/native/tone.wxss -o tone.wxss
 ```
 
-### 3. Remote MCP & AI Coding Agent 接入
+### 3. Remote MCP, W3C DTCG & AI Coding Agents
 
-- **Remote MCP（Streamable HTTP JSON-RPC 2.0）**：`https://tonenote.chendahuang.com/mcp`
-- **紧凑 AI 索引**：`/r/tone/llms.txt` · `/r/tone/manifest.json` · `/packs/tone/SKILL.md` · `/packs/tone/DESIGN.md`
+- **Remote MCP (Streamable HTTP JSON-RPC 2.0)**: `https://tonenote.chendahuang.com/mcp`
+- **Compact AI Index & Skill Pack**: [`/r/tone/llms.txt`](https://tonenote.chendahuang.com/r/tone/llms.txt) · [`/r/tone/manifest.json`](https://tonenote.chendahuang.com/r/tone/manifest.json) · [`/packs/tone/SKILL.md`](https://tonenote.chendahuang.com/packs/tone/SKILL.md) · [`/packs/tone/DESIGN.md`](https://tonenote.chendahuang.com/packs/tone/DESIGN.md)
+- **Design Tool Exchange**: [`/packs/tone/tokens.json`](https://tonenote.chendahuang.com/packs/tone/tokens.json) (W3C DTCG 2025.10) · [`/packs/tone/figma-variables.json`](https://tonenote.chendahuang.com/packs/tone/figma-variables.json)
 
 ---
 
-## 本地开发与校验
+## Local Development & Verification
 
 ```bash
 pnpm install
+pnpm run generate:assets
 pnpm run build:registry
 pnpm run validate:registry -- --strict
 pnpm run check
+pnpm run typecheck:tsc
 pnpm run build
 pnpm run deploy
 ```
 
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for contribution guidelines and [CHANGELOG.md](./CHANGELOG.md) for version history and deprecation policies.
+
+---
+
+## Star History
+
+<a href="https://www.star-history.com/#realchendahuang/tonenote&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=realchendahuang/tonenote&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=realchendahuang/tonenote&type=Date" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=realchendahuang/tonenote&type=Date" />
+  </picture>
+</a>
+
+---
+
 ## License
 
-采用 **MIT License** 开源。
+Released under the [MIT License](./LICENSE).
