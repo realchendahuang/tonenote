@@ -49,9 +49,9 @@ describe("Tone UI OKLCH Theme Engine", () => {
     expect(custom.lightVars["--tone-bg"]).toBe("#fdfdfc");
     expect(custom.darkVars["--tone-bg"]).toBe("#111110");
     expect(custom.lightVars["--tone-radius-sm"]).toBe("6px");
-    expect(custom.lightVars["--tone-radius-md"]).toBe("8px");
-    expect(custom.lightVars["--tone-radius-lg"]).toBe("12px");
-    expect(custom.lightVars["--tone-radius-xl"]).toBe("16px");
+    expect(custom.lightVars["--tone-radius-md"]).toBe("10px");
+    expect(custom.lightVars["--tone-radius-lg"]).toBe("16px");
+    expect(custom.lightVars["--tone-radius-xl"]).toBe("22px");
     expect(custom.lightVars["--tone-radius-pill"]).toBe("9999px");
     expect(custom.css).toContain(":root");
     expect(custom.css).toContain('.dark, [data-theme="dark"]');
@@ -59,8 +59,8 @@ describe("Tone UI OKLCH Theme Engine", () => {
 
   it("locks Apple G² continuous corner geometry and exact squircle path math", () => {
     const theme = deriveToneOklchTheme({ accent: "terracotta" });
-    expect(theme.lightVars["--tone-corner-shape"]).toBe("superellipse(1.68)");
-    expect(theme.lightVars["--tone-corner-smoothing"]).toBe("0.6");
+    expect(theme.lightVars["--tone-corner-shape"]).toBe("superellipse(1.75)");
+    expect(theme.lightVars["--tone-corner-smoothing"]).toBe("0.65");
     expect(theme.lightVars["--tone-radius-xs"]).toBeUndefined();
     expect(theme.lightVars["--tone-radius-2xl"]).toBeUndefined();
     expect(theme.lightVars["--tone-radius-3xl"]).toBeUndefined();

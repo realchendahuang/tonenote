@@ -1020,11 +1020,11 @@ function buildToneLlmsTxt(
 
   return `# Tone UI (${displayVer})
 
-> Reusable **Brand House Design System** grounded in proven open-source aesthetics for React 19 + Tailwind CSS v4 + \`@base-ui/react\` (zero Radix UI, zero WebGL2 DOM snapshots): **Radix Colors Sand 12-step warm-neutral surfaces** (\`#FDFDFC\` / \`#F3F3F2\` Light, \`#111110\` / \`#222220\` Dark), **Flexoki 600/400 ink-calibrated accents** (90/9/1 color restraint, WCAG 2.1 AA verified in light & dark), **Apple G² continuous squircle geometry** (\`--tone-corner-shape: superellipse(1.68)\` + concentric radii), **Shadow-Border & dark 1px top specular catchlights**, **pure CSS refined glass strictly on overlays**, modern bilingual sans-serif (\`Geist Variable\` + \`Tone CJK Sans\` at 100% scale, \`400/500/600\` weights, \`15px\` body, zero serif UI / \`Cal Sans\`), **${stats.uiComponentCount}** standalone atomic UI primitives, **${stats.modularSliceCount}** modular slices across **5 layers (L0–L4)**, **${stats.blockCount}** production business Blocks, native SwiftUI / Compose / WeChat Mini Program bridges, and **${components.length}** reusable exports.
+> Reusable **Brand House Design System** grounded in proven open-source aesthetics for React 19 + Tailwind CSS v4 + \`@base-ui/react\` (zero Radix UI, zero WebGL2 DOM snapshots): **Radix Colors Sand 12-step warm-neutral surfaces** (\`#FDFDFC\` / \`#F3F3F2\` Light, \`#111110\` / \`#222220\` Dark), **Flexoki 600/400 ink-calibrated accents** (90/9/1 color restraint, WCAG 2.1 AA verified in light & dark), **Apple G² continuous squircle geometry** (\`--tone-corner-shape: superellipse(1.75)\` + concentric radii), **Shadow-Border & dark 1px top specular catchlights**, **pure CSS refined glass strictly on overlays**, modern bilingual sans-serif (\`Geist Variable\` + \`Tone CJK Sans\` at 100% scale, \`400/500/600\` weights, \`15px\` body, zero serif UI / \`Cal Sans\`), **${stats.uiComponentCount}** standalone atomic UI primitives, **${stats.modularSliceCount}** modular slices across **5 layers (L0–L4)**, **${stats.blockCount}** production business Blocks, native SwiftUI / Compose / WeChat Mini Program bridges, and **${components.length}** reusable exports.
 
 ## 5 Core Architectural Principles ("简约不简单，克制不放肆")
 1. **90/9/1 Color Restraint (Radix Sand × Flexoki)**: Keep 90% of every layout calm warm-neutral (\`--tone-bg\`, \`--tone-bg-surface\`, \`--tone-border\`), 9% monochrome typographic/CTA hierarchy (\`--tone-primary\`), and max 1% functional Flexoki brand accent (\`terracotta\`, \`obsidian\`, \`cobalt\`, \`forest\`, \`indigo\`, \`crimson\`, or any \`#RRGGBB\` hex at \`/r/tone/theme.json\`).
-2. **Apple G² Continuous Corners & Concentric Radii**: Rectangular surfaces default to \`--tone-corner-shape: superellipse(1.68)\` (60% smoothing) with nested radii obeying \`R_inner = max(2px, R_outer - pad)\`; pills and avatars stay true \`round\`.
+2. **Apple G² Continuous Corners & Concentric Radii**: Rectangular surfaces default to \`--tone-corner-shape: superellipse(1.75)\` (60% smoothing) with nested radii obeying \`R_inner = max(2px, R_outer - pad)\`; pills and avatars stay true \`round\`.
 3. **Plain Neutral Panels for Layouts; Pure CSS Glass Strictly on Overlays**: Default cards, tables, forms, sidebars, and prose panels stay opaque neutral with light Shadow-Borders and dark 1px top specular catchlights (\`--tone-specular-top\`). Reserve \`<ToneGlass>\` strictly for floating headers, dialogs, popovers, and docks with \`data-tone-surface="solid"\` degradation.
 4. **Modern Bilingual Sans-Serif & Zero Filler Copy**: \`--tone-font-sans\` pairs \`Geist Variable\` with \`Tone CJK Sans\` (\`100%\` natural scale, \`400/500/600\` weights, \`15px\` default body, \`1.65–1.8\` CJK leading, \`tabular-nums\`). Never use Songti/serif in UI, never use \`Cal Sans\`, and never add redundant explanatory subtitles.
 5. **Tactile Micro-Physics & Accessibility**: Width-locked button loading, tactile press feedback (\`active:scale-[0.98]\`), double-ring \`:focus-visible\` (\`--tone-shadow-focus\`), explicit transitions (never \`transition-all\`), IME \`isComposing\` guards, and full \`prefers-reduced-motion\` support.
@@ -1048,7 +1048,7 @@ function buildToneLlmsTxt(
 
 ## Locked Brand House Geometry & Surface Rules
 - **Neutral Ground**: Fixed Radix Colors Sand 12-step neutral ladder (\`#fdfdfc\` Light / \`#111110\` Dark)
-- **Corner Geometry**: Single Apple G² continuous squircle (\`superellipse(1.68)\`, 60% smoothing) with 5-step concentric ladder: \`sm 6px / md 8px / lg 12px / xl 16px / pill 9999px\`
+- **Corner Geometry**: Single Apple G² continuous squircle (\`superellipse(1.75)\`, 65% smoothing) with 5-step concentric ladder: \`sm 6px / md 10px / lg 16px / xl 22px / pill 9999px\`
 - **Mode & Fallback Attributes**: \`data-tone-mode="dark"\` (\`.dark\`), \`data-tone-surface="solid"\` (accessibility fallback)
 
 ## Component Inventory (${components.length} Exports)
@@ -1474,11 +1474,11 @@ function buildToneShadcnRegistry(
       mode: ["light", "dark"],
       lockedRadiusScale: {
         sm: "6px",
-        md: "8px",
-        lg: "12px",
-        xl: "16px",
+        md: "10px",
+        lg: "16px",
+        xl: "22px",
         pill: "9999px",
-        cornerShape: "superellipse(1.68)",
+        cornerShape: "superellipse(1.75)",
       },
     },
     summary: {

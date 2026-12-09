@@ -12,7 +12,7 @@ import {
  *
  * Derives WCAG-verified light & dark semantic accent tokens over a fixed
  * Radix Sand architectural neutral ground and locked Apple G² continuous
- * corner geometry (`sm 6px / md 8px / lg 12px / xl 16px / pill 9999px`).
+ * corner geometry (`sm 6px / md 10px / lg 16px / xl 22px / pill 9999px`).
  * ========================================================================== */
 
 export type ToneAccentPresetId =
@@ -453,12 +453,12 @@ function ensureContrastL(
  */
 export const TONE_RADIUS_TOKENS = {
   "--tone-radius-sm": "6px",
-  "--tone-radius-md": "8px",
-  "--tone-radius-lg": "12px",
-  "--tone-radius-xl": "16px",
+  "--tone-radius-md": "10px",
+  "--tone-radius-lg": "16px",
+  "--tone-radius-xl": "22px",
   "--tone-radius-pill": "9999px",
-  "--tone-corner-shape": "superellipse(1.68)",
-  "--tone-corner-smoothing": "0.6",
+  "--tone-corner-shape": "superellipse(1.75)",
+  "--tone-corner-smoothing": "0.65",
 } as const;
 
 export function resolveAccentInput(raw?: string): {

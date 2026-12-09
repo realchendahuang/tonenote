@@ -968,12 +968,12 @@ export function extractNativeTokenModel(
     parseEmVar(pickNativeVar(lightMap, `--tone-${suffix}`, `--dh-${suffix}`), lightMap, fallback);
 
   const parentDefault = pickPx("parent-radius", 16);
-  const parentPad = pickPx("parent-pad", 8);
+  const parentPad = pickPx("parent-pad", 6);
   const radii = {
     sm: pickPx("radius-sm", 6),
-    md: pickPx("radius-md", 8),
-    lg: pickPx("radius-lg", 12),
-    xl: pickPx("radius-xl", 16),
+    md: pickPx("radius-md", 10),
+    lg: pickPx("radius-lg", 16),
+    xl: pickPx("radius-xl", 22),
     pill: pickPx("radius-pill", 9999),
     parentDefault,
     parentPad,

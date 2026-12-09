@@ -87,7 +87,7 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
     },
     {
       label: isZh ? "圆角骨架" : "Corner Geometry",
-      value: "Apple G² · 6 / 8 / 12 / 16",
+      value: "Apple G² · 6 / 10 / 16 / 22",
     },
     {
       label: isZh ? "排版基线" : "Type Baseline",

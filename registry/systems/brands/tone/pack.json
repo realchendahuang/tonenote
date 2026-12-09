@@ -52,12 +52,12 @@
   "signatureTraits": {
     "zh": [
       "90/9/1 色彩克制（Radix Sand × Flexoki 600/400）：暖中性基底配合 6 套开源人工校准双套色阶与任意自定义 HEX OKLCH 推导，全链路通过亮暗 WCAG 2.1 AA",
-      "Apple G² 连续圆角与光影材质：全站默认 superellipse(1.68) 连续曲率与同心圆角公式，亮色 Shadow-Border 轮廓阴影配暗色 1px 顶部高光边，纯 CSS 玻璃仅用于浮层",
+      "Apple G² 连续圆角与光影材质：全站默认 superellipse(1.75) 连续曲率与同心圆角公式，亮色 Shadow-Border 轮廓阴影配暗色 1px 顶部高光边，纯 CSS 玻璃仅用于浮层",
       "现代双语无衬线与微触感工程：Geist + Tone CJK Sans（100% 比例、400/500/600 字重、15px 正文）、按钮 Loading 锁宽防抖、双层键盘焦点环、81 个独立原子 UI 与多端原生桥接"
     ],
     "en": [
       "90/9/1 color restraint (Radix Sand × Flexoki 600/400): warm-neutral canvas paired with 6 calibrated open-source ink accents plus WCAG-verified OKLCH custom HEX derivation",
-      "Apple G² continuous corners & tactile materiality: default superellipse(1.68) with concentric radii, light Shadow-Borders, dark 1px top specular catchlights, and overlay-only pure CSS glass",
+      "Apple G² continuous corners & tactile materiality: default superellipse(1.75) with concentric radii, light Shadow-Borders, dark 1px top specular catchlights, and overlay-only pure CSS glass",
       "Modern bilingual sans & micro-interaction craft: Geist + Tone CJK Sans (100% scale, 400/500/600 weights, 15px body), width-locked loading buttons, double-ring keyboard focus, 81 atomic primitives, and native bridges"
     ]
   },

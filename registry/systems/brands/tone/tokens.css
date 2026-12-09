@@ -273,16 +273,16 @@
 
   /* 10. Locked Apple Continuous (G² Squircle) & 5-Step Concentric Radius Ladder */
   --tone-radius-sm: 6px;
-  --tone-radius-md: 8px;
-  --tone-radius-lg: 12px;
-  --tone-radius-xl: 16px;
+  --tone-radius-md: 10px;
+  --tone-radius-lg: 16px;
+  --tone-radius-xl: 22px;
   --tone-radius-pill: 9999px;
-  --tone-corner-shape: superellipse(1.68);
-  --tone-corner-smoothing: 0.6;
-  --tone-parent-radius: var(--tone-radius-xl);
-  --tone-parent-pad: 8px;
+  --tone-corner-shape: superellipse(1.75);
+  --tone-corner-smoothing: 0.65;
+  --tone-parent-radius: var(--tone-radius-lg);
+  --tone-parent-pad: 6px;
   --tone-radius-concentric: max(
-    calc(var(--tone-parent-radius, var(--tone-radius-lg)) - var(--tone-parent-pad, 4px)),
+    calc(var(--tone-parent-radius, var(--tone-radius-lg)) - var(--tone-parent-pad, 6px)),
     2px
   );
 
@@ -3997,11 +3997,11 @@ html::-webkit-scrollbar-thumb:hover {
       .rounded-2xl,
       .rounded-3xl
     ) {
-    corner-shape: var(--tone-corner-shape, superellipse(1.68));
+    corner-shape: var(--tone-corner-shape, superellipse(1.75));
   }
 
   .tone-corner-apple {
-    corner-shape: superellipse(1.68) !important;
+    corner-shape: superellipse(1.75) !important;
   }
 
   .tone-corner-squircle {

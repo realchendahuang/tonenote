@@ -1,6 +1,6 @@
 # Tone UI (`tone`, v12.0)
 
-**Brand House Design System** built on proven open-source foundations: **Radix Colors `Sand` 12-step warm-neutral surfaces + Flexoki 600/400 ink-calibrated accents (90/9/1 restraint) + Modern Bilingual Sans (`Geist Variable` + `Tone CJK Sans`, 400/500/600 weights, 15px body) + Apple G² Continuous Squircle (`corner-shape: superellipse(1.68)`) & Concentric Radii + Shadow-Border & Dark 1px Specular Rim + Pure CSS Refined Floating Glass**. Zero WebGL2 snapshots, zero Radix UI dependency, zero Songti/Cal Sans, zero redundant explanatory copy.
+**Brand House Design System** built on proven open-source foundations: **Radix Colors `Sand` 12-step warm-neutral surfaces + Flexoki 600/400 ink-calibrated accents (90/9/1 restraint) + Modern Bilingual Sans (`Geist Variable` + `Tone CJK Sans`, 400/500/600 weights, 15px body) + Apple G² Continuous Squircle (`corner-shape: superellipse(1.75)`) & Concentric Radii + Shadow-Border & Dark 1px Specular Rim + Pure CSS Refined Floating Glass**. Zero WebGL2 snapshots, zero Radix UI dependency, zero Songti/Cal Sans, zero redundant explanatory copy.
 
 > **Charter**: **简约不简单，克制不放肆** — Plain warm-neutral panels for layouts; pure CSS glass strictly for floating overlays; 90% neutral ground, 9% monochrome hierarchy, max 1% Flexoki brand accent; zero explanatory filler subtitles.
 
