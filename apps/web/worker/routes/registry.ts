@@ -92,9 +92,17 @@ registryRouter.get("/tone/theme.json", (c) => {
   const origin = resolveAllowedOrigin(url);
 
   const rawAccent = c.req.query("accent")?.trim() || "terracotta";
-  const derived = deriveToneOklchTheme({ accent: rawAccent });
+  const rawCanvas = c.req.query("canvas")?.trim().toLowerCase();
+  const canvas =
+    rawCanvas === "sand" ||
+    rawCanvas === "neutral" ||
+    rawCanvas === "slate" ||
+    rawCanvas === "paper"
+      ? rawCanvas
+      : "sand";
+  const derived = deriveToneOklchTheme({ accent: rawAccent, canvas });
 
-  const etag = buildEtag(`r-tone-theme-${derived.accentHex}-${origin}`);
+  const etag = buildEtag(`r-tone-theme-${derived.accentHex}-${derived.canvasId}-${origin}`);
   const notMod = checkNotModified(c, etag, PACK_CACHE_CONTROL);
   if (notMod) return notMod;
 
@@ -102,52 +110,52 @@ registryRouter.get("/tone/theme.json", (c) => {
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
     name: "tone-theme",
     type: "registry:style",
-    title: `Tone UI OKLCH Theme (${derived.presetId ?? derived.accentHex})`,
-    description: `Dynamic Tone UI OKLCH accent override over fixed Radix Sand neutral ground and locked Apple G² continuous corners (WCAG 2.1 AA verified light & dark): accent=${derived.accentHex}.`,
+    title: `Tone UI OKLCH Theme (${derived.presetId ?? derived.accentHex} · ${derived.canvasId})`,
+    description: `Dynamic Tone UI OKLCH theme override with ${derived.canvasId} neutral ground, family-harmonized semantics, and locked Apple G² corners (WCAG 2.1 + APCA verified): accent=${derived.accentHex}.`,
     dependencies: [],
     registryDependencies: [`${origin}/r/tone/base.json`],
     cssVars: {
       light: {
         background: derived.lightVars["--tone-bg"],
-        foreground: "#1a1a17",
+        foreground: derived.lightVars["--tone-ink"],
         card: derived.lightVars["--tone-bg-surface"],
-        "card-foreground": "#1a1a17",
+        "card-foreground": derived.lightVars["--tone-ink"],
         popover: derived.lightVars["--tone-bg-surface"],
-        "popover-foreground": "#1a1a17",
-        primary: "#1a1a17",
-        "primary-foreground": "#fdfdfc",
+        "popover-foreground": derived.lightVars["--tone-ink"],
+        primary: derived.lightVars["--tone-primary"],
+        "primary-foreground": derived.lightVars["--tone-ink-on-primary"],
         secondary: derived.lightVars["--tone-bg-subtle"],
-        "secondary-foreground": "#1a1a17",
+        "secondary-foreground": derived.lightVars["--tone-ink"],
         muted: derived.lightVars["--tone-bg-subtle"],
-        "muted-foreground": "#65645f",
+        "muted-foreground": derived.lightVars["--tone-ink-muted"],
         accent: derived.lightVars["--tone-accent"],
         "accent-foreground": derived.lightVars["--tone-ink-on-accent"],
-        destructive: "#e5484d",
+        destructive: derived.lightVars["--tone-danger"],
         "destructive-foreground": "#ffffff",
-        border: "#e3e3e0",
-        input: "#d8d8d3",
+        border: derived.lightVars["--tone-border"],
+        input: derived.lightVars["--tone-border-strong"],
         ring: derived.lightVars["--tone-ring"],
         radius: derived.lightVars["--tone-radius-md"],
       },
       dark: {
         background: derived.darkVars["--tone-bg"],
-        foreground: "#f0f0ec",
+        foreground: derived.darkVars["--tone-ink"],
         card: derived.darkVars["--tone-bg-surface"],
-        "card-foreground": "#f0f0ec",
+        "card-foreground": derived.darkVars["--tone-ink"],
         popover: derived.darkVars["--tone-bg-elevated"],
-        "popover-foreground": "#f0f0ec",
-        primary: "#f0f0ec",
-        "primary-foreground": "#111110",
-        secondary: "#222220",
-        "secondary-foreground": "#f0f0ec",
-        muted: "#222220",
-        "muted-foreground": "#a8a69e",
+        "popover-foreground": derived.darkVars["--tone-ink"],
+        primary: derived.darkVars["--tone-primary"],
+        "primary-foreground": derived.darkVars["--tone-ink-on-primary"],
+        secondary: derived.darkVars["--tone-bg-stage"],
+        "secondary-foreground": derived.darkVars["--tone-ink"],
+        muted: derived.darkVars["--tone-bg-stage"],
+        "muted-foreground": derived.darkVars["--tone-ink-muted"],
         accent: derived.darkVars["--tone-accent"],
         "accent-foreground": derived.darkVars["--tone-ink-on-accent"],
-        destructive: "#dc6054",
-        "destructive-foreground": "#111110",
-        border: "#2e2d2a",
-        input: "#3e3d39",
+        destructive: derived.darkVars["--tone-danger"],
+        "destructive-foreground": "#ffffff",
+        border: derived.darkVars["--tone-border"],
+        input: derived.darkVars["--tone-border-strong"],
         ring: derived.darkVars["--tone-ring"],
       },
     },
@@ -159,13 +167,17 @@ registryRouter.get("/tone/theme.json", (c) => {
         content: `${derived.css}\n`,
       },
     ],
-    docs: 'Import "./styles/tone-theme-override.css" right after "./styles/tone-tokens.css". Supports curated presets (?accent=terracotta|obsidian|cobalt|forest|indigo|crimson) or any custom HEX (?accent=%23e54d2e).',
+    docs: 'Import "./styles/tone-theme-override.css" right after "./styles/tone-tokens.css". Supports 82 curated presets (?accent=...) across 6 systems, 4 canvas grounds (?canvas=sand|neutral|slate|paper), or any custom HEX (?accent=%23e54d2e).',
     meta: {
       version: TONE_UI_VERSION,
       slug: "tone",
       accentHex: derived.accentHex,
+      canvasId: derived.canvasId,
+      familyId: derived.familyId,
       presetId: derived.presetId,
+      semanticCollision: derived.semanticCollision,
       wcag: derived.wcag,
+      apca: derived.apca,
     },
   };
 

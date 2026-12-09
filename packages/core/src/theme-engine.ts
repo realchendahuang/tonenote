@@ -1663,28 +1663,100 @@ const FAMILY_SEMANTIC_STATUS: Record<
   }
 > = {
   radix: {
-    light: { success: "#29a383", warning: "#ffc53d", danger: "#e5484d", info: "#0090ff", ai: "#5b5bd6" },
-    dark: { success: "#29a383", warning: "#ffc53d", danger: "#e5484d", info: "#0090ff", ai: "#5b5bd6" },
+    light: {
+      success: "#29a383",
+      warning: "#ffc53d",
+      danger: "#e5484d",
+      info: "#0090ff",
+      ai: "#5b5bd6",
+    },
+    dark: {
+      success: "#29a383",
+      warning: "#ffc53d",
+      danger: "#e5484d",
+      info: "#0090ff",
+      ai: "#5b5bd6",
+    },
   },
   apple: {
-    light: { success: "#34c759", warning: "#ff9500", danger: "#ff3b30", info: "#007aff", ai: "#af52de" },
-    dark: { success: "#30d158", warning: "#ff9f0a", danger: "#ff453a", info: "#0a84ff", ai: "#bf5af2" },
+    light: {
+      success: "#34c759",
+      warning: "#ff9500",
+      danger: "#ff3b30",
+      info: "#007aff",
+      ai: "#af52de",
+    },
+    dark: {
+      success: "#30d158",
+      warning: "#ff9f0a",
+      danger: "#ff453a",
+      info: "#0a84ff",
+      ai: "#bf5af2",
+    },
   },
   tailwind: {
-    light: { success: "#059669", warning: "#d97706", danger: "#dc2626", info: "#2563eb", ai: "#7c3aed" },
-    dark: { success: "#10b981", warning: "#f59e0b", danger: "#ef4444", info: "#3b82f6", ai: "#8b5cf6" },
+    light: {
+      success: "#059669",
+      warning: "#d97706",
+      danger: "#dc2626",
+      info: "#2563eb",
+      ai: "#7c3aed",
+    },
+    dark: {
+      success: "#10b981",
+      warning: "#f59e0b",
+      danger: "#ef4444",
+      info: "#3b82f6",
+      ai: "#8b5cf6",
+    },
   },
   "open-color": {
-    light: { success: "#12b886", warning: "#fab005", danger: "#fa5252", info: "#228be6", ai: "#7950f2" },
-    dark: { success: "#20c997", warning: "#fcc419", danger: "#ff6b6b", info: "#339af0", ai: "#845ef7" },
+    light: {
+      success: "#12b886",
+      warning: "#fab005",
+      danger: "#fa5252",
+      info: "#228be6",
+      ai: "#7950f2",
+    },
+    dark: {
+      success: "#20c997",
+      warning: "#fcc419",
+      danger: "#ff6b6b",
+      info: "#339af0",
+      ai: "#845ef7",
+    },
   },
   geist: {
-    light: { success: "#299764", warning: "#a35200", danger: "#e5484d", info: "#0070f3", ai: "#7928ca" },
-    dark: { success: "#46a758", warning: "#f5a623", danger: "#f75f5f", info: "#3291ff", ai: "#8e4ec6" },
+    light: {
+      success: "#299764",
+      warning: "#a35200",
+      danger: "#e5484d",
+      info: "#0070f3",
+      ai: "#7928ca",
+    },
+    dark: {
+      success: "#46a758",
+      warning: "#f5a623",
+      danger: "#f75f5f",
+      info: "#3291ff",
+      ai: "#8e4ec6",
+    },
   },
   primer: {
-    light: { success: "#1a7f37", warning: "#9a6700", danger: "#cf222e", info: "#0969da", ai: "#8250df" },
-    dark: { success: "#2ea043", warning: "#d29922", danger: "#da3633", info: "#2f81f7", ai: "#8957e5" },
+    light: {
+      success: "#1a7f37",
+      warning: "#9a6700",
+      danger: "#cf222e",
+      info: "#0969da",
+      ai: "#8250df",
+    },
+    dark: {
+      success: "#2ea043",
+      warning: "#d29922",
+      danger: "#da3633",
+      info: "#2f81f7",
+      ai: "#8957e5",
+    },
   },
 };
 

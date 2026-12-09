@@ -10,6 +10,7 @@ import {
   type TonePaletteFamilyId,
 } from "@tonenote/core";
 import {
+  AlertTriangle,
   Check,
   Copy,
   Dices,
@@ -203,7 +204,23 @@ export function GlobalThemeStudio() {
     [derivedTheme, hoveredPreset, themeConfig.canvas]
   );
   const displayInkWcag = isDark ? displayDerived.wcag.darkInk : displayDerived.wcag.lightInk;
+  const displayInkLc = isDark ? displayDerived.apca.darkInkLc : displayDerived.apca.lightInkLc;
   const displayVars = isDark ? displayDerived.darkVars : displayDerived.lightVars;
+  const collisionRole = displayDerived.semanticCollision;
+  const collisionHint =
+    collisionRole === "danger"
+      ? isZh
+        ? "品牌色与报错红相近，表单校验建议配合图标双编码"
+        : "Near danger red — pair error states with icons"
+      : collisionRole === "success"
+        ? isZh
+          ? "品牌色与成功绿相近，状态提示建议配合图标区分"
+          : "Near success green — distinguish states with icons"
+        : collisionRole === "warning"
+          ? isZh
+            ? "品牌色与警示黄相近，高风险提示建议增强边框对比"
+            : "Near warning amber — reinforce warning contrast"
+          : null;
 
   const handleHexChange = (raw: string) => {
     setCustomHex(raw);
@@ -234,6 +251,7 @@ export function GlobalThemeStudio() {
     } else if (kind === "cli") {
       const params = new URLSearchParams();
       if (themeConfig.accent !== "terracotta") params.set("accent", themeConfig.accent);
+      if (themeConfig.canvas !== "sand") params.set("canvas", themeConfig.canvas);
       const qs = params.toString();
       text = `npx shadcn@latest add "${TONE_BRAND_HOUSE.siteUrl}/r/tone/theme.json${qs ? `?${qs}` : ""}"`;
     } else if (typeof window !== "undefined") {
@@ -511,9 +529,21 @@ export function GlobalThemeStudio() {
                   <span className="truncate text-[11px] text-[var(--tone-ink-faint)]">
                     {displayPreset ? displayPreset.source : "OKLCH"}
                   </span>
+                  {collisionHint ? (
+                    <span
+                      title={collisionHint}
+                      aria-label={collisionHint}
+                      className="inline-flex shrink-0 items-center text-[var(--tone-warning-ink)]"
+                    >
+                      <AlertTriangle className="size-3" />
+                    </span>
+                  ) : null}
                 </div>
-                <span className="tone-tabular shrink-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent-soft)] px-1.5 py-0.5 font-mono text-[10.5px] font-medium text-[var(--tone-accent-ink)]">
-                  {displayInkWcag.grade} {displayInkWcag.formatted}
+                <span
+                  title={`WCAG 2.1 ${displayInkWcag.grade} ${displayInkWcag.formatted} · APCA-W3 Lc ${displayInkLc}`}
+                  className="tone-tabular shrink-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent-soft)] px-1.5 py-0.5 font-mono text-[10.5px] font-medium text-[var(--tone-accent-ink)]"
+                >
+                  {displayInkWcag.grade} {displayInkWcag.ratio.toFixed(1)} · Lc {displayInkLc}
                 </span>
               </div>
             </div>

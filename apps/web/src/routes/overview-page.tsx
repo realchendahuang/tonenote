@@ -92,11 +92,14 @@ export function OverviewPage() {
     if (themeConfig.accent !== TONE_BRAND_HOUSE.defaultAccent) {
       params.set("accent", themeConfig.accent);
     }
+    if (themeConfig.canvas !== "sand") {
+      params.set("canvas", themeConfig.canvas);
+    }
     const qs = params.toString();
     return qs
       ? `${TONE_BRAND_HOUSE.siteUrl}/r/tone/theme.json?${qs}`
       : `${TONE_BRAND_HOUSE.siteUrl}/r/tone/theme.json`;
-  }, [themeConfig.accent]);
+  }, [themeConfig.accent, themeConfig.canvas]);
 
   return (
     <main>

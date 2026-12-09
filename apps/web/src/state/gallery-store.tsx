@@ -104,6 +104,13 @@ const THEME_MANAGED_VARS = [
   "--tone-bg-elevated",
   "--tone-border",
   "--tone-border-strong",
+  "--tone-ink",
+  "--tone-ink-secondary",
+  "--tone-ink-muted",
+  "--tone-ink-faint",
+  "--tone-primary",
+  "--tone-primary-hover",
+  "--tone-ink-on-primary",
   "--tone-accent",
   "--tone-accent-solid",
   "--tone-accent-solid-hover",
@@ -117,8 +124,21 @@ const THEME_MANAGED_VARS = [
   "--tone-bg-selected",
   "--tone-ring",
   "--tone-selection-bg",
+  "--tone-success",
+  "--tone-success-solid",
+  "--tone-warning",
+  "--tone-warning-solid",
+  "--tone-danger",
+  "--tone-danger-solid",
+  "--tone-info",
+  "--tone-info-solid",
+  "--tone-ai",
+  "--tone-ai-solid",
   "--tone-chart-4",
   "--site-bg",
+  "--site-fg",
+  "--site-muted-fg",
+  "--site-faint",
   "--site-stage",
   "--site-muted",
   "--site-surface",
@@ -150,6 +170,9 @@ function applyThemeToDocument(
     }
   }
   root.style.setProperty("--site-bg", activeVars["--tone-bg"]);
+  root.style.setProperty("--site-fg", activeVars["--tone-ink"]);
+  root.style.setProperty("--site-muted-fg", activeVars["--tone-ink-muted"]);
+  root.style.setProperty("--site-faint", activeVars["--tone-ink-faint"]);
   root.style.setProperty("--site-stage", activeVars["--tone-bg-stage"]);
   root.style.setProperty("--site-muted", activeVars["--tone-bg-stage"]);
   root.style.setProperty("--site-surface", activeVars["--tone-bg-surface"]);

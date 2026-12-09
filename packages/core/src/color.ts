@@ -325,6 +325,14 @@ export function pickReadableForeground(
   return lightRatio >= darkRatio ? normalizeColorOutput(lightInk) : normalizeColorOutput(darkInk);
 }
 
+function apcaRelativeY(c: { r: number; g: number; b: number }): number {
+  const r = Math.pow(c.r / 255, 2.4);
+  const g = Math.pow(c.g / 255, 2.4);
+  const b = Math.pow(c.b / 255, 2.4);
+  const y = 0.2126729 * r + 0.7151522 * g + 0.072175 * b;
+  return y > 0.022 ? y : y + Math.pow(0.022 - y, Math.SQRT2);
+}
+
 /**
  * Computes perceptual lightness contrast |Lc| via APCA-W3 (0.0.98G-4g).
  * Returns rounded unsigned Lc in [0, 108] (e.g. >= 45 large UI, >= 60 body, >= 75 fluent).
@@ -334,16 +342,8 @@ export function computeApcaLc(foreground: string, background: string): number {
   const bg = parseColor(background);
   if (!fg || !bg) return 0;
 
-  const toY = (c: { r: number; g: number; b: number }) => {
-    const r = Math.pow(c.r / 255, 2.4);
-    const g = Math.pow(c.g / 255, 2.4);
-    const b = Math.pow(c.b / 255, 2.4);
-    const y = 0.2126729 * r + 0.7151522 * g + 0.072175 * b;
-    return y > 0.022 ? y : y + Math.pow(0.022 - y, 1.414);
-  };
-
-  const txtY = toY(fg);
-  const bgY = toY(bg);
+  const txtY = apcaRelativeY(fg);
+  const bgY = apcaRelativeY(bg);
   if (Math.abs(bgY - txtY) < 0.0005) return 0;
 
   let sapc: number;

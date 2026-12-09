@@ -47,8 +47,17 @@ describe("Tone UI OKLCH Theme Engine", () => {
       const themed = deriveToneOklchTheme({ accent: "cobalt", canvas: canvas.id });
       expect(themed.canvasId).toBe(canvas.id);
       expect(themed.lightVars["--tone-bg"]).toBe(canvas.light.bg);
+      expect(themed.lightVars["--tone-ink"]).toBe(canvas.light.ink);
       expect(themed.darkVars["--tone-bg"]).toBe(canvas.dark.bg);
+      expect(themed.darkVars["--tone-ink"]).toBe(canvas.dark.ink);
+      expect(themed.apca.lightInkLc).toBeGreaterThanOrEqual(55);
+      expect(themed.apca.darkInkLc).toBeGreaterThanOrEqual(55);
     }
+    expect(deriveToneOklchTheme({ accent: "apple-red" }).semanticCollision).toBe("danger");
+    expect(deriveToneOklchTheme({ accent: "apple-blue" }).lightVars["--tone-danger"]).toBe(
+      "#ff3b30"
+    );
+    expect(deriveToneOklchTheme({ accent: "cobalt" }).semanticCollision).toBeNull();
   });
 
   it("derives WCAG-compliant light & dark tokens from arbitrary custom HEX inputs (even bright yellow)", () => {
