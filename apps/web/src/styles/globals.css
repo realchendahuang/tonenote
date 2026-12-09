@@ -393,10 +393,11 @@ details > summary::-webkit-details-marker {
 }
 
 @layer components {
-  .tone-focus:focus-visible {
-    outline: 2px solid var(--site-ring);
-    outline-offset: 2px;
-    box-shadow: none;
+  /* Smooth atomic View Transition cross-fade for Light/Dark switching (zero element color-tearing) */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 180ms;
+    animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
   }
 
   .tone-sleeve-card {

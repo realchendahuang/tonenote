@@ -157,7 +157,7 @@ export function TonePopover({
                         {showClose && (
                           <BasePopover.Close
                             aria-label={isZh ? "关闭浮窗" : "Close popover"}
-                            className="tone-focus tone-touch-target inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                            className="tone-focus tone-touch-target inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                           >
                             <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                           </BasePopover.Close>

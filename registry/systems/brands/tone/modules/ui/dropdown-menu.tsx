@@ -93,7 +93,7 @@ export function renderToneMobileMenuSheetItems(
                   : "border-[var(--tone-border-strong)]"
               )}
             >
-              {item.checked && <Check size={11} strokeWidth={2.2} absoluteStrokeWidth />}
+              {item.checked && <Check size={11} strokeWidth={1.75} absoluteStrokeWidth />}
             </span>
           </button>
         );
@@ -126,7 +126,7 @@ export function renderToneMobileMenuSheetItems(
                     <span className="truncate">{opt.label}</span>
                   </span>
                   {selected && (
-                    <Check size={15} strokeWidth={2.2} absoluteStrokeWidth className="shrink-0 text-[var(--tone-ink)]" />
+                    <Check size={15} strokeWidth={1.5} absoluteStrokeWidth className="shrink-0 text-[var(--tone-ink)]" />
                   )}
                 </button>
               );
@@ -238,7 +238,7 @@ export function renderToneBaseMenuItems(
           <span className="flex min-w-0 items-center gap-2">
             <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]">
               <Menu.CheckboxItemIndicator className="inline-flex items-center justify-center">
-                <Check size={11} strokeWidth={2.2} absoluteStrokeWidth />
+                <Check size={11} strokeWidth={1.75} absoluteStrokeWidth />
               </Menu.CheckboxItemIndicator>
             </span>
             {item.icon && <span className="shrink-0 opacity-75">{item.icon}</span>}

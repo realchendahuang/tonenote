@@ -22,15 +22,14 @@ export type ToneDialogSurface = "glass" | "solid";
 export type ToneDialogActionTone = "default" | "primary" | "destructive";
 
 export interface ToneDialogActionProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  /** iOS 26 sculptural dialog action fill (`"default"` soft neutral, `"primary"` sky-blue `#0088ff`, `"destructive"` crimson ink). */
+  /** Semantic dialog action fill (`"default"` secondary surface, `"primary"` brand accent, `"destructive"` soft danger ink). */
   tone?: ToneDialogActionTone;
   loading?: boolean;
 }
 
 /**
- * Sculptural iOS 26 dialog action pill (`h-12 rounded-full`, `data-tone-glass-pick=""`) designed
- * to sit directly inside `ToneDialog` / `ToneDialogFooter` without double-nested glass layers.
- * Pressing illuminates the enclosing dialog's WebGL2 Liquid Glass surface (`GLOW.select`).
+ * Semantic dialog action button designed to sit cleanly inside `ToneDialog` / `ToneDialogFooter`
+ * using the locked Apple G² radius and tactile bevel materiality.
  */
 export const ToneDialogAction = React.forwardRef<HTMLButtonElement, ToneDialogActionProps>(
   function ToneDialogAction(
@@ -50,11 +49,11 @@ export const ToneDialogAction = React.forwardRef<HTMLButtonElement, ToneDialogAc
     const isDisabled = disabled || loading;
     const toneClass: Record<ToneDialogActionTone, string> = {
       default:
-        "bg-black/[0.08] text-[var(--tone-ink)] hover:bg-black/[0.12] active:bg-black/[0.16] dark:bg-white/[0.12] dark:hover:bg-white/[0.16] dark:active:bg-white/[0.2]",
+        "border border-[var(--tone-border-control)] bg-[var(--tone-secondary)] text-[var(--tone-ink-on-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-secondary-hover)]",
       primary:
-        "bg-[#0088ff] text-white hover:bg-[#0077e6] active:bg-[#0068cc]",
+        "tone-bevel-cta border border-transparent bg-[var(--tone-accent-solid)] text-[var(--tone-ink-on-accent)] shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-accent-solid-hover)] active:bg-[var(--tone-accent-active)] active:shadow-[var(--tone-bevel-pressed)]",
       destructive:
-        "bg-black/[0.08] text-[#ff383c] hover:bg-black/[0.12] active:bg-black/[0.16] dark:bg-white/[0.12] dark:text-[#ff453a] dark:hover:bg-white/[0.16]",
+        "border border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)] text-[var(--tone-danger-ink)] hover:brightness-[0.97]",
     };
 
     return (
@@ -75,23 +74,34 @@ export const ToneDialogAction = React.forwardRef<HTMLButtonElement, ToneDialogAc
         }}
         style={{ fontFamily: "var(--tone-font-sans)", ...style }}
         className={toneCn(
-          "tone-pressable tone-focus inline-flex h-12 min-w-[96px] flex-1 items-center justify-center gap-2 rounded-full px-5 text-[length:var(--tone-text-base)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] select-none sm:flex-initial",
+          "tone-pressable tone-focus relative inline-flex h-10 min-w-[92px] flex-1 items-center justify-center gap-2 rounded-[var(--tone-radius-md)] px-4 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow,transform] duration-[var(--tone-dur-micro)] select-none sm:flex-initial",
           toneClass[tone],
           isDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
           className
         )}
         {...rest}
       >
+        <span
+          className={toneCn(
+            "inline-flex items-center justify-center gap-2",
+            loading && "invisible"
+          )}
+        >
+          {children}
+        </span>
         {loading && (
-          <Loader2
-            size={15}
-            strokeWidth={1.75}
-            absoluteStrokeWidth
-            className="tone-spinner shrink-0"
+          <span
             aria-hidden="true"
-          />
+            className="pointer-events-none absolute inset-0 flex items-center justify-center"
+          >
+            <Loader2
+              size={14}
+              strokeWidth={1.5}
+              absoluteStrokeWidth
+              className="tone-spinner shrink-0"
+            />
+          </span>
         )}
-        {children}
       </button>
     );
   }

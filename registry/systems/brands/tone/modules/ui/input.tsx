@@ -213,7 +213,7 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
             ...style,
           }}
           className={toneCn(
-            "tone-focus relative z-10 w-full min-w-0 rounded-[var(--tone-radius-md)] border text-[16px] text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)]",
+            "tone-input-focus relative z-10 w-full min-w-0 rounded-[var(--tone-radius-md)] border text-[16px] text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] outline-none",
             "placeholder:text-[var(--tone-ink-faint)] disabled:cursor-not-allowed disabled:opacity-50",
             size === "sm"
               ? "h-[var(--tone-control-h-sm)] sm:text-[length:var(--tone-text-sm)]"
@@ -224,16 +224,16 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
               ? "border-transparent bg-transparent shadow-none"
               : surface === "ghost"
                 ? hasError
-                  ? "border-[var(--tone-danger)] bg-transparent shadow-none"
-                  : "border-transparent bg-transparent shadow-none hover:bg-[var(--tone-bg-hover)] focus:border-[var(--tone-control-accent,#3291ff)] focus:bg-[var(--tone-bg-surface)]"
+                  ? "border-[var(--tone-danger)] bg-transparent shadow-none focus:shadow-[var(--tone-shadow-danger-focus)]"
+                  : "border-transparent bg-transparent shadow-none hover:bg-[var(--tone-bg-hover)] focus:border-[var(--tone-control-accent)] focus:bg-[var(--tone-bg-surface)] focus:shadow-[var(--tone-shadow-input-focus)]"
                 : surface === "subtle"
                   ? hasError
-                    ? "border-[var(--tone-danger)] bg-[var(--tone-bg-subtle)]"
-                    : "border-transparent bg-[var(--tone-bg-subtle)] hover:border-[var(--tone-border)] focus:border-[var(--tone-control-accent,#3291ff)] focus:bg-[var(--tone-bg-surface)]"
+                    ? "border-[var(--tone-danger)] bg-[var(--tone-bg-subtle)] shadow-[var(--tone-input-trough)] focus:shadow-[var(--tone-shadow-danger-focus)]"
+                    : "border-transparent bg-[var(--tone-bg-subtle)] shadow-[var(--tone-input-trough)] hover:border-[var(--tone-border)] focus:border-[var(--tone-control-accent)] focus:bg-[var(--tone-bg-surface)] focus:shadow-[var(--tone-shadow-input-focus)]"
                   : hasError
-                    ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
-                    : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] hover:border-[var(--tone-border-hover)] focus:border-[var(--tone-control-accent,#3291ff)]",
-            resolvedLeading ? "pl-9" : "px-4",
+                    ? "border-[var(--tone-danger)] bg-[var(--tone-bg-input)] shadow-[var(--tone-input-trough)] focus:shadow-[var(--tone-shadow-danger-focus)]"
+                    : "border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] shadow-[var(--tone-input-trough)] hover:border-[var(--tone-border-hover)] focus:border-[var(--tone-control-accent)] focus:shadow-[var(--tone-shadow-input-focus)]",
+            resolvedLeading ? "pl-9" : "px-3.5",
             effectiveTrailingSlotCount > 0 ? fallbackPaddingRightClass : "",
             className
           )}
@@ -247,12 +247,12 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
             onClick={handleClear}
             aria-label={isZh ? "清除" : "Clear"}
             className={toneCn(
-              "tone-focus absolute top-0 right-0 z-10 inline-flex cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-muted)] transition-opacity duration-200 hover:text-[var(--tone-ink)]",
+              "tone-focus absolute top-0 right-0 z-10 inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-opacity duration-200 hover:text-[var(--tone-ink)]",
               dropSizeClass,
               canClear ? "opacity-100" : "pointer-events-none opacity-0"
             )}
           >
-            <X size={14} strokeWidth={1.6} absoluteStrokeWidth />
+            <X size={14} strokeWidth={1.5} absoluteStrokeWidth />
           </button>
         )}
         {effectiveTrailingSlotCount > 0 && (
@@ -265,7 +265,7 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
                 type="button"
                 onClick={handleClear}
                 aria-label={isZh ? "清除" : "Clear"}
-                className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
                 <X size={13} strokeWidth={1.5} absoluteStrokeWidth />
               </button>
@@ -283,7 +283,7 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
                       ? "显示密码"
                       : "Show password"
                 }
-                className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
                 {showPwd ? (
                   <EyeOff size={13} strokeWidth={1.5} absoluteStrokeWidth />

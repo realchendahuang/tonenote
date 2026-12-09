@@ -69,8 +69,8 @@ export const ToneButtonGroup = React.forwardRef<HTMLDivElement, ToneButtonGroupP
           data-tone-glass-host=""
           data-tone-glass-tier="lens"
           className={toneCn(
-            "relative inline-flex overflow-visible border p-1",
-            isVertical ? "flex-col items-stretch rounded-[22px]" : "flex-row items-center rounded-full",
+            "relative inline-flex overflow-visible rounded-[var(--tone-radius-lg)] border p-1",
+            isVertical ? "flex-col items-stretch" : "flex-row items-center",
             variant === "tinted"
               ? "border-transparent bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-sm)]"
               : "tone-glass-lens text-[var(--tone-ink)]",

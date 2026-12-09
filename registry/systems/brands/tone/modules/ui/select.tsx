@@ -273,7 +273,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
                           <Check
                             size={16}
                             className="shrink-0 text-[var(--tone-ink)]"
-                            strokeWidth={2}
+                            strokeWidth={1.5}
                             absoluteStrokeWidth
                           />
                         )}
@@ -381,7 +381,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
                                     </span>
                                   </span>
                                   <BaseSelect.ItemIndicator className="inline-flex shrink-0 text-[var(--tone-ink)]">
-                                    <Check size={13} strokeWidth={2} />
+                                    <Check size={14} strokeWidth={1.5} absoluteStrokeWidth />
                                   </BaseSelect.ItemIndicator>
                                 </BaseSelect.Item>
                               ))}

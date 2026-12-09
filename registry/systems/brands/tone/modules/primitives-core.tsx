@@ -2671,7 +2671,7 @@ export function TonePromptComposer({
           : undefined
       }
       className={toneCn(
-        "tone-glass-vessel relative overflow-visible rounded-[28px] border p-3.5 transition-[border-color,transform] duration-[var(--tone-dur-micro)] focus-within:border-[var(--tone-border-hover)]",
+        "tone-glass-vessel relative overflow-visible rounded-[var(--tone-radius-xl)] border p-3.5 transition-[border-color,transform] duration-[var(--tone-dur-micro)] focus-within:border-[var(--tone-border-hover)]",
         className
       )}
     >

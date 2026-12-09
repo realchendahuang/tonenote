@@ -277,7 +277,7 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
       tone === "warm"
         ? `url(#${gradId})`
         : tone === "accent"
-          ? "var(--tone-control-accent,#3291ff)"
+          ? "var(--tone-control-accent)"
           : "var(--tone-primary)";
 
     const iconAlignY = arc === "bottom" ? "items-start pt-1" : "items-end pb-1";
@@ -400,7 +400,7 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
               top: `${(thumbPt.y / VB_H) * 100}%`,
               transform: `translate(-50%, -50%) rotate(${thumbPt.tangentDeg.toFixed(1)}deg)${dragging && !reduced ? " scale(1.22)" : ""}`,
             }}
-            className="tone-slider-thumb pointer-events-none absolute h-[16px] w-[26px] rounded-full bg-white shadow-[0_2px_8px_rgba(0,0,0,0.16)] dark:bg-[#eaecf0]"
+            className="tone-slider-thumb pointer-events-none absolute h-[16px] w-[26px] rounded-full bg-white shadow-[0_2px_8px_rgba(26,26,23,0.16)] dark:bg-[var(--tone-neutral-100)]"
           />
         </div>
 

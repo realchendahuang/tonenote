@@ -290,8 +290,8 @@ export function ToneTreeView({
                       : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)]"
                   )}
                 >
-                  {checkState === "checked" && <Check size={10} strokeWidth={2.2} />}
-                  {checkState === "indeterminate" && <Minus size={10} strokeWidth={2.2} />}
+                  {checkState === "checked" && <Check size={10} strokeWidth={1.75} absoluteStrokeWidth />}
+                  {checkState === "indeterminate" && <Minus size={10} strokeWidth={1.75} absoluteStrokeWidth />}
                 </span>
               )}
 

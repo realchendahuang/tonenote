@@ -266,7 +266,7 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
         className={toneCn(
           "inline-flex items-center gap-1.5",
           indicatorsPlacement === "overlay" &&
-            "tone-glass-floating relative overflow-visible rounded-full border px-2.5 py-1.5"
+            "tone-glass-floating relative overflow-visible rounded-[var(--tone-radius-md)] border px-2.5 py-1.5"
         )}
       >
         {Array.from({ length: maxIndex + 1 }, (_, idx) => {
@@ -371,7 +371,7 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
                   aria-label={isZh ? "上一张" : "Previous slide"}
                   data-tone-glass-host=""
                   data-tone-glass-surface="true"
-                  className="tone-glass-lens tone-focus relative inline-flex h-9 w-9 cursor-pointer items-center justify-center overflow-visible rounded-full border text-[var(--tone-ink)]"
+                  className="tone-glass-lens tone-focus relative inline-flex h-9 w-9 cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] border text-[var(--tone-ink)]"
                 >
                   <ChevronLeft size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </button>
@@ -392,7 +392,7 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
                   aria-label={isZh ? "下一张" : "Next slide"}
                   data-tone-glass-host=""
                   data-tone-glass-surface="true"
-                  className="tone-glass-lens tone-focus relative inline-flex h-9 w-9 cursor-pointer items-center justify-center overflow-visible rounded-full border text-[var(--tone-ink)]"
+                  className="tone-glass-lens tone-focus relative inline-flex h-9 w-9 cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] border text-[var(--tone-ink)]"
                 >
                   <ChevronRight size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </button>

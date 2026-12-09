@@ -86,28 +86,30 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
     glassCtx.isInsideFloating &&
     (resolvedVariant === "secondary" || resolvedVariant === "outline");
 
+  const isIconSize = size === "icon" || size === "icon-sm" || size === "icon-lg";
+
   const sizeClass: Record<ToneButtonSize, string> = inAttachedGroup
     ? {
-        xs: "h-[calc(var(--tone-control-h-sm)-6px)] px-2.5 text-[length:var(--tone-text-xs)] gap-1 rounded-[var(--tone-radius-sm)]",
-        sm: "h-[calc(var(--tone-control-h-sm)-4px)] px-3 text-[length:var(--tone-text-sm)] gap-1.5 rounded-[var(--tone-radius-sm)]",
-        md: "h-[calc(var(--tone-control-h-md)-4px)] px-3.5 text-[length:var(--tone-text-caption)] gap-1.5 rounded-[var(--tone-radius-sm)]",
-        lg: "h-[calc(var(--tone-control-h-lg)-4px)] px-4.5 text-[length:var(--tone-text-base)] gap-2 rounded-[var(--tone-radius-md)]",
-        icon: "h-[calc(var(--tone-control-h-md)-4px)] w-[calc(var(--tone-control-h-md)-4px)] p-0 rounded-[var(--tone-radius-sm)]",
+        xs: "h-[calc(var(--tone-control-h-sm)-6px)] px-2.5 text-[length:var(--tone-text-xs)] gap-1 rounded-[var(--tone-radius-sm)] [&_svg]:size-3",
+        sm: "h-[calc(var(--tone-control-h-sm)-4px)] px-3 text-[length:var(--tone-text-sm)] gap-1.5 rounded-[var(--tone-radius-sm)] [&_svg]:size-3.5",
+        md: "h-[calc(var(--tone-control-h-md)-4px)] px-3.5 text-[length:var(--tone-text-caption)] gap-1.5 rounded-[var(--tone-radius-sm)] [&_svg]:size-[15px]",
+        lg: "h-[calc(var(--tone-control-h-lg)-4px)] px-4.5 text-[length:var(--tone-text-base)] gap-2 rounded-[var(--tone-radius-md)] [&_svg]:size-[18px]",
+        icon: "h-[calc(var(--tone-control-h-md)-4px)] w-[calc(var(--tone-control-h-md)-4px)] p-0 rounded-[var(--tone-radius-sm)] [&_svg]:size-4",
         "icon-sm":
-          "h-[calc(var(--tone-control-h-sm)-4px)] w-[calc(var(--tone-control-h-sm)-4px)] p-0 rounded-[var(--tone-radius-sm)]",
+          "h-[calc(var(--tone-control-h-sm)-4px)] w-[calc(var(--tone-control-h-sm)-4px)] p-0 rounded-[var(--tone-radius-sm)] [&_svg]:size-3.5",
         "icon-lg":
-          "h-[calc(var(--tone-control-h-lg)-4px)] w-[calc(var(--tone-control-h-lg)-4px)] p-0 rounded-[var(--tone-radius-md)]",
+          "h-[calc(var(--tone-control-h-lg)-4px)] w-[calc(var(--tone-control-h-lg)-4px)] p-0 rounded-[var(--tone-radius-md)] [&_svg]:size-[18px]",
       }
     : {
-        xs: "h-[calc(var(--tone-control-h-sm)-4px)] px-2.5 text-[length:var(--tone-text-xs)] gap-1 rounded-[var(--tone-radius-sm)]",
-        sm: "h-[var(--tone-control-h-sm)] px-3 text-[length:var(--tone-text-sm)] gap-1.5 rounded-[var(--tone-radius-md)]",
-        md: "h-[var(--tone-control-h-md)] px-4 text-[length:var(--tone-text-caption)] gap-1.5 rounded-[var(--tone-radius-md)]",
-        lg: "h-[var(--tone-control-h-lg)] px-5 text-[length:var(--tone-text-base)] gap-2 rounded-[var(--tone-radius-lg)]",
-        icon: "h-[var(--tone-control-h-md)] w-[var(--tone-control-h-md)] p-0 rounded-[var(--tone-radius-md)]",
+        xs: "h-[calc(var(--tone-control-h-sm)-4px)] px-2.5 text-[length:var(--tone-text-xs)] gap-1 rounded-[var(--tone-radius-sm)] [&_svg]:size-3",
+        sm: "h-[var(--tone-control-h-sm)] px-3 text-[length:var(--tone-text-sm)] gap-1.5 rounded-[var(--tone-radius-md)] [&_svg]:size-3.5",
+        md: "h-[var(--tone-control-h-md)] px-4 text-[length:var(--tone-text-caption)] gap-1.5 rounded-[var(--tone-radius-md)] [&_svg]:size-[15px]",
+        lg: "h-[var(--tone-control-h-lg)] px-5 text-[length:var(--tone-text-base)] gap-2 rounded-[var(--tone-radius-lg)] [&_svg]:size-[18px]",
+        icon: "h-[var(--tone-control-h-md)] w-[var(--tone-control-h-md)] p-0 rounded-[var(--tone-radius-md)] [&_svg]:size-4",
         "icon-sm":
-          "h-[var(--tone-control-h-sm)] w-[var(--tone-control-h-sm)] p-0 rounded-[var(--tone-radius-md)]",
+          "h-[var(--tone-control-h-sm)] w-[var(--tone-control-h-sm)] p-0 rounded-[var(--tone-radius-md)] [&_svg]:size-3.5",
         "icon-lg":
-          "h-[var(--tone-control-h-lg)] w-[var(--tone-control-h-lg)] p-0 rounded-[var(--tone-radius-lg)]",
+          "h-[var(--tone-control-h-lg)] w-[var(--tone-control-h-lg)] p-0 rounded-[var(--tone-radius-lg)] [&_svg]:size-[18px]",
       };
 
   const variantClass: Record<
@@ -149,12 +151,12 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
       }
     : {
         primary:
-          "tone-pressable border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-primary-hover)] active:bg-[var(--tone-primary-active)]",
+          "tone-pressable tone-bevel-cta border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-primary-hover)] active:bg-[var(--tone-primary-active)] active:shadow-[var(--tone-bevel-pressed)]",
         accent:
-          "tone-pressable border-transparent bg-[var(--tone-accent-solid)] text-[var(--tone-ink-on-accent)] shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-accent-solid-hover)] active:bg-[var(--tone-accent-active)]",
+          "tone-pressable tone-bevel-cta border-transparent bg-[var(--tone-accent-solid)] text-[var(--tone-ink-on-accent)] shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-accent-solid-hover)] active:bg-[var(--tone-accent-active)] active:shadow-[var(--tone-bevel-pressed)]",
         secondary: isFloatingSecondary
           ? "tone-pressable border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
-          : "tone-pressable border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-subtle)]",
+          : "tone-pressable border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-subtle)] active:shadow-[var(--tone-input-trough)]",
         outline: isFloatingSecondary
           ? "tone-pressable border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
           : "tone-pressable border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
@@ -167,8 +169,8 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
         "soft-danger":
           "tone-pressable border border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)] text-[var(--tone-danger-ink)] hover:brightness-[0.97]",
         destructive:
-          "tone-pressable border-transparent bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)] shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-danger-solid-hover)]",
-        link: "bg-transparent text-[var(--tone-accent-ink)] border-transparent underline-offset-4 hover:underline px-1",
+          "tone-pressable tone-bevel-cta border-transparent bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)] shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-danger-solid-hover)] active:shadow-[var(--tone-bevel-pressed)]",
+        link: "tone-link bg-transparent text-[var(--tone-accent-ink)] border-transparent px-1",
         glass:
           "tone-glass-lens tone-pressable text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)]",
       };
@@ -189,7 +191,8 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
   };
 
   const mergedClassName = toneCn(
-    "tone-focus relative inline-flex items-center justify-center border font-medium whitespace-nowrap select-none transition-[background-color,border-color,color,box-shadow,transform] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+    "tone-focus relative inline-flex items-center justify-center border font-medium whitespace-nowrap select-none transition-[background-color,border-color,color,box-shadow,transform] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] [&_svg]:shrink-0",
+    !isIconSize && resolvedVariant !== "link" && "tone-btn-optical",
     isDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
     sizeClass[size],
     variantClass[resolvedVariant],
@@ -206,16 +209,27 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
 
   const content = (
     <>
+      <span
+        className={toneCn(
+          "tone-btn-label inline-flex items-center justify-center gap-[inherit]",
+          loading && "invisible"
+        )}
+      >
+        {renderedChildren}
+      </span>
       {loading && (
-        <Loader2
-          size={size === "xs" ? 12 : 14}
-          strokeWidth={1.5}
-          absoluteStrokeWidth
-          className="tone-spinner shrink-0"
+        <span
           aria-hidden="true"
-        />
+          className="pointer-events-none absolute inset-0 flex items-center justify-center"
+        >
+          <Loader2
+            size={size === "xs" ? 12 : size === "lg" || size === "icon-lg" ? 16 : 14}
+            strokeWidth={1.5}
+            absoluteStrokeWidth
+            className="tone-spinner shrink-0"
+          />
+        </span>
       )}
-      {renderedChildren}
     </>
   );
 

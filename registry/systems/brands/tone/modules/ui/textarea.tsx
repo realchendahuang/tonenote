@@ -83,7 +83,7 @@ export const ToneTextarea = React.forwardRef<HTMLTextAreaElement, ToneTextareaPr
         }}
         style={{ fontFamily: "var(--tone-font-sans)", ...style }}
         className={toneCn(
-          "tone-focus tone-field-autosize w-full min-w-0 resize-y rounded-[var(--tone-radius-md)] border text-[16px] leading-relaxed text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)]",
+          "tone-input-focus tone-field-autosize w-full min-w-0 resize-y rounded-[var(--tone-radius-md)] border text-[16px] leading-relaxed text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] outline-none",
           "placeholder:text-[var(--tone-ink-faint)] disabled:cursor-not-allowed disabled:opacity-50",
           size === "sm"
             ? "min-h-[68px] px-2.5 py-1.5 sm:text-[length:var(--tone-text-sm)]"
@@ -92,15 +92,15 @@ export const ToneTextarea = React.forwardRef<HTMLTextAreaElement, ToneTextareaPr
               : "min-h-[84px] px-3 py-2 sm:text-[length:var(--tone-text-caption)]",
           surface === "ghost"
             ? hasError
-              ? "border-[var(--tone-danger)] bg-transparent shadow-none"
-              : "border-transparent bg-transparent shadow-none hover:bg-[var(--tone-bg-hover)] focus:border-[var(--tone-accent)] focus:bg-[var(--tone-bg-surface)]"
+              ? "border-[var(--tone-danger)] bg-transparent shadow-none focus:shadow-[var(--tone-shadow-danger-focus)]"
+              : "border-transparent bg-transparent shadow-none hover:bg-[var(--tone-bg-hover)] focus:border-[var(--tone-accent)] focus:bg-[var(--tone-bg-surface)] focus:shadow-[var(--tone-shadow-input-focus)]"
             : surface === "subtle"
               ? hasError
-                ? "border-[var(--tone-danger)] bg-[var(--tone-bg-subtle)]"
-                : "border-transparent bg-[var(--tone-bg-subtle)] hover:border-[var(--tone-border)] focus:border-[var(--tone-accent)] focus:bg-[var(--tone-bg-surface)]"
+                ? "border-[var(--tone-danger)] bg-[var(--tone-bg-subtle)] shadow-[var(--tone-input-trough)] focus:shadow-[var(--tone-shadow-danger-focus)]"
+                : "border-transparent bg-[var(--tone-bg-subtle)] shadow-[var(--tone-input-trough)] hover:border-[var(--tone-border)] focus:border-[var(--tone-accent)] focus:bg-[var(--tone-bg-surface)] focus:shadow-[var(--tone-shadow-input-focus)]"
               : hasError
-                ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
-                : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] hover:border-[var(--tone-border-hover)] focus:border-[var(--tone-accent)]",
+                ? "border-[var(--tone-danger)] bg-[var(--tone-bg-input)] shadow-[var(--tone-input-trough)] focus:shadow-[var(--tone-shadow-danger-focus)]"
+                : "border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] shadow-[var(--tone-input-trough)] hover:border-[var(--tone-border-hover)] focus:border-[var(--tone-accent)] focus:shadow-[var(--tone-shadow-input-focus)]",
           className
         )}
       />

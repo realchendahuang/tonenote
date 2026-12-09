@@ -534,7 +534,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                                   : "border-[var(--tone-border-strong)] bg-transparent",
                               ].join(" ")}
                             >
-                              {active && <Check size={11} strokeWidth={2.2} />}
+                              {active && <Check size={11} strokeWidth={1.75} absoluteStrokeWidth />}
                             </span>
                             {opt.icon}
                             <span className="min-w-0">
@@ -707,7 +707,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                                           : "border-[var(--tone-border-strong)] bg-transparent",
                                       ].join(" ")}
                                     >
-                                      {active && <Check size={10} strokeWidth={2.2} />}
+                                      {active && <Check size={10} strokeWidth={1.75} absoluteStrokeWidth />}
                                     </span>
                                     {opt.icon}
                                     <span className="min-w-0">

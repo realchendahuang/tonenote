@@ -494,7 +494,7 @@ function ToneToastRow({
                   item.action?.onClick();
                   onDismiss(item.id);
                 }}
-                className="tone-pressable tone-focus cursor-pointer rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] transition-colors hover:bg-[var(--tone-bg-hover)]"
+                className="tone-pressable tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] transition-colors hover:bg-[var(--tone-bg-hover)]"
               >
                 {item.action.label}
               </button>
@@ -503,7 +503,7 @@ function ToneToastRow({
               type="button"
               aria-label={isZh ? "关闭通知" : "Dismiss toast"}
               onClick={() => onDismiss(item.id)}
-              className="tone-focus tone-touch-target cursor-pointer rounded-full p-0.5 text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus tone-touch-target cursor-pointer rounded-[var(--tone-radius-sm)] p-0.5 text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
             </button>

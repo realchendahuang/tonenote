@@ -169,7 +169,7 @@ function renderSplitButtonMenuItems(
           <span className="flex min-w-0 items-center gap-2">
             <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]">
               <Menu.CheckboxItemIndicator className="inline-flex items-center justify-center">
-                <Check size={11} strokeWidth={2.2} absoluteStrokeWidth />
+                <Check size={11} strokeWidth={1.75} absoluteStrokeWidth />
               </Menu.CheckboxItemIndicator>
             </span>
             {item.icon && <span className="shrink-0 opacity-75">{item.icon}</span>}
@@ -371,7 +371,7 @@ function renderSplitButtonSheetItems(
                   : "border-[var(--tone-border-strong)] bg-transparent"
               )}
             >
-              {checked && <Check size={11} strokeWidth={2.2} absoluteStrokeWidth />}
+              {checked && <Check size={11} strokeWidth={1.75} absoluteStrokeWidth />}
             </span>
             {item.icon && <span className="shrink-0 opacity-75">{item.icon}</span>}
             <span className="truncate">{item.label}</span>

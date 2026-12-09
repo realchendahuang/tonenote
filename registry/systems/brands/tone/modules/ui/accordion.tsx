@@ -82,7 +82,7 @@ export const ToneAccordion = React.forwardRef<HTMLDivElement, ToneAccordionProps
             data-tone-glass-preset={isGlass ? "card" : undefined}
             className={toneCn(
               isGlass &&
-                "tone-glass-vessel relative overflow-visible rounded-[24px] border",
+                "tone-glass-vessel relative overflow-visible rounded-[var(--tone-radius-lg)] border",
               variant === "cards" &&
                 "overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] transition-colors data-[open]:border-[var(--tone-border-strong)]"
             )}

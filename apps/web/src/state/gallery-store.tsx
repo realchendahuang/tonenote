@@ -7,6 +7,7 @@ import {
   type ToneThemeConfig,
 } from "@tonenote/core";
 import * as React from "react";
+import { flushSync } from "react-dom";
 import { buildLocalizedHref, resolveLocaleFromLocation } from "@/lib/locale-url";
 
 export type SiteColorMode = "light" | "dark";
@@ -133,6 +134,51 @@ function applyModeToDocument(mode: SiteColorMode, persist: boolean) {
   }
 }
 
+function runWithoutColorTear(apply: () => void) {
+  if (typeof document === "undefined") {
+    apply();
+    return;
+  }
+  const root = document.documentElement;
+  root.classList.add("tone-theme-switching");
+  apply();
+  // Force synchronous style recalculation so every node updates in a single frame
+  void root.offsetHeight;
+  window.requestAnimationFrame(() => {
+    window.requestAnimationFrame(() => {
+      root.classList.remove("tone-theme-switching");
+    });
+  });
+}
+
+function transitionModeCleanly(commit: () => void) {
+  if (typeof document === "undefined") {
+    commit();
+    return;
+  }
+  const doc = document as Document & {
+    startViewTransition?: (cb: () => void) => { finished?: Promise<void> };
+  };
+  const reduced =
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  if (!reduced && typeof doc.startViewTransition === "function") {
+    const root = document.documentElement;
+    root.classList.add("tone-theme-switching");
+    const vt = doc.startViewTransition(() => {
+      flushSync(commit);
+    });
+    const clear = () => root.classList.remove("tone-theme-switching");
+    if (vt?.finished && typeof vt.finished.finally === "function") {
+      void vt.finished.finally(clear);
+    } else {
+      window.requestAnimationFrame(() => window.requestAnimationFrame(clear));
+    }
+  } else {
+    runWithoutColorTear(commit);
+  }
+}
+
 interface GalleryContextValue {
   locale: Locale;
   setLocale: (locale: Locale) => void;
@@ -237,28 +283,21 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const setMode = React.useCallback((nextMode: SiteColorMode) => {
-    setHasExplicitMode(true);
-    setModeState(nextMode);
+    if (nextMode === modeRef.current) return;
+    transitionModeCleanly(() => {
+      applyModeToDocument(nextMode, true);
+      setHasExplicitMode(true);
+      setModeState(nextMode);
+    });
   }, []);
 
   const toggleMode = React.useCallback((_anchor?: HTMLElement | null) => {
     const nextMode: SiteColorMode = modeRef.current === "dark" ? "light" : "dark";
-    const commit = () => {
+    transitionModeCleanly(() => {
       applyModeToDocument(nextMode, true);
       setHasExplicitMode(true);
       setModeState(nextMode);
-    };
-    const doc = document as Document & {
-      startViewTransition?: (cb: () => void) => void;
-    };
-    const reduced =
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (!reduced && typeof doc.startViewTransition === "function") {
-      doc.startViewTransition(commit);
-    } else {
-      commit();
-    }
+    });
   }, []);
 
   const setLocale = React.useCallback(

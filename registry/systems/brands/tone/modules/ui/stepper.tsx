@@ -64,7 +64,7 @@ export function ToneStepper({
       )}
     >
       {status === "done" ? (
-        <ToneIconCheck size={12} strokeWidth={2.4} active />
+        <ToneIconCheck size={12} strokeWidth={1.75} active />
       ) : status === "error" ? (
         <AlertCircle size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
       ) : (
