@@ -138,6 +138,22 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
     });
   }
 
+  // TONE-008 (MUST, Tone UI): Ban deprecated WebGL2 liquid glass APIs & attributes removed in v12.0
+  if (
+    isTone &&
+    /\b(?:ToneLiquidLayer|ToneLiquidPopup|ToneLiquidSurface|ToneLiquidLens|ToneLiquidCheckbox|ToneLiquidSlider|ToneLiquidSwitch|toneSweepPage|toneGatherPage|toneLeanPage|tonePullPage|getToneLiquidEngine)\b|\bdata-tone-glass-(?:skip|pick|item|preset|shadow)\b/.test(
+      combined
+    )
+  ) {
+    violations.push({
+      ruleId: "TONE-008",
+      level: "MUST",
+      pattern: "deprecated-webgl2-glass",
+      message:
+        "MUST NOT use removed WebGL2 liquid-glass components or `data-tone-glass-skip/pick` attributes; use pure CSS `<ToneGlass>` (overlays only) and standard atomic components.",
+    });
+  }
+
   const mustCount = violations.filter((v) => v.level === "MUST").length;
   const shouldCount = violations.filter((v) => v.level === "SHOULD").length;
 

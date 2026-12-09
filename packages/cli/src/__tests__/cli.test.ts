@@ -345,13 +345,20 @@ function createMockFetch(config: MockFetchConfig = {}) {
 
 async function execCli(
   argv: string[],
-  options: { fetch?: typeof globalThis.fetch; cwd?: string } = {}
+  options: {
+    fetch?: typeof globalThis.fetch;
+    cwd?: string;
+    homeDir?: string;
+    cacheDir?: string;
+  } = {}
 ) {
   let stdout = "";
   let stderr = "";
   const code = await runCli(argv, {
     fetch: options.fetch,
     cwd: options.cwd,
+    homeDir: options.homeDir,
+    cacheDir: options.cacheDir,
     stdout: (chunk) => {
       stdout += chunk;
     },
@@ -1168,5 +1175,159 @@ describe("@tonenote/cli", () => {
     });
     expect(corruptStatus.code).toBe(1);
     expect(corruptStatus.stderr).toContain("Corrupted lockfile");
+  });
+
+  it("installs, ETag-syncs, and checks status for the live-synced global Tone UI Agent Skill (`tonenote skill`)", async () => {
+    const cwd = await makeTempDir();
+    const homeDir = await makeTempDir();
+    const cacheDir = path.join(homeDir, ".cache", "tone-ui");
+
+    // Pre-create detected ~/.claude and ~/.cursor roots so install auto-links them
+    await mkdir(path.join(homeDir, ".claude"), { recursive: true });
+    await mkdir(path.join(homeDir, ".cursor"), { recursive: true });
+
+    let remoteHash = "hashv1";
+    const etagFor = (suffix: string) => `"tn-${remoteHash}-${suffix}"`;
+
+    const skillMockFetch: typeof globalThis.fetch = async (input, init) => {
+      const url =
+        typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      const headers = new Headers(init?.headers);
+      const inm = headers.get("if-none-match");
+
+      const respond = (suffix: string, body: string, contentType = "text/plain; charset=utf-8") => {
+        const etag = etagFor(suffix);
+        if (inm && inm === etag) {
+          return new Response(null, { status: 304, headers: { ETag: etag } });
+        }
+        return new Response(body, {
+          status: 200,
+          headers: { "Content-Type": contentType, ETag: etag },
+        });
+      };
+
+      if (url.endsWith("/.well-known/skills/index.json")) {
+        return respond(
+          "index",
+          JSON.stringify({
+            version: "12.0.0",
+            contentHash: remoteHash,
+            skills: [{ name: "tone-ui", files: ["SKILL.md", "scripts/tone.mjs"] }],
+          }),
+          "application/json"
+        );
+      }
+      if (url.endsWith("/.well-known/skills/tone-ui/SKILL.md")) {
+        return respond(
+          "bskill",
+          `---\nname: tone-ui\n---\n# Live Skill ${remoteHash}\n`,
+          "text/markdown"
+        );
+      }
+      if (url.endsWith("/.well-known/skills/tone-ui/scripts/tone.mjs")) {
+        return respond(
+          "bscript",
+          `#!/usr/bin/env node\nconsole.log("${remoteHash}");\n`,
+          "text/javascript"
+        );
+      }
+      if (url.includes("/packs/tone/SKILL.md")) {
+        return respond("pskill", `# Tone Constitution ${remoteHash}\n`, "text/markdown");
+      }
+      if (url.endsWith("/r/tone/llms.txt")) {
+        return respond("llms", `# Tone llms ${remoteHash}\n`, "text/plain");
+      }
+      if (url.endsWith("/r/tone/manifest.json")) {
+        return respond(
+          "manifest",
+          JSON.stringify({ version: "12.0.0", contentHash: remoteHash, items: {}, components: [] }),
+          "application/json"
+        );
+      }
+      return new Response("Not Found", { status: 404 });
+    };
+
+    // 1) Status before install reports not-installed
+    const beforeStatus = await execCli(["skill", "status", "--json"], {
+      fetch: skillMockFetch,
+      cwd,
+      homeDir,
+      cacheDir,
+    });
+    expect(beforeStatus.code).toBe(0);
+    expect(JSON.parse(beforeStatus.stdout).status).toBe("not-installed");
+
+    // 2) Install globally into ~/.agents/skills/tone-ui and link ~/.claude + ~/.cursor
+    const installRes = await execCli(["skill", "install", "--global", "--json"], {
+      fetch: skillMockFetch,
+      cwd,
+      homeDir,
+      cacheDir,
+    });
+    expect(installRes.code).toBe(0);
+    const installJson = JSON.parse(installRes.stdout) as {
+      action: string;
+      contentHash: string;
+      linkedPaths: string[];
+      statuses: Record<string, string>;
+    };
+    expect(installJson.action).toBe("install");
+    expect(installJson.contentHash).toBe("hashv1");
+    expect(installJson.linkedPaths).toEqual([
+      path.join(homeDir, ".claude", "skills", "tone-ui"),
+      path.join(homeDir, ".cursor", "skills", "tone-ui"),
+    ]);
+    expect(existsSync(path.join(homeDir, ".agents", "skills", "tone-ui", "SKILL.md"))).toBe(true);
+    expect(
+      existsSync(path.join(homeDir, ".agents", "skills", "tone-ui", "scripts", "tone.mjs"))
+    ).toBe(true);
+    expect(existsSync(path.join(homeDir, ".claude", "skills", "tone-ui", "SKILL.md"))).toBe(true);
+
+    // 3) Re-sync when unchanged hits HTTP 304 on every artifact
+    const sync304 = await execCli(["skill", "sync", "--json"], {
+      fetch: skillMockFetch,
+      cwd,
+      homeDir,
+      cacheDir,
+    });
+    expect(sync304.code).toBe(0);
+    const sync304Json = JSON.parse(sync304.stdout) as {
+      statuses: Record<string, string>;
+    };
+    expect(Object.values(sync304Json.statuses).every((s) => s === "not-modified")).toBe(true);
+
+    // 4) Remote deploy updates contentHash -> status detects "outdated", sync updates seamlessly
+    remoteHash = "hashv2";
+    const outdatedRes = await execCli(["skill", "status", "--json"], {
+      fetch: skillMockFetch,
+      cwd,
+      homeDir,
+      cacheDir,
+    });
+    expect(outdatedRes.code).toBe(0);
+    expect(JSON.parse(outdatedRes.stdout)).toMatchObject({
+      status: "outdated",
+      contentHash: "hashv1",
+      remoteHash: "hashv2",
+    });
+
+    const syncUpdated = await execCli(["skill", "sync", "--json"], {
+      fetch: skillMockFetch,
+      cwd,
+      homeDir,
+      cacheDir,
+    });
+    expect(syncUpdated.code).toBe(0);
+    const syncUpdatedJson = JSON.parse(syncUpdated.stdout) as {
+      previousHash: string;
+      contentHash: string;
+      statuses: Record<string, string>;
+    };
+    expect(syncUpdatedJson.previousHash).toBe("hashv1");
+    expect(syncUpdatedJson.contentHash).toBe("hashv2");
+    expect(Object.values(syncUpdatedJson.statuses).every((s) => s === "updated")).toBe(true);
+    expect(
+      await readFile(path.join(homeDir, ".agents", "skills", "tone-ui", "SKILL.md"), "utf8")
+    ).toContain("hashv2");
   });
 });

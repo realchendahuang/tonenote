@@ -1,6 +1,7 @@
 import { Dialog } from "@base-ui/react/dialog";
-import { ToneButton, ToneSwitch } from "@registry/systems/brands/tone/primitives";
-import { Check, Code2, Copy, ExternalLink, FileText, Sparkles, X } from "lucide-react";
+import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
+import { ToneSwitch } from "@registry/systems/brands/tone/modules/ui/switch";
+import { Check, Code2, Copy, ExternalLink, FileText, Sparkles, Terminal, X } from "lucide-react";
 import * as React from "react";
 import { getGalleryCopy } from "@/lib/i18n";
 import { useGallery } from "@/state/gallery-store";
@@ -8,12 +9,15 @@ import { useGallery } from "@/state/gallery-store";
 const GITHUB_SOURCE_URL =
   "https://github.com/realchendahuang/tonenote/tree/main/registry/systems/brands/tone";
 
+type SkillInstallMethod = "curl" | "skills" | "cli";
+
 export function AiDeliveryDialog() {
   const { locale, cjkEnabled, setCjkEnabled, deliverySystemSlug, closeDelivery } = useGallery();
   const copy = getGalleryCopy(locale);
   const isZh = locale === "zh";
 
   const [copiedKey, setCopiedKey] = React.useState<string | null>(null);
+  const [installMethod, setInstallMethod] = React.useState<SkillInstallMethod>("curl");
 
   const system = deliverySystemSlug
     ? {
@@ -24,7 +28,7 @@ export function AiDeliveryDialog() {
 
   React.useEffect(() => {
     setCopiedKey(null);
-  }, [deliverySystemSlug, locale, cjkEnabled]);
+  }, [deliverySystemSlug, locale, cjkEnabled, installMethod]);
 
   if (!system) return null;
 
@@ -35,6 +39,14 @@ export function AiDeliveryDialog() {
   const skillUrl = `${origin}/packs/${slug}/SKILL.md${cjkQuery}`;
   const tokensUrl = `${origin}/packs/${slug}/tokens.css${cjkQuery}`;
   const llmsUrl = `${origin}/r/tone/llms.txt`;
+  const wellKnownUrl = `${origin}/.well-known/skills/index.json`;
+
+  const skillInstallCommands: Record<SkillInstallMethod, string> = {
+    curl: `curl -fsSL ${origin}/skill/install.sh | sh`,
+    skills: `npx skills add ${origin}`,
+    cli: `npx @tonenote/cli skill install --global${cjkEnabled ? " --cjk" : ""}`,
+  };
+  const activeInstallCommand = skillInstallCommands[installMethod];
 
   const agentPrompt = isZh
     ? [
@@ -51,6 +63,16 @@ export function AiDeliveryDialog() {
       ].join("\n");
 
   const resources = [
+    {
+      key: "well-known",
+      icon: Terminal,
+      title: "Live Skill",
+      file: "/.well-known/skills/index.json",
+      description: isZh
+        ? "ETag 实时联动官网真源与本地合规自检"
+        : "ETag live-synced Agent Skill & compliance audit",
+      url: wellKnownUrl,
+    },
     {
       key: "skill",
       icon: FileText,
@@ -119,7 +141,7 @@ export function AiDeliveryDialog() {
         />
         <Dialog.Popup
           data-tone-glass-surface="true"
-          className="tone-glass-floating tone-popup-motion fixed top-1/2 left-1/2 z-[1001] flex max-h-[min(86dvh,680px)] w-[min(92vw,560px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[28px] font-sans text-[var(--tone-ink)] focus-visible:outline-none"
+          className="tone-glass-floating tone-popup-motion fixed top-1/2 left-1/2 z-[1001] flex max-h-[min(86dvh,720px)] w-[min(92vw,580px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[28px] font-sans text-[var(--tone-ink)] focus-visible:outline-none"
         >
           {/* Header */}
           <div className="relative z-10 flex items-center justify-between gap-3 border-b border-[var(--tone-border-subtle)] px-5 py-4 sm:px-6">
@@ -136,15 +158,72 @@ export function AiDeliveryDialog() {
             </div>
             <Dialog.Description className="sr-only">{copy.delivery.description}</Dialog.Description>
             <Dialog.Close
-              aria-label="Close"
+              aria-label={isZh ? "关闭" : "Close"}
               className="tone-pressable tone-focus tone-touch-target inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               <X className="h-4 w-4" />
             </Dialog.Close>
           </div>
 
-          {/* Body: Structured Prompt + Direct Context Files */}
+          {/* Body: Live-Sync Skill Installer + Structured Prompt + Direct Context Files */}
           <div className="relative z-10 flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
+            {/* Live-Sync Skill Installer (Website SSOT) */}
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-medium text-[var(--tone-ink-secondary)]">
+                    {isZh ? "安装实时同步 Skill" : "Live-Sync Skill"}
+                  </span>
+                  <div
+                    role="radiogroup"
+                    aria-label={isZh ? "安装方式" : "Install method"}
+                    className="inline-flex items-center rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-0.5"
+                  >
+                    {(
+                      [
+                        { id: "curl", label: "curl" },
+                        { id: "skills", label: "skills" },
+                        { id: "cli", label: "CLI" },
+                      ] as const
+                    ).map((tab) => {
+                      const active = installMethod === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => setInstallMethod(tab.id)}
+                          className={`tone-focus cursor-pointer rounded-[calc(var(--tone-radius-md)-2px)] px-2 py-0.5 font-mono text-[11px] font-medium transition-colors ${
+                            active
+                              ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                              : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <ToneButton
+                  variant="primary"
+                  size="sm"
+                  onClick={() => void handleCopy("install", activeInstallCommand)}
+                >
+                  {copiedKey === "install" ? (
+                    <Check className="h-3.5 w-3.5" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" />
+                  )}
+                  <span>{copiedKey === "install" ? copy.actions.copied : copy.actions.copy}</span>
+                </ToneButton>
+              </div>
+              <pre className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 font-mono text-xs leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap text-[var(--tone-ink)]">
+                {activeInstallCommand}
+              </pre>
+            </div>
+
             {/* Structured 3-Step Prompt */}
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
@@ -152,7 +231,7 @@ export function AiDeliveryDialog() {
                   {isZh ? "给 AI 的提示词" : "Prompt for AI"}
                 </span>
                 <ToneButton
-                  variant="primary"
+                  variant="outline"
                   size="sm"
                   onClick={() => void handleCopy("prompt", agentPrompt)}
                 >
@@ -241,9 +320,10 @@ export function AiDeliveryDialog() {
               checked={cjkEnabled}
               onCheckedChange={setCjkEnabled}
               label={copy.delivery.cjkToggle}
+              locale={locale}
             />
             <span className="truncate font-mono text-[11px] text-[var(--tone-ink-faint)]">
-              Cursor · Claude · Codex
+              Antigravity · Claude · Cursor · Codex
             </span>
           </div>
         </Dialog.Popup>

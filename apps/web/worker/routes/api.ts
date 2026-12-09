@@ -1,3 +1,4 @@
+import { auditBrandComplianceRules } from "@tonenote/core";
 import { tonenoteManifestIndex } from "@tonenote/core/manifests";
 import { Hono } from "hono";
 import {
@@ -12,6 +13,179 @@ import {
   type AppContext,
   type Bindings,
 } from "../lib/shared.ts";
+
+const AUDIT_MAX_BODY_BYTES = 256 * 1024;
+const AUDIT_MAX_FILES = 40;
+
+const AUDIT_RULES_CATALOG = [
+  { id: "TONE-001", level: "MUST", pattern: "transition-all" },
+  { id: "TONE-002", level: "MUST", pattern: "banned-font-family" },
+  { id: "TONE-003", level: "MUST", pattern: "heavy-font-weight" },
+  { id: "TONE-004", level: "MUST", pattern: "unguarded-outline-none" },
+  { id: "TONE-005", level: "MUST", pattern: "arbitrary-z-index" },
+  { id: "TONE-006", level: "MUST", pattern: "primitive-neutral-leak" },
+  { id: "TONE-007", level: "SHOULD", pattern: "layout-glass-spam" },
+  { id: "TONE-008", level: "MUST", pattern: "deprecated-webgl2-glass" },
+] as const;
+
+async function readLimitedJsonBody(
+  req: Request,
+  maxBytes: number
+): Promise<{ ok: true; value: unknown } | { ok: false; status: 400 | 413; error: string }> {
+  const declaredLength = req.headers.get("content-length");
+  if (declaredLength !== null) {
+    const parsedLength = Number(declaredLength);
+    if (Number.isFinite(parsedLength) && parsedLength > maxBytes) {
+      return { ok: false, status: 413, error: `Request body exceeds ${maxBytes} bytes limit.` };
+    }
+  }
+
+  const stream = req.body;
+  let rawText = "";
+  if (stream) {
+    const reader = stream.getReader();
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        try {
+          await reader.cancel();
+        } catch {
+          // ignore
+        }
+        return { ok: false, status: 413, error: `Request body exceeds ${maxBytes} bytes limit.` };
+      }
+      chunks.push(value);
+    }
+    const merged = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      merged.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    rawText = new TextDecoder().decode(merged);
+  } else {
+    rawText = await req.text();
+    if (new TextEncoder().encode(rawText).byteLength > maxBytes) {
+      return { ok: false, status: 413, error: `Request body exceeds ${maxBytes} bytes limit.` };
+    }
+  }
+
+  try {
+    return { ok: true, value: JSON.parse(rawText) };
+  } catch {
+    return { ok: false, status: 400, error: "Invalid JSON request body." };
+  }
+}
+
+function handleAuditRules(c: AppContext) {
+  const etag = buildEtag(`audit-rules-${AUDIT_RULES_CATALOG.length}`);
+  const notMod = checkNotModified(c, etag, META_CACHE_CONTROL);
+  if (notMod) return notMod;
+
+  return c.json(
+    {
+      systemId: "TN-BRAND-111",
+      contentHash: tonenoteManifestIndex.contentHash,
+      rules: AUDIT_RULES_CATALOG,
+    },
+    200,
+    baseHeaders("application/json; charset=utf-8", etag, META_CACHE_CONTROL)
+  );
+}
+
+async function handleAuditPost(c: AppContext) {
+  const noStoreHeaders = {
+    "Cache-Control": "no-store",
+    ...securityHeaders(),
+  };
+
+  const parsed = await readLimitedJsonBody(c.req.raw, AUDIT_MAX_BODY_BYTES);
+  if (!parsed.ok) {
+    return c.json({ error: parsed.error }, parsed.status, noStoreHeaders);
+  }
+
+  const body = parsed.value;
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return c.json({ error: "Expected a JSON object payload." }, 400, noStoreHeaders);
+  }
+
+  const record = body as Record<string, unknown>;
+  const slug = typeof record.slug === "string" && record.slug.trim() ? record.slug.trim() : "tone";
+
+  if (Array.isArray(record.files)) {
+    if (record.files.length > AUDIT_MAX_FILES) {
+      return c.json(
+        { error: `Batch exceeds maximum of ${AUDIT_MAX_FILES} files per request.` },
+        400,
+        noStoreHeaders
+      );
+    }
+
+    const fileResults = record.files.map((item, idx) => {
+      const fileObj =
+        item && typeof item === "object" && !Array.isArray(item)
+          ? (item as Record<string, unknown>)
+          : {};
+      const filePath =
+        typeof fileObj.path === "string" && fileObj.path.trim()
+          ? fileObj.path.trim()
+          : `file-${idx + 1}`;
+      const res = auditBrandComplianceRules({
+        slug,
+        code: typeof fileObj.code === "string" ? fileObj.code : undefined,
+        css: typeof fileObj.css === "string" ? fileObj.css : undefined,
+      });
+      return {
+        path: filePath,
+        ...res,
+      };
+    });
+
+    const mustCount = fileResults.reduce((acc, item) => acc + item.mustCount, 0);
+    const shouldCount = fileResults.reduce((acc, item) => acc + item.shouldCount, 0);
+
+    return c.json(
+      {
+        slug,
+        contentHash: tonenoteManifestIndex.contentHash,
+        passed: mustCount === 0,
+        mustCount,
+        shouldCount,
+        filesChecked: fileResults.length,
+        files: fileResults,
+      },
+      200,
+      noStoreHeaders
+    );
+  }
+
+  const code = typeof record.code === "string" ? record.code : undefined;
+  const css = typeof record.css === "string" ? record.css : undefined;
+  if (code === undefined && css === undefined) {
+    return c.json(
+      { error: "Provide `code`, `css`, or a `files` array to audit." },
+      400,
+      noStoreHeaders
+    );
+  }
+
+  const result = auditBrandComplianceRules({ slug, code, css });
+  return c.json(
+    {
+      slug,
+      contentHash: tonenoteManifestIndex.contentHash,
+      ...(typeof record.filename === "string" ? { filename: record.filename } : {}),
+      ...result,
+    },
+    200,
+    noStoreHeaders
+  );
+}
 
 function handleSystemsCatalog(c: AppContext) {
   const url = new URL(c.req.url);
@@ -71,6 +245,13 @@ function handleSystemsCatalog(c: AppContext) {
             primitivesTsx: `${origin}/packs/${s.slug}/primitives.tsx`,
             bundleZip: `${origin}/packs/${s.slug}/bundle.zip`,
             ogImage: `${origin}/og/${s.slug}.svg`,
+            ...(s.slug === "tone"
+              ? {
+                  skillWellKnown: `${origin}/.well-known/skills/index.json`,
+                  skillInstallSh: `${origin}/skill/install.sh`,
+                  auditApi: `${origin}/api/audit`,
+                }
+              : {}),
             native: {
               swiftui: `${origin}/packs/${s.slug}/native/Tokens.swift`,
               compose: `${origin}/packs/${s.slug}/native/Theme.kt`,
@@ -89,6 +270,8 @@ export const apiRouter = new Hono<{ Bindings: Bindings }>();
 
 apiRouter.get("/systems.json", handleSystemsCatalog);
 apiRouter.get("/systems", handleSystemsCatalog);
+apiRouter.post("/audit", handleAuditPost);
+apiRouter.get("/audit/rules", handleAuditRules);
 
 // Explicit 404 guard for unknown /api/* endpoints
 apiRouter.all("/*", (c) =>

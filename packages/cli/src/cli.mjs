@@ -1,4 +1,17 @@
-import { access, mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import {
+  access,
+  chmod,
+  lstat,
+  mkdir,
+  readdir,
+  readFile,
+  rename,
+  rm,
+  stat,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
@@ -420,6 +433,7 @@ Commands:
   search <query> [options]       Search design systems by name, traits, or style keywords
   info <slug> [options]          Inspect manifest metadata, swatches, scenes, and endpoints
   add <components...> [options]  Resolve atomic Tone UI components & shadcn install commands
+  skill <install|sync|status>    Install or live-sync the global Tone UI Agent Skill (SSOT: website)
   pull <slug> [options]          Pull a context pack, scenes, or native/web token preset
   init <slug> [options]          Pull a pack and idempotently wire AI coding agent rules
   status [slug] [options]        Check tracked .tonenote packs against live content hashes
@@ -437,6 +451,9 @@ Examples:
   tonenote search "liquid glass"
   tonenote info tone
   tonenote add button dialog tabs
+  tonenote skill install --global
+  tonenote skill sync --cjk
+  tonenote skill status
   tonenote init tone --agent cursor,claude --cjk
   tonenote pull tone --format core --cjk
   tonenote pull tone --format native --dir ./tokens/tone
@@ -465,6 +482,32 @@ Options:
 Examples:
   tonenote add button
   tonenote add button dialog tabs --json
+`;
+  }
+  if (command === "skill") {
+    return `Usage: tonenote skill <install|sync|status> [options]
+
+Install, live-sync (via HTTP ETag), or inspect the global Tone UI Agent Skill whose
+single source of truth lives on ${DEFAULT_ORIGIN}.
+
+Subcommands:
+  install                        Install ~/.agents/skills/tone-ui (and link detected Claude/Cursor/Codex/Antigravity roots)
+  sync                           Incrementally sync cached rules/docs & self-update skill files via ETag
+  status                         Compare local synced contentHash against live /.well-known/skills/index.json
+
+Options:
+  -g, --global                   Explicitly target global user skill roots (default when --dir is omitted)
+  --dir <path>                   Install or inspect skill in a custom directory (e.g. ./.agents/skills/tone-ui)
+  --cjk                          Also sync CJK-calibrated SKILL.md (?cjk=1)
+  --origin <url>                 ToneNote origin URL (default: ${DEFAULT_ORIGIN})
+  --timeout <ms>                 Network request timeout in ms (default: ${DEFAULT_FETCH_TIMEOUT_MS})
+  --json                         Output machine-readable JSON
+  -h, --help                     Show this help message
+
+Examples:
+  tonenote skill install --global
+  tonenote skill sync --cjk
+  tonenote skill status --json
 `;
   }
   if (command === "list") {
@@ -591,7 +634,17 @@ const VALUE_FLAGS = new Set([
   "--scenes",
   "--agent",
 ]);
-const BOOLEAN_FLAGS = new Set(["--json", "--cjk", "--force", "--help", "-h", "--version", "-v"]);
+const BOOLEAN_FLAGS = new Set([
+  "--global",
+  "-g",
+  "--json",
+  "--cjk",
+  "--force",
+  "--help",
+  "-h",
+  "--version",
+  "-v",
+]);
 
 /**
  * @param {readonly string[]} argv
@@ -616,6 +669,7 @@ export function parseArgs(argv) {
     scenesExplicit: false,
     agent: undefined,
     agentExplicit: false,
+    global: false,
     json: false,
     cjk: false,
     force: false,
@@ -651,7 +705,8 @@ export function parseArgs(argv) {
       if (inlineValue !== undefined) {
         throw new CliUsageError(`Flag ${flag} does not accept a value.`);
       }
-      if (flag === "--json") options.json = true;
+      if (flag === "--global" || flag === "-g") options.global = true;
+      else if (flag === "--json") options.json = true;
       else if (flag === "--cjk") options.cjk = true;
       else if (flag === "--force") options.force = true;
       else if (flag === "--help" || flag === "-h") options.help = true;
@@ -2551,6 +2606,415 @@ async function handleUpdate({ args, options, fetchFn, cwd, stdout, timeoutMs }) 
   return 0;
 }
 
+const LIVE_SKILL_NAME = "tone-ui";
+
+/**
+ * @param {string} filePath
+ * @param {string} content
+ * @returns {Promise<void>}
+ */
+async function atomicWriteUtf8(filePath, content) {
+  await mkdir(path.dirname(filePath), { recursive: true });
+  const tmpPath = `${filePath}.tmp-${process.pid}-${Date.now()}`;
+  await writeFile(tmpPath, content, "utf8");
+  await rename(tmpPath, filePath);
+}
+
+/**
+ * @param {string} filePath
+ * @returns {Promise<string | null>}
+ */
+async function readUtf8IfExists(filePath) {
+  try {
+    return await readFile(filePath, "utf8");
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * @param {string} homeDir
+ * @param {string | undefined} overrideCacheDir
+ * @returns {string}
+ */
+function resolveSkillCacheDir(homeDir, overrideCacheDir) {
+  if (overrideCacheDir && overrideCacheDir.trim()) {
+    return path.resolve(overrideCacheDir.trim());
+  }
+  const xdg = process.env.XDG_CACHE_HOME;
+  if (xdg && xdg.trim() && homeDir === os.homedir()) {
+    return path.join(xdg.trim(), LIVE_SKILL_NAME);
+  }
+  return path.join(homeDir, ".cache", LIVE_SKILL_NAME);
+}
+
+/**
+ * @param {string} cacheDir
+ * @returns {Promise<{
+ *   schemaVersion: number;
+ *   origin: string;
+ *   lastSyncAt: string | null;
+ *   contentHash: string | null;
+ *   entries: Record<string, { url?: string; etag?: string | null; bytes?: number; updatedAt?: string; checkedAt?: string }>;
+ * }>}
+ */
+async function loadSkillCacheState(cacheDir) {
+  const raw = await readUtf8IfExists(path.join(cacheDir, "state.json"));
+  if (!raw) {
+    return {
+      schemaVersion: 1,
+      origin: DEFAULT_ORIGIN,
+      lastSyncAt: null,
+      contentHash: null,
+      entries: {},
+    };
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    return {
+      schemaVersion: 1,
+      origin: typeof parsed.origin === "string" ? parsed.origin : DEFAULT_ORIGIN,
+      lastSyncAt: typeof parsed.lastSyncAt === "string" ? parsed.lastSyncAt : null,
+      contentHash: typeof parsed.contentHash === "string" ? parsed.contentHash : null,
+      entries:
+        parsed.entries && typeof parsed.entries === "object" && !Array.isArray(parsed.entries)
+          ? parsed.entries
+          : {},
+    };
+  } catch {
+    return {
+      schemaVersion: 1,
+      origin: DEFAULT_ORIGIN,
+      lastSyncAt: null,
+      contentHash: null,
+      entries: {},
+    };
+  }
+}
+
+/**
+ * @param {{
+ *   fetchFn: typeof globalThis.fetch;
+ *   url: string;
+ *   label: string;
+ *   destPath: string;
+ *   state: Awaited<ReturnType<typeof loadSkillCacheState>>;
+ *   key: string;
+ *   timeoutMs: number;
+ *   executable?: boolean;
+ * }} params
+ * @returns {Promise<{ status: "updated" | "not-modified"; text: string; etag: string | null }>}
+ */
+async function syncSkillArtifact({
+  fetchFn,
+  url,
+  label,
+  destPath,
+  state,
+  key,
+  timeoutMs,
+  executable = false,
+}) {
+  const prev = state.entries[key] ?? {};
+  const existing = await readUtf8IfExists(destPath);
+  /** @type {Record<string, string>} */
+  const headers = {
+    Accept: "*/*",
+    "User-Agent": "tonenote-cli",
+  };
+  if (prev.etag && existing !== null) {
+    headers["If-None-Match"] = prev.etag;
+  }
+
+  const response = await fetchWithTimeout(fetchFn, url, label, headers, timeoutMs);
+  if (response.status === 304 && existing !== null) {
+    state.entries[key] = {
+      ...prev,
+      url,
+      checkedAt: new Date().toISOString(),
+    };
+    return { status: "not-modified", text: existing, etag: prev.etag ?? null };
+  }
+  if (!response.ok) {
+    throw new CliRequestError(
+      `Failed to fetch ${label} (${url}): HTTP ${response.status}${response.statusText ? ` ${response.statusText}` : ""}`,
+      response.status
+    );
+  }
+  const text = await response.text();
+  const etag = response.headers.get("etag");
+  await atomicWriteUtf8(destPath, text);
+  if (executable) {
+    try {
+      await chmod(destPath, 0o755);
+    } catch {
+      // Ignore chmod errors on filesystems without POSIX mode bits.
+    }
+  }
+  state.entries[key] = {
+    url,
+    etag,
+    bytes: Buffer.byteLength(text, "utf8"),
+    updatedAt: new Date().toISOString(),
+    checkedAt: new Date().toISOString(),
+  };
+  return { status: "updated", text, etag };
+}
+
+/**
+ * @param {string} homeDir
+ * @param {string} canonicalDir
+ * @returns {Promise<string[]>}
+ */
+async function linkDetectedGlobalSkillRoots(homeDir, canonicalDir) {
+  const agentRoots = [
+    path.join(homeDir, ".claude"),
+    path.join(homeDir, ".cursor"),
+    path.join(homeDir, ".codex"),
+    path.join(homeDir, ".gemini", "antigravity"),
+  ];
+  /** @type {string[]} */
+  const linked = [];
+  for (const agentRoot of agentRoots) {
+    if (!(await pathExists(agentRoot))) continue;
+    const skillsParent = path.join(agentRoot, "skills");
+    const targetLink = path.join(skillsParent, LIVE_SKILL_NAME);
+    if (path.resolve(targetLink) === path.resolve(canonicalDir)) continue;
+    await mkdir(skillsParent, { recursive: true });
+    let existingKind = null;
+    try {
+      const info = await lstat(targetLink);
+      existingKind = info.isSymbolicLink() ? "symlink" : info.isDirectory() ? "dir" : "file";
+    } catch {
+      existingKind = null;
+    }
+    if (existingKind === "symlink" || existingKind === "file") {
+      await rm(targetLink, { force: true });
+    } else if (existingKind === "dir") {
+      const backup = `${targetLink}.bak.${Date.now()}`;
+      await rename(targetLink, backup);
+    }
+    try {
+      await symlink(canonicalDir, targetLink);
+      linked.push(targetLink);
+    } catch {
+      // Fallback to copy on platforms restricting symlinks.
+      const skillMd = await readFile(path.join(canonicalDir, "SKILL.md"), "utf8");
+      const scriptJs = await readFile(path.join(canonicalDir, "scripts", "tone.mjs"), "utf8");
+      await atomicWriteUtf8(path.join(targetLink, "SKILL.md"), skillMd);
+      await atomicWriteUtf8(path.join(targetLink, "scripts", "tone.mjs"), scriptJs);
+      linked.push(targetLink);
+    }
+  }
+  return linked;
+}
+
+/**
+ * @param {{
+ *   args: string[];
+ *   options: ParsedCliOptions;
+ *   fetchFn: typeof globalThis.fetch;
+ *   cwd: string;
+ *   homeDir: string;
+ *   cacheDir?: string;
+ *   stdout: (text: string) => void;
+ *   timeoutMs: number;
+ * }} ctx
+ * @returns {Promise<number>}
+ */
+async function handleSkill({ args, options, fetchFn, cwd, homeDir, cacheDir, stdout, timeoutMs }) {
+  const subcommand = (args[0] ?? "status").trim().toLowerCase();
+  if (subcommand !== "install" && subcommand !== "sync" && subcommand !== "status") {
+    throw new CliUsageError(
+      `Unknown skill subcommand "${subcommand}". Expected one of: install, sync, status.`
+    );
+  }
+
+  const origin = normalizeOrigin(options.origin);
+  const resolvedHome = path.resolve(homeDir);
+  const isCustomDir = Boolean(options.dir && !options.global);
+  const skillDir = isCustomDir
+    ? path.resolve(cwd, /** @type {string} */ (options.dir))
+    : path.join(resolvedHome, ".agents", "skills", LIVE_SKILL_NAME);
+  const resolvedCacheDir = resolveSkillCacheDir(resolvedHome, cacheDir);
+  const state = await loadSkillCacheState(resolvedCacheDir);
+
+  if (subcommand === "status") {
+    const skillMdExists = await pathExists(path.join(skillDir, "SKILL.md"));
+    const scriptExists = await pathExists(path.join(skillDir, "scripts", "tone.mjs"));
+    const installed = skillMdExists && scriptExists;
+    const indexUrl = `${origin}/.well-known/skills/index.json`;
+    let remoteHash = null;
+    let remoteVersion = null;
+    try {
+      const index = await fetchJson(fetchFn, indexUrl, "skills index", timeoutMs);
+      if (index && typeof index.contentHash === "string") {
+        remoteHash = index.contentHash;
+      }
+      if (index && typeof index.version === "string") {
+        remoteVersion = index.version;
+      }
+    } catch {
+      remoteHash = null;
+    }
+
+    const statusLabel = !installed
+      ? "not-installed"
+      : remoteHash && state.contentHash && remoteHash !== state.contentHash
+        ? "outdated"
+        : "up-to-date";
+
+    const report = {
+      installed,
+      status: statusLabel,
+      skillDir,
+      cacheDir: resolvedCacheDir,
+      origin,
+      contentHash: state.contentHash,
+      remoteHash,
+      remoteVersion,
+      lastSyncAt: state.lastSyncAt,
+    };
+
+    if (options.json) {
+      stdout(`${JSON.stringify(report, null, 2)}\n`);
+      return 0;
+    }
+
+    stdout(
+      [
+        `Tone UI Live-Sync Skill (${statusLabel})`,
+        `  Skill dir:    ${skillDir}`,
+        `  Cache dir:    ${resolvedCacheDir}`,
+        `  SSOT origin:  ${origin}`,
+        `  Synced hash:  ${state.contentHash ?? "(not synced yet)"}`,
+        `  Remote hash:  ${remoteHash ?? "(unavailable)"}`,
+        `  Last sync:    ${state.lastSyncAt ?? "(never)"}`,
+        "",
+      ].join("\n")
+    );
+    return 0;
+  }
+
+  const skillMdPath = path.join(skillDir, "SKILL.md");
+  const scriptPath = path.join(skillDir, "scripts", "tone.mjs");
+  const cjkSuffix = options.cjk ? "?cjk=1" : "";
+  const cachedSkillFile = path.join(resolvedCacheDir, options.cjk ? "SKILL.cjk.md" : "SKILL.md");
+  const cachedLlmsFile = path.join(resolvedCacheDir, "llms.txt");
+  const cachedManifestFile = path.join(resolvedCacheDir, "manifest.json");
+
+  const previousHash = state.contentHash;
+  const [bootstrapSkill, bootstrapScript, packSkill, llmsRes, manifestRes] = await Promise.all([
+    syncSkillArtifact({
+      fetchFn,
+      url: `${origin}/.well-known/skills/${LIVE_SKILL_NAME}/SKILL.md`,
+      label: "bootstrap SKILL.md",
+      destPath: skillMdPath,
+      state,
+      key: "bootstrap-skill",
+      timeoutMs,
+    }),
+    syncSkillArtifact({
+      fetchFn,
+      url: `${origin}/.well-known/skills/${LIVE_SKILL_NAME}/scripts/tone.mjs`,
+      label: "tone.mjs sync script",
+      destPath: scriptPath,
+      state,
+      key: "bootstrap-script",
+      timeoutMs,
+      executable: true,
+    }),
+    syncSkillArtifact({
+      fetchFn,
+      url: `${origin}/packs/tone/SKILL.md${cjkSuffix}`,
+      label: "live SKILL.md constitution",
+      destPath: cachedSkillFile,
+      state,
+      key: options.cjk ? "pack-skill-cjk" : "pack-skill",
+      timeoutMs,
+    }),
+    syncSkillArtifact({
+      fetchFn,
+      url: `${origin}/r/tone/llms.txt`,
+      label: "llms.txt index",
+      destPath: cachedLlmsFile,
+      state,
+      key: "llms-txt",
+      timeoutMs,
+    }),
+    syncSkillArtifact({
+      fetchFn,
+      url: `${origin}/r/tone/manifest.json`,
+      label: "manifest.json",
+      destPath: cachedManifestFile,
+      state,
+      key: "manifest-json",
+      timeoutMs,
+    }),
+  ]);
+
+  let nextHash = previousHash;
+  try {
+    const parsedManifest = JSON.parse(manifestRes.text);
+    if (parsedManifest && typeof parsedManifest.contentHash === "string") {
+      nextHash = parsedManifest.contentHash;
+    }
+  } catch {
+    // Keep previous hash if manifest JSON does not expose contentHash.
+  }
+
+  state.origin = origin;
+  state.contentHash = nextHash;
+  state.lastSyncAt = new Date().toISOString();
+  await atomicWriteUtf8(
+    path.join(resolvedCacheDir, "state.json"),
+    `${JSON.stringify(state, null, 2)}\n`
+  );
+
+  /** @type {string[]} */
+  let linkedPaths = [];
+  if (subcommand === "install" && !isCustomDir) {
+    linkedPaths = await linkDetectedGlobalSkillRoots(resolvedHome, skillDir);
+  }
+
+  const summary = {
+    action: subcommand,
+    skillDir,
+    cacheDir: resolvedCacheDir,
+    origin,
+    cjk: options.cjk,
+    previousHash,
+    contentHash: nextHash,
+    linkedPaths,
+    statuses: {
+      bootstrapSkill: bootstrapSkill.status,
+      bootstrapScript: bootstrapScript.status,
+      packSkill: packSkill.status,
+      llms: llmsRes.status,
+      manifest: manifestRes.status,
+    },
+  };
+
+  if (options.json) {
+    stdout(`${JSON.stringify(summary, null, 2)}\n`);
+    return 0;
+  }
+
+  const actionTitle = subcommand === "install" ? "Installed" : "Synced";
+  const allUnchanged = Object.values(summary.statuses).every((s) => s === "not-modified");
+  stdout(
+    [
+      `${actionTitle} Tone UI Live-Sync Skill (${allUnchanged ? "304 unchanged" : (nextHash ?? "200 synced")}):`,
+      `  Skill dir:    ${skillDir}`,
+      `  Cache dir:    ${resolvedCacheDir}`,
+      `  SSOT origin:  ${origin}`,
+      ...(linkedPaths.length > 0 ? [`  Linked roots: ${linkedPaths.join(", ")}`] : []),
+      "",
+    ].join("\n")
+  );
+  return 0;
+}
+
 /**
  * @param {string[]} argv
  * @param {CliRuntime} [runtime]
@@ -2559,6 +3023,8 @@ async function handleUpdate({ args, options, fetchFn, cwd, stdout, timeoutMs }) 
 export async function runCli(argv, runtime = {}) {
   const fetchFn = runtime.fetch ?? globalThis.fetch;
   const cwd = runtime.cwd ?? process.cwd();
+  const homeDir = runtime.homeDir ?? os.homedir();
+  const cacheDir = runtime.cacheDir;
   const stdout = runtime.stdout ?? ((text) => process.stdout.write(text));
   const stderr = runtime.stderr ?? ((text) => process.stderr.write(text));
 
@@ -2613,6 +3079,18 @@ export async function runCli(argv, runtime = {}) {
     }
     if (command === "add") {
       return await handleAdd({ args, options, fetchFn, stdout, timeoutMs });
+    }
+    if (command === "skill") {
+      return await handleSkill({
+        args,
+        options,
+        fetchFn,
+        cwd,
+        homeDir,
+        cacheDir,
+        stdout,
+        timeoutMs,
+      });
     }
     if (command === "pull") {
       return await handlePull({ args, options, fetchFn, cwd, stdout, timeoutMs });

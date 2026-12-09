@@ -64,7 +64,7 @@ Grounded in **90% Radix Sand warm-neutral architectural surfaces + 9% monochrome
 | ![Design System Spec Light](./docs/assets/preview-system-light.png) | ![Design System Spec Dark](./docs/assets/preview-system-dark.png) |
 | *Design System (`/system`) · 5 Groups, 39 Single-Topic Specs* | *Live OKLCH Accent Switcher & Surface Layer Anatomy* |
 | ![Components Workbench Light](./docs/assets/preview-components-light.png) | ![Components Workbench Dark](./docs/assets/preview-components-dark.png) |
-| *Component Workbench (`/components`) · 180 Live Demos* | *82 Atomic Primitives · 14 Modular Slices · 10 Production Blocks* |
+| *Component Workbench (`/components`) · 180 Live Demos* | *101 Atomic Primitives · 14 Modular Slices · 10 Production Blocks* |
 
 ---
 
@@ -84,7 +84,7 @@ Grounded in **90% Radix Sand warm-neutral architectural surfaces + 9% monochrome
    - Width-locked anti-jitter Loading buttons, double-ring `:focus-visible`, spatial route transitions (`TonePageTransition` + View Transitions API: `180ms / 120ms`, `0px` sibling / `14px` hierarchical travel), CJK IME `isComposing` guards, `formatToneNumber`, and opt-in Web Audio micro-acoustics.
 5. **Human + AI-Native Dual-Track Delivery**
    - **For Humans**: 5 groups, **39 interactive single-topic specifications** at [System (`/en/system`)](https://tonenote.chendahuang.com/en/system) and **180 live demos** at [Components (`/en/components`)](https://tonenote.chendahuang.com/en/components).
-   - **For AI Agents**: AST-generated `/r/tone/registry.json`, `/r/tone/manifest.json` (101 delivery items / 452 exports), `/r/tone/llms.txt`, `/r/tone/docs/<name>.md`, `/packs/tone/SKILL.md`, `/packs/tone/DESIGN.md`, W3C DTCG `tokens.json`, `figma-variables.json`, and Remote MCP (`/mcp`) with RFC 2119 `audit_ui_compliance`.
+   - **For AI Agents**: Live-Synced Global Agent Skill (`/.well-known/skills/index.json` + `/skill/install.sh` via ETag), AST-generated `/r/tone/registry.json`, `/r/tone/manifest.json` (121 delivery items / 456 exports), `/r/tone/llms.txt`, `/r/tone/docs/<name>.md`, `/packs/tone/SKILL.md`, `/packs/tone/DESIGN.md`, W3C DTCG `tokens.json`, `figma-variables.json`, `POST /api/audit`, and Remote MCP (`/mcp`) with RFC 2119 compliance auditing.
 
 ---
 
@@ -93,7 +93,7 @@ Grounded in **90% Radix Sand warm-neutral architectural surfaces + 9% monochrome
 | Layer | Role | Registry Artifacts | Highlights |
 | :--- | :--- | :--- | :--- |
 | **L0 · Foundations** | Architectural neutral canvas, OKLCH tokens, density, typography, icons & motion | `base.json`, `theme.json`, `utils.json`, `portal.json`, `format.json`, `motion.json`, `icons.json` | Radix Sand + Flexoki semantic tokens, 3-tier Density, Geist + Tone CJK, `ToneIcon` (1.5px stroke + 24 animated icons + 32 cross-platform mappings), Web Audio micro-acoustics |
-| **L1 · Atomic Primitives** | Zero-Radix, zero-WebGL2 Base UI primitives | **82 atomic `ui/*.json`** + `avatar.json`, `empty-state.json` | `ToneButton` (width-locked Loading + `primary`/`accent`/`glass`), `ToneSwitch`, `ToneSlider`, `ToneCheckbox`, `ToneSegmentedControl`, `ToneTabs`, `ToneDialog`, `ToneCommandDialog`, `ToneSelect`, `ToneCard`, `TonePageTransition`, `ToneTreeView`, `ToneFileDropzone` |
+| **L1 · Atomic Primitives** | Zero-Radix, zero-WebGL2 Base UI primitives | **101 atomic `ui/*.json`** + `avatar.json`, `empty-state.json` | `ToneButton` (width-locked Loading + `primary`/`accent`/`glass`), `ToneSwitch`, `ToneSlider`, `ToneCheckbox`, `ToneSegmentedControl`, `ToneTabs`, `ToneDialog`, `ToneCommandDialog`, `ToneSelect`, `ToneCard`, `TonePageTransition`, `ToneTreeView`, `ToneFileDropzone` |
 | **L2 · Refined Glass & Shells** | Pure CSS overlay glass, fluid chrome & cross-platform shells | `glass.json`, `fluid.json`, `shells.json`, `mobile.json` | `ToneGlass`, `ToneGlassPill`, `ToneProgressiveBlur`, `ToneScrollHeader`, `ToneSlideToConfirm`, `ToneActionButton`, `ToneAppShell`, `ToneBottomTabBar`, `ToneFloatingDock` |
 | **L3 · Vertical Domain Kits** | Four production vertical kits | `patterns.json`, `ai.json`, `ai-stream.json`, `charts.json`, `data-grid.json`, `editorial.json` | SaaS workbench kits, AI Agent Studio (`ArtifactCanvas`, `ChatThread`, `ToolCallCard`, `DiffViewer`, `StreamMarkdown`), colorblind-safe SVG charts, TanStack virtualized grid, editorial & portal kits |
 | **L4 · Production Blocks** | End-to-end application page templates | `blocks.json` (**10 Blocks**) | `ToneAuthGlassBlock`, `ToneSettingsWorkspaceBlock`, `ToneAiWorkspaceBlock`, `ToneAnalyticsDashboardBlock`, `ToneEditorialPortalBlock`, `ToneAgentStudioBlock`, `ToneIssueWorkspaceBlock`, `ToneBillingTeamBlock`, `ToneOnboardingWizardBlock`, `ToneKnowledgeDocsBlock` |
@@ -143,8 +143,23 @@ curl -fsSL https://tonenote.chendahuang.com/r/tone/native/ToneTheme.kt -o ToneTh
 curl -fsSL https://tonenote.chendahuang.com/r/tone/native/tone.wxss -o tone.wxss
 ```
 
-### 3. Remote MCP, W3C DTCG & AI Coding Agents
+### 3. Live-Sync Agent Skill (Website SSOT), Remote MCP & W3C DTCG
 
+Install the official global Agent Skill once — it stays permanently synced with `https://tonenote.chendahuang.com` via HTTP `ETag` (`304 Not Modified`), fetches AST-verified component source on demand, and runs RFC 2119 compliance audits before delivery:
+
+```bash
+# One-line universal installer (Antigravity / Claude Code / Cursor / Codex / ~/.agents/skills)
+curl -fsSL https://tonenote.chendahuang.com/skill/install.sh | sh
+
+# Or via Agent Skills discovery (/.well-known/skills/index.json)
+npx skills add https://tonenote.chendahuang.com
+
+# Or via @tonenote/cli
+npx @tonenote/cli skill install --global
+```
+
+- **Agent Skills Discovery**: [`/.well-known/skills/index.json`](https://tonenote.chendahuang.com/.well-known/skills/index.json) · [`/skill/install.sh`](https://tonenote.chendahuang.com/skill/install.sh)
+- **Compliance Audit API (RFC 2119)**: `POST https://tonenote.chendahuang.com/api/audit` ([`/api/audit/rules`](https://tonenote.chendahuang.com/api/audit/rules))
 - **Remote MCP (Streamable HTTP JSON-RPC 2.0)**: `https://tonenote.chendahuang.com/mcp`
 - **Compact AI Index & Skill Pack**: [`/r/tone/llms.txt`](https://tonenote.chendahuang.com/r/tone/llms.txt) · [`/r/tone/manifest.json`](https://tonenote.chendahuang.com/r/tone/manifest.json) · [`/packs/tone/SKILL.md`](https://tonenote.chendahuang.com/packs/tone/SKILL.md) · [`/packs/tone/DESIGN.md`](https://tonenote.chendahuang.com/packs/tone/DESIGN.md)
 - **Design Tool Exchange**: [`/packs/tone/tokens.json`](https://tonenote.chendahuang.com/packs/tone/tokens.json) (W3C DTCG 2025.10) · [`/packs/tone/figma-variables.json`](https://tonenote.chendahuang.com/packs/tone/figma-variables.json)

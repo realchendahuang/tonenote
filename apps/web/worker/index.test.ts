@@ -1,5 +1,7 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { auditBrandComplianceRules } from "@tonenote/core";
 import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
 import { describe, expect, it } from "vitest";
@@ -773,5 +775,145 @@ describe("Tone UI Hono Edge Worker", () => {
       expect(docText).toContain("# ");
       expect(docText, `/r/tone/docs/${file} must not reference WebGL2`).not.toMatch(/WebGL2/i);
     }
+  });
+
+  it("serves /.well-known/skills/*, /skill/install.sh, and scripts/tone.mjs with valid syntax, YAML frontmatter, and ETag 304", async () => {
+    const indexRes = await app.request(
+      "https://tonenote.chendahuang.com/.well-known/skills/index.json"
+    );
+    expect(indexRes.status).toBe(200);
+    expect(indexRes.headers.get("access-control-allow-origin")).toBe("*");
+    const indexEtag = indexRes.headers.get("etag");
+    expect(indexEtag).toMatch(/^"tn-/);
+    const indexJson = (await indexRes.json()) as {
+      contentHash: string;
+      installUrl: string;
+      skills: Array<{ name: string; description: string; files: string[] }>;
+    };
+    expect(indexJson.installUrl).toBe("https://tonenote.chendahuang.com/skill/install.sh");
+    expect(indexJson.skills).toHaveLength(1);
+    expect(indexJson.skills[0]?.name).toBe("tone-ui");
+    expect(indexJson.skills[0]?.files).toEqual(["SKILL.md", "scripts/tone.mjs"]);
+
+    // 304 Not Modified on matching ETag
+    const index304 = await app.request(
+      "https://tonenote.chendahuang.com/.well-known/skills/index.json",
+      { headers: { "If-None-Match": indexEtag ?? "" } }
+    );
+    expect(index304.status).toBe(304);
+
+    // Bootstrap SKILL.md has valid Agent Skills YAML frontmatter & SSOT instructions
+    const skillRes = await app.request(
+      "https://tonenote.chendahuang.com/.well-known/skills/tone-ui/SKILL.md"
+    );
+    expect(skillRes.status).toBe(200);
+    expect(skillRes.headers.get("content-type")).toContain("text/markdown");
+    const skillMd = await skillRes.text();
+    expect(skillMd).toMatch(/^---\nname: tone-ui\n/);
+    expect(skillMd).toContain("description:");
+    expect(skillMd).toContain('ssot: "https://tonenote.chendahuang.com"');
+    expect(skillMd).toContain("scripts/tone.mjs sync");
+    expect(skillMd).toContain("scripts/tone.mjs audit");
+
+    // scripts/tone.mjs & /skill/install.sh pass strict runtime syntax checks
+    const scriptRes = await app.request(
+      "https://tonenote.chendahuang.com/.well-known/skills/tone-ui/scripts/tone.mjs"
+    );
+    expect(scriptRes.status).toBe(200);
+    expect(scriptRes.headers.get("content-type")).toContain("text/javascript");
+    const scriptBody = await scriptRes.text();
+    expect(scriptBody).toContain("#!/usr/bin/env node");
+    expect(scriptBody).toContain("If-None-Match");
+
+    const installRes = await app.request("https://tonenote.chendahuang.com/skill/install.sh");
+    expect(installRes.status).toBe(200);
+    expect(installRes.headers.get("content-type")).toContain("text/x-shellscript");
+    const installBody = await installRes.text();
+    expect(installBody).toContain("#!/usr/bin/env sh");
+    expect(installBody).toContain(".well-known/skills/");
+
+    const scratch = mkdtempSync(join(tmpdir(), "tone-skill-syntax-"));
+    try {
+      const mjsPath = join(scratch, "tone.mjs");
+      const shPath = join(scratch, "install.sh");
+      writeFileSync(mjsPath, scriptBody, "utf8");
+      writeFileSync(shPath, installBody, "utf8");
+      execFileSync(process.execPath, ["--check", mjsPath], { stdio: "pipe" });
+      execFileSync("sh", ["-n", shPath], { stdio: "pipe" });
+    } finally {
+      rmSync(scratch, { recursive: true, force: true });
+    }
+
+    // Unknown skill artifact returns 404
+    const missingSkill = await app.request(
+      "https://tonenote.chendahuang.com/.well-known/skills/unknown/SKILL.md"
+    );
+    expect(missingSkill.status).toBe(404);
+  });
+
+  it("exposes POST /api/audit & GET /api/audit/rules enforcing RFC 2119 rules (including TONE-008) with 256KB body limit", async () => {
+    const rulesRes = await app.request("https://tonenote.chendahuang.com/api/audit/rules");
+    expect(rulesRes.status).toBe(200);
+    const rulesJson = (await rulesRes.json()) as {
+      rules: Array<{ id: string; level: string }>;
+    };
+    expect(rulesJson.rules.map((r) => r.id)).toContain("TONE-008");
+
+    // Single snippet failing TONE-001 & TONE-008 (deprecated WebGL2)
+    const badRes = await app.request("https://tonenote.chendahuang.com/api/audit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        slug: "tone",
+        code: `<ToneLiquidLayer data-tone-glass-skip="" className="transition-all" />`,
+      }),
+    });
+    expect(badRes.status).toBe(200);
+    expect(badRes.headers.get("cache-control")).toBe("no-store");
+    const badJson = (await badRes.json()) as {
+      passed: boolean;
+      mustCount: number;
+      violations: Array<{ ruleId: string }>;
+    };
+    expect(badJson.passed).toBe(false);
+    expect(badJson.violations.map((v) => v.ruleId)).toEqual(
+      expect.arrayContaining(["TONE-001", "TONE-008"])
+    );
+
+    // Batch audit across clean + dirty files
+    const batchRes = await app.request("https://tonenote.chendahuang.com/api/audit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        slug: "tone",
+        files: [
+          { path: "src/Clean.tsx", code: `<ToneButton variant="primary">Save</ToneButton>` },
+          { path: "src/Dirty.tsx", code: `<div className="z-[9999] font-serif">Bad</div>` },
+        ],
+      }),
+    });
+    expect(batchRes.status).toBe(200);
+    const batchJson = (await batchRes.json()) as {
+      passed: boolean;
+      filesChecked: number;
+      mustCount: number;
+      files: Array<{ path: string; passed: boolean; violations: Array<{ ruleId: string }> }>;
+    };
+    expect(batchJson.passed).toBe(false);
+    expect(batchJson.filesChecked).toBe(2);
+    expect(batchJson.files[0]?.passed).toBe(true);
+    expect(batchJson.files[1]?.passed).toBe(false);
+    expect(batchJson.files[1]?.violations.map((v) => v.ruleId)).toEqual(
+      expect.arrayContaining(["TONE-002", "TONE-005"])
+    );
+
+    // Oversized payload rejected with 413
+    const hugeRes = await app.request("https://tonenote.chendahuang.com/api/audit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug: "tone", code: "x".repeat(260 * 1024) }),
+    });
+    expect(hugeRes.status).toBe(413);
+    expect(hugeRes.headers.get("cache-control")).toBe("no-store");
   });
 });

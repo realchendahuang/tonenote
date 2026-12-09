@@ -941,8 +941,11 @@ seoRouter.get("/llms.txt", (c) => {
 
 ## Primary Endpoints
 - **Compact Component & Architecture Guide (Read First)**: ${origin}/r/tone/llms.txt
-- **Agent Entry Skill**: ${origin}/packs/tone/SKILL.md
+- **Agent Entry Skill (Live SSOT)**: ${origin}/packs/tone/SKILL.md
+- **Live-Sync Agent Skill Discovery**: ${origin}/.well-known/skills/index.json
+- **One-Line Global Skill Installer**: \`curl -fsSL ${origin}/skill/install.sh | sh\` (or \`npx skills add ${origin}\`)
 - **Design Spec**: ${origin}/packs/tone/DESIGN.md
+- **Compliance Audit API (RFC 2119)**: POST ${origin}/api/audit (rules: ${origin}/api/audit/rules)
 - **Remote MCP Server (Streamable HTTP JSON-RPC 2.0)**: ${origin}/mcp
   - Tools: \`search_components\`, \`get_component_spec\`, \`get_design_tokens\`, \`audit_ui_compliance\`, \`get_system_skill\`, \`get_system_file\`
 - **shadcn/ui v3 Registry**: ${origin}/r/tone/registry.json

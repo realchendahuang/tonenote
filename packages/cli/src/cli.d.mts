@@ -35,6 +35,8 @@ export interface ToneNoteLockfile {
 export interface CliRuntime {
   fetch?: typeof globalThis.fetch;
   cwd?: string;
+  homeDir?: string;
+  cacheDir?: string;
   stdout?: (text: string) => void;
   stderr?: (text: string) => void;
   version?: string;
@@ -43,6 +45,7 @@ export interface CliRuntime {
 export interface ParsedCliOptions {
   origin: string;
   originExplicit: boolean;
+  timeoutMs?: number;
   kind?: string;
   category?: string;
   cluster?: string;
@@ -54,6 +57,7 @@ export interface ParsedCliOptions {
   scenesExplicit: boolean;
   agent?: string;
   agentExplicit: boolean;
+  global: boolean;
   json: boolean;
   cjk: boolean;
   force: boolean;

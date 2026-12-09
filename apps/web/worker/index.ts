@@ -6,6 +6,7 @@ import { mcpRouter } from "./routes/mcp.ts";
 import { packsRouter } from "./routes/packs.ts";
 import { registryRouter } from "./routes/registry.ts";
 import { resolvePageMeta, seoRouter } from "./routes/seo.ts";
+import { skillsRouter } from "./routes/skills.ts";
 
 const app = new Hono<{ Bindings: Bindings }>();
 
@@ -16,11 +17,14 @@ app.use("/og/*", cors());
 app.use("/llms.txt", cors());
 app.use("/llms-full.txt", cors());
 app.use("/mcp", cors());
+app.use("/.well-known/*", cors());
+app.use("/skill/*", cors());
 
 app.route("/packs", packsRouter);
 app.route("/r", registryRouter);
 app.route("/api", apiRouter);
 app.route("/mcp", mcpRouter);
+app.route("/", skillsRouter);
 app.route("/", seoRouter);
 
 export { resolvePageMeta };
