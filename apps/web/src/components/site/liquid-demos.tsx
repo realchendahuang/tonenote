@@ -468,21 +468,23 @@ function CardDemo({ locale }: { locale: Locale }) {
 
       {/* Content Card */}
       <ToneCard radius="xl" className="flex flex-col justify-between">
-        <ToneCardHeader className="p-5 pb-3">
-          <div className="flex items-center justify-between gap-2">
+        <ToneCardHeader className="flex-col items-stretch justify-start gap-2.5 p-5 pb-4">
+          <div className="flex w-full items-center justify-between gap-2">
             <ToneBadge variant="outline" tone="neutral">
               v2.4
             </ToneBadge>
             <span className="font-mono text-[11px] text-[var(--tone-ink-faint)]">2026-06-12</span>
           </div>
-          <ToneCardTitle className="mt-2.5 text-[15px] font-semibold">
-            {isZh ? "统一令牌与圆角体系" : "Unified Token System"}
-          </ToneCardTitle>
-          <ToneCardDescription className="text-xs leading-relaxed">
-            {isZh
-              ? "采用 Radix Sand 中性阶梯与 Flexoki 语义色，亮暗主题对比度均达到 WCAG AA。"
-              : "Radix Sand neutrals paired with Flexoki semantic inks verified for WCAG AA."}
-          </ToneCardDescription>
+          <div className="space-y-1.5">
+            <ToneCardTitle className="text-[15px] font-semibold">
+              {isZh ? "统一令牌与圆角体系" : "Unified Token System"}
+            </ToneCardTitle>
+            <ToneCardDescription className="text-xs leading-relaxed">
+              {isZh
+                ? "采用 Radix Sand 中性阶梯与 Flexoki 语义色，亮暗主题对比度均达到 WCAG AA。"
+                : "Radix Sand neutrals paired with Flexoki semantic inks verified for WCAG AA."}
+            </ToneCardDescription>
+          </div>
         </ToneCardHeader>
         <ToneCardFooter className="flex items-center justify-between border-t border-[var(--tone-border-subtle)] px-5 py-3">
           <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--tone-ink-muted)]">
@@ -498,7 +500,7 @@ function CardDemo({ locale }: { locale: Locale }) {
 
       {/* Action Card (Full Width) */}
       <ToneCard radius="xl" className="sm:col-span-2">
-        <ToneCardContent className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
+        <ToneCardContent className="flex flex-row items-center justify-between gap-4 p-5 max-sm:flex-col max-sm:items-start">
           <div className="min-w-0 space-y-1">
             <div className="flex items-center gap-2">
               <p className="text-sm font-semibold text-[var(--tone-ink)]">
@@ -1493,9 +1495,9 @@ import { ToneButton } from "@/components/ui/button";
 export function ProductCardDemo() {
   return (
     <ToneCard radius="xl" className="max-w-sm">
-      <ToneCardHeader className="p-5 pb-3">
-        <ToneBadge variant="outline" tone="neutral">v2.4</ToneBadge>
-        <ToneCardTitle className="mt-2">Unified Token System</ToneCardTitle>
+      <ToneCardHeader className="flex-col items-stretch justify-start gap-2 p-5 pb-3">
+        <ToneBadge variant="outline" tone="neutral" className="w-fit">v2.4</ToneBadge>
+        <ToneCardTitle>Unified Token System</ToneCardTitle>
         <ToneCardDescription>
           Radix Sand neutrals paired with Flexoki semantic inks.
         </ToneCardDescription>
