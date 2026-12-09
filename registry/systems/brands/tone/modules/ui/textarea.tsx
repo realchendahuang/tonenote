@@ -83,7 +83,7 @@ export const ToneTextarea = React.forwardRef<HTMLTextAreaElement, ToneTextareaPr
         }}
         style={{ fontFamily: "var(--tone-font-sans)", ...style }}
         className={toneCn(
-          "tone-input-focus tone-field-autosize w-full min-w-0 resize-y rounded-[var(--tone-radius-md)] border text-[16px] leading-relaxed text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] outline-none",
+          "tone-input-focus tone-field-autosize w-full min-w-0 resize-none rounded-[var(--tone-radius-md)] border text-[16px] leading-relaxed text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] outline-none",
           "placeholder:text-[var(--tone-ink-faint)] disabled:cursor-not-allowed disabled:opacity-50",
           size === "sm"
             ? "min-h-[68px] px-2.5 py-1.5 sm:text-[length:var(--tone-text-sm)]"

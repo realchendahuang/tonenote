@@ -730,7 +730,7 @@ export function ToneCodeBlock({
     <div className={toneCn("tone-code-surface overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]", className)}>
       <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5">
         <LayoutGroup id={tabId}>
-          <div className="tone-no-scrollbar flex items-center gap-1 overflow-x-auto">
+          <div className="tone-no-scrollbar flex items-center gap-1 overflow-x-auto py-0.5">
             {resolvedTabs.map((tab) => {
               const active = tab.id === current?.id;
               return (

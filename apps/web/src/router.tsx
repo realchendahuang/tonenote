@@ -1,4 +1,4 @@
-import { ToneMotionRoot } from "@registry/systems/brands/tone/primitives";
+import { resolveToneNavDirection, ToneMotionRoot } from "@registry/systems/brands/tone/primitives";
 import {
   createRootRoute,
   createRoute,
@@ -16,6 +16,7 @@ import { getGalleryCopy } from "@/lib/i18n";
 import {
   getLocalizedComponentsRoute,
   getLocalizedHomeRoute,
+  getLocalizedSystemRoute,
   isSupportedLocale,
 } from "@/lib/locale-url";
 import { GalleryProvider, useGallery } from "@/state/gallery-store";
@@ -23,20 +24,14 @@ import { GalleryProvider, useGallery } from "@/state/gallery-store";
 const OverviewPage = React.lazy(() =>
   import("@/routes/overview-page").then((m) => ({ default: m.OverviewPage }))
 );
-const FoundationsPage = React.lazy(() =>
-  import("@/routes/foundations-page").then((m) => ({ default: m.FoundationsPage }))
-);
 const ComponentsPage = React.lazy(() =>
   import("@/routes/components-page").then((m) => ({ default: m.ComponentsPage }))
 );
-const ShowcasesPage = React.lazy(() =>
-  import("@/routes/showcases-page").then((m) => ({ default: m.ShowcasesPage }))
+const SystemPage = React.lazy(() =>
+  import("@/routes/system-page").then((m) => ({ default: m.SystemPage }))
 );
 const AboutPage = React.lazy(() =>
   import("@/routes/about-page").then((m) => ({ default: m.AboutPage }))
-);
-const BrandPreviewPage = React.lazy(() =>
-  import("@/routes/brand-preview-page").then((m) => ({ default: m.BrandPreviewPage }))
 );
 const AiDeliveryDialog = React.lazy(() =>
   import("@/components/ai-delivery-dialog").then((m) => ({ default: m.AiDeliveryDialog }))
@@ -71,6 +66,7 @@ function LazyDeliveryModal() {
 function NotFoundPage() {
   const { locale } = useGallery();
   const copy = getGalleryCopy(locale);
+  const isZh = locale === "zh";
   return (
     <AppShell>
       <main
@@ -95,6 +91,12 @@ function NotFoundPage() {
           >
             {copy.notFound.ctaThemes}
           </Link>
+          <Link
+            to={getLocalizedSystemRoute(locale)}
+            className="inline-flex h-9 press items-center rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--site-surface)] px-5 text-[length:var(--text-ui)] font-medium text-[var(--site-fg)] hover:bg-[var(--site-muted)]"
+          >
+            {isZh ? "设计系统" : "Design System"}
+          </Link>
         </div>
       </main>
     </AppShell>
@@ -118,13 +120,6 @@ export interface SystemDetailSearch {
   lang?: string;
 }
 
-export interface PreviewSearch {
-  mode?: string;
-  embed?: string;
-  cjk?: string;
-  lang?: string;
-}
-
 function validateHomeSearch(search: Record<string, unknown>): HomeSearch {
   return {
     lang: asSearchParam(search.lang),
@@ -138,42 +133,6 @@ function validateSystemDetailSearch(search: Record<string, unknown>): SystemDeta
     mode: asSearchParam(search.mode),
     lang: asSearchParam(search.lang),
   };
-}
-
-function validatePreviewSearch(search: Record<string, unknown>): PreviewSearch {
-  return {
-    mode: asSearchParam(search.mode),
-    embed: asSearchParam(search.embed),
-    cjk: asSearchParam(search.cjk),
-    lang: asSearchParam(search.lang),
-  };
-}
-
-const VALID_SHOWCASE_SCENES = new Set([
-  "landing",
-  "workspace",
-  "content-or-chat",
-  "auth-and-settings",
-  "issues",
-  "docs",
-  "mobile",
-  "spatial",
-]);
-
-function resolveShowcaseScene(raw?: string): string | undefined {
-  if (raw && VALID_SHOWCASE_SCENES.has(raw)) {
-    return raw;
-  }
-  return undefined;
-}
-
-function buildQueryHref(basePath: string, params: Record<string, string | undefined>): string {
-  const sp = new URLSearchParams();
-  for (const [k, v] of Object.entries(params)) {
-    if (v !== undefined) sp.set(k, v);
-  }
-  const q = sp.toString();
-  return q ? `${basePath}?${q}` : basePath;
 }
 
 const rootRoute = createRootRoute({
@@ -193,7 +152,7 @@ const rootRoute = createRootRoute({
 /**
  * Generates the complete route branch (bare default, /zh, or /en).
  * Using explicit static `/zh` and `/en` parent routes ensures unknown single-segment
- * paths such as `/foobar` fall through cleanly to `NotFoundPage` instead of redirecting.
+ * paths such as `/foundations`, `/showcases`, or `/foobar` fall through cleanly to `NotFoundPage`.
  */
 function createStorefrontBranch<TParent extends AnyRoute>(
   parentRoute: TParent,
@@ -229,21 +188,6 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     component: OverviewPage,
   });
 
-  const foundationsRoute = createRoute({
-    getParentRoute: () => galleryLayout,
-    path: "/foundations",
-    validateSearch: validateHomeSearch,
-    beforeLoad: ({ search }) => {
-      if (isSupportedLocale(search.lang)) {
-        throw redirect({
-          href: `/${search.lang}/foundations`,
-          replace: true,
-        });
-      }
-    },
-    component: FoundationsPage,
-  });
-
   const componentsRoute = createRoute({
     getParentRoute: () => galleryLayout,
     path: "/components",
@@ -277,39 +221,36 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     },
   });
 
-  const showcasesRoute = createRoute({
+  const systemRoute = createRoute({
     getParentRoute: () => galleryLayout,
-    path: "/showcases",
+    path: "/system",
     validateSearch: validateHomeSearch,
     beforeLoad: ({ search }) => {
       if (isSupportedLocale(search.lang)) {
         throw redirect({
-          href: `/${search.lang}/showcases`,
+          href: `/${search.lang}/system`,
           replace: true,
         });
       }
     },
-    component: () => <ShowcasesPage />,
+    component: () => <SystemPage />,
   });
 
-  const showcaseSceneRoute = createRoute({
+  const systemTopicRoute = createRoute({
     getParentRoute: () => galleryLayout,
-    path: "/showcases/$scene",
-    validateSearch: validatePreviewSearch,
+    path: "/system/$topic",
+    validateSearch: validateHomeSearch,
     beforeLoad: ({ params, search }) => {
       if (isSupportedLocale(search.lang)) {
         throw redirect({
-          href: buildQueryHref(`/${search.lang}/showcases/${params.scene}`, {
-            mode: search.mode,
-            cjk: search.cjk,
-          }),
+          href: `/${search.lang}/system/${params.topic}`,
           replace: true,
         });
       }
     },
     component: () => {
-      const { scene } = showcaseSceneRoute.useParams() as { scene: string };
-      return <ShowcasesPage initialScene={scene} />;
+      const { topic } = systemTopicRoute.useParams() as { topic: string };
+      return <SystemPage topicSlug={topic} />;
     },
   });
 
@@ -328,7 +269,7 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     component: AboutPage,
   });
 
-  // Legacy gallery routes: safely redirect to Tone UI storefront entry points
+  // Legacy multi-brand gallery routes (no /showcases or /foundations references)
   const brandsIndexRoute = createRoute({
     getParentRoute: () => parentRoute,
     path: "/brands",
@@ -355,39 +296,6 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     },
   });
 
-  const examplesIndexRoute = createRoute({
-    getParentRoute: () => parentRoute,
-    path: "/examples",
-    validateSearch: validatePreviewSearch,
-    beforeLoad: ({ search }) => {
-      const targetLang = isSupportedLocale(search.lang) ? search.lang : defaultTargetLang;
-      throw redirect({
-        href: `/${targetLang}/showcases`,
-        replace: true,
-      });
-    },
-  });
-
-  const examplesSceneRoute = createRoute({
-    getParentRoute: () => parentRoute,
-    path: "/examples/$scene",
-    validateSearch: validatePreviewSearch,
-    beforeLoad: ({ params, search }) => {
-      const targetLang = isSupportedLocale(search.lang) ? search.lang : defaultTargetLang;
-      if (params.scene === "primitives") {
-        throw redirect({
-          href: `/${targetLang}/components`,
-          replace: true,
-        });
-      }
-      const resolved = resolveShowcaseScene(params.scene);
-      throw redirect({
-        href: resolved ? `/${targetLang}/showcases/${resolved}` : `/${targetLang}/showcases`,
-        replace: true,
-      });
-    },
-  });
-
   const brandDetailRoute = createRoute({
     getParentRoute: () => parentRoute,
     path: "/brands/$slug",
@@ -395,11 +303,8 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     beforeLoad: ({ params, search }) => {
       const targetLang = isSupportedLocale(search.lang) ? search.lang : defaultTargetLang;
       if (params.slug === "tone") {
-        const showcaseScene = resolveShowcaseScene(search.scene);
         throw redirect({
-          href: showcaseScene
-            ? `/${targetLang}/showcases/${showcaseScene}`
-            : `/${targetLang}/components`,
+          href: `/${targetLang}/components`,
           replace: true,
         });
       }
@@ -423,51 +328,10 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     },
   });
 
-  const brandPreviewRoute = createRoute({
-    getParentRoute: () => parentRoute,
-    path: "/brands/$slug/preview/$scene",
-    validateSearch: validatePreviewSearch,
-    beforeLoad: ({ params, search }) => {
-      const targetLang = isSupportedLocale(search.lang) ? search.lang : defaultTargetLang;
-      if (params.slug === "tone" && search.embed === "1") {
-        return;
-      }
-      if (params.slug === "tone") {
-        const showcaseScene = resolveShowcaseScene(params.scene);
-        throw redirect({
-          href: showcaseScene
-            ? `/${targetLang}/showcases/${showcaseScene}`
-            : `/${targetLang}/components`,
-          replace: true,
-        });
-      }
-      throw redirect({
-        href: `/${targetLang}`,
-        replace: true,
-      });
-    },
-    component: () => {
-      const { slug, scene } = brandPreviewRoute.useParams() as { slug: string; scene: string };
-      const { mode, embed, cjk, lang } = brandPreviewRoute.useSearch() as PreviewSearch;
-      const resolvedLang = isSupportedLocale(lang) ? lang : fixedLang;
-      return (
-        <BrandPreviewPage
-          slug={slug}
-          expectedKind="brand"
-          scene={scene}
-          initialMode={mode}
-          embedded={embed === "1"}
-          cjkOverride={cjk === "1" ? true : cjk === "0" ? false : undefined}
-          langOverride={resolvedLang}
-        />
-      );
-    },
-  });
-
   const themePreviewRoute = createRoute({
     getParentRoute: () => parentRoute,
     path: "/themes/$slug/preview/$scene",
-    validateSearch: validatePreviewSearch,
+    validateSearch: validateHomeSearch,
     beforeLoad: ({ search }) => {
       const targetLang = isSupportedLocale(search.lang) ? search.lang : defaultTargetLang;
       throw redirect({
@@ -480,20 +344,16 @@ function createStorefrontBranch<TParent extends AnyRoute>(
   return [
     galleryLayout.addChildren([
       indexRoute,
-      foundationsRoute,
       componentsRoute,
       componentDetailRoute,
-      showcasesRoute,
-      showcaseSceneRoute,
+      systemRoute,
+      systemTopicRoute,
       aboutRoute,
     ]),
     brandsIndexRoute,
     themesIndexRoute,
-    examplesIndexRoute,
-    examplesSceneRoute,
     brandDetailRoute,
     themeDetailRoute,
-    brandPreviewRoute,
     themePreviewRoute,
   ] as const;
 }
@@ -516,9 +376,30 @@ const routeTree = rootRoute.addChildren([
   enLocaleRoute.addChildren(createStorefrontBranch(enLocaleRoute, "en", "en")),
 ]);
 
+let navCleanupTimer: number | null = null;
+
+function clearNavTransitionDir() {
+  if (typeof document === "undefined") return;
+  delete document.documentElement.dataset.toneNavDir;
+}
+
 export const router = createRouter({
   routeTree,
   defaultNotFoundComponent: NotFoundPage,
+  defaultViewTransition: {
+    types: ({ fromLocation, toLocation }) => {
+      if (typeof window === "undefined" || typeof document === "undefined") return false;
+      if (!fromLocation || fromLocation.pathname === toLocation.pathname) return false;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+      if (document.documentElement.getAttribute("data-tone-motion") === "instant") return false;
+
+      const dir = resolveToneNavDirection(fromLocation.pathname, toLocation.pathname);
+      document.documentElement.dataset.toneNavDir = dir;
+      if (navCleanupTimer !== null) window.clearTimeout(navCleanupTimer);
+      navCleanupTimer = window.setTimeout(clearNavTransitionDir, 320);
+      return [dir];
+    },
+  },
 });
 
 declare module "@tanstack/react-router" {

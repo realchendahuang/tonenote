@@ -136,13 +136,15 @@ export function ToneSegmentedControl<T extends string>({
         {hovered && (
           <motion.span
             layoutId={`${segId}-hover`}
+            layoutDependency={hoveredVal}
             transition={springTx}
-            className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-black/[0.04] dark:bg-white/[0.05]"
+            className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)]"
           />
         )}
         {active && (
           <motion.span
             layoutId={`${segId}-active`}
+            layoutDependency={value}
             transition={springTx}
             data-glass-highlight=""
             data-tone-glass-highlight=""
@@ -151,7 +153,7 @@ export function ToneSegmentedControl<T extends string>({
               "pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)]",
               isSolid
                 ? "bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]"
-                : "tone-glass-pill-active bg-white dark:bg-neutral-700"
+                : "tone-glass-pill-active bg-[var(--tone-control-thumb)]"
             )}
           />
         )}
@@ -172,7 +174,7 @@ export function ToneSegmentedControl<T extends string>({
         onMouseLeave={() => setHoveredVal(null)}
         style={{ fontFamily: "var(--tone-font-sans)" }}
         className={toneCn(
-          "relative max-w-full items-center gap-0.5 overflow-visible rounded-[var(--tone-radius-md)] bg-black/[0.055] p-1 select-none dark:bg-white/[0.08]",
+          "relative max-w-full items-center gap-0.5 overflow-visible rounded-[var(--tone-radius-md)] bg-[var(--tone-control-track)] p-1 select-none",
           fullWidth ? "flex w-full" : "inline-flex",
           className
         )}

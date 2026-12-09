@@ -58,9 +58,7 @@ export function useToneGlassGlint(
   const releasePress = React.useCallback(
     (el: HTMLElement) => {
       delete el.dataset.toneGlassPress;
-      if (!allowHover) {
-        el.style.setProperty("--tone-glint-o", "0");
-      }
+      el.style.setProperty("--tone-glint-o", allowHover ? "0.55" : "0");
     },
     [allowHover]
   );
@@ -178,14 +176,14 @@ export const TONE_GLASS_CLARITY_STOPS: ReadonlyArray<ToneGlassOptics & { id: Ton
     id: "clear",
     frost: 10,
     clarity: "clear",
-    blurPx: 10,
-    saturate: 1.5,
-    tintPercent: 46,
-    darkTintPercent: 42,
-    rimOpacity: 0.78,
-    barBlurPx: 14,
-    barTintPercent: 62,
-    sheenPercent: 32,
+    blurPx: 6,
+    saturate: 1.79,
+    tintPercent: 21,
+    darkTintPercent: 19,
+    rimOpacity: 0.88,
+    barBlurPx: 10,
+    barTintPercent: 35,
+    sheenPercent: 34,
     refractionScale: 0,
     dispersionPx: 0,
   },
@@ -193,14 +191,14 @@ export const TONE_GLASS_CLARITY_STOPS: ReadonlyArray<ToneGlassOptics & { id: Ton
     id: "regular",
     frost: 35,
     clarity: "regular",
-    blurPx: 16,
-    saturate: 1.65,
-    tintPercent: 66,
-    darkTintPercent: 62,
-    rimOpacity: 0.72,
-    barBlurPx: 20,
-    barTintPercent: 76,
-    sheenPercent: 26,
+    blurPx: 12,
+    saturate: 2.05,
+    tintPercent: 39,
+    darkTintPercent: 36,
+    rimOpacity: 0.79,
+    barBlurPx: 16,
+    barTintPercent: 52,
+    sheenPercent: 28,
     refractionScale: 0,
     dispersionPx: 0,
   },
@@ -208,13 +206,13 @@ export const TONE_GLASS_CLARITY_STOPS: ReadonlyArray<ToneGlassOptics & { id: Ton
     id: "frosted",
     frost: 68,
     clarity: "frosted",
-    blurPx: 22,
-    saturate: 1.75,
-    tintPercent: 80,
-    darkTintPercent: 78,
-    rimOpacity: 0.62,
+    blurPx: 20,
+    saturate: 2.03,
+    tintPercent: 63,
+    darkTintPercent: 58,
+    rimOpacity: 0.68,
     barBlurPx: 24,
-    barTintPercent: 86,
+    barTintPercent: 74,
     sheenPercent: 20,
     refractionScale: 0,
     dispersionPx: 0,
@@ -224,12 +222,12 @@ export const TONE_GLASS_CLARITY_STOPS: ReadonlyArray<ToneGlassOptics & { id: Ton
     frost: 92,
     clarity: "tinted",
     blurPx: 26,
-    saturate: 1.5,
-    tintPercent: 90,
-    darkTintPercent: 88,
-    rimOpacity: 0.5,
+    saturate: 1.76,
+    tintPercent: 80,
+    darkTintPercent: 75,
+    rimOpacity: 0.59,
     barBlurPx: 28,
-    barTintPercent: 92,
+    barTintPercent: 88,
     sheenPercent: 14,
     refractionScale: 0,
     dispersionPx: 0,
@@ -241,19 +239,19 @@ export function resolveToneGlassOptics(frostInput: number): ToneGlassOptics {
   const t = frost / 100;
   const clarity: ToneGlassClarity =
     frost < 22 ? "clear" : frost < 52 ? "regular" : frost < 80 ? "frosted" : "tinted";
-  const blurPx = Math.round(8 + t * 20);
-  const tintPercent = Math.round(40 + t * 52);
+  const blurPx = Math.round(4 + t * 24);
+  const tintPercent = Math.round(14 + t * 72);
   return {
     frost,
     clarity,
     blurPx,
-    saturate: Number((1.45 + Math.sin(t * Math.PI) * 0.35).toFixed(2)),
+    saturate: Number((1.65 + Math.sin(t * Math.PI) * 0.45).toFixed(2)),
     tintPercent,
-    darkTintPercent: Math.round(38 + t * 52),
-    rimOpacity: Number((0.82 - t * 0.34).toFixed(2)),
+    darkTintPercent: Math.round(12 + t * 68),
+    rimOpacity: Number((0.92 - t * 0.36).toFixed(2)),
     barBlurPx: blurPx + 4,
-    barTintPercent: Math.min(96, tintPercent + 10),
-    sheenPercent: Math.round(34 - t * 20),
+    barTintPercent: Math.min(94, tintPercent + 12),
+    sheenPercent: Math.round(36 - t * 22),
     refractionScale: 0,
     dispersionPx: 0,
   };
@@ -377,6 +375,7 @@ export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function 
         <Component
           ref={forwardedRef}
           data-tone-glass-surface="true"
+          data-tone-glass-optics="true"
           data-tone-glass-tier={resolvedTier}
           data-tone-glass-tone={tone !== "auto" ? tone : undefined}
           style={mergedStyle}
@@ -746,10 +745,28 @@ export function ToneSlideToConfirm({
   className = "",
 }: ToneSlideToConfirmProps) {
   const trackRef = React.useRef<HTMLDivElement | null>(null);
-  const [progress, setProgress] = React.useState(0);
+  const thumbRef = React.useRef<HTMLDivElement | null>(null);
+  const fillRef = React.useRef<HTMLDivElement | null>(null);
+  const labelRef = React.useRef<HTMLSpanElement | null>(null);
+
   const [dragging, setDragging] = React.useState(false);
+  const [armed, setArmed] = React.useState(false);
   const [status, setStatus] = React.useState<"idle" | "pending" | "success">("idle");
-  const dragStartRef = React.useRef<{ x: number; maxTravel: number } | null>(null);
+
+  const statusRef = React.useRef<"idle" | "pending" | "success">("idle");
+  const armedRef = React.useRef(false);
+  const maxTravelRef = React.useRef(0);
+  const xRef = React.useRef(0);
+  const velocityRef = React.useRef(0);
+  const rafRef = React.useRef<number | null>(null);
+  const resetTimerRef = React.useRef<number | null>(null);
+  const dragRef = React.useRef<{
+    pointerId: number;
+    startClientX: number;
+    startX: number;
+    lastClientX: number;
+    lastTime: number;
+  } | null>(null);
 
   const dims =
     size === "hero" || size === "xl"
@@ -758,59 +775,274 @@ export function ToneSlideToConfirm({
         ? { trackH: 52, thumb: 44, pad: 4, text: "text-sm" }
         : { trackH: 44, thumb: 36, pad: 4, text: "text-xs" };
 
-  const triggerConfirm = React.useCallback(async () => {
-    setProgress(1);
-    setStatus("pending");
-    try {
-      await onConfirm?.();
-      setStatus("success");
-      window.setTimeout(() => {
-        setStatus("idle");
-        setProgress(0);
-      }, 1500);
-    } catch {
-      setStatus("idle");
-      setProgress(0);
-    }
-  }, [onConfirm]);
+  const measureMaxTravel = React.useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return maxTravelRef.current;
+    const next = Math.max(1, track.clientWidth - dims.thumb - dims.pad * 2);
+    maxTravelRef.current = next;
+    return next;
+  }, [dims.pad, dims.thumb]);
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (disabled || status !== "idle") return;
+  const applyFrame = React.useCallback(
+    (xPx: number, isDragging: boolean) => {
+      const maxTravel = maxTravelRef.current || measureMaxTravel();
+      const progress = maxTravel > 0 ? Math.max(0, Math.min(1, xPx / maxTravel)) : 0;
+
+      if (thumbRef.current) {
+        const scale = isDragging ? 1.04 : 1;
+        thumbRef.current.style.transform = `translate3d(${xPx.toFixed(2)}px, 0, 0) scale(${scale})`;
+      }
+
+      if (fillRef.current) {
+        const clampedX = Math.max(0, Math.min(maxTravel, xPx));
+        fillRef.current.style.transform = `translate3d(calc(${clampedX.toFixed(2)}px + ${dims.thumb + dims.pad * 2}px - 100%), 0, 0)`;
+      }
+
+      if (labelRef.current) {
+        if (statusRef.current === "idle") {
+          labelRef.current.style.opacity = String(Math.max(0.18, 1 - progress * 1.05));
+          labelRef.current.style.transform = `translate3d(${(progress * 6).toFixed(2)}px, 0, 0)`;
+        } else {
+          labelRef.current.style.opacity = "1";
+          labelRef.current.style.transform = "translate3d(0px, 0, 0)";
+        }
+      }
+
+      if (trackRef.current) {
+        trackRef.current.setAttribute("aria-valuenow", String(Math.round(progress * 100)));
+      }
+
+      const nextArmed = isDragging && progress >= 0.82;
+      if (nextArmed !== armedRef.current) {
+        armedRef.current = nextArmed;
+        setArmed(nextArmed);
+      }
+    },
+    [dims.pad, dims.thumb, measureMaxTravel]
+  );
+
+  const stopSpring = React.useCallback(() => {
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+  }, []);
+
+  const animateTo = React.useCallback(
+    (target: number, opts?: { stiffness?: number; damping?: number; mass?: number }) => {
+      stopSpring();
+
+      const prefersReduced =
+        typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+      if (prefersReduced) {
+        xRef.current = target;
+        velocityRef.current = 0;
+        applyFrame(target, false);
+        return;
+      }
+
+      const k = opts?.stiffness ?? 460;
+      const c = opts?.damping ?? 34;
+      const m = opts?.mass ?? 0.88;
+      let lastTime = performance.now();
+
+      const step = (now: number) => {
+        const dt = Math.min(0.032, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+
+        // Sub-step integration keeps 60Hz/120Hz/240Hz displays identically smooth & stable
+        const subSteps = 2;
+        const h = dt / subSteps;
+        let x = xRef.current;
+        let v = velocityRef.current;
+
+        for (let i = 0; i < subSteps; i++) {
+          const force = -k * (x - target) - c * v;
+          const accel = force / m;
+          v += accel * h;
+          x += v * h;
+        }
+
+        xRef.current = x;
+        velocityRef.current = v;
+        applyFrame(x, false);
+
+        if (Math.abs(target - x) < 0.2 && Math.abs(v) < 2) {
+          xRef.current = target;
+          velocityRef.current = 0;
+          applyFrame(target, false);
+          rafRef.current = null;
+          return;
+        }
+
+        rafRef.current = window.requestAnimationFrame(step);
+      };
+
+      rafRef.current = window.requestAnimationFrame(step);
+    },
+    [applyFrame, stopSpring]
+  );
+
+  React.useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
-    const maxTravel = Math.max(1, track.clientWidth - dims.thumb - dims.pad * 2);
-    dragStartRef.current = { x: e.clientX, maxTravel };
+
+    const syncGeometry = () => {
+      const prevMax = maxTravelRef.current;
+      const nextMax = measureMaxTravel();
+      if (statusRef.current !== "idle") {
+        xRef.current = nextMax;
+      } else if (prevMax > 0 && xRef.current > 0) {
+        xRef.current = Math.min(nextMax, (xRef.current / prevMax) * nextMax);
+      }
+      applyFrame(xRef.current, dragRef.current !== null);
+    };
+
+    syncGeometry();
+
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(syncGeometry);
+      ro.observe(track);
+      return () => {
+        ro.disconnect();
+      };
+    }
+    return undefined;
+  }, [applyFrame, measureMaxTravel]);
+
+  React.useEffect(() => {
+    return () => {
+      stopSpring();
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current);
+      }
+    };
+  }, [stopSpring]);
+
+  const triggerConfirm = React.useCallback(async () => {
+    const maxTravel = measureMaxTravel();
+    statusRef.current = "pending";
+    setStatus("pending");
+    armedRef.current = false;
+    setArmed(false);
+    animateTo(maxTravel, { stiffness: 520, damping: 38, mass: 0.9 });
+
+    try {
+      await onConfirm?.();
+      statusRef.current = "success";
+      setStatus("success");
+      applyFrame(xRef.current, false);
+
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current);
+      }
+      resetTimerRef.current = window.setTimeout(() => {
+        resetTimerRef.current = null;
+        statusRef.current = "idle";
+        setStatus("idle");
+        velocityRef.current = 0;
+        animateTo(0, { stiffness: 320, damping: 34, mass: 1 });
+      }, 1500);
+    } catch {
+      statusRef.current = "idle";
+      setStatus("idle");
+      velocityRef.current = 0;
+      animateTo(0, { stiffness: 420, damping: 34, mass: 0.85 });
+    }
+  }, [animateTo, applyFrame, measureMaxTravel, onConfirm]);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (disabled || statusRef.current !== "idle") return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    const track = trackRef.current;
+    if (!track) return;
+
+    e.preventDefault();
+    stopSpring();
+    measureMaxTravel();
+
+    dragRef.current = {
+      pointerId: e.pointerId,
+      startClientX: e.clientX,
+      startX: xRef.current,
+      lastClientX: e.clientX,
+      lastTime: performance.now(),
+    };
+    velocityRef.current = 0;
     setDragging(true);
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    applyFrame(xRef.current, true);
+
+    try {
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    } catch {
+      // Ignore synthetic pointer events without an active pointer
+    }
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragging || !dragStartRef.current) return;
-    const delta = e.clientX - dragStartRef.current.x;
-    const next = Math.max(0, Math.min(1, delta / dragStartRef.current.maxTravel));
-    setProgress(next);
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+
+    const maxTravel = maxTravelRef.current || measureMaxTravel();
+    const rawX = drag.startX + (e.clientX - drag.startClientX);
+
+    // Subtle physical rubber-band resistance at both ends
+    let nextX = rawX;
+    if (rawX < 0) {
+      nextX = Math.max(-4, rawX * 0.14);
+    } else if (rawX > maxTravel) {
+      nextX = maxTravel + Math.min(4, (rawX - maxTravel) * 0.14);
+    }
+
+    const now = performance.now();
+    const dt = (now - drag.lastTime) / 1000;
+    if (dt > 0.001) {
+      const instantVel = (e.clientX - drag.lastClientX) / dt;
+      velocityRef.current = velocityRef.current * 0.6 + instantVel * 0.4;
+      drag.lastClientX = e.clientX;
+      drag.lastTime = now;
+    }
+
+    xRef.current = nextX;
+    applyFrame(nextX, true);
   };
 
-  const handlePointerUp = () => {
-    if (!dragging) return;
+  const finishDrag = (e: React.PointerEvent<HTMLDivElement>, cancelled = false) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    dragRef.current = null;
     setDragging(false);
-    dragStartRef.current = null;
-    if (progress >= 0.82) {
+
+    try {
+      if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+        e.currentTarget.releasePointerCapture?.(e.pointerId);
+      }
+    } catch {
+      // Ignore synthetic pointer events
+    }
+
+    const maxTravel = maxTravelRef.current || measureMaxTravel();
+    const progress = maxTravel > 0 ? xRef.current / maxTravel : 0;
+    const flicked = progress >= 0.55 && velocityRef.current > 650;
+
+    if (!cancelled && (progress >= 0.82 || flicked)) {
       void triggerConfirm();
     } else {
-      setProgress(0);
+      armedRef.current = false;
+      setArmed(false);
+      animateTo(0, { stiffness: 440, damping: 32, mass: 0.85 });
     }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (disabled || status !== "idle") return;
+    if (disabled || statusRef.current !== "idle") return;
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       void triggerConfirm();
     }
   };
-
-  const travelPercent = `calc(${progress} * (100% - ${dims.thumb + dims.pad * 2}px))`;
 
   return (
     <div
@@ -819,57 +1051,74 @@ export function ToneSlideToConfirm({
       tabIndex={disabled ? -1 : 0}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-valuenow={Math.round(progress * 100)}
+      aria-valuenow={0}
       aria-disabled={disabled}
       data-tone-slide-size={size}
       data-tone-slide-fill={fill ? "true" : "false"}
       onKeyDown={handleKeyDown}
       style={{ height: dims.trackH }}
       className={toneCn(
-        "tone-focus relative flex w-full max-w-[340px] items-center overflow-hidden rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] select-none",
-        disabled ? "cursor-not-allowed opacity-50" : "cursor-grab active:cursor-grabbing",
+        "tone-focus relative flex w-full max-w-[340px] touch-none items-center overflow-hidden rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] transition-colors duration-200 select-none",
+        armed && "border-[var(--tone-border-strong)]",
+        disabled ? "cursor-not-allowed opacity-50" : "cursor-default",
         className
       )}
     >
       {fill && (
         <div
+          ref={fillRef}
           aria-hidden="true"
-          style={{ width: `calc(${dims.thumb + dims.pad * 2}px + ${travelPercent})` }}
-          className={toneCn(
-            "pointer-events-none absolute inset-y-0 left-0 rounded-full bg-[var(--tone-accent-soft)]",
-            !dragging && "transition-[width] duration-300 ease-[var(--tone-ease-spring)]"
-          )}
+          style={{
+            transform: `translate3d(calc(${dims.thumb + dims.pad * 2}px - 100%), 0, 0)`,
+          }}
+          className="pointer-events-none absolute inset-y-0 left-0 w-full rounded-full bg-[var(--tone-accent-soft)] will-change-transform"
         />
       )}
 
       <span
+        ref={labelRef}
         className={toneCn(
-          "pointer-events-none relative z-10 w-full text-center font-medium text-[var(--tone-ink-muted)] transition-opacity duration-150",
+          "pointer-events-none relative z-10 w-full text-center font-medium text-[var(--tone-ink-muted)] will-change-[transform,opacity]",
           dims.text
         )}
-        style={{ opacity: status === "idle" ? Math.max(0.25, 1 - progress * 0.9) : 1 }}
       >
-        {status === "pending" ? pendingLabel : status === "success" ? successLabel : (children ?? label)}
+        {status === "pending"
+          ? pendingLabel
+          : status === "success"
+            ? successLabel
+            : (children ?? label)}
       </span>
 
       <div
+        ref={thumbRef}
+        data-tone-slide-thumb=""
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
+        onPointerUp={(e) => finishDrag(e, false)}
+        onPointerCancel={(e) => finishDrag(e, true)}
+        onDragStart={(e) => e.preventDefault()}
         style={{
           width: dims.thumb,
           height: dims.thumb,
           left: dims.pad,
-          transform: `translate3d(${travelPercent}, 0, 0) scale(${dragging ? 1.04 : 1})`,
+          transform: "translate3d(0px, 0, 0) scale(1)",
         }}
         className={toneCn(
-          "absolute z-20 flex items-center justify-center rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-sm)]",
-          !dragging && "transition-transform duration-300 ease-[var(--tone-ease-spring-snappy)]"
+          "absolute z-20 flex touch-none items-center justify-center rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-sm)] transition-[border-color,box-shadow] duration-150 will-change-transform",
+          dragging && "shadow-[var(--tone-shadow-md)]",
+          armed && "border-[var(--tone-accent)] text-[var(--tone-accent)]",
+          disabled ? "cursor-not-allowed" : "cursor-grab active:cursor-grabbing"
         )}
       >
         {status === "success" ? (
-          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 18 18"
+            fill="none"
+            aria-hidden="true"
+            className="pointer-events-none"
+          >
             <path
               d="M4.5 9.5L7.5 12.5L13.5 6"
               stroke="var(--tone-accent)"
@@ -879,7 +1128,14 @@ export function ToneSlideToConfirm({
             />
           </svg>
         ) : (
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden="true"
+            className="pointer-events-none"
+          >
             <path
               d="M6 3.5L10.5 8L6 12.5"
               stroke="currentColor"

@@ -3,7 +3,9 @@
 import { motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import { TONE_EASE_DRAWER } from "../motion-tokens";
 import { useReducedMotion } from "../portal";
+import { ToneRollingNumber } from "./rolling-number";
 
 export interface ToneProgressProps {
   value?: number;
@@ -44,9 +46,12 @@ export function ToneProgress({
         <div className="flex items-center justify-between gap-2 text-[length:var(--tone-text-sm)]">
           <span className="truncate font-medium text-[var(--tone-ink-secondary)]">{label}</span>
           {showValue && !indeterminate && (
-            <span className="tone-tabular font-semibold text-[var(--tone-ink)]">
-              {Math.round(pct)}%
-            </span>
+            <ToneRollingNumber
+              value={Math.round(pct)}
+              suffix="%"
+              decimals={0}
+              className="font-semibold text-[var(--tone-ink)]"
+            />
           )}
         </div>
       )}
@@ -84,12 +89,12 @@ export function ToneProgress({
           <motion.div
             initial={reduced ? false : { scaleX: 0 }}
             animate={{ scaleX: pct / 100 }}
-            transition={reduced ? { duration: 0 } : { duration: 0.55, ease: [0.32, 0.72, 0, 1] as const }}
+            transition={reduced ? { duration: 0 } : { duration: 0.55, ease: TONE_EASE_DRAWER }}
             style={{
               backgroundColor: fill,
               transformOrigin: "left center",
             }}
-            className="h-full w-full rounded-[var(--tone-radius-pill)]"
+            className="h-full w-full rounded-[var(--tone-radius-pill)] transition-colors duration-300"
           />
         )}
       </div>

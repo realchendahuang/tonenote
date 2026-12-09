@@ -316,7 +316,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
   return (
     <div
       ref={triggerAnchorRef}
-      className={toneCn("relative inline-block min-w-0", errorMessage && "space-y-1", className)}
+      className={toneCn("relative inline-flex min-w-0 flex-col align-top", errorMessage && "space-y-1", className)}
     >
       {resolvedName &&
         (multiple ? (

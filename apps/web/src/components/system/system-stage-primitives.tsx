@@ -1,0 +1,207 @@
+import { Check, ChevronDown, Copy } from "lucide-react";
+import * as React from "react";
+
+export function useCopyToken(): {
+  copiedKey: string | null;
+  copy: (key: string, value: string) => void;
+} {
+  const [copiedKey, setCopiedKey] = React.useState<string | null>(null);
+  const timerRef = React.useRef<number | null>(null);
+
+  const copy = React.useCallback((key: string, value: string) => {
+    try {
+      void navigator.clipboard?.writeText(value);
+    } catch {
+      // Ignore clipboard permission errors in restricted contexts.
+    }
+    setCopiedKey(key);
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setCopiedKey(null), 1400);
+  }, []);
+
+  React.useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  return { copiedKey, copy };
+}
+
+export function SystemStageFrame({
+  label,
+  actions,
+  children,
+  className,
+  bare = false,
+}: {
+  label?: string;
+  actions?: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+  bare?: boolean;
+}): React.ReactElement {
+  return (
+    <section className="min-w-0 space-y-3">
+      {(label || actions) && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {label ? (
+            <h2 className="min-w-0 truncate text-[14px] font-medium tracking-[-0.01em] text-[var(--tone-ink-secondary)]">
+              {label}
+            </h2>
+          ) : (
+            <span />
+          )}
+          {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+        </div>
+      )}
+      {bare ? (
+        <div className={["min-w-0", className ?? ""].filter(Boolean).join(" ")}>{children}</div>
+      ) : (
+        <div
+          className={[
+            "min-w-0 overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)]/75 p-5 sm:p-7",
+            className ?? "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        >
+          {children}
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function SystemControlBar({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}): React.ReactElement {
+  return (
+    <div
+      className={["flex min-w-0 flex-wrap items-center justify-between gap-3 py-1", className ?? ""]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      {children}
+    </div>
+  );
+}
+
+export interface SystemTokenItem {
+  token: string;
+  value: string;
+  note?: string;
+  swatch?: string;
+}
+
+export function SystemTokenGrid({
+  title,
+  items,
+  defaultOpen = false,
+}: {
+  title: string;
+  items: readonly SystemTokenItem[];
+  defaultOpen?: boolean;
+}): React.ReactElement {
+  const { copiedKey, copy } = useCopyToken();
+  const [open, setOpen] = React.useState(defaultOpen);
+
+  return (
+    <section className="min-w-0 border-t border-[var(--tone-border-subtle)] pt-5">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+        className="tone-focus group flex w-full cursor-pointer items-center justify-between gap-3 py-1 text-left"
+      >
+        <span className="flex items-center gap-2">
+          <span className="text-[13.5px] font-medium text-[var(--tone-ink-secondary)] transition-colors group-hover:text-[var(--tone-ink)]">
+            {title}
+          </span>
+          <span className="text-[12px] text-[var(--tone-ink-faint)]">{items.length}</span>
+        </span>
+        <ChevronDown
+          aria-hidden="true"
+          className={[
+            "size-4 text-[var(--tone-ink-faint)] transition-transform duration-150 group-hover:text-[var(--tone-ink)]",
+            open ? "rotate-180" : "",
+          ].join(" ")}
+          strokeWidth={1.5}
+          absoluteStrokeWidth
+        />
+      </button>
+
+      {open ? (
+        <div className="mt-3 divide-y divide-[var(--tone-border-subtle)]">
+          {items.map((item, idx) => {
+            const itemKey = `${item.token}-${idx}`;
+            const copied = copiedKey === itemKey;
+            return (
+              <button
+                key={itemKey}
+                type="button"
+                onClick={() => copy(itemKey, item.token)}
+                className="tone-focus group flex w-full min-w-0 cursor-pointer items-center justify-between gap-4 rounded-[var(--tone-radius-md)] px-2 py-2.5 text-left transition-colors hover:bg-[var(--tone-bg-subtle)]"
+              >
+                <span className="flex min-w-0 items-center gap-2.5">
+                  {item.swatch ? (
+                    <span
+                      aria-hidden="true"
+                      style={{ backgroundColor: item.swatch }}
+                      className="size-3.5 shrink-0 rounded-[4px] ring-1 ring-[var(--tone-border-strong)] ring-inset"
+                    />
+                  ) : null}
+                  <span className="min-w-0">
+                    <code className="block truncate font-mono text-[12px] font-medium text-[var(--tone-ink)]">
+                      {item.token}
+                    </code>
+                    {item.note ? (
+                      <span className="block truncate text-[12px] text-[var(--tone-ink-muted)]">
+                        {item.note}
+                      </span>
+                    ) : null}
+                  </span>
+                </span>
+
+                <span className="flex shrink-0 items-center gap-2">
+                  <span className="tone-tabular max-w-[150px] truncate font-mono text-[11.5px] text-[var(--tone-ink-muted)] sm:max-w-[220px]">
+                    {item.value}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={[
+                      "inline-flex size-5 items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors",
+                      copied
+                        ? "text-[var(--tone-accent)]"
+                        : "text-[var(--tone-ink-faint)] opacity-0 group-hover:opacity-100",
+                    ].join(" ")}
+                  >
+                    {copied ? (
+                      <Check className="size-3.5" strokeWidth={2} absoluteStrokeWidth />
+                    ) : (
+                      <Copy className="size-3" strokeWidth={1.5} absoluteStrokeWidth />
+                    )}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+export function SystemSpecFooter({
+  tokensTitle,
+  tokens,
+}: {
+  tokensTitle: string;
+  tokens: readonly SystemTokenItem[];
+}): React.ReactElement {
+  return <SystemTokenGrid title={tokensTitle} items={tokens} />;
+}

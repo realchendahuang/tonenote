@@ -43,6 +43,7 @@ export interface NativeTokenModel {
     | "gapField"
     | "gapSection"
     | "pagePx"
+    | "gridGutter"
     | "rowPy"
     | "cardPadding"
     | "controlHeight"
@@ -54,6 +55,20 @@ export interface NativeTokenModel {
     | "sectionPy"
     | "sectionPyLg",
     number
+  >;
+  breakpoints: Record<"sm" | "md" | "lg" | "xl" | "xl2", number>;
+  density: Record<
+    "compact" | "default" | "spacious",
+    Record<
+      | "controlHeight"
+      | "controlHeightSm"
+      | "controlHeightLg"
+      | "rowPy"
+      | "cardPadding"
+      | "gapField"
+      | "gapSection",
+      number
+    >
   >;
   zIndex: Record<
     "base" | "sticky" | "header" | "dock" | "modal" | "popover" | "toast" | "tooltip",
@@ -331,44 +346,44 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "bg",
     cssVars: ["--tone-bg", "--dh-bg", "--background"],
-    fallbackLight: "#fbfbfc",
-    fallbackDark: "#08090a",
+    fallbackLight: "#fdfdfc",
+    fallbackDark: "#111110",
   },
   {
     key: "canvasBase",
     cssVars: ["--tone-canvas-base", "--tone-bg"],
-    fallbackLight: "#fbfbfc",
-    fallbackDark: "#08090a",
+    fallbackLight: "#fdfdfc",
+    fallbackDark: "#111110",
   },
   {
     key: "stage",
     cssVars: ["--tone-bg-stage", "--tone-bg-recessed"],
-    fallbackLight: "#ececee",
-    fallbackDark: "#121315",
+    fallbackLight: "#f3f3f2",
+    fallbackDark: "#222220",
   },
   {
     key: "surface",
     cssVars: ["--tone-bg-surface", "--tone-bg-card", "--dh-bg-surface", "--card"],
     fallbackLight: "#ffffff",
-    fallbackDark: "#0d0e10",
+    fallbackDark: "#151514",
   },
   {
     key: "card",
     cssVars: ["--tone-bg-card", "--dh-bg-card", "--card"],
     fallbackLight: "#ffffff",
-    fallbackDark: "#0d0e10",
+    fallbackDark: "#151514",
   },
   {
     key: "sidebar",
     cssVars: ["--tone-bg-sidebar", "--dh-bg-sidebar", "--sidebar"],
-    fallbackLight: "#fbfbfc",
-    fallbackDark: "#08090a",
+    fallbackLight: "#f9f9f8",
+    fallbackDark: "#181817",
   },
   {
     key: "subtle",
     cssVars: ["--tone-bg-subtle", "--tone-bg-recessed", "--dh-bg-subtle"],
-    fallbackLight: "#f3f3f5",
-    fallbackDark: "#131416",
+    fallbackLight: "#f9f9f8",
+    fallbackDark: "#181817",
   },
   {
     key: "muted",
@@ -403,8 +418,8 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "controlAccent",
     cssVars: ["--tone-control-accent", "--tone-accent"],
-    fallbackLight: "#3291ff",
-    fallbackDark: "#3291ff",
+    fallbackLight: "#e54d2e",
+    fallbackDark: "#da702c",
   },
   {
     key: "rail",
@@ -1037,6 +1052,7 @@ export function extractNativeTokenModel(
     gapField: pickPx("gap-field", 12),
     gapSection: pickPx("gap-section", 24),
     pagePx: pickPx("page-px", 20),
+    gridGutter: pickPx("grid-gutter", 20),
     rowPy: pickPx("row-py", 10),
     cardPadding: pickPx("card-p", 20),
     controlHeight: pickPx("control-h", 36),
@@ -1047,6 +1063,44 @@ export function extractNativeTokenModel(
     containerEditorial: pickPx("container-editorial", 1440),
     sectionPy: pickPx("section-py", 64),
     sectionPyLg: pickPx("section-py-lg", 88),
+  };
+
+  const breakpoints = {
+    sm: pickPx("bp-sm", 640),
+    md: pickPx("bp-md", 768),
+    lg: pickPx("bp-lg", 1024),
+    xl: pickPx("bp-xl", 1280),
+    xl2: pickPx("bp-2xl", 1536),
+  };
+
+  const density = {
+    compact: {
+      controlHeight: 30,
+      controlHeightSm: 26,
+      controlHeightLg: 36,
+      rowPy: 6,
+      cardPadding: 14,
+      gapField: 8,
+      gapSection: 18,
+    },
+    default: {
+      controlHeight: spacing.controlHeight,
+      controlHeightSm: pickPx("control-h-sm", 32),
+      controlHeightLg: pickPx("control-h-lg", 42),
+      rowPy: spacing.rowPy,
+      cardPadding: spacing.cardPadding,
+      gapField: spacing.gapField,
+      gapSection: spacing.gapSection,
+    },
+    spacious: {
+      controlHeight: 44,
+      controlHeightSm: 38,
+      controlHeightLg: 48,
+      rowPy: 14,
+      cardPadding: 24,
+      gapField: 16,
+      gapSection: 32,
+    },
   };
 
   const zIndex = {
@@ -1126,6 +1180,8 @@ export function extractNativeTokenModel(
     glassTiers,
     keyboardInset,
     spacing,
+    breakpoints,
+    density,
     zIndex,
     fontSizes,
     leading,

@@ -31,6 +31,7 @@ import { Toggle as BaseToggle } from "@base-ui/react/toggle";
 import { ToggleGroup as BaseToggleGroup } from "@base-ui/react/toggle-group";
 import { Toolbar as BaseToolbar } from "@base-ui/react/toolbar";
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
+import { FileIcon } from "@react-symbols/icons/utils";
 import {
   AlertCircle,
   AlertOctagon,
@@ -57,7 +58,6 @@ import {
   EyeOff,
   FileCode2,
   FileQuestion,
-  FileText,
   Hash,
   Inbox,
   Info,
@@ -95,6 +95,7 @@ import {
   motion,
   MotionConfig,
   type Transition,
+  useAnimate,
   useDragControls,
   useReducedMotion as useMotionReducedMotion,
 } from "motion/react";
@@ -699,6 +700,8 @@ export const TONE_DURATIONS = {
   sheet: 0.3,
   spring: 0.36,
   roll: 0.44,
+  pageExit: 0.12,
+  pageEnter: 0.18,
 } as const;
 
 /** Snappy spring (k=520, c=38, m=0.9, zeta=0.878) — exact match for CSS `--tone-ease-spring-snappy`. */
@@ -744,6 +747,21 @@ export const TONE_EXIT_TRANSITION: Transition = {
   duration: TONE_DURATIONS.micro,
   ease: TONE_EASE_OUT,
 };
+
+/** Standard page enter transition (180ms = `--tone-dur-page-enter`; always <= 250ms). */
+export const TONE_PAGE_ENTER_TRANSITION: Transition = {
+  duration: TONE_DURATIONS.pageEnter,
+  ease: TONE_EASE_OUT,
+};
+
+/** Standard page exit transition (120ms = `--tone-dur-page-exit`; exit faster than enter). */
+export const TONE_PAGE_EXIT_TRANSITION: Transition = {
+  duration: TONE_DURATIONS.pageExit,
+  ease: TONE_EASE_OUT,
+};
+
+/** Architectural spatial travel distance (px) for hierarchical drill-in/back transitions. */
+export const TONE_PAGE_TRAVEL = 14;
 
 /** Calm opacity fallback under `prefers-reduced-motion: reduce` (120ms). */
 export const TONE_REDUCED_TRANSITION: Transition = {
@@ -806,9 +824,7 @@ export function useToneGlassGlint(
   const releasePress = React.useCallback(
     (el: HTMLElement) => {
       delete el.dataset.toneGlassPress;
-      if (!allowHover) {
-        el.style.setProperty("--tone-glint-o", "0");
-      }
+      el.style.setProperty("--tone-glint-o", allowHover ? "0.55" : "0");
     },
     [allowHover]
   );
@@ -926,14 +942,14 @@ export const TONE_GLASS_CLARITY_STOPS: ReadonlyArray<ToneGlassOptics & { id: Ton
     id: "clear",
     frost: 10,
     clarity: "clear",
-    blurPx: 10,
-    saturate: 1.5,
-    tintPercent: 46,
-    darkTintPercent: 42,
-    rimOpacity: 0.78,
-    barBlurPx: 14,
-    barTintPercent: 62,
-    sheenPercent: 32,
+    blurPx: 6,
+    saturate: 1.79,
+    tintPercent: 21,
+    darkTintPercent: 19,
+    rimOpacity: 0.88,
+    barBlurPx: 10,
+    barTintPercent: 35,
+    sheenPercent: 34,
     refractionScale: 0,
     dispersionPx: 0,
   },
@@ -941,14 +957,14 @@ export const TONE_GLASS_CLARITY_STOPS: ReadonlyArray<ToneGlassOptics & { id: Ton
     id: "regular",
     frost: 35,
     clarity: "regular",
-    blurPx: 16,
-    saturate: 1.65,
-    tintPercent: 66,
-    darkTintPercent: 62,
-    rimOpacity: 0.72,
-    barBlurPx: 20,
-    barTintPercent: 76,
-    sheenPercent: 26,
+    blurPx: 12,
+    saturate: 2.05,
+    tintPercent: 39,
+    darkTintPercent: 36,
+    rimOpacity: 0.79,
+    barBlurPx: 16,
+    barTintPercent: 52,
+    sheenPercent: 28,
     refractionScale: 0,
     dispersionPx: 0,
   },
@@ -956,13 +972,13 @@ export const TONE_GLASS_CLARITY_STOPS: ReadonlyArray<ToneGlassOptics & { id: Ton
     id: "frosted",
     frost: 68,
     clarity: "frosted",
-    blurPx: 22,
-    saturate: 1.75,
-    tintPercent: 80,
-    darkTintPercent: 78,
-    rimOpacity: 0.62,
+    blurPx: 20,
+    saturate: 2.03,
+    tintPercent: 63,
+    darkTintPercent: 58,
+    rimOpacity: 0.68,
     barBlurPx: 24,
-    barTintPercent: 86,
+    barTintPercent: 74,
     sheenPercent: 20,
     refractionScale: 0,
     dispersionPx: 0,
@@ -972,12 +988,12 @@ export const TONE_GLASS_CLARITY_STOPS: ReadonlyArray<ToneGlassOptics & { id: Ton
     frost: 92,
     clarity: "tinted",
     blurPx: 26,
-    saturate: 1.5,
-    tintPercent: 90,
-    darkTintPercent: 88,
-    rimOpacity: 0.5,
+    saturate: 1.76,
+    tintPercent: 80,
+    darkTintPercent: 75,
+    rimOpacity: 0.59,
     barBlurPx: 28,
-    barTintPercent: 92,
+    barTintPercent: 88,
     sheenPercent: 14,
     refractionScale: 0,
     dispersionPx: 0,
@@ -989,19 +1005,19 @@ export function resolveToneGlassOptics(frostInput: number): ToneGlassOptics {
   const t = frost / 100;
   const clarity: ToneGlassClarity =
     frost < 22 ? "clear" : frost < 52 ? "regular" : frost < 80 ? "frosted" : "tinted";
-  const blurPx = Math.round(8 + t * 20);
-  const tintPercent = Math.round(40 + t * 52);
+  const blurPx = Math.round(4 + t * 24);
+  const tintPercent = Math.round(14 + t * 72);
   return {
     frost,
     clarity,
     blurPx,
-    saturate: Number((1.45 + Math.sin(t * Math.PI) * 0.35).toFixed(2)),
+    saturate: Number((1.65 + Math.sin(t * Math.PI) * 0.45).toFixed(2)),
     tintPercent,
-    darkTintPercent: Math.round(38 + t * 52),
-    rimOpacity: Number((0.82 - t * 0.34).toFixed(2)),
+    darkTintPercent: Math.round(12 + t * 68),
+    rimOpacity: Number((0.92 - t * 0.36).toFixed(2)),
     barBlurPx: blurPx + 4,
-    barTintPercent: Math.min(96, tintPercent + 10),
-    sheenPercent: Math.round(34 - t * 20),
+    barTintPercent: Math.min(94, tintPercent + 12),
+    sheenPercent: Math.round(36 - t * 22),
     refractionScale: 0,
     dispersionPx: 0,
   };
@@ -1125,6 +1141,7 @@ export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function 
         <Component
           ref={forwardedRef}
           data-tone-glass-surface="true"
+          data-tone-glass-optics="true"
           data-tone-glass-tier={resolvedTier}
           data-tone-glass-tone={tone !== "auto" ? tone : undefined}
           style={mergedStyle}
@@ -1494,10 +1511,28 @@ export function ToneSlideToConfirm({
   className = "",
 }: ToneSlideToConfirmProps) {
   const trackRef = React.useRef<HTMLDivElement | null>(null);
-  const [progress, setProgress] = React.useState(0);
+  const thumbRef = React.useRef<HTMLDivElement | null>(null);
+  const fillRef = React.useRef<HTMLDivElement | null>(null);
+  const labelRef = React.useRef<HTMLSpanElement | null>(null);
+
   const [dragging, setDragging] = React.useState(false);
+  const [armed, setArmed] = React.useState(false);
   const [status, setStatus] = React.useState<"idle" | "pending" | "success">("idle");
-  const dragStartRef = React.useRef<{ x: number; maxTravel: number } | null>(null);
+
+  const statusRef = React.useRef<"idle" | "pending" | "success">("idle");
+  const armedRef = React.useRef(false);
+  const maxTravelRef = React.useRef(0);
+  const xRef = React.useRef(0);
+  const velocityRef = React.useRef(0);
+  const rafRef = React.useRef<number | null>(null);
+  const resetTimerRef = React.useRef<number | null>(null);
+  const dragRef = React.useRef<{
+    pointerId: number;
+    startClientX: number;
+    startX: number;
+    lastClientX: number;
+    lastTime: number;
+  } | null>(null);
 
   const dims =
     size === "hero" || size === "xl"
@@ -1506,59 +1541,274 @@ export function ToneSlideToConfirm({
         ? { trackH: 52, thumb: 44, pad: 4, text: "text-sm" }
         : { trackH: 44, thumb: 36, pad: 4, text: "text-xs" };
 
-  const triggerConfirm = React.useCallback(async () => {
-    setProgress(1);
-    setStatus("pending");
-    try {
-      await onConfirm?.();
-      setStatus("success");
-      window.setTimeout(() => {
-        setStatus("idle");
-        setProgress(0);
-      }, 1500);
-    } catch {
-      setStatus("idle");
-      setProgress(0);
-    }
-  }, [onConfirm]);
+  const measureMaxTravel = React.useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return maxTravelRef.current;
+    const next = Math.max(1, track.clientWidth - dims.thumb - dims.pad * 2);
+    maxTravelRef.current = next;
+    return next;
+  }, [dims.pad, dims.thumb]);
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (disabled || status !== "idle") return;
+  const applyFrame = React.useCallback(
+    (xPx: number, isDragging: boolean) => {
+      const maxTravel = maxTravelRef.current || measureMaxTravel();
+      const progress = maxTravel > 0 ? Math.max(0, Math.min(1, xPx / maxTravel)) : 0;
+
+      if (thumbRef.current) {
+        const scale = isDragging ? 1.04 : 1;
+        thumbRef.current.style.transform = `translate3d(${xPx.toFixed(2)}px, 0, 0) scale(${scale})`;
+      }
+
+      if (fillRef.current) {
+        const clampedX = Math.max(0, Math.min(maxTravel, xPx));
+        fillRef.current.style.transform = `translate3d(calc(${clampedX.toFixed(2)}px + ${dims.thumb + dims.pad * 2}px - 100%), 0, 0)`;
+      }
+
+      if (labelRef.current) {
+        if (statusRef.current === "idle") {
+          labelRef.current.style.opacity = String(Math.max(0.18, 1 - progress * 1.05));
+          labelRef.current.style.transform = `translate3d(${(progress * 6).toFixed(2)}px, 0, 0)`;
+        } else {
+          labelRef.current.style.opacity = "1";
+          labelRef.current.style.transform = "translate3d(0px, 0, 0)";
+        }
+      }
+
+      if (trackRef.current) {
+        trackRef.current.setAttribute("aria-valuenow", String(Math.round(progress * 100)));
+      }
+
+      const nextArmed = isDragging && progress >= 0.82;
+      if (nextArmed !== armedRef.current) {
+        armedRef.current = nextArmed;
+        setArmed(nextArmed);
+      }
+    },
+    [dims.pad, dims.thumb, measureMaxTravel]
+  );
+
+  const stopSpring = React.useCallback(() => {
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+  }, []);
+
+  const animateTo = React.useCallback(
+    (target: number, opts?: { stiffness?: number; damping?: number; mass?: number }) => {
+      stopSpring();
+
+      const prefersReduced =
+        typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+      if (prefersReduced) {
+        xRef.current = target;
+        velocityRef.current = 0;
+        applyFrame(target, false);
+        return;
+      }
+
+      const k = opts?.stiffness ?? 460;
+      const c = opts?.damping ?? 34;
+      const m = opts?.mass ?? 0.88;
+      let lastTime = performance.now();
+
+      const step = (now: number) => {
+        const dt = Math.min(0.032, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+
+        // Sub-step integration keeps 60Hz/120Hz/240Hz displays identically smooth & stable
+        const subSteps = 2;
+        const h = dt / subSteps;
+        let x = xRef.current;
+        let v = velocityRef.current;
+
+        for (let i = 0; i < subSteps; i++) {
+          const force = -k * (x - target) - c * v;
+          const accel = force / m;
+          v += accel * h;
+          x += v * h;
+        }
+
+        xRef.current = x;
+        velocityRef.current = v;
+        applyFrame(x, false);
+
+        if (Math.abs(target - x) < 0.2 && Math.abs(v) < 2) {
+          xRef.current = target;
+          velocityRef.current = 0;
+          applyFrame(target, false);
+          rafRef.current = null;
+          return;
+        }
+
+        rafRef.current = window.requestAnimationFrame(step);
+      };
+
+      rafRef.current = window.requestAnimationFrame(step);
+    },
+    [applyFrame, stopSpring]
+  );
+
+  React.useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
-    const maxTravel = Math.max(1, track.clientWidth - dims.thumb - dims.pad * 2);
-    dragStartRef.current = { x: e.clientX, maxTravel };
+
+    const syncGeometry = () => {
+      const prevMax = maxTravelRef.current;
+      const nextMax = measureMaxTravel();
+      if (statusRef.current !== "idle") {
+        xRef.current = nextMax;
+      } else if (prevMax > 0 && xRef.current > 0) {
+        xRef.current = Math.min(nextMax, (xRef.current / prevMax) * nextMax);
+      }
+      applyFrame(xRef.current, dragRef.current !== null);
+    };
+
+    syncGeometry();
+
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(syncGeometry);
+      ro.observe(track);
+      return () => {
+        ro.disconnect();
+      };
+    }
+    return undefined;
+  }, [applyFrame, measureMaxTravel]);
+
+  React.useEffect(() => {
+    return () => {
+      stopSpring();
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current);
+      }
+    };
+  }, [stopSpring]);
+
+  const triggerConfirm = React.useCallback(async () => {
+    const maxTravel = measureMaxTravel();
+    statusRef.current = "pending";
+    setStatus("pending");
+    armedRef.current = false;
+    setArmed(false);
+    animateTo(maxTravel, { stiffness: 520, damping: 38, mass: 0.9 });
+
+    try {
+      await onConfirm?.();
+      statusRef.current = "success";
+      setStatus("success");
+      applyFrame(xRef.current, false);
+
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current);
+      }
+      resetTimerRef.current = window.setTimeout(() => {
+        resetTimerRef.current = null;
+        statusRef.current = "idle";
+        setStatus("idle");
+        velocityRef.current = 0;
+        animateTo(0, { stiffness: 320, damping: 34, mass: 1 });
+      }, 1500);
+    } catch {
+      statusRef.current = "idle";
+      setStatus("idle");
+      velocityRef.current = 0;
+      animateTo(0, { stiffness: 420, damping: 34, mass: 0.85 });
+    }
+  }, [animateTo, applyFrame, measureMaxTravel, onConfirm]);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (disabled || statusRef.current !== "idle") return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    const track = trackRef.current;
+    if (!track) return;
+
+    e.preventDefault();
+    stopSpring();
+    measureMaxTravel();
+
+    dragRef.current = {
+      pointerId: e.pointerId,
+      startClientX: e.clientX,
+      startX: xRef.current,
+      lastClientX: e.clientX,
+      lastTime: performance.now(),
+    };
+    velocityRef.current = 0;
     setDragging(true);
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    applyFrame(xRef.current, true);
+
+    try {
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    } catch {
+      // Ignore synthetic pointer events without an active pointer
+    }
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragging || !dragStartRef.current) return;
-    const delta = e.clientX - dragStartRef.current.x;
-    const next = Math.max(0, Math.min(1, delta / dragStartRef.current.maxTravel));
-    setProgress(next);
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+
+    const maxTravel = maxTravelRef.current || measureMaxTravel();
+    const rawX = drag.startX + (e.clientX - drag.startClientX);
+
+    // Subtle physical rubber-band resistance at both ends
+    let nextX = rawX;
+    if (rawX < 0) {
+      nextX = Math.max(-4, rawX * 0.14);
+    } else if (rawX > maxTravel) {
+      nextX = maxTravel + Math.min(4, (rawX - maxTravel) * 0.14);
+    }
+
+    const now = performance.now();
+    const dt = (now - drag.lastTime) / 1000;
+    if (dt > 0.001) {
+      const instantVel = (e.clientX - drag.lastClientX) / dt;
+      velocityRef.current = velocityRef.current * 0.6 + instantVel * 0.4;
+      drag.lastClientX = e.clientX;
+      drag.lastTime = now;
+    }
+
+    xRef.current = nextX;
+    applyFrame(nextX, true);
   };
 
-  const handlePointerUp = () => {
-    if (!dragging) return;
+  const finishDrag = (e: React.PointerEvent<HTMLDivElement>, cancelled = false) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    dragRef.current = null;
     setDragging(false);
-    dragStartRef.current = null;
-    if (progress >= 0.82) {
+
+    try {
+      if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+        e.currentTarget.releasePointerCapture?.(e.pointerId);
+      }
+    } catch {
+      // Ignore synthetic pointer events
+    }
+
+    const maxTravel = maxTravelRef.current || measureMaxTravel();
+    const progress = maxTravel > 0 ? xRef.current / maxTravel : 0;
+    const flicked = progress >= 0.55 && velocityRef.current > 650;
+
+    if (!cancelled && (progress >= 0.82 || flicked)) {
       void triggerConfirm();
     } else {
-      setProgress(0);
+      armedRef.current = false;
+      setArmed(false);
+      animateTo(0, { stiffness: 440, damping: 32, mass: 0.85 });
     }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (disabled || status !== "idle") return;
+    if (disabled || statusRef.current !== "idle") return;
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       void triggerConfirm();
     }
   };
-
-  const travelPercent = `calc(${progress} * (100% - ${dims.thumb + dims.pad * 2}px))`;
 
   return (
     <div
@@ -1567,57 +1817,74 @@ export function ToneSlideToConfirm({
       tabIndex={disabled ? -1 : 0}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-valuenow={Math.round(progress * 100)}
+      aria-valuenow={0}
       aria-disabled={disabled}
       data-tone-slide-size={size}
       data-tone-slide-fill={fill ? "true" : "false"}
       onKeyDown={handleKeyDown}
       style={{ height: dims.trackH }}
       className={toneCn(
-        "tone-focus relative flex w-full max-w-[340px] items-center overflow-hidden rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] select-none",
-        disabled ? "cursor-not-allowed opacity-50" : "cursor-grab active:cursor-grabbing",
+        "tone-focus relative flex w-full max-w-[340px] touch-none items-center overflow-hidden rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] transition-colors duration-200 select-none",
+        armed && "border-[var(--tone-border-strong)]",
+        disabled ? "cursor-not-allowed opacity-50" : "cursor-default",
         className
       )}
     >
       {fill && (
         <div
+          ref={fillRef}
           aria-hidden="true"
-          style={{ width: `calc(${dims.thumb + dims.pad * 2}px + ${travelPercent})` }}
-          className={toneCn(
-            "pointer-events-none absolute inset-y-0 left-0 rounded-full bg-[var(--tone-accent-soft)]",
-            !dragging && "transition-[width] duration-300 ease-[var(--tone-ease-spring)]"
-          )}
+          style={{
+            transform: `translate3d(calc(${dims.thumb + dims.pad * 2}px - 100%), 0, 0)`,
+          }}
+          className="pointer-events-none absolute inset-y-0 left-0 w-full rounded-full bg-[var(--tone-accent-soft)] will-change-transform"
         />
       )}
 
       <span
+        ref={labelRef}
         className={toneCn(
-          "pointer-events-none relative z-10 w-full text-center font-medium text-[var(--tone-ink-muted)] transition-opacity duration-150",
+          "pointer-events-none relative z-10 w-full text-center font-medium text-[var(--tone-ink-muted)] will-change-[transform,opacity]",
           dims.text
         )}
-        style={{ opacity: status === "idle" ? Math.max(0.25, 1 - progress * 0.9) : 1 }}
       >
-        {status === "pending" ? pendingLabel : status === "success" ? successLabel : (children ?? label)}
+        {status === "pending"
+          ? pendingLabel
+          : status === "success"
+            ? successLabel
+            : (children ?? label)}
       </span>
 
       <div
+        ref={thumbRef}
+        data-tone-slide-thumb=""
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
+        onPointerUp={(e) => finishDrag(e, false)}
+        onPointerCancel={(e) => finishDrag(e, true)}
+        onDragStart={(e) => e.preventDefault()}
         style={{
           width: dims.thumb,
           height: dims.thumb,
           left: dims.pad,
-          transform: `translate3d(${travelPercent}, 0, 0) scale(${dragging ? 1.04 : 1})`,
+          transform: "translate3d(0px, 0, 0) scale(1)",
         }}
         className={toneCn(
-          "absolute z-20 flex items-center justify-center rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-sm)]",
-          !dragging && "transition-transform duration-300 ease-[var(--tone-ease-spring-snappy)]"
+          "absolute z-20 flex touch-none items-center justify-center rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-sm)] transition-[border-color,box-shadow] duration-150 will-change-transform",
+          dragging && "shadow-[var(--tone-shadow-md)]",
+          armed && "border-[var(--tone-accent)] text-[var(--tone-accent)]",
+          disabled ? "cursor-not-allowed" : "cursor-grab active:cursor-grabbing"
         )}
       >
         {status === "success" ? (
-          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 18 18"
+            fill="none"
+            aria-hidden="true"
+            className="pointer-events-none"
+          >
             <path
               d="M4.5 9.5L7.5 12.5L13.5 6"
               stroke="var(--tone-accent)"
@@ -1627,7 +1894,14 @@ export function ToneSlideToConfirm({
             />
           </svg>
         ) : (
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden="true"
+            className="pointer-events-none"
+          >
             <path
               d="M6 3.5L10.5 8L6 12.5"
               stroke="currentColor"
@@ -4096,6 +4370,10 @@ export interface ToneButtonGroupContextValue {
   attached: boolean;
   orientation: "horizontal" | "vertical";
   cohesion?: boolean;
+  variant?: "clear" | "tinted";
+  groupId?: string;
+  hoveredId?: string | null;
+  setHoveredId?: (id: string | null) => void;
 }
 
 export const ToneButtonGroupContext = React.createContext<ToneButtonGroupContextValue | null>(null);
@@ -4162,9 +4440,21 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
 ) {
   void _backdropRef;
   void _cohesion;
+  const btnId = React.useId();
+  const reduced = useReducedMotion();
   const glassCtx = useToneGlassContext();
   const groupCtx = React.useContext(ToneButtonGroupContext);
   const inAttachedGroup = Boolean(groupCtx?.attached);
+  const ariaPressed = rest["aria-pressed"];
+  const dataActive = (rest as Record<string, unknown>)["data-active"];
+  const isGroupActive =
+    inAttachedGroup &&
+    (ariaPressed === true ||
+      ariaPressed === "true" ||
+      dataActive === "" ||
+      dataActive === true ||
+      dataActive === "true");
+  const springTx = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
   const isDisabled = disabled || loading;
   const resolvedVariant =
     variant === "seal" ? "primary" : variant === "danger" ? "destructive" : variant;
@@ -4218,13 +4508,13 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
         accent:
           "border-transparent bg-[var(--tone-accent-solid)] text-[var(--tone-ink-on-accent)] font-semibold hover:bg-[var(--tone-accent-solid-hover)]",
         secondary:
-          "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+          "border-transparent bg-transparent text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
         outline:
-          "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+          "border-transparent bg-transparent text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
         ghost:
-          "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+          "border-transparent bg-transparent text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
         soft:
-          "border-transparent bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]",
+          "border-transparent bg-transparent text-[var(--tone-ink)] font-semibold",
         "soft-accent":
           "border-transparent bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]",
         "soft-danger":
@@ -4249,7 +4539,7 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
         ghost:
           "tone-pressable bg-transparent text-[var(--tone-ink-secondary)] border-transparent hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
         soft:
-          "tone-pressable border-transparent bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]",
+          "tone-pressable border-transparent bg-[var(--tone-bg-muted)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-active)]",
         "soft-accent":
           "tone-pressable border border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)] hover:brightness-[0.97]",
         "soft-danger":
@@ -4276,12 +4566,39 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
     onClick?.(e);
   };
 
+  const showGroupThumb =
+    inAttachedGroup &&
+    ((isGroupActive &&
+      (resolvedVariant === "ghost" ||
+        resolvedVariant === "secondary" ||
+        resolvedVariant === "outline" ||
+        resolvedVariant === "soft" ||
+        resolvedVariant === "glass")) ||
+      resolvedVariant === "soft");
+
+  const showGroupHover =
+    inAttachedGroup &&
+    Boolean(groupCtx?.groupId) &&
+    groupCtx?.hoveredId === btnId &&
+    !showGroupThumb &&
+    !isDisabled &&
+    resolvedVariant !== "primary" &&
+    resolvedVariant !== "accent";
+
+  const groupActiveClass = showGroupThumb ? "border-transparent bg-transparent text-[var(--tone-ink)]" : "";
+
+  const groupRadiusClass =
+    size === "lg" || size === "icon-lg"
+      ? "rounded-[var(--tone-radius-md)]"
+      : "rounded-[var(--tone-radius-sm)]";
+
   const mergedClassName = toneCn(
     "tone-focus relative inline-flex items-center justify-center border font-medium whitespace-nowrap select-none transition-[background-color,border-color,color,box-shadow,transform] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] [&_svg]:shrink-0",
     !isIconSize && resolvedVariant !== "link" && "tone-btn-optical",
     isDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
     sizeClass[size],
     variantClass[resolvedVariant],
+    groupActiveClass,
     className
   );
 
@@ -4295,9 +4612,34 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
 
   const content = (
     <>
+      {showGroupHover && groupCtx?.groupId && (
+        <motion.span
+          layoutId={`${groupCtx.groupId}-hover`}
+          layoutDependency={groupCtx.hoveredId}
+          transition={springTx}
+          aria-hidden="true"
+          className={toneCn(
+            "pointer-events-none absolute inset-0 bg-[var(--tone-bg-hover)]",
+            groupRadiusClass
+          )}
+        />
+      )}
+      {showGroupThumb && groupCtx?.groupId && (
+        <motion.span
+          layoutId={`${groupCtx.groupId}-active`}
+          transition={springTx}
+          data-glass-highlight=""
+          data-tone-glass-highlight=""
+          aria-hidden="true"
+          className={toneCn(
+            "pointer-events-none absolute inset-0 border border-[var(--tone-control-thumb-border)] bg-[var(--tone-control-thumb)] shadow-[var(--tone-control-thumb-shadow)]",
+            groupRadiusClass
+          )}
+        />
+      )}
       <span
         className={toneCn(
-          "tone-btn-label inline-flex items-center justify-center gap-[inherit]",
+          "tone-btn-label relative z-10 inline-flex items-center justify-center gap-[inherit]",
           loading && "invisible"
         )}
       >
@@ -4318,6 +4660,13 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
       )}
     </>
   );
+
+  const handleMouseEnter = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (inAttachedGroup && !isDisabled) {
+      groupCtx?.setHoveredId?.(btnId);
+    }
+    rest.onMouseEnter?.(e);
+  };
 
   if (render && React.isValidElement(render)) {
     const renderProps = render.props as Record<string, unknown>;
@@ -4385,6 +4734,12 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
           (renderProps.onBlur as (ev: React.FocusEvent<HTMLButtonElement>) => void)(e);
         }
       },
+      onMouseEnter: (e: React.MouseEvent<HTMLButtonElement>) => {
+        handleMouseEnter(e);
+        if (typeof renderProps.onMouseEnter === "function") {
+          (renderProps.onMouseEnter as (ev: React.MouseEvent<HTMLButtonElement>) => void)(e);
+        }
+      },
       children: resolvedChildren,
     });
   }
@@ -4408,6 +4763,7 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
       style={mergedStyle}
       className={mergedClassName}
       {...rest}
+      onMouseEnter={handleMouseEnter}
     >
       {content}
     </button>
@@ -5263,7 +5619,7 @@ export const ToneTextarea = React.forwardRef<HTMLTextAreaElement, ToneTextareaPr
         }}
         style={{ fontFamily: "var(--tone-font-sans)", ...style }}
         className={toneCn(
-          "tone-input-focus tone-field-autosize w-full min-w-0 resize-y rounded-[var(--tone-radius-md)] border text-[16px] leading-relaxed text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] outline-none",
+          "tone-input-focus tone-field-autosize w-full min-w-0 resize-none rounded-[var(--tone-radius-md)] border text-[16px] leading-relaxed text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] outline-none",
           "placeholder:text-[var(--tone-ink-faint)] disabled:cursor-not-allowed disabled:opacity-50",
           size === "sm"
             ? "min-h-[68px] px-2.5 py-1.5 sm:text-[length:var(--tone-text-sm)]"
@@ -6228,6 +6584,363 @@ export const Callout = ToneCallout;
 export type CalloutVariant = ToneCalloutVariant;
 export type CalloutProps = ToneCalloutProps;
 
+interface ToneRollingToken {
+  key: string;
+  char: string;
+  digit?: number;
+}
+
+function tokenizeRollingNumber(rawNumeric: string, asciiMinus: boolean): ToneRollingToken[] {
+  const tokens: ToneRollingToken[] = [];
+  let body = rawNumeric;
+
+  if (body.startsWith("-") || body.startsWith("\u2212")) {
+    tokens.push({ key: "sign", char: asciiMinus ? "-" : "\u2212" });
+    body = body.slice(1);
+  } else if (body.startsWith("+")) {
+    tokens.push({ key: "sign", char: "+" });
+    body = body.slice(1);
+  }
+
+  const firstDigitIdx = body.search(/\d/);
+  if (firstDigitIdx < 0) {
+    const occ = new Map<string, number>();
+    for (let i = 0; i < body.length; i += 1) {
+      const ch = body[i]!;
+      const count = occ.get(ch) ?? 0;
+      occ.set(ch, count + 1);
+      tokens.push({ key: `txt-${ch}-${count}`, char: ch });
+    }
+    return tokens;
+  }
+
+  let lastDigitIdx = body.length - 1;
+  while (lastDigitIdx > firstDigitIdx && !/\d/.test(body[lastDigitIdx]!)) {
+    lastDigitIdx -= 1;
+  }
+
+  const leading = body.slice(0, firstDigitIdx);
+  const core = body.slice(firstDigitIdx, lastDigitIdx + 1);
+  const trailing = body.slice(lastDigitIdx + 1);
+
+  if (leading) {
+    const leadOcc = new Map<string, number>();
+    for (let i = 0; i < leading.length; i += 1) {
+      const ch = leading[i]!;
+      const count = leadOcc.get(ch) ?? 0;
+      leadOcc.set(ch, count + 1);
+      tokens.push({ key: `lead-${ch}-${count}`, char: ch });
+    }
+  }
+
+  const dotIdx = core.indexOf(".");
+  const intPart = dotIdx >= 0 ? core.slice(0, dotIdx) : core;
+  const fracPart = dotIdx >= 0 ? core.slice(dotIdx + 1) : "";
+
+  // Key integer digits & group separators right-to-left from the decimal boundary
+  // so 99 -> 100 or 999 -> 1,000 smoothly inserts new leading columns without disturbing lower places.
+  let intDigitPos = 0;
+  const intTokens: ToneRollingToken[] = [];
+  const sepOcc = new Map<string, number>();
+  for (let i = intPart.length - 1; i >= 0; i -= 1) {
+    const ch = intPart[i]!;
+    if (ch >= "0" && ch <= "9") {
+      intTokens.push({ key: `int-${intDigitPos}`, char: ch, digit: Number(ch) });
+      intDigitPos += 1;
+    } else {
+      const sepKey = `${intDigitPos}-${ch}`;
+      const count = sepOcc.get(sepKey) ?? 0;
+      sepOcc.set(sepKey, count + 1);
+      intTokens.push({ key: `sep-${sepKey}-${count}`, char: ch });
+    }
+  }
+  intTokens.reverse();
+  tokens.push(...intTokens);
+
+  if (dotIdx >= 0) {
+    tokens.push({ key: "dec", char: "." });
+    for (let i = 0; i < fracPart.length; i += 1) {
+      const ch = fracPart[i]!;
+      if (ch >= "0" && ch <= "9") {
+        tokens.push({ key: `frac-${i}`, char: ch, digit: Number(ch) });
+      } else {
+        tokens.push({ key: `frac-s-${i}-${ch}`, char: ch });
+      }
+    }
+  }
+
+  if (trailing) {
+    const trailOcc = new Map<string, number>();
+    for (let i = 0; i < trailing.length; i += 1) {
+      const ch = trailing[i]!;
+      const count = trailOcc.get(ch) ?? 0;
+      trailOcc.set(ch, count + 1);
+      tokens.push({ key: `trail-${ch}-${count}`, char: ch });
+    }
+  }
+
+  return tokens;
+}
+
+const ROLLING_DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
+
+const COMPACT_MULTIPLIERS: Record<string, number> = {
+  k: 1e3,
+  K: 1e3,
+  m: 1e6,
+  M: 1e6,
+  b: 1e9,
+  B: 1e9,
+  t: 1e12,
+  T: 1e12,
+  万: 1e4,
+  亿: 1e8,
+};
+
+function parseComparableNumeric(raw: number | string): number | null {
+  if (typeof raw === "number") {
+    return Number.isFinite(raw) ? raw : null;
+  }
+  const normalized = raw.replace(/\u2212/g, "-").replace(/,/g, "").trim();
+  const match = normalized.match(/([+-]?\d+(?:\.\d+)?)\s*([kKmMbBtT万亿])?/);
+  if (!match) return null;
+  const base = Number(match[1]);
+  if (!Number.isFinite(base)) return null;
+  const mult = match[2] ? (COMPACT_MULTIPLIERS[match[2]] ?? 1) : 1;
+  return base * mult;
+}
+
+export interface ToneRollingNumberProps {
+  value: number | string;
+  prefix?: string;
+  suffix?: string;
+  prefixClassName?: string;
+  suffixClassName?: string;
+  decimals?: number;
+  asciiMinus?: boolean;
+  locale?: ToneLocale;
+  compact?: boolean;
+  currency?: string;
+  percent?: boolean;
+  signDisplay?: "auto" | "always" | "exceptZero" | "never";
+  /** Direction of digit enter/exit motion: "auto" derives from value delta, or force 1 (up) / -1 (down) / 0 (neutral). */
+  trend?: "auto" | 1 | -1 | 0;
+  /** Subtle per-column wave stagger for mechanical odometer rhythm (default true). */
+  stagger?: boolean;
+  fallback?: string;
+  className?: string;
+}
+
+/**
+ * NumberFlow-grade per-digit vertical drum cylinder with smooth column-width interpolation,
+ * soft edge mask fade, trend-aware directional enter/exit with micro-blur & column stagger,
+ * layout-animated prefix/suffix tracking, unified `formatToneNumber` locale/compact/currency/percent support,
+ * typographic minus `−` (`\u2212`), decimal & thousand-separator anchoring, and tabular-nums parity.
+ */
+export function ToneRollingNumber({
+  value,
+  prefix = "",
+  suffix = "",
+  prefixClassName = "",
+  suffixClassName = "",
+  decimals,
+  asciiMinus = false,
+  locale: localeProp,
+  compact = false,
+  currency,
+  percent = false,
+  signDisplay = "auto",
+  trend = "auto",
+  stagger = true,
+  fallback = "—",
+  className = "",
+}: ToneRollingNumberProps) {
+  const reduced = useReducedMotion();
+  const locale = useToneLocale(localeProp);
+
+  const comparable = React.useMemo(() => parseComparableNumeric(value), [value]);
+  const trendStateRef = React.useRef<{
+    curr: number | null;
+    dir: 1 | -1 | 0;
+  }>({ curr: comparable, dir: 0 });
+
+  if (comparable !== trendStateRef.current.curr) {
+    const prev = trendStateRef.current.curr;
+    const nextDir: 1 | -1 | 0 =
+      prev !== null && comparable !== null
+        ? comparable > prev
+          ? 1
+          : comparable < prev
+            ? -1
+            : 0
+        : 0;
+    trendStateRef.current = { curr: comparable, dir: nextDir };
+  }
+
+  const resolvedDir: 1 | -1 | 0 = trend === "auto" ? trendStateRef.current.dir : trend;
+  const enterY = resolvedDir < 0 ? "-0.42em" : "0.42em";
+  const exitY = resolvedDir < 0 ? "0.42em" : "-0.42em";
+
+  const { formatted, signToken, bodyTokens, digitCount } = React.useMemo(() => {
+    const rawNumeric =
+      typeof value === "string"
+        ? value
+        : formatToneNumber(value, {
+            locale,
+            compact,
+            decimals,
+            currency,
+            percent,
+            asciiMinus,
+            signDisplay,
+            fallback,
+          });
+
+    const numTokens = tokenizeRollingNumber(rawNumeric, asciiMinus);
+    const hasSign = numTokens[0]?.key === "sign";
+    const sTok = hasSign ? numTokens[0]! : null;
+    const restToks = hasSign ? numTokens.slice(1) : numTokens;
+    const displayBody = restToks.map((t) => t.char).join("");
+    const totalDigits = restToks.reduce((acc, t) => acc + (t.digit !== undefined ? 1 : 0), 0);
+    return {
+      formatted: `${sTok ? sTok.char : ""}${prefix}${displayBody}${suffix}`,
+      signToken: sTok,
+      bodyTokens: restToks,
+      digitCount: totalDigits,
+    };
+  }, [
+    value,
+    prefix,
+    suffix,
+    decimals,
+    asciiMinus,
+    locale,
+    compact,
+    currency,
+    percent,
+    signDisplay,
+    fallback,
+  ]);
+
+  const springTransition = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_FLUID;
+  const tokenInitial = reduced
+    ? false
+    : { opacity: 0, y: enterY, scale: 0.92, filter: "blur(2px)" };
+  const tokenAnimate = reduced
+    ? { opacity: 1 }
+    : { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" };
+  const tokenExit = reduced
+    ? { opacity: 0 }
+    : { opacity: 0, y: exitY, scale: 0.92, filter: "blur(2px)" };
+
+  let seenDigits = 0;
+
+  return (
+    <span
+      className={toneCn("tone-tabular inline-flex items-baseline", className)}
+      aria-label={formatted}
+    >
+      <span className="inline-flex items-baseline" aria-hidden="true">
+        <AnimatePresence initial={false} mode="popLayout">
+          {signToken && (
+            <motion.span
+              key={`sign-${signToken.char}`}
+              layout={!reduced ? "position" : false}
+              initial={tokenInitial}
+              animate={tokenAnimate}
+              exit={tokenExit}
+              transition={springTransition}
+              className="inline-block"
+            >
+              {signToken.char}
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </span>
+      {prefix && (
+        <motion.span
+          layout={!reduced ? "position" : false}
+          transition={springTransition}
+          className={toneCn("inline-block", prefixClassName)}
+          aria-hidden="true"
+        >
+          {prefix}
+        </motion.span>
+      )}
+      <span className="inline-flex items-baseline" aria-hidden="true">
+        <AnimatePresence initial={false} mode="popLayout">
+          {bodyTokens.map((tok) => {
+            if (tok.digit === undefined) {
+              return (
+                <motion.span
+                  key={tok.key}
+                  layout={!reduced ? "position" : false}
+                  initial={tokenInitial}
+                  animate={tokenAnimate}
+                  exit={tokenExit}
+                  transition={springTransition}
+                  className="inline-block"
+                >
+                  {tok.char}
+                </motion.span>
+              );
+            }
+            const digit = tok.digit;
+            const rankFromRight = Math.max(0, digitCount - 1 - seenDigits);
+            seenDigits += 1;
+            const columnDelay =
+              !reduced && stagger ? Math.min(rankFromRight * 0.016, 0.08) : 0;
+            const drumTransition =
+              columnDelay > 0
+                ? { ...springTransition, delay: columnDelay }
+                : springTransition;
+            return (
+              <motion.span
+                key={tok.key}
+                layout={!reduced ? "position" : false}
+                initial={tokenInitial}
+                animate={tokenAnimate}
+                exit={tokenExit}
+                transition={springTransition}
+                className="tone-digit-window inline-flex h-[1.12em] overflow-hidden align-baseline leading-[1.12]"
+              >
+                <motion.span
+                  initial={false}
+                  animate={{ y: `${-digit * 10}%` }}
+                  transition={drumTransition}
+                  className="flex flex-col items-center leading-[1.12]"
+                  style={{ height: "1000%" }}
+                >
+                  {ROLLING_DIGITS.map((d) => (
+                    <span
+                      key={d}
+                      className="flex h-[10%] items-center justify-center leading-[1.12]"
+                    >
+                      {d}
+                    </span>
+                  ))}
+                </motion.span>
+              </motion.span>
+            );
+          })}
+        </AnimatePresence>
+      </span>
+      {suffix && (
+        <motion.span
+          layout={!reduced ? "position" : false}
+          transition={springTransition}
+          className={toneCn("inline-block", suffixClassName)}
+          aria-hidden="true"
+        >
+          {suffix}
+        </motion.span>
+      )}
+    </span>
+  );
+}
+
+export const RollingNumber = ToneRollingNumber;
+
 export interface ToneProgressProps {
   value?: number;
   max?: number;
@@ -6267,9 +6980,12 @@ export function ToneProgress({
         <div className="flex items-center justify-between gap-2 text-[length:var(--tone-text-sm)]">
           <span className="truncate font-medium text-[var(--tone-ink-secondary)]">{label}</span>
           {showValue && !indeterminate && (
-            <span className="tone-tabular font-semibold text-[var(--tone-ink)]">
-              {Math.round(pct)}%
-            </span>
+            <ToneRollingNumber
+              value={Math.round(pct)}
+              suffix="%"
+              decimals={0}
+              className="font-semibold text-[var(--tone-ink)]"
+            />
           )}
         </div>
       )}
@@ -6307,12 +7023,12 @@ export function ToneProgress({
           <motion.div
             initial={reduced ? false : { scaleX: 0 }}
             animate={{ scaleX: pct / 100 }}
-            transition={reduced ? { duration: 0 } : { duration: 0.55, ease: [0.32, 0.72, 0, 1] as const }}
+            transition={reduced ? { duration: 0 } : { duration: 0.55, ease: TONE_EASE_DRAWER }}
             style={{
               backgroundColor: fill,
               transformOrigin: "left center",
             }}
-            className="h-full w-full rounded-[var(--tone-radius-pill)]"
+            className="h-full w-full rounded-[var(--tone-radius-pill)] transition-colors duration-300"
           />
         )}
       </div>
@@ -6440,7 +7156,7 @@ export const ToneProgressRing = React.forwardRef<HTMLDivElement, ToneProgressRin
         : showValue && !indeterminate
           ? formatValue
             ? formatValue(pct, clampedValue, safeMax)
-            : `${roundedPct}%`
+            : <ToneRollingNumber value={roundedPct} suffix="%" decimals={0} locale={localeProp} />
           : null;
 
     return (
@@ -6508,6 +7224,7 @@ export const ToneProgressRing = React.forwardRef<HTMLDivElement, ToneProgressRin
               transition={
                 reduced ? { duration: 0 } : { duration: 0.48, ease: TONE_EASE_DRAWER }
               }
+              className="transition-[stroke] duration-300"
               transform={`rotate(-90 ${px / 2} ${px / 2})`}
             />
           )}
@@ -6583,6 +7300,7 @@ export const ToneMeter = React.forwardRef<HTMLDivElement, ToneMeterProps>(functi
   },
   ref
 ) {
+  const reduced = useReducedMotion();
   const safeSpan = max > min ? max - min : 100;
   const clamped = Math.min(max, Math.max(min, value));
   const pct = Math.round(((clamped - min) / safeSpan) * 100);
@@ -6646,8 +7364,13 @@ export const ToneMeter = React.forwardRef<HTMLDivElement, ToneMeterProps>(functi
               <span className="tone-tabular shrink-0 font-medium text-[var(--tone-ink-muted)]">
                 {formatValue(clamped, pct)}
               </span>
-            ) : (
+            ) : format ? (
               <BaseMeter.Value className="tone-tabular shrink-0 font-medium text-[var(--tone-ink-muted)]" />
+            ) : (
+              <span className="inline-flex shrink-0 items-center font-medium text-[var(--tone-ink-muted)]">
+                <BaseMeter.Value className="sr-only" />
+                <ToneRollingNumber value={pct} suffix="%" decimals={0} />
+              </span>
             ))}
         </div>
       )}
@@ -6662,7 +7385,9 @@ export const ToneMeter = React.forwardRef<HTMLDivElement, ToneMeterProps>(functi
           <BaseMeter.Indicator
             style={{ backgroundColor: fillVar[resolvedTone] }}
             className={toneCn(
-              "h-full transition-[width,background-color] duration-[var(--tone-dur-panel)] ease-[var(--tone-ease-out)]",
+              "h-full",
+              !reduced &&
+                "transition-[width,background-color] duration-[var(--tone-dur-panel)] ease-[var(--tone-ease-out)]",
               segmentCount > 0 ? "rounded-[var(--tone-radius-sm)]" : "rounded-[var(--tone-radius-pill)]"
             )}
           />
@@ -6777,92 +7502,196 @@ interface RatingGlyphProps {
   shape: ToneRatingShape;
   fillState: "empty" | "half" | "full";
   px: number;
-  clipId: string;
+  reduced: boolean;
+  pulseId?: number;
+  pulseDelay?: number;
+  isPulsed?: boolean;
+  isLeadPulse?: boolean;
 }
 
-function RatingGlyph({ shape, fillState, px, clipId }: RatingGlyphProps) {
-  const scaledStroke = Number(((TONE_ICON_STROKE * 24) / px).toFixed(2));
-  const isFilled = fillState === "full";
-  const isHalf = fillState === "half";
-
+function RatingGlyphShape({
+  shape,
+  scaledStroke,
+  filled,
+}: {
+  shape: ToneRatingShape;
+  scaledStroke: number;
+  filled: boolean;
+}) {
   if (shape === "circle") {
     return (
-      <svg
+      <circle
+        cx="12"
+        cy="12"
+        r="8.5"
+        stroke="currentColor"
+        strokeWidth={scaledStroke}
+        fill={filled ? "currentColor" : "none"}
+      />
+    );
+  }
+
+  return (
+    <path
+      d={RATING_STAR_PATH}
+      stroke="currentColor"
+      strokeWidth={scaledStroke}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      fill={filled ? "currentColor" : "none"}
+    />
+  );
+}
+
+function RatingGlyph({
+  shape,
+  fillState,
+  px,
+  reduced,
+  pulseId = 0,
+  pulseDelay = 0,
+  isPulsed = false,
+  isLeadPulse = false,
+}: RatingGlyphProps) {
+  const scaledStroke = Number(((TONE_ICON_STROKE * 24) / px).toFixed(2));
+  const fillPercent = fillState === "full" ? 100 : fillState === "half" ? 50 : 0;
+  const clipInset = `inset(0 ${100 - fillPercent}% 0 0)`;
+  const [scope, animate] = useAnimate();
+
+  React.useEffect(() => {
+    if (reduced || pulseId === 0 || !isPulsed || !scope.current) return;
+    const controls = animate(
+      scope.current,
+      { scale: [1, 1.2, 1] },
+      { duration: 0.32, delay: pulseDelay, ease: TONE_EASE_OUT }
+    );
+    return () => {
+      controls.stop();
+    };
+  }, [animate, isPulsed, pulseDelay, pulseId, reduced, scope]);
+
+  const fillTransition = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
+  const outlineTransition = reduced
+    ? TONE_REDUCED_TRANSITION
+    : { duration: TONE_DURATIONS.control, ease: TONE_EASE_OUT };
+
+  return (
+    <span
+      ref={scope}
+      style={{ width: px, height: px }}
+      className="relative inline-flex shrink-0 items-center justify-center"
+    >
+      {!reduced && pulseId > 0 && isLeadPulse && (
+        <motion.span
+          key={pulseId}
+          aria-hidden="true"
+          initial={{ scale: 0.72, opacity: 0.42 }}
+          animate={{ scale: 1.55, opacity: 0 }}
+          transition={{ duration: 0.4, ease: TONE_EASE_OUT }}
+          className="pointer-events-none absolute inset-0 rounded-full border border-current"
+        />
+      )}
+
+      {/* Outline base layer */}
+      <motion.svg
         width={px}
         height={px}
         viewBox="0 0 24 24"
         fill="none"
         aria-hidden="true"
+        initial={false}
+        animate={{ opacity: fillState === "empty" ? 0.32 : 1 }}
+        transition={outlineTransition}
         className="block shrink-0"
       >
-        {isHalf && (
-          <defs>
-            <clipPath id={clipId}>
-              <rect x="0" y="0" width="12" height="24" />
-            </clipPath>
-          </defs>
-        )}
-        <circle
-          cx="12"
-          cy="12"
-          r="8.5"
-          stroke="currentColor"
-          strokeWidth={scaledStroke}
-          fill={isFilled ? "currentColor" : "none"}
-          opacity={fillState === "empty" ? 0.32 : 1}
-        />
-        {isHalf && (
-          <circle
-            cx="12"
-            cy="12"
-            r="8.5"
-            fill="currentColor"
-            stroke="currentColor"
-            strokeWidth={scaledStroke}
-            clipPath={`url(#${clipId})`}
-          />
-        )}
-      </svg>
-    );
+        <RatingGlyphShape shape={shape} scaledStroke={scaledStroke} filled={false} />
+      </motion.svg>
+
+      {/* Spring-clipped solid fill overlay */}
+      <motion.span
+        aria-hidden="true"
+        initial={false}
+        animate={{
+          clipPath: clipInset,
+          opacity: fillState === "empty" ? 0 : 1,
+        }}
+        transition={fillTransition}
+        className="pointer-events-none absolute inset-0 block"
+      >
+        <svg
+          width={px}
+          height={px}
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+          className="block shrink-0"
+        >
+          <RatingGlyphShape shape={shape} scaledStroke={scaledStroke} filled />
+        </svg>
+      </motion.span>
+    </span>
+  );
+}
+
+const ratingSlideVariants = {
+  enter: (direction: 1 | -1) => ({
+    y: direction > 0 ? "65%" : "-65%",
+    opacity: 0,
+  }),
+  center: {
+    y: "0%",
+    opacity: 1,
+  },
+  exit: (direction: 1 | -1) => ({
+    y: direction > 0 ? "-65%" : "65%",
+    opacity: 0,
+  }),
+};
+
+function AnimatedRatingValue({
+  text,
+  direction,
+  reduced,
+}: {
+  text: string;
+  direction: 1 | -1;
+  reduced: boolean;
+}) {
+  if (reduced) {
+    return <span>{text}</span>;
   }
 
   return (
-    <svg
-      width={px}
-      height={px}
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-      className="block shrink-0"
-    >
-      {isHalf && (
-        <defs>
-          <clipPath id={clipId}>
-            <rect x="0" y="0" width="12" height="24" />
-          </clipPath>
-        </defs>
-      )}
-      <path
-        d={RATING_STAR_PATH}
-        stroke="currentColor"
-        strokeWidth={scaledStroke}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill={isFilled ? "currentColor" : "none"}
-        opacity={fillState === "empty" ? 0.32 : 1}
-      />
-      {isHalf && (
-        <path
-          d={RATING_STAR_PATH}
-          fill="currentColor"
-          stroke="currentColor"
-          strokeWidth={scaledStroke}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          clipPath={`url(#${clipId})`}
-        />
-      )}
-    </svg>
+    <span className="inline-flex items-center">
+      {Array.from(text).map((char, idx) => {
+        const isDigit = char >= "0" && char <= "9";
+        if (!isDigit) {
+          return <span key={`sep-${idx}`}>{char}</span>;
+        }
+
+        return (
+          <span
+            key={`slot-${idx}`}
+            className="relative inline-flex h-[1.25em] items-center justify-center overflow-hidden"
+          >
+            <AnimatePresence initial={false} mode="popLayout" custom={direction}>
+              <motion.span
+                key={char}
+                custom={direction}
+                variants={ratingSlideVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={TONE_SPRING_SNAPPY}
+                className="inline-block"
+              >
+                {char}
+              </motion.span>
+            </AnimatePresence>
+          </span>
+        );
+      })}
+    </span>
   );
 }
 
@@ -6930,9 +7759,16 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
   );
 
   const [hoverValue, setHoverValue] = React.useState<number | null>(null);
+  const [commitPulse, setCommitPulse] = React.useState({ id: 0, target: 0 });
   const itemRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const interactive = !readOnly && !disabled;
   const displayValue = hoverValue !== null ? hoverValue : currentValue;
+  const [prevDisplay, setPrevDisplay] = React.useState(displayValue);
+  const [direction, setDirection] = React.useState<1 | -1>(1);
+  if (displayValue !== prevDisplay) {
+    setDirection(displayValue > prevDisplay ? 1 : -1);
+    setPrevDisplay(displayValue);
+  }
   const px = RATING_SIZE_PX[size];
 
   const commitScore = (next: number) => {
@@ -6942,6 +7778,9 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
     if (resolved === currentValue) return;
     triggerToneHaptic("selection");
     triggerToneSound("tick");
+    if (resolved > 0) {
+      setCommitPulse((prev) => ({ id: prev.id + 1, target: resolved }));
+    }
     if (!isControlled) setUncontrolledValue(resolved);
     onChange?.(resolved);
   };
@@ -7034,7 +7873,7 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
             if (interactive) setHoverValue(null);
           }}
           className={toneCn(
-            "inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)]",
+            "inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] transition-colors duration-200",
             disabled && "opacity-45",
             RATING_TONE_CLASS[tone]
           )}
@@ -7050,7 +7889,9 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
             const isChecked =
               currentValue === index || (allowHalf && currentValue === index - 0.5);
             const isTabStop = interactive && index === activeTabIndex;
-            const clipId = `${baseId}-half-${index}`;
+            const pulseCount = Math.ceil(commitPulse.target);
+            const isPulsed = commitPulse.id > 0 && index <= pulseCount;
+            const isLeadPulse = commitPulse.id > 0 && index === pulseCount;
             const tierLabel = labels?.[i];
             const itemAriaLabel = tierLabel
               ? `${index} / ${safeMax} (${tierLabel})`
@@ -7061,7 +7902,7 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
             if (readOnly) {
               return (
                 <span key={index} className="inline-flex items-center justify-center p-0.5">
-                  <RatingGlyph shape={shape} fillState={fillState} px={px} clipId={clipId} />
+                  <RatingGlyph shape={shape} fillState={fillState} px={px} reduced={reduced} />
                 </span>
               );
             }
@@ -7102,7 +7943,16 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
                   interactive ? "cursor-pointer" : "cursor-not-allowed"
                 )}
               >
-                <RatingGlyph shape={shape} fillState={fillState} px={px} clipId={clipId} />
+                <RatingGlyph
+                  shape={shape}
+                  fillState={fillState}
+                  px={px}
+                  reduced={reduced}
+                  pulseId={commitPulse.id}
+                  pulseDelay={i * 0.032}
+                  isPulsed={isPulsed}
+                  isLeadPulse={isLeadPulse}
+                />
               </motion.button>
             );
           })}
@@ -7111,13 +7961,43 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
         {(showValue || activeTierLabel) && (
           <div className="inline-flex items-center gap-1.5 text-[length:var(--tone-text-xs)]">
             {showValue && (
-              <span className="tone-tabular font-semibold text-[var(--tone-ink)]">
-                {allowHalf ? displayValue.toFixed(1) : displayValue}
-                <span className="font-normal text-[var(--tone-ink-faint)]"> / {safeMax}</span>
+              <span className="tone-tabular inline-flex items-center font-semibold text-[var(--tone-ink)]">
+                <AnimatedRatingValue
+                  text={allowHalf ? displayValue.toFixed(1) : String(displayValue)}
+                  direction={direction}
+                  reduced={reduced}
+                />
+                <span className="font-normal text-[var(--tone-ink-faint)]">&nbsp;/ {safeMax}</span>
               </span>
             )}
-            {activeTierLabel && (
-              <span className="font-medium text-[var(--tone-ink-muted)]">{activeTierLabel}</span>
+            {labels && (
+              <span className="relative inline-grid h-[1.35em] items-center overflow-hidden font-medium text-[var(--tone-ink-muted)]">
+                {labels.map((tierLabel, idx) => (
+                  <span
+                    key={`${idx}-${tierLabel}`}
+                    aria-hidden="true"
+                    className="pointer-events-none invisible col-start-1 row-start-1 whitespace-nowrap select-none"
+                  >
+                    {tierLabel}
+                  </span>
+                ))}
+                <AnimatePresence initial={false} mode="popLayout" custom={direction}>
+                  {activeTierLabel && (
+                    <motion.span
+                      key={activeTierLabel}
+                      custom={direction}
+                      variants={ratingSlideVariants}
+                      initial={reduced ? false : "enter"}
+                      animate="center"
+                      exit={reduced ? undefined : "exit"}
+                      transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+                      className="col-start-1 row-start-1 inline-block whitespace-nowrap"
+                    >
+                      {activeTierLabel}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </span>
             )}
           </div>
         )}
@@ -7194,6 +8074,7 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
     forwardedRef
   ) {
     const fieldCtx = useToneFieldContext();
+    const reduced = useReducedMotion();
     const resolvedName = name ?? fieldCtx?.name;
     const formError = useToneFormError(resolvedName);
     const autoId = React.useId();
@@ -7265,28 +8146,47 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
       >
         <BaseCheckbox.Indicator
           keepMounted
-          className={toneCn(
-            "flex items-center justify-center transition-[opacity,transform] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-spring-snappy)]",
-            isActive ? "scale-100 opacity-100" : "scale-75 opacity-0"
-          )}
+          className="flex items-center justify-center"
         >
           {isIndeterminate ? (
             <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-              <path
+              <motion.path
+                key="indeterminate"
                 d="M2.5 6H9.5"
                 stroke="currentColor"
                 strokeWidth="2"
                 strokeLinecap="round"
+                initial={false}
+                animate={{ pathLength: isActive ? 1 : 0, opacity: isActive ? 1 : 0 }}
+                transition={
+                  reduced
+                    ? TONE_REDUCED_TRANSITION
+                    : {
+                        pathLength: { duration: 0.18, ease: TONE_EASE_OUT },
+                        opacity: { duration: 0.1 },
+                      }
+                }
               />
             </svg>
           ) : (
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-              <path
+              <motion.path
+                key="check"
                 d="M2.4 6.2L4.9 8.7L9.6 3.5"
                 stroke="currentColor"
                 strokeWidth="1.9"
                 strokeLinecap="round"
                 strokeLinejoin="round"
+                initial={false}
+                animate={{ pathLength: isActive ? 1 : 0, opacity: isActive ? 1 : 0 }}
+                transition={
+                  reduced
+                    ? TONE_REDUCED_TRANSITION
+                    : {
+                        pathLength: { duration: 0.2, ease: TONE_EASE_OUT },
+                        opacity: { duration: 0.1 },
+                      }
+                }
               />
             </svg>
           )}
@@ -7465,12 +8365,12 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                 render={<button type="button" />}
                 nativeButton={true}
                 className={toneCn(
-                  "tone-pressable tone-focus tone-touch-target inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors duration-[var(--tone-dur-micro)]",
+                  "tone-pressable tone-focus tone-touch-target inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-[background-color,border-color,box-shadow,transform] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-tactile)]",
                   checked
-                    ? "border-[var(--tone-control-accent,var(--tone-accent))] bg-[var(--tone-control-accent,var(--tone-accent))] text-white"
+                    ? "border-[var(--tone-control-accent,var(--tone-accent))] bg-[var(--tone-control-accent,var(--tone-accent))] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_2px_rgba(0,0,0,0.12)]"
                     : hasError
                       ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
-                      : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] hover:border-[var(--tone-border-hover)]",
+                      : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)]",
                   itemDisabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                 )}
               >
@@ -7497,11 +8397,11 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                   key={opt.value}
                   htmlFor={itemId}
                   className={toneCn(
-                    "flex items-start justify-between gap-2.5 rounded-[var(--tone-radius-lg)] border px-3 py-2.5 transition-colors select-none",
+                    "tone-pressable flex items-start justify-between gap-2.5 rounded-[var(--tone-radius-lg)] border px-3 py-2.5 transition-[background-color,border-color,box-shadow,transform] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-tactile)] select-none",
                     hasError
                       ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
                       : checked
-                        ? "border-[var(--tone-primary)] bg-[var(--tone-bg-selected)]"
+                        ? "border-[var(--tone-primary)] bg-[var(--tone-bg-selected)] shadow-[var(--tone-shadow-xs)]"
                         : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] hover:border-[var(--tone-border-hover)]",
                     itemDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
                   )}
@@ -7638,6 +8538,7 @@ function ToneRadioGroupInner<T extends string = string>(
   forwardedRef: React.ForwardedRef<HTMLDivElement>
 ) {
   const fieldCtx = useToneFieldContext();
+  const reduced = useReducedMotion();
   const resolvedName = name ?? fieldCtx?.name;
   const formError = useToneFormError(resolvedName);
   const effectiveId = idProp ?? fieldCtx?.controlId;
@@ -7716,11 +8617,11 @@ function ToneRadioGroupInner<T extends string = string>(
                 render={<button type="button" />}
                 nativeButton={true}
                 className={toneCn(
-                  "tone-pressable tone-focus flex w-full items-start justify-between gap-3 rounded-[var(--tone-radius-lg)] border px-3 py-[var(--tone-row-py)] text-left transition-colors",
+                  "tone-pressable tone-focus flex w-full items-start justify-between gap-3 rounded-[var(--tone-radius-lg)] border px-3 py-[var(--tone-row-py)] text-left transition-[background-color,border-color,box-shadow,transform] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-tactile)]",
                   hasError
                     ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
                     : checked
-                      ? "border-[var(--tone-primary)] bg-[var(--tone-bg-selected)]"
+                      ? "border-[var(--tone-primary)] bg-[var(--tone-bg-selected)] shadow-[var(--tone-shadow-xs)]"
                       : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] hover:border-[var(--tone-border-hover)]",
                   itemDisabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                 )}
@@ -7756,13 +8657,14 @@ function ToneRadioGroupInner<T extends string = string>(
                           : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)]"
                     )}
                   >
-                    <Radio.Indicator
-                      keepMounted
-                      className={toneCn(
-                        "h-1.5 w-1.5 rounded-full bg-[var(--tone-ink-on-primary)] transition-transform duration-[var(--tone-dur-micro)]",
-                        checked ? "scale-100" : "scale-0"
-                      )}
-                    />
+                    <Radio.Indicator keepMounted className="inline-flex items-center justify-center">
+                      <motion.span
+                        initial={false}
+                        animate={{ scale: checked ? 1 : 0, opacity: checked ? 1 : 0 }}
+                        transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_TACTILE}
+                        className="h-1.5 w-1.5 rounded-full bg-[var(--tone-ink-on-primary)]"
+                      />
+                    </Radio.Indicator>
                   </span>
                 </span>
               </Radio.Root>
@@ -7795,13 +8697,14 @@ function ToneRadioGroupInner<T extends string = string>(
                       : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)]"
                 )}
               >
-                <Radio.Indicator
-                  keepMounted
-                  className={toneCn(
-                    "h-1.5 w-1.5 rounded-full bg-[var(--tone-ink-on-primary)] transition-transform duration-[var(--tone-dur-micro)]",
-                    checked ? "scale-100" : "scale-0"
-                  )}
-                />
+                <Radio.Indicator keepMounted className="inline-flex items-center justify-center">
+                  <motion.span
+                    initial={false}
+                    animate={{ scale: checked ? 1 : 0, opacity: checked ? 1 : 0 }}
+                    transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_TACTILE}
+                    className="h-1.5 w-1.5 rounded-full bg-[var(--tone-ink-on-primary)]"
+                  />
+                </Radio.Indicator>
               </span>
               <span className="min-w-0">
                 <span className="flex items-center gap-1.5">
@@ -7908,10 +8811,20 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
 
   const dragRef = React.useRef<{
     active: boolean;
+    pointerId: number;
     startX: number;
     moved: boolean;
-  }>({ active: false, startX: 0, moved: false });
+  }>({ active: false, pointerId: -1, startX: 0, moved: false });
   const suppressClickRef = React.useRef(false);
+  const suppressTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (suppressTimerRef.current !== null) {
+        window.clearTimeout(suppressTimerRef.current);
+      }
+    };
+  }, []);
 
   const commitChecked = React.useCallback(
     (next: boolean) => {
@@ -7968,23 +8881,59 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
         commitChecked(next);
       }}
       onPointerDown={(e) => {
-        if (effectiveDisabled || e.button !== 0) return;
+        if (effectiveDisabled) return;
+        if (e.pointerType === "mouse" && e.button !== 0) return;
         setPressed(true);
-        dragRef.current = { active: true, startX: e.clientX, moved: false };
+        dragRef.current = { active: true, pointerId: e.pointerId, startX: e.clientX, moved: false };
+        try {
+          e.currentTarget.setPointerCapture?.(e.pointerId);
+        } catch {
+          // Ignore synthetic pointer events
+        }
       }}
       onPointerMove={(e) => {
         const d = dragRef.current;
-        if (!d.active || effectiveDisabled) return;
+        if (!d.active || d.pointerId !== e.pointerId || effectiveDisabled) return;
         const dx = e.clientX - d.startX;
         if (Math.abs(dx) >= 8) {
           d.moved = true;
           const next = dx > 0;
           if (next !== checked) {
             suppressClickRef.current = true;
-            window.setTimeout(() => {
+            if (suppressTimerRef.current !== null) {
+              window.clearTimeout(suppressTimerRef.current);
+            }
+            suppressTimerRef.current = window.setTimeout(() => {
+              suppressTimerRef.current = null;
               suppressClickRef.current = false;
             }, 90);
             commitChecked(next);
+          }
+        }
+      }}
+      onPointerUp={(e) => {
+        if (dragRef.current.pointerId === e.pointerId) {
+          dragRef.current.active = false;
+          setPressed(false);
+          try {
+            if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+              e.currentTarget.releasePointerCapture?.(e.pointerId);
+            }
+          } catch {
+            // Ignore synthetic pointer events
+          }
+        }
+      }}
+      onPointerCancel={(e) => {
+        if (dragRef.current.pointerId === e.pointerId) {
+          dragRef.current.active = false;
+          setPressed(false);
+          try {
+            if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+              e.currentTarget.releasePointerCapture?.(e.pointerId);
+            }
+          } catch {
+            // Ignore synthetic pointer events
           }
         }
       }}
@@ -7992,7 +8941,7 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
         backgroundColor: checked ? activeTrackBg : "var(--tone-switch-track)",
       }}
       className={toneCn(
-        "tone-focus relative inline-flex h-[26px] w-[48px] shrink-0 cursor-pointer items-center rounded-full p-[3px] transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] select-none",
+        "tone-focus relative inline-flex h-[26px] w-[48px] shrink-0 cursor-pointer touch-none items-center rounded-full p-[3px] transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] select-none",
         "shadow-[inset_0_1px_2px_rgba(0,0,0,0.12)]",
         effectiveDisabled && "cursor-not-allowed opacity-45",
         !label && className
@@ -8124,6 +9073,7 @@ export function ToneSlider<T extends ToneSliderValue = number>({
   className = "",
 }: ToneSliderProps<T>) {
   const fieldCtx = useToneFieldContext();
+  const reduced = useReducedMotion();
   const resolvedName = name ?? fieldCtx?.name;
   const formError = useToneFormError(resolvedName);
   const autoId = React.useId();
@@ -8140,6 +9090,19 @@ export function ToneSlider<T extends ToneSliderValue = number>({
     defaultValue !== undefined ? defaultValue : fallbackDefault
   );
   const [draggingIdx, setDraggingIdx] = React.useState<number | null>(null);
+
+  React.useEffect(() => {
+    if (draggingIdx === null) return;
+    const stop = () => setDraggingIdx(null);
+    window.addEventListener("pointerup", stop, { passive: true });
+    window.addEventListener("pointercancel", stop, { passive: true });
+    window.addEventListener("blur", stop);
+    return () => {
+      window.removeEventListener("pointerup", stop);
+      window.removeEventListener("pointercancel", stop);
+      window.removeEventListener("blur", stop);
+    };
+  }, [draggingIdx]);
 
   const isControlled = controlledValue !== undefined;
   const currentValue = (isControlled ? controlledValue : uncontrolledValue) as T;
@@ -8246,17 +9209,46 @@ export function ToneSlider<T extends ToneSliderValue = number>({
                 isDragging ? "scale-[1.12] shadow-[0_3px_10px_rgba(0,0,0,0.22)]" : "hover:scale-[1.05]"
               )}
             >
-              {showDragTooltip && isDragging && (
-                <span
-                  aria-hidden="true"
-                  className={toneCn(
-                    "tone-tabular tone-glass-floating pointer-events-none absolute z-20 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 font-mono text-[10px] font-medium whitespace-nowrap text-[var(--tone-ink)]",
-                    isVertical ? "right-[calc(100%+8px)]" : "bottom-[calc(100%+8px)]"
-                  )}
-                >
-                  {fmt(val)}
-                </span>
-              )}
+              <AnimatePresence>
+                {showDragTooltip && isDragging && (
+                  <motion.span
+                    key="tone-slider-tooltip"
+                    aria-hidden="true"
+                    initial={
+                      reduced
+                        ? { opacity: 0 }
+                        : isVertical
+                          ? { opacity: 0, scale: 0.84, x: 4 }
+                          : { opacity: 0, scale: 0.84, y: 4 }
+                    }
+                    animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
+                    exit={
+                      reduced
+                        ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
+                        : isVertical
+                          ? {
+                              opacity: 0,
+                              scale: 0.88,
+                              x: 3,
+                              transition: { duration: 0.12, ease: TONE_EASE_OUT },
+                            }
+                          : {
+                              opacity: 0,
+                              scale: 0.88,
+                              y: 3,
+                              transition: { duration: 0.12, ease: TONE_EASE_OUT },
+                            }
+                    }
+                    transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_TACTILE}
+                    className={toneCn(
+                      "tone-tabular tone-glass-floating pointer-events-none absolute z-20 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 font-mono text-[10px] font-medium whitespace-nowrap text-[var(--tone-ink)]",
+                      isVertical ? "right-[calc(100%+8px)]" : "bottom-[calc(100%+8px)]"
+                    )}
+                  >
+                    {fmt(val)}
+                  </motion.span>
+                )}
+              </AnimatePresence>
             </BaseSlider.Thumb>
           );
         })}
@@ -8465,6 +9457,7 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
 
     const reduced = useReducedMotion();
     const svgRef = React.useRef<SVGSVGElement | null>(null);
+    const activePointerRef = React.useRef<number | null>(null);
     const [dragging, setDragging] = React.useState(false);
     const [uncontrolledValue, setUncontrolledValue] = React.useState<number>(() =>
       snapToStep(defaultValue ?? min, min, max, step)
@@ -8531,25 +9524,35 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
     );
 
     const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-      if (effectiveDisabled || e.button !== 0) return;
+      if (effectiveDisabled) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
       e.preventDefault();
-      e.currentTarget.setPointerCapture?.(e.pointerId);
+      activePointerRef.current = e.pointerId;
+      try {
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+      } catch {
+        // Ignore synthetic pointer events
+      }
       setDragging(true);
       updateFromClientPoint(e.clientX, e.clientY);
     };
 
     const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-      if (!dragging || effectiveDisabled) return;
+      if (activePointerRef.current !== e.pointerId || effectiveDisabled) return;
       updateFromClientPoint(e.clientX, e.clientY);
     };
 
     const handlePointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
-      if (dragging) {
+      if (activePointerRef.current !== e.pointerId) return;
+      activePointerRef.current = null;
+      try {
         if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
           e.currentTarget.releasePointerCapture?.(e.pointerId);
         }
-        setDragging(false);
+      } catch {
+        // Ignore synthetic pointer events
       }
+      setDragging(false);
     };
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -8645,6 +9648,7 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerEnd}
           onPointerCancel={handlePointerEnd}
+          onDragStart={(e) => e.preventDefault()}
           onKeyDown={handleKeyDown}
           style={{ width: `${width}px`, aspectRatio: `${VB_W} / ${VB_H}` }}
           className={toneCn(
@@ -8751,6 +9755,8 @@ ToneArcSlider.displayName = "ToneArcSlider";
 export const ArcSlider = ToneArcSlider;
 export type ArcSliderProps = ToneArcSliderProps;
 
+const TonePresetTileGroupContext = React.createContext<string | null>(null);
+
 export interface TonePresetTileProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   /** Compact visual icon displayed above the label. */
   icon: React.ReactNode;
@@ -8781,18 +9787,23 @@ export const TonePresetTile = React.forwardRef<HTMLButtonElement, TonePresetTile
       sound = false,
       disabled = false,
       onClick,
-      onPointerMove,
-      onPointerDown,
-      onPointerUp,
-      onPointerCancel,
-      onPointerLeave,
       className = "",
       type = "button",
       ...props
     },
     ref
   ) {
-    const glint = useToneGlassGlint(!disabled, { mode: "both" });
+    const reduced = useReducedMotion();
+    const groupLayoutId = React.useContext(TonePresetTileGroupContext);
+    const [interacted, setInteracted] = React.useState(false);
+    const prevActiveRef = React.useRef(active);
+    React.useEffect(() => {
+      if (active !== prevActiveRef.current) {
+        setInteracted(true);
+        prevActiveRef.current = active;
+      }
+    }, [active]);
+
     const activeIconTone =
       tone === "warm"
         ? "text-[var(--tone-spectrum-warm)]"
@@ -8807,27 +9818,6 @@ export const TonePresetTile = React.forwardRef<HTMLButtonElement, TonePresetTile
         disabled={disabled}
         aria-pressed={props.role === "radio" ? undefined : active}
         data-active={active ? "true" : undefined}
-        data-tone-glass-tier={active ? "lens" : "vessel"}
-        onPointerMove={(e) => {
-          glint.onPointerMove(e);
-          onPointerMove?.(e);
-        }}
-        onPointerDown={(e) => {
-          glint.onPointerDown(e);
-          onPointerDown?.(e);
-        }}
-        onPointerUp={(e) => {
-          glint.onPointerUp(e);
-          onPointerUp?.(e);
-        }}
-        onPointerCancel={(e) => {
-          glint.onPointerCancel(e);
-          onPointerCancel?.(e);
-        }}
-        onPointerLeave={(e) => {
-          glint.onPointerLeave(e);
-          onPointerLeave?.(e);
-        }}
         onClick={(e) => {
           if (!disabled) {
             if (haptic) triggerToneHaptic("selection");
@@ -8836,31 +9826,57 @@ export const TonePresetTile = React.forwardRef<HTMLButtonElement, TonePresetTile
           onClick?.(e);
         }}
         className={toneCn(
-          "tone-pressable tone-focus tone-tap-highlight-none group flex min-h-[72px] min-w-0 flex-col items-center justify-center gap-1.5 rounded-[var(--tone-radius-lg)] border px-2.5 py-3 text-center transition-[background-color,border-color,box-shadow,color] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
+          "tone-pressable tone-focus tone-tap-highlight-none group relative flex min-h-[72px] min-w-0 flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[var(--tone-radius-lg)] border px-2.5 py-3 text-center transition-[background-color,border-color,box-shadow,color] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
           active
-            ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-sm)]"
+            ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
             : "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-surface)] hover:text-[var(--tone-ink)]",
           disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
           className
         )}
         {...props}
       >
-        <span
+        <AnimatePresence initial={false}>
+          {active && (
+            <motion.span
+              key={groupLayoutId ? "tile-active" : "tile-solo-active"}
+              layoutId={groupLayoutId ?? undefined}
+              aria-hidden="true"
+              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
+              animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+              exit={
+                reduced
+                  ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
+                  : { opacity: 0, scale: 0.95, transition: { duration: 0.13, ease: TONE_EASE_OUT } }
+              }
+              transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_TACTILE}
+              className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[var(--tone-bg-surface)] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),var(--tone-shadow-sm)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),var(--tone-shadow-sm)]"
+            />
+          )}
+        </AnimatePresence>
+        <motion.span
           aria-hidden="true"
+          animate={
+            reduced || !interacted
+              ? { scale: 1 }
+              : active
+                ? { scale: [0.88, 1.1, 1] }
+                : { scale: 1 }
+          }
+          transition={reduced ? TONE_REDUCED_TRANSITION : { duration: 0.26, ease: TONE_EASE_OUT }}
           className={toneCn(
-            "inline-flex shrink-0 items-center justify-center transition-colors duration-[var(--tone-dur-micro)]",
+            "relative z-10 inline-flex shrink-0 items-center justify-center transition-colors duration-[var(--tone-dur-micro)]",
             active
               ? activeIconTone
               : "text-[var(--tone-ink-faint)] group-hover:text-[var(--tone-ink-muted)]"
           )}
         >
           {icon}
-        </span>
-        <span className="max-w-full truncate text-[length:var(--tone-text-sm)] leading-tight font-medium">
+        </motion.span>
+        <span className="relative z-10 max-w-full truncate text-[length:var(--tone-text-sm)] leading-tight font-medium">
           {label}
         </span>
         {meta && (
-          <span className="tone-tabular max-w-full truncate text-[length:var(--tone-text-2xs)] leading-none text-[var(--tone-ink-faint)]">
+          <span className="tone-tabular relative z-10 max-w-full truncate text-[length:var(--tone-text-2xs)] leading-none text-[var(--tone-ink-faint)]">
             {meta}
           </span>
         )}
@@ -8941,43 +9957,48 @@ export function TonePresetTileGroup<T extends string>({
     }
   };
 
+  const groupId = React.useId();
   const gridColsClass =
     columns === 2 ? "grid-cols-2" : columns === 3 ? "grid-cols-3" : "grid-cols-4";
 
   return (
-    <div
-      role="radiogroup"
-      aria-label={ariaLabel}
-      className={toneCn("grid gap-2", gridColsClass, className)}
-    >
-      {options.map((opt, idx) => {
-        const active = opt.value === value;
-        const isFocusable = active || (!hasActive && idx === firstEnabledIdx);
-        return (
-          <TonePresetTile
-            key={opt.value}
-            ref={(el) => {
-              refs.current[idx] = el;
-            }}
-            role="radio"
-            aria-checked={active}
-            tabIndex={opt.disabled ? -1 : isFocusable ? 0 : -1}
-            icon={opt.icon}
-            label={opt.label}
-            meta={opt.meta}
-            active={active}
-            tone={tone}
-            disabled={opt.disabled}
-            haptic={haptic}
-            sound={sound}
-            onKeyDown={(e) => handleKeyDown(e, idx)}
-            onClick={() => {
-              if (!opt.disabled) onValueChange(opt.value);
-            }}
-          />
-        );
-      })}
-    </div>
+    <LayoutGroup id={groupId}>
+      <TonePresetTileGroupContext.Provider value={`${groupId}-active`}>
+        <div
+          role="radiogroup"
+          aria-label={ariaLabel}
+          className={toneCn("grid gap-2", gridColsClass, className)}
+        >
+          {options.map((opt, idx) => {
+            const active = opt.value === value;
+            const isFocusable = active || (!hasActive && idx === firstEnabledIdx);
+            return (
+              <TonePresetTile
+                key={opt.value}
+                ref={(el) => {
+                  refs.current[idx] = el;
+                }}
+                role="radio"
+                aria-checked={active}
+                tabIndex={opt.disabled ? -1 : isFocusable ? 0 : -1}
+                icon={opt.icon}
+                label={opt.label}
+                meta={opt.meta}
+                active={active}
+                tone={tone}
+                disabled={opt.disabled}
+                haptic={haptic}
+                sound={sound}
+                onKeyDown={(e) => handleKeyDown(e, idx)}
+                onClick={() => {
+                  if (!opt.disabled) onValueChange(opt.value);
+                }}
+              />
+            );
+          })}
+        </div>
+      </TonePresetTileGroupContext.Provider>
+    </LayoutGroup>
   );
 }
 
@@ -9010,12 +10031,13 @@ export interface ToneToggleProps {
 }
 
 /**
- * Two-state pressable toggle button backed by `@base-ui/react/toggle` with restrained surface or solid active styling.
+ * Two-state pressable toggle button backed by `@base-ui/react/toggle`
+ * with spring-driven active surface, tactile press detent, and reduced-motion fallback.
  */
 export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(function ToneToggle(
   {
     value,
-    pressed,
+    pressed: controlledPressed,
     defaultPressed = false,
     onPressedChange,
     variant = "outline",
@@ -9033,7 +10055,34 @@ export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(f
   },
   ref
 ) {
+  const reduced = useReducedMotion();
+  const [uncontrolledPressed, setUncontrolledPressed] = React.useState(defaultPressed);
+  const [isPointerDown, setIsPointerDown] = React.useState(false);
+  const [interacted, setInteracted] = React.useState(false);
+
+  const isControlled = controlledPressed !== undefined;
+  const isPressed = isControlled ? controlledPressed : uncontrolledPressed;
   const isSolid = appearance === "solid";
+
+  const prevPressedRef = React.useRef(isPressed);
+  React.useEffect(() => {
+    if (isPressed !== prevPressedRef.current) {
+      setInteracted(true);
+      prevPressedRef.current = isPressed;
+    }
+  }, [isPressed]);
+
+  React.useEffect(() => {
+    if (!isPointerDown) return;
+    const reset = () => setIsPointerDown(false);
+    window.addEventListener("pointerup", reset, { passive: true });
+    window.addEventListener("pointercancel", reset, { passive: true });
+    return () => {
+      window.removeEventListener("pointerup", reset);
+      window.removeEventListener("pointercancel", reset);
+    };
+  }, [isPointerDown]);
+
   const sizeClass: Record<ToneToggleSize, string> = {
     sm: "h-[var(--tone-control-h-sm)] px-3 text-[length:var(--tone-text-sm)] gap-1.5 rounded-[var(--tone-radius-md)]",
     md: "h-[var(--tone-control-h-md)] px-3.5 text-[length:var(--tone-text-caption)] gap-1.5 rounded-[var(--tone-radius-md)]",
@@ -9045,39 +10094,90 @@ export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(f
 
   const variantClass: Record<ToneToggleVariant, string> = {
     default:
-      "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[pressed]:bg-[var(--tone-bg-selected)] data-[pressed]:text-[var(--tone-ink)]",
+      "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[pressed]:text-[var(--tone-ink)]",
     outline: isSolid
-      ? "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)] data-[pressed]:border-[var(--tone-primary)] data-[pressed]:bg-[var(--tone-primary)] data-[pressed]:text-[var(--tone-ink-on-primary)]"
-      : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)] data-[pressed]:border-[var(--tone-border-strong)] data-[pressed]:bg-[var(--tone-bg-selected)] data-[pressed]:text-[var(--tone-ink)]",
+      ? "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)] data-[pressed]:border-[var(--tone-primary)] data-[pressed]:text-[var(--tone-ink-on-primary)]"
+      : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)] data-[pressed]:border-[var(--tone-border-strong)] data-[pressed]:text-[var(--tone-ink)]",
     ghost: isSolid
-      ? "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[pressed]:bg-[var(--tone-primary)] data-[pressed]:text-[var(--tone-ink-on-primary)]"
-      : "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[pressed]:bg-[var(--tone-bg-selected)] data-[pressed]:text-[var(--tone-ink)]",
+      ? "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[pressed]:text-[var(--tone-ink-on-primary)]"
+      : "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[pressed]:text-[var(--tone-ink)]",
   };
+
+  const useSolidSurface = isSolid && variant !== "default";
+  const backdropClass = useSolidSurface
+    ? "bg-[var(--tone-primary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_1px_3px_rgba(0,0,0,0.16)]"
+    : "bg-[var(--tone-bg-selected)] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_1px_2px_rgba(0,0,0,0.06)]";
 
   return (
     <BaseToggle
       ref={ref}
       value={value}
-      pressed={pressed}
+      pressed={controlledPressed}
       defaultPressed={defaultPressed}
       disabled={disabled}
       title={title}
       aria-label={ariaLabelProp ?? ariaLabel}
+      onPointerDown={(e) => {
+        if (!disabled && e.button === 0) setIsPointerDown(true);
+      }}
       onPressedChange={(next) => {
+        if (!isControlled) setUncontrolledPressed(next);
         if (haptic) triggerToneHaptic("selection");
         if (sound) triggerToneSound(next ? "toggle-on" : "toggle-off");
         onPressedChange?.(next);
       }}
-      style={{ fontFamily: "var(--tone-font-sans)", ...style }}
+      style={{
+        fontFamily: "var(--tone-font-sans)",
+        transform:
+          !reduced && isPointerDown && !disabled ? "scale(0.955)" : undefined,
+        ...style,
+      }}
       className={toneCn(
-        "tone-pressable tone-focus inline-flex items-center justify-center border font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] select-none",
+        "tone-focus relative inline-flex items-center justify-center overflow-hidden border font-medium whitespace-nowrap transition-[color,border-color,background-color,transform] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-tactile)] select-none",
         disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
         sizeClass[size],
         variantClass[variant],
         className
       )}
     >
-      {children}
+      <AnimatePresence initial={false}>
+        {isPressed && (
+          <motion.span
+            key="tone-toggle-fill"
+            aria-hidden="true"
+            initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.84 }}
+            animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+            exit={
+              reduced
+                ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
+                : { opacity: 0, scale: 0.9, transition: { duration: 0.13, ease: TONE_EASE_OUT } }
+            }
+            transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_TACTILE}
+            className={toneCn(
+              "pointer-events-none absolute inset-0 rounded-[inherit]",
+              backdropClass
+            )}
+          />
+        )}
+      </AnimatePresence>
+
+      <motion.span
+        animate={
+          reduced || !interacted
+            ? { scale: 1 }
+            : isPressed
+              ? { scale: [0.92, 1.05, 1] }
+              : { scale: [1.03, 0.97, 1] }
+        }
+        transition={
+          reduced
+            ? TONE_REDUCED_TRANSITION
+            : { duration: 0.28, ease: TONE_EASE_OUT }
+        }
+        className="relative z-10 inline-flex items-center justify-center gap-[inherit] [&_svg]:transition-transform [&_svg]:duration-200 [&_svg]:ease-[var(--tone-ease-spring-tactile)]"
+      >
+        {children}
+      </motion.span>
     </BaseToggle>
   );
 });
@@ -9115,11 +10215,12 @@ export interface ToneToggleGroupProps<T extends string = string> {
 
 /**
  * Single or multi-selection tactile keycap toggle group powered by `@base-ui/react/toggle-group`.
- * Visually distinct from `ToneSegmentedControl` (independent pressable keycaps vs sliding lens).
+ * Features a magnetic hover indicator, spring sliding pill in single-select mode,
+ * and tactile pop-in keycaps in multi-select mode.
  */
 export function ToneToggleGroup<T extends string = string>({
   items,
-  value,
+  value: controlledValue,
   defaultValue,
   onValueChange,
   multiple = false,
@@ -9132,55 +10233,188 @@ export function ToneToggleGroup<T extends string = string>({
   className = "",
   children,
 }: ToneToggleGroupProps<T>) {
+  const groupId = React.useId();
+  const reduced = useReducedMotion();
   const isSolid = appearance === "solid";
+
+  const [uncontrolledValue, setUncontrolledValue] = React.useState<ReadonlyArray<T>>(
+    defaultValue ?? []
+  );
+  const [hoveredVal, setHoveredVal] = React.useState<string | null>(null);
+  const [pressedVal, setPressedVal] = React.useState<string | null>(null);
+  const [interacted, setInteracted] = React.useState(false);
+
+  const isControlled = controlledValue !== undefined;
+  const activeValues = isControlled ? controlledValue : uncontrolledValue;
+
+  React.useEffect(() => {
+    if (pressedVal === null) return;
+    const clear = () => setPressedVal(null);
+    window.addEventListener("pointerup", clear, { passive: true });
+    window.addEventListener("pointercancel", clear, { passive: true });
+    return () => {
+      window.removeEventListener("pointerup", clear);
+      window.removeEventListener("pointercancel", clear);
+    };
+  }, [pressedVal]);
+
   const itemSizeClass =
     size === "sm"
       ? "h-[calc(var(--tone-control-h-sm)-8px)] px-2.5 text-[length:var(--tone-text-xs)]"
       : "h-[calc(var(--tone-control-h-md)-8px)] px-3 text-[length:var(--tone-text-caption)]";
 
+  const activePillClass = isSolid
+    ? "border border-transparent bg-[var(--tone-primary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_1px_3px_rgba(0,0,0,0.16)]"
+    : "border border-[var(--tone-control-thumb-border)] bg-[var(--tone-control-thumb)] shadow-[var(--tone-control-thumb-shadow)]";
+
+  const hoverSpring = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
+  const activeSpring = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_TACTILE;
+
   return (
-    <BaseToggleGroup
-      value={value}
-      defaultValue={defaultValue}
-      multiple={multiple}
-      orientation={orientation}
-      disabled={disabled}
-      aria-label={ariaLabel}
-      onValueChange={(next) => {
-        triggerToneHaptic("selection");
-        if (sound) triggerToneSound("tick");
-        onValueChange?.(next as T[]);
-      }}
-      style={{ fontFamily: "var(--tone-font-sans)" }}
-      className={toneCn(
-        "inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] bg-black/[0.06] p-1 dark:bg-white/[0.07]",
-        orientation === "vertical" ? "flex-col items-stretch" : "flex-row",
-        disabled && "opacity-50",
-        className
-      )}
-    >
-      {items
-        ? items.map((item) => (
-            <BaseToggle
-              key={item.value}
-              value={item.value}
-              disabled={Boolean(disabled || item.disabled)}
-              aria-label={item.ariaLabel}
-              className={toneCn(
-                "tone-pressable tone-focus inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] border font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow] duration-[var(--tone-dur-micro)] select-none",
-                isSolid
-                  ? "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)] data-[pressed]:border-transparent data-[pressed]:bg-[var(--tone-primary)] data-[pressed]:text-[var(--tone-ink-on-primary)]"
-                  : "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)] data-[pressed]:border-transparent data-[pressed]:bg-[var(--tone-bg-surface)] data-[pressed]:text-[var(--tone-ink)] data-[pressed]:shadow-[0_1px_3px_rgba(0,0,0,0.12)]",
-                item.disabled || disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
-                itemSizeClass
-              )}
-            >
-              {item.icon && <span className="inline-flex shrink-0">{item.icon}</span>}
-              {item.label !== undefined && <span>{item.label}</span>}
-            </BaseToggle>
-          ))
-        : children}
-    </BaseToggleGroup>
+    <LayoutGroup id={groupId}>
+      <BaseToggleGroup
+        value={controlledValue}
+        defaultValue={defaultValue}
+        multiple={multiple}
+        orientation={orientation}
+        disabled={disabled}
+        aria-label={ariaLabel}
+        onMouseLeave={() => setHoveredVal(null)}
+        onValueChange={(next) => {
+          const typedNext = next as T[];
+          setInteracted(true);
+          if (!isControlled) setUncontrolledValue(typedNext);
+          triggerToneHaptic("selection");
+          if (sound) triggerToneSound("tick");
+          onValueChange?.(typedNext);
+        }}
+        style={{ fontFamily: "var(--tone-font-sans)" }}
+        className={toneCn(
+          "relative inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-control-track)] p-1",
+          orientation === "vertical" ? "flex-col items-stretch" : "flex-row",
+          disabled && "opacity-50",
+          className
+        )}
+      >
+        {items
+          ? items.map((item) => {
+              const isItemDisabled = Boolean(disabled || item.disabled);
+              const isSelected = activeValues.includes(item.value);
+              const isHovered = hoveredVal === item.value && !isSelected && !isItemDisabled;
+              const isDown = pressedVal === item.value && !isItemDisabled;
+
+              return (
+                <BaseToggle
+                  key={item.value}
+                  value={item.value}
+                  disabled={isItemDisabled}
+                  aria-label={item.ariaLabel}
+                  onMouseEnter={() => {
+                    if (!isItemDisabled) setHoveredVal(item.value);
+                  }}
+                  onPointerDown={(e) => {
+                    if (!isItemDisabled && e.button === 0) setPressedVal(item.value);
+                  }}
+                  style={{
+                    transform: !reduced && isDown ? "scale(0.935)" : undefined,
+                  }}
+                  className={toneCn(
+                    "tone-focus relative inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-transparent bg-transparent font-medium whitespace-nowrap transition-[color,transform] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-tactile)] select-none",
+                    isSolid
+                      ? "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)] data-[pressed]:text-[var(--tone-ink-on-primary)]"
+                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)] data-[pressed]:text-[var(--tone-ink)]",
+                    isItemDisabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
+                    itemSizeClass
+                  )}
+                >
+                  {isHovered && (
+                    <motion.span
+                      layoutId={`${groupId}-hover`}
+                      layoutDependency={hoveredVal}
+                      transition={hoverSpring}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)]"
+                    />
+                  )}
+
+                  {multiple ? (
+                    <AnimatePresence initial={false}>
+                      {isSelected && (
+                        <motion.span
+                          key={`${item.value}-cap`}
+                          aria-hidden="true"
+                          initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.82 }}
+                          animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+                          exit={
+                            reduced
+                              ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
+                              : {
+                                  opacity: 0,
+                                  scale: 0.86,
+                                  transition: { duration: 0.13, ease: TONE_EASE_OUT },
+                                }
+                          }
+                          transition={activeSpring}
+                          className={toneCn(
+                            "pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)]",
+                            activePillClass
+                          )}
+                        />
+                      )}
+                    </AnimatePresence>
+                  ) : (
+                    <AnimatePresence initial={false}>
+                      {isSelected && (
+                        <motion.span
+                          key="single-active"
+                          layoutId={`${groupId}-active`}
+                          layoutDependency={activeValues[0] ?? ""}
+                          initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
+                          animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+                          exit={
+                            reduced
+                              ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
+                              : {
+                                  opacity: 0,
+                                  scale: 0.9,
+                                  transition: { duration: 0.12, ease: TONE_EASE_OUT },
+                                }
+                          }
+                          transition={activeSpring}
+                          aria-hidden="true"
+                          className={toneCn(
+                            "pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)]",
+                            activePillClass
+                          )}
+                        />
+                      )}
+                    </AnimatePresence>
+                  )}
+
+                  <motion.span
+                    animate={
+                      reduced || !interacted
+                        ? { scale: 1 }
+                        : isSelected
+                          ? { scale: [0.9, 1.06, 1] }
+                          : { scale: 1 }
+                    }
+                    transition={
+                      reduced
+                        ? TONE_REDUCED_TRANSITION
+                        : { duration: 0.24, ease: TONE_EASE_OUT }
+                    }
+                    className="relative z-10 inline-flex items-center justify-center gap-1.5"
+                  >
+                    {item.icon && <span className="inline-flex shrink-0">{item.icon}</span>}
+                    {item.label !== undefined && <span>{item.label}</span>}
+                  </motion.span>
+                </BaseToggle>
+              );
+            })
+          : children}
+      </BaseToggleGroup>
+    </LayoutGroup>
   );
 }
 
@@ -9220,16 +10454,30 @@ export const ToneToolbar = React.forwardRef<HTMLDivElement, ToneToolbarProps>(fu
   ref
 ) {
   const isVertical = orientation === "vertical";
-  // Optical layer removed — optical props stay on the public API but are inert.
-  void frost;
-  void glassTone;
+  const hasCustomOptics = frost !== undefined || glassTone !== "auto";
+  const toolbarOptics = React.useMemo(
+    () => (hasCustomOptics ? resolveToneGlassOptics(frost ?? 38) : null),
+    [hasCustomOptics, frost]
+  );
+  const glassStyle: React.CSSProperties | undefined = toolbarOptics
+    ? ({
+        "--tone-glass-blur-local": `${toolbarOptics.blurPx}px`,
+        "--tone-glass-saturate-local": String(toolbarOptics.saturate),
+        "--tone-glass-tint-local": `${toolbarOptics.tintPercent}%`,
+        "--tone-glass-tint-dark-local": `${toolbarOptics.darkTintPercent}%`,
+        "--tone-glass-rim-local": String(toolbarOptics.rimOpacity),
+        ...style,
+      } as React.CSSProperties)
+    : style;
 
   if (surface === "glass") {
     return (
       <div
         data-tone-glass-host=""
         data-tone-glass-surface="true"
-        style={style}
+        data-tone-glass-optics={hasCustomOptics ? "true" : undefined}
+        data-tone-glass-tone={glassTone !== "auto" ? glassTone : undefined}
+        style={glassStyle}
         className={toneCn(
           "tone-glass-floating relative inline-flex overflow-visible rounded-[var(--tone-radius-md)] border p-1",
           disabled && "opacity-50",
@@ -9297,6 +10545,16 @@ export const ToneToolbarButton = React.forwardRef<HTMLButtonElement, ToneToolbar
     },
     ref
   ) {
+    const reduced = useReducedMotion();
+    const [interacted, setInteracted] = React.useState(false);
+    const prevActiveRef = React.useRef(active);
+    React.useEffect(() => {
+      if (active !== prevActiveRef.current) {
+        setInteracted(true);
+        prevActiveRef.current = active;
+      }
+    }, [active]);
+
     const isSolid = appearance === "solid";
     const sizeClass =
       size === "icon"
@@ -9311,19 +10569,59 @@ export const ToneToolbarButton = React.forwardRef<HTMLButtonElement, ToneToolbar
         disabled={disabled}
         data-active={active ? "true" : undefined}
         className={toneCn(
-          "tone-pressable tone-focus inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] select-none",
+          "tone-pressable tone-focus relative inline-flex items-center justify-center gap-1.5 overflow-hidden rounded-[var(--tone-radius-sm)] bg-transparent font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] select-none",
           active
             ? isSolid
-              ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]"
-              : "tone-glass-pill-active text-[var(--tone-ink)]"
-            : "bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+              ? "text-[var(--tone-ink-on-primary)]"
+              : "text-[var(--tone-ink)]"
+            : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
           disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
           sizeClass,
           className
         )}
         {...rest}
       >
-        {children}
+        <AnimatePresence initial={false}>
+          {active && (
+            <motion.span
+              key="tone-toolbar-active"
+              aria-hidden="true"
+              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.84 }}
+              animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+              exit={
+                reduced
+                  ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
+                  : {
+                      opacity: 0,
+                      scale: 0.88,
+                      transition: { duration: 0.13, ease: TONE_EASE_OUT },
+                    }
+              }
+              transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_TACTILE}
+              className={toneCn(
+                "pointer-events-none absolute inset-0 rounded-[inherit]",
+                isSolid
+                  ? "bg-[var(--tone-primary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),var(--tone-shadow-xs)]"
+                  : "tone-glass-pill-active"
+              )}
+            />
+          )}
+        </AnimatePresence>
+        <motion.span
+          animate={
+            reduced || !interacted
+              ? { scale: 1 }
+              : active
+                ? { scale: [0.91, 1.05, 1] }
+                : { scale: [1.02, 0.97, 1] }
+          }
+          transition={
+            reduced ? TONE_REDUCED_TRANSITION : { duration: 0.24, ease: TONE_EASE_OUT }
+          }
+          className="relative z-10 inline-flex items-center justify-center gap-1.5"
+        >
+          {children}
+        </motion.span>
       </BaseToolbar.Button>
     );
   }
@@ -9507,7 +10805,7 @@ export function ToneTabs<T extends string>({
               "tone-no-scrollbar relative flex gap-1",
               isVertical
                 ? "shrink-0 flex-col items-stretch border-r border-[var(--tone-border)] pr-1"
-                : "items-center overflow-x-auto border-b border-[var(--tone-border)]",
+                : "items-stretch overflow-x-auto border-b border-[var(--tone-border)]",
               className
             )}
           >
@@ -9537,6 +10835,7 @@ export function ToneTabs<T extends string>({
                   {hovered && (
                     <motion.span
                       layoutId={`${tabId}-hover`}
+                      layoutDependency={hoveredVal}
                       transition={springTx}
                       className="pointer-events-none absolute inset-x-0.5 inset-y-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)]"
                     />
@@ -9560,7 +10859,7 @@ export function ToneTabs<T extends string>({
                       </span>
                     </span>
                     {item.badge !== undefined && (
-                      <span className="tone-tabular rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
+                      <span className="tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
                         {item.badge}
                       </span>
                     )}
@@ -9568,6 +10867,7 @@ export function ToneTabs<T extends string>({
                   {active && (
                     <motion.span
                       layoutId={`${tabId}-underline`}
+                      layoutDependency={value}
                       transition={springTx}
                       className={toneCn(
                         "pointer-events-none absolute rounded-full bg-[var(--tone-primary)] shadow-[0_0_8px_color-mix(in_srgb,var(--tone-primary)_35%,transparent)]",
@@ -9612,7 +10912,7 @@ export function ToneTabs<T extends string>({
           onMouseLeave={() => setHoveredVal(null)}
           style={{ fontFamily: "var(--tone-font-sans)" }}
           className={toneCn(
-            "relative isolate inline-flex max-w-full gap-0.5 overflow-visible rounded-[var(--tone-radius-md)] bg-black/[0.055] p-1 select-none dark:bg-white/[0.08]",
+            "relative isolate inline-flex max-w-full gap-0.5 overflow-visible rounded-[var(--tone-radius-md)] bg-[var(--tone-control-track)] p-1 select-none",
             isVertical ? "shrink-0 flex-col items-stretch" : "items-center",
             className
           )}
@@ -9643,13 +10943,15 @@ export function ToneTabs<T extends string>({
                 {hovered && (
                   <motion.span
                     layoutId={`${tabId}-seg-hover`}
+                    layoutDependency={hoveredVal}
                     transition={springTx}
-                    className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-black/[0.04] dark:bg-white/[0.05]"
+                    className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)]"
                   />
                 )}
                 {active && (
                   <motion.span
                     layoutId={`${tabId}-active`}
+                    layoutDependency={value}
                     transition={springTx}
                     data-glass-highlight=""
                     data-tone-glass-highlight=""
@@ -9658,7 +10960,7 @@ export function ToneTabs<T extends string>({
                       "pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)]",
                       isSolid
                         ? "bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]"
-                        : "tone-glass-pill-active bg-white dark:bg-neutral-700"
+                        : "tone-glass-pill-active bg-[var(--tone-control-thumb)]"
                     )}
                   />
                 )}
@@ -9815,13 +11117,15 @@ export function ToneSegmentedControl<T extends string>({
         {hovered && (
           <motion.span
             layoutId={`${segId}-hover`}
+            layoutDependency={hoveredVal}
             transition={springTx}
-            className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-black/[0.04] dark:bg-white/[0.05]"
+            className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)]"
           />
         )}
         {active && (
           <motion.span
             layoutId={`${segId}-active`}
+            layoutDependency={value}
             transition={springTx}
             data-glass-highlight=""
             data-tone-glass-highlight=""
@@ -9830,7 +11134,7 @@ export function ToneSegmentedControl<T extends string>({
               "pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)]",
               isSolid
                 ? "bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]"
-                : "tone-glass-pill-active bg-white dark:bg-neutral-700"
+                : "tone-glass-pill-active bg-[var(--tone-control-thumb)]"
             )}
           />
         )}
@@ -9851,7 +11155,7 @@ export function ToneSegmentedControl<T extends string>({
         onMouseLeave={() => setHoveredVal(null)}
         style={{ fontFamily: "var(--tone-font-sans)" }}
         className={toneCn(
-          "relative max-w-full items-center gap-0.5 overflow-visible rounded-[var(--tone-radius-md)] bg-black/[0.055] p-1 select-none dark:bg-white/[0.08]",
+          "relative max-w-full items-center gap-0.5 overflow-visible rounded-[var(--tone-radius-md)] bg-[var(--tone-control-track)] p-1 select-none",
           fullWidth ? "flex w-full" : "inline-flex",
           className
         )}
@@ -11270,7 +12574,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
             : "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] hover:bg-[var(--tone-bg-hover)]"
           : hasError
             ? "tone-glass-lens border-[var(--tone-danger)]"
-            : "tone-glass-lens tone-glass-interactive",
+            : "tone-glass-lens hover:border-[var(--tone-border-hover)]",
     size === "sm"
       ? "h-[var(--tone-control-h-sm)] rounded-[var(--tone-radius-md)] text-[length:var(--tone-text-sm)]"
       : size === "lg"
@@ -11302,7 +12606,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
   );
 
   return (
-    <div className={toneCn("relative inline-block w-full min-w-0", errorMessage && "space-y-1", className)}>
+    <div className={toneCn("relative block w-full min-w-0", errorMessage && "space-y-1", className)}>
       {resolvedName && (
         <input
           type="hidden"
@@ -11329,8 +12633,8 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
             aria-invalid={hasError ? true : ariaInvalidProp}
             aria-required={effectiveRequired || ariaRequiredProp || undefined}
             disabled={effectiveDisabled}
-            data-tone-glass-host={useGlassTrigger ? "" : undefined}
-            data-tone-glass-tier={useGlassTrigger ? "lens" : undefined}
+            data-tone-glass-host={useGlassTrigger && !isFloatingTrigger ? "" : undefined}
+            data-tone-glass-tier={useGlassTrigger && !isFloatingTrigger ? "lens" : undefined}
             onClick={() => {
               if (!effectiveDisabled) setOpen((v) => !v);
             }}
@@ -11414,8 +12718,8 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
             <BaseSelect.Trigger
               ref={mergeRefs(triggerRef, forwardedRef)}
               id={effectiveId}
-              data-tone-glass-host={useGlassTrigger ? "" : undefined}
-              data-tone-glass-tier={useGlassTrigger ? "lens" : undefined}
+              data-tone-glass-host={useGlassTrigger && !isFloatingTrigger ? "" : undefined}
+              data-tone-glass-tier={useGlassTrigger && !isFloatingTrigger ? "lens" : undefined}
               aria-label={ariaLabelledbyProp && !ariaLabel ? undefined : resolvedAriaLabel}
               aria-labelledby={ariaLabelledbyProp}
               aria-describedby={describedBy}
@@ -11822,7 +13126,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
   return (
     <div
       ref={triggerAnchorRef}
-      className={toneCn("relative inline-block min-w-0", errorMessage && "space-y-1", className)}
+      className={toneCn("relative inline-flex min-w-0 flex-col align-top", errorMessage && "space-y-1", className)}
     >
       {resolvedName &&
         (multiple ? (
@@ -13287,29 +14591,50 @@ export function ToneMenubar({
   ariaLabel = "Menubar",
   className = "",
 }: ToneMenubarProps) {
+  const menubarId = React.useId();
+  const reduced = useReducedMotion();
+  const springTx = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
+  const [hoveredId, setHoveredId] = React.useState<string | null>(null);
   const portal = useToneBasePortal();
 
   return (
-    <div className={toneCn("inline-flex", className)}>
-      <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
-      <BaseMenubar
-        disabled={disabled}
-        loopFocus={loopFocus}
-        aria-label={ariaLabel}
-        style={{ fontFamily: "var(--tone-font-sans)" }}
-        className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1"
-      >
-        {menus.map((menu) => (
-          <BaseMenu.Root key={menu.id} disabled={Boolean(disabled || menu.disabled)}>
-            <BaseMenu.Trigger
-              disabled={Boolean(disabled || menu.disabled)}
-              className={toneCn(
-                "tone-pressable tone-focus inline-flex h-[calc(var(--tone-control-h-md)-8px)] items-center rounded-[var(--tone-radius-sm)] px-2.5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[popup-open]:bg-[var(--tone-bg-selected)] data-[popup-open]:text-[var(--tone-ink)] select-none",
-                disabled || menu.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
-              )}
-            >
-              {menu.label}
-            </BaseMenu.Trigger>
+    <LayoutGroup id={menubarId}>
+      <div className={toneCn("inline-flex", className)}>
+        <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
+        <BaseMenubar
+          disabled={disabled}
+          loopFocus={loopFocus}
+          aria-label={ariaLabel}
+          onMouseLeave={() => setHoveredId(null)}
+          style={{ fontFamily: "var(--tone-font-sans)" }}
+          className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1"
+        >
+          {menus.map((menu) => {
+            const isItemDisabled = Boolean(disabled || menu.disabled);
+            const isHovered = hoveredId === menu.id && !isItemDisabled;
+            return (
+              <BaseMenu.Root key={menu.id} disabled={isItemDisabled}>
+                <BaseMenu.Trigger
+                  disabled={isItemDisabled}
+                  onMouseEnter={() => {
+                    if (!isItemDisabled) setHoveredId(menu.id);
+                  }}
+                  className={toneCn(
+                    "tone-pressable tone-focus relative inline-flex h-[calc(var(--tone-control-h-md)-8px)] items-center rounded-[var(--tone-radius-sm)] px-2.5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)] data-[popup-open]:bg-[var(--tone-bg-selected)] data-[popup-open]:text-[var(--tone-ink)] select-none",
+                    isItemDisabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
+                  )}
+                >
+                  {isHovered && (
+                    <motion.span
+                      layoutId={`${menubarId}-hover`}
+                      layoutDependency={hoveredId}
+                      transition={springTx}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)]"
+                    />
+                  )}
+                  <span className="relative z-10">{menu.label}</span>
+                </BaseMenu.Trigger>
             <BaseMenu.Portal container={portal.container}>
               <div
                 data-tone-portal-layer="true"
@@ -13347,10 +14672,12 @@ export function ToneMenubar({
                 </BaseMenu.Positioner>
               </div>
             </BaseMenu.Portal>
-          </BaseMenu.Root>
-        ))}
-      </BaseMenubar>
-    </div>
+              </BaseMenu.Root>
+            );
+          })}
+        </BaseMenubar>
+      </div>
+    </LayoutGroup>
   );
 }
 
@@ -13391,45 +14718,76 @@ export function ToneNavigationMenu({
   ariaLabel = "Main navigation",
   className = "",
 }: ToneNavigationMenuProps) {
+  const navId = React.useId();
+  const reduced = useReducedMotion();
+  const springTx = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
+  const [hoveredId, setHoveredId] = React.useState<string | null>(null);
   const portal = useToneBasePortal();
 
   return (
-    <div className={toneCn("relative inline-flex", className)}>
-      <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
-      <BaseNavigationMenu.Root
-        aria-label={ariaLabel}
-        style={{ fontFamily: "var(--tone-font-sans)" }}
-      >
-        <BaseNavigationMenu.List className="m-0 flex list-none items-center gap-1 p-0">
-          {items.map((item) => {
-            const hasPanel = Boolean((item.links && item.links.length > 0) || item.content);
-            if (!hasPanel) {
-              return (
-                <BaseNavigationMenu.Item key={item.id}>
-                  <BaseNavigationMenu.Link
-                    href={item.href ?? "#"}
-                    onClick={(e) => {
-                      if (item.onSelect) {
-                        if (!item.href || item.href === "#") e.preventDefault();
-                        item.onSelect();
-                      }
-                    }}
-                    className="tone-pressable tone-focus inline-flex h-[var(--tone-control-h-sm)] items-center rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                  >
-                    {item.label}
-                  </BaseNavigationMenu.Link>
-                </BaseNavigationMenu.Item>
-              );
-            }
+    <LayoutGroup id={navId}>
+      <div className={toneCn("relative inline-flex", className)}>
+        <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
+        <BaseNavigationMenu.Root
+          aria-label={ariaLabel}
+          style={{ fontFamily: "var(--tone-font-sans)" }}
+        >
+          <BaseNavigationMenu.List
+            onMouseLeave={() => setHoveredId(null)}
+            className="m-0 flex list-none items-center gap-1 p-0"
+          >
+            {items.map((item) => {
+              const hasPanel = Boolean((item.links && item.links.length > 0) || item.content);
+              const isHovered = hoveredId === item.id;
+              if (!hasPanel) {
+                return (
+                  <BaseNavigationMenu.Item key={item.id}>
+                    <BaseNavigationMenu.Link
+                      href={item.href ?? "#"}
+                      onMouseEnter={() => setHoveredId(item.id)}
+                      onClick={(e) => {
+                        if (item.onSelect) {
+                          if (!item.href || item.href === "#") e.preventDefault();
+                          item.onSelect();
+                        }
+                      }}
+                      className="tone-pressable tone-focus relative inline-flex h-[var(--tone-control-h-sm)] items-center rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)]"
+                    >
+                      {isHovered && (
+                        <motion.span
+                          layoutId={`${navId}-hover`}
+                          layoutDependency={hoveredId}
+                          transition={springTx}
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-hover)]"
+                        />
+                      )}
+                      <span className="relative z-10">{item.label}</span>
+                    </BaseNavigationMenu.Link>
+                  </BaseNavigationMenu.Item>
+                );
+              }
 
-            return (
-              <BaseNavigationMenu.Item key={item.id} value={item.id}>
-                <BaseNavigationMenu.Trigger className="tone-pressable tone-focus group inline-flex h-[var(--tone-control-h-sm)] cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[popup-open]:bg-[var(--tone-bg-hover)] data-[popup-open]:text-[var(--tone-ink)]">
-                  <span>{item.label}</span>
-                  <BaseNavigationMenu.Icon className="inline-flex text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-control)] group-data-[popup-open]:rotate-180">
-                    <ChevronDown size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                  </BaseNavigationMenu.Icon>
-                </BaseNavigationMenu.Trigger>
+              return (
+                <BaseNavigationMenu.Item key={item.id} value={item.id}>
+                  <BaseNavigationMenu.Trigger
+                    onMouseEnter={() => setHoveredId(item.id)}
+                    className="tone-pressable tone-focus group relative inline-flex h-[var(--tone-control-h-sm)] cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)] data-[popup-open]:bg-[var(--tone-bg-hover)] data-[popup-open]:text-[var(--tone-ink)]"
+                  >
+                    {isHovered && (
+                      <motion.span
+                        layoutId={`${navId}-hover`}
+                        layoutDependency={hoveredId}
+                        transition={springTx}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-hover)]"
+                      />
+                    )}
+                    <span className="relative z-10">{item.label}</span>
+                    <BaseNavigationMenu.Icon className="relative z-10 inline-flex text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-control)] group-data-[popup-open]:rotate-180">
+                      <ChevronDown size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    </BaseNavigationMenu.Icon>
+                  </BaseNavigationMenu.Trigger>
                 <BaseNavigationMenu.Content className="tone-nav-content p-2">
                   {item.content ?? (
                     <ul
@@ -13461,7 +14819,7 @@ export function ToneNavigationMenu({
                               <span className="flex items-center gap-1.5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
                                 <span className="truncate">{link.title}</span>
                                 {link.badge && (
-                                  <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
+                                  <span className="inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
                                     {link.badge}
                                   </span>
                                 )}
@@ -13526,6 +14884,7 @@ export function ToneNavigationMenu({
         </BaseNavigationMenu.Portal>
       </BaseNavigationMenu.Root>
     </div>
+    </LayoutGroup>
   );
 }
 
@@ -13723,7 +15082,7 @@ export function ToneCommandDialog({
                         <motion.span
                           layoutId={`${cmdId}-active`}
                           transition={TONE_SPRING_SNAPPY}
-                          className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-black/[0.06] dark:bg-white/[0.1]"
+                          className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-control-track)]"
                         />
                       )}
                       <span className="relative z-10 flex min-w-0 flex-1 items-center gap-2">
@@ -14211,7 +15570,13 @@ function ToneToastRow({
 }) {
   const isZh = useToneLocale() === "zh";
   const ref = React.useRef<HTMLDivElement | null>(null);
-  const dragRef = React.useRef<{ startX: number; startTime: number; active: boolean }>({
+  const dragRef = React.useRef<{
+    pointerId: number;
+    startX: number;
+    startTime: number;
+    active: boolean;
+  }>({
+    pointerId: -1,
     startX: 0,
     startTime: 0,
     active: false,
@@ -14237,8 +15602,11 @@ function ToneToastRow({
 
   const resetDrag = () => {
     dragRef.current.active = false;
+    dragRef.current.pointerId = -1;
     if (ref.current) {
-      ref.current.style.transition = "";
+      ref.current.style.transition =
+        "transform 280ms var(--tone-ease-spring-snappy), opacity 200ms ease-out";
+      ref.current.style.opacity = "";
       ref.current.style.transform = isTop ? computeTopTransform() : "";
     }
   };
@@ -14286,14 +15654,28 @@ function ToneToastRow({
       data-removing={item.removing ? "true" : "false"}
       style={rowStyle}
       onPointerDown={(e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
         if ((e.target as HTMLElement).closest("button")) return;
-        dragRef.current = { startX: e.clientX, startTime: performance.now(), active: true };
-        e.currentTarget.setPointerCapture(e.pointerId);
+        dragRef.current = {
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startTime: performance.now(),
+          active: true,
+        };
+        try {
+          e.currentTarget.setPointerCapture?.(e.pointerId);
+        } catch {
+          // Ignore synthetic pointer events
+        }
       }}
       onPointerMove={(e) => {
-        if (!dragRef.current.active || !ref.current) return;
+        if (!dragRef.current.active || dragRef.current.pointerId !== e.pointerId || !ref.current) {
+          return;
+        }
         const rawDx = e.clientX - dragRef.current.startX;
-        const dx = isLeft ? Math.min(24, rawDx) : Math.max(-24, rawDx);
+        const dismissDir = isLeft ? -1 : 1;
+        const aligned = rawDx * dismissDir;
+        const dx = aligned < 0 ? Math.max(-20, aligned * 0.22) * dismissDir : rawDx;
         const yOffset = isTop
           ? expanded
             ? offset
@@ -14301,20 +15683,43 @@ function ToneToastRow({
           : expanded
             ? -offset
             : index * -10;
+        const fade = aligned > 0 ? Math.max(0.25, 1 - aligned / 220) : 1;
         ref.current.style.transition = "none";
-        ref.current.style.transform = `translate3d(${dx}px, ${yOffset}px, 0)`;
+        ref.current.style.opacity = String(fade);
+        ref.current.style.transform = `translate3d(${dx.toFixed(1)}px, ${yOffset}px, 0)`;
       }}
       onPointerUp={(e) => {
-        if (!dragRef.current.active || !ref.current) return;
+        if (!dragRef.current.active || dragRef.current.pointerId !== e.pointerId || !ref.current) {
+          return;
+        }
         const dx = e.clientX - dragRef.current.startX;
         const dt = Math.max(1, performance.now() - dragRef.current.startTime);
-        const velocity = Math.abs(dx) / dt;
+        const dismissDir = isLeft ? -1 : 1;
+        const aligned = dx * dismissDir;
+        const velocity = aligned / dt;
+        try {
+          if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+            e.currentTarget.releasePointerCapture?.(e.pointerId);
+          }
+        } catch {
+          // Ignore synthetic pointer events
+        }
         resetDrag();
-        if (Math.abs(dx) > 72 || velocity > 0.11) {
+        if (aligned > 72 || (aligned > 24 && velocity > 0.22)) {
           onDismiss(item.id);
         }
       }}
-      onPointerCancel={resetDrag}
+      onPointerCancel={(e) => {
+        if (dragRef.current.pointerId !== e.pointerId) return;
+        try {
+          if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+            e.currentTarget.releasePointerCapture?.(e.pointerId);
+          }
+        } catch {
+          // Ignore synthetic pointer events
+        }
+        resetDrag();
+      }}
       className="tone-toast touch-pan-y overflow-visible select-none"
     >
       <div
@@ -14603,7 +16008,23 @@ export function ToneCopyButton({
     >
       <ToneIconCopy size={14} active={copied} hovered={hovered} />
       {(label || copiedLabel) && (
-        <span className="relative inline-flex items-center overflow-hidden">
+        <span className="relative inline-grid items-center justify-items-center overflow-hidden">
+          {label && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none invisible col-start-1 row-start-1 whitespace-nowrap select-none"
+            >
+              {label}
+            </span>
+          )}
+          {copiedLabel && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none invisible col-start-1 row-start-1 whitespace-nowrap select-none"
+            >
+              {copiedLabel}
+            </span>
+          )}
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span
               key={displayLabel}
@@ -14613,7 +16034,7 @@ export function ToneCopyButton({
               transition={
                 reduced ? TONE_REDUCED_TRANSITION : { duration: 0.16, ease: TONE_EASE_OUT }
               }
-              className="inline-block whitespace-nowrap"
+              className="col-start-1 row-start-1 inline-block whitespace-nowrap"
             >
               {displayLabel}
             </motion.span>
@@ -14705,6 +16126,220 @@ export function ToneTransitionPanel({
 
 export const TransitionPanel = ToneTransitionPanel;
 
+export type TonePageTransitionKind = "sibling" | "forward" | "back" | "fade" | "none";
+
+export interface ToneViewTransitionHandle {
+  finished?: Promise<void>;
+  ready?: Promise<void>;
+  updateCallbackDone?: Promise<void>;
+}
+
+type ViewTransitionDocument = Document & {
+  startViewTransition?: (
+    cb: (() => void | Promise<void>) | { update: () => void | Promise<void>; types?: string[] }
+  ) => ToneViewTransitionHandle;
+};
+
+/**
+ * Determine spatial navigation direction between two pathname strings.
+ * - Deeper path segment -> `"forward"` (hierarchical drill-in)
+ * - Shallower path segment -> `"back"` (hierarchical pop)
+ * - Same depth -> `"sibling"` (peer tab / route switch)
+ */
+export function resolveToneNavDirection(
+  fromPath: string,
+  toPath: string
+): Exclude<TonePageTransitionKind, "fade" | "none"> {
+  const split = (p: string) =>
+    p
+      .replace(/^\/(zh|en)(?=\/|$)/, "")
+      .split("/")
+      .filter(Boolean);
+  const fromSegs = split(fromPath);
+  const toSegs = split(toPath);
+  if (toSegs.length > fromSegs.length) return "forward";
+  if (toSegs.length < fromSegs.length) return "back";
+  return "sibling";
+}
+
+/**
+ * Trigger a browser View Transition with Tone spatial direction semantics.
+ * Falls back cleanly to a synchronous DOM update when View Transitions are unsupported,
+ * when `kind === "none"`, or when `prefers-reduced-motion: reduce` / `data-tone-motion="instant"` is active.
+ */
+export function startToneViewTransition(
+  update: () => void | Promise<void>,
+  options?: {
+    kind?: TonePageTransitionKind;
+    types?: string[];
+  }
+): ToneViewTransitionHandle | null {
+  const kind = options?.kind ?? "sibling";
+  if (typeof document === "undefined" || kind === "none") {
+    void update();
+    return null;
+  }
+
+  const root = document.documentElement;
+  const reduced =
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const instant = root.getAttribute("data-tone-motion") === "instant";
+  const doc = document as ViewTransitionDocument;
+
+  if (reduced || instant || typeof doc.startViewTransition !== "function") {
+    void update();
+    return null;
+  }
+
+  root.dataset.toneNavDir = kind;
+  const cleanup = () => {
+    if (root.dataset.toneNavDir === kind) {
+      delete root.dataset.toneNavDir;
+    }
+  };
+
+  try {
+    const types = options?.types ?? [kind];
+    const vt = doc.startViewTransition({ update, types });
+    vt?.finished?.then(cleanup, cleanup);
+    return vt ?? null;
+  } catch {
+    try {
+      const vt = doc.startViewTransition(update);
+      vt?.finished?.then(cleanup, cleanup);
+      return vt ?? null;
+    } catch {
+      cleanup();
+      void update();
+      return null;
+    }
+  }
+}
+
+/**
+ * Hook exposing Tone's View Transition helper with support & reduced-motion flags.
+ */
+export function useToneViewTransition() {
+  const reduced = useReducedMotion();
+  const isSupported =
+    typeof document !== "undefined" &&
+    typeof (document as ViewTransitionDocument).startViewTransition === "function";
+
+  const start = React.useCallback(
+    (
+      update: () => void | Promise<void>,
+      options?: { kind?: TonePageTransitionKind; types?: string[] }
+    ) => {
+      if (reduced) {
+        void update();
+        return null;
+      }
+      return startToneViewTransition(update, options);
+    },
+    [reduced]
+  );
+
+  return { start, isSupported, reduced };
+}
+
+export interface TonePageTransitionProps {
+  /** Key identifying the active page/route segment (e.g. pathname or view id). */
+  transitionKey: string | number;
+  /** Spatial navigation relationship: `"sibling"` (default), `"forward"`, `"back"`, `"fade"`, or `"none"`. */
+  kind?: TonePageTransitionKind;
+  /** `"enter"` (default) animates newly mounted views without delaying unmounts; `"presence"` runs full exit + enter via AnimatePresence. */
+  mode?: "enter" | "presence";
+  /** Optional shared-element or page view-transition-name applied to the container. */
+  viewTransitionName?: string;
+  className?: string;
+  children: React.ReactNode;
+}
+
+/**
+ * Router-agnostic page transition container following Tone UI spatial motion rules:
+ * - Sibling / Fade: calm 180ms opacity cross-fade with 0px travel
+ * - Forward / Back: restrained 14px directional travel + 180ms settle (exit 120ms)
+ * - None: 0ms instant cut for high-frequency utility views
+ * - Automatically degrades to 120ms opacity-only under `prefers-reduced-motion: reduce`
+ */
+export function TonePageTransition({
+  transitionKey,
+  kind = "sibling",
+  mode = "enter",
+  viewTransitionName,
+  className = "",
+  children,
+}: TonePageTransitionProps) {
+  const reduced = useReducedMotion();
+  const isFirstRender = React.useRef(true);
+
+  React.useEffect(() => {
+    isFirstRender.current = false;
+  }, []);
+
+  if (kind === "none") {
+    return (
+      <div
+        className={toneCn("min-w-0", className)}
+        style={viewTransitionName ? { viewTransitionName } : undefined}
+      >
+        {children}
+      </div>
+    );
+  }
+
+  const travelX =
+    reduced || kind === "sibling" || kind === "fade"
+      ? 0
+      : kind === "forward"
+        ? TONE_PAGE_TRAVEL
+        : -TONE_PAGE_TRAVEL;
+
+  const exitX =
+    reduced || kind === "sibling" || kind === "fade"
+      ? 0
+      : kind === "forward"
+        ? -Math.round(TONE_PAGE_TRAVEL * 0.45)
+        : Math.round(TONE_PAGE_TRAVEL * 0.7);
+
+  const enterTransition = reduced ? TONE_REDUCED_TRANSITION : TONE_PAGE_ENTER_TRANSITION;
+  const exitTransition = reduced ? TONE_REDUCED_TRANSITION : TONE_PAGE_EXIT_TRANSITION;
+  const style = viewTransitionName ? { viewTransitionName } : undefined;
+
+  if (mode === "presence") {
+    return (
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={transitionKey}
+          initial={{ opacity: 0, x: travelX }}
+          animate={{ opacity: 1, x: 0, transition: enterTransition }}
+          exit={{ opacity: 0, x: exitX, transition: exitTransition }}
+          className={toneCn("min-w-0", className)}
+          style={style}
+        >
+          {children}
+        </motion.div>
+      </AnimatePresence>
+    );
+  }
+
+  return (
+    <motion.div
+      key={transitionKey}
+      initial={isFirstRender.current ? false : { opacity: 0, x: travelX }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={enterTransition}
+      className={toneCn("min-w-0", className)}
+      style={style}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export const PageTransition = TonePageTransition;
+
 /**
  * popLayout spring list container: siblings glide seamlessly into place when items enter or exit.
  */
@@ -14762,264 +16397,6 @@ ToneAnimatedItem.displayName = "ToneAnimatedItem";
 
 export const AnimatedList = ToneAnimatedList;
 export const AnimatedItem = ToneAnimatedItem;
-
-interface ToneRollingToken {
-  key: string;
-  char: string;
-  digit?: number;
-}
-
-function tokenizeRollingNumber(rawNumeric: string, asciiMinus: boolean): ToneRollingToken[] {
-  const tokens: ToneRollingToken[] = [];
-  let body = rawNumeric;
-
-  if (body.startsWith("-") || body.startsWith("\u2212")) {
-    tokens.push({ key: "sign", char: asciiMinus ? "-" : "\u2212" });
-    body = body.slice(1);
-  } else if (body.startsWith("+")) {
-    tokens.push({ key: "sign", char: "+" });
-    body = body.slice(1);
-  }
-
-  const firstDigitIdx = body.search(/\d/);
-  if (firstDigitIdx < 0) {
-    const occ = new Map<string, number>();
-    for (let i = 0; i < body.length; i += 1) {
-      const ch = body[i]!;
-      const count = occ.get(ch) ?? 0;
-      occ.set(ch, count + 1);
-      tokens.push({ key: `txt-${ch}-${count}`, char: ch });
-    }
-    return tokens;
-  }
-
-  let lastDigitIdx = body.length - 1;
-  while (lastDigitIdx > firstDigitIdx && !/\d/.test(body[lastDigitIdx]!)) {
-    lastDigitIdx -= 1;
-  }
-
-  const leading = body.slice(0, firstDigitIdx);
-  const core = body.slice(firstDigitIdx, lastDigitIdx + 1);
-  const trailing = body.slice(lastDigitIdx + 1);
-
-  if (leading) {
-    const leadOcc = new Map<string, number>();
-    for (let i = 0; i < leading.length; i += 1) {
-      const ch = leading[i]!;
-      const count = leadOcc.get(ch) ?? 0;
-      leadOcc.set(ch, count + 1);
-      tokens.push({ key: `lead-${ch}-${count}`, char: ch });
-    }
-  }
-
-  const dotIdx = core.indexOf(".");
-  const intPart = dotIdx >= 0 ? core.slice(0, dotIdx) : core;
-  const fracPart = dotIdx >= 0 ? core.slice(dotIdx + 1) : "";
-
-  // Key integer digits & group separators right-to-left from the decimal boundary
-  // so 99 -> 100 or 999 -> 1,000 smoothly inserts new leading columns without disturbing lower places.
-  let intDigitPos = 0;
-  const intTokens: ToneRollingToken[] = [];
-  const sepOcc = new Map<string, number>();
-  for (let i = intPart.length - 1; i >= 0; i -= 1) {
-    const ch = intPart[i]!;
-    if (ch >= "0" && ch <= "9") {
-      intTokens.push({ key: `int-${intDigitPos}`, char: ch, digit: Number(ch) });
-      intDigitPos += 1;
-    } else {
-      const sepKey = `${intDigitPos}-${ch}`;
-      const count = sepOcc.get(sepKey) ?? 0;
-      sepOcc.set(sepKey, count + 1);
-      intTokens.push({ key: `sep-${sepKey}-${count}`, char: ch });
-    }
-  }
-  intTokens.reverse();
-  tokens.push(...intTokens);
-
-  if (dotIdx >= 0) {
-    tokens.push({ key: "dec", char: "." });
-    for (let i = 0; i < fracPart.length; i += 1) {
-      const ch = fracPart[i]!;
-      if (ch >= "0" && ch <= "9") {
-        tokens.push({ key: `frac-${i}`, char: ch, digit: Number(ch) });
-      } else {
-        tokens.push({ key: `frac-s-${i}-${ch}`, char: ch });
-      }
-    }
-  }
-
-  if (trailing) {
-    const trailOcc = new Map<string, number>();
-    for (let i = 0; i < trailing.length; i += 1) {
-      const ch = trailing[i]!;
-      const count = trailOcc.get(ch) ?? 0;
-      trailOcc.set(ch, count + 1);
-      tokens.push({ key: `trail-${ch}-${count}`, char: ch });
-    }
-  }
-
-  return tokens;
-}
-
-const ROLLING_DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
-
-export interface ToneRollingNumberProps {
-  value: number | string;
-  prefix?: string;
-  suffix?: string;
-  decimals?: number;
-  asciiMinus?: boolean;
-  locale?: ToneLocale;
-  compact?: boolean;
-  currency?: string;
-  percent?: boolean;
-  signDisplay?: "auto" | "always" | "exceptZero" | "never";
-  fallback?: string;
-  className?: string;
-}
-
-/**
- * NumberFlow-grade per-digit vertical drum cylinder with smooth column-width interpolation,
- * unified `formatToneNumber` locale/compact/currency/percent support, typographic minus `−` (`\u2212`),
- * decimal & thousand-separator anchoring, and tabular-nums parity.
- */
-export function ToneRollingNumber({
-  value,
-  prefix = "",
-  suffix = "",
-  decimals,
-  asciiMinus = false,
-  locale: localeProp,
-  compact = false,
-  currency,
-  percent = false,
-  signDisplay = "auto",
-  fallback = "—",
-  className = "",
-}: ToneRollingNumberProps) {
-  const reduced = useReducedMotion();
-  const locale = useToneLocale(localeProp);
-
-  const { formatted, signToken, bodyTokens } = React.useMemo(() => {
-    const rawNumeric =
-      typeof value === "string"
-        ? value
-        : formatToneNumber(value, {
-            locale,
-            compact,
-            decimals,
-            currency,
-            percent,
-            asciiMinus,
-            signDisplay,
-            fallback,
-          });
-
-    const numTokens = tokenizeRollingNumber(rawNumeric, asciiMinus);
-    const hasSign = numTokens[0]?.key === "sign";
-    const sTok = hasSign ? numTokens[0]! : null;
-    const restToks = hasSign ? numTokens.slice(1) : numTokens;
-    const displayBody = restToks.map((t) => t.char).join("");
-    return {
-      formatted: `${sTok ? sTok.char : ""}${prefix}${displayBody}${suffix}`,
-      signToken: sTok,
-      bodyTokens: restToks,
-    };
-  }, [
-    value,
-    prefix,
-    suffix,
-    decimals,
-    asciiMinus,
-    locale,
-    compact,
-    currency,
-    percent,
-    signDisplay,
-    fallback,
-  ]);
-
-  const springTransition = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_FLUID;
-
-  return (
-    <span
-      className={toneCn("tone-tabular inline-flex items-baseline", className)}
-      aria-label={formatted}
-    >
-      <span className="inline-flex items-baseline" aria-hidden="true">
-        <AnimatePresence initial={false} mode="popLayout">
-          {signToken && (
-            <motion.span
-              key="sign"
-              layout={!reduced ? "position" : false}
-              initial={reduced ? false : { opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
-              transition={springTransition}
-              className="inline-block"
-            >
-              {signToken.char}
-            </motion.span>
-          )}
-        </AnimatePresence>
-      </span>
-      {prefix && <span aria-hidden="true">{prefix}</span>}
-      <span className="inline-flex items-baseline" aria-hidden="true">
-        <AnimatePresence initial={false} mode="popLayout">
-          {bodyTokens.map((tok) => {
-            if (tok.digit === undefined) {
-              return (
-                <motion.span
-                  key={tok.key}
-                  layout={!reduced ? "position" : false}
-                  initial={reduced ? false : { opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
-                  transition={springTransition}
-                  className="inline-block"
-                >
-                  {tok.char}
-                </motion.span>
-              );
-            }
-            const digit = tok.digit;
-            return (
-              <motion.span
-                key={tok.key}
-                layout={!reduced ? "position" : false}
-                initial={reduced ? false : { opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                transition={springTransition}
-                className="tone-digit-window inline-flex h-[1em] overflow-hidden align-baseline leading-none"
-              >
-                <motion.span
-                  initial={false}
-                  animate={{ y: `${-digit * 10}%` }}
-                  transition={springTransition}
-                  className="flex flex-col items-center leading-none"
-                  style={{ height: "1000%" }}
-                >
-                  {ROLLING_DIGITS.map((d) => (
-                    <span
-                      key={d}
-                      className="flex h-[10%] items-center justify-center leading-none"
-                    >
-                      {d}
-                    </span>
-                  ))}
-                </motion.span>
-              </motion.span>
-            );
-          })}
-        </AnimatePresence>
-      </span>
-      {suffix && <span aria-hidden="true">{suffix}</span>}
-    </span>
-  );
-}
-
-export const RollingNumber = ToneRollingNumber;
 
 export interface ToneKpiCardTarget {
   current: number;
@@ -16383,6 +17760,38 @@ export interface ToneButtonGroupProps extends React.HTMLAttributes<HTMLDivElemen
   cohesion?: boolean;
 }
 
+function isActiveGroupItem(node: React.ReactNode): boolean {
+  if (!React.isValidElement(node)) return false;
+  const props = node.props as Record<string, unknown>;
+  const ariaPressed = props["aria-pressed"];
+  const ariaSelected = props["aria-selected"];
+  const dataActive = props["data-active"];
+  const dataPressed = props["data-pressed"];
+  if (
+    ariaPressed === true ||
+    ariaPressed === "true" ||
+    ariaSelected === true ||
+    ariaSelected === "true" ||
+    dataActive === "" ||
+    dataActive === true ||
+    dataActive === "true" ||
+    dataPressed === "" ||
+    dataPressed === true ||
+    dataPressed === "true"
+  ) {
+    return true;
+  }
+  const variant = props.variant;
+  return (
+    variant === "primary" ||
+    variant === "seal" ||
+    variant === "accent" ||
+    variant === "soft" ||
+    variant === "soft-accent" ||
+    variant === "soft-danger"
+  );
+}
+
 /**
  * Related actions sharing ONE continuous WebGL2 Liquid Glass body (`attached={true}`) with crisp
  * hairline dividers so pointing at any item swells the whole lens — or a cohesive spaced row
@@ -16401,10 +17810,20 @@ export const ToneButtonGroup = React.forwardRef<HTMLDivElement, ToneButtonGroupP
     },
     ref
   ) {
+    const groupId = React.useId();
+    const [hoveredId, setHoveredId] = React.useState<string | null>(null);
     const isVertical = orientation === "vertical";
     const ctxValue = React.useMemo(
-      () => ({ attached, orientation, cohesion }),
-      [attached, orientation, cohesion]
+      () => ({
+        attached,
+        orientation,
+        cohesion,
+        variant,
+        groupId,
+        hoveredId,
+        setHoveredId,
+      }),
+      [attached, orientation, cohesion, variant, groupId, hoveredId]
     );
 
     if (!attached) {
@@ -16430,40 +17849,51 @@ export const ToneButtonGroup = React.forwardRef<HTMLDivElement, ToneButtonGroupP
     const items = React.Children.toArray(children);
 
     return (
-      <ToneButtonGroupContext.Provider value={ctxValue}>
-        <div
-          ref={ref}
-          role="group"
-          data-orientation={orientation}
-          data-tone-button-group="attached"
-          data-tone-glass-host=""
-          data-tone-glass-tier="lens"
-          className={toneCn(
-            "relative inline-flex overflow-visible rounded-[var(--tone-radius-md)] border p-1",
-            isVertical ? "flex-col items-stretch" : "flex-row items-center",
-            variant === "tinted"
-              ? "border-transparent bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-sm)]"
-              : "tone-glass-lens text-[var(--tone-ink)]",
-            className
-          )}
-          {...rest}
-        >
-          {items.map((child, idx) => (
-            <React.Fragment key={React.isValidElement(child) && child.key != null ? child.key : idx}>
-              {idx > 0 && (
-                <span
-                  aria-hidden="true"
-                  className={toneCn(
-                    "pointer-events-none shrink-0 bg-current opacity-20",
-                    isVertical ? "mx-2 my-0.5 h-px" : "mx-0.5 h-4 w-px"
+      <LayoutGroup id={groupId}>
+        <ToneButtonGroupContext.Provider value={ctxValue}>
+          <div
+            ref={ref}
+            role="group"
+            data-orientation={orientation}
+            data-tone-button-group="attached"
+            data-tone-glass-host=""
+            data-tone-glass-tier="lens"
+            onMouseLeave={(e) => {
+              setHoveredId(null);
+              rest.onMouseLeave?.(e);
+            }}
+            className={toneCn(
+              "relative inline-flex overflow-visible rounded-[var(--tone-radius-md)] border p-1",
+              isVertical ? "flex-col items-stretch" : "flex-row items-center",
+              variant === "tinted"
+                ? "border-[var(--tone-border)] bg-[var(--tone-control-track)] text-[var(--tone-ink)]"
+                : "tone-glass-lens text-[var(--tone-ink)]",
+              className
+            )}
+            {...rest}
+          >
+            {items.map((child, idx) => {
+              const hideDivider =
+                idx > 0 && (isActiveGroupItem(items[idx - 1]) || isActiveGroupItem(child));
+              return (
+                <React.Fragment key={React.isValidElement(child) && child.key != null ? child.key : idx}>
+                  {idx > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className={toneCn(
+                        "pointer-events-none shrink-0 bg-current transition-opacity duration-[var(--tone-dur-micro)]",
+                        hideDivider ? "opacity-0" : "opacity-20",
+                        isVertical ? "mx-2 my-0.5 h-px" : "mx-0.5 h-4 w-px"
+                      )}
+                    />
                   )}
-                />
-              )}
-              {child}
-            </React.Fragment>
-          ))}
-        </div>
-      </ToneButtonGroupContext.Provider>
+                  {child}
+                </React.Fragment>
+              );
+            })}
+          </div>
+        </ToneButtonGroupContext.Provider>
+      </LayoutGroup>
     );
   }
 );
@@ -16558,11 +17988,12 @@ const SPLIT_BUTTON_TRIGGER_SIZE: Record<ToneSplitButtonSize, string> = {
 
 const SPLIT_BUTTON_SHELL_VARIANT: Record<SplitButtonResolvedVariant, string> = {
   primary:
-    "border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-sm)]",
-  secondary: "tone-glass-lens text-[var(--tone-ink)]",
-  outline: "tone-glass-lens text-[var(--tone-ink)]",
+    "tone-bevel-cta border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-bevel-primary)]",
+  secondary:
+    "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]",
+  outline: "border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink)]",
   destructive:
-    "border-transparent bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)] shadow-[var(--tone-shadow-sm)]",
+    "tone-bevel-cta border-transparent bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)] shadow-[var(--tone-bevel-primary)]",
   glass: "tone-glass-lens tone-glass-btn text-[var(--tone-ink)]",
 };
 
@@ -16974,7 +18405,13 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
       variant === "danger" ? "destructive" : variant;
     const isPrimaryDisabled = disabled || primaryDisabled || loading;
     const isTriggerDisabled = disabled || menuDisabled || items.length === 0;
-    const glint = useToneGlassGlint(!disabled, { mode: "both" });
+
+    const glassCtx = useToneGlassContext();
+    const isFloatingSecondary =
+      glassCtx.isInsideFloating &&
+      (resolvedVariant === "secondary" || resolvedVariant === "outline");
+    const isGlassShell = resolvedVariant === "glass";
+    const glint = useToneGlassGlint(!disabled && isGlassShell, { mode: "both" });
 
     const resolvedMenuLabel = menuAriaLabel ?? (isZh ? "更多操作" : "More actions");
     const resolvedSheetTitle = mobileTitle ?? resolvedMenuLabel;
@@ -16999,6 +18436,10 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
           "tone-focus relative z-10 inline-flex shrink-0 items-center justify-center rounded-r-[var(--tone-radius-md)] transition-colors duration-[var(--tone-dur-micro)]",
           SPLIT_BUTTON_TRIGGER_SIZE[size],
           SPLIT_BUTTON_SEGMENT_INTERACTION[resolvedVariant],
+          menuOpen &&
+            (resolvedVariant === "primary" || resolvedVariant === "destructive"
+              ? "bg-white/15"
+              : "bg-black/[0.06] dark:bg-white/[0.08]"),
           isTriggerDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
           triggerClassName
         )}
@@ -17015,21 +18456,12 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
       </button>
     );
 
-    const glassCtx = useToneGlassContext();
-    const isFloatingSecondary =
-      glassCtx.isInsideFloating &&
-      (resolvedVariant === "secondary" || resolvedVariant === "outline");
-    const isTintedShell =
-      resolvedVariant === "primary" || resolvedVariant === "destructive" || isFloatingSecondary;
-    // Optical layer removed — shell polarity kept for future CSS tinting.
-    void isTintedShell;
-
     return (
       <div
         ref={ref}
         role="group"
-        data-tone-glass-host=""
-        data-tone-glass-tier="lens"
+        data-tone-glass-host={isGlassShell ? "" : undefined}
+        data-tone-glass-tier={isGlassShell ? "lens" : undefined}
         onPointerMove={(e) => {
           glint.onPointerMove(e);
           onPointerMove?.(e);
@@ -17052,7 +18484,8 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
         }}
         style={{ fontFamily: "var(--tone-font-sans)", ...style }}
         className={toneCn(
-          "tone-glass-interactive relative inline-flex items-stretch overflow-visible border font-medium select-none",
+          "relative inline-flex items-stretch overflow-visible border font-medium select-none",
+          isGlassShell && "tone-glass-interactive",
           SPLIT_BUTTON_RADIUS[size],
           isFloatingSecondary
             ? "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
@@ -17083,16 +18516,27 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
             primaryClassName
           )}
         >
+          <span
+            className={toneCn(
+              "inline-flex items-center justify-center gap-[inherit]",
+              loading && "invisible"
+            )}
+          >
+            {children}
+          </span>
           {loading && (
-            <Loader2
-              size={14}
-              strokeWidth={TONE_ICON_STROKE}
-              absoluteStrokeWidth
-              className="tone-spinner shrink-0"
+            <span
               aria-hidden="true"
-            />
+              className="pointer-events-none absolute inset-0 flex items-center justify-center"
+            >
+              <Loader2
+                size={14}
+                strokeWidth={TONE_ICON_STROKE}
+                absoluteStrokeWidth
+                className="tone-spinner shrink-0"
+              />
+            </span>
           )}
-          {children}
         </button>
 
         <span
@@ -17198,7 +18642,7 @@ export interface ToneInlineEditProps {
   validate?: (value: string) => string | null | undefined;
   /** Enable multi-line textarea editing (default `false`). */
   multiline?: boolean;
-  /** Initial rows when `multiline` is `true` (default `3`). */
+  /** Optional initial minimum rows when `multiline` is `true` (default auto-grows from content with zero height jump). */
   rows?: number;
   /** In multiline mode, commit on plain Enter instead of Cmd/Ctrl+Enter (default `false`). */
   submitOnEnter?: boolean;
@@ -17262,7 +18706,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
       onEditingChange,
       validate,
       multiline = false,
-      rows = 3,
+      rows: _rows,
       submitOnEnter = false,
       submitOnBlur = true,
       showControls = true,
@@ -17438,139 +18882,183 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
       [ariaDescribedbyProp, errorMessage ? errorId : undefined].filter(Boolean).join(" ") ||
       undefined;
     const iconPx = INLINE_EDIT_ICON_SIZE[size];
+    const multilineMirrorText = draft
+      ? draft.endsWith("\n")
+        ? `${draft}\u200b`
+        : draft
+      : placeholder || "\u200b";
+    const singlelineMirrorText = draft || placeholder || "\u200b";
 
     return (
       <div
         ref={ref}
         style={{ fontFamily: "var(--tone-font-sans)" }}
-        className={toneCn("min-w-0", multiline ? "block w-full" : "inline-block max-w-full", className)}
+        className={toneCn(
+          "relative min-w-0",
+          multiline ? "flex w-full flex-col" : "inline-flex max-w-full flex-col align-top",
+          className
+        )}
       >
         {name && <input type="hidden" name={name} value={committedValue} disabled={disabled} />}
 
         {editing ? (
-          <div
-            className={toneCn(
-              "min-w-0",
-              multiline ? "flex w-full flex-col gap-1.5" : "inline-flex max-w-full items-center gap-1.5"
-            )}
-          >
+          <div className={toneCn("relative min-w-0", multiline ? "w-full" : "inline-grid max-w-full")}>
             {multiline ? (
-              <textarea
-                ref={textareaRef}
-                id={controlId}
-                rows={rows}
-                value={draft}
-                maxLength={maxLength}
-                disabled={saving}
-                placeholder={placeholder}
-                aria-label={ariaLabelProp ?? (isZh ? "编辑内容" : "Edit text")}
-                aria-invalid={errorMessage ? true : undefined}
-                aria-describedby={describedBy}
-                onChange={(e) => {
-                  const next = e.target.value;
-                  setDraft(next);
-                  if (errorMessage) setErrorMessage(null);
-                  onChange?.(next);
-                }}
-                onKeyDown={handleKeyDown}
-                onBlur={() => {
-                  if (submitOnBlur && !skipBlurCommitRef.current) {
-                    void commitEditing();
-                  }
-                }}
-                className={toneCn(
-                  "tone-scrollbar w-full min-w-0 resize-y rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] text-[var(--tone-ink)] outline-none transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] placeholder:text-[var(--tone-ink-faint)]",
-                  errorMessage
-                    ? "border-[var(--tone-danger)] shadow-[var(--tone-shadow-danger-focus)]"
-                    : "border-[var(--tone-control-accent)] shadow-[var(--tone-shadow-input-focus)]",
-                  INLINE_EDIT_SIZE_CLASS[size],
-                  inputClassName
-                )}
-              />
+              <div className="grid w-full min-w-0">
+                <div
+                  aria-hidden="true"
+                  className={toneCn(
+                    "pointer-events-none invisible col-start-1 row-start-1 whitespace-pre-wrap break-words rounded-[var(--tone-radius-md)] border border-transparent",
+                    INLINE_EDIT_SIZE_CLASS[size],
+                    inputClassName
+                  )}
+                >
+                  {multilineMirrorText}
+                </div>
+                <textarea
+                  ref={textareaRef}
+                  id={controlId}
+                  rows={1}
+                  value={draft}
+                  maxLength={maxLength}
+                  disabled={saving}
+                  placeholder={placeholder}
+                  aria-label={ariaLabelProp ?? (isZh ? "编辑内容" : "Edit text")}
+                  aria-invalid={errorMessage ? true : undefined}
+                  aria-describedby={describedBy}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    setDraft(next);
+                    if (errorMessage) setErrorMessage(null);
+                    onChange?.(next);
+                  }}
+                  onKeyDown={handleKeyDown}
+                  onBlur={() => {
+                    if (submitOnBlur && !skipBlurCommitRef.current) {
+                      void commitEditing();
+                    }
+                  }}
+                  className={toneCn(
+                    "col-start-1 row-start-1 h-full w-full min-w-0 resize-none overflow-hidden rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] text-[var(--tone-ink)] outline-none transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] placeholder:text-[var(--tone-ink-faint)]",
+                    errorMessage
+                      ? "border-[var(--tone-danger)] shadow-[var(--tone-shadow-danger-focus)]"
+                      : "border-[var(--tone-control-accent)] shadow-[var(--tone-shadow-input-focus)]",
+                    INLINE_EDIT_SIZE_CLASS[size],
+                    inputClassName
+                  )}
+                />
+              </div>
             ) : (
-              <input
-                ref={inputRef}
-                id={controlId}
-                type="text"
-                value={draft}
-                maxLength={maxLength}
-                disabled={saving}
-                placeholder={placeholder}
-                aria-label={ariaLabelProp ?? (isZh ? "编辑内容" : "Edit text")}
-                aria-invalid={errorMessage ? true : undefined}
-                aria-describedby={describedBy}
-                onChange={(e) => {
-                  const next = e.target.value;
-                  setDraft(next);
-                  if (errorMessage) setErrorMessage(null);
-                  onChange?.(next);
-                }}
-                onKeyDown={handleKeyDown}
-                onBlur={() => {
-                  if (submitOnBlur && !skipBlurCommitRef.current) {
-                    void commitEditing();
-                  }
-                }}
-                className={toneCn(
-                  "min-w-[120px] flex-1 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] text-[var(--tone-ink)] outline-none transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] placeholder:text-[var(--tone-ink-faint)]",
-                  errorMessage
-                    ? "border-[var(--tone-danger)] shadow-[var(--tone-shadow-danger-focus)]"
-                    : "border-[var(--tone-control-accent)] shadow-[var(--tone-shadow-input-focus)]",
-                  INLINE_EDIT_SIZE_CLASS[size],
-                  inputClassName
-                )}
-              />
+              <>
+                <span
+                  aria-hidden="true"
+                  className={toneCn(
+                    "pointer-events-none invisible col-start-1 row-start-1 min-w-[4ch] whitespace-pre rounded-[var(--tone-radius-md)] border border-transparent",
+                    INLINE_EDIT_SIZE_CLASS[size],
+                    inputClassName
+                  )}
+                >
+                  {singlelineMirrorText}
+                </span>
+                <input
+                  ref={inputRef}
+                  id={controlId}
+                  type="text"
+                  size={1}
+                  value={draft}
+                  maxLength={maxLength}
+                  disabled={saving}
+                  placeholder={placeholder}
+                  aria-label={ariaLabelProp ?? (isZh ? "编辑内容" : "Edit text")}
+                  aria-invalid={errorMessage ? true : undefined}
+                  aria-describedby={describedBy}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    setDraft(next);
+                    if (errorMessage) setErrorMessage(null);
+                    onChange?.(next);
+                  }}
+                  onKeyDown={handleKeyDown}
+                  onBlur={() => {
+                    if (submitOnBlur && !skipBlurCommitRef.current) {
+                      void commitEditing();
+                    }
+                  }}
+                  className={toneCn(
+                    "col-start-1 row-start-1 w-full min-w-[4ch] rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] text-[var(--tone-ink)] outline-none transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] placeholder:text-[var(--tone-ink-faint)]",
+                    errorMessage
+                      ? "border-[var(--tone-danger)] shadow-[var(--tone-shadow-danger-focus)]"
+                      : "border-[var(--tone-control-accent)] shadow-[var(--tone-shadow-input-focus)]",
+                    INLINE_EDIT_SIZE_CLASS[size],
+                    inputClassName
+                  )}
+                />
+              </>
             )}
 
-            {showControls && (
+            {(showControls || errorMessage) && (
               <div
                 className={toneCn(
-                  "flex shrink-0 items-center gap-1",
-                  multiline && "justify-between"
+                  "pointer-events-none absolute top-full z-20 mt-1.5 flex items-center gap-2",
+                  multiline ? "inset-x-0 justify-between" : "right-0 justify-end"
                 )}
               >
-                {multiline && (
-                  <span className="text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
-                    {submitOnEnter
-                      ? isZh
-                        ? "Enter 保存 · Shift+Enter 换行"
-                        : "Enter to save · Shift+Enter newline"
-                      : isZh
-                        ? "⌘/Ctrl+Enter 保存 · Esc 取消"
-                        : "⌘/Ctrl+Enter to save · Esc cancel"}
-                  </span>
+                {errorMessage ? (
+                  <p
+                    id={errorId}
+                    role="alert"
+                    className="pointer-events-auto rounded-[var(--tone-radius-sm)] border border-[var(--tone-danger)]/25 bg-[var(--tone-bg-surface)] px-2 py-0.5 text-[length:var(--tone-text-xs)] font-medium whitespace-nowrap text-[var(--tone-danger-ink)] shadow-[var(--tone-shadow-sm)]"
+                  >
+                    {errorMessage}
+                  </p>
+                ) : (
+                  <span />
                 )}
-                <div className="inline-flex items-center gap-1">
-                  <button
-                    type="button"
-                    disabled={saving}
-                    aria-label={isZh ? "保存" : "Save"}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => void commitEditing()}
-                    className="tone-pressable tone-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] transition-colors hover:bg-[var(--tone-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {saving ? (
-                      <Loader2
-                        size={13}
-                        strokeWidth={TONE_ICON_STROKE}
-                        absoluteStrokeWidth
-                        className="tone-spinner"
-                      />
-                    ) : (
-                      <Check size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+
+                {showControls && (
+                  <div className="pointer-events-auto inline-flex shrink-0 items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1 shadow-[var(--tone-shadow-md)]">
+                    {multiline && (
+                      <span className="px-1.5 text-[11px] whitespace-nowrap text-[var(--tone-ink-faint)]">
+                        {submitOnEnter
+                          ? isZh
+                            ? "↵ 保存 · ⇧↵ 换行"
+                            : "↵ save · ⇧↵ newline"
+                          : isZh
+                            ? "⌘/Ctrl+↵ 保存 · Esc 取消"
+                            : "⌘/Ctrl+↵ save · Esc cancel"}
+                      </span>
                     )}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={saving}
-                    aria-label={isZh ? "取消" : "Cancel"}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={cancelEditing}
-                    className="tone-pressable tone-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                  </button>
-                </div>
+                    <button
+                      type="button"
+                      disabled={saving}
+                      aria-label={isZh ? "保存" : "Save"}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => void commitEditing()}
+                      className="tone-pressable tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] transition-colors hover:bg-[var(--tone-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {saving ? (
+                        <Loader2
+                          size={12}
+                          strokeWidth={TONE_ICON_STROKE}
+                          absoluteStrokeWidth
+                          className="tone-spinner"
+                        />
+                      ) : (
+                        <Check size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={saving}
+                      aria-label={isZh ? "取消" : "Cancel"}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={cancelEditing}
+                      className="tone-pressable tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -17590,8 +19078,8 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
             aria-describedby={describedBy}
             onClick={startEditing}
             className={toneCn(
-              "tone-focus group inline-flex max-w-full items-start gap-1.5 rounded-[var(--tone-radius-md)] border border-transparent bg-transparent text-left transition-colors duration-[var(--tone-dur-micro)]",
-              multiline ? "w-full whitespace-pre-wrap" : "items-center",
+              "tone-focus group relative inline-flex max-w-full items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-transparent bg-transparent text-left transition-colors duration-[var(--tone-dur-micro)]",
+              multiline && "block w-full whitespace-pre-wrap",
               disabled
                 ? "cursor-not-allowed opacity-50"
                 : readOnly
@@ -17603,7 +19091,8 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
           >
             <span
               className={toneCn(
-                "min-w-0 flex-1 break-words",
+                "min-w-0 break-words",
+                multiline ? "block w-full" : "flex-1",
                 hasValue ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-faint)]"
               )}
             >
@@ -17616,22 +19105,12 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
                 absoluteStrokeWidth
                 aria-hidden="true"
                 className={toneCn(
-                  "shrink-0 text-[var(--tone-ink-faint)] opacity-0 transition-opacity duration-[var(--tone-dur-micro)] group-hover:opacity-100 group-focus-visible:opacity-100",
-                  multiline && "mt-1"
+                  "pointer-events-none shrink-0 text-[var(--tone-ink-faint)] opacity-0 transition-opacity duration-[var(--tone-dur-micro)] group-hover:opacity-100 group-focus-visible:opacity-100",
+                  multiline && "absolute top-1.5 right-1.5"
                 )}
               />
             )}
           </button>
-        )}
-
-        {errorMessage && (
-          <p
-            id={errorId}
-            role="alert"
-            className="mt-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-danger-ink)]"
-          >
-            {errorMessage}
-          </p>
         )}
       </div>
     );
@@ -19883,6 +21362,10 @@ export function TonePagination({
   locale: localeProp,
   className = "",
 }: TonePaginationProps) {
+  const paginationId = React.useId();
+  const reduced = useReducedMotion();
+  const springTx = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
+  const [hoveredPage, setHoveredPage] = React.useState<number | null>(null);
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
   const safeCount = Math.max(1, pageCount);
@@ -19921,8 +21404,12 @@ export function TonePagination({
       </div>
 
       <div className="flex flex-wrap items-center gap-1">
-        <span className="tone-tabular px-1.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
-          {safePage} / {safeCount}
+        <span
+          aria-label={`${safePage} / ${safeCount}`}
+          className="tone-tabular inline-flex items-center px-1.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]"
+        >
+          <ToneRollingNumber value={safePage} decimals={0} locale={locale} />
+          <span>&nbsp;/ {safeCount}</span>
         </span>
         <ToneButton
           variant="outline"
@@ -19944,39 +21431,64 @@ export function TonePagination({
         </ToneButton>
 
         {showPageNumbers && (
-          <div className="mx-0.5 flex items-center gap-1">
-            {tokens.map((tok) => {
-              if (typeof tok !== "number") {
+          <LayoutGroup id={paginationId}>
+            <div
+              onMouseLeave={() => setHoveredPage(null)}
+              className="mx-0.5 inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-control-track)] p-0.5"
+            >
+              {tokens.map((tok) => {
+                if (typeof tok !== "number") {
+                  return (
+                    <span
+                      key={tok}
+                      aria-hidden="true"
+                      className="inline-flex h-[calc(var(--tone-control-h-sm)-4px)] w-7 items-center justify-center text-[var(--tone-ink-faint)] select-none"
+                    >
+                      <MoreHorizontal size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    </span>
+                  );
+                }
+                const active = tok === safePage;
+                const hovered = hoveredPage === tok && !active;
                 return (
-                  <span
+                  <button
                     key={tok}
-                    aria-hidden="true"
-                    className="inline-flex h-[var(--tone-control-h-sm)] w-7 items-center justify-center text-[var(--tone-ink-faint)] select-none"
+                    type="button"
+                    aria-current={active ? "page" : undefined}
+                    aria-label={isZh ? `第 ${tok} 页` : `Page ${tok}`}
+                    onMouseEnter={() => setHoveredPage(tok)}
+                    onClick={() => onPageChange(tok)}
+                    className={toneCn(
+                      "tone-focus tone-tabular relative inline-flex h-[calc(var(--tone-control-h-sm)-4px)] min-w-[calc(var(--tone-control-h-sm)-4px)] cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] px-2 text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                      active
+                        ? "font-semibold text-[var(--tone-ink)]"
+                        : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                    )}
                   >
-                    <MoreHorizontal size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                  </span>
+                    {hovered && (
+                      <motion.span
+                        layoutId={`${paginationId}-hover`}
+                        layoutDependency={hoveredPage}
+                        transition={springTx}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)]"
+                      />
+                    )}
+                    {active && (
+                      <motion.span
+                        layoutId={`${paginationId}-active`}
+                        layoutDependency={safePage}
+                        transition={springTx}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-control-thumb-border)] bg-[var(--tone-control-thumb)] shadow-[var(--tone-control-thumb-shadow)]"
+                      />
+                    )}
+                    <span className="relative z-10">{tok}</span>
+                  </button>
                 );
-              }
-              const active = tok === safePage;
-              return (
-                <button
-                  key={tok}
-                  type="button"
-                  aria-current={active ? "page" : undefined}
-                  aria-label={isZh ? `第 ${tok} 页` : `Page ${tok}`}
-                  onClick={() => onPageChange(tok)}
-                  className={toneCn(
-                    "tone-pressable tone-focus tone-tabular inline-flex h-[var(--tone-control-h-sm)] min-w-[var(--tone-control-h-sm)] cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border px-2 text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-micro)]",
-                    active
-                      ? "border-[var(--tone-border-hover)] bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)]"
-                      : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                  )}
-                >
-                  {tok}
-                </button>
-              );
-            })}
-          </div>
+              })}
+            </div>
+          </LayoutGroup>
         )}
 
         <ToneButton
@@ -20249,13 +21761,42 @@ export function ToneStepper({
               : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)]"
       )}
     >
-      {status === "done" ? (
-        <ToneIconCheck size={12} strokeWidth={1.75} active />
-      ) : status === "error" ? (
-        <AlertCircle size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-      ) : (
-        idx + 1
-      )}
+      <AnimatePresence initial={false} mode="popLayout">
+        {status === "done" ? (
+          <motion.span
+            key="done"
+            initial={reduced ? false : { opacity: 0, scale: 0.6 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
+            transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+            className="inline-flex items-center justify-center"
+          >
+            <ToneIconCheck size={12} strokeWidth={1.75} active />
+          </motion.span>
+        ) : status === "error" ? (
+          <motion.span
+            key="error"
+            initial={reduced ? false : { opacity: 0, scale: 0.6 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
+            transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+            className="inline-flex items-center justify-center"
+          >
+            <AlertCircle size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+          </motion.span>
+        ) : (
+          <motion.span
+            key="index"
+            initial={reduced ? false : { opacity: 0, scale: 0.6 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
+            transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+            className="inline-flex items-center justify-center"
+          >
+            {idx + 1}
+          </motion.span>
+        )}
+      </AnimatePresence>
     </motion.span>
   );
 
@@ -20841,7 +22382,12 @@ export function ToneFileDropzone({
                   ) : status === "queued" ? (
                     <Clock size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   ) : (
-                    <FileText size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    <FileIcon
+                      fileName={file.name}
+                      autoAssign
+                      aria-hidden="true"
+                      className="h-4 w-4 shrink-0"
+                    />
                   )}
                 </span>
               )}
@@ -20933,6 +22479,11 @@ export interface ToneTreeViewProps {
   checkedIds?: ReadonlyArray<string>;
   defaultCheckedIds?: ReadonlyArray<string>;
   onCheckedChange?: (ids: string[]) => void;
+  /** Optional custom icon renderer for nodes (overridden by `node.icon` when provided). */
+  renderIcon?: (
+    node: ToneTreeNode,
+    state: { isBranch: boolean; isOpen: boolean }
+  ) => React.ReactNode;
   className?: string;
 }
 
@@ -20958,6 +22509,7 @@ export function ToneTreeView({
   checkedIds: controlledCheckedIds,
   defaultCheckedIds = [],
   onCheckedChange,
+  renderIcon,
   className = "",
 }: ToneTreeViewProps) {
   const reduced = useReducedMotion();
@@ -21192,15 +22744,19 @@ export function ToneTreeView({
 
               {node.icon !== undefined ? (
                 <span className="inline-flex shrink-0 text-[var(--tone-ink-muted)]">{node.icon}</span>
+              ) : renderIcon ? (
+                <span className="inline-flex shrink-0 text-[var(--tone-ink-muted)]">
+                  {renderIcon(node, { isBranch, isOpen })}
+                </span>
               ) : resolvedVariant === "files" ? (
                 isBranch ? (
                   <ToneIconFolder size={14} active={isOpen} className="text-[var(--tone-ink-muted)]" />
                 ) : (
-                  <FileCode2
-                    size={13}
-                    strokeWidth={TONE_ICON_STROKE}
-                    absoluteStrokeWidth
-                    className="shrink-0 text-[var(--tone-ink-faint)]"
+                  <FileIcon
+                    fileName={node.label}
+                    autoAssign
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5 shrink-0"
                   />
                 )
               ) : null}
@@ -21217,7 +22773,7 @@ export function ToneTreeView({
               </span>
             </span>
             {node.badge && (
-              <span className="relative z-10 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
+              <span className="relative z-10 inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
                 {node.badge}
               </span>
             )}
@@ -21721,7 +23277,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                 </span>
                 <span className="flex shrink-0 items-center gap-1.5">
                   {node.badge && (
-                    <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
+                    <span className="inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
                       {node.badge}
                     </span>
                   )}
@@ -23330,7 +24886,7 @@ export function ToneCodeBlock({
     <div className={toneCn("tone-code-surface overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]", className)}>
       <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5">
         <LayoutGroup id={tabId}>
-          <div className="tone-no-scrollbar flex items-center gap-1 overflow-x-auto">
+          <div className="tone-no-scrollbar flex items-center gap-1 overflow-x-auto py-0.5">
             {resolvedTabs.map((tab) => {
               const active = tab.id === current?.id;
               return (
@@ -24319,7 +25875,14 @@ export function ToneLightbox({
   const [zoom, setZoom] = React.useState(1);
   const [rotation, setRotation] = React.useState(0);
   const [pan, setPan] = React.useState({ x: 0, y: 0 });
-  const dragOriginRef = React.useRef<{ startX: number; startY: number; panX: number; panY: number } | null>(null);
+  const [panning, setPanning] = React.useState(false);
+  const dragOriginRef = React.useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    panX: number;
+    panY: number;
+  } | null>(null);
 
   const resetTransform = React.useCallback(() => {
     setZoom(1);
@@ -24448,7 +26011,7 @@ export function ToneLightbox({
             >
               <div className="flex min-w-0 items-center gap-2.5">
                 {hasMultiple && (
-                  <span className="tone-glass-floating tone-tabular rounded-[var(--tone-radius-sm)] border px-2.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]">
+                  <span className="tone-glass-floating tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] border px-2.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]">
                     {safeIdx + 1} / {items.length}
                   </span>
                 )}
@@ -24473,7 +26036,7 @@ export function ToneLightbox({
                 onClick={onClose}
                 aria-label={isZh ? "关闭预览" : "Close lightbox"}
                 data-tone-glass-host=""
-                className="tone-glass-lens tone-glass-btn tone-glass-interactive tone-focus relative inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] border text-[var(--tone-ink)]"
+                className="tone-glass-lens tone-glass-btn tone-pressable tone-focus relative inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] border text-[var(--tone-ink)]"
               >
                 <X size={16} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </button>
@@ -24500,7 +26063,7 @@ export function ToneLightbox({
                     }}
                     aria-label={isZh ? "上一张" : "Previous image"}
                     data-tone-glass-host=""
-                    className="tone-glass-lens tone-glass-btn tone-glass-interactive tone-focus relative inline-flex h-10 w-10 cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] border text-[var(--tone-ink)]"
+                    className="tone-glass-lens tone-glass-btn tone-pressable tone-focus relative inline-flex h-10 w-10 cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] border text-[var(--tone-ink)]"
                   >
                     <ChevronLeft size={18} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
@@ -24520,7 +26083,13 @@ export function ToneLightbox({
                   x: pan.x,
                   y: pan.y,
                 }}
-                transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_FLUID}
+                transition={
+                  reduced
+                    ? TONE_REDUCED_TRANSITION
+                    : panning
+                      ? { duration: 0 }
+                      : TONE_SPRING_FLUID
+                }
                 onClick={(e) => e.stopPropagation()}
                 onDoubleClick={(e) => {
                   e.stopPropagation();
@@ -24532,9 +26101,17 @@ export function ToneLightbox({
                 }}
                 onPointerDown={(e) => {
                   if (zoom <= 1) return;
+                  if (e.pointerType === "mouse" && e.button !== 0) return;
                   e.stopPropagation();
-                  e.currentTarget.setPointerCapture(e.pointerId);
+                  e.preventDefault();
+                  try {
+                    e.currentTarget.setPointerCapture?.(e.pointerId);
+                  } catch {
+                    // Ignore synthetic pointer events
+                  }
+                  setPanning(true);
                   dragOriginRef.current = {
+                    pointerId: e.pointerId,
                     startX: e.clientX,
                     startY: e.clientY,
                     panX: pan.x,
@@ -24542,22 +26119,42 @@ export function ToneLightbox({
                   };
                 }}
                 onPointerMove={(e) => {
-                  if (!dragOriginRef.current) return;
-                  const dx = e.clientX - dragOriginRef.current.startX;
-                  const dy = e.clientY - dragOriginRef.current.startY;
+                  const origin = dragOriginRef.current;
+                  if (!origin || origin.pointerId !== e.pointerId) return;
+                  const dx = e.clientX - origin.startX;
+                  const dy = e.clientY - origin.startY;
                   setPan({
-                    x: dragOriginRef.current.panX + dx,
-                    y: dragOriginRef.current.panY + dy,
+                    x: origin.panX + dx,
+                    y: origin.panY + dy,
                   });
                 }}
-                onPointerUp={() => {
+                onPointerUp={(e) => {
+                  if (dragOriginRef.current?.pointerId !== e.pointerId) return;
                   dragOriginRef.current = null;
+                  setPanning(false);
+                  try {
+                    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+                      e.currentTarget.releasePointerCapture?.(e.pointerId);
+                    }
+                  } catch {
+                    // Ignore synthetic pointer events
+                  }
                 }}
-                onPointerCancel={() => {
+                onPointerCancel={(e) => {
+                  if (dragOriginRef.current?.pointerId !== e.pointerId) return;
                   dragOriginRef.current = null;
+                  setPanning(false);
+                  try {
+                    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+                      e.currentTarget.releasePointerCapture?.(e.pointerId);
+                    }
+                  } catch {
+                    // Ignore synthetic pointer events
+                  }
                 }}
+                onDragStart={(e) => e.preventDefault()}
                 className={toneCn(
-                  "max-h-[72vh] max-w-[90vw] rounded-[var(--tone-radius-lg)] object-contain shadow-[var(--tone-shadow-lg)]",
+                  "max-h-[72vh] max-w-[90vw] touch-none rounded-[var(--tone-radius-lg)] object-contain shadow-[var(--tone-shadow-lg)] select-none",
                   zoom > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in"
                 )}
               />
@@ -24572,7 +26169,7 @@ export function ToneLightbox({
                     }}
                     aria-label={isZh ? "下一张" : "Next image"}
                     data-tone-glass-host=""
-                    className="tone-glass-lens tone-glass-btn tone-glass-interactive tone-focus relative inline-flex h-10 w-10 cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] border text-[var(--tone-ink)]"
+                    className="tone-glass-lens tone-glass-btn tone-pressable tone-focus relative inline-flex h-10 w-10 cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] border text-[var(--tone-ink)]"
                   >
                     <ChevronRight size={18} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
@@ -24849,23 +26446,46 @@ export const ToneImageCompare = React.forwardRef<HTMLDivElement, ToneImageCompar
       <div
         ref={setContainerRef}
         onPointerDown={(e) => {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          e.preventDefault();
           draggingRef.current = true;
           setDragging(true);
-          e.currentTarget.setPointerCapture(e.pointerId);
+          try {
+            e.currentTarget.setPointerCapture?.(e.pointerId);
+          } catch {
+            // Ignore synthetic pointer events
+          }
           updateFromPointer(e.clientX, e.clientY);
         }}
         onPointerMove={(e) => {
           if (!draggingRef.current) return;
           updateFromPointer(e.clientX, e.clientY);
         }}
-        onPointerUp={() => {
+        onPointerUp={(e) => {
+          if (!draggingRef.current) return;
           draggingRef.current = false;
           setDragging(false);
+          try {
+            if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+              e.currentTarget.releasePointerCapture?.(e.pointerId);
+            }
+          } catch {
+            // Ignore synthetic pointer events
+          }
         }}
-        onPointerCancel={() => {
+        onPointerCancel={(e) => {
+          if (!draggingRef.current) return;
           draggingRef.current = false;
           setDragging(false);
+          try {
+            if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+              e.currentTarget.releasePointerCapture?.(e.pointerId);
+            }
+          } catch {
+            // Ignore synthetic pointer events
+          }
         }}
+        onDragStart={(e) => e.preventDefault()}
         style={{
           aspectRatio,
           fontFamily: "var(--tone-font-sans)",
@@ -25488,7 +27108,9 @@ export const ToneMentionInput = React.forwardRef<
       ? "border-[var(--tone-danger)]"
       : "border-[var(--tone-border-control)] hover:border-[var(--tone-border-hover)]",
     disabled ? "cursor-not-allowed opacity-50" : "",
-    multiline ? "tone-scrollbar resize-y px-3 py-2 leading-relaxed" : "h-[var(--tone-control-h-md)] px-3",
+    multiline
+      ? "tone-scrollbar tone-field-autosize resize-none px-3 py-2 leading-relaxed"
+      : "h-[var(--tone-control-h-md)] px-3",
     inputClassName
   );
 
@@ -26208,6 +27830,21 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
     const previewCss = hsvaToCssColor(hsva);
     const opaqueCss = hsvaToOpaqueCssColor(hsva);
     const sheetTitle = mobileTitle ?? (isZh ? "选择颜色" : "Pick color");
+    const activePointerRef = React.useRef<{ kind: "sv" | "hue" | "alpha"; id: number } | null>(
+      null
+    );
+
+    const releaseColorPointer = (e: React.PointerEvent<HTMLDivElement>) => {
+      if (activePointerRef.current?.id !== e.pointerId) return;
+      activePointerRef.current = null;
+      try {
+        if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+          e.currentTarget.releasePointerCapture?.(e.pointerId);
+        }
+      } catch {
+        // Ignore synthetic pointer events
+      }
+    };
 
     const triggerButton = (
       <button
@@ -26282,13 +27919,28 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
           aria-valuenow={Math.round(hsva.s)}
           aria-valuetext={`S ${Math.round(hsva.s)}%, V ${Math.round(hsva.v)}%`}
           onPointerDown={(e) => {
-            e.currentTarget.setPointerCapture(e.pointerId);
+            if (e.pointerType === "mouse" && e.button !== 0) return;
+            e.preventDefault();
+            activePointerRef.current = { kind: "sv", id: e.pointerId };
+            try {
+              e.currentTarget.setPointerCapture?.(e.pointerId);
+            } catch {
+              // Ignore synthetic pointer events
+            }
             handleSvPointer(e.clientX, e.clientY);
           }}
           onPointerMove={(e) => {
-            if (e.buttons === 0) return;
+            if (
+              activePointerRef.current?.kind !== "sv" ||
+              activePointerRef.current.id !== e.pointerId
+            ) {
+              return;
+            }
             handleSvPointer(e.clientX, e.clientY);
           }}
+          onPointerUp={releaseColorPointer}
+          onPointerCancel={releaseColorPointer}
+          onDragStart={(e) => e.preventDefault()}
           onKeyDown={(e) => {
             const delta = e.shiftKey ? 1 : 5;
             if (e.key === "ArrowLeft") {
@@ -26346,13 +27998,28 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
               aria-valuemax={360}
               aria-valuenow={Math.round(hsva.h)}
               onPointerDown={(e) => {
-                e.currentTarget.setPointerCapture(e.pointerId);
+                if (e.pointerType === "mouse" && e.button !== 0) return;
+                e.preventDefault();
+                activePointerRef.current = { kind: "hue", id: e.pointerId };
+                try {
+                  e.currentTarget.setPointerCapture?.(e.pointerId);
+                } catch {
+                  // Ignore synthetic pointer events
+                }
                 handleHuePointer(e.clientX);
               }}
               onPointerMove={(e) => {
-                if (e.buttons === 0) return;
+                if (
+                  activePointerRef.current?.kind !== "hue" ||
+                  activePointerRef.current.id !== e.pointerId
+                ) {
+                  return;
+                }
                 handleHuePointer(e.clientX);
               }}
+              onPointerUp={releaseColorPointer}
+              onPointerCancel={releaseColorPointer}
+              onDragStart={(e) => e.preventDefault()}
               onKeyDown={(e) => {
                 const delta = e.shiftKey ? 1 : 10;
                 if (e.key === "ArrowLeft") {
@@ -26391,13 +28058,28 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                 aria-valuenow={Math.round(hsva.a * 100)}
                 aria-valuetext={`${Math.round(hsva.a * 100)}%`}
                 onPointerDown={(e) => {
-                  e.currentTarget.setPointerCapture(e.pointerId);
+                  if (e.pointerType === "mouse" && e.button !== 0) return;
+                  e.preventDefault();
+                  activePointerRef.current = { kind: "alpha", id: e.pointerId };
+                  try {
+                    e.currentTarget.setPointerCapture?.(e.pointerId);
+                  } catch {
+                    // Ignore synthetic pointer events
+                  }
                   handleAlphaPointer(e.clientX);
                 }}
                 onPointerMove={(e) => {
-                  if (e.buttons === 0) return;
+                  if (
+                    activePointerRef.current?.kind !== "alpha" ||
+                    activePointerRef.current.id !== e.pointerId
+                  ) {
+                    return;
+                  }
                   handleAlphaPointer(e.clientX);
                 }}
+                onPointerUp={releaseColorPointer}
+                onPointerCancel={releaseColorPointer}
+                onDragStart={(e) => e.preventDefault()}
                 onKeyDown={(e) => {
                   const delta = e.shiftKey ? 0.01 : 0.05;
                   if (e.key === "ArrowLeft") {
@@ -26914,7 +28596,7 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
               >
                 <span className="truncate">{item.title}</span>
                 {item.badge && (
-                  <span className="shrink-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-faint)]">
+                  <span className="inline-flex shrink-0 items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-faint)]">
                     {item.badge}
                   </span>
                 )}
@@ -27105,6 +28787,7 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
     },
     ref
   ) {
+    const carouselId = React.useId();
     const isZh = useToneLocale(localeProp) === "zh";
     const reduced = useReducedMotion();
 
@@ -27272,40 +28955,55 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
         ? "100%"
         : `calc((100% - ${gap * (safePerView - 1)}px) / ${safePerView})`;
 
+    const indicatorSpring = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
+
     const indicatorDots = showIndicators && maxIndex > 0 && (
-      <div
-        role="tablist"
-        aria-label={isZh ? "轮播分页" : "Carousel slides"}
-        data-tone-glass-host={indicatorsPlacement === "overlay" ? "" : undefined}
-        className={toneCn(
-          "inline-flex items-center gap-1.5",
-          indicatorsPlacement === "overlay" &&
-            "tone-glass-floating relative overflow-visible rounded-[var(--tone-radius-md)] border px-2.5 py-1.5"
-        )}
-      >
-        {Array.from({ length: maxIndex + 1 }, (_, idx) => {
-          const active = idx === activeIndex;
-          return (
-            <button
-              key={idx}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              aria-label={isZh ? `切换到第 ${idx + 1} 张` : `Go to slide ${idx + 1}`}
-              onClick={() => {
-                triggerToneHaptic("selection");
-                scrollToSlide(idx);
-              }}
-              className={toneCn(
-                "tone-focus h-1.5 cursor-pointer rounded-full transition-[width,background-color] duration-[var(--tone-dur-control)]",
-                active
-                  ? "w-5 bg-[var(--tone-primary)]"
-                  : "w-1.5 bg-[var(--tone-border-strong)] hover:bg-[var(--tone-ink-muted)]"
-              )}
-            />
-          );
-        })}
-      </div>
+      <LayoutGroup id={carouselId}>
+        <div
+          role="tablist"
+          aria-label={isZh ? "轮播分页" : "Carousel slides"}
+          data-tone-glass-host={indicatorsPlacement === "overlay" ? "" : undefined}
+          className={toneCn(
+            "inline-flex items-center gap-1.5",
+            indicatorsPlacement === "overlay" &&
+              "tone-glass-floating relative overflow-visible rounded-[var(--tone-radius-md)] border px-2.5 py-1.5"
+          )}
+        >
+          {Array.from({ length: maxIndex + 1 }, (_, idx) => {
+            const active = idx === activeIndex;
+            return (
+              <motion.button
+                key={idx}
+                layout={!reduced}
+                transition={indicatorSpring}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                aria-label={isZh ? `切换到第 ${idx + 1} 张` : `Go to slide ${idx + 1}`}
+                onClick={() => {
+                  triggerToneHaptic("selection");
+                  scrollToSlide(idx);
+                }}
+                className={toneCn(
+                  "tone-focus relative h-1.5 cursor-pointer rounded-full transition-colors duration-[var(--tone-dur-micro)]",
+                  active
+                    ? "w-5 bg-transparent"
+                    : "w-1.5 bg-[var(--tone-border-strong)] hover:bg-[var(--tone-ink-muted)]"
+                )}
+              >
+                {active && (
+                  <motion.span
+                    layoutId={`${carouselId}-dot`}
+                    transition={indicatorSpring}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 rounded-full bg-[var(--tone-primary)]"
+                  />
+                )}
+              </motion.button>
+            );
+          })}
+        </div>
+      </LayoutGroup>
     );
 
     return (
@@ -27385,7 +29083,7 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
                   aria-label={isZh ? "上一张" : "Previous slide"}
                   data-tone-glass-host=""
                   data-tone-glass-surface="true"
-                  className="tone-glass-lens tone-focus relative inline-flex h-9 w-9 cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] border text-[var(--tone-ink)]"
+                  className="tone-glass-lens tone-pressable tone-focus relative inline-flex h-9 w-9 cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] border text-[var(--tone-ink)]"
                 >
                   <ChevronLeft size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </button>
@@ -27406,7 +29104,7 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
                   aria-label={isZh ? "下一张" : "Next slide"}
                   data-tone-glass-host=""
                   data-tone-glass-surface="true"
-                  className="tone-glass-lens tone-focus relative inline-flex h-9 w-9 cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] border text-[var(--tone-ink)]"
+                  className="tone-glass-lens tone-pressable tone-focus relative inline-flex h-9 w-9 cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] border text-[var(--tone-ink)]"
                 >
                   <ChevronRight size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </button>
@@ -27607,16 +29305,39 @@ export function ToneMotionRoot({ children }: { children: React.ReactNode }) {
   return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
 }
 
+const TONE_MARK_SQUIRCLE_PATH =
+  "M 18.48 0 C 22.512 0 24.529 0 26.069 0.785 A 7.2 7.2 0 0 1 29.215 3.931 C 30 5.471 30 7.488 30 11.52 L 30 18.48 C 30 22.512 30 24.529 29.215 26.069 A 7.2 7.2 0 0 1 26.069 29.215 C 24.529 30 22.512 30 18.48 30 L 11.52 30 C 7.488 30 5.471 30 3.931 29.215 A 7.2 7.2 0 0 1 0.785 26.069 C 0 24.529 0 22.512 0 18.48 L 0 11.52 C 0 7.488 0 5.471 0.785 3.931 A 7.2 7.2 0 0 1 3.931 0.785 C 5.471 0 7.488 0 11.52 0 Z";
+
 /**
- * Geometric monochrome T. emblem matching ToneNote & cover.tsx 1:1.
+ * Official Tone UI Brand House emblem framed in an Apple G² continuous squircle:
+ * two architectural pillars + a single 1% functional accent dot.
  */
-export function ToneMark({ className = "h-7 w-7" }: { className?: string }) {
+export function ToneMark({
+  className = "h-7 w-7",
+  variant = "surface",
+}: {
+  className?: string;
+  variant?: "surface" | "solid" | "mono";
+}) {
+  const isSurface = variant === "surface";
+  const isMono = variant === "mono";
+  const bgFill = isSurface ? "var(--tone-bg-surface)" : "var(--tone-primary)";
+  const strokeColor = isSurface ? "var(--tone-border)" : "none";
+  const inkFill = isSurface ? "var(--tone-ink)" : "var(--tone-ink-on-primary)";
+  const dotFill = isMono ? "var(--tone-ink-on-primary)" : "var(--tone-accent)";
+
   return (
     <svg viewBox="0 0 32 32" fill="none" className={`shrink-0 ${className}`} aria-hidden="true">
-      <rect width="32" height="32" rx="7.5" fill="var(--tone-primary)" />
-      <rect x="7.5" y="8.5" width="17" height="2.7" rx="0.5" fill="var(--tone-ink-on-primary)" />
-      <rect x="14.65" y="8.5" width="2.7" height="15" rx="0.5" fill="var(--tone-ink-on-primary)" />
-      <circle cx="22.1" cy="21.1" r="2.4" fill="var(--tone-ink-on-primary)" />
+      <path
+        d={TONE_MARK_SQUIRCLE_PATH}
+        transform="translate(1 1)"
+        fill={bgFill}
+        stroke={strokeColor}
+        strokeWidth={isSurface ? 1.5 : 0}
+      />
+      <rect x="7" y="7.5" width="7" height="17" rx="2.4" fill={inkFill} />
+      <rect x="16.5" y="14" width="8.5" height="10.5" rx="2.4" fill={inkFill} opacity="0.24" />
+      <circle cx="20.75" cy="10" r="2.8" fill={dotFill} />
     </svg>
   );
 }
@@ -28145,14 +29866,14 @@ export function ToneStatefulButton({
   const variantCls = {
     primary:
       status === "error"
-        ? "border-transparent bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)] shadow-[var(--tone-shadow-sm)]"
-        : "border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-sm)] hover:bg-[var(--tone-primary-hover)]",
+        ? "tone-pressable tone-bevel-cta border-transparent bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)] shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-danger-solid-hover)] active:shadow-[var(--tone-bevel-pressed)]"
+        : "tone-pressable tone-bevel-cta border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-primary-hover)] active:bg-[var(--tone-primary-active)] active:shadow-[var(--tone-bevel-pressed)]",
     outline: isFloatingSecondary
-      ? "tone-glass-interactive border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
-      : "tone-glass-lens tone-glass-interactive text-[var(--tone-ink)]",
+      ? "tone-pressable border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+      : "tone-pressable border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
     secondary: isFloatingSecondary
-      ? "tone-glass-interactive border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
-      : "tone-glass-lens tone-glass-interactive text-[var(--tone-ink)]",
+      ? "tone-pressable border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+      : "tone-pressable border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-subtle)] active:shadow-[var(--tone-input-trough)]",
   }[variant];
 
   const sizeCls =
@@ -28164,8 +29885,6 @@ export function ToneStatefulButton({
     <motion.button
       type="button"
       layout
-      data-tone-glass-host=""
-      data-tone-glass-tier="lens"
       animate={status === "error" ? { x: [0, -4, 4, -3, 3, 0] } : { x: 0 }}
       transition={TONE_SPRING_SNAPPY}
       disabled={status === "loading"}
@@ -28637,7 +30356,7 @@ export function ToneSidebarNav({
                     {!collapsed && (
                       <span className="relative z-10 flex shrink-0 items-center gap-1.5">
                         {item.badge !== undefined && (
-                          <span className="tone-tabular rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
+                          <span className="tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
                             {item.badge}
                           </span>
                         )}
@@ -29778,7 +31497,7 @@ export function ToneModelSwitcher({
         >
           <span className="truncate font-medium">{activeModel?.label ?? value}</span>
           {activeModel?.badge && (
-            <span className="shrink-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
+            <span className="inline-flex shrink-0 items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
               {activeModel.badge}
             </span>
           )}
@@ -29844,7 +31563,7 @@ export function ToneModelSwitcher({
                             {item.label}
                           </span>
                           {item.badge && (
-                            <span className="shrink-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
+                            <span className="inline-flex shrink-0 items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
                               {item.badge}
                             </span>
                           )}
@@ -30233,7 +31952,12 @@ export function TonePromptComposer({
                     {att.kind === "audio" ? (
                       <Volume2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     ) : (
-                      <FileText size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                      <FileIcon
+                        fileName={att.name}
+                        autoAssign
+                        aria-hidden="true"
+                        className="h-4 w-4 shrink-0"
+                      />
                     )}
                   </span>
                 )}

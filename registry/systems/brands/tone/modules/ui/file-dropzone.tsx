@@ -1,6 +1,7 @@
 "use client";
 
-import { AlertCircle, CheckCircle2, Clock, FileText, RotateCcw } from "lucide-react";
+import { FileIcon } from "@react-symbols/icons/utils";
+import { AlertCircle, CheckCircle2, Clock, RotateCcw } from "lucide-react";
 import { motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
@@ -310,7 +311,12 @@ export function ToneFileDropzone({
                   ) : status === "queued" ? (
                     <Clock size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   ) : (
-                    <FileText size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    <FileIcon
+                      fileName={file.name}
+                      autoAssign
+                      aria-hidden="true"
+                      className="h-4 w-4 shrink-0"
+                    />
                   )}
                 </span>
               )}

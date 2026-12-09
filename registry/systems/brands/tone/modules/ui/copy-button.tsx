@@ -72,7 +72,23 @@ export function ToneCopyButton({
     >
       <ToneIconCopy size={14} active={copied} hovered={hovered} />
       {(label || copiedLabel) && (
-        <span className="relative inline-flex items-center overflow-hidden">
+        <span className="relative inline-grid items-center justify-items-center overflow-hidden">
+          {label && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none invisible col-start-1 row-start-1 whitespace-nowrap select-none"
+            >
+              {label}
+            </span>
+          )}
+          {copiedLabel && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none invisible col-start-1 row-start-1 whitespace-nowrap select-none"
+            >
+              {copiedLabel}
+            </span>
+          )}
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span
               key={displayLabel}
@@ -82,7 +98,7 @@ export function ToneCopyButton({
               transition={
                 reduced ? TONE_REDUCED_TRANSITION : { duration: 0.16, ease: TONE_EASE_OUT }
               }
-              className="inline-block whitespace-nowrap"
+              className="col-start-1 row-start-1 inline-block whitespace-nowrap"
             >
               {displayLabel}
             </motion.span>

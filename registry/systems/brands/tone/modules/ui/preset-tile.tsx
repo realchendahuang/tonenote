@@ -1,10 +1,17 @@
 "use client";
 
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { triggerToneSound } from "../format";
-import { useToneGlassGlint } from "../glass";
-import { triggerToneHaptic } from "../portal";
+import {
+  TONE_EASE_OUT,
+  TONE_REDUCED_TRANSITION,
+  TONE_SPRING_TACTILE,
+} from "../motion-tokens";
+import { triggerToneHaptic, useReducedMotion } from "../portal";
+
+const TonePresetTileGroupContext = React.createContext<string | null>(null);
 
 export interface TonePresetTileProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   /** Compact visual icon displayed above the label. */
@@ -36,18 +43,23 @@ export const TonePresetTile = React.forwardRef<HTMLButtonElement, TonePresetTile
       sound = false,
       disabled = false,
       onClick,
-      onPointerMove,
-      onPointerDown,
-      onPointerUp,
-      onPointerCancel,
-      onPointerLeave,
       className = "",
       type = "button",
       ...props
     },
     ref
   ) {
-    const glint = useToneGlassGlint(!disabled, { mode: "both" });
+    const reduced = useReducedMotion();
+    const groupLayoutId = React.useContext(TonePresetTileGroupContext);
+    const [interacted, setInteracted] = React.useState(false);
+    const prevActiveRef = React.useRef(active);
+    React.useEffect(() => {
+      if (active !== prevActiveRef.current) {
+        setInteracted(true);
+        prevActiveRef.current = active;
+      }
+    }, [active]);
+
     const activeIconTone =
       tone === "warm"
         ? "text-[var(--tone-spectrum-warm)]"
@@ -62,27 +74,6 @@ export const TonePresetTile = React.forwardRef<HTMLButtonElement, TonePresetTile
         disabled={disabled}
         aria-pressed={props.role === "radio" ? undefined : active}
         data-active={active ? "true" : undefined}
-        data-tone-glass-tier={active ? "lens" : "vessel"}
-        onPointerMove={(e) => {
-          glint.onPointerMove(e);
-          onPointerMove?.(e);
-        }}
-        onPointerDown={(e) => {
-          glint.onPointerDown(e);
-          onPointerDown?.(e);
-        }}
-        onPointerUp={(e) => {
-          glint.onPointerUp(e);
-          onPointerUp?.(e);
-        }}
-        onPointerCancel={(e) => {
-          glint.onPointerCancel(e);
-          onPointerCancel?.(e);
-        }}
-        onPointerLeave={(e) => {
-          glint.onPointerLeave(e);
-          onPointerLeave?.(e);
-        }}
         onClick={(e) => {
           if (!disabled) {
             if (haptic) triggerToneHaptic("selection");
@@ -91,31 +82,57 @@ export const TonePresetTile = React.forwardRef<HTMLButtonElement, TonePresetTile
           onClick?.(e);
         }}
         className={toneCn(
-          "tone-pressable tone-focus tone-tap-highlight-none group flex min-h-[72px] min-w-0 flex-col items-center justify-center gap-1.5 rounded-[var(--tone-radius-lg)] border px-2.5 py-3 text-center transition-[background-color,border-color,box-shadow,color] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
+          "tone-pressable tone-focus tone-tap-highlight-none group relative flex min-h-[72px] min-w-0 flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[var(--tone-radius-lg)] border px-2.5 py-3 text-center transition-[background-color,border-color,box-shadow,color] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
           active
-            ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-sm)]"
+            ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
             : "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-surface)] hover:text-[var(--tone-ink)]",
           disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
           className
         )}
         {...props}
       >
-        <span
+        <AnimatePresence initial={false}>
+          {active && (
+            <motion.span
+              key={groupLayoutId ? "tile-active" : "tile-solo-active"}
+              layoutId={groupLayoutId ?? undefined}
+              aria-hidden="true"
+              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
+              animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+              exit={
+                reduced
+                  ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
+                  : { opacity: 0, scale: 0.95, transition: { duration: 0.13, ease: TONE_EASE_OUT } }
+              }
+              transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_TACTILE}
+              className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[var(--tone-bg-surface)] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),var(--tone-shadow-sm)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),var(--tone-shadow-sm)]"
+            />
+          )}
+        </AnimatePresence>
+        <motion.span
           aria-hidden="true"
+          animate={
+            reduced || !interacted
+              ? { scale: 1 }
+              : active
+                ? { scale: [0.88, 1.1, 1] }
+                : { scale: 1 }
+          }
+          transition={reduced ? TONE_REDUCED_TRANSITION : { duration: 0.26, ease: TONE_EASE_OUT }}
           className={toneCn(
-            "inline-flex shrink-0 items-center justify-center transition-colors duration-[var(--tone-dur-micro)]",
+            "relative z-10 inline-flex shrink-0 items-center justify-center transition-colors duration-[var(--tone-dur-micro)]",
             active
               ? activeIconTone
               : "text-[var(--tone-ink-faint)] group-hover:text-[var(--tone-ink-muted)]"
           )}
         >
           {icon}
-        </span>
-        <span className="max-w-full truncate text-[length:var(--tone-text-sm)] leading-tight font-medium">
+        </motion.span>
+        <span className="relative z-10 max-w-full truncate text-[length:var(--tone-text-sm)] leading-tight font-medium">
           {label}
         </span>
         {meta && (
-          <span className="tone-tabular max-w-full truncate text-[length:var(--tone-text-2xs)] leading-none text-[var(--tone-ink-faint)]">
+          <span className="tone-tabular relative z-10 max-w-full truncate text-[length:var(--tone-text-2xs)] leading-none text-[var(--tone-ink-faint)]">
             {meta}
           </span>
         )}
@@ -196,43 +213,48 @@ export function TonePresetTileGroup<T extends string>({
     }
   };
 
+  const groupId = React.useId();
   const gridColsClass =
     columns === 2 ? "grid-cols-2" : columns === 3 ? "grid-cols-3" : "grid-cols-4";
 
   return (
-    <div
-      role="radiogroup"
-      aria-label={ariaLabel}
-      className={toneCn("grid gap-2", gridColsClass, className)}
-    >
-      {options.map((opt, idx) => {
-        const active = opt.value === value;
-        const isFocusable = active || (!hasActive && idx === firstEnabledIdx);
-        return (
-          <TonePresetTile
-            key={opt.value}
-            ref={(el) => {
-              refs.current[idx] = el;
-            }}
-            role="radio"
-            aria-checked={active}
-            tabIndex={opt.disabled ? -1 : isFocusable ? 0 : -1}
-            icon={opt.icon}
-            label={opt.label}
-            meta={opt.meta}
-            active={active}
-            tone={tone}
-            disabled={opt.disabled}
-            haptic={haptic}
-            sound={sound}
-            onKeyDown={(e) => handleKeyDown(e, idx)}
-            onClick={() => {
-              if (!opt.disabled) onValueChange(opt.value);
-            }}
-          />
-        );
-      })}
-    </div>
+    <LayoutGroup id={groupId}>
+      <TonePresetTileGroupContext.Provider value={`${groupId}-active`}>
+        <div
+          role="radiogroup"
+          aria-label={ariaLabel}
+          className={toneCn("grid gap-2", gridColsClass, className)}
+        >
+          {options.map((opt, idx) => {
+            const active = opt.value === value;
+            const isFocusable = active || (!hasActive && idx === firstEnabledIdx);
+            return (
+              <TonePresetTile
+                key={opt.value}
+                ref={(el) => {
+                  refs.current[idx] = el;
+                }}
+                role="radio"
+                aria-checked={active}
+                tabIndex={opt.disabled ? -1 : isFocusable ? 0 : -1}
+                icon={opt.icon}
+                label={opt.label}
+                meta={opt.meta}
+                active={active}
+                tone={tone}
+                disabled={opt.disabled}
+                haptic={haptic}
+                sound={sound}
+                onKeyDown={(e) => handleKeyDown(e, idx)}
+                onClick={() => {
+                  if (!opt.disabled) onValueChange(opt.value);
+                }}
+              />
+            );
+          })}
+        </div>
+      </TonePresetTileGroupContext.Provider>
+    </LayoutGroup>
   );
 }
 

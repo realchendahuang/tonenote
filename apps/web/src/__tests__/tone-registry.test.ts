@@ -172,7 +172,12 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
     }
 
     const allItem = readRegistryJson<RegistryItemDoc>("all.json");
-    expect(allItem.dependencies).toEqual(["@base-ui/react", "lucide-react", "motion"]);
+    expect(allItem.dependencies).toEqual([
+      "@base-ui/react",
+      "@react-symbols/icons",
+      "lucide-react",
+      "motion",
+    ]);
     expect(allItem.registryDependencies).toEqual(
       expect.arrayContaining([
         expect.stringContaining("/r/tone/base.json"),
@@ -184,8 +189,8 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
 
   it('starts every TSX registry item with `"use client";` and declares accurate dependencies', () => {
     const expectedDeps: Record<(typeof TSX_REGISTRY_ITEMS)[number], string[]> = {
-      primitives: ["@base-ui/react", "lucide-react", "motion"],
-      extensions: ["lucide-react", "motion"],
+      primitives: ["@base-ui/react", "@react-symbols/icons", "lucide-react", "motion"],
+      extensions: ["@react-symbols/icons", "lucide-react", "motion"],
       glass: [],
       avatar: [],
       "empty-state": [],
@@ -194,7 +199,7 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
       mobile: ["lucide-react", "motion"],
       shells: ["lucide-react"],
       patterns: ["lucide-react", "motion"],
-      ai: ["lucide-react", "motion"],
+      ai: ["@react-symbols/icons", "lucide-react", "motion"],
       fluid: ["lucide-react", "motion"],
       editorial: ["lucide-react"],
       "ai-stream": ["lucide-react", "motion", "streamdown"],

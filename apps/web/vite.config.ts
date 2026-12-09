@@ -51,6 +51,20 @@ export default defineConfig({
       { find: "react-dom", replacement: resolve(import.meta.dirname, "./node_modules/react-dom") },
       { find: "react", replacement: resolve(import.meta.dirname, "./node_modules/react") },
       {
+        find: "@react-symbols/icons/utils",
+        replacement: resolve(
+          import.meta.dirname,
+          "./node_modules/@react-symbols/icons/build/utils/index.mjs"
+        ),
+      },
+      {
+        find: "@react-symbols/icons",
+        replacement: resolve(
+          import.meta.dirname,
+          "./node_modules/@react-symbols/icons/build/index.mjs"
+        ),
+      },
+      {
         find: "lucide-react",
         replacement: resolve(import.meta.dirname, "./node_modules/lucide-react"),
       },

@@ -1,0 +1,2518 @@
+import {
+  ToneNotificationCenter,
+  type ToneNotificationItem,
+} from "@registry/systems/brands/tone/extensions";
+import {
+  TONE_ICON_STROKE,
+  ToneAvatar,
+  ToneBadge,
+  ToneBanner,
+  ToneButton,
+  ToneCallout,
+  ToneDialog,
+  ToneEmptyState,
+  ToneField,
+  ToneGlass,
+  ToneInput,
+  ToneKbd,
+  TonePopover,
+  TonePopoverBody,
+  TonePopoverFooter,
+  ToneProgress,
+  ToneProgressRing,
+  ToneSegmentedControl,
+  ToneSelect,
+  ToneSheet,
+  ToneSkeleton,
+  ToneSwitch,
+  ToneToaster,
+  formatToneNumber,
+  useToneToast,
+} from "@registry/systems/brands/tone/primitives";
+import type { Locale } from "@tonenote/core";
+import {
+  AlertCircle,
+  ArrowDownRight,
+  ArrowUpRight,
+  Bell,
+  Bookmark,
+  Check,
+  CheckCircle2,
+  Command,
+  CornerDownLeft,
+  FileText,
+  Filter,
+  Layers,
+  Maximize2,
+  Minimize2,
+  PanelRight,
+  Palette,
+  RefreshCw,
+  RotateCcw,
+  Search,
+  Settings,
+  Sparkles,
+  Square,
+  Tag,
+  Terminal,
+  X,
+} from "lucide-react";
+import * as React from "react";
+import {
+  SystemControlBar,
+  SystemSpecFooter,
+  SystemStageFrame,
+  useCopyToken,
+  type SystemTokenItem,
+} from "@/components/system/system-stage-primitives";
+
+/* ==========================================================================
+ * 23 · Charting Data (数据可视化)
+ * ========================================================================== */
+
+const CATEGORICAL_SWATCHES = [
+  { step: 1, token: "--tone-chart-1", group: "neutral" as const },
+  { step: 2, token: "--tone-chart-2", group: "neutral" as const },
+  { step: 3, token: "--tone-chart-3", group: "neutral" as const },
+  { step: 4, token: "--tone-chart-4", group: "ink" as const },
+  { step: 5, token: "--tone-chart-5", group: "ink" as const },
+  { step: 6, token: "--tone-chart-6", group: "ink" as const },
+  { step: 7, token: "--tone-chart-7", group: "ink" as const },
+  { step: 8, token: "--tone-chart-8", group: "ink" as const },
+] as const;
+
+const SEQUENTIAL_SWATCHES = [1, 2, 3, 4, 5] as const;
+
+const CHART_MONTHS = [
+  { id: "m1", zh: "1月", en: "Jan", current: 54, baseline: 44, secondary: 36 },
+  { id: "m2", zh: "2月", en: "Feb", current: 72, baseline: 51, secondary: 45 },
+  { id: "m3", zh: "3月", en: "Mar", current: 68, baseline: 49, secondary: 52 },
+  { id: "m4", zh: "4月", en: "Apr", current: 94, baseline: 58, secondary: 61 },
+  { id: "m5", zh: "5月", en: "May", current: 102, baseline: 63, secondary: 59 },
+  { id: "m6", zh: "6月", en: "Jun", current: 114, baseline: 67, secondary: 74 },
+] as const;
+
+const HEATMAP_WEEKS: ReadonlyArray<ReadonlyArray<1 | 2 | 3 | 4 | 5>> = [
+  [1, 2, 3, 2, 4, 3, 1],
+  [2, 3, 4, 5, 4, 2, 1],
+  [1, 2, 2, 3, 4, 3, 2],
+  [2, 4, 5, 4, 5, 3, 2],
+  [1, 3, 4, 3, 4, 5, 3],
+];
+
+const HEATMAP_DAYS_ZH = ["一", "二", "三", "四", "五", "六", "日"] as const;
+const HEATMAP_DAYS_EN = ["M", "T", "W", "T", "F", "S", "S"] as const;
+
+const DIVERGING_METRICS = [
+  { id: "retention", zh: "30 日留存", en: "30d Retention", delta: 14.2 },
+  { id: "conversion", zh: "工作区激活", en: "Activation", delta: 8.6 },
+  { id: "latency", zh: "P95 延迟", en: "P95 Latency", delta: -6.4 },
+  { id: "errors", zh: "回归报错", en: "Error Rate", delta: -11.5 },
+] as const;
+
+function chartX(idx: number): number {
+  return 36 + idx * 66;
+}
+
+function chartY(val: number): number {
+  return 136 - (val / 120) * 112;
+}
+
+function buildChartPolyline(key: "current" | "baseline" | "secondary"): string {
+  return CHART_MONTHS.map((pt, i) => `${i === 0 ? "M" : "L"} ${chartX(i)} ${chartY(pt[key])}`).join(
+    " "
+  );
+}
+
+function ChartingTopic({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [dualEncoded, setDualEncoded] = React.useState(true);
+  const [activeMonthIdx, setActiveMonthIdx] = React.useState<number>(5);
+  const [hoveredCell, setHoveredCell] = React.useState<{
+    week: number;
+    day: number;
+    level: number;
+  } | null>(null);
+  const { copiedKey, copy } = useCopyToken();
+
+  const activePoint = CHART_MONTHS[activeMonthIdx] ?? CHART_MONTHS[5];
+
+  const tokens: readonly SystemTokenItem[] = [
+    {
+      token: "--tone-chart-1..3",
+      value: "3 Warm Neutrals",
+      note: isZh ? "基准与背景序列优先用暖灰" : "Warm neutrals for baselines",
+      swatch: "var(--tone-chart-2)",
+    },
+    {
+      token: "--tone-chart-4..8",
+      value: "5 Flexoki Inks",
+      note: isZh ? "橙 / 青 / 赭 / 紫 / 蓝油墨" : "Orange, Cyan, Yellow, Purple, Blue",
+      swatch: "var(--tone-chart-4)",
+    },
+    {
+      token: "--tone-chart-seq-1..5",
+      value: "5-Step Sequential",
+      note: isZh ? "热力矩阵与密度梯度" : "Heatmap & density progression",
+      swatch: "var(--tone-chart-seq-4)",
+    },
+    {
+      token: "--tone-chart-div-pos / neg",
+      value: "Teal / Crimson",
+      note: isZh ? "发散涨跌配 +/- 符号双编码" : "Diverging deltas with +/- signs",
+      swatch: "var(--tone-chart-div-pos)",
+    },
+    {
+      token: "--tone-border-subtle",
+      value: "1px Gridline",
+      note: isZh ? "极淡横向网格线，去图表垃圾" : "Faint horizontal gridlines only",
+      swatch: "var(--tone-border-subtle)",
+    },
+  ];
+
+  return (
+    <div className="min-w-0 space-y-5">
+      <SystemControlBar>
+        <div className="flex flex-wrap items-center gap-3">
+          <ToneSwitch
+            checked={dualEncoded}
+            onCheckedChange={setDualEncoded}
+            tone="accent"
+            label={isZh ? "双编码" : "Dual encoding"}
+          />
+          <ToneBadge variant="soft" tone={dualEncoded ? "success" : "warning"}>
+            {dualEncoded ? (isZh ? "线型 + 符号" : "Line + sign") : isZh ? "仅色彩" : "Color only"}
+          </ToneBadge>
+        </div>
+      </SystemControlBar>
+
+      <SystemStageFrame
+        actions={
+          <span className="tone-tabular font-mono text-[11px] text-[var(--tone-ink-muted)]">
+            {isZh ? activePoint.zh : activePoint.en} ·{" "}
+            <strong className="font-semibold text-[var(--tone-ink)]">{activePoint.current}k</strong>
+          </span>
+        }
+      >
+        <div className="space-y-5">
+          {/* Top: Categorical Multi-Series Trend + Interactive Swatch Strip */}
+          <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="text-[13.5px] font-semibold text-[var(--tone-ink)]">
+                  {isZh ? "活跃组件采用趋势" : "Active adoption"}
+                </div>
+                <div className="tone-tabular mt-0.5 flex flex-wrap items-center gap-3 text-[11.5px] text-[var(--tone-ink-muted)]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-0.5 w-4 rounded-full bg-[var(--tone-chart-4)]" />
+                    <span>{isZh ? "本期发布" : "Current"}</span>
+                    <span className="font-mono font-medium text-[var(--tone-ink)]">
+                      {activePoint.current}k
+                    </span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span
+                      className={[
+                        "h-0.5 w-4 border-t-[1.5px] border-[var(--tone-chart-5)]",
+                        dualEncoded ? "border-dotted" : "border-solid",
+                      ].join(" ")}
+                    />
+                    <span>{isZh ? "移动端" : "Native"}</span>
+                    <span className="font-mono font-medium text-[var(--tone-ink)]">
+                      {activePoint.secondary}k
+                    </span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span
+                      className={[
+                        "h-0.5 w-4 border-t-[1.5px] border-[var(--tone-chart-2)]",
+                        dualEncoded ? "border-dashed" : "border-solid",
+                      ].join(" ")}
+                    />
+                    <span>{isZh ? "对比基线" : "Baseline"}</span>
+                    <span className="font-mono font-medium text-[var(--tone-ink)]">
+                      {activePoint.baseline}k
+                    </span>
+                  </span>
+                </div>
+              </div>
+              <ToneBadge variant="soft" tone="success" className="tone-tabular font-mono">
+                {dualEncoded ? "+14.2% ▲" : "14.2%"}
+              </ToneBadge>
+            </div>
+
+            <div className="overflow-x-auto">
+              <svg
+                viewBox="0 0 400 162"
+                className="h-44 w-full min-w-[300px]"
+                role="img"
+                aria-label={isZh ? "三序列趋势对比图" : "Three-series trend chart"}
+              >
+                {/* Minimal horizontal gridlines */}
+                {[0, 40, 80, 120].map((tick) => {
+                  const y = chartY(tick);
+                  return (
+                    <g key={tick}>
+                      <line
+                        x1={28}
+                        y1={y}
+                        x2={384}
+                        y2={y}
+                        stroke={tick === 0 ? "var(--tone-border)" : "var(--tone-border-subtle)"}
+                        strokeWidth={1}
+                      />
+                      <text
+                        x={22}
+                        y={y + 3.5}
+                        textAnchor="end"
+                        fill="var(--tone-ink-faint)"
+                        fontSize={10}
+                        className="tone-tabular font-mono"
+                      >
+                        {tick}
+                      </text>
+                    </g>
+                  );
+                })}
+
+                {/* Active vertical crosshair */}
+                <line
+                  x1={chartX(activeMonthIdx)}
+                  y1={20}
+                  x2={chartX(activeMonthIdx)}
+                  y2={136}
+                  stroke="var(--tone-border-strong)"
+                  strokeWidth={1}
+                  strokeDasharray="2 3"
+                />
+
+                {/* Baseline series: warm neutral */}
+                <path
+                  d={buildChartPolyline("baseline")}
+                  fill="none"
+                  stroke="var(--tone-chart-2)"
+                  strokeWidth={1.6}
+                  strokeDasharray={dualEncoded ? "5 3.5" : undefined}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+
+                {/* Secondary series: Flexoki Cyan */}
+                <path
+                  d={buildChartPolyline("secondary")}
+                  fill="none"
+                  stroke="var(--tone-chart-5)"
+                  strokeWidth={1.75}
+                  strokeDasharray={dualEncoded ? "2 3.5" : undefined}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+
+                {/* Primary series: Flexoki Orange */}
+                <path
+                  d={buildChartPolyline("current")}
+                  fill="none"
+                  stroke="var(--tone-chart-4)"
+                  strokeWidth={2.2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+
+                {/* Interactive Points + Distinct Dual-Encoded Markers */}
+                {CHART_MONTHS.map((pt, idx) => {
+                  const cx = chartX(idx);
+                  const isActive = idx === activeMonthIdx;
+                  const cyCur = chartY(pt.current);
+                  const cySec = chartY(pt.secondary);
+                  const cyBase = chartY(pt.baseline);
+                  return (
+                    <g
+                      key={pt.id}
+                      onMouseEnter={() => setActiveMonthIdx(idx)}
+                      onClick={() => setActiveMonthIdx(idx)}
+                      className="cursor-pointer"
+                    >
+                      <rect x={cx - 26} y={16} width={52} height={138} fill="transparent" />
+
+                      {/* Baseline diamond marker (when dual-encoded) */}
+                      {dualEncoded && (
+                        <polygon
+                          points={`${cx},${cyBase - 3.5} ${cx + 3.5},${cyBase} ${cx},${cyBase + 3.5} ${cx - 3.5},${cyBase}`}
+                          fill="var(--tone-bg)"
+                          stroke="var(--tone-chart-2)"
+                          strokeWidth={1.5}
+                        />
+                      )}
+
+                      {/* Secondary square marker (when dual-encoded) */}
+                      {dualEncoded && (
+                        <rect
+                          x={cx - 3}
+                          y={cySec - 3}
+                          width={6}
+                          height={6}
+                          rx={1}
+                          fill="var(--tone-bg)"
+                          stroke="var(--tone-chart-5)"
+                          strokeWidth={1.5}
+                        />
+                      )}
+
+                      {/* Primary circle marker */}
+                      {(dualEncoded || isActive) && (
+                        <circle
+                          cx={cx}
+                          cy={cyCur}
+                          r={isActive ? 4.2 : 3.2}
+                          fill={isActive ? "var(--tone-chart-4)" : "var(--tone-bg)"}
+                          stroke="var(--tone-chart-4)"
+                          strokeWidth={1.8}
+                        />
+                      )}
+
+                      <text
+                        x={cx}
+                        y={154}
+                        textAnchor="middle"
+                        fill={isActive ? "var(--tone-ink)" : "var(--tone-ink-faint)"}
+                        fontSize={10.5}
+                        fontWeight={isActive ? 600 : 400}
+                        className="tone-tabular font-mono"
+                      >
+                        {isZh ? pt.zh : pt.en}
+                      </text>
+                    </g>
+                  );
+                })}
+              </svg>
+            </div>
+
+            {/* 8-Step Categorical Click-to-Copy Swatch Bar */}
+            <div className="mt-3 border-t border-[var(--tone-border-subtle)] pt-3">
+              <div className="mb-2 text-[11px] text-[var(--tone-ink-muted)]">
+                {isZh ? "分类色板" : "Categorical"}
+              </div>
+              <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-8">
+                {CATEGORICAL_SWATCHES.map((sw) => {
+                  const copied = copiedKey === sw.token;
+                  return (
+                    <button
+                      key={sw.token}
+                      type="button"
+                      onClick={() => copy(sw.token, `var(${sw.token})`)}
+                      className="tone-focus group min-w-0 cursor-pointer space-y-1 text-center"
+                    >
+                      <div
+                        style={{ backgroundColor: `var(${sw.token})` }}
+                        className="h-6 w-full rounded-[var(--tone-radius-sm)] ring-1 ring-[var(--tone-border-strong)] transition-transform duration-[var(--tone-dur-micro)] ring-inset group-hover:-translate-y-0.5"
+                      />
+                      <span className="tone-tabular block truncate font-mono text-[10px] text-[var(--tone-ink-muted)]">
+                        {copied ? "✓" : `c-${sw.step}`}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Grid: 5-Step Sequential Heatmap + 3-Step Diverging Delta Bars */}
+          <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12">
+            {/* Sequential Heatmap */}
+            <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] lg:col-span-6">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[13px] font-semibold text-[var(--tone-ink)]">
+                  {isZh ? "每周活跃度" : "Weekly activity"}
+                </span>
+                {hoveredCell ? (
+                  <span className="tone-tabular font-mono text-[11px] text-[var(--tone-ink-muted)]">
+                    {`${isZh ? "第" : "W"}${hoveredCell.week + 1}${isZh ? "周" : ""} · ${hoveredCell.level}/5`}
+                  </span>
+                ) : null}
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="grid grid-cols-7 gap-1.5 text-center font-mono text-[10px] text-[var(--tone-ink-faint)]">
+                  {(isZh ? HEATMAP_DAYS_ZH : HEATMAP_DAYS_EN).map((d, i) => (
+                    <span key={`${d}-${i}`}>{d}</span>
+                  ))}
+                </div>
+                <div className="space-y-1.5">
+                  {HEATMAP_WEEKS.map((week, wIdx) => (
+                    <div key={wIdx} className="grid grid-cols-7 gap-1.5">
+                      {week.map((level, dIdx) => (
+                        <button
+                          key={`${wIdx}-${dIdx}`}
+                          type="button"
+                          onMouseEnter={() => setHoveredCell({ week: wIdx, day: dIdx, level })}
+                          onFocus={() => setHoveredCell({ week: wIdx, day: dIdx, level })}
+                          onClick={() => copy(`seq-${level}`, `var(--tone-chart-seq-${level})`)}
+                          style={{ backgroundColor: `var(--tone-chart-seq-${level})` }}
+                          className="tone-focus flex h-7 w-full cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] ring-1 ring-[var(--tone-border-subtle)] transition-transform duration-[var(--tone-dur-micro)] ring-inset hover:scale-[1.04]"
+                          aria-label={`Week ${wIdx + 1} Day ${dIdx + 1} Level ${level}`}
+                        >
+                          {dualEncoded && (
+                            <span
+                              className={[
+                                "tone-tabular font-mono text-[9.5px] font-medium",
+                                level >= 4
+                                  ? "text-[var(--tone-ink-on-accent)]"
+                                  : "text-[var(--tone-ink)]",
+                              ].join(" ")}
+                            >
+                              {level}
+                            </span>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] pt-2.5">
+                <span className="font-mono text-[10.5px] text-[var(--tone-ink-faint)]">
+                  {isZh ? "低" : "Low"}
+                </span>
+                <div className="flex items-center gap-1">
+                  {SEQUENTIAL_SWATCHES.map((step) => (
+                    <button
+                      key={step}
+                      type="button"
+                      onClick={() => copy(`seq-leg-${step}`, `var(--tone-chart-seq-${step})`)}
+                      style={{ backgroundColor: `var(--tone-chart-seq-${step})` }}
+                      className="tone-focus h-3.5 w-6 cursor-pointer rounded-[3px] ring-1 ring-[var(--tone-border-strong)] ring-inset"
+                      title={`--tone-chart-seq-${step}`}
+                    />
+                  ))}
+                </div>
+                <span className="font-mono text-[10.5px] text-[var(--tone-ink-faint)]">
+                  {isZh ? "高" : "High"}
+                </span>
+              </div>
+            </div>
+
+            {/* Diverging Delta Bars */}
+            <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] lg:col-span-6">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[13px] font-semibold text-[var(--tone-ink)]">
+                  {isZh ? "核心指标变化" : "Key metric changes"}
+                </span>
+              </div>
+
+              <div className="space-y-3">
+                {DIVERGING_METRICS.map((m) => {
+                  const isPos = m.delta >= 0;
+                  const widthPct = Math.min(100, (Math.abs(m.delta) / 16) * 100);
+                  const formatted = dualEncoded
+                    ? `${formatToneNumber(m.delta, { locale, decimals: 1, signDisplay: "always" })}%`
+                    : `${formatToneNumber(Math.abs(m.delta), { locale, decimals: 1 })}%`;
+
+                  return (
+                    <div key={m.id} className="space-y-1">
+                      <div className="flex items-center justify-between gap-2 text-[12px]">
+                        <span className="truncate font-medium text-[var(--tone-ink-secondary)]">
+                          {isZh ? m.zh : m.en}
+                        </span>
+                        <span
+                          className={[
+                            "tone-tabular inline-flex shrink-0 items-center gap-1 font-mono text-[11.5px] font-semibold",
+                            isPos
+                              ? "text-[var(--tone-success-ink)]"
+                              : "text-[var(--tone-danger-ink)]",
+                          ].join(" ")}
+                        >
+                          {dualEncoded &&
+                            (isPos ? (
+                              <ArrowUpRight
+                                size={12}
+                                strokeWidth={TONE_ICON_STROKE}
+                                absoluteStrokeWidth
+                              />
+                            ) : (
+                              <ArrowDownRight
+                                size={12}
+                                strokeWidth={TONE_ICON_STROKE}
+                                absoluteStrokeWidth
+                              />
+                            ))}
+                          <span>{formatted}</span>
+                        </span>
+                      </div>
+
+                      <div className="relative grid h-5 grid-cols-2 items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1">
+                        {/* Zero axis hairline */}
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-y-0 left-1/2 w-px bg-[var(--tone-border-strong)]"
+                        />
+                        {/* Negative left half */}
+                        <div className="flex justify-end pr-0.5">
+                          {!isPos && (
+                            <div
+                              style={{
+                                width: `${widthPct}%`,
+                                backgroundColor: "var(--tone-chart-div-neg)",
+                                backgroundImage: dualEncoded
+                                  ? "repeating-linear-gradient(-45deg, transparent 0 4px, rgba(255,255,255,0.22) 4px 6px)"
+                                  : undefined,
+                              }}
+                              className="h-3 rounded-l-[3px] transition-[width] duration-[var(--tone-dur-normal)]"
+                            />
+                          )}
+                        </div>
+                        {/* Positive right half */}
+                        <div className="flex justify-start pl-0.5">
+                          {isPos && (
+                            <div
+                              style={{
+                                width: `${widthPct}%`,
+                                backgroundColor: "var(--tone-chart-div-pos)",
+                              }}
+                              className="h-3 rounded-r-[3px] transition-[width] duration-[var(--tone-dur-normal)]"
+                            />
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] pt-2.5 text-[11px] text-[var(--tone-ink-muted)]">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-[2px] bg-[var(--tone-chart-div-neg)]" />
+                  <span>{isZh ? "下降" : "Down"}</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-[2px] bg-[var(--tone-chart-div-pos)]" />
+                  <span>{isZh ? "上升" : "Up"}</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </SystemStageFrame>
+
+      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+    </div>
+  );
+}
+
+/* ==========================================================================
+ * 24 · Entering Data & Forms (数据输入与表单)
+ * ========================================================================== */
+
+function validateWorkEmail(value: string, isZh: boolean): string | null {
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return isZh
+      ? "请输入工作邮箱 — 用于接收团队邀请，例如 alex@studio.dev"
+      : "Work email required — used for team invites, e.g. alex@studio.dev";
+  }
+  if (!trimmed.includes("@")) {
+    return isZh
+      ? "缺少 @ 符号 — 请输入完整邮箱地址，例如 alex@studio.dev"
+      : "Missing @ symbol — enter a full email such as alex@studio.dev";
+  }
+  const parts = trimmed.split("@");
+  const domain = parts[1] ?? "";
+  if (!parts[0] || !domain.includes(".") || domain.endsWith(".")) {
+    return isZh
+      ? "域名格式不完整 — 补全有效后缀（如 .com / .dev）即可通过"
+      : "Incomplete domain — add a valid domain suffix such as .com or .dev";
+  }
+  return null;
+}
+
+function validateSlug(value: string, isZh: boolean): string | null {
+  const trimmed = value.trim();
+  if (trimmed.length < 3) {
+    return isZh
+      ? "标识过短 — 至少输入 3 个字符（如 tone-core）"
+      : "Slug too short — enter at least 3 characters (e.g. tone-core)";
+  }
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(trimmed)) {
+    return isZh
+      ? "含非法字符 — 仅支持小写字母、数字与单个连字符，请改为如 tone-studio"
+      : "Invalid characters — use lowercase letters, digits, and hyphens (e.g. tone-studio)";
+  }
+  return null;
+}
+
+function EnteringDataTopic({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [markerStyle, setMarkerStyle] = React.useState<"optional" | "asterisk">("optional");
+  const [email, setEmail] = React.useState("");
+  const [slugVal, setSlugVal] = React.useState("");
+  const [role, setRole] = React.useState("design");
+  const [note, setNote] = React.useState("");
+
+  const [emailTouched, setEmailTouched] = React.useState(false);
+  const [slugTouched, setSlugTouched] = React.useState(false);
+  const [emailWasInvalid, setEmailWasInvalid] = React.useState(false);
+  const [slugWasInvalid, setSlugWasInvalid] = React.useState(false);
+  const [submitted, setSubmitted] = React.useState<{
+    email: string;
+    slug: string;
+    role: string;
+  } | null>(null);
+
+  const rawEmailErr = validateWorkEmail(email, isZh);
+  const rawSlugErr = validateSlug(slugVal, isZh);
+
+  // Reward Early, Punish Late: only show errors after blur/submit; clear live onChange once valid.
+  const emailError = emailTouched ? rawEmailErr : null;
+  const slugError = slugTouched ? rawSlugErr : null;
+
+  const emailRecovered = emailTouched && emailWasInvalid && !rawEmailErr;
+  const slugRecovered = slugTouched && slugWasInvalid && !rawSlugErr;
+
+  const handleReset = () => {
+    setEmail("");
+    setSlugVal("");
+    setRole("design");
+    setNote("");
+    setEmailTouched(false);
+    setSlugTouched(false);
+    setEmailWasInvalid(false);
+    setSlugWasInvalid(false);
+    setSubmitted(null);
+  };
+
+  const handleFillInvalid = () => {
+    setEmail("alex@");
+    setSlugVal("Tone Studio!");
+    setEmailTouched(true);
+    setSlugTouched(true);
+    setEmailWasInvalid(true);
+    setSlugWasInvalid(true);
+    setSubmitted(null);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setEmailTouched(true);
+    setSlugTouched(true);
+    if (rawEmailErr) setEmailWasInvalid(true);
+    if (rawSlugErr) setSlugWasInvalid(true);
+    if (rawEmailErr || rawSlugErr) {
+      setSubmitted(null);
+      return;
+    }
+    setSubmitted({ email: email.trim(), slug: slugVal.trim(), role });
+  };
+
+  const tokens: readonly SystemTokenItem[] = [
+    {
+      token: "--tone-danger",
+      value: "Flexoki Red",
+      note: isZh ? "失焦或提交后才呈现的错误边框" : "Error border revealed onBlur/onSubmit",
+      swatch: "var(--tone-danger)",
+    },
+    {
+      token: "--tone-success-ink",
+      value: "Flexoki Teal",
+      note: isZh ? "修正合法瞬间给予即时正向反馈" : "Immediate confirmation once valid",
+      swatch: "var(--tone-success-ink)",
+    },
+    {
+      token: "--tone-input-trough",
+      value: "Inset Surface",
+      note: isZh ? "输入框凹槽区分可编辑区域" : "Subtle trough for editable inputs",
+      swatch: "var(--tone-bg-surface)",
+    },
+    {
+      token: "--tone-control-h",
+      value: "36px (default)",
+      note: isZh ? "输入框与下拉、按钮严格同高" : "Unified height across form controls",
+    },
+  ];
+
+  return (
+    <div className="min-w-0 space-y-5">
+      <SystemControlBar>
+        <div className="flex flex-wrap items-center gap-2">
+          <ToneSegmentedControl
+            size="sm"
+            surface="default"
+            value={markerStyle}
+            onChange={setMarkerStyle}
+            options={[
+              {
+                value: "optional",
+                label: isZh ? "只标选填项" : "Mark optional",
+              },
+              {
+                value: "asterisk",
+                label: isZh ? "必填加红星" : "Asterisk on all",
+              },
+            ]}
+          />
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <ToneButton variant="outline" size="xs" onClick={handleFillInvalid}>
+            {isZh ? "填入无效样本" : "Fill Invalid"}
+          </ToneButton>
+          <ToneButton variant="ghost" size="xs" onClick={handleReset}>
+            <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            <span>{isZh ? "重置" : "Reset"}</span>
+          </ToneButton>
+        </div>
+      </SystemControlBar>
+
+      <SystemStageFrame>
+        <form onSubmit={handleSubmit} noValidate className="mx-auto max-w-xl space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <ToneField
+              name="work-email"
+              label={
+                <span className="inline-flex items-center gap-1.5">
+                  <span>{isZh ? "工作邮箱" : "Work email"}</span>
+                  {emailRecovered && (
+                    <span className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[var(--tone-success-ink)]">
+                      <Check size={11} strokeWidth={2} absoluteStrokeWidth />
+                      {isZh ? "已修正" : "Fixed"}
+                    </span>
+                  )}
+                </span>
+              }
+              required={markerStyle === "asterisk"}
+              error={emailError}
+            >
+              <ToneInput
+                type="email"
+                value={email}
+                locale={locale}
+                placeholder="alex@studio.dev"
+                error={Boolean(emailError)}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setEmail(next);
+                  setSubmitted(null);
+                  if (emailTouched && validateWorkEmail(next, isZh)) {
+                    setEmailWasInvalid(true);
+                  }
+                }}
+                onBlur={() => {
+                  if (email.length > 0 || emailTouched) {
+                    setEmailTouched(true);
+                    if (validateWorkEmail(email, isZh)) setEmailWasInvalid(true);
+                  }
+                }}
+              />
+            </ToneField>
+
+            <ToneField
+              name="workspace-slug"
+              label={
+                <span className="inline-flex items-center gap-1.5">
+                  <span>{isZh ? "工作区标识" : "Workspace slug"}</span>
+                  {slugRecovered && (
+                    <span className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[var(--tone-success-ink)]">
+                      <Check size={11} strokeWidth={2} absoluteStrokeWidth />
+                      {isZh ? "已修正" : "Fixed"}
+                    </span>
+                  )}
+                </span>
+              }
+              required={markerStyle === "asterisk"}
+              hint={
+                !slugError
+                  ? isZh
+                    ? "小写字母、数字与连字符"
+                    : "Lowercase letters, digits, hyphens"
+                  : undefined
+              }
+              error={slugError}
+            >
+              <ToneInput
+                value={slugVal}
+                locale={locale}
+                placeholder="tone-studio"
+                error={Boolean(slugError)}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setSlugVal(next);
+                  setSubmitted(null);
+                  if (slugTouched && validateSlug(next, isZh)) {
+                    setSlugWasInvalid(true);
+                  }
+                }}
+                onBlur={() => {
+                  if (slugVal.length > 0 || slugTouched) {
+                    setSlugTouched(true);
+                    if (validateSlug(slugVal, isZh)) setSlugWasInvalid(true);
+                  }
+                }}
+              />
+            </ToneField>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <ToneField
+              name="team-role"
+              label={isZh ? "团队职能" : "Team role"}
+              required={markerStyle === "asterisk"}
+            >
+              <ToneSelect
+                value={role}
+                onValueChange={(val) => {
+                  setRole(val);
+                  setSubmitted(null);
+                }}
+                locale={locale}
+                options={[
+                  { value: "design", label: isZh ? "设计系统" : "Design Systems" },
+                  { value: "eng", label: isZh ? "前端工程" : "Frontend Engineering" },
+                  { value: "product", label: isZh ? "产品规划" : "Product Management" },
+                ]}
+              />
+            </ToneField>
+
+            <ToneField
+              name="billing-note"
+              label={isZh ? "账单备注" : "Billing note"}
+              optionalLabel={markerStyle === "optional" ? (isZh ? "选填" : "Optional") : undefined}
+            >
+              <ToneInput
+                value={note}
+                locale={locale}
+                placeholder={isZh ? "例如：成本中心 #204" : "e.g. Cost center #204"}
+                onChange={(e) => setNote(e.target.value)}
+              />
+            </ToneField>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[var(--tone-border-subtle)] pt-4">
+            <ToneButton type="submit" variant="primary" size="sm">
+              {isZh ? "创建工作区" : "Create workspace"}
+            </ToneButton>
+          </div>
+
+          {submitted && (
+            <div className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-md)] border border-[var(--tone-success-border)] bg-[var(--tone-success-soft)] px-3.5 py-2.5 text-[12.5px] text-[var(--tone-success-ink)]">
+              <span className="inline-flex min-w-0 items-center gap-2">
+                <CheckCircle2
+                  size={15}
+                  strokeWidth={TONE_ICON_STROKE}
+                  absoluteStrokeWidth
+                  className="shrink-0"
+                />
+                <span className="truncate font-mono text-[12px]">
+                  {submitted.slug} · {submitted.email}
+                </span>
+              </span>
+              <ToneBadge variant="soft" tone="success">
+                {isZh ? "已创建" : "Created"}
+              </ToneBadge>
+            </div>
+          )}
+        </form>
+      </SystemStageFrame>
+
+      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+    </div>
+  );
+}
+
+/* ==========================================================================
+ * 25 · Feedback & Alerts (反馈与通知)
+ * ========================================================================== */
+
+type FeedbackTierId = "inline" | "banner" | "toast" | "inbox";
+
+function createInitialNotifications(isZh: boolean): ToneNotificationItem[] {
+  return [
+    {
+      id: "n-1",
+      title: isZh ? "林溪 在「组件库」里提到了你" : "Lin mentioned you in Components",
+      body: isZh
+        ? "暗色模式下的边线对比度已经调好，麻烦确认一下。"
+        : "The dark-mode border contrast is fixed — please take a look.",
+      category: "mention",
+      timestamp: isZh ? "2 分钟前" : "2m ago",
+      read: false,
+      actor: isZh ? "林溪" : "Lin",
+    },
+    {
+      id: "n-2",
+      title: isZh ? "等你确认：同步到 Figma" : "Waiting on you: sync to Figma",
+      body: isZh
+        ? "最新改动已打包完成，确认后会同步到团队库。"
+        : "Latest changes are ready to sync.",
+      category: "approval",
+      timestamp: isZh ? "18 分钟前" : "18m ago",
+      read: false,
+      actor: "CI",
+    },
+    {
+      id: "n-3",
+      title: isZh ? "v12.0 已通过全部检查" : "v12.0 passed every check",
+      body: isZh
+        ? "81 个组件在亮色与暗色下都已验收。"
+        : "All 81 components verified in light and dark.",
+      category: "system",
+      timestamp: isZh ? "1 小时前" : "1h ago",
+      read: true,
+      actor: "Tone",
+    },
+  ];
+}
+
+function FeedbackStageInner({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const { toast } = useToneToast();
+  const [activeTier, setActiveTier] = React.useState<FeedbackTierId>("inline");
+  const [inlineErrorActive, setInlineErrorActive] = React.useState(true);
+  const [bannerVisible, setBannerVisible] = React.useState(true);
+  const [bannerKey, setBannerKey] = React.useState(1);
+  const [undoCount, setUndoCount] = React.useState(0);
+  const [quietHours, setQuietHours] = React.useState(false);
+  const [notifications, setNotifications] = React.useState<ToneNotificationItem[]>(() =>
+    createInitialNotifications(isZh)
+  );
+
+  React.useEffect(() => {
+    setNotifications(createInitialNotifications(isZh));
+  }, [isZh]);
+
+  const unreadCount = notifications.filter((n) => !n.read).length;
+
+  const triggerToastWithUndo = () => {
+    setActiveTier("toast");
+    toast({
+      title: isZh ? "已归档 1 份草稿" : "Archived 1 draft",
+      description: isZh ? "几秒后才消失，期间可以撤销" : "Stays long enough to undo",
+      tone: "success",
+      duration: 4500,
+      action: {
+        label: isZh ? "撤销" : "Undo",
+        onClick: () => {
+          setUndoCount((c) => c + 1);
+        },
+      },
+    });
+  };
+
+  const triggerBanner = () => {
+    setActiveTier("banner");
+    setBannerVisible(true);
+    setBannerKey((k) => k + 1);
+  };
+
+  const triggerInline = () => {
+    setActiveTier("inline");
+    setInlineErrorActive((v) => !v);
+  };
+
+  const pushUnreadNotification = () => {
+    setActiveTier("inbox");
+    setNotifications((prev) => [
+      {
+        id: `n-${Date.now()}`,
+        title: isZh ? "新评论：视觉规范评审" : "New comment: Visual spec review",
+        body: isZh
+          ? "第三版封面已经上传，方便的时候看一下。"
+          : "The third cover draft is uploaded — have a look when you can.",
+        category: "update",
+        timestamp: isZh ? "刚刚" : "Just now",
+        read: false,
+        actor: isZh ? "陈舟" : "Chen",
+      },
+      ...prev,
+    ]);
+  };
+
+  const scopeRows = [
+    {
+      id: "inline" as const,
+      tier: isZh ? "就地提示" : "Inline",
+      scope: isZh ? "字段或卡片旁" : "Next to a field",
+      urgency: isZh ? "直到改好" : "Until fixed",
+      rule: isZh ? "紧贴出错的输入框" : "Points at the input",
+    },
+    {
+      id: "banner" as const,
+      tier: isZh ? "页顶提醒" : "Page banner",
+      scope: isZh ? "整个页面" : "Whole page",
+      urgency: isZh ? "常驻，可手动关闭" : "Stays until dismissed",
+      rule: isZh ? "空间、离线、维护状态" : "Quota, offline, maintenance",
+    },
+    {
+      id: "toast" as const,
+      tier: isZh ? "轻提示" : "Toast",
+      scope: isZh ? "操作结果" : "Action result",
+      urgency: isZh ? "几秒后自动消失" : "Fades in seconds",
+      rule: isZh ? "成功确认与撤销" : "Confirmations and undo",
+    },
+    {
+      id: "inbox" as const,
+      tier: isZh ? "通知中心" : "Inbox",
+      scope: isZh ? "异步消息" : "Async messages",
+      urgency: isZh ? "有未读才提醒" : "Badge only when unread",
+      rule: isZh ? "提及、审批、构建结果" : "Mentions, approvals, builds",
+    },
+  ];
+
+  return (
+    <div className="min-w-0 space-y-5">
+      <SystemControlBar>
+        <div className="flex flex-wrap items-center gap-2">
+          <ToneButton
+            size="xs"
+            variant={activeTier === "inline" ? "primary" : "outline"}
+            onClick={triggerInline}
+          >
+            <AlertCircle size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            <span>{isZh ? "就地报错" : "Inline error"}</span>
+          </ToneButton>
+          <ToneButton
+            size="xs"
+            variant={activeTier === "banner" ? "primary" : "outline"}
+            onClick={triggerBanner}
+          >
+            <span>{isZh ? "页顶提醒" : "Page banner"}</span>
+          </ToneButton>
+          <ToneButton
+            size="xs"
+            variant={activeTier === "toast" ? "primary" : "outline"}
+            onClick={triggerToastWithUndo}
+          >
+            <span>{isZh ? "轻提示 + 撤销" : "Toast with undo"}</span>
+          </ToneButton>
+          <ToneButton
+            size="xs"
+            variant={activeTier === "inbox" ? "primary" : "outline"}
+            onClick={pushUnreadNotification}
+          >
+            <Bell size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            <span>{isZh ? "未读通知" : "Inbox item"}</span>
+          </ToneButton>
+        </div>
+        {undoCount > 0 && (
+          <ToneBadge variant="soft" tone="success" className="tone-tabular">
+            {isZh ? `已撤销 ${undoCount} 次` : `Undone ×${undoCount}`}
+          </ToneBadge>
+        )}
+      </SystemControlBar>
+
+      <SystemStageFrame
+        actions={
+          <div className="flex items-center gap-2">
+            <ToneBadge
+              variant="soft"
+              tone={unreadCount > 0 ? "accent" : "neutral"}
+              className="tone-tabular"
+            >
+              {isZh ? `未读 ${unreadCount}` : `${unreadCount} unread`}
+            </ToneBadge>
+            <ToneNotificationCenter
+              items={notifications}
+              locale={locale}
+              align="end"
+              quietHours={quietHours}
+              onQuietHoursChange={setQuietHours}
+              onMarkRead={(id) =>
+                setNotifications((prev) =>
+                  prev.map((item) => (item.id === id ? { ...item, read: true } : item))
+                )
+              }
+              onMarkAllRead={() =>
+                setNotifications((prev) => prev.map((item) => ({ ...item, read: true })))
+              }
+            />
+          </div>
+        }
+      >
+        <div className="space-y-4">
+          {/* Tier 2: Page-top Banner */}
+          {bannerVisible ? (
+            <ToneBanner
+              key={bannerKey}
+              tone="warning"
+              locale={locale}
+              dismissible
+              onDismiss={() => setBannerVisible(false)}
+              title={isZh ? "存储空间已用到 92%" : "Storage at 92%"}
+              action={
+                <ToneButton
+                  size="xs"
+                  variant="outline"
+                  onClick={() => {
+                    setBannerVisible(false);
+                    toast({
+                      title: isZh ? "已清理 1.4 GB 过期产物" : "Cleared 1.4 GB stale artifacts",
+                      tone: "info",
+                    });
+                  }}
+                >
+                  {isZh ? "清理缓存" : "Clean cache"}
+                </ToneButton>
+              }
+            >
+              {isZh
+                ? "空间快满了，清理后可以继续上传。"
+                : "Almost full — clear some space to keep uploading."}
+            </ToneBanner>
+          ) : (
+            <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] border border-dashed border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2 text-[12px] text-[var(--tone-ink-muted)]">
+              <span>{isZh ? "页顶提醒已关闭" : "Banner dismissed"}</span>
+              <ToneButton size="xs" variant="ghost" onClick={triggerBanner}>
+                {isZh ? "重新显示" : "Restore"}
+              </ToneButton>
+            </div>
+          )}
+
+          {/* Tier 1: Local Inline Error + Callout */}
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
+            <div className="space-y-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] md:col-span-7">
+              <ToneField
+                name="webhook-endpoint"
+                label={isZh ? "通知回调地址" : "Notification endpoint"}
+                error={
+                  inlineErrorActive
+                    ? isZh
+                      ? "需要以 https:// 开头，否则通知无法送达"
+                      : "Must start with https:// or notifications won't be delivered"
+                    : null
+                }
+              >
+                <ToneInput
+                  readOnly
+                  value={
+                    inlineErrorActive
+                      ? "http://hooks.internal.local/v1"
+                      : "https://hooks.tonenote.dev/v1"
+                  }
+                  error={inlineErrorActive}
+                  locale={locale}
+                />
+              </ToneField>
+              <div className="flex items-center justify-end gap-2">
+                <ToneButton size="xs" variant="outline" onClick={triggerInline}>
+                  {inlineErrorActive
+                    ? isZh
+                      ? "改用 HTTPS"
+                      : "Use HTTPS"
+                    : isZh
+                      ? "制造错误"
+                      : "Force error"}
+                </ToneButton>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between gap-3 md:col-span-5">
+              <ToneCallout
+                variant={inlineErrorActive ? "warning" : "tip"}
+                locale={locale}
+                title={
+                  inlineErrorActive
+                    ? isZh
+                      ? "地址还需要修改"
+                      : "One fix needed"
+                    : isZh
+                      ? "地址已可用"
+                      : "Endpoint ready"
+                }
+              >
+                {inlineErrorActive
+                  ? isZh
+                    ? "把 http:// 换成 https:// 才能保存。"
+                    : "Switch http:// to https:// to save."
+                  : isZh
+                    ? "现在可以保存了。"
+                    : "You can save now."}
+              </ToneCallout>
+            </div>
+          </div>
+
+          {/* Scope & Urgency Matrix */}
+          <div className="overflow-x-auto rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
+            <table className="w-full min-w-[480px] border-collapse text-left text-[12px]">
+              <thead>
+                <tr className="border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]">
+                  <th className="px-3 py-2 font-medium">{isZh ? "方式" : "Type"}</th>
+                  <th className="px-3 py-2 font-medium">{isZh ? "出现位置" : "Where"}</th>
+                  <th className="px-3 py-2 font-medium">{isZh ? "停留时间" : "How long"}</th>
+                  <th className="px-3 py-2 font-medium">{isZh ? "适用场景" : "Use for"}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--tone-border-subtle)]">
+                {scopeRows.map((row) => {
+                  const selected = activeTier === row.id;
+                  return (
+                    <tr
+                      key={row.id}
+                      className={selected ? "bg-[var(--tone-bg-selected)]" : undefined}
+                    >
+                      <td className="px-3 py-2 text-[12px] font-semibold text-[var(--tone-ink)]">
+                        {row.tier}
+                      </td>
+                      <td className="px-3 py-2 text-[var(--tone-ink-secondary)]">{row.scope}</td>
+                      <td className="px-3 py-2 text-[var(--tone-ink-muted)]">{row.urgency}</td>
+                      <td className="px-3 py-2 text-[var(--tone-ink-secondary)]">{row.rule}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </SystemStageFrame>
+    </div>
+  );
+}
+
+function FeedbackTopic({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+
+  const tokens: readonly SystemTokenItem[] = [
+    {
+      token: "--tone-info / --tone-info-soft",
+      value: "Flexoki Blue",
+      note: isZh ? "中性系统通知与同步回执" : "Neutral informational banners & toasts",
+      swatch: "var(--tone-info)",
+    },
+    {
+      token: "--tone-warning / --tone-warning-soft",
+      value: "Flexoki Yellow",
+      note: isZh ? "配额预警与可恢复注意事项" : "Quota warnings & recoverable alerts",
+      swatch: "var(--tone-warning)",
+    },
+    {
+      token: "--tone-danger / --tone-danger-soft",
+      value: "Flexoki Red",
+      note: isZh ? "阻断报错（仅用于 Inline / Banner）" : "Blocking errors (Inline / Banner)",
+      swatch: "var(--tone-danger)",
+    },
+    {
+      token: "--tone-z-toast",
+      value: "70",
+      note: isZh ? "Toast 堆叠高于弹窗与弹层" : "Toast stack sits above dialogs & popovers",
+    },
+  ];
+
+  return (
+    <div className="min-w-0 space-y-5">
+      <ToneToaster position="inline">
+        <FeedbackStageInner locale={locale} />
+      </ToneToaster>
+      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+    </div>
+  );
+}
+
+/* ==========================================================================
+ * 26 · Loading Strategies (加载策略)
+ * ========================================================================== */
+
+function LoadingTopic({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+
+  // 1. Optimistic UI (<150ms)
+  const [starred, setStarred] = React.useState(false);
+  const [starCount, setStarCount] = React.useState(128);
+  const [simulateRollback, setSimulateRollback] = React.useState(false);
+  const [rollbackMsg, setRollbackMsg] = React.useState<string | null>(null);
+  const optimisticTimer = React.useRef<number | null>(null);
+
+  // 2. Width-locked button (150ms-3s)
+  const [btnLoading, setBtnLoading] = React.useState(false);
+  const [btnSavedCount, setBtnSavedCount] = React.useState(0);
+  const btnTimer = React.useRef<number | null>(null);
+
+  // 3. Isomorphic Skeleton (zero CLS)
+  const [skeletonMode, setSkeletonMode] = React.useState(false);
+  const skelTimer = React.useRef<number | null>(null);
+
+  // 4. Quantifiable progress (>3s)
+  const [progress, setProgress] = React.useState(64);
+  const [runningExport, setRunningExport] = React.useState(false);
+  const [exportCanceled, setExportCanceled] = React.useState(false);
+  const progressTimer = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (optimisticTimer.current) window.clearTimeout(optimisticTimer.current);
+      if (btnTimer.current) window.clearTimeout(btnTimer.current);
+      if (skelTimer.current) window.clearTimeout(skelTimer.current);
+      if (progressTimer.current) window.clearInterval(progressTimer.current);
+    };
+  }, []);
+
+  const handleToggleStar = () => {
+    if (optimisticTimer.current) window.clearTimeout(optimisticTimer.current);
+    setRollbackMsg(null);
+    const prevStarred = starred;
+    const prevCount = starCount;
+    const nextStarred = !prevStarred;
+    setStarred(nextStarred);
+    setStarCount(prevCount + (nextStarred ? 1 : -1));
+
+    if (simulateRollback) {
+      optimisticTimer.current = window.setTimeout(() => {
+        setStarred(prevStarred);
+        setStarCount(prevCount);
+        setRollbackMsg(
+          isZh ? "请求超时，已静默回滚原状态" : "Request failed — rolled back cleanly"
+        );
+      }, 650);
+    }
+  };
+
+  const handleWidthLockedSave = () => {
+    if (btnLoading) return;
+    setBtnLoading(true);
+    btnTimer.current = window.setTimeout(() => {
+      setBtnLoading(false);
+      setBtnSavedCount((c) => c + 1);
+    }, 1400);
+  };
+
+  const handleRefetchSkeleton = () => {
+    if (skelTimer.current) window.clearTimeout(skelTimer.current);
+    setSkeletonMode(true);
+    skelTimer.current = window.setTimeout(() => {
+      setSkeletonMode(false);
+    }, 1250);
+  };
+
+  const handleStartProgress = () => {
+    if (progressTimer.current) window.clearInterval(progressTimer.current);
+    setExportCanceled(false);
+    setProgress(8);
+    setRunningExport(true);
+    progressTimer.current = window.setInterval(() => {
+      setProgress((prev) => {
+        if (prev >= 100) {
+          if (progressTimer.current) window.clearInterval(progressTimer.current);
+          setRunningExport(false);
+          return 100;
+        }
+        return Math.min(100, prev + 11);
+      });
+    }, 260);
+  };
+
+  const handleCancelProgress = () => {
+    if (progressTimer.current) window.clearInterval(progressTimer.current);
+    setRunningExport(false);
+    setExportCanceled(true);
+    setProgress(0);
+  };
+
+  const handleRunAll = () => {
+    handleToggleStar();
+    handleWidthLockedSave();
+    handleRefetchSkeleton();
+    handleStartProgress();
+  };
+
+  const progressStage = exportCanceled
+    ? isZh
+      ? "已取消"
+      : "Canceled"
+    : progress >= 100
+      ? isZh
+        ? "导出就绪"
+        : "Bundle ready"
+      : progress >= 70
+        ? isZh
+          ? "正在校验文件完整性…"
+          : "Checking file integrity…"
+        : progress > 0
+          ? isZh
+            ? "正在整理导出文件…"
+            : "Preparing your export…"
+          : isZh
+            ? "等待启动"
+            : "Idle";
+
+  const tokens: readonly SystemTokenItem[] = [
+    {
+      token: "< 150ms",
+      value: "Optimistic UI",
+      note: isZh ? "收藏、开关、排序立即响应" : "Instant response with failure rollback",
+    },
+    {
+      token: "150ms – 3s",
+      value: "Width-Locked Loading",
+      note: isZh ? "加载中宽度锁定" : "Width locked while loading",
+    },
+    {
+      token: "Initial Fetch (~200ms)",
+      value: "Isomorphic Skeleton",
+      note: isZh ? "占位高度与真实内容一致" : "Placeholders match the real layout",
+    },
+    {
+      token: "> 3s Determinate",
+      value: "Progress / Ring",
+      note: isZh ? "百分比 + 当前步骤 + 取消" : "Percent, current step and cancel",
+    },
+  ];
+
+  return (
+    <div className="min-w-0 space-y-5">
+      <SystemControlBar>
+        <ToneButton size="xs" variant="primary" onClick={handleRunAll}>
+          <RefreshCw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+          <span>{isZh ? "一次跑完四种" : "Run all four"}</span>
+        </ToneButton>
+      </SystemControlBar>
+
+      <SystemStageFrame>
+        <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
+          {/* Tier 1: <150ms Optimistic UI */}
+          <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[13px] font-semibold text-[var(--tone-ink)]">
+                {isZh ? "乐观响应 · < 150ms" : "Optimistic · < 150ms"}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3 py-2.5">
+              <div className="min-w-0">
+                <div className="truncate text-[13px] font-medium text-[var(--tone-ink)]">
+                  tokens-v12-spec.md
+                </div>
+                <div className="text-[11.5px] text-[var(--tone-ink-muted)]">
+                  {rollbackMsg ? (
+                    <span className="text-[var(--tone-danger-ink)]">{rollbackMsg}</span>
+                  ) : starred ? (
+                    isZh ? (
+                      "已加入收藏"
+                    ) : (
+                      "Bookmarked"
+                    )
+                  ) : null}
+                </div>
+              </div>
+              <ToneButton
+                size="sm"
+                variant={starred ? "soft-accent" : "outline"}
+                onClick={handleToggleStar}
+                className="shrink-0"
+              >
+                <Bookmark
+                  size={14}
+                  strokeWidth={TONE_ICON_STROKE}
+                  absoluteStrokeWidth
+                  fill={starred ? "currentColor" : "none"}
+                />
+                <span className="tone-tabular font-mono">{starCount}</span>
+              </ToneButton>
+            </div>
+
+            <ToneSwitch
+              checked={simulateRollback}
+              onCheckedChange={setSimulateRollback}
+              label={isZh ? "失败回滚" : "Roll back"}
+            />
+          </div>
+
+          {/* Tier 2: 150ms-3s Fixed-width Button Loading */}
+          <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[13px] font-semibold text-[var(--tone-ink)]">
+                {isZh ? "按钮加载 · 150ms–3s" : "Button loading · 150ms–3s"}
+              </span>
+            </div>
+
+            <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <ToneButton
+                  variant="primary"
+                  size="sm"
+                  loading={btnLoading}
+                  onClick={handleWidthLockedSave}
+                >
+                  {isZh ? "发布变更" : "Publish update"}
+                </ToneButton>
+                <ToneButton variant="outline" size="sm">
+                  {isZh ? "旁边的按钮" : "Sibling button"}
+                </ToneButton>
+              </div>
+            </div>
+
+            {btnSavedCount > 0 ? (
+              <div className="flex items-center justify-end text-[11.5px] text-[var(--tone-ink-muted)]">
+                <span className="tone-tabular">
+                  {isZh ? `已发布 ${btnSavedCount} 次` : `Published ×${btnSavedCount}`}
+                </span>
+              </div>
+            ) : null}
+          </div>
+
+          {/* Tier 3: Isomorphic Skeleton <-> Real Card */}
+          <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[13px] font-semibold text-[var(--tone-ink)]">
+                {isZh ? "骨架屏" : "Skeleton"}
+              </span>
+            </div>
+
+            {/* Exact height-matched container */}
+            <div className="flex h-[76px] items-center justify-between gap-3 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3.5">
+              {skeletonMode ? (
+                <>
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <ToneSkeleton variant="circle" className="h-9 w-9 shrink-0" />
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <ToneSkeleton className="h-3.5 w-36" rounded="sm" />
+                      <ToneSkeleton className="h-3 w-24" rounded="sm" />
+                    </div>
+                  </div>
+                  <ToneSkeleton className="h-5 w-14 shrink-0" rounded="full" />
+                </>
+              ) : (
+                <>
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <ToneAvatar name={isZh ? "沈砚" : "Shen Yan"} size="md" status="online" />
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-[13px] font-semibold text-[var(--tone-ink)]">
+                        {isZh ? "沈砚 · 设计系统主理" : "Shen Yan · Design Lead"}
+                      </div>
+                      <div className="truncate text-[11.5px] text-[var(--tone-ink-muted)]">
+                        {isZh ? "更新了 14 阶暖灰色" : "Updated the 14-step sand ramp"}
+                      </div>
+                    </div>
+                  </div>
+                  <ToneBadge variant="soft" tone="success" className="shrink-0">
+                    {isZh ? "已同步" : "Synced"}
+                  </ToneBadge>
+                </>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <ToneSwitch
+                checked={skeletonMode}
+                onCheckedChange={setSkeletonMode}
+                label={isZh ? "锁定骨架" : "Hold skeleton"}
+              />
+              <ToneButton size="xs" variant="outline" onClick={handleRefetchSkeleton}>
+                {isZh ? "重新加载（1.2s）" : "Reload (1.2s)"}
+              </ToneButton>
+            </div>
+          </div>
+
+          {/* Tier 4: Quantifiable Progress / ProgressRing */}
+          <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[13px] font-semibold text-[var(--tone-ink)]">
+                {isZh ? "确定进度 · > 3s" : "Determinate · > 3s"}
+              </span>
+              <span className="tone-tabular font-mono text-[11px] text-[var(--tone-ink-muted)]">
+                {progress}%
+              </span>
+            </div>
+
+            <div className="flex items-center gap-4 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5">
+              <ToneProgressRing
+                value={progress}
+                size="md"
+                tone={progress >= 100 ? "success" : "accent"}
+                showValue
+                locale={locale}
+              />
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="truncate text-[12.5px] font-medium text-[var(--tone-ink)]">
+                  {progressStage}
+                </div>
+                <ToneProgress
+                  value={progress}
+                  tone={progress >= 100 ? "success" : "accent"}
+                  size="sm"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <ToneButton
+                size="xs"
+                variant="outline"
+                disabled={runningExport}
+                onClick={handleStartProgress}
+              >
+                {progress >= 100
+                  ? isZh
+                    ? "重新导出"
+                    : "Export again"
+                  : isZh
+                    ? "开始导出"
+                    : "Start export"}
+              </ToneButton>
+              <ToneButton
+                size="xs"
+                variant="ghost"
+                disabled={!runningExport}
+                onClick={handleCancelProgress}
+              >
+                {isZh ? "取消任务" : "Cancel"}
+              </ToneButton>
+            </div>
+          </div>
+        </div>
+      </SystemStageFrame>
+
+      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+    </div>
+  );
+}
+
+/* ==========================================================================
+ * 27 · Modality & Presentation (模态与呈现)
+ * ========================================================================== */
+
+type ReleaseStatus = "draft" | "review" | "ready";
+
+function ModalityTopic({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [status, setStatus] = React.useState<ReleaseStatus>("review");
+  const [reviewer, setReviewer] = React.useState(isZh ? "陈舟" : "Chen Zhou");
+  const [notes, setNotes] = React.useState(
+    isZh
+      ? "已完成明暗双模式对比度审计与移动端 390px 验收。"
+      : "Light/dark contrast audit and 390px mobile pass complete."
+  );
+
+  const [popoverOpen, setPopoverOpen] = React.useState(false);
+  const [sheetOpen, setSheetOpen] = React.useState(false);
+  const [dialogOpen, setDialogOpen] = React.useState(false);
+  const [fullscreenOpen, setFullscreenOpen] = React.useState(false);
+  const [lastEvent, setLastEvent] = React.useState<string>("");
+
+  const fullscreenTriggerRef = React.useRef<HTMLButtonElement | null>(null);
+  const fullscreenExitRef = React.useRef<HTMLButtonElement | null>(null);
+
+  const closeFullscreen = React.useCallback(
+    (reason: "esc" | "button") => {
+      setFullscreenOpen(false);
+      setLastEvent(
+        reason === "esc"
+          ? isZh
+            ? "已按 Esc 退出全屏"
+            : "Left fullscreen via Esc"
+          : isZh
+            ? "已退出全屏"
+            : "Left fullscreen"
+      );
+      window.requestAnimationFrame(() => {
+        fullscreenTriggerRef.current?.focus();
+      });
+    },
+    [isZh]
+  );
+
+  React.useEffect(() => {
+    if (!fullscreenOpen) return;
+    fullscreenExitRef.current?.focus();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        closeFullscreen("esc");
+      }
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [fullscreenOpen, closeFullscreen]);
+
+  const statusMeta: Record<
+    ReleaseStatus,
+    { labelZh: string; labelEn: string; tone: "neutral" | "warning" | "success" }
+  > = {
+    draft: { labelZh: "草稿", labelEn: "Draft", tone: "neutral" },
+    review: { labelZh: "评审中", labelEn: "In Review", tone: "warning" },
+    ready: { labelZh: "可发布", labelEn: "Ready", tone: "success" },
+  };
+
+  const tokens: readonly SystemTokenItem[] = [
+    {
+      token: "Popover · --tone-z-popover",
+      value: "60 · Non-Modal",
+      note: isZh ? "轻浮层微调，不打断当前画布" : "Lightweight anchored edit",
+    },
+    {
+      token: "Sheet · --tone-z-modal",
+      value: "50 · Side Context",
+      note: isZh ? "侧滑抽屉，保留主画布参照" : "Side drawer preserving canvas",
+    },
+    {
+      token: "Dialog · role=dialog",
+      value: "50 · Blocking",
+      note: isZh ? "明确决策与焦点陷阱" : "Explicit blocking decision",
+    },
+    {
+      token: "Fullscreen Focus",
+      value: "Inset 0 · Esc Exit",
+      note: isZh ? "长时专注编辑，退出归还焦点" : "Distraction-free focus + Esc return",
+    },
+  ];
+
+  return (
+    <div className="min-w-0 space-y-5">
+      <SystemStageFrame
+        actions={
+          lastEvent ? (
+            <span className="text-[11px] text-[var(--tone-ink-muted)]">{lastEvent}</span>
+          ) : undefined
+        }
+      >
+        <div className="space-y-4">
+          {/* Single Compact Workspace Card */}
+          <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] sm:p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[15px] font-semibold text-[var(--tone-ink)]">
+                    {isZh ? "Tone UI v12 发布检查单" : "Tone UI v12 Release Checklist"}
+                  </span>
+                  <ToneBadge variant="soft" tone={statusMeta[status].tone} dot>
+                    {isZh ? statusMeta[status].labelZh : statusMeta[status].labelEn}
+                  </ToneBadge>
+                </div>
+                <p className="text-[13px] text-[var(--tone-ink-secondary)]">{notes}</p>
+                <div className="flex items-center gap-2 pt-1 text-[12px] text-[var(--tone-ink-muted)]">
+                  <span>{isZh ? "负责人：" : "Owner:"}</span>
+                  <span className="font-medium text-[var(--tone-ink)]">{reviewer}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* 4 Interactive Modality Triggers */}
+            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--tone-border-subtle)] pt-4">
+              {/* 1. Non-modal Popover */}
+              <TonePopover
+                open={popoverOpen}
+                onOpenChange={(open) => {
+                  setPopoverOpen(open);
+                  if (!open) {
+                    setLastEvent(isZh ? "浮层已关闭" : "Popover closed");
+                  }
+                }}
+                locale={locale}
+                title={isZh ? "改一下状态" : "Change status"}
+                trigger={
+                  <ToneButton size="sm" variant="outline">
+                    <Tag size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    <span>{isZh ? "浮层" : "Popover"}</span>
+                  </ToneButton>
+                }
+              >
+                <TonePopoverBody className="w-56 space-y-1.5">
+                  {(["draft", "review", "ready"] as const).map((opt) => (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => {
+                        setStatus(opt);
+                        setPopoverOpen(false);
+                        setLastEvent(
+                          isZh
+                            ? `状态改成了「${statusMeta[opt].labelZh}」`
+                            : `Status is now "${statusMeta[opt].labelEn}"`
+                        );
+                      }}
+                      className={[
+                        "tone-focus flex w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-left text-[12.5px] transition-colors",
+                        status === opt
+                          ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
+                          : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)]",
+                      ].join(" ")}
+                    >
+                      <span>{isZh ? statusMeta[opt].labelZh : statusMeta[opt].labelEn}</span>
+                      {status === opt && (
+                        <Check
+                          size={13}
+                          strokeWidth={2}
+                          absoluteStrokeWidth
+                          className="text-[var(--tone-accent)]"
+                        />
+                      )}
+                    </button>
+                  ))}
+                </TonePopoverBody>
+                <TonePopoverFooter>
+                  <span className="mr-auto font-mono text-[10.5px] text-[var(--tone-ink-faint)]">
+                    Esc
+                  </span>
+                  <ToneButton size="xs" variant="ghost" onClick={() => setPopoverOpen(false)}>
+                    {isZh ? "完成" : "Done"}
+                  </ToneButton>
+                </TonePopoverFooter>
+              </TonePopover>
+
+              {/* 2. Side Sheet */}
+              <ToneButton
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setSheetOpen(true);
+                  setLastEvent(isZh ? "侧滑面板已打开" : "Side panel opened");
+                }}
+              >
+                <PanelRight size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                <span>{isZh ? "侧滑面板" : "Side panel"}</span>
+              </ToneButton>
+
+              {/* 3. Blocking Dialog */}
+              <ToneButton
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setDialogOpen(true);
+                  setLastEvent(isZh ? "确认弹窗已打开" : "Dialog opened");
+                }}
+              >
+                <Square size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                <span>{isZh ? "确认弹窗" : "Dialog"}</span>
+              </ToneButton>
+
+              {/* 4. Fullscreen Focus */}
+              <ToneButton
+                ref={fullscreenTriggerRef}
+                size="sm"
+                variant="primary"
+                onClick={() => {
+                  setFullscreenOpen(true);
+                  setLastEvent(isZh ? "已进入全屏" : "Entered fullscreen");
+                }}
+              >
+                <Maximize2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                <span>{isZh ? "全屏" : "Fullscreen"}</span>
+              </ToneButton>
+            </div>
+          </div>
+        </div>
+      </SystemStageFrame>
+
+      {/* Side Sheet */}
+      <ToneSheet
+        open={sheetOpen}
+        onClose={() => {
+          setSheetOpen(false);
+          setLastEvent(isZh ? "侧滑面板关掉了" : "Side panel closed");
+        }}
+        side="right"
+        locale={locale}
+        title={isZh ? "编辑评审信息" : "Edit review details"}
+        footer={
+          <ToneButton
+            size="sm"
+            variant="primary"
+            onClick={() => {
+              setSheetOpen(false);
+              setLastEvent(isZh ? "侧滑面板里的修改已保存" : "Changes saved from the side panel");
+            }}
+          >
+            {isZh ? "应用变更" : "Apply changes"}
+          </ToneButton>
+        }
+      >
+        <div className="space-y-4">
+          <ToneField label={isZh ? "负责人" : "Owner"}>
+            <ToneInput
+              value={reviewer}
+              locale={locale}
+              onChange={(e) => setReviewer(e.target.value)}
+            />
+          </ToneField>
+          <ToneField label={isZh ? "发布说明" : "Release notes"}>
+            <ToneInput value={notes} locale={locale} onChange={(e) => setNotes(e.target.value)} />
+          </ToneField>
+        </div>
+      </ToneSheet>
+
+      {/* Blocking Dialog */}
+      <ToneDialog
+        open={dialogOpen}
+        onClose={() => {
+          setDialogOpen(false);
+          setLastEvent(isZh ? "确认弹窗已关闭" : "Dialog dismissed");
+        }}
+        locale={locale}
+        maxWidth="sm"
+        title={isZh ? "标记 v12 为可发布？" : "Mark v12 ready to ship?"}
+        description={isZh ? "确认后这张卡片会标为可发布。" : "This card will be marked ready."}
+        footer={
+          <>
+            <ToneButton
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setDialogOpen(false);
+                setLastEvent(isZh ? "已取消" : "Canceled");
+              }}
+            >
+              {isZh ? "取消" : "Cancel"}
+            </ToneButton>
+            <ToneButton
+              size="sm"
+              variant="primary"
+              onClick={() => {
+                setStatus("ready");
+                setDialogOpen(false);
+                setLastEvent(isZh ? "已标记为可发布" : "Marked ready");
+              }}
+            >
+              {isZh ? "确认可发布" : "Mark ready"}
+            </ToneButton>
+          </>
+        }
+      >
+        <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3 py-2.5 text-[12.5px] text-[var(--tone-ink-secondary)]">
+          <div className="font-medium text-[var(--tone-ink)]">
+            {isZh ? "负责人：" : "Owner: "}
+            {reviewer}
+          </div>
+          <div className="mt-1">{notes}</div>
+        </div>
+      </ToneDialog>
+
+      {/* Fullscreen Focus Container */}
+      {fullscreenOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={isZh ? "全屏写作页" : "Fullscreen editor"}
+          className="fixed inset-0 z-[var(--tone-z-modal)] flex flex-col bg-[var(--tone-bg)]"
+        >
+          <ToneGlass
+            as="header"
+            tier="substrate"
+            rounded="md"
+            className="flex items-center justify-between gap-3 rounded-none border-x-0 border-t-0 px-4 py-3 sm:px-6"
+          >
+            <div className="flex min-w-0 items-center gap-2.5">
+              <ToneBadge variant="soft" tone="accent">
+                {isZh ? "全屏专注" : "Focus mode"}
+              </ToneBadge>
+              <span className="truncate text-[13.5px] font-semibold text-[var(--tone-ink)]">
+                {isZh ? "Tone UI v12 发布检查单" : "Tone UI v12 Release Checklist"}
+              </span>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <span className="hidden items-center gap-1 text-[11.5px] text-[var(--tone-ink-muted)] sm:inline-flex">
+                <ToneKbd>Esc</ToneKbd>
+                <span>{isZh ? "退出" : "Exit"}</span>
+              </span>
+              <ToneButton
+                ref={fullscreenExitRef}
+                size="sm"
+                variant="outline"
+                onClick={() => closeFullscreen("button")}
+              >
+                <Minimize2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                <span>{isZh ? "退出全屏" : "Exit fullscreen"}</span>
+              </ToneButton>
+            </div>
+          </ToneGlass>
+
+          <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-4 px-5 py-8">
+            <ToneField label={isZh ? "发布说明" : "Release notes"}>
+              <ToneInput value={notes} locale={locale} onChange={(e) => setNotes(e.target.value)} />
+            </ToneField>
+            <ToneField label={isZh ? "负责人" : "Owner"}>
+              <ToneInput
+                value={reviewer}
+                locale={locale}
+                onChange={(e) => setReviewer(e.target.value)}
+              />
+            </ToneField>
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <ToneButton size="sm" variant="primary" onClick={() => closeFullscreen("button")}>
+                {isZh ? "保存并返回画布" : "Save & return"}
+              </ToneButton>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+    </div>
+  );
+}
+
+/* ==========================================================================
+ * 28 · Searching & Commands (搜索与命令)
+ * ========================================================================== */
+
+type CommandCategory = "all" | "actions" | "pages" | "tokens";
+
+interface MiniCommandItem {
+  id: string;
+  category: Exclude<CommandCategory, "all">;
+  titleZh: string;
+  titleEn: string;
+  meta: string;
+  shortcut?: string;
+  icon: "command" | "palette" | "layers" | "terminal" | "settings" | "sparkles" | "file";
+}
+
+const MINI_COMMANDS: readonly MiniCommandItem[] = [
+  {
+    id: "cmd-dark",
+    category: "actions",
+    titleZh: "切换深色模式",
+    titleEn: "Toggle Dark Mode",
+    meta: "dark-mode · theme",
+    shortcut: "⌘D",
+    icon: "sparkles",
+  },
+  {
+    id: "cmd-glass",
+    category: "pages",
+    titleZh: "玻璃与材质",
+    titleEn: "Glass & Materials",
+    meta: "/system/materials · glass",
+    icon: "layers",
+  },
+  {
+    id: "cmd-dialog",
+    category: "pages",
+    titleZh: "弹窗与浮层",
+    titleEn: "Dialogs & Overlays",
+    meta: "/components/dialog · modal",
+    icon: "file",
+  },
+  {
+    id: "cmd-ai-token",
+    category: "tokens",
+    titleZh: "--tone-ai 紫靛语义变量",
+    titleEn: "--tone-ai Semantic Indigo Token",
+    meta: "#5e409d / #8b7ec8",
+    shortcut: "↵",
+    icon: "palette",
+  },
+  {
+    id: "cmd-invite",
+    category: "actions",
+    titleZh: "邀请团队成员",
+    titleEn: "Invite Teammates",
+    meta: "team · members",
+    shortcut: "⌘⇧I",
+    icon: "command",
+  },
+  {
+    id: "cmd-density",
+    category: "tokens",
+    titleZh: "界面密度：紧凑 / 标准 / 宽松",
+    titleEn: "UI Density Levels",
+    meta: "compact · default · spacious",
+    icon: "settings",
+  },
+];
+
+function renderCommandIcon(kind: MiniCommandItem["icon"]) {
+  const props = { size: 14, strokeWidth: TONE_ICON_STROKE, absoluteStrokeWidth: true } as const;
+  switch (kind) {
+    case "palette":
+      return <Palette {...props} />;
+    case "layers":
+      return <Layers {...props} />;
+    case "terminal":
+      return <Terminal {...props} />;
+    case "settings":
+      return <Settings {...props} />;
+    case "sparkles":
+      return <Sparkles {...props} />;
+    case "file":
+      return <FileText {...props} />;
+    default:
+      return <Command {...props} />;
+  }
+}
+
+function HighlightMatch({ text, query }: { text: string; query: string }) {
+  const q = query.trim();
+  if (!q) return <>{text}</>;
+  const idx = text.toLowerCase().indexOf(q.toLowerCase());
+  if (idx === -1) return <>{text}</>;
+  const before = text.slice(0, idx);
+  const match = text.slice(idx, idx + q.length);
+  const after = text.slice(idx + q.length);
+  return (
+    <>
+      {before}
+      <mark className="rounded-[2px] bg-[var(--tone-accent-soft)] px-0.5 font-semibold text-[var(--tone-accent-ink)]">
+        {match}
+      </mark>
+      {after}
+    </>
+  );
+}
+
+function SearchingTopic({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [query, setQuery] = React.useState("");
+  const [category, setCategory] = React.useState<CommandCategory>("all");
+  const [activeIndex, setActiveIndex] = React.useState(0);
+  const [recentQueries, setRecentQueries] = React.useState<string[]>([
+    "glass",
+    "--tone-ai",
+    "dark",
+  ]);
+  const [executedLabel, setExecutedLabel] = React.useState<string | null>(null);
+  const inputRef = React.useRef<HTMLInputElement | null>(null);
+
+  const filtered = React.useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return MINI_COMMANDS.filter((item) => {
+      if (category !== "all" && item.category !== category) return false;
+      if (!q) return true;
+      const hay = `${item.titleZh} ${item.titleEn} ${item.meta}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }, [query, category]);
+
+  React.useEffect(() => {
+    setActiveIndex(0);
+  }, [query, category]);
+
+  const executeItem = (item: MiniCommandItem) => {
+    const label = isZh ? item.titleZh : item.titleEn;
+    setExecutedLabel(label);
+    const trimmed = query.trim();
+    if (trimmed && !recentQueries.includes(trimmed)) {
+      setRecentQueries((prev) => [trimmed, ...prev].slice(0, 4));
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.nativeEvent.isComposing) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (filtered.length > 0) setActiveIndex((i) => (i + 1) % filtered.length);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (filtered.length > 0) setActiveIndex((i) => (i - 1 + filtered.length) % filtered.length);
+    } else if (e.key === "Enter" && filtered[activeIndex]) {
+      e.preventDefault();
+      executeItem(filtered[activeIndex]);
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      setQuery("");
+      setCategory("all");
+    }
+  };
+
+  const resetSearch = () => {
+    setQuery("");
+    setCategory("all");
+    setExecutedLabel(null);
+    inputRef.current?.focus();
+  };
+
+  const tokens: readonly SystemTokenItem[] = [
+    {
+      token: "--tone-dur-instant",
+      value: "0ms",
+      note: isZh ? "↑/↓ 键盘游标高亮零延迟切换" : "0ms highlight on ↑/↓ keyboard cursor",
+    },
+    {
+      token: "--tone-accent-soft / ink",
+      value: "Match Highlight",
+      note: isZh ? "精准高亮命中子串" : "Subtle semantic query match highlight",
+      swatch: "var(--tone-accent-soft)",
+    },
+    {
+      token: "--tone-bg-selected",
+      value: "Active Row",
+      note: isZh ? "当前键盘选中项底色" : "Focused command row surface",
+      swatch: "var(--tone-bg-selected)",
+    },
+    {
+      token: "isComposing guard",
+      value: "IME Safe",
+      note: isZh ? "中文选字回车不误触发执行" : "Blocks premature Enter during CJK IME",
+    },
+  ];
+
+  const categories: ReadonlyArray<{ id: CommandCategory; zh: string; en: string }> = [
+    { id: "all", zh: "全部", en: "All" },
+    { id: "actions", zh: "命令", en: "Actions" },
+    { id: "pages", zh: "页面", en: "Pages" },
+    { id: "tokens", zh: "Token", en: "Tokens" },
+  ];
+
+  return (
+    <div className="min-w-0 space-y-5">
+      <SystemControlBar>
+        <div className="flex flex-wrap items-center gap-2">
+          <ToneButton
+            size="xs"
+            variant="outline"
+            onClick={() => {
+              setCategory("all");
+              setQuery("glass");
+              inputRef.current?.focus();
+            }}
+          >
+            {"glass"}
+          </ToneButton>
+          <ToneButton
+            size="xs"
+            variant="outline"
+            onClick={() => {
+              setCategory("all");
+              setQuery("neon-gradient");
+              inputRef.current?.focus();
+            }}
+          >
+            <Filter size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            <span>{isZh ? "空状态" : "Empty state"}</span>
+          </ToneButton>
+          {(query || category !== "all") && (
+            <ToneButton size="xs" variant="ghost" onClick={resetSearch}>
+              <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              <span>{isZh ? "清空" : "Clear"}</span>
+            </ToneButton>
+          )}
+        </div>
+        <span className="inline-flex items-center gap-1.5 text-[11.5px] text-[var(--tone-ink-muted)]">
+          <ToneKbd>↑</ToneKbd>
+          <ToneKbd>↓</ToneKbd>
+          <ToneKbd>↵</ToneKbd>
+          <ToneKbd>Esc</ToneKbd>
+        </span>
+      </SystemControlBar>
+
+      <SystemStageFrame
+        actions={
+          <span className="tone-tabular text-[11px] text-[var(--tone-ink-muted)]">
+            {isZh ? `${filtered.length} 项` : `${filtered.length} results`}
+          </span>
+        }
+      >
+        <div className="mx-auto max-w-xl overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-md)]">
+          {/* Search Input Row */}
+          <div className="flex items-center gap-2.5 border-b border-[var(--tone-border-subtle)] px-3.5 py-2.5">
+            <Search
+              size={15}
+              strokeWidth={TONE_ICON_STROKE}
+              absoluteStrokeWidth
+              className="shrink-0 text-[var(--tone-ink-muted)]"
+            />
+            <input
+              ref={inputRef}
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder={
+                isZh ? "搜索命令、页面或 --tone 变量…" : "Search actions, pages, or --tone tokens…"
+              }
+              aria-label={isZh ? "搜索命令" : "Search commands"}
+              className="tone-focus min-w-0 flex-1 rounded-[var(--tone-radius-sm)] bg-transparent text-[13.5px] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-faint)]"
+            />
+            {query ? (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label={isZh ? "清空输入" : "Clear query"}
+                className="tone-focus inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              >
+                <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              </button>
+            ) : (
+              <ToneKbd>⌘K</ToneKbd>
+            )}
+          </div>
+
+          {/* Category Filter Chips + Recent Queries */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3.5 py-2">
+            <div className="flex flex-wrap items-center gap-1">
+              {categories.map((cat) => {
+                const active = category === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setCategory(cat.id)}
+                    className={[
+                      "tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] px-2.5 py-0.5 text-[11.5px] font-medium transition-colors",
+                      active
+                        ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                        : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                    ].join(" ")}
+                  >
+                    {isZh ? cat.zh : cat.en}
+                  </button>
+                );
+              })}
+            </div>
+
+            {!query && (
+              <div className="flex flex-wrap items-center gap-1">
+                <span className="text-[10.5px] text-[var(--tone-ink-faint)]">
+                  {isZh ? "最近：" : "Recent:"}
+                </span>
+                {recentQueries.map((rq) => (
+                  <button
+                    key={rq}
+                    type="button"
+                    onClick={() => {
+                      setQuery(rq);
+                      inputRef.current?.focus();
+                    }}
+                    className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-1.5 py-0.5 font-mono text-[10.5px] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-strong)] hover:text-[var(--tone-ink)]"
+                  >
+                    {rq}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Results List OR Graceful Zero-Result Recovery */}
+          <div className="p-2">
+            {filtered.length > 0 ? (
+              <ul
+                role="listbox"
+                aria-label={isZh ? "匹配命令" : "Matching commands"}
+                className="space-y-0.5"
+              >
+                {filtered.map((item, idx) => {
+                  const isActive = idx === activeIndex;
+                  const title = isZh ? item.titleZh : item.titleEn;
+                  return (
+                    <li key={item.id} role="option" aria-selected={isActive}>
+                      <button
+                        type="button"
+                        onMouseEnter={() => setActiveIndex(idx)}
+                        onClick={() => executeItem(item)}
+                        /* Zero-transition highlight per Tone motion spec */
+                        className={[
+                          "tone-focus flex w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-left",
+                          isActive
+                            ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
+                            : "text-[var(--tone-ink-secondary)]",
+                        ].join(" ")}
+                      >
+                        <span className="flex min-w-0 items-center gap-2.5">
+                          <span
+                            className={
+                              isActive
+                                ? "shrink-0 text-[var(--tone-accent)]"
+                                : "shrink-0 text-[var(--tone-ink-muted)]"
+                            }
+                          >
+                            {renderCommandIcon(item.icon)}
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block truncate text-[13px] font-medium">
+                              <HighlightMatch text={title} query={query} />
+                            </span>
+                            <span className="block truncate font-mono text-[11px] text-[var(--tone-ink-faint)]">
+                              <HighlightMatch text={item.meta} query={query} />
+                            </span>
+                          </span>
+                        </span>
+
+                        <span className="flex shrink-0 items-center gap-1.5">
+                          {item.shortcut ? (
+                            <ToneKbd>{item.shortcut}</ToneKbd>
+                          ) : isActive ? (
+                            <CornerDownLeft
+                              size={12}
+                              strokeWidth={TONE_ICON_STROKE}
+                              absoluteStrokeWidth
+                              className="text-[var(--tone-ink-muted)]"
+                            />
+                          ) : null}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <ToneEmptyState
+                compact
+                icon={<Search size={17} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />}
+                title={isZh ? `未找到与 “${query}” 匹配的结果` : `No matches for "${query}"`}
+                action={
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    <ToneButton size="xs" variant="primary" onClick={resetSearch}>
+                      {isZh ? "清除筛选与关键词" : "Clear filters"}
+                    </ToneButton>
+                    <ToneButton
+                      size="xs"
+                      variant="outline"
+                      onClick={() => {
+                        setCategory("all");
+                        setQuery("dialog");
+                      }}
+                    >
+                      dialog
+                    </ToneButton>
+                    <ToneButton
+                      size="xs"
+                      variant="outline"
+                      onClick={() => {
+                        setCategory("all");
+                        setQuery("--tone-ai");
+                      }}
+                    >
+                      --tone-ai
+                    </ToneButton>
+                  </div>
+                }
+              />
+            )}
+          </div>
+
+          {/* Execution Footer Receipt */}
+          {executedLabel ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3.5 py-2 text-[11.5px] text-[var(--tone-ink-muted)]">
+              <span className="inline-flex min-w-0 items-center gap-1.5 truncate">
+                <CheckCircle2
+                  size={13}
+                  strokeWidth={TONE_ICON_STROKE}
+                  absoluteStrokeWidth
+                  className="shrink-0 text-[var(--tone-success)]"
+                />
+                <span className="truncate text-[var(--tone-ink)]">
+                  {isZh ? `已执行：${executedLabel}` : `Executed: ${executedLabel}`}
+                </span>
+              </span>
+            </div>
+          ) : null}
+        </div>
+      </SystemStageFrame>
+
+      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+    </div>
+  );
+}
+
+/* ==========================================================================
+ * Group Export Router
+ * ========================================================================== */
+
+export function PatternsCoreGroupTopic({
+  slug,
+  locale,
+}: {
+  slug: string;
+  locale: Locale;
+}): React.ReactElement | null {
+  switch (slug) {
+    case "charting":
+      return <ChartingTopic locale={locale} />;
+    case "entering-data":
+      return <EnteringDataTopic locale={locale} />;
+    case "feedback":
+      return <FeedbackTopic locale={locale} />;
+    case "loading":
+      return <LoadingTopic locale={locale} />;
+    case "modality":
+      return <ModalityTopic locale={locale} />;
+    case "searching":
+      return <SearchingTopic locale={locale} />;
+    default:
+      return null;
+  }
+}

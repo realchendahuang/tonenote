@@ -2,10 +2,17 @@
 
 import { Toggle as BaseToggle } from "@base-ui/react/toggle";
 import { ToggleGroup as BaseToggleGroup } from "@base-ui/react/toggle-group";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { triggerToneSound } from "../format";
-import { triggerToneHaptic } from "../portal";
+import {
+  TONE_EASE_OUT,
+  TONE_REDUCED_TRANSITION,
+  TONE_SPRING_SNAPPY,
+  TONE_SPRING_TACTILE,
+} from "../motion-tokens";
+import { triggerToneHaptic, useReducedMotion } from "../portal";
 
 export interface ToneToggleGroupOption<T extends string = string> {
   value: T;
@@ -33,11 +40,12 @@ export interface ToneToggleGroupProps<T extends string = string> {
 
 /**
  * Single or multi-selection tactile keycap toggle group powered by `@base-ui/react/toggle-group`.
- * Visually distinct from `ToneSegmentedControl` (independent pressable keycaps vs sliding lens).
+ * Features a magnetic hover indicator, spring sliding pill in single-select mode,
+ * and tactile pop-in keycaps in multi-select mode.
  */
 export function ToneToggleGroup<T extends string = string>({
   items,
-  value,
+  value: controlledValue,
   defaultValue,
   onValueChange,
   multiple = false,
@@ -50,55 +58,188 @@ export function ToneToggleGroup<T extends string = string>({
   className = "",
   children,
 }: ToneToggleGroupProps<T>) {
+  const groupId = React.useId();
+  const reduced = useReducedMotion();
   const isSolid = appearance === "solid";
+
+  const [uncontrolledValue, setUncontrolledValue] = React.useState<ReadonlyArray<T>>(
+    defaultValue ?? []
+  );
+  const [hoveredVal, setHoveredVal] = React.useState<string | null>(null);
+  const [pressedVal, setPressedVal] = React.useState<string | null>(null);
+  const [interacted, setInteracted] = React.useState(false);
+
+  const isControlled = controlledValue !== undefined;
+  const activeValues = isControlled ? controlledValue : uncontrolledValue;
+
+  React.useEffect(() => {
+    if (pressedVal === null) return;
+    const clear = () => setPressedVal(null);
+    window.addEventListener("pointerup", clear, { passive: true });
+    window.addEventListener("pointercancel", clear, { passive: true });
+    return () => {
+      window.removeEventListener("pointerup", clear);
+      window.removeEventListener("pointercancel", clear);
+    };
+  }, [pressedVal]);
+
   const itemSizeClass =
     size === "sm"
       ? "h-[calc(var(--tone-control-h-sm)-8px)] px-2.5 text-[length:var(--tone-text-xs)]"
       : "h-[calc(var(--tone-control-h-md)-8px)] px-3 text-[length:var(--tone-text-caption)]";
 
+  const activePillClass = isSolid
+    ? "border border-transparent bg-[var(--tone-primary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_1px_3px_rgba(0,0,0,0.16)]"
+    : "border border-[var(--tone-control-thumb-border)] bg-[var(--tone-control-thumb)] shadow-[var(--tone-control-thumb-shadow)]";
+
+  const hoverSpring = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
+  const activeSpring = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_TACTILE;
+
   return (
-    <BaseToggleGroup
-      value={value}
-      defaultValue={defaultValue}
-      multiple={multiple}
-      orientation={orientation}
-      disabled={disabled}
-      aria-label={ariaLabel}
-      onValueChange={(next) => {
-        triggerToneHaptic("selection");
-        if (sound) triggerToneSound("tick");
-        onValueChange?.(next as T[]);
-      }}
-      style={{ fontFamily: "var(--tone-font-sans)" }}
-      className={toneCn(
-        "inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] bg-black/[0.06] p-1 dark:bg-white/[0.07]",
-        orientation === "vertical" ? "flex-col items-stretch" : "flex-row",
-        disabled && "opacity-50",
-        className
-      )}
-    >
-      {items
-        ? items.map((item) => (
-            <BaseToggle
-              key={item.value}
-              value={item.value}
-              disabled={Boolean(disabled || item.disabled)}
-              aria-label={item.ariaLabel}
-              className={toneCn(
-                "tone-pressable tone-focus inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] border font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow] duration-[var(--tone-dur-micro)] select-none",
-                isSolid
-                  ? "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)] data-[pressed]:border-transparent data-[pressed]:bg-[var(--tone-primary)] data-[pressed]:text-[var(--tone-ink-on-primary)]"
-                  : "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)] data-[pressed]:border-transparent data-[pressed]:bg-[var(--tone-bg-surface)] data-[pressed]:text-[var(--tone-ink)] data-[pressed]:shadow-[0_1px_3px_rgba(0,0,0,0.12)]",
-                item.disabled || disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
-                itemSizeClass
-              )}
-            >
-              {item.icon && <span className="inline-flex shrink-0">{item.icon}</span>}
-              {item.label !== undefined && <span>{item.label}</span>}
-            </BaseToggle>
-          ))
-        : children}
-    </BaseToggleGroup>
+    <LayoutGroup id={groupId}>
+      <BaseToggleGroup
+        value={controlledValue}
+        defaultValue={defaultValue}
+        multiple={multiple}
+        orientation={orientation}
+        disabled={disabled}
+        aria-label={ariaLabel}
+        onMouseLeave={() => setHoveredVal(null)}
+        onValueChange={(next) => {
+          const typedNext = next as T[];
+          setInteracted(true);
+          if (!isControlled) setUncontrolledValue(typedNext);
+          triggerToneHaptic("selection");
+          if (sound) triggerToneSound("tick");
+          onValueChange?.(typedNext);
+        }}
+        style={{ fontFamily: "var(--tone-font-sans)" }}
+        className={toneCn(
+          "relative inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-control-track)] p-1",
+          orientation === "vertical" ? "flex-col items-stretch" : "flex-row",
+          disabled && "opacity-50",
+          className
+        )}
+      >
+        {items
+          ? items.map((item) => {
+              const isItemDisabled = Boolean(disabled || item.disabled);
+              const isSelected = activeValues.includes(item.value);
+              const isHovered = hoveredVal === item.value && !isSelected && !isItemDisabled;
+              const isDown = pressedVal === item.value && !isItemDisabled;
+
+              return (
+                <BaseToggle
+                  key={item.value}
+                  value={item.value}
+                  disabled={isItemDisabled}
+                  aria-label={item.ariaLabel}
+                  onMouseEnter={() => {
+                    if (!isItemDisabled) setHoveredVal(item.value);
+                  }}
+                  onPointerDown={(e) => {
+                    if (!isItemDisabled && e.button === 0) setPressedVal(item.value);
+                  }}
+                  style={{
+                    transform: !reduced && isDown ? "scale(0.935)" : undefined,
+                  }}
+                  className={toneCn(
+                    "tone-focus relative inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-transparent bg-transparent font-medium whitespace-nowrap transition-[color,transform] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-tactile)] select-none",
+                    isSolid
+                      ? "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)] data-[pressed]:text-[var(--tone-ink-on-primary)]"
+                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)] data-[pressed]:text-[var(--tone-ink)]",
+                    isItemDisabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
+                    itemSizeClass
+                  )}
+                >
+                  {isHovered && (
+                    <motion.span
+                      layoutId={`${groupId}-hover`}
+                      layoutDependency={hoveredVal}
+                      transition={hoverSpring}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)]"
+                    />
+                  )}
+
+                  {multiple ? (
+                    <AnimatePresence initial={false}>
+                      {isSelected && (
+                        <motion.span
+                          key={`${item.value}-cap`}
+                          aria-hidden="true"
+                          initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.82 }}
+                          animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+                          exit={
+                            reduced
+                              ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
+                              : {
+                                  opacity: 0,
+                                  scale: 0.86,
+                                  transition: { duration: 0.13, ease: TONE_EASE_OUT },
+                                }
+                          }
+                          transition={activeSpring}
+                          className={toneCn(
+                            "pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)]",
+                            activePillClass
+                          )}
+                        />
+                      )}
+                    </AnimatePresence>
+                  ) : (
+                    <AnimatePresence initial={false}>
+                      {isSelected && (
+                        <motion.span
+                          key="single-active"
+                          layoutId={`${groupId}-active`}
+                          layoutDependency={activeValues[0] ?? ""}
+                          initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
+                          animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+                          exit={
+                            reduced
+                              ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
+                              : {
+                                  opacity: 0,
+                                  scale: 0.9,
+                                  transition: { duration: 0.12, ease: TONE_EASE_OUT },
+                                }
+                          }
+                          transition={activeSpring}
+                          aria-hidden="true"
+                          className={toneCn(
+                            "pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)]",
+                            activePillClass
+                          )}
+                        />
+                      )}
+                    </AnimatePresence>
+                  )}
+
+                  <motion.span
+                    animate={
+                      reduced || !interacted
+                        ? { scale: 1 }
+                        : isSelected
+                          ? { scale: [0.9, 1.06, 1] }
+                          : { scale: 1 }
+                    }
+                    transition={
+                      reduced
+                        ? TONE_REDUCED_TRANSITION
+                        : { duration: 0.24, ease: TONE_EASE_OUT }
+                    }
+                    className="relative z-10 inline-flex items-center justify-center gap-1.5"
+                  >
+                    {item.icon && <span className="inline-flex shrink-0">{item.icon}</span>}
+                    {item.label !== undefined && <span>{item.label}</span>}
+                  </motion.span>
+                </BaseToggle>
+              );
+            })
+          : children}
+      </BaseToggleGroup>
+    </LayoutGroup>
   );
 }
 

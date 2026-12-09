@@ -2,10 +2,12 @@
 
 import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { Menubar as BaseMenubar } from "@base-ui/react/menubar";
+import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { ToneGlassSurfaceContext } from "../glass";
-import { useToneBasePortal } from "../portal";
+import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { useReducedMotion, useToneBasePortal } from "../portal";
 import { renderToneBaseMenuItems, type ToneDropdownMenuItem } from "./dropdown-menu";
 
 export interface ToneMenubarMenu {
@@ -33,29 +35,50 @@ export function ToneMenubar({
   ariaLabel = "Menubar",
   className = "",
 }: ToneMenubarProps) {
+  const menubarId = React.useId();
+  const reduced = useReducedMotion();
+  const springTx = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
+  const [hoveredId, setHoveredId] = React.useState<string | null>(null);
   const portal = useToneBasePortal();
 
   return (
-    <div className={toneCn("inline-flex", className)}>
-      <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
-      <BaseMenubar
-        disabled={disabled}
-        loopFocus={loopFocus}
-        aria-label={ariaLabel}
-        style={{ fontFamily: "var(--tone-font-sans)" }}
-        className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1"
-      >
-        {menus.map((menu) => (
-          <BaseMenu.Root key={menu.id} disabled={Boolean(disabled || menu.disabled)}>
-            <BaseMenu.Trigger
-              disabled={Boolean(disabled || menu.disabled)}
-              className={toneCn(
-                "tone-pressable tone-focus inline-flex h-[calc(var(--tone-control-h-md)-8px)] items-center rounded-[var(--tone-radius-sm)] px-2.5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[popup-open]:bg-[var(--tone-bg-selected)] data-[popup-open]:text-[var(--tone-ink)] select-none",
-                disabled || menu.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
-              )}
-            >
-              {menu.label}
-            </BaseMenu.Trigger>
+    <LayoutGroup id={menubarId}>
+      <div className={toneCn("inline-flex", className)}>
+        <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
+        <BaseMenubar
+          disabled={disabled}
+          loopFocus={loopFocus}
+          aria-label={ariaLabel}
+          onMouseLeave={() => setHoveredId(null)}
+          style={{ fontFamily: "var(--tone-font-sans)" }}
+          className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1"
+        >
+          {menus.map((menu) => {
+            const isItemDisabled = Boolean(disabled || menu.disabled);
+            const isHovered = hoveredId === menu.id && !isItemDisabled;
+            return (
+              <BaseMenu.Root key={menu.id} disabled={isItemDisabled}>
+                <BaseMenu.Trigger
+                  disabled={isItemDisabled}
+                  onMouseEnter={() => {
+                    if (!isItemDisabled) setHoveredId(menu.id);
+                  }}
+                  className={toneCn(
+                    "tone-pressable tone-focus relative inline-flex h-[calc(var(--tone-control-h-md)-8px)] items-center rounded-[var(--tone-radius-sm)] px-2.5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)] data-[popup-open]:bg-[var(--tone-bg-selected)] data-[popup-open]:text-[var(--tone-ink)] select-none",
+                    isItemDisabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
+                  )}
+                >
+                  {isHovered && (
+                    <motion.span
+                      layoutId={`${menubarId}-hover`}
+                      layoutDependency={hoveredId}
+                      transition={springTx}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)]"
+                    />
+                  )}
+                  <span className="relative z-10">{menu.label}</span>
+                </BaseMenu.Trigger>
             <BaseMenu.Portal container={portal.container}>
               <div
                 data-tone-portal-layer="true"
@@ -93,10 +116,12 @@ export function ToneMenubar({
                 </BaseMenu.Positioner>
               </div>
             </BaseMenu.Portal>
-          </BaseMenu.Root>
-        ))}
-      </BaseMenubar>
-    </div>
+              </BaseMenu.Root>
+            );
+          })}
+        </BaseMenubar>
+      </div>
+    </LayoutGroup>
   );
 }
 

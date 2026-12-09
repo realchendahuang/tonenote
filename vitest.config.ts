@@ -10,6 +10,14 @@ export default defineConfig({
       { find: "@registry", replacement: resolve(import.meta.dirname, "./registry") },
       { find: "react-dom", replacement: resolve(webNodeModules, "react-dom") },
       { find: "react", replacement: resolve(webNodeModules, "react") },
+      {
+        find: "@react-symbols/icons/utils",
+        replacement: resolve(webNodeModules, "@react-symbols/icons/build/utils/index.mjs"),
+      },
+      {
+        find: "@react-symbols/icons",
+        replacement: resolve(webNodeModules, "@react-symbols/icons/build/index.mjs"),
+      },
       { find: "lucide-react", replacement: resolve(webNodeModules, "lucide-react") },
       { find: "motion/react", replacement: resolve(webNodeModules, "motion/dist/es/react.mjs") },
       { find: "motion", replacement: resolve(webNodeModules, "motion") },

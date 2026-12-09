@@ -1,5 +1,6 @@
 "use client";
 
+import { FileIcon } from "@react-symbols/icons/utils";
 import {
   AlertCircle,
   ArrowDown,
@@ -13,7 +14,6 @@ import {
   Database,
   Download,
   Eye,
-  FileCode2,
   FileDiff,
   Globe,
   Layers,
@@ -385,7 +385,7 @@ export function ToneSourcesBar({
               <span
                 key={s.id}
                 style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
-                className="truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
+                className="inline-block truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
               >
                 {s.domain}
               </span>
@@ -875,7 +875,12 @@ export function ToneDiffViewer({
                     : "border-transparent text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                 )}
               >
-                <FileCode2 size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                <FileIcon
+                  fileName={shortName}
+                  autoAssign
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 shrink-0"
+                />
                 <span className="max-w-[160px] truncate">{shortName}</span>
                 <span
                   style={{ fontSize: "var(--tone-text-2xs)" }}
@@ -893,11 +898,11 @@ export function ToneDiffViewer({
       {/* File Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5">
         <div className="flex min-w-0 items-center gap-2">
-          <FileCode2
-            size={14}
-            strokeWidth={TONE_ICON_STROKE}
-            absoluteStrokeWidth
-            className="shrink-0 text-[var(--tone-ink-muted)]"
+          <FileIcon
+            fileName={activeFile.filename.split("/").pop() ?? activeFile.filename}
+            autoAssign
+            aria-hidden="true"
+            className="h-3.5 w-3.5 shrink-0"
           />
           <code
             style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-xs)" }}
@@ -1675,7 +1680,7 @@ export function ToneTokenMeter({
           {model && (
             <span
               style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
-              className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[var(--tone-ink-secondary)]"
+              className="inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[var(--tone-ink-secondary)]"
             >
               {model}
             </span>
@@ -4327,7 +4332,7 @@ export function ToneAgentGraph({
           </span>
           <span
             style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
-            className="tone-tabular rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
+            className="tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
           >
             {nodes.length} {isZh ? "节点" : "nodes"}
           </span>
@@ -4562,7 +4567,7 @@ export function ToneAgentGraph({
                           fontFamily: "var(--tone-font-mono)",
                           fontSize: "var(--tone-text-2xs)",
                         }}
-                        className="max-w-[68px] shrink-0 truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
+                        className="inline-block max-w-[68px] shrink-0 truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
                       >
                         {node.role}
                       </span>

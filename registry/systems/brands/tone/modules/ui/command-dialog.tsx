@@ -201,7 +201,7 @@ export function ToneCommandDialog({
                         <motion.span
                           layoutId={`${cmdId}-active`}
                           transition={TONE_SPRING_SNAPPY}
-                          className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-black/[0.06] dark:bg-white/[0.1]"
+                          className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-control-track)]"
                         />
                       )}
                       <span className="relative z-10 flex min-w-0 flex-1 items-center gap-2">

@@ -546,6 +546,21 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
     const previewCss = hsvaToCssColor(hsva);
     const opaqueCss = hsvaToOpaqueCssColor(hsva);
     const sheetTitle = mobileTitle ?? (isZh ? "选择颜色" : "Pick color");
+    const activePointerRef = React.useRef<{ kind: "sv" | "hue" | "alpha"; id: number } | null>(
+      null
+    );
+
+    const releaseColorPointer = (e: React.PointerEvent<HTMLDivElement>) => {
+      if (activePointerRef.current?.id !== e.pointerId) return;
+      activePointerRef.current = null;
+      try {
+        if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+          e.currentTarget.releasePointerCapture?.(e.pointerId);
+        }
+      } catch {
+        // Ignore synthetic pointer events
+      }
+    };
 
     const triggerButton = (
       <button
@@ -620,13 +635,28 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
           aria-valuenow={Math.round(hsva.s)}
           aria-valuetext={`S ${Math.round(hsva.s)}%, V ${Math.round(hsva.v)}%`}
           onPointerDown={(e) => {
-            e.currentTarget.setPointerCapture(e.pointerId);
+            if (e.pointerType === "mouse" && e.button !== 0) return;
+            e.preventDefault();
+            activePointerRef.current = { kind: "sv", id: e.pointerId };
+            try {
+              e.currentTarget.setPointerCapture?.(e.pointerId);
+            } catch {
+              // Ignore synthetic pointer events
+            }
             handleSvPointer(e.clientX, e.clientY);
           }}
           onPointerMove={(e) => {
-            if (e.buttons === 0) return;
+            if (
+              activePointerRef.current?.kind !== "sv" ||
+              activePointerRef.current.id !== e.pointerId
+            ) {
+              return;
+            }
             handleSvPointer(e.clientX, e.clientY);
           }}
+          onPointerUp={releaseColorPointer}
+          onPointerCancel={releaseColorPointer}
+          onDragStart={(e) => e.preventDefault()}
           onKeyDown={(e) => {
             const delta = e.shiftKey ? 1 : 5;
             if (e.key === "ArrowLeft") {
@@ -684,13 +714,28 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
               aria-valuemax={360}
               aria-valuenow={Math.round(hsva.h)}
               onPointerDown={(e) => {
-                e.currentTarget.setPointerCapture(e.pointerId);
+                if (e.pointerType === "mouse" && e.button !== 0) return;
+                e.preventDefault();
+                activePointerRef.current = { kind: "hue", id: e.pointerId };
+                try {
+                  e.currentTarget.setPointerCapture?.(e.pointerId);
+                } catch {
+                  // Ignore synthetic pointer events
+                }
                 handleHuePointer(e.clientX);
               }}
               onPointerMove={(e) => {
-                if (e.buttons === 0) return;
+                if (
+                  activePointerRef.current?.kind !== "hue" ||
+                  activePointerRef.current.id !== e.pointerId
+                ) {
+                  return;
+                }
                 handleHuePointer(e.clientX);
               }}
+              onPointerUp={releaseColorPointer}
+              onPointerCancel={releaseColorPointer}
+              onDragStart={(e) => e.preventDefault()}
               onKeyDown={(e) => {
                 const delta = e.shiftKey ? 1 : 10;
                 if (e.key === "ArrowLeft") {
@@ -729,13 +774,28 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                 aria-valuenow={Math.round(hsva.a * 100)}
                 aria-valuetext={`${Math.round(hsva.a * 100)}%`}
                 onPointerDown={(e) => {
-                  e.currentTarget.setPointerCapture(e.pointerId);
+                  if (e.pointerType === "mouse" && e.button !== 0) return;
+                  e.preventDefault();
+                  activePointerRef.current = { kind: "alpha", id: e.pointerId };
+                  try {
+                    e.currentTarget.setPointerCapture?.(e.pointerId);
+                  } catch {
+                    // Ignore synthetic pointer events
+                  }
                   handleAlphaPointer(e.clientX);
                 }}
                 onPointerMove={(e) => {
-                  if (e.buttons === 0) return;
+                  if (
+                    activePointerRef.current?.kind !== "alpha" ||
+                    activePointerRef.current.id !== e.pointerId
+                  ) {
+                    return;
+                  }
                   handleAlphaPointer(e.clientX);
                 }}
+                onPointerUp={releaseColorPointer}
+                onPointerCancel={releaseColorPointer}
+                onDragStart={(e) => e.preventDefault()}
                 onKeyDown={(e) => {
                   const delta = e.shiftKey ? 0.01 : 0.05;
                   if (e.key === "ArrowLeft") {

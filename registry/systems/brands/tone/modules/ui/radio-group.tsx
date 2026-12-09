@@ -3,10 +3,12 @@
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 import { AlertCircle } from "lucide-react";
+import { motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { triggerToneSound } from "../format";
-import { triggerToneHaptic } from "../portal";
+import { TONE_REDUCED_TRANSITION, TONE_SPRING_TACTILE } from "../motion-tokens";
+import { triggerToneHaptic, useReducedMotion } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
 
 export interface ToneRadioOption<T extends string = string> {
@@ -63,6 +65,7 @@ function ToneRadioGroupInner<T extends string = string>(
   forwardedRef: React.ForwardedRef<HTMLDivElement>
 ) {
   const fieldCtx = useToneFieldContext();
+  const reduced = useReducedMotion();
   const resolvedName = name ?? fieldCtx?.name;
   const formError = useToneFormError(resolvedName);
   const effectiveId = idProp ?? fieldCtx?.controlId;
@@ -141,11 +144,11 @@ function ToneRadioGroupInner<T extends string = string>(
                 render={<button type="button" />}
                 nativeButton={true}
                 className={toneCn(
-                  "tone-pressable tone-focus flex w-full items-start justify-between gap-3 rounded-[var(--tone-radius-lg)] border px-3 py-[var(--tone-row-py)] text-left transition-colors",
+                  "tone-pressable tone-focus flex w-full items-start justify-between gap-3 rounded-[var(--tone-radius-lg)] border px-3 py-[var(--tone-row-py)] text-left transition-[background-color,border-color,box-shadow,transform] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-tactile)]",
                   hasError
                     ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
                     : checked
-                      ? "border-[var(--tone-primary)] bg-[var(--tone-bg-selected)]"
+                      ? "border-[var(--tone-primary)] bg-[var(--tone-bg-selected)] shadow-[var(--tone-shadow-xs)]"
                       : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] hover:border-[var(--tone-border-hover)]",
                   itemDisabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                 )}
@@ -181,13 +184,14 @@ function ToneRadioGroupInner<T extends string = string>(
                           : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)]"
                     )}
                   >
-                    <Radio.Indicator
-                      keepMounted
-                      className={toneCn(
-                        "h-1.5 w-1.5 rounded-full bg-[var(--tone-ink-on-primary)] transition-transform duration-[var(--tone-dur-micro)]",
-                        checked ? "scale-100" : "scale-0"
-                      )}
-                    />
+                    <Radio.Indicator keepMounted className="inline-flex items-center justify-center">
+                      <motion.span
+                        initial={false}
+                        animate={{ scale: checked ? 1 : 0, opacity: checked ? 1 : 0 }}
+                        transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_TACTILE}
+                        className="h-1.5 w-1.5 rounded-full bg-[var(--tone-ink-on-primary)]"
+                      />
+                    </Radio.Indicator>
                   </span>
                 </span>
               </Radio.Root>
@@ -220,13 +224,14 @@ function ToneRadioGroupInner<T extends string = string>(
                       : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)]"
                 )}
               >
-                <Radio.Indicator
-                  keepMounted
-                  className={toneCn(
-                    "h-1.5 w-1.5 rounded-full bg-[var(--tone-ink-on-primary)] transition-transform duration-[var(--tone-dur-micro)]",
-                    checked ? "scale-100" : "scale-0"
-                  )}
-                />
+                <Radio.Indicator keepMounted className="inline-flex items-center justify-center">
+                  <motion.span
+                    initial={false}
+                    animate={{ scale: checked ? 1 : 0, opacity: checked ? 1 : 0 }}
+                    transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_TACTILE}
+                    className="h-1.5 w-1.5 rounded-full bg-[var(--tone-ink-on-primary)]"
+                  />
+                </Radio.Indicator>
               </span>
               <span className="min-w-0">
                 <span className="flex items-center gap-1.5">

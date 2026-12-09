@@ -26,9 +26,12 @@ import {
   ToneBadge,
   ToneButton,
   ToneKbd,
+  TonePageTransition,
+  ToneRollingNumber,
   ToneSwitch,
   ToneTransitionPanel,
   resolveToneGlassOptics,
+  type TonePageTransitionKind,
 } from "@registry/systems/brands/tone/primitives";
 import type { Locale } from "@tonenote/core";
 import {
@@ -95,9 +98,12 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
 
         <span
           style={{ fontFamily: "var(--tone-font-mono)" }}
-          className="tone-tabular text-[11px] text-[var(--tone-ink-muted)]"
+          className="tone-tabular inline-flex items-baseline gap-1 text-[11px] text-[var(--tone-ink-muted)]"
         >
-          blur {optics.blurPx}px · {frost}%
+          <span>blur</span>
+          <ToneRollingNumber value={optics.blurPx} decimals={0} suffix="px" stagger={false} />
+          <span>·</span>
+          <ToneRollingNumber value={frost} decimals={0} suffix="%" stagger={false} />
         </span>
       </div>
 
@@ -147,6 +153,20 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
             </div>
           </div>
 
+          <div className="relative flex items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-2.5">
+            <div className="flex items-center gap-2.5">
+              <span className="h-7 w-7 rounded-[var(--tone-radius-md)] bg-[var(--tone-accent)]" />
+              <span className="h-7 w-14 rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)]" />
+              <span className="tone-tabular font-mono text-xs font-semibold tracking-tight text-[var(--tone-ink)]">
+                OPTICAL · 1.48 IOR
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="h-2.5 w-10 rounded-full bg-[var(--tone-accent)]" />
+              <span className="h-2.5 w-6 rounded-full bg-[var(--tone-primary)]" />
+            </div>
+          </div>
+
           <div className="grid grid-cols-3 gap-2.5">
             <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-primary)] p-3 text-[var(--tone-ink-on-primary)]">
               <div className="text-[10px] opacity-70">{isZh ? "模式" : "MODE"}</div>
@@ -172,7 +192,7 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
           dragConstraints={dragBoxRef}
           dragElastic={0.08}
           dragMomentum={false}
-          className="absolute top-[116px] left-1/2 z-20 -translate-x-1/2 cursor-grab active:cursor-grabbing"
+          className="absolute top-[106px] left-1/2 z-20 -translate-x-1/2 cursor-grab active:cursor-grabbing"
         >
           <ToneGlass
             frost={frost}
@@ -180,7 +200,7 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
             rounded="pill"
             interactive
             bezelWidth={22}
-            className="flex items-center gap-2.5 px-5 py-2.5 text-[var(--tone-ink)] select-none"
+            className="flex items-center gap-2.5 px-5 py-2.5 select-none"
           >
             <span className="h-2 w-2 rounded-full bg-[var(--tone-accent)]" />
             <span className="text-xs font-semibold">{isZh ? "液态玻璃" : "Liquid Glass"}</span>
@@ -399,10 +419,26 @@ function ScrollHeaderDemo({ locale }: { locale: Locale }) {
         </div>
         <div className="space-y-2 p-4">
           {[
-            { name: isZh ? "首页改版方案" : "Homepage Redesign", tag: "v2.4", accent: true },
-            { name: isZh ? "深色模式细节" : "Dark Mode Polish", tag: "Ready", accent: false },
-            { name: isZh ? "移动端导航优化" : "Mobile Navigation", tag: "Review", accent: false },
-            { name: isZh ? "多语言文案校对" : "Copy & Localization", tag: "Auto", accent: true },
+            {
+              name: isZh ? "首页改版方案" : "Homepage Redesign",
+              tag: "v2.4",
+              accent: true,
+            },
+            {
+              name: isZh ? "深色模式细节" : "Dark Mode Polish",
+              tag: "Ready",
+              accent: false,
+            },
+            {
+              name: isZh ? "移动端导航优化" : "Mobile Navigation",
+              tag: "Review",
+              accent: false,
+            },
+            {
+              name: isZh ? "多语言文案校对" : "Copy & Localization",
+              tag: "Auto",
+              accent: true,
+            },
           ].map((row) => (
             <div
               key={row.name}
@@ -687,7 +723,11 @@ function SelectionToolbarDemo({ locale }: { locale: Locale }) {
           if (id === "highlight") setHighlighted(text);
         }}
         actions={[
-          { id: "copy", label: isZh ? "复制" : "Copy", icon: <Copy className="h-3.5 w-3.5" /> },
+          {
+            id: "copy",
+            label: isZh ? "复制" : "Copy",
+            icon: <Copy className="h-3.5 w-3.5" />,
+          },
           {
             id: "highlight",
             label: isZh ? "标注" : "Highlight",
@@ -703,22 +743,21 @@ function SelectionToolbarDemo({ locale }: { locale: Locale }) {
         <div className="tone-glass-vessel overflow-hidden rounded-[var(--tone-radius-xl)]">
           <div className="tone-glass-substrate flex items-center justify-between border-b border-[var(--tone-border-subtle)] px-4 py-2 text-xs">
             <span className="font-mono text-[var(--tone-ink-muted)]">notes.md</span>
-            <ToneBadge tone="accent">{isZh ? "划选正文呼出" : "Select text"}</ToneBadge>
           </div>
           <div className="space-y-2 p-4">
             <p className="text-sm leading-relaxed text-[var(--tone-ink)]">
               {isZh
-                ? "用鼠标划选这句话里的任意几个字，上方就会自动弹出悬浮操作条，方便快速复制、高亮或向 AI 提问。"
-                : "Select any words in this sentence to open the floating toolbar above for quick copy, highlight, or AI actions."}
+                ? "发布摘要：87 项资源已同步至 12 个边缘节点，平均响应 24ms。"
+                : "Release digest: 87 assets synced across 12 edge nodes at 24ms average."}
             </p>
           </div>
         </div>
       </ToneSelectionToolbar>
 
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-2 text-xs">
-        <span className="font-mono text-[var(--tone-ink-muted)]">
-          {lastAction || (isZh ? "等待划选正文..." : "Waiting for text selection...")}
-        </span>
+        {lastAction ? (
+          <span className="font-mono text-[var(--tone-ink-muted)]">{lastAction}</span>
+        ) : null}
         {highlighted ? (
           <ToneBadge tone="warning">
             {isZh ? "已标注：" : "Marked: "}
@@ -739,25 +778,16 @@ function TransitionPanelDemo({ locale }: { locale: Locale }) {
       step: "01",
       title: isZh ? "准备页面内容" : "Prepare Content",
       meta: isZh ? "3 个模块已就绪" : "3 modules ready",
-      body: isZh
-        ? "挑选需要的组件与配色方案，按项目结构整理好页面布局。"
-        : "Pick the components and theme you need and arrange them for your product.",
     },
     {
       step: "02",
       title: isZh ? "预览与检查" : "Preview & Review",
       meta: isZh ? "桌面 / 移动已通过" : "Desktop & mobile checked",
-      body: isZh
-        ? "在浅色、深色和不同屏幕尺寸下核对文字清晰度与交互反馈。"
-        : "Verify readability and interaction states across light, dark, and mobile screens.",
     },
     {
       step: "03",
       title: isZh ? "发布上线" : "Ship Live",
       meta: isZh ? "全球节点同步" : "Live worldwide",
-      body: isZh
-        ? "确认无误后一键部署，让所有用户第一时间体验最新版本。"
-        : "Deploy in one step so users immediately get the latest experience.",
     },
   ];
 
@@ -814,10 +844,79 @@ function TransitionPanelDemo({ locale }: { locale: Locale }) {
           <span className="text-sm font-semibold text-[var(--tone-ink)]">{items[idx].title}</span>
           <ToneBadge tone="neutral">{items[idx].meta}</ToneBadge>
         </div>
-        <p className="mt-2 text-xs leading-relaxed text-[var(--tone-ink-muted)]">
-          {items[idx].body}
-        </p>
       </ToneTransitionPanel>
+    </div>
+  );
+}
+
+function PageTransitionDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [route, setRoute] = React.useState<"overview" | "detail" | "settings">("overview");
+  const [kind, setKind] = React.useState<TonePageTransitionKind>("sibling");
+
+  const go = (next: "overview" | "detail" | "settings", nextKind: TonePageTransitionKind) => {
+    setKind(nextKind);
+    setRoute(next);
+  };
+
+  return (
+    <div className="w-full max-w-md space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5 text-xs">
+          <button
+            type="button"
+            onClick={() => go("overview", "sibling")}
+            className={`cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 transition-colors ${
+              route === "overview"
+                ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                : "text-[var(--tone-ink-muted)]"
+            }`}
+          >
+            {isZh ? "总览" : "Overview"}
+          </button>
+          <button
+            type="button"
+            onClick={() => go("settings", "sibling")}
+            className={`cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 transition-colors ${
+              route === "settings"
+                ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                : "text-[var(--tone-ink-muted)]"
+            }`}
+          >
+            {isZh ? "设置" : "Settings"}
+          </button>
+        </div>
+      </div>
+
+      <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
+        <TonePageTransition transitionKey={route} kind={kind} mode="presence">
+          {route === "overview" ? (
+            <div className="space-y-3">
+              <span className="block text-sm font-semibold text-[var(--tone-ink)]">
+                {isZh ? "项目列表" : "Projects"}
+              </span>
+              <ToneButton size="xs" variant="outline" onClick={() => go("detail", "forward")}>
+                {isZh ? "进入详情 →" : "Open detail →"}
+              </ToneButton>
+            </div>
+          ) : route === "detail" ? (
+            <div className="space-y-3">
+              <span className="block text-sm font-semibold text-[var(--tone-ink)]">
+                {isZh ? "项目详情" : "Project Detail"}
+              </span>
+              <ToneButton size="xs" variant="outline" onClick={() => go("overview", "back")}>
+                {isZh ? "← 返回列表" : "← Back to list"}
+              </ToneButton>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <span className="block text-sm font-semibold text-[var(--tone-ink)]">
+                {isZh ? "工作区设置" : "Workspace Settings"}
+              </span>
+            </div>
+          )}
+        </TonePageTransition>
+      </div>
     </div>
   );
 }
@@ -1035,7 +1134,11 @@ function BottomTabBarDemo({ locale }: { locale: Locale }) {
             onChange={setActive}
             locale={locale}
             items={[
-              { id: "home", label: isZh ? "首页" : "Home", icon: <Home className="h-4 w-4" /> },
+              {
+                id: "home",
+                label: isZh ? "首页" : "Home",
+                icon: <Home className="h-4 w-4" />,
+              },
               {
                 id: "explore",
                 label: isZh ? "发现" : "Explore",
@@ -1046,7 +1149,11 @@ function BottomTabBarDemo({ locale }: { locale: Locale }) {
                 label: isZh ? "消息" : "Inbox",
                 icon: <MessageSquare className="h-4 w-4" />,
               },
-              { id: "me", label: isZh ? "我的" : "Me", icon: <User className="h-4 w-4" /> },
+              {
+                id: "me",
+                label: isZh ? "我的" : "Me",
+                icon: <User className="h-4 w-4" />,
+              },
             ]}
           />
         </div>
@@ -1088,7 +1195,11 @@ function FloatingDockDemo({ locale }: { locale: Locale }) {
               onSearchChange={setSearch}
               locale={locale}
               items={[
-                { id: "home", label: isZh ? "首页" : "Home", icon: <Home className="h-4 w-4" /> },
+                {
+                  id: "home",
+                  label: isZh ? "首页" : "Home",
+                  icon: <Home className="h-4 w-4" />,
+                },
                 {
                   id: "explore",
                   label: isZh ? "发现" : "Explore",
@@ -1184,13 +1295,13 @@ function SwipeRowDemo({ locale }: { locale: Locale }) {
     {
       id: "1",
       title: "Release v12.0",
-      desc: isZh ? "向左滑动归档或删除" : "Swipe left to archive or delete",
+      desc: isZh ? "12 项资源已同步至边缘" : "12 assets synced to edge",
       time: "2m",
     },
     {
       id: "2",
       title: isZh ? "首页文案更新" : "Homepage copy update",
-      desc: isZh ? "向左滑动可归档" : "Swipe left to archive",
+      desc: isZh ? "等待设计确认" : "Awaiting design review",
       time: "18m",
     },
   ];
@@ -1379,8 +1490,19 @@ function LiquidActionButtonDemo({ locale }: { locale: Locale }) {
           {isZh ? "清透透镜动作" : "Clear Lens Action"}
         </ToneActionButton>
       </div>
-      <span className="font-mono text-[11px] text-[var(--tone-ink-muted)]">
-        {isZh ? `已完成 ${count} 次异步动作闭环` : `${count} async cycle(s) completed`}
+      <span className="tone-tabular inline-flex items-baseline gap-1 font-mono text-[11px] text-[var(--tone-ink-muted)]">
+        {isZh ? (
+          <>
+            <span>已完成</span>
+            <ToneRollingNumber value={count} decimals={0} />
+            <span>次异步动作闭环</span>
+          </>
+        ) : (
+          <>
+            <ToneRollingNumber value={count} decimals={0} />
+            <span>async cycle(s) completed</span>
+          </>
+        )}
       </span>
     </div>
   );
@@ -1401,15 +1523,22 @@ function SlideToConfirmDemo({ locale }: { locale: Locale }) {
       >
         {isZh ? "向右滑动确认发布" : "Slide to confirm deploy"}
       </ToneSlideToConfirm>
-      <span className="font-mono text-[11px] text-[var(--tone-ink-muted)]">
-        {confirmed > 0
-          ? isZh
-            ? `已确认 ${confirmed} 次`
-            : `Confirmed ${confirmed}x`
-          : isZh
-            ? "拖拽玻璃滑块至右侧终点"
-            : "Drag the crystal thumb to the right end"}
-      </span>
+      {confirmed > 0 ? (
+        <span className="tone-tabular inline-flex items-baseline gap-1 font-mono text-[11px] text-[var(--tone-ink-muted)]">
+          {isZh ? (
+            <>
+              <span>已确认</span>
+              <ToneRollingNumber value={confirmed} decimals={0} />
+              <span>次</span>
+            </>
+          ) : (
+            <>
+              <span>Confirmed</span>
+              <ToneRollingNumber value={confirmed} decimals={0} suffix="x" />
+            </>
+          )}
+        </span>
+      ) : null}
     </div>
   );
 }
@@ -1876,6 +2005,62 @@ export function Example() {
         <div className="tone-glass-vessel rounded-[var(--tone-radius-md)] px-2.5 py-2 text-left text-[10px]">
           <div className="font-semibold text-[var(--tone-ink)]">Automated Gates</div>
           <div className="text-[10px] text-[var(--tone-ink-muted)]">84/84 passed</div>
+        </div>
+      </div>
+    ),
+  },
+  {
+    slug: "page-transition",
+    name: "Page Transition",
+    nameZh: "页面转场容器",
+    exportName: "TonePageTransition",
+    category: "core",
+    registryItem: "page-transition",
+    keywords: ["page", "route", "view transition", "navigation", "页面切换", "路由转场"],
+    code: `import { TonePageTransition, useToneViewTransition } from "@/components/ui/page-transition";
+
+export function Example({ pathname }: { pathname: string }) {
+  const { start } = useToneViewTransition();
+  return (
+    <TonePageTransition transitionKey={pathname} kind="sibling">
+      <main>Page content</main>
+    </TonePageTransition>
+  );
+}`,
+    props: [
+      {
+        name: "transitionKey",
+        type: "string | number",
+        descriptionZh: "标识当前路由或页面视图的键，变化时触发克制的页面转场。",
+        descriptionEn: "Key identifying the active route or view segment.",
+      },
+      {
+        name: "kind",
+        type: '"sibling" | "forward" | "back" | "fade" | "none"',
+        defaultValue: '"sibling"',
+        descriptionZh: "空间导航关系：同级淡入、下钻前移、返回后退或 0ms 瞬切。",
+        descriptionEn:
+          "Spatial navigation semantics: sibling fade, hierarchical drill-in/back, or instant.",
+      },
+      {
+        name: "mode",
+        type: '"enter" | "presence"',
+        defaultValue: '"enter"',
+        descriptionZh: "enter 无阻塞快速入场；presence 等待旧页退场后再进场。",
+        descriptionEn: "Non-blocking enter-only transition or full exit/enter AnimatePresence.",
+      },
+    ],
+    renderDemo: (locale) => <PageTransitionDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="w-44 space-y-1.5">
+        <div className="flex items-center justify-between text-[10px] text-[var(--tone-ink-faint)]">
+          <span>/list</span>
+          <span>→</span>
+          <span className="font-medium text-[var(--tone-ink)]">/detail</span>
+        </div>
+        <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2 text-left text-[10px]">
+          <div className="font-semibold text-[var(--tone-ink)]">180ms · 14px</div>
+          <div className="text-[10px] text-[var(--tone-ink-muted)]">View Transitions ready</div>
         </div>
       </div>
     ),

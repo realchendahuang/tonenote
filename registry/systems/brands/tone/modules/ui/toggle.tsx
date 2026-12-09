@@ -1,10 +1,16 @@
 "use client";
 
 import { Toggle as BaseToggle } from "@base-ui/react/toggle";
+import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { triggerToneSound } from "../format";
-import { triggerToneHaptic } from "../portal";
+import {
+  TONE_EASE_OUT,
+  TONE_REDUCED_TRANSITION,
+  TONE_SPRING_TACTILE,
+} from "../motion-tokens";
+import { triggerToneHaptic, useReducedMotion } from "../portal";
 
 export type ToneToggleVariant = "default" | "outline" | "ghost";
 export type ToneToggleSize = "sm" | "md" | "lg" | "icon" | "icon-sm";
@@ -29,12 +35,13 @@ export interface ToneToggleProps {
 }
 
 /**
- * Two-state pressable toggle button backed by `@base-ui/react/toggle` with restrained surface or solid active styling.
+ * Two-state pressable toggle button backed by `@base-ui/react/toggle`
+ * with spring-driven active surface, tactile press detent, and reduced-motion fallback.
  */
 export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(function ToneToggle(
   {
     value,
-    pressed,
+    pressed: controlledPressed,
     defaultPressed = false,
     onPressedChange,
     variant = "outline",
@@ -52,7 +59,34 @@ export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(f
   },
   ref
 ) {
+  const reduced = useReducedMotion();
+  const [uncontrolledPressed, setUncontrolledPressed] = React.useState(defaultPressed);
+  const [isPointerDown, setIsPointerDown] = React.useState(false);
+  const [interacted, setInteracted] = React.useState(false);
+
+  const isControlled = controlledPressed !== undefined;
+  const isPressed = isControlled ? controlledPressed : uncontrolledPressed;
   const isSolid = appearance === "solid";
+
+  const prevPressedRef = React.useRef(isPressed);
+  React.useEffect(() => {
+    if (isPressed !== prevPressedRef.current) {
+      setInteracted(true);
+      prevPressedRef.current = isPressed;
+    }
+  }, [isPressed]);
+
+  React.useEffect(() => {
+    if (!isPointerDown) return;
+    const reset = () => setIsPointerDown(false);
+    window.addEventListener("pointerup", reset, { passive: true });
+    window.addEventListener("pointercancel", reset, { passive: true });
+    return () => {
+      window.removeEventListener("pointerup", reset);
+      window.removeEventListener("pointercancel", reset);
+    };
+  }, [isPointerDown]);
+
   const sizeClass: Record<ToneToggleSize, string> = {
     sm: "h-[var(--tone-control-h-sm)] px-3 text-[length:var(--tone-text-sm)] gap-1.5 rounded-[var(--tone-radius-md)]",
     md: "h-[var(--tone-control-h-md)] px-3.5 text-[length:var(--tone-text-caption)] gap-1.5 rounded-[var(--tone-radius-md)]",
@@ -64,39 +98,90 @@ export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(f
 
   const variantClass: Record<ToneToggleVariant, string> = {
     default:
-      "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[pressed]:bg-[var(--tone-bg-selected)] data-[pressed]:text-[var(--tone-ink)]",
+      "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[pressed]:text-[var(--tone-ink)]",
     outline: isSolid
-      ? "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)] data-[pressed]:border-[var(--tone-primary)] data-[pressed]:bg-[var(--tone-primary)] data-[pressed]:text-[var(--tone-ink-on-primary)]"
-      : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)] data-[pressed]:border-[var(--tone-border-strong)] data-[pressed]:bg-[var(--tone-bg-selected)] data-[pressed]:text-[var(--tone-ink)]",
+      ? "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)] data-[pressed]:border-[var(--tone-primary)] data-[pressed]:text-[var(--tone-ink-on-primary)]"
+      : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)] data-[pressed]:border-[var(--tone-border-strong)] data-[pressed]:text-[var(--tone-ink)]",
     ghost: isSolid
-      ? "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[pressed]:bg-[var(--tone-primary)] data-[pressed]:text-[var(--tone-ink-on-primary)]"
-      : "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[pressed]:bg-[var(--tone-bg-selected)] data-[pressed]:text-[var(--tone-ink)]",
+      ? "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[pressed]:text-[var(--tone-ink-on-primary)]"
+      : "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[pressed]:text-[var(--tone-ink)]",
   };
+
+  const useSolidSurface = isSolid && variant !== "default";
+  const backdropClass = useSolidSurface
+    ? "bg-[var(--tone-primary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_1px_3px_rgba(0,0,0,0.16)]"
+    : "bg-[var(--tone-bg-selected)] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_1px_2px_rgba(0,0,0,0.06)]";
 
   return (
     <BaseToggle
       ref={ref}
       value={value}
-      pressed={pressed}
+      pressed={controlledPressed}
       defaultPressed={defaultPressed}
       disabled={disabled}
       title={title}
       aria-label={ariaLabelProp ?? ariaLabel}
+      onPointerDown={(e) => {
+        if (!disabled && e.button === 0) setIsPointerDown(true);
+      }}
       onPressedChange={(next) => {
+        if (!isControlled) setUncontrolledPressed(next);
         if (haptic) triggerToneHaptic("selection");
         if (sound) triggerToneSound(next ? "toggle-on" : "toggle-off");
         onPressedChange?.(next);
       }}
-      style={{ fontFamily: "var(--tone-font-sans)", ...style }}
+      style={{
+        fontFamily: "var(--tone-font-sans)",
+        transform:
+          !reduced && isPointerDown && !disabled ? "scale(0.955)" : undefined,
+        ...style,
+      }}
       className={toneCn(
-        "tone-pressable tone-focus inline-flex items-center justify-center border font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] select-none",
+        "tone-focus relative inline-flex items-center justify-center overflow-hidden border font-medium whitespace-nowrap transition-[color,border-color,background-color,transform] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-tactile)] select-none",
         disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
         sizeClass[size],
         variantClass[variant],
         className
       )}
     >
-      {children}
+      <AnimatePresence initial={false}>
+        {isPressed && (
+          <motion.span
+            key="tone-toggle-fill"
+            aria-hidden="true"
+            initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.84 }}
+            animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+            exit={
+              reduced
+                ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
+                : { opacity: 0, scale: 0.9, transition: { duration: 0.13, ease: TONE_EASE_OUT } }
+            }
+            transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_TACTILE}
+            className={toneCn(
+              "pointer-events-none absolute inset-0 rounded-[inherit]",
+              backdropClass
+            )}
+          />
+        )}
+      </AnimatePresence>
+
+      <motion.span
+        animate={
+          reduced || !interacted
+            ? { scale: 1 }
+            : isPressed
+              ? { scale: [0.92, 1.05, 1] }
+              : { scale: [1.03, 0.97, 1] }
+        }
+        transition={
+          reduced
+            ? TONE_REDUCED_TRANSITION
+            : { duration: 0.28, ease: TONE_EASE_OUT }
+        }
+        className="relative z-10 inline-flex items-center justify-center gap-[inherit] [&_svg]:transition-transform [&_svg]:duration-200 [&_svg]:ease-[var(--tone-ease-spring-tactile)]"
+      >
+        {children}
+      </motion.span>
     </BaseToggle>
   );
 });

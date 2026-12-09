@@ -136,6 +136,7 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
 
     const reduced = useReducedMotion();
     const svgRef = React.useRef<SVGSVGElement | null>(null);
+    const activePointerRef = React.useRef<number | null>(null);
     const [dragging, setDragging] = React.useState(false);
     const [uncontrolledValue, setUncontrolledValue] = React.useState<number>(() =>
       snapToStep(defaultValue ?? min, min, max, step)
@@ -202,25 +203,35 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
     );
 
     const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-      if (effectiveDisabled || e.button !== 0) return;
+      if (effectiveDisabled) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
       e.preventDefault();
-      e.currentTarget.setPointerCapture?.(e.pointerId);
+      activePointerRef.current = e.pointerId;
+      try {
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+      } catch {
+        // Ignore synthetic pointer events
+      }
       setDragging(true);
       updateFromClientPoint(e.clientX, e.clientY);
     };
 
     const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-      if (!dragging || effectiveDisabled) return;
+      if (activePointerRef.current !== e.pointerId || effectiveDisabled) return;
       updateFromClientPoint(e.clientX, e.clientY);
     };
 
     const handlePointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
-      if (dragging) {
+      if (activePointerRef.current !== e.pointerId) return;
+      activePointerRef.current = null;
+      try {
         if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
           e.currentTarget.releasePointerCapture?.(e.pointerId);
         }
-        setDragging(false);
+      } catch {
+        // Ignore synthetic pointer events
       }
+      setDragging(false);
     };
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -316,6 +327,7 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerEnd}
           onPointerCancel={handlePointerEnd}
+          onDragStart={(e) => e.preventDefault()}
           onKeyDown={handleKeyDown}
           style={{ width: `${width}px`, aspectRatio: `${VB_W} / ${VB_H}` }}
           className={toneCn(

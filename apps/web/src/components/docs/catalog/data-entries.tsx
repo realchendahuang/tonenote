@@ -136,7 +136,7 @@ function RollingNumberDemo({ locale }: { locale: Locale }) {
           {isZh ? "月度经常性收入 (MRR)" : "Monthly Recurring Revenue"}
         </span>
         <ToneBadge tone={delta >= 0 ? "success" : "danger"} dot>
-          {delta >= 0 ? `+${delta.toFixed(1)}%` : `${delta.toFixed(1)}%`}
+          <ToneRollingNumber value={delta} decimals={1} suffix="%" signDisplay="always" />
         </ToneBadge>
       </div>
       <div className="mt-2 text-3xl font-semibold tracking-tight text-[var(--tone-ink)]">
@@ -151,9 +151,19 @@ function RollingNumberDemo({ locale }: { locale: Locale }) {
               setVal((v) => Math.max(0, v - 1350));
               setDelta(-3.8);
             }}
-            className="rounded-[var(--tone-radius-sm)] px-2 py-1 font-mono text-xs text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-surface)] hover:text-[var(--tone-ink)]"
+            className="cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 font-mono text-xs text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-surface)] hover:text-[var(--tone-ink)]"
           >
             -1,350
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setVal(12480);
+              setDelta(12.4);
+            }}
+            className="cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 font-mono text-xs text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-surface)] hover:text-[var(--tone-ink)]"
+          >
+            {isZh ? "重置" : "Reset"}
           </button>
           <button
             type="button"
@@ -161,7 +171,7 @@ function RollingNumberDemo({ locale }: { locale: Locale }) {
               setVal((v) => v + 2480);
               setDelta(14.6);
             }}
-            className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-1 font-mono text-xs font-medium text-[var(--tone-ink)]"
+            className="cursor-pointer rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-1 font-mono text-xs font-medium text-[var(--tone-ink)]"
           >
             +2,480
           </button>
@@ -384,7 +394,6 @@ const MATRIX_CELLS: readonly ToneMatrixHeatmapCell[] = [
 ];
 
 function MatrixHeatmapDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
   const [selected, setSelected] = React.useState<{
     xLabel: string;
     yLabel: string;
@@ -404,8 +413,7 @@ function MatrixHeatmapDemo({ locale }: { locale: Locale }) {
           setSelected({ xLabel: cell.xLabel, yLabel: cell.yLabel, value: cell.value })
         }
       />
-      <div className="flex items-center justify-between text-xs text-[var(--tone-ink-muted)]">
-        <span>{isZh ? "点击任意单元格查看区域峰值" : "Click any cell to inspect region P95"}</span>
+      <div className="flex items-center justify-end text-xs text-[var(--tone-ink-muted)]">
         <span className="font-mono text-[11px] text-[var(--tone-ink)]">
           {selected
             ? `${selected.yLabel} @ ${selected.xLabel} · ${selected.value} ms`
@@ -626,16 +634,11 @@ function ChartCardDemo({ locale }: { locale: Locale }) {
           )
         }
         footer={
-          <div className="flex items-center justify-between text-xs text-[var(--tone-ink-muted)]">
-            <span>
-              {isZh
-                ? "点击右上角图标在图表与数据表间即时切换"
-                : "Toggle Chart and Data Table from the header action"}
-            </span>
-            {exportMsg ? (
+          exportMsg ? (
+            <div className="flex items-center justify-end text-xs text-[var(--tone-ink-muted)]">
               <span className="font-mono text-[var(--tone-success-ink)]">{exportMsg}</span>
-            ) : null}
-          </div>
+            </div>
+          ) : null
         }
       >
         <ToneLineAreaChart
@@ -662,18 +665,11 @@ function ChartSyncProviderDemo({ locale }: { locale: Locale }) {
 
   return (
     <div className="w-full space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="text-[var(--tone-ink-muted)]">
-          {isZh
-            ? "悬停任意图表，另一张同 syncId 图表将同步对齐十字准星"
-            : "Hover either chart to synchronize crosshairs across the shared syncId"}
-        </span>
+      <div className="flex flex-wrap items-center justify-end gap-2 text-xs">
         <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--tone-ink)]">
           {activeInfo.index !== null
             ? `sync @ ${activeInfo.label ?? SYNC_LABELS[activeInfo.index]}`
-            : isZh
-              ? "等待悬停..."
-              : "Hover a point"}
+            : "—"}
         </span>
       </div>
 

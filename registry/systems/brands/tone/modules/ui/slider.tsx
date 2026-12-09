@@ -1,8 +1,15 @@
 "use client";
 
 import { Slider as BaseSlider } from "@base-ui/react/slider";
+import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import {
+  TONE_EASE_OUT,
+  TONE_REDUCED_TRANSITION,
+  TONE_SPRING_TACTILE,
+} from "../motion-tokens";
+import { useReducedMotion } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
 
 export type ToneSliderValue = number | [number, number];
@@ -90,6 +97,7 @@ export function ToneSlider<T extends ToneSliderValue = number>({
   className = "",
 }: ToneSliderProps<T>) {
   const fieldCtx = useToneFieldContext();
+  const reduced = useReducedMotion();
   const resolvedName = name ?? fieldCtx?.name;
   const formError = useToneFormError(resolvedName);
   const autoId = React.useId();
@@ -106,6 +114,19 @@ export function ToneSlider<T extends ToneSliderValue = number>({
     defaultValue !== undefined ? defaultValue : fallbackDefault
   );
   const [draggingIdx, setDraggingIdx] = React.useState<number | null>(null);
+
+  React.useEffect(() => {
+    if (draggingIdx === null) return;
+    const stop = () => setDraggingIdx(null);
+    window.addEventListener("pointerup", stop, { passive: true });
+    window.addEventListener("pointercancel", stop, { passive: true });
+    window.addEventListener("blur", stop);
+    return () => {
+      window.removeEventListener("pointerup", stop);
+      window.removeEventListener("pointercancel", stop);
+      window.removeEventListener("blur", stop);
+    };
+  }, [draggingIdx]);
 
   const isControlled = controlledValue !== undefined;
   const currentValue = (isControlled ? controlledValue : uncontrolledValue) as T;
@@ -212,17 +233,46 @@ export function ToneSlider<T extends ToneSliderValue = number>({
                 isDragging ? "scale-[1.12] shadow-[0_3px_10px_rgba(0,0,0,0.22)]" : "hover:scale-[1.05]"
               )}
             >
-              {showDragTooltip && isDragging && (
-                <span
-                  aria-hidden="true"
-                  className={toneCn(
-                    "tone-tabular tone-glass-floating pointer-events-none absolute z-20 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 font-mono text-[10px] font-medium whitespace-nowrap text-[var(--tone-ink)]",
-                    isVertical ? "right-[calc(100%+8px)]" : "bottom-[calc(100%+8px)]"
-                  )}
-                >
-                  {fmt(val)}
-                </span>
-              )}
+              <AnimatePresence>
+                {showDragTooltip && isDragging && (
+                  <motion.span
+                    key="tone-slider-tooltip"
+                    aria-hidden="true"
+                    initial={
+                      reduced
+                        ? { opacity: 0 }
+                        : isVertical
+                          ? { opacity: 0, scale: 0.84, x: 4 }
+                          : { opacity: 0, scale: 0.84, y: 4 }
+                    }
+                    animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
+                    exit={
+                      reduced
+                        ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
+                        : isVertical
+                          ? {
+                              opacity: 0,
+                              scale: 0.88,
+                              x: 3,
+                              transition: { duration: 0.12, ease: TONE_EASE_OUT },
+                            }
+                          : {
+                              opacity: 0,
+                              scale: 0.88,
+                              y: 3,
+                              transition: { duration: 0.12, ease: TONE_EASE_OUT },
+                            }
+                    }
+                    transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_TACTILE}
+                    className={toneCn(
+                      "tone-tabular tone-glass-floating pointer-events-none absolute z-20 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 font-mono text-[10px] font-medium whitespace-nowrap text-[var(--tone-ink)]",
+                      isVertical ? "right-[calc(100%+8px)]" : "bottom-[calc(100%+8px)]"
+                    )}
+                  >
+                    {fmt(val)}
+                  </motion.span>
+                )}
+              </AnimatePresence>
             </BaseSlider.Thumb>
           );
         })}

@@ -536,7 +536,9 @@ export const ToneMentionInput = React.forwardRef<
       ? "border-[var(--tone-danger)]"
       : "border-[var(--tone-border-control)] hover:border-[var(--tone-border-hover)]",
     disabled ? "cursor-not-allowed opacity-50" : "",
-    multiline ? "tone-scrollbar resize-y px-3 py-2 leading-relaxed" : "h-[var(--tone-control-h-md)] px-3",
+    multiline
+      ? "tone-scrollbar tone-field-autosize resize-none px-3 py-2 leading-relaxed"
+      : "h-[var(--tone-control-h-md)] px-3",
     inputClassName
   );
 

@@ -6,6 +6,7 @@ import {
   stripLocalePrefix,
 } from "../src/lib/locale-url.ts";
 import app, { resolvePageMeta } from "./index.ts";
+import { SYSTEM_TOPIC_SEO } from "./routes/seo.ts";
 
 describe("Tone UI Hono Edge Worker", () => {
   it("serves Tone UI progressive SKILL.md, DESIGN.md, tokens.css, pack.json, DTCG & Figma JSON", async () => {
@@ -203,7 +204,7 @@ describe("Tone UI Hono Edge Worker", () => {
     expect(redirectRes.headers.get("location")).toBe("/r/tone/native/ToneTokens.swift");
   });
 
-  it("serves /api/systems, unified /llms.txt, clean /sitemap.xml, and accurate resolvePageMeta (including /zh/showcases/spatial)", async () => {
+  it("serves /api/systems, unified /llms.txt, clean /sitemap.xml, and accurate resolvePageMeta for /system & 39 topics (404 on removed routes)", async () => {
     const systemsRes = await app.request("https://tonenote.chendahuang.com/api/systems.json");
     expect(systemsRes.status).toBe(200);
     const systemsJson = (await systemsRes.json()) as {
@@ -232,27 +233,76 @@ describe("Tone UI Hono Edge Worker", () => {
     const sitemapRes = await app.request("https://tonenote.chendahuang.com/sitemap.xml");
     expect(sitemapRes.status).toBe(200);
     const sitemap = await sitemapRes.text();
-    expect(sitemap).toContain("/zh/foundations");
-    expect(sitemap).toContain("/zh/components");
-    expect(sitemap).toContain("/zh/showcases/spatial");
+    expect(sitemap).toContain("/zh/system</loc>");
+    expect(sitemap).toContain("/en/system</loc>");
+    expect(sitemap).toContain("/zh/system/principles</loc>");
+    expect(sitemap).toContain("/zh/system/color</loc>");
+    expect(sitemap).toContain("/en/system/materials</loc>");
+    expect(sitemap).toContain("/zh/system/accessibility</loc>");
+    expect(sitemap).toContain("/en/system/platforms</loc>");
+    expect(sitemap).toContain("/zh/components</loc>");
+    expect(sitemap).not.toContain("/foundations");
+    expect(sitemap).not.toContain("/showcases");
+    expect(sitemap).not.toContain("/examples");
     expect(sitemap).not.toContain("/brands/");
     expect(sitemap).not.toContain("/themes/");
 
-    // resolvePageMeta checks (PNG ogImageUrl, spatial showcase, 404 on invalid routes)
+    // resolvePageMeta checks (PNG ogImageUrl, /system & /system/$topic, 404 on removed & invalid routes)
     const homeMeta = resolvePageMeta(new URL("https://tonenote.chendahuang.com/"));
     expect(homeMeta.status).toBe(200);
     expect(homeMeta.ogImageUrl).toMatch(/\.png$/);
 
-    const spatialMeta = resolvePageMeta(
-      new URL("https://tonenote.chendahuang.com/zh/showcases/spatial")
-    );
-    expect(spatialMeta.status).toBe(200);
-    expect(spatialMeta.ogImageUrl).toMatch(/\.png$/);
+    const systemMeta = resolvePageMeta(new URL("https://tonenote.chendahuang.com/zh/system"));
+    expect(systemMeta.status).toBe(200);
+    expect(systemMeta.canonicalUrl).toBe("https://tonenote.chendahuang.com/zh/system");
+    expect(systemMeta.enAlternateUrl).toBe("https://tonenote.chendahuang.com/en/system");
+    expect(systemMeta.ogImageUrl).toMatch(/\.png$/);
 
-    const missingMeta = resolvePageMeta(
-      new URL("https://tonenote.chendahuang.com/zh/does-not-exist")
+    const colorMeta = resolvePageMeta(new URL("https://tonenote.chendahuang.com/zh/system/color"));
+    expect(colorMeta.status).toBe(200);
+    expect(colorMeta.title).toContain("色彩");
+    expect(colorMeta.enAlternateUrl).toBe("https://tonenote.chendahuang.com/en/system/color");
+    expect(colorMeta.ogImageUrl).toMatch(/\.png$/);
+
+    const materialsMeta = resolvePageMeta(
+      new URL("https://tonenote.chendahuang.com/en/system/materials")
     );
-    expect(missingMeta.status).toBe(404);
+    expect(materialsMeta.status).toBe(200);
+    expect(materialsMeta.title).toContain("Materials");
+    expect(materialsMeta.zhAlternateUrl).toBe(
+      "https://tonenote.chendahuang.com/zh/system/materials"
+    );
+
+    expect(SYSTEM_TOPIC_SEO).toHaveLength(39);
+    for (const topic of SYSTEM_TOPIC_SEO) {
+      expect(sitemap).toContain(`/zh/system/${topic.slug}</loc>`);
+      expect(sitemap).toContain(`/en/system/${topic.slug}</loc>`);
+      const zhTopicMeta = resolvePageMeta(
+        new URL(`https://tonenote.chendahuang.com/zh/system/${topic.slug}`)
+      );
+      const enTopicMeta = resolvePageMeta(
+        new URL(`https://tonenote.chendahuang.com/en/system/${topic.slug}`)
+      );
+      expect(zhTopicMeta.status, `expected 200 for /zh/system/${topic.slug}`).toBe(200);
+      expect(enTopicMeta.status, `expected 200 for /en/system/${topic.slug}`).toBe(200);
+    }
+
+    // Removed legacy routes must return real HTTP 404 (zero redirect)
+    for (const removedPath of [
+      "/zh/foundations",
+      "/en/foundations",
+      "/zh/showcases",
+      "/zh/showcases/spatial",
+      "/zh/examples",
+      "/zh/system/nonexistent-topic",
+      "/zh/does-not-exist",
+    ]) {
+      const removedMeta = resolvePageMeta(
+        new URL(`https://tonenote.chendahuang.com${removedPath}`)
+      );
+      expect(removedMeta.status, `expected 404 for ${removedPath}`).toBe(404);
+      expect(removedMeta.robots).toBe("noindex,nofollow");
+    }
   });
 
   it("exposes Tone UI Remote MCP JSON-RPC 2.0 endpoint with HTTP 200 error codes and batch cap", async () => {
@@ -300,13 +350,48 @@ describe("Tone UI Hono Edge Worker", () => {
       body: JSON.stringify(oversizedBatch),
     });
     expect(batchRes.status).toBe(400);
+
+    // RFC 2119 Brand House compliance audit through tools/call
+    const auditRes = await app.request("https://tonenote.chendahuang.com/mcp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 3,
+        method: "tools/call",
+        params: {
+          name: "audit_ui_compliance",
+          arguments: {
+            slug: "tone",
+            code: `<div className="transition-all font-serif z-[9999] outline-none bg-[var(--tone-neutral-200)] backdrop-blur">bad</div>`,
+          },
+        },
+      }),
+    });
+    expect(auditRes.status).toBe(200);
+    const auditOuter = (await auditRes.json()) as {
+      result: { content: Array<{ text: string }> };
+    };
+    const auditBody = JSON.parse(auditOuter.result.content[0].text) as {
+      passed: boolean;
+      summary: { bannedUtilityCount: number; advisoryCount: number };
+      checks: {
+        bannedUtilities: { items: Array<{ ruleId: string; level: string }> };
+        advisories: { items: Array<{ ruleId: string; level: string }> };
+      };
+    };
+    expect(auditBody.passed).toBe(false);
+    expect(auditBody.summary.bannedUtilityCount).toBeGreaterThanOrEqual(5);
+    expect(auditBody.summary.advisoryCount).toBe(1);
+    expect(auditBody.checks.bannedUtilities.items.map((i) => i.ruleId)).toContain("TONE-005");
+    expect(auditBody.checks.advisories.items[0]?.ruleId).toBe("TONE-007");
   });
 
   it("resolves and rewrites URL locales cleanly across path prefixes and ?lang= fallback", () => {
     expect(resolveLocaleFromLocation("/en/components", "")).toBe("en");
-    expect(resolveLocaleFromLocation("/zh/foundations", "")).toBe("zh");
+    expect(resolveLocaleFromLocation("/zh/system", "")).toBe("zh");
     expect(resolveLocaleFromLocation("/components", "?lang=en")).toBe("en");
-    expect(stripLocalePrefix("/zh/showcases/spatial")).toBe("/showcases/spatial");
-    expect(buildLocalizedHref("/foundations", "en")).toBe("/en/foundations");
+    expect(stripLocalePrefix("/zh/system/materials")).toBe("/system/materials");
+    expect(buildLocalizedHref("/system", "en")).toBe("/en/system");
   });
 });

@@ -1,31 +1,18 @@
 import { Dialog } from "@base-ui/react/dialog";
-import {
-  TONE_SPRING_SNAPPY,
-  ToneButton,
-  ToneSwitch,
-} from "@registry/systems/brands/tone/primitives";
-import { Check, Copy, Download, ExternalLink, Sparkles, Terminal, X } from "lucide-react";
-import { LayoutGroup, motion } from "motion/react";
+import { ToneButton, ToneSwitch } from "@registry/systems/brands/tone/primitives";
+import { Check, Code2, Copy, ExternalLink, FileText, Sparkles, X } from "lucide-react";
 import * as React from "react";
-import {
-  formatShadcnAddCommand,
-  usePackageManagerPreference,
-  type PackageManager,
-} from "@/components/docs/install-command";
 import { getGalleryCopy } from "@/lib/i18n";
 import { useGallery } from "@/state/gallery-store";
 
-type DeliveryChannel = "agent" | "cli" | "native";
-
-const PACKAGE_MANAGERS: readonly PackageManager[] = ["pnpm", "npm", "yarn", "bun"] as const;
+const GITHUB_SOURCE_URL =
+  "https://github.com/realchendahuang/tonenote/tree/main/registry/systems/brands/tone";
 
 export function AiDeliveryDialog() {
   const { locale, cjkEnabled, setCjkEnabled, deliverySystemSlug, closeDelivery } = useGallery();
   const copy = getGalleryCopy(locale);
   const isZh = locale === "zh";
 
-  const [channel, setChannel] = React.useState<DeliveryChannel>("agent");
-  const [pm, setPm] = usePackageManagerPreference("pnpm");
   const [copiedKey, setCopiedKey] = React.useState<string | null>(null);
 
   const system = deliverySystemSlug
@@ -37,115 +24,74 @@ export function AiDeliveryDialog() {
 
   React.useEffect(() => {
     setCopiedKey(null);
-    setChannel("agent");
-  }, [deliverySystemSlug, locale]);
-
-  React.useEffect(() => {
-    setCopiedKey(null);
-  }, [cjkEnabled, pm, channel]);
+  }, [deliverySystemSlug, locale, cjkEnabled]);
 
   if (!system) return null;
 
   const slug = system.slug;
-  const isTone = slug === "tone";
   const origin =
     typeof window !== "undefined" ? window.location.origin : "https://tonenote.chendahuang.com";
   const cjkQuery = cjkEnabled ? "?cjk=1" : "";
   const skillUrl = `${origin}/packs/${slug}/SKILL.md${cjkQuery}`;
-  const llmsUrl = isTone ? `${origin}/r/tone/llms.txt` : `${origin}/llms.txt`;
-  const zipUrl = `${origin}/packs/${slug}/bundle.zip${cjkQuery}`;
-  const mcpUrl = `${origin}/mcp`;
+  const tokensUrl = `${origin}/packs/${slug}/tokens.css${cjkQuery}`;
+  const llmsUrl = `${origin}/r/tone/llms.txt`;
 
-  const agentPrompt = isTone
-    ? isZh
-      ? `读取 ${skillUrl} 与 ${llmsUrl}，按 Tone UI 规范实现当前界面。`
-      : `Read ${skillUrl} and ${llmsUrl}, then implement this UI with Tone UI.`
-    : isZh
-      ? `读取 ${skillUrl}，按 ${system.name.en} 规范实现当前界面。`
-      : `Read ${skillUrl} and apply ${system.name.en} to this codebase.`;
+  const agentPrompt = isZh
+    ? [
+        "请按以下 3 步使用 Tone UI 实现当前界面：",
+        `1. 先读取设计规范与红线：${skillUrl}`,
+        `2. 读取并引入基础样式变量：${tokensUrl}`,
+        `3. 查看组件索引 ${llmsUrl}，按需拉取对应组件文档（如 ${origin}/r/tone/docs/button.md）直接复用其中的 Props 与完整源码，不要凭记忆手写替代样式。`,
+      ].join("\n")
+    : [
+        "Follow these 3 steps to implement this UI with Tone UI:",
+        `1. Read the design rules & redlines: ${skillUrl}`,
+        `2. Fetch and import the base tokens: ${tokensUrl}`,
+        `3. Check ${llmsUrl} and fetch each needed component doc (e.g. ${origin}/r/tone/docs/button.md) to reuse its exact Props and full TSX source instead of guessing.`,
+      ].join("\n");
 
-  const mcpConfigJson = JSON.stringify(
+  const resources = [
     {
-      mcpServers: {
-        tonenote: {
-          url: mcpUrl,
-        },
-      },
+      key: "skill",
+      icon: FileText,
+      title: "Agent Skill",
+      file: `SKILL.md${cjkQuery}`,
+      description: isZh
+        ? "设计规范、交互红线与 AI 执行步骤"
+        : "Design rules, redlines & AI workflow",
+      url: skillUrl,
     },
-    null,
-    2
-  );
-
-  const baseInstallCmd = formatShadcnAddCommand(
-    isTone ? `${origin}/r/tone/base.json` : `${origin}/r/${slug}/theme.json`,
-    pm
-  );
-  const componentInstallCmd = formatShadcnAddCommand(
-    isTone ? `${origin}/r/tone/button.json` : `${origin}/r/${slug}/theme.json?cjk=1`,
-    pm
-  );
-
-  const nativeExports = isTone
-    ? ([
-        {
-          label: "SwiftUI · iOS 26 (.glassEffect Bridge)",
-          file: "/r/tone/native/ToneTokens.swift",
-          href: "/r/tone/native/ToneTokens.swift",
-        },
-        {
-          label: "Jetpack Compose · Android",
-          file: "/r/tone/native/ToneTheme.kt",
-          href: "/r/tone/native/ToneTheme.kt",
-        },
-        {
-          label: isZh ? "微信小程序 · WXSS" : "WeChat MiniProgram · WXSS",
-          file: "/r/tone/native/tone.wxss",
-          href: "/r/tone/native/tone.wxss",
-        },
-        {
-          label: "W3C DTCG Tokens",
-          file: "/packs/tone/tokens.json",
-          href: "/packs/tone/tokens.json",
-        },
-        {
-          label: "Design Spec",
-          file: "/packs/tone/DESIGN.md",
-          href: "/packs/tone/DESIGN.md",
-        },
-      ] as const)
-    : ([
-        {
-          label: "SwiftUI (iOS 26)",
-          file: "Tokens.swift",
-          href: `/packs/${slug}/native/Tokens.swift`,
-        },
-        {
-          label: "Jetpack Compose",
-          file: "Theme.kt",
-          href: `/packs/${slug}/native/Theme.kt`,
-        },
-        {
-          label: isZh ? "微信小程序" : "WeChat MiniProgram",
-          file: "tokens.wxss",
-          href: `/packs/${slug}/native/tokens.wxss`,
-        },
-        {
-          label: "W3C DTCG Tokens",
-          file: "tokens.json",
-          href: `/packs/${slug}/tokens.json`,
-        },
-        {
-          label: "Design Spec",
-          file: "DESIGN.md",
-          href: `/packs/${slug}/DESIGN.md`,
-        },
-      ] as const);
-
-  const tabs: ReadonlyArray<{ id: DeliveryChannel; label: string }> = [
-    { id: "agent", label: "AI Agent / MCP" },
-    { id: "cli", label: "shadcn CLI" },
-    { id: "native", label: isZh ? "原生桥接 & Tokens" : "Native Bridges" },
-  ];
+    {
+      key: "llms",
+      icon: FileText,
+      title: "llms.txt",
+      file: "/r/tone/llms.txt",
+      description: isZh
+        ? "自动从源码生成：全部组件索引与 .md 源码直链"
+        : "Auto-generated from source: index + per-component .md docs",
+      url: llmsUrl,
+    },
+    {
+      key: "tokens",
+      icon: Code2,
+      title: "Design Tokens",
+      file: `tokens.css${cjkQuery}`,
+      description: isZh
+        ? "最新 --tone-* 语义变量真源，构建自动同步"
+        : "Latest --tone-* semantic CSS variables",
+      url: tokensUrl,
+    },
+    {
+      key: "github",
+      icon: Code2,
+      title: "GitHub Source",
+      file: "realchendahuang/tonenote",
+      description: isZh
+        ? "直接浏览或引用仓库最新组件源码文件"
+        : "Browse or link directly to component source files",
+      url: GITHUB_SOURCE_URL,
+    },
+  ] as const;
 
   const handleCopy = async (key: string, value: string) => {
     try {
@@ -173,7 +119,7 @@ export function AiDeliveryDialog() {
         />
         <Dialog.Popup
           data-tone-glass-surface="true"
-          className="tone-glass-floating tone-popup-motion fixed top-1/2 left-1/2 z-[1001] flex max-h-[min(86dvh,640px)] w-[min(92vw,580px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[28px] font-sans text-[var(--tone-ink)] focus-visible:outline-none"
+          className="tone-glass-floating tone-popup-motion fixed top-1/2 left-1/2 z-[1001] flex max-h-[min(86dvh,680px)] w-[min(92vw,560px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[28px] font-sans text-[var(--tone-ink)] focus-visible:outline-none"
         >
           {/* Header */}
           <div className="relative z-10 flex items-center justify-between gap-3 border-b border-[var(--tone-border-subtle)] px-5 py-4 sm:px-6">
@@ -184,6 +130,9 @@ export function AiDeliveryDialog() {
               <Dialog.Title className="truncate text-[15px] font-semibold tracking-[-0.02em] text-[var(--tone-ink)]">
                 {system.name[locale]}
               </Dialog.Title>
+              <span className="rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--tone-ink-muted)]">
+                AI Native
+              </span>
             </div>
             <Dialog.Description className="sr-only">{copy.delivery.description}</Dialog.Description>
             <Dialog.Close
@@ -194,229 +143,96 @@ export function AiDeliveryDialog() {
             </Dialog.Close>
           </div>
 
-          {/* Segmented Channel Switcher */}
-          <div className="relative z-10 px-5 pt-4 sm:px-6">
-            <LayoutGroup id="ai-delivery-channel-tabs">
-              <div
-                role="tablist"
-                aria-label={isZh ? "交付通道" : "Delivery channels"}
-                className="grid grid-cols-3 gap-1 rounded-[var(--tone-radius-md)] bg-black/[0.06] p-1 dark:bg-white/[0.08]"
-              >
-                {tabs.map((item) => {
-                  const active = channel === item.id;
+          {/* Body: Structured Prompt + Direct Context Files */}
+          <div className="relative z-10 flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
+            {/* Structured 3-Step Prompt */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-[var(--tone-ink-secondary)]">
+                  {isZh ? "给 AI 的提示词" : "Prompt for AI"}
+                </span>
+                <ToneButton
+                  variant="primary"
+                  size="sm"
+                  onClick={() => void handleCopy("prompt", agentPrompt)}
+                >
+                  {copiedKey === "prompt" ? (
+                    <Check className="h-3.5 w-3.5" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" />
+                  )}
+                  <span>{copiedKey === "prompt" ? copy.actions.copied : copy.actions.copy}</span>
+                </ToneButton>
+              </div>
+              <pre className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3.5 font-mono text-xs leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap text-[var(--tone-ink-secondary)]">
+                {agentPrompt}
+              </pre>
+            </div>
+
+            {/* Direct AI Endpoints & Source */}
+            <div className="space-y-2">
+              <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
+                {isZh ? "直接接入文件与源码" : "Context Files & Source"}
+              </span>
+              <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
+                {resources.map((item) => {
+                  const Icon = item.icon;
                   return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => setChannel(item.id)}
-                      className={[
-                        "tone-focus relative flex h-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] px-2.5 text-xs font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
-                        active
-                          ? "text-[var(--tone-ink)]"
-                          : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-                      ].join(" ")}
+                    <div
+                      key={item.key}
+                      className="flex items-center justify-between gap-3 px-4 py-3"
                     >
-                      {active ? (
-                        <motion.span
-                          layoutId="ai-delivery-tab-pill"
-                          transition={TONE_SPRING_SNAPPY}
-                          className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]"
-                        />
-                      ) : null}
-                      <span className="relative z-10">{item.label}</span>
-                    </button>
+                      <div className="flex min-w-0 items-start gap-2.5">
+                        <Icon className="mt-0.5 h-4 w-4 shrink-0 text-[var(--tone-ink-faint)]" />
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-[13px] font-medium text-[var(--tone-ink)]">
+                              {item.title}
+                            </span>
+                            <code className="truncate font-mono text-[11px] text-[var(--tone-ink-faint)]">
+                              {item.file}
+                            </code>
+                          </div>
+                          <p className="mt-0.5 text-xs text-[var(--tone-ink-muted)]">
+                            {item.description}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => void handleCopy(item.key, item.url)}
+                          aria-label={`${copy.actions.copy} ${item.title}`}
+                          className="tone-focus inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 text-[11px] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                        >
+                          {copiedKey === item.key ? (
+                            <>
+                              <Check className="h-3 w-3 text-[var(--tone-success)]" />
+                              <span>{copy.actions.copied}</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-3 w-3" />
+                              <span>{copy.actions.copy}</span>
+                            </>
+                          )}
+                        </button>
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={`Open ${item.title}`}
+                          className="tone-focus inline-flex h-7 w-7 items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      </div>
+                    </div>
                   );
                 })}
               </div>
-            </LayoutGroup>
-          </div>
-
-          {/* Scrollable Body */}
-          <div className="relative z-10 flex-1 space-y-4 overflow-y-auto px-5 py-4 sm:px-6">
-            {channel === "agent" ? (
-              <>
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium text-[var(--tone-ink-secondary)]">
-                      {isZh ? "Agent Skill 提示词" : "Agent Skill Prompt"}
-                    </span>
-                    <div className="flex items-center gap-3 font-mono text-[11px]">
-                      <a
-                        href={skillUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="tone-focus inline-flex items-center gap-1 rounded text-[var(--tone-ink-muted)] transition-colors hover:text-[var(--tone-ink)]"
-                      >
-                        <span>SKILL.md</span>
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                      <a
-                        href={llmsUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="tone-focus inline-flex items-center gap-1 rounded text-[var(--tone-ink-muted)] transition-colors hover:text-[var(--tone-ink)]"
-                      >
-                        <span>llms.txt</span>
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                    </div>
-                  </div>
-                  <div className="flex items-start justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3.5">
-                    <pre className="min-w-0 flex-1 font-mono text-xs leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap text-[var(--tone-ink-secondary)]">
-                      {agentPrompt}
-                    </pre>
-                    <ToneButton
-                      variant="primary"
-                      size="sm"
-                      onClick={() => void handleCopy("prompt", agentPrompt)}
-                    >
-                      {copiedKey === "prompt" ? (
-                        <Check className="h-3.5 w-3.5" />
-                      ) : (
-                        <Copy className="h-3.5 w-3.5" />
-                      )}
-                      <span>
-                        {copiedKey === "prompt" ? copy.actions.copied : copy.actions.copy}
-                      </span>
-                    </ToneButton>
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium text-[var(--tone-ink-secondary)]">
-                      Remote MCP
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => void handleCopy("mcp", mcpConfigJson)}
-                      className="tone-focus inline-flex h-6 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 text-[11px] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                    >
-                      {copiedKey === "mcp" ? (
-                        <>
-                          <Check className="h-3 w-3 text-[var(--tone-success)]" />
-                          <span>{copy.actions.copied}</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3 w-3" />
-                          <span>{copy.actions.copy}</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                  <pre className="overflow-x-auto rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3.5 font-mono text-xs leading-relaxed text-[var(--tone-ink-secondary)]">
-                    {mcpConfigJson}
-                  </pre>
-                </div>
-              </>
-            ) : channel === "cli" ? (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="inline-flex items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
-                    <Terminal className="mx-1.5 h-3.5 w-3.5 text-[var(--tone-ink-faint)]" />
-                    {PACKAGE_MANAGERS.map((item) => {
-                      const active = pm === item;
-                      return (
-                        <button
-                          key={item}
-                          type="button"
-                          onClick={() => setPm(item)}
-                          className={[
-                            "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-0.5 font-mono text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
-                            active
-                              ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                              : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-                          ].join(" ")}
-                        >
-                          {item}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <a
-                    href={isTone ? "/r/tone/registry.json" : `/r/${slug}/theme.json`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="tone-focus inline-flex items-center gap-1 rounded font-mono text-[11px] text-[var(--tone-ink-muted)] transition-colors hover:text-[var(--tone-ink)]"
-                  >
-                    <span>{isTone ? "registry.json" : "theme.json"}</span>
-                    <ExternalLink className="h-3 w-3" />
-                  </a>
-                </div>
-
-                {[
-                  {
-                    key: "cli-base",
-                    label: isTone ? (isZh ? "基础样式" : "Base") : isZh ? "主题变量" : "Theme",
-                    cmd: baseInstallCmd,
-                  },
-                  {
-                    key: "cli-comp",
-                    label: isTone
-                      ? isZh
-                        ? "按需原子组件（以 Button 为例）"
-                        : "Atomic Component (e.g. Button)"
-                      : isZh
-                        ? "主题变量 (CJK)"
-                        : "Theme (CJK)",
-                    cmd: componentInstallCmd,
-                  },
-                ].map((block) => (
-                  <div key={block.key} className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-medium text-[var(--tone-ink-secondary)]">
-                        {block.label}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => void handleCopy(block.key, block.cmd)}
-                        className="tone-focus inline-flex h-6 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 text-[11px] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                      >
-                        {copiedKey === block.key ? (
-                          <>
-                            <Check className="h-3 w-3 text-[var(--tone-success)]" />
-                            <span>{copy.actions.copied}</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="h-3 w-3" />
-                            <span>{copy.actions.copy}</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-                    <pre className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3 font-mono text-xs leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap text-[var(--tone-ink)]">
-                      {block.cmd}
-                    </pre>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
-                {nativeExports.map((target) => (
-                  <a
-                    key={target.href}
-                    href={target.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="tone-focus group flex items-center justify-between gap-3 px-4 py-3 transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]/65"
-                  >
-                    <div className="min-w-0">
-                      <span className="block text-[13px] font-medium text-[var(--tone-ink)]">
-                        {target.label}
-                      </span>
-                      <span className="block truncate font-mono text-[11px] text-[var(--tone-ink-faint)]">
-                        {target.file}
-                      </span>
-                    </div>
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--tone-ink-faint)] transition-colors group-hover:text-[var(--tone-ink)]" />
-                  </a>
-                ))}
-              </div>
-            )}
+            </div>
           </div>
 
           {/* Clean Neutral Footer Well */}
@@ -426,15 +242,9 @@ export function AiDeliveryDialog() {
               onCheckedChange={setCjkEnabled}
               label={copy.delivery.cjkToggle}
             />
-
-            <a
-              href={zipUrl}
-              download={`${slug}.zip`}
-              className="tone-focus inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] font-medium text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
-            >
-              <Download className="h-3.5 w-3.5" />
-              <span>{copy.actions.downloadZip}</span>
-            </a>
+            <span className="truncate font-mono text-[11px] text-[var(--tone-ink-faint)]">
+              Cursor · Claude · Codex
+            </span>
           </div>
         </Dialog.Popup>
       </Dialog.Portal>

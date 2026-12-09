@@ -157,6 +157,7 @@ ${darkLines.join("\n")}
         val gapField = ${model.spacing.gapField}.dp
         val gapSection = ${model.spacing.gapSection}.dp
         val pagePx = ${model.spacing.pagePx}.dp
+        val gridGutter = ${model.spacing.gridGutter}.dp
         val rowPy = ${model.spacing.rowPy}.dp
         val cardPadding = ${model.spacing.cardPadding}.dp
         val controlHeight = ${model.spacing.controlHeight}.dp
@@ -167,6 +168,40 @@ ${darkLines.join("\n")}
         val containerEditorial = ${model.spacing.containerEditorial}.dp
         val sectionPy = ${model.spacing.sectionPy}.dp
         val sectionPyLg = ${model.spacing.sectionPyLg}.dp
+    }
+
+    object Breakpoints {
+        val sm = ${model.breakpoints.sm}.dp
+        val md = ${model.breakpoints.md}.dp
+        val lg = ${model.breakpoints.lg}.dp
+        val xl = ${model.breakpoints.xl}.dp
+        val xl2 = ${model.breakpoints.xl2}.dp
+    }
+
+    enum class Density(
+        val controlHeight: Dp,
+        val rowPy: Dp,
+        val cardPadding: Dp,
+        val gapField: Dp,
+    ) {
+        Compact(
+            controlHeight = ${model.density.compact.controlHeight}.dp,
+            rowPy = ${model.density.compact.rowPy}.dp,
+            cardPadding = ${model.density.compact.cardPadding}.dp,
+            gapField = ${model.density.compact.gapField}.dp,
+        ),
+        Default(
+            controlHeight = ${model.density.default.controlHeight}.dp,
+            rowPy = ${model.density.default.rowPy}.dp,
+            cardPadding = ${model.density.default.cardPadding}.dp,
+            gapField = ${model.density.default.gapField}.dp,
+        ),
+        Spacious(
+            controlHeight = ${model.density.spacious.controlHeight}.dp,
+            rowPy = ${model.density.spacious.rowPy}.dp,
+            cardPadding = ${model.density.spacious.cardPadding}.dp,
+            gapField = ${model.density.spacious.gapField}.dp,
+        ),
     }
 
     object ZIndex {

@@ -1,11 +1,11 @@
 "use client";
 
 import { AlertCircle } from "lucide-react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { TONE_ICON_STROKE, ToneIconCheck } from "../icons";
-import { TONE_EASE_DRAWER, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { TONE_EASE_DRAWER, TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { useReducedMotion } from "../portal";
 
 export type ToneStepperStepStatus = "pending" | "active" | "done" | "error";
@@ -63,13 +63,42 @@ export function ToneStepper({
               : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)]"
       )}
     >
-      {status === "done" ? (
-        <ToneIconCheck size={12} strokeWidth={1.75} active />
-      ) : status === "error" ? (
-        <AlertCircle size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-      ) : (
-        idx + 1
-      )}
+      <AnimatePresence initial={false} mode="popLayout">
+        {status === "done" ? (
+          <motion.span
+            key="done"
+            initial={reduced ? false : { opacity: 0, scale: 0.6 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
+            transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+            className="inline-flex items-center justify-center"
+          >
+            <ToneIconCheck size={12} strokeWidth={1.75} active />
+          </motion.span>
+        ) : status === "error" ? (
+          <motion.span
+            key="error"
+            initial={reduced ? false : { opacity: 0, scale: 0.6 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
+            transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+            className="inline-flex items-center justify-center"
+          >
+            <AlertCircle size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+          </motion.span>
+        ) : (
+          <motion.span
+            key="index"
+            initial={reduced ? false : { opacity: 0, scale: 0.6 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
+            transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+            className="inline-flex items-center justify-center"
+          >
+            {idx + 1}
+          </motion.span>
+        )}
+      </AnimatePresence>
     </motion.span>
   );
 

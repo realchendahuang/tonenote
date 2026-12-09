@@ -29,11 +29,30 @@ const DEFAULT_SCENES = [
   "auth-and-settings",
 ];
 
+const DEFAULT_SITE_ROUTES = [
+  "/zh/",
+  "/zh/system",
+  "/en/system",
+  "/zh/system/principles",
+  "/zh/system/color",
+  "/zh/system/materials",
+  "/zh/system/states",
+  "/zh/system/generative-ai",
+  "/zh/system/accessibility",
+  "/zh/system/platforms",
+  "/zh/components",
+  "/zh/about",
+];
+
+const REMOVED_404_ROUTES = ["/zh/foundations", "/zh/showcases"];
+
 function printHelp() {
   console.log(`Usage: node scripts/smoke-preview.mjs [options]
 
 Options:
   --slug <slug>     Target system slug (repeatable or comma-separated, e.g. --slug tone,linear)
+  --site-routes     Also smoke & a11y check core storefront routes (/zh/, /zh/system, /en/system, representative /zh/system/$topic routes, /zh/components, /zh/about) and verify /zh/foundations & /zh/showcases render 404 without redirecting
+  --a11y            Run DOM accessibility checks (and optional @axe-core/playwright if installed)
   --changed         Auto-detect changed system packs via git diff (staged, unstaged, untracked)
   --base <ref>      Git ref to diff against when using --changed (e.g. origin/main)
   --scene <id>      Filter to specific scene(s) (repeatable or comma-separated)
@@ -49,6 +68,8 @@ Options:
 function parseArgs(argv) {
   const opts = {
     slugs: [],
+    siteRoutes: false,
+    a11y: false,
     changed: false,
     baseRef: "",
     scenes: [],
@@ -64,6 +85,10 @@ function parseArgs(argv) {
     const arg = argv[i];
     if (arg === "-h" || arg === "--help") {
       opts.help = true;
+    } else if (arg === "--site-routes") {
+      opts.siteRoutes = true;
+    } else if (arg === "--a11y") {
+      opts.a11y = true;
     } else if (arg === "--changed") {
       opts.changed = true;
     } else if (arg === "--list") {
@@ -352,6 +377,153 @@ async function runSceneCheck(browser, origin, target, scene, mode, viewport, tim
   };
 }
 
+async function runRouteCheck(browser, origin, routePath, viewport, timeoutMs, runA11y) {
+  const url = `${origin}${routePath}`;
+  const context = await browser.newContext({
+    viewport: { width: viewport.width, height: viewport.height },
+  });
+  const page = await context.newPage();
+
+  const consoleErrors = [];
+  const pageErrors = [];
+  page.on("console", (msg) => {
+    if (msg.type() === "error") consoleErrors.push(msg.text());
+  });
+  page.on("pageerror", (err) => {
+    pageErrors.push(err instanceof Error ? err.message : String(err));
+  });
+
+  const failures = [];
+  try {
+    const response = await page.goto(url, { waitUntil: "networkidle", timeout: timeoutMs });
+    if (response && response.status() >= 400) {
+      failures.push(`HTTP ${response.status()}`);
+    }
+    await page.waitForTimeout(250);
+
+    const metrics = await page.evaluate(() => {
+      const imgs = [...document.querySelectorAll("img")];
+      const brokenImgs = imgs.filter((img) => !img.complete || img.naturalWidth === 0).length;
+      const unlabeledButtons = [...document.querySelectorAll("button")].filter((btn) => {
+        const text = (btn.textContent || "").trim();
+        const aria = (btn.getAttribute("aria-label") || btn.getAttribute("title") || "").trim();
+        return text.length === 0 && aria.length === 0;
+      }).length;
+      return {
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+        brokenImgs,
+        unlabeledButtons,
+        h1Count: document.querySelectorAll("h1").length,
+      };
+    });
+
+    if (metrics.scrollWidth > metrics.innerWidth) {
+      failures.push(
+        `Horizontal overflow: scrollWidth=${metrics.scrollWidth} > innerWidth=${metrics.innerWidth}`
+      );
+    }
+    if (metrics.brokenImgs > 0) {
+      failures.push(`Broken <img> count: ${metrics.brokenImgs}`);
+    }
+    if (runA11y) {
+      if (metrics.unlabeledButtons > 0) {
+        failures.push(`Unlabeled icon-only buttons: ${metrics.unlabeledButtons}`);
+      }
+      if (metrics.h1Count === 0) {
+        failures.push("Missing <h1> heading landmark");
+      }
+      try {
+        const axeMod = await import("@axe-core/playwright");
+        const AxeBuilder = axeMod.default ?? axeMod.AxeBuilder;
+        if (AxeBuilder) {
+          const results = await new AxeBuilder({ page }).analyze();
+          const serious = results.violations.filter(
+            (v) => v.impact === "critical" || v.impact === "serious"
+          );
+          for (const v of serious) {
+            failures.push(`axe [${v.impact}] ${v.id}: ${v.help} (${v.nodes.length} nodes)`);
+          }
+        }
+      } catch {
+        // Optional @axe-core/playwright not installed; built-in DOM checks already ran.
+      }
+    }
+    for (const msg of consoleErrors) failures.push(`console.error: ${msg}`);
+    for (const msg of pageErrors) failures.push(`pageerror: ${msg}`);
+  } catch (err) {
+    failures.push(`Navigation error: ${err instanceof Error ? err.message : String(err)}`);
+  } finally {
+    await context.close();
+  }
+
+  return { slug: "site", scene: routePath, viewport: viewport.name, url, failures };
+}
+
+async function runNotFoundRouteCheck(browser, origin, routePath, viewport, timeoutMs) {
+  const url = `${origin}${routePath}`;
+  const context = await browser.newContext({
+    viewport: { width: viewport.width, height: viewport.height },
+  });
+  const page = await context.newPage();
+
+  const consoleErrors = [];
+  const pageErrors = [];
+  page.on("console", (msg) => {
+    if (msg.type() === "error") {
+      const text = msg.text();
+      if (!text.includes("status of 404")) {
+        consoleErrors.push(text);
+      }
+    }
+  });
+  page.on("pageerror", (err) => {
+    pageErrors.push(err instanceof Error ? err.message : String(err));
+  });
+
+  const failures = [];
+  try {
+    const response = await page.goto(url, { waitUntil: "networkidle", timeout: timeoutMs });
+    if (response && response.status() >= 500) {
+      failures.push(`HTTP ${response.status()}`);
+    }
+    await page.waitForTimeout(250);
+
+    const finalPathname = new URL(page.url()).pathname.replace(/\/+$/, "") || "/";
+    if (finalPathname !== routePath) {
+      failures.push(`Expected no redirect from ${routePath}, landed on ${finalPathname}`);
+    }
+
+    const metrics = await page.evaluate(() => {
+      const root = document.getElementById("root");
+      const text = root ? root.innerText.trim() : "";
+      return {
+        text,
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+        h1Text: document.querySelector("h1")?.textContent?.trim() ?? "",
+      };
+    });
+
+    if (!metrics.text.includes("404")) {
+      failures.push(`Expected 404 page content on ${routePath}, got h1="${metrics.h1Text}"`);
+    }
+    if (metrics.scrollWidth > metrics.innerWidth) {
+      failures.push(
+        `Horizontal overflow: scrollWidth=${metrics.scrollWidth} > innerWidth=${metrics.innerWidth}`
+      );
+    }
+    for (const msg of consoleErrors) failures.push(`console.error: ${msg}`);
+    for (const msg of pageErrors) failures.push(`pageerror: ${msg}`);
+  } catch (err) {
+    failures.push(`Navigation error: ${err instanceof Error ? err.message : String(err)}`);
+  } finally {
+    await context.close();
+  }
+
+  return { slug: "site-404", scene: routePath, viewport: viewport.name, url, failures };
+}
+
 async function main() {
   let opts;
   try {
@@ -374,14 +546,16 @@ async function main() {
     }
   }
 
-  if (targetSlugs.size === 0) {
+  if (targetSlugs.size === 0 && !opts.siteRoutes) {
     if (opts.changed) {
       console.log(
         "[smoke-preview] No changed system packs detected under registry/systems/; nothing to check."
       );
       return;
     }
-    console.error("[smoke-preview] Specify at least one --slug <slug> or pass --changed.");
+    console.error(
+      "[smoke-preview] Specify at least one --slug <slug>, pass --site-routes, or pass --changed."
+    );
     printHelp();
     process.exit(1);
   }
@@ -423,6 +597,45 @@ async function main() {
           results.push(res);
           const tag = res.failures.length === 0 ? "PASS" : "FAIL";
           console.log(`[smoke-preview] [${tag}] ${res.slug}/${res.scene} @ ${res.viewport}`);
+          for (const failMsg of res.failures) {
+            console.error(`  -> ${failMsg}`);
+          }
+        }
+      }
+    }
+
+    if (opts.siteRoutes) {
+      for (const routePath of DEFAULT_SITE_ROUTES) {
+        for (const viewport of VIEWPORTS) {
+          const res = await runRouteCheck(
+            browser,
+            server.origin,
+            routePath,
+            viewport,
+            opts.timeoutMs,
+            opts.a11y
+          );
+          results.push(res);
+          const tag = res.failures.length === 0 ? "PASS" : "FAIL";
+          console.log(`[smoke-preview] [${tag}] ${res.scene} @ ${res.viewport}`);
+          for (const failMsg of res.failures) {
+            console.error(`  -> ${failMsg}`);
+          }
+        }
+      }
+
+      for (const routePath of REMOVED_404_ROUTES) {
+        for (const viewport of VIEWPORTS) {
+          const res = await runNotFoundRouteCheck(
+            browser,
+            server.origin,
+            routePath,
+            viewport,
+            opts.timeoutMs
+          );
+          results.push(res);
+          const tag = res.failures.length === 0 ? "PASS" : "FAIL";
+          console.log(`[smoke-preview] [${tag}] ${res.scene} (expect 404) @ ${res.viewport}`);
           for (const failMsg of res.failures) {
             console.error(`  -> ${failMsg}`);
           }

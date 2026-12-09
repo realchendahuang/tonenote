@@ -1,11 +1,11 @@
 {
   "name": "Tone UI",
   "short_name": "Tone UI",
-  "description": "建筑级中性画布 × 纯 CSS 精工浮层玻璃 × 精密弹簧触感 × OKLCH 自定义主题色引擎的开源 React 设计系统。",
+  "description": "简约不简单，克制不放肆 · Radix Sand 暖中性基底、Flexoki 强调色、无衬线排印与 Apple G² 连续圆角设计系统。",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#fbfbfc",
-  "theme_color": "#fbfbfc",
+  "background_color": "#fdfdfc",
+  "theme_color": "#fdfdfc",
   "icons": [
     {
       "src": "/icon-192.png",

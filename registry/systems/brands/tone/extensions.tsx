@@ -3,6 +3,7 @@
 // Assembled deterministically from ./modules/* by scripts/build-registry.ts.
 // Edit source files under registry/systems/brands/tone/modules/ and run `pnpm run build:registry`.
 
+import { FileIcon } from "@react-symbols/icons/utils";
 import {
   AlertCircle,
   AlertTriangle,
@@ -27,7 +28,6 @@ import {
   Download,
   Eye,
   EyeOff,
-  FileCode2,
   FileDiff,
   Filter,
   GitCompareArrows,
@@ -84,6 +84,7 @@ import * as React from "react";
 import {
   formatToneNumber,
   isImeComposing,
+  resolveToneGlassOptics,
   TONE_EASE_OUT,
   TONE_ICON_STROKE,
   TONE_SPRING_FLUID,
@@ -1036,7 +1037,7 @@ export function ToneDateRangePicker({
           }
         >
           <div className="space-y-4">
-            <div className="tone-no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            <div className="tone-no-scrollbar flex items-center gap-1.5 overflow-x-auto py-0.5">
               {presets.map((p) => {
                 const active =
                   range.from === p.range.from && range.to === p.range.to && !draftStart;
@@ -1442,7 +1443,7 @@ export function ToneFilterBar({
     <div className={`space-y-2.5 ${className}`}>
       {/* Saved Views Strip */}
       {(savedViews.length > 0 || (allowSaveView && rules.length > 0)) && (
-        <div className="tone-no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <div className="tone-no-scrollbar flex items-center gap-1.5 overflow-x-auto py-0.5">
           <span
             style={{ fontSize: "var(--tone-text-xs)" }}
             className="shrink-0 pr-1 text-[var(--tone-ink-faint)]"
@@ -3588,11 +3589,11 @@ export function ToneActivityFeed({
                                   >
                                     {c.field}
                                   </span>
-                                  <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-danger-soft)] px-1.5 py-0.5 font-mono text-[var(--tone-danger-ink)] line-through">
+                                  <span className="inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-danger-soft)] px-1.5 py-0.5 font-mono text-[var(--tone-danger-ink)] line-through">
                                     {c.before}
                                   </span>
                                   <span className="text-[var(--tone-ink-faint)]">→</span>
-                                  <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-success-soft)] px-1.5 py-0.5 font-mono text-[var(--tone-success-ink)]">
+                                  <span className="inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-success-soft)] px-1.5 py-0.5 font-mono text-[var(--tone-success-ink)]">
                                     {c.after}
                                   </span>
                                 </div>
@@ -4021,7 +4022,7 @@ export function ToneKanbanBoard({
                             <span
                               key={tag}
                               style={{ fontSize: "var(--tone-text-2xs)" }}
-                              className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
+                              className="inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
                             >
                               {tag}
                             </span>
@@ -7951,7 +7952,7 @@ export function ToneFunnelChart({
                     </span>
                   )}
                   {showOverallRates && (
-                    <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-secondary)]">
+                    <span className="inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-secondary)]">
                       {fmtPct(overallRate)}
                     </span>
                   )}
@@ -8266,7 +8267,7 @@ export function ToneRadialGauge({
         className="pointer-events-none absolute inset-x-4 flex flex-col items-center text-center"
       >
         <span className="tone-tabular text-[length:var(--tone-text-2xl)] leading-none font-bold tracking-[-0.025em] text-[var(--tone-ink)]">
-          {formattedValue}
+          <ToneRollingNumber value={formattedValue} />
         </span>
         {label && (
           <span className="mt-1 max-w-full truncate text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
@@ -8363,14 +8364,19 @@ export function ToneChartCard({
             <div className="flex flex-wrap items-baseline gap-2 pt-1">
               {metric !== undefined && (
                 <span className="tone-tabular text-[length:var(--tone-text-2xl)] leading-none font-bold tracking-[-0.025em] text-[var(--tone-ink)]">
-                  {metric}
+                  {typeof metric === "number" ||
+                  (typeof metric === "string" && /\d/.test(metric)) ? (
+                    <ToneRollingNumber value={metric} />
+                  ) : (
+                    metric
+                  )}
                 </span>
               )}
               {delta && (
                 <span
                   className={`tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] border px-1.5 py-0.5 text-[length:var(--tone-text-xs)] leading-none font-medium ${deltaBadgeClass}`}
                 >
-                  {delta}
+                  {/\d/.test(delta) ? <ToneRollingNumber value={delta} /> : delta}
                 </span>
               )}
             </div>
@@ -8881,7 +8887,7 @@ export function ToneSourcesBar({
               <span
                 key={s.id}
                 style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
-                className="truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
+                className="inline-block truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
               >
                 {s.domain}
               </span>
@@ -9371,7 +9377,12 @@ export function ToneDiffViewer({
                     : "border-transparent text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                 )}
               >
-                <FileCode2 size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                <FileIcon
+                  fileName={shortName}
+                  autoAssign
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 shrink-0"
+                />
                 <span className="max-w-[160px] truncate">{shortName}</span>
                 <span
                   style={{ fontSize: "var(--tone-text-2xs)" }}
@@ -9389,11 +9400,11 @@ export function ToneDiffViewer({
       {/* File Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5">
         <div className="flex min-w-0 items-center gap-2">
-          <FileCode2
-            size={14}
-            strokeWidth={TONE_ICON_STROKE}
-            absoluteStrokeWidth
-            className="shrink-0 text-[var(--tone-ink-muted)]"
+          <FileIcon
+            fileName={activeFile.filename.split("/").pop() ?? activeFile.filename}
+            autoAssign
+            aria-hidden="true"
+            className="h-3.5 w-3.5 shrink-0"
           />
           <code
             style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-xs)" }}
@@ -10171,7 +10182,7 @@ export function ToneTokenMeter({
           {model && (
             <span
               style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
-              className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[var(--tone-ink-secondary)]"
+              className="inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[var(--tone-ink-secondary)]"
             >
               {model}
             </span>
@@ -12823,7 +12834,7 @@ export function ToneAgentGraph({
           </span>
           <span
             style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
-            className="tone-tabular rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
+            className="tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
           >
             {nodes.length} {isZh ? "节点" : "nodes"}
           </span>
@@ -13058,7 +13069,7 @@ export function ToneAgentGraph({
                           fontFamily: "var(--tone-font-mono)",
                           fontSize: "var(--tone-text-2xs)",
                         }}
-                        className="max-w-[68px] shrink-0 truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
+                        className="inline-block max-w-[68px] shrink-0 truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
                       >
                         {node.role}
                       </span>
@@ -14703,9 +14714,21 @@ export function ToneFloatingDock({
   locale,
   className = "",
 }: ToneFloatingDockProps) {
-  // Optical layer removed — optical props stay on the public API but are inert.
-  void frost;
-  void glassTone;
+  const hasCustomOptics = frost !== undefined || variant === "clear" || glassTone !== "auto";
+  const resolvedDockFrost = frost ?? (variant === "clear" ? 16 : 36);
+  const dockOptics = React.useMemo(
+    () => (hasCustomOptics ? resolveToneGlassOptics(resolvedDockFrost) : null),
+    [hasCustomOptics, resolvedDockFrost]
+  );
+  const dockOpticsStyle: React.CSSProperties | undefined = dockOptics
+    ? ({
+        "--tone-glass-blur-local": `${dockOptics.blurPx}px`,
+        "--tone-glass-saturate-local": String(dockOptics.saturate),
+        "--tone-glass-tint-local": `${dockOptics.tintPercent}%`,
+        "--tone-glass-tint-dark-local": `${dockOptics.darkTintPercent}%`,
+        "--tone-glass-rim-local": String(dockOptics.rimOpacity),
+      } as React.CSSProperties)
+    : undefined;
 
   const dockId = React.useId();
   const contextLocale = useToneLocale();
@@ -14781,7 +14804,10 @@ export function ToneFloatingDock({
           data-tone-glass-tier="floating"
           data-tone-glass-preset={variant === "clear" ? "clear" : "pill"}
           data-tone-glass-surface="true"
+          data-tone-glass-optics={hasCustomOptics ? "true" : undefined}
+          data-tone-glass-tone={glassTone !== "auto" ? glassTone : undefined}
           data-tone-glass-skip=""
+          style={dockOpticsStyle}
           aria-label={resolvedAriaLabel}
           className="tone-glass-floating relative inline-flex max-w-full items-center gap-1 overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5"
         >
@@ -14878,7 +14904,10 @@ export function ToneFloatingDock({
               data-tone-glass-tier="floating"
               data-tone-glass-preset={variant === "clear" ? "clear" : "pill"}
               data-tone-glass-surface="true"
+              data-tone-glass-optics={hasCustomOptics ? "true" : undefined}
+              data-tone-glass-tone={glassTone !== "auto" ? glassTone : undefined}
               data-tone-glass-skip=""
+              style={dockOpticsStyle}
               className="tone-glass-floating relative inline-flex h-[50px] items-center overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5"
             >
               <ToneGlassSurfaceContext.Provider value={true}>
@@ -16315,7 +16344,7 @@ export function ToneDynamicPill({
                 >
                   <span
                     style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
-                    className="tone-tabular rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 font-medium text-[var(--tone-ink-secondary)]"
+                    className="tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 font-medium text-[var(--tone-ink-secondary)]"
                   >
                     {activeQueueIndex + 1}/{queueLength}
                   </span>
@@ -18111,11 +18140,14 @@ export function ToneDirectoryBar({
           {resultCount !== undefined && (
             <span
               style={{ fontSize: "var(--tone-text-xs)" }}
-              className="tone-tabular shrink-0 px-1 text-[var(--tone-ink-faint)]"
+              className="tone-tabular inline-flex shrink-0 items-baseline px-1 text-[var(--tone-ink-faint)]"
             >
-              {isZh
-                ? `${formatToneNumber(resultCount, { locale: activeLocale })} 项`
-                : `${formatToneNumber(resultCount, { locale: activeLocale })} items`}
+              <ToneRollingNumber
+                value={resultCount}
+                decimals={0}
+                locale={activeLocale}
+                suffix={isZh ? " 项" : " items"}
+              />
             </span>
           )}
 
@@ -18490,7 +18522,7 @@ export function ToneMarquee({
         className={toneCn("flex flex-wrap items-center gap-2.5", className)}
       >
         {items.map((item) => (
-          <div key={item.id} className="shrink-0">
+          <div key={item.id} className="flex shrink-0 items-center">
             {item.content}
           </div>
         ))}
@@ -18513,7 +18545,7 @@ export function ToneMarquee({
       <div style={trackStyle} className="tone-marquee-track">
         <div className="flex shrink-0 items-center gap-3 pr-3">
           {items.map((item) => (
-            <div key={item.id} className="shrink-0">
+            <div key={item.id} className="flex shrink-0 items-center">
               {item.content}
             </div>
           ))}
@@ -18524,7 +18556,7 @@ export function ToneMarquee({
           className="flex shrink-0 items-center gap-3 pr-3"
         >
           {items.map((item) => (
-            <div key={`${item.id}-clone`} className="shrink-0">
+            <div key={`${item.id}-clone`} className="flex shrink-0 items-center">
               {item.content}
             </div>
           ))}

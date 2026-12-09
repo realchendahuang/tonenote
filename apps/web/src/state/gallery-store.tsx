@@ -4,6 +4,7 @@ import {
   type DerivedToneTheme,
   type Locale,
   type SystemSceneId,
+  type ToneCanvasId,
   type ToneThemeConfig,
 } from "@tonenote/core";
 import * as React from "react";
@@ -18,10 +19,28 @@ const THEME_STORAGE_KEY = "tone-ui-theme-config";
 
 export const DEFAULT_TONE_THEME_CONFIG: Required<ToneThemeConfig> = {
   accent: "terracotta",
+  canvas: "sand",
 };
+
+function isCanvasId(v: string | null | undefined): v is ToneCanvasId {
+  return v === "sand" || v === "neutral" || v === "slate" || v === "paper";
+}
+
+function readModeFromUrl(): SiteColorMode | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const m = new URLSearchParams(window.location.search).get("mode");
+    if (m === "dark" || m === "light") return m;
+  } catch {
+    // Ignore URL parsing errors.
+  }
+  return null;
+}
 
 function readStoredMode(): SiteColorMode | null {
   if (typeof window === "undefined") return null;
+  const fromUrl = readModeFromUrl();
+  if (fromUrl) return fromUrl;
   try {
     const stored =
       window.localStorage.getItem(MODE_STORAGE_KEY) ??
@@ -49,21 +68,42 @@ function readInitialMode(): SiteColorMode {
 
 function readInitialThemeConfig(): Required<ToneThemeConfig> {
   if (typeof window === "undefined") return DEFAULT_TONE_THEME_CONFIG;
+  let accent = DEFAULT_TONE_THEME_CONFIG.accent;
+  let canvas: ToneCanvasId = DEFAULT_TONE_THEME_CONFIG.canvas;
   try {
     const raw = window.localStorage.getItem(THEME_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<ToneThemeConfig>;
-      return {
-        accent: parsed.accent || DEFAULT_TONE_THEME_CONFIG.accent,
-      };
+      if (parsed.accent) accent = parsed.accent;
+      if (isCanvasId(parsed.canvas)) canvas = parsed.canvas;
     }
   } catch {
     // Ignore malformed stored theme.
   }
-  return DEFAULT_TONE_THEME_CONFIG;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const urlAccent = params.get("accent");
+    const urlCanvas = params.get("canvas");
+    if (urlAccent) accent = urlAccent;
+    if (isCanvasId(urlCanvas)) canvas = urlCanvas;
+  } catch {
+    // Ignore malformed query string.
+  }
+  return { accent, canvas };
 }
 
 const THEME_MANAGED_VARS = [
+  "--tone-bg",
+  "--tone-canvas-base",
+  "--tone-bg-stage",
+  "--tone-bg-recessed",
+  "--tone-bg-sidebar",
+  "--tone-bg-subtle",
+  "--tone-bg-surface",
+  "--tone-bg-card",
+  "--tone-bg-elevated",
+  "--tone-border",
+  "--tone-border-strong",
   "--tone-accent",
   "--tone-accent-solid",
   "--tone-accent-solid-hover",
@@ -78,6 +118,12 @@ const THEME_MANAGED_VARS = [
   "--tone-ring",
   "--tone-selection-bg",
   "--tone-chart-4",
+  "--site-bg",
+  "--site-stage",
+  "--site-muted",
+  "--site-surface",
+  "--site-border",
+  "--site-border-strong",
   "--site-brand",
   "--site-ring",
 ] as const;
@@ -103,6 +149,12 @@ function applyThemeToDocument(
       root.style.setProperty(key, activeVars[key]);
     }
   }
+  root.style.setProperty("--site-bg", activeVars["--tone-bg"]);
+  root.style.setProperty("--site-stage", activeVars["--tone-bg-stage"]);
+  root.style.setProperty("--site-muted", activeVars["--tone-bg-stage"]);
+  root.style.setProperty("--site-surface", activeVars["--tone-bg-surface"]);
+  root.style.setProperty("--site-border", activeVars["--tone-border"]);
+  root.style.setProperty("--site-border-strong", activeVars["--tone-border-strong"]);
   root.style.setProperty("--site-brand", activeVars["--tone-accent"]);
   root.style.setProperty("--site-ring", activeVars["--tone-accent"]);
 }
@@ -210,6 +262,7 @@ interface GalleryContextValue {
   derivedTheme: DerivedToneTheme;
   isThemeCustomized: boolean;
   updateThemeConfig: (patch: Partial<ToneThemeConfig>) => void;
+  previewThemeConfig: (patch: Partial<ToneThemeConfig> | null) => void;
   resetThemeConfig: () => void;
   cjkEnabled: boolean;
   setCjkEnabled: React.Dispatch<React.SetStateAction<boolean>>;
@@ -254,8 +307,10 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
 
   const derivedTheme = React.useMemo(() => deriveToneOklchTheme(themeConfig), [themeConfig]);
   const isThemeCustomized = React.useMemo(
-    () => themeConfig.accent !== DEFAULT_TONE_THEME_CONFIG.accent,
-    [themeConfig.accent]
+    () =>
+      themeConfig.accent !== DEFAULT_TONE_THEME_CONFIG.accent ||
+      themeConfig.canvas !== DEFAULT_TONE_THEME_CONFIG.canvas,
+    [themeConfig.accent, themeConfig.canvas]
   );
 
   React.useEffect(() => {
@@ -284,6 +339,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     setThemeConfig((prev) => {
       const next: Required<ToneThemeConfig> = {
         accent: patch.accent ?? prev.accent,
+        canvas: patch.canvas ?? prev.canvas,
       };
       try {
         window.localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(next));
@@ -293,6 +349,25 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
       return next;
     });
   }, []);
+
+  const previewThemeConfig = React.useCallback(
+    (patch: Partial<ToneThemeConfig> | null) => {
+      if (!patch) {
+        applyThemeToDocument(derivedTheme, modeRef.current, isThemeCustomized);
+        return;
+      }
+      const next: Required<ToneThemeConfig> = {
+        accent: patch.accent ?? themeConfig.accent,
+        canvas: patch.canvas ?? themeConfig.canvas,
+      };
+      const previewDerived = deriveToneOklchTheme(next);
+      const previewCustomized =
+        next.accent !== DEFAULT_TONE_THEME_CONFIG.accent ||
+        next.canvas !== DEFAULT_TONE_THEME_CONFIG.canvas;
+      applyThemeToDocument(previewDerived, modeRef.current, previewCustomized);
+    },
+    [derivedTheme, isThemeCustomized, themeConfig.accent, themeConfig.canvas]
+  );
 
   const resetThemeConfig = React.useCallback(() => {
     setThemeConfig(DEFAULT_TONE_THEME_CONFIG);
@@ -350,6 +425,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
       derivedTheme,
       isThemeCustomized,
       updateThemeConfig,
+      previewThemeConfig,
       resetThemeConfig,
       cjkEnabled,
       setCjkEnabled,
@@ -371,6 +447,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
       locale,
       mode,
       openDeliveryFor,
+      previewThemeConfig,
       resetThemeConfig,
       setLocale,
       setMode,

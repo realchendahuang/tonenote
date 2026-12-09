@@ -173,10 +173,12 @@ import {
   ToneToolbarSeparator,
   ToneTooltip,
   ToneTooltipProvider,
+  TonePageTransition,
   ToneTransitionPanel,
   ToneTreeSelect,
   ToneTreeView,
   ToneDateTimePicker,
+  resolveToneNavDirection,
   triggerToneSound,
 } from "../../../../registry/systems/brands/tone/primitives.tsx";
 
@@ -521,7 +523,7 @@ describe("ToneDataTable loading and server-side pagination", () => {
     expect(html).toContain("服务 Alpha");
     expect(html).toContain("服务 Beta");
     expect(html).toContain("42");
-    expect(html).toMatch(/2\s*\/\s*5/);
+    expect(html).toContain('aria-label="2 / 5"');
   });
 });
 
@@ -1529,6 +1531,9 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
         <ToneTransitionPanel activeKey="p1">
           <div>面板一</div>
         </ToneTransitionPanel>
+        <TonePageTransition transitionKey="/system/transitions" kind="forward">
+          <div>页面转场内容</div>
+        </TonePageTransition>
         <ToneAnimatedList>
           <ToneAnimatedItem key="i1">条目一</ToneAnimatedItem>
         </ToneAnimatedList>
@@ -1542,7 +1547,11 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
     expect(html).toContain("modules");
     expect(html.replace(/<[^>]+>/g, "")).toContain("npx shadcn@latest add tone");
     expect(html).toContain("面板一");
+    expect(html).toContain("页面转场内容");
     expect(html).toContain("条目一");
+    expect(resolveToneNavDirection("/zh/components", "/zh/components/button")).toBe("forward");
+    expect(resolveToneNavDirection("/zh/components/button", "/zh/components")).toBe("back");
+    expect(resolveToneNavDirection("/zh/components", "/zh/system")).toBe("sibling");
   });
 
   it("wires ToneForm errors into ToneField, ToneInput, and ToneTextarea and unifies ToneField exports", () => {
@@ -1761,7 +1770,7 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
     expect(p1Html).toContain("var(--tone-ai-ink)");
     expect(p1Html).toContain("var(--tone-success-ink)");
     expect(p1Html).toContain('aria-current="page"');
-    expect(p1Html).toContain("5 / 12");
+    expect(p1Html).toContain('aria-label="5 / 12"');
     expect(p1Html).toContain("检查参数");
     expect(p1Html).not.toContain("ring-[var(--tone-bg-surface)]");
     expect(p1Html).toContain("较上周");
@@ -2096,6 +2105,10 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
     );
     expect(heroSlideHtml).toContain("Slide to explore");
     expect(heroSlideHtml).toContain('data-tone-slide-size="hero"');
+    expect(heroSlideHtml).toContain("data-tone-slide-thumb");
+    expect(heroSlideHtml).toContain("touch-none");
+    expect(heroSlideHtml).toContain("translate3d(0px, 0, 0)");
+    expect(heroSlideHtml).not.toContain("translate3d(calc(0 * (100%");
     expect(heroSlideHtml).not.toContain("<canvas");
 
     // 5. Explicit accessibility solid opt-out stays intact
@@ -2180,5 +2193,62 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
     expect(glassVariantsHtml).toContain("精工徽章");
     expect(glassVariantsHtml).toContain("精工手风琴");
     expect(glassVariantsHtml).not.toContain("<canvas");
+  });
+
+  it("scopes glass glint strictly to glass surfaces and keeps solid/outline buttons crisp", () => {
+    const items = [{ id: "draft", label: "存为草稿", onSelect: () => {} }];
+    const primarySplitHtml = renderToStaticMarkup(
+      <ToneSplitButton variant="primary" items={items}>
+        立即发布
+      </ToneSplitButton>
+    );
+    const outlineSplitHtml = renderToStaticMarkup(
+      <ToneSplitButton variant="outline" items={items}>
+        立即发布
+      </ToneSplitButton>
+    );
+    const glassSplitHtml = renderToStaticMarkup(
+      <ToneSplitButton variant="glass" items={items}>
+        立即发布
+      </ToneSplitButton>
+    );
+    expect(primarySplitHtml).not.toContain("tone-glass-interactive");
+    expect(primarySplitHtml).toContain("tone-bevel-cta");
+    expect(outlineSplitHtml).not.toContain("tone-glass-interactive");
+    expect(outlineSplitHtml).not.toContain("tone-glass-lens");
+    expect(glassSplitHtml).toContain("tone-glass-interactive");
+    expect(glassSplitHtml).toContain("tone-glass-lens");
+
+    const statefulOutlineHtml = renderToStaticMarkup(
+      <ToneStatefulButton variant="outline" idleLabel="保存" />
+    );
+    expect(statefulOutlineHtml).not.toContain("tone-glass-interactive");
+    expect(statefulOutlineHtml).not.toContain("tone-glass-lens");
+  });
+
+  it("auto-assigns distinct @react-symbols/icons file icons in ToneTreeView and supports renderIcon override", () => {
+    const tsxHtml = renderToStaticMarkup(
+      <ToneTreeView nodes={[{ id: "btn", label: "button.tsx", kind: "file" }]} />
+    );
+    const cssHtml = renderToStaticMarkup(
+      <ToneTreeView nodes={[{ id: "css", label: "tone-tokens.css", kind: "file" }]} />
+    );
+    expect(tsxHtml).toContain("<svg");
+    expect(cssHtml).toContain("<svg");
+    // Distinct language icons should produce different SVG markup for .tsx vs .css
+    expect(tsxHtml.replace(/button\.tsx/g, "")).not.toBe(cssHtml.replace(/tone-tokens\.css/g, ""));
+
+    const customHtml = renderToStaticMarkup(
+      <ToneTreeView
+        nodes={[
+          { id: "a", label: "custom.ts", kind: "file" },
+          { id: "b", label: "override.ts", kind: "file", icon: <span data-node-icon="1">N</span> },
+        ]}
+        renderIcon={(node) => <span data-render-icon={node.id}>R</span>}
+      />
+    );
+    expect(customHtml).toContain('data-render-icon="a"');
+    expect(customHtml).toContain('data-node-icon="1"');
+    expect(customHtml).not.toContain('data-render-icon="b"');
   });
 });

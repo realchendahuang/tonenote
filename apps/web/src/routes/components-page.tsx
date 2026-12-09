@@ -1,3 +1,4 @@
+import { FileIcon } from "@react-symbols/icons/utils";
 import { ToneSheet } from "@registry/systems/brands/tone/primitives";
 import { Link } from "@tanstack/react-router";
 import {
@@ -6,12 +7,13 @@ import {
   ArrowUpRight,
   Check,
   ChevronDown,
+  Code2,
   Copy,
-  FileText,
   Grid2x2,
   LayoutList,
   Search,
   SlidersHorizontal,
+  Sparkles,
   X,
 } from "lucide-react";
 import * as React from "react";
@@ -23,7 +25,6 @@ import {
   type ComponentCategoryId,
   type ComponentDocEntry,
 } from "@/components/docs/component-catalog";
-import { formatShadcnAddCommand } from "@/components/docs/install-command";
 import { SiteInstallCommand } from "@/components/site/code";
 import { DocPreviewFrame, DocsShell, DocsToc } from "@/components/site/docs-shell";
 import { CenteredHairlineGrid, FLAGSHIP_LIQUID_DEMOS } from "@/components/site/liquid-demos";
@@ -172,7 +173,16 @@ interface ToneManifestComponentEntry {
   props?: ToneManifestPropEntry[];
 }
 
+interface ToneManifestItemMeta {
+  layer?: string;
+  repoPath?: string;
+  docUrl?: string;
+  githubUrl?: string;
+  githubRawUrl?: string;
+}
+
 interface ToneManifestPayload {
+  items?: Record<string, ToneManifestItemMeta>;
   components?: Record<string, ToneManifestComponentEntry> | ToneManifestComponentEntry[];
 }
 
@@ -267,17 +277,122 @@ const DOC_H2 =
 const META_PILL_CLS =
   "press inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--site-border)] bg-[var(--site-bg)] px-2.5 text-[length:var(--text-caption)] font-medium text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]";
 
-const BASE_REGISTRY_URL = "https://tonenote.chendahuang.com/r/tone/base.json";
+const GITHUB_TONE_MODULES_URL =
+  "https://github.com/realchendahuang/tonenote/tree/main/registry/systems/brands/tone/modules";
 
-function CopyInstallPill({ command, isZh }: { command: string; isZh: boolean }) {
-  const [done, setDone] = React.useState(false);
+function CopyAiSourcePill({
+  componentName,
+  exportName,
+  registryItem,
+  fallbackCode,
+  isZh,
+}: {
+  componentName: string;
+  exportName: string;
+  registryItem: string;
+  fallbackCode: string;
+  isZh: boolean;
+}) {
+  const [status, setStatus] = React.useState<"idle" | "loading" | "done">("idle");
   const timerRef = React.useRef<number>(0);
 
   React.useEffect(() => () => window.clearTimeout(timerRef.current), []);
 
   const handleCopy = async () => {
+    setStatus("loading");
+    const origin =
+      typeof window !== "undefined" ? window.location.origin : "https://tonenote.chendahuang.com";
+    const docUrl = `/r/tone/docs/${registryItem}.md`;
+    let payload = "";
     try {
-      await navigator.clipboard.writeText(command);
+      const res = await fetch(docUrl);
+      if (res.ok) {
+        const md = await res.text();
+        payload = isZh
+          ? `请严格基于以下 Tone UI ${componentName}（${exportName}）最新组件文档与源码实现当前界面，并遵循 ${origin}/packs/tone/SKILL.md 中的视觉与交互红线：\n\n${md}`
+          : `Implement this UI using the exact Tone UI ${componentName} (${exportName}) documentation and source below, following ${origin}/packs/tone/SKILL.md:\n\n${md}`;
+      }
+    } catch {
+      // Fall back to prompt + inline demo code below.
+    }
+
+    if (!payload) {
+      payload = isZh
+        ? `请使用 Tone UI 的 ${componentName}（${exportName}）组件实现当前界面：\n1. 规范：${origin}/packs/tone/SKILL.md\n2. 完整文档与源码：${origin}${docUrl}\n\n\`\`\`tsx\n${fallbackCode}\n\`\`\``
+        : `Implement this UI with Tone UI's ${componentName} (${exportName}):\n1. Rules: ${origin}/packs/tone/SKILL.md\n2. Docs & Source: ${origin}${docUrl}\n\n\`\`\`tsx\n${fallbackCode}\n\`\`\``;
+    }
+
+    try {
+      await navigator.clipboard.writeText(payload);
+    } catch {
+      setStatus("idle");
+      return;
+    }
+    setStatus("done");
+    window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setStatus("idle"), 1600);
+  };
+
+  const done = status === "done";
+  return (
+    <button
+      type="button"
+      onClick={() => void handleCopy()}
+      disabled={status === "loading"}
+      className={META_PILL_CLS}
+    >
+      <span aria-hidden="true" className="icon-swap">
+        <Sparkles className="size-3.5" strokeWidth={1.6} data-shown={!done} />
+        <Check className="size-3.5 text-[var(--kind-new)]" strokeWidth={1.75} data-shown={done} />
+      </span>
+      <span>
+        {done
+          ? isZh
+            ? "已复制完整源码"
+            : "Copied full context"
+          : isZh
+            ? "复制给 AI（含源码）"
+            : "Copy for AI (with code)"}
+      </span>
+    </button>
+  );
+}
+
+function CopyAiPromptPill({
+  componentName,
+  exportName,
+  registryItem,
+  isZh,
+}: {
+  componentName: string;
+  exportName: string;
+  registryItem: string;
+  isZh: boolean;
+}) {
+  const [done, setDone] = React.useState(false);
+  const timerRef = React.useRef<number>(0);
+
+  React.useEffect(() => () => window.clearTimeout(timerRef.current), []);
+
+  const origin =
+    typeof window !== "undefined" ? window.location.origin : "https://tonenote.chendahuang.com";
+  const prompt = isZh
+    ? [
+        `请使用 Tone UI 的 ${componentName}（${exportName}）组件实现当前界面：`,
+        `1. 读取设计红线：${origin}/packs/tone/SKILL.md`,
+        `2. 读取该组件最新 Props 与完整源码：${origin}/r/tone/docs/${registryItem}.md`,
+        "直接复用文档里的真实源码和 --tone-* 语义变量，不要凭记忆重写。",
+      ].join("\n")
+    : [
+        `Implement this UI using Tone UI's ${componentName} (${exportName}) component:`,
+        `1. Read design rules: ${origin}/packs/tone/SKILL.md`,
+        `2. Fetch exact Props & full TSX source: ${origin}/r/tone/docs/${registryItem}.md`,
+        "Reuse the real source code and --tone-* tokens instead of guessing.",
+      ].join("\n");
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(prompt);
     } catch {
       return;
     }
@@ -293,14 +408,14 @@ function CopyInstallPill({ command, isZh }: { command: string; isZh: boolean }) 
         <Check className="size-3.5 text-[var(--kind-new)]" strokeWidth={1.75} data-shown={done} />
       </span>
       <span>
-        {done ? (isZh ? "已复制命令" : "Copied") : isZh ? "复制安装命令" : "Copy install"}
+        {done ? (isZh ? "已复制提示词" : "Copied prompt") : isZh ? "复制提示词" : "Copy prompt"}
       </span>
     </button>
   );
 }
 
 function ComponentIndexGallery() {
-  const { locale } = useGallery();
+  const { locale, openDeliveryFor } = useGallery();
   const isZh = locale === "zh";
   const detailRoute = getLocalizedComponentDetailRoute(locale);
 
@@ -407,10 +522,14 @@ function ComponentIndexGallery() {
                 </button>
               </div>
 
-              <CopyInstallPill
-                command={formatShadcnAddCommand(BASE_REGISTRY_URL, "pnpm")}
-                isZh={isZh}
-              />
+              <button
+                type="button"
+                onClick={() => openDeliveryFor("tone")}
+                className={META_PILL_CLS}
+              >
+                <Sparkles className="size-3.5" strokeWidth={1.6} />
+                <span>{isZh ? "给 AI 用" : "For AI"}</span>
+              </button>
             </div>
           </header>
 
@@ -840,18 +959,44 @@ function ComponentDetailView({ slug }: { slug: string }) {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <CopyInstallPill command={formatShadcnAddCommand(registryUrl, "pnpm")} isZh={isZh} />
-              <a href="/r/tone/llms.txt" className={META_PILL_CLS}>
-                <FileText className="size-3.5" strokeWidth={1.6} />
-                <span>llms.txt</span>
-              </a>
+              <CopyAiSourcePill
+                componentName={activeEntry.name}
+                exportName={activeEntry.exportName}
+                registryItem={resolvedRegistryItem}
+                fallbackCode={flagshipDemo?.source ?? activeEntry.code}
+                isZh={isZh}
+              />
+              <CopyAiPromptPill
+                componentName={activeEntry.name}
+                exportName={activeEntry.exportName}
+                registryItem={resolvedRegistryItem}
+                isZh={isZh}
+              />
               <a
-                href={`/r/tone/${resolvedRegistryItem}.json`}
+                href={`/r/tone/docs/${resolvedRegistryItem}.md`}
                 target="_blank"
                 rel="noreferrer"
                 className={META_PILL_CLS}
               >
-                <span className="font-mono">{resolvedRegistryItem}.json</span>
+                <FileIcon
+                  fileName={`${resolvedRegistryItem}.md`}
+                  autoAssign
+                  aria-hidden="true"
+                  className="size-3.5 shrink-0"
+                />
+                <span className="font-mono">{resolvedRegistryItem}.md</span>
+                <ArrowUpRight className="size-3" strokeWidth={1.75} />
+              </a>
+              <a
+                href={
+                  manifestData?.items?.[resolvedRegistryItem]?.githubUrl ?? GITHUB_TONE_MODULES_URL
+                }
+                target="_blank"
+                rel="noreferrer"
+                className={META_PILL_CLS}
+              >
+                <Code2 className="size-3.5 shrink-0" strokeWidth={1.6} />
+                <span>{isZh ? "GitHub 源码" : "GitHub"}</span>
                 <ArrowUpRight className="size-3" strokeWidth={1.75} />
               </a>
             </div>
@@ -870,9 +1015,9 @@ function ComponentDetailView({ slug }: { slug: string }) {
                 <FlagshipComponent locale={locale} />
               ) : (
                 <div
-                  className={`relative isolate flex w-full items-center ${
-                    activeEntry.wideStage ? "justify-start" : "justify-center"
-                  } ${POPUP_STAGE_SLUGS.has(activeEntry.slug) ? "min-h-[320px] items-start pt-6" : ""}`}
+                  className={`relative isolate flex w-full items-center justify-center ${
+                    POPUP_STAGE_SLUGS.has(activeEntry.slug) ? "min-h-[320px] items-start pt-6" : ""
+                  }`}
                 >
                   {hasGridBackdrop ? <CenteredHairlineGrid /> : null}
                   {activeEntry.renderDemo(locale)}

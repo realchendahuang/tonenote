@@ -1,10 +1,12 @@
 "use client";
 
 import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
+import { motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { triggerToneSound } from "../format";
-import { triggerToneHaptic } from "../portal";
+import { TONE_EASE_OUT, TONE_REDUCED_TRANSITION } from "../motion-tokens";
+import { triggerToneHaptic, useReducedMotion } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
 
 export interface ToneCheckboxProps {
@@ -57,6 +59,7 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
     forwardedRef
   ) {
     const fieldCtx = useToneFieldContext();
+    const reduced = useReducedMotion();
     const resolvedName = name ?? fieldCtx?.name;
     const formError = useToneFormError(resolvedName);
     const autoId = React.useId();
@@ -128,28 +131,47 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
       >
         <BaseCheckbox.Indicator
           keepMounted
-          className={toneCn(
-            "flex items-center justify-center transition-[opacity,transform] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-spring-snappy)]",
-            isActive ? "scale-100 opacity-100" : "scale-75 opacity-0"
-          )}
+          className="flex items-center justify-center"
         >
           {isIndeterminate ? (
             <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-              <path
+              <motion.path
+                key="indeterminate"
                 d="M2.5 6H9.5"
                 stroke="currentColor"
                 strokeWidth="2"
                 strokeLinecap="round"
+                initial={false}
+                animate={{ pathLength: isActive ? 1 : 0, opacity: isActive ? 1 : 0 }}
+                transition={
+                  reduced
+                    ? TONE_REDUCED_TRANSITION
+                    : {
+                        pathLength: { duration: 0.18, ease: TONE_EASE_OUT },
+                        opacity: { duration: 0.1 },
+                      }
+                }
               />
             </svg>
           ) : (
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-              <path
+              <motion.path
+                key="check"
                 d="M2.4 6.2L4.9 8.7L9.6 3.5"
                 stroke="currentColor"
                 strokeWidth="1.9"
                 strokeLinecap="round"
                 strokeLinejoin="round"
+                initial={false}
+                animate={{ pathLength: isActive ? 1 : 0, opacity: isActive ? 1 : 0 }}
+                transition={
+                  reduced
+                    ? TONE_REDUCED_TRANSITION
+                    : {
+                        pathLength: { duration: 0.2, ease: TONE_EASE_OUT },
+                        opacity: { duration: 0.1 },
+                      }
+                }
               />
             </svg>
           )}

@@ -117,7 +117,7 @@ export function ToneTabs<T extends string>({
               "tone-no-scrollbar relative flex gap-1",
               isVertical
                 ? "shrink-0 flex-col items-stretch border-r border-[var(--tone-border)] pr-1"
-                : "items-center overflow-x-auto border-b border-[var(--tone-border)]",
+                : "items-stretch overflow-x-auto border-b border-[var(--tone-border)]",
               className
             )}
           >
@@ -147,6 +147,7 @@ export function ToneTabs<T extends string>({
                   {hovered && (
                     <motion.span
                       layoutId={`${tabId}-hover`}
+                      layoutDependency={hoveredVal}
                       transition={springTx}
                       className="pointer-events-none absolute inset-x-0.5 inset-y-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)]"
                     />
@@ -170,7 +171,7 @@ export function ToneTabs<T extends string>({
                       </span>
                     </span>
                     {item.badge !== undefined && (
-                      <span className="tone-tabular rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
+                      <span className="tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
                         {item.badge}
                       </span>
                     )}
@@ -178,6 +179,7 @@ export function ToneTabs<T extends string>({
                   {active && (
                     <motion.span
                       layoutId={`${tabId}-underline`}
+                      layoutDependency={value}
                       transition={springTx}
                       className={toneCn(
                         "pointer-events-none absolute rounded-full bg-[var(--tone-primary)] shadow-[0_0_8px_color-mix(in_srgb,var(--tone-primary)_35%,transparent)]",
@@ -222,7 +224,7 @@ export function ToneTabs<T extends string>({
           onMouseLeave={() => setHoveredVal(null)}
           style={{ fontFamily: "var(--tone-font-sans)" }}
           className={toneCn(
-            "relative isolate inline-flex max-w-full gap-0.5 overflow-visible rounded-[var(--tone-radius-md)] bg-black/[0.055] p-1 select-none dark:bg-white/[0.08]",
+            "relative isolate inline-flex max-w-full gap-0.5 overflow-visible rounded-[var(--tone-radius-md)] bg-[var(--tone-control-track)] p-1 select-none",
             isVertical ? "shrink-0 flex-col items-stretch" : "items-center",
             className
           )}
@@ -253,13 +255,15 @@ export function ToneTabs<T extends string>({
                 {hovered && (
                   <motion.span
                     layoutId={`${tabId}-seg-hover`}
+                    layoutDependency={hoveredVal}
                     transition={springTx}
-                    className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-black/[0.04] dark:bg-white/[0.05]"
+                    className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)]"
                   />
                 )}
                 {active && (
                   <motion.span
                     layoutId={`${tabId}-active`}
+                    layoutDependency={value}
                     transition={springTx}
                     data-glass-highlight=""
                     data-tone-glass-highlight=""
@@ -268,7 +272,7 @@ export function ToneTabs<T extends string>({
                       "pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)]",
                       isSolid
                         ? "bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]"
-                        : "tone-glass-pill-active bg-white dark:bg-neutral-700"
+                        : "tone-glass-pill-active bg-[var(--tone-control-thumb)]"
                     )}
                   />
                 )}

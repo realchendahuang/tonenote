@@ -1051,6 +1051,70 @@ function main() {
           fail(`Registry "_r/tone/${itemFile}": invalid JSON (${String(err)})`);
         }
       }
+
+      // AI-Native single-source sync gates (manifest.json <-> docs/*.md <-> repo source <-> llms.txt <-> SKILL.md)
+      const toneManifestPath = join(toneRegDir, "manifest.json");
+      const toneLlmsPath = join(toneRegDir, "llms.txt");
+      const toneDocsDir = join(toneRegDir, "docs");
+      if (!existsSync(toneManifestPath) || !existsSync(toneLlmsPath)) {
+        fail('Registry "_r/tone": missing generated manifest.json or llms.txt');
+      } else {
+        try {
+          const parsedManifest = JSON.parse(readFileSync(toneManifestPath, "utf-8")) as {
+            contentHash?: string;
+            items?: Record<
+              string,
+              { repoPath?: string; docUrl?: string; githubUrl?: string; githubRawUrl?: string }
+            >;
+          };
+          const llmsText = readFileSync(toneLlmsPath, "utf-8");
+          const items = parsedManifest.items ?? {};
+          const itemNames = Object.keys(items);
+          if (itemNames.length === 0) {
+            fail(
+              'Registry "_r/tone/manifest.json": missing "items" index for AI docs & GitHub URLs'
+            );
+          }
+          for (const itemName of itemNames) {
+            const meta = items[itemName];
+            if (!meta?.repoPath || !existsSync(join(ROOT, meta.repoPath))) {
+              fail(
+                `Registry "_r/tone/manifest.json": item "${itemName}" repoPath "${meta?.repoPath ?? ""}" does not exist on disk`
+              );
+            }
+            const docPath = join(toneDocsDir, `${itemName}.md`);
+            if (!existsSync(docPath)) {
+              fail(
+                `Registry "_r/tone/docs/${itemName}.md": missing auto-generated AI doc (run pnpm run build:registry)`
+              );
+              continue;
+            }
+            const docText = readFileSync(docPath, "utf-8");
+            if (parsedManifest.contentHash && !docText.includes(parsedManifest.contentHash)) {
+              fail(
+                `Registry "_r/tone/docs/${itemName}.md": stale contentHash (expected ${parsedManifest.contentHash}; run pnpm run build:registry)`
+              );
+            }
+            if (!llmsText.includes(`/r/tone/docs/${itemName}.md`)) {
+              fail(
+                `Registry "_r/tone/llms.txt": missing doc link for "${itemName}" (/r/tone/docs/${itemName}.md)`
+              );
+            }
+          }
+        } catch (err) {
+          fail(`Registry "_r/tone/manifest.json": invalid JSON (${String(err)})`);
+        }
+      }
+
+      const toneSkillPath = join(ROOT, "registry/systems/brands/tone/SKILL.md");
+      if (existsSync(toneSkillPath)) {
+        const skillText = readFileSync(toneSkillPath, "utf-8");
+        if (/Remote MCP|\/mcp\b/i.test(skillText)) {
+          fail(
+            'System "brand/tone/SKILL.md": contains deprecated Remote MCP reference (keep SKILL.md focused on Skills + llms.txt + docs/*.md)'
+          );
+        }
+      }
     }
 
     if (warnings.length > 0) {

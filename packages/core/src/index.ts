@@ -1,3 +1,4 @@
+export * from "./audit.ts";
 export * from "./brand.ts";
 export * from "./squircle.ts";
 export * from "./types.ts";

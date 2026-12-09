@@ -205,6 +205,12 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
     ["--tone-gap-field", `${model.spacing.gapField}px`],
     ["--tone-gap-section", `${model.spacing.gapSection}px`],
     ["--tone-page-px", `${model.spacing.pagePx}px`],
+    ["--tone-grid-gutter", `${model.spacing.gridGutter}px`],
+    ["--tone-bp-sm", `${model.breakpoints.sm}px`],
+    ["--tone-bp-md", `${model.breakpoints.md}px`],
+    ["--tone-bp-lg", `${model.breakpoints.lg}px`],
+    ["--tone-bp-xl", `${model.breakpoints.xl}px`],
+    ["--tone-bp-2xl", `${model.breakpoints.xl2}px`],
     ["--tone-container-editorial", `${model.spacing.containerEditorial}px`],
     ["--tone-section-py", `${model.spacing.sectionPy}px`],
     ["--tone-section-py-lg", `${model.spacing.sectionPyLg}px`],
@@ -914,6 +920,31 @@ ${darkClassLines.join("\n")}
   .tone-no-print {
     display: none;
   }
+}
+
+/* Three-Tier Information Density Modifiers */
+.tone-density-compact {
+  --tone-control-h: ${model.density.compact.controlHeight}px;
+  --tone-row-py: ${model.density.compact.rowPy}px;
+  --tone-card-p: ${model.density.compact.cardPadding}px;
+  --tone-gap-field: ${model.density.compact.gapField}px;
+  --tone-gap-section: ${model.density.compact.gapSection}px;
+}
+
+.tone-density-default {
+  --tone-control-h: ${model.density.default.controlHeight}px;
+  --tone-row-py: ${model.density.default.rowPy}px;
+  --tone-card-p: ${model.density.default.cardPadding}px;
+  --tone-gap-field: ${model.density.default.gapField}px;
+  --tone-gap-section: ${model.density.default.gapSection}px;
+}
+
+.tone-density-spacious {
+  --tone-control-h: ${model.density.spacious.controlHeight}px;
+  --tone-row-py: ${model.density.spacious.rowPy}px;
+  --tone-card-p: ${model.density.spacious.cardPadding}px;
+  --tone-gap-field: ${model.density.spacious.gapField}px;
+  --tone-gap-section: ${model.density.spacious.gapSection}px;
 }
 `;
 }

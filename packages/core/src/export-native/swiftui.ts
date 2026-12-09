@@ -150,6 +150,7 @@ ${darkColorLines.join("\n")}
         public static let gapField: CGFloat = ${model.spacing.gapField}
         public static let gapSection: CGFloat = ${model.spacing.gapSection}
         public static let pagePx: CGFloat = ${model.spacing.pagePx}
+        public static let gridGutter: CGFloat = ${model.spacing.gridGutter}
         public static let rowPy: CGFloat = ${model.spacing.rowPy}
         public static let cardPadding: CGFloat = ${model.spacing.cardPadding}
         public static let controlHeight: CGFloat = ${model.spacing.controlHeight}
@@ -160,6 +161,52 @@ ${darkColorLines.join("\n")}
         public static let containerEditorial: CGFloat = ${model.spacing.containerEditorial}
         public static let sectionPy: CGFloat = ${model.spacing.sectionPy}
         public static let sectionPyLg: CGFloat = ${model.spacing.sectionPyLg}
+    }
+
+    public enum Breakpoints {
+        public static let sm: CGFloat = ${model.breakpoints.sm}
+        public static let md: CGFloat = ${model.breakpoints.md}
+        public static let lg: CGFloat = ${model.breakpoints.lg}
+        public static let xl: CGFloat = ${model.breakpoints.xl}
+        public static let xl2: CGFloat = ${model.breakpoints.xl2}
+    }
+
+    public enum Density: String, CaseIterable, Sendable {
+        case compact
+        case standard = "default"
+        case spacious
+
+        public var controlHeight: CGFloat {
+            switch self {
+            case .compact: return ${model.density.compact.controlHeight}
+            case .standard: return ${model.density.default.controlHeight}
+            case .spacious: return ${model.density.spacious.controlHeight}
+            }
+        }
+
+        public var rowPy: CGFloat {
+            switch self {
+            case .compact: return ${model.density.compact.rowPy}
+            case .standard: return ${model.density.default.rowPy}
+            case .spacious: return ${model.density.spacious.rowPy}
+            }
+        }
+
+        public var cardPadding: CGFloat {
+            switch self {
+            case .compact: return ${model.density.compact.cardPadding}
+            case .standard: return ${model.density.default.cardPadding}
+            case .spacious: return ${model.density.spacious.cardPadding}
+            }
+        }
+
+        public var gapField: CGFloat {
+            switch self {
+            case .compact: return ${model.density.compact.gapField}
+            case .standard: return ${model.density.default.gapField}
+            case .spacious: return ${model.density.spacious.gapField}
+            }
+        }
     }
 
     public enum ZIndex {

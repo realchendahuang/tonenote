@@ -28,6 +28,7 @@ import {
   ToneKbd,
   ToneSheet,
   ToneTooltip,
+  resolveToneGlassOptics,
   triggerToneHaptic,
   useReducedMotion,
   useToneLocale,
@@ -1531,9 +1532,21 @@ export function ToneFloatingDock({
   locale,
   className = "",
 }: ToneFloatingDockProps) {
-  // Optical layer removed — optical props stay on the public API but are inert.
-  void frost;
-  void glassTone;
+  const hasCustomOptics = frost !== undefined || variant === "clear" || glassTone !== "auto";
+  const resolvedDockFrost = frost ?? (variant === "clear" ? 16 : 36);
+  const dockOptics = React.useMemo(
+    () => (hasCustomOptics ? resolveToneGlassOptics(resolvedDockFrost) : null),
+    [hasCustomOptics, resolvedDockFrost]
+  );
+  const dockOpticsStyle: React.CSSProperties | undefined = dockOptics
+    ? ({
+        "--tone-glass-blur-local": `${dockOptics.blurPx}px`,
+        "--tone-glass-saturate-local": String(dockOptics.saturate),
+        "--tone-glass-tint-local": `${dockOptics.tintPercent}%`,
+        "--tone-glass-tint-dark-local": `${dockOptics.darkTintPercent}%`,
+        "--tone-glass-rim-local": String(dockOptics.rimOpacity),
+      } as React.CSSProperties)
+    : undefined;
 
   const dockId = React.useId();
   const contextLocale = useToneLocale();
@@ -1609,7 +1622,10 @@ export function ToneFloatingDock({
           data-tone-glass-tier="floating"
           data-tone-glass-preset={variant === "clear" ? "clear" : "pill"}
           data-tone-glass-surface="true"
+          data-tone-glass-optics={hasCustomOptics ? "true" : undefined}
+          data-tone-glass-tone={glassTone !== "auto" ? glassTone : undefined}
           data-tone-glass-skip=""
+          style={dockOpticsStyle}
           aria-label={resolvedAriaLabel}
           className="tone-glass-floating relative inline-flex max-w-full items-center gap-1 overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5"
         >
@@ -1706,7 +1722,10 @@ export function ToneFloatingDock({
               data-tone-glass-tier="floating"
               data-tone-glass-preset={variant === "clear" ? "clear" : "pill"}
               data-tone-glass-surface="true"
+              data-tone-glass-optics={hasCustomOptics ? "true" : undefined}
+              data-tone-glass-tone={glassTone !== "auto" ? glassTone : undefined}
               data-tone-glass-skip=""
+              style={dockOpticsStyle}
               className="tone-glass-floating relative inline-flex h-[50px] items-center overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5"
             >
               <ToneGlassSurfaceContext.Provider value={true}>

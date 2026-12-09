@@ -61,6 +61,7 @@ import {
   Underline,
   Undo2,
 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import type { ComponentDocEntry } from "./types";
 
@@ -253,12 +254,70 @@ function CardDemo({ locale }: { locale: Locale }) {
 
 function ToggleDemo({ locale }: { locale: Locale }) {
   const [pinned, setPinned] = React.useState(true);
+  const [bookmarked, setBookmarked] = React.useState(false);
   const [italic, setItalic] = React.useState(false);
+  const pinOn = locale === "zh" ? "已置顶" : "Pinned";
+  const pinOff = locale === "zh" ? "置顶" : "Pin";
+  const bookmarkOn = locale === "zh" ? "已收藏" : "Saved";
+  const bookmarkOff = locale === "zh" ? "收藏" : "Save";
+  const pinLabel = pinned ? pinOn : pinOff;
+  const bookmarkLabel = bookmarked ? bookmarkOn : bookmarkOff;
+
   return (
-    <div className="flex flex-wrap items-center gap-2.5">
+    <div className="flex flex-wrap items-center justify-center gap-2.5">
       <ToneToggle pressed={pinned} onPressedChange={setPinned} variant="outline">
-        <Pin className="h-3.5 w-3.5" />
-        <span>{locale === "zh" ? (pinned ? "已置顶" : "置顶") : pinned ? "Pinned" : "Pin"}</span>
+        <Pin
+          className={pinned ? "h-3.5 w-3.5 rotate-0 fill-current/20" : "h-3.5 w-3.5 -rotate-45"}
+        />
+        <span className="relative inline-grid items-center justify-items-center overflow-hidden">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none invisible col-start-1 row-start-1 whitespace-nowrap select-none"
+          >
+            {pinOn}
+          </span>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none invisible col-start-1 row-start-1 whitespace-nowrap select-none"
+          >
+            {pinOff}
+          </span>
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span
+              key={pinLabel}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+              className="col-start-1 row-start-1 inline-block whitespace-nowrap"
+            >
+              {pinLabel}
+            </motion.span>
+          </AnimatePresence>
+        </span>
+      </ToneToggle>
+      <ToneToggle
+        pressed={bookmarked}
+        onPressedChange={setBookmarked}
+        variant="outline"
+        appearance="solid"
+      >
+        <Bookmark className={bookmarked ? "h-3.5 w-3.5 fill-current" : "h-3.5 w-3.5"} />
+        <span className="relative inline-grid items-center justify-items-center overflow-hidden">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none invisible col-start-1 row-start-1 whitespace-nowrap select-none"
+          >
+            {bookmarkOn}
+          </span>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none invisible col-start-1 row-start-1 whitespace-nowrap select-none"
+          >
+            {bookmarkOff}
+          </span>
+          <span className="col-start-1 row-start-1 whitespace-nowrap">{bookmarkLabel}</span>
+        </span>
       </ToneToggle>
       <ToneToggle pressed={italic} onPressedChange={setItalic} variant="default" ariaLabel="Italic">
         <Italic className="h-3.5 w-3.5" />
@@ -647,7 +706,7 @@ function InlineEditDemo({ locale }: { locale: Locale }) {
   );
 
   return (
-    <div className="w-full max-w-md space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
+    <div className="w-full max-w-md space-y-1.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
       <ToneInlineEdit
         value={title}
         size="lg"
@@ -662,7 +721,6 @@ function InlineEditDemo({ locale }: { locale: Locale }) {
       <ToneInlineEdit
         value={summary}
         multiline
-        rows={2}
         size="md"
         locale={locale}
         placeholder={isZh ? "补充摘要说明..." : "Add summary..."}

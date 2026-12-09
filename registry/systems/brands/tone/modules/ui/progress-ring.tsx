@@ -6,6 +6,7 @@ import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_EASE_DRAWER } from "../motion-tokens";
 import { useReducedMotion, useToneLocale } from "../portal";
+import { ToneRollingNumber } from "./rolling-number";
 
 export type ToneProgressRingSize = "xs" | "sm" | "md" | "lg";
 
@@ -124,7 +125,7 @@ export const ToneProgressRing = React.forwardRef<HTMLDivElement, ToneProgressRin
         : showValue && !indeterminate
           ? formatValue
             ? formatValue(pct, clampedValue, safeMax)
-            : `${roundedPct}%`
+            : <ToneRollingNumber value={roundedPct} suffix="%" decimals={0} locale={localeProp} />
           : null;
 
     return (
@@ -192,6 +193,7 @@ export const ToneProgressRing = React.forwardRef<HTMLDivElement, ToneProgressRin
               transition={
                 reduced ? { duration: 0 } : { duration: 0.48, ease: TONE_EASE_DRAWER }
               }
+              className="transition-[stroke] duration-300"
               transform={`rotate(-90 ${px / 2} ${px / 2})`}
             />
           )}

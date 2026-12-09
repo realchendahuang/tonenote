@@ -1,5 +1,6 @@
 import {
   appendCjkRulesToCss,
+  auditBrandComplianceRules,
   computeWcagContrast,
   extractBrandTokens,
   extractCssVariablesByMode,
@@ -199,7 +200,7 @@ const MCP_TOOLS = [
   {
     name: "audit_ui_compliance",
     description:
-      "Audit submitted CSS, TSX/JSX code, and/or foreground/background color pairs against a target ToneNote design system for undefined CSS variables, hardcoded color literals, banned utilities (e.g. transition-all), and WCAG 2.1 AA contrast compliance.",
+      "Audit submitted CSS, TSX/JSX code, and/or foreground/background color pairs against Tone UI's RFC 2119 Brand House rules (undefined CSS variables, hardcoded colors, transition-all, banned serif/Cal Sans fonts, weight bloat, unguarded outline-none, arbitrary z-index, primitive token leakage, overlay-only glass hygiene, and WCAG 2.1 AA contrast).",
     inputSchema: {
       type: "object",
       required: ["slug"],
@@ -1294,16 +1295,14 @@ async function executeMcpTool(
     }
     const hardcodedColors = [...hardcodedSet];
 
-    // 4. Check (c): Banned utilities (transition-all)
-    const bannedUtilities: Array<{ pattern: string; message: string }> = [];
-    const combinedRaw = `${cssInput}\n${codeInput}`;
-    if (/\btransition-all\b/.test(combinedRaw)) {
-      bannedUtilities.push({
-        pattern: "transition-all",
-        message:
-          "Avoid Tailwind `transition-all`; animate only explicit properties such as `transition-colors` or `transition-[color,background-color,border-color,transform]`.",
-      });
-    }
+    // 4. Check (c): RFC 2119 Brand House compliance rules (MUST failures + SHOULD advisories)
+    const brandRuleAudit = auditBrandComplianceRules({
+      slug: system.slug,
+      css: cssInput,
+      code: codeInput,
+    });
+    const bannedUtilities = brandRuleAudit.violations.filter((v) => v.level === "MUST");
+    const advisories = brandRuleAudit.violations.filter((v) => v.level === "SHOULD");
 
     // 5. Check (d): WCAG 2.1 AA contrast audit
     const { light: lightVarMap, dark: darkOnlyVarMap } = extractCssVariablesByMode(tokensCss);
@@ -1420,7 +1419,10 @@ async function executeMcpTool(
       );
     }
     for (const item of bannedUtilities) {
-      fixes.push(item.message);
+      fixes.push(`[${item.ruleId} · ${item.level}] ${item.message}`);
+    }
+    for (const item of advisories) {
+      fixes.push(`[${item.ruleId} · ${item.level}] ${item.message}`);
     }
     for (const pair of contrastFailures) {
       fixes.push(
@@ -1439,6 +1441,7 @@ async function executeMcpTool(
             undefinedVarCount: undefinedVars.length,
             hardcodedColorCount: hardcodedColors.length,
             bannedUtilityCount: bannedUtilities.length,
+            advisoryCount: advisories.length,
             contrastPairsChecked: contrastResults.length,
             contrastFailures: contrastFailures.length,
           },
@@ -1446,6 +1449,7 @@ async function executeMcpTool(
             undefinedVars: { passed: undefinedPassed, items: undefinedVars },
             hardcodedColors: { passed: hardcodedPassed, items: hardcodedColors },
             bannedUtilities: { passed: bannedPassed, items: bannedUtilities },
+            advisories: { items: advisories },
             wcagContrast: {
               passed: contrastPassed,
               source: submittedPairs.length > 0 ? "submitted" : "default-palette",

@@ -26,6 +26,7 @@ import {
   ToneIcon,
   ToneInput,
   ToneKbd,
+  ToneRollingNumber,
   ToneTransitionPanel,
   formatToneNumber,
   isImeComposing,
@@ -1172,11 +1173,14 @@ export function ToneDirectoryBar({
           {resultCount !== undefined && (
             <span
               style={{ fontSize: "var(--tone-text-xs)" }}
-              className="tone-tabular shrink-0 px-1 text-[var(--tone-ink-faint)]"
+              className="tone-tabular inline-flex shrink-0 items-baseline px-1 text-[var(--tone-ink-faint)]"
             >
-              {isZh
-                ? `${formatToneNumber(resultCount, { locale: activeLocale })} 项`
-                : `${formatToneNumber(resultCount, { locale: activeLocale })} items`}
+              <ToneRollingNumber
+                value={resultCount}
+                decimals={0}
+                locale={activeLocale}
+                suffix={isZh ? " 项" : " items"}
+              />
             </span>
           )}
 
@@ -1551,7 +1555,7 @@ export function ToneMarquee({
         className={toneCn("flex flex-wrap items-center gap-2.5", className)}
       >
         {items.map((item) => (
-          <div key={item.id} className="shrink-0">
+          <div key={item.id} className="flex shrink-0 items-center">
             {item.content}
           </div>
         ))}
@@ -1574,7 +1578,7 @@ export function ToneMarquee({
       <div style={trackStyle} className="tone-marquee-track">
         <div className="flex shrink-0 items-center gap-3 pr-3">
           {items.map((item) => (
-            <div key={item.id} className="shrink-0">
+            <div key={item.id} className="flex shrink-0 items-center">
               {item.content}
             </div>
           ))}
@@ -1585,7 +1589,7 @@ export function ToneMarquee({
           className="flex shrink-0 items-center gap-3 pr-3"
         >
           {items.map((item) => (
-            <div key={`${item.id}-clone`} className="shrink-0">
+            <div key={`${item.id}-clone`} className="flex shrink-0 items-center">
               {item.content}
             </div>
           ))}

@@ -1,6 +1,6 @@
 import { ToneGlass } from "@registry/systems/brands/tone/primitives";
 import { TONE_UI_VERSION } from "@tonenote/core";
-import { Blocks, Cpu, ExternalLink, FileCode2, Layers, Smartphone } from "lucide-react";
+import { Blocks, Cpu, ExternalLink, FileCode2, Layers } from "lucide-react";
 import * as React from "react";
 import { COMPONENT_CATALOG } from "@/components/docs/component-catalog";
 import { column } from "@/components/site/frame";
@@ -46,48 +46,23 @@ export function AboutPage() {
     },
     {
       icon: Cpu,
-      title: isZh ? "交付与原生桥接" : "Delivery & Bridges",
+      title: isZh ? "AI 原生交付" : "AI-Native Delivery",
       rows: [
-        { k: isZh ? "Web 安装" : "Web Install", v: "shadcn CLI · MCP" },
+        { k: "Agent Skill", v: "SKILL.md" },
         {
-          k: isZh ? "原生桥接" : "Native Bridges",
-          v: "SwiftUI · Compose · WXSS",
+          k: isZh ? "LLM 索引" : "LLM Index",
+          v: "llms.txt",
         },
         { k: isZh ? "协议与版本" : "License", v: `MIT · ${TONE_UI_DISPLAY_VERSION}` },
       ],
     },
   ] as const;
 
-  const nativeBridges = [
-    {
-      platform: "iOS 26 · SwiftUI",
-      path: "/r/tone/native/ToneTokens.swift",
-    },
-    {
-      platform: "Android · Jetpack Compose",
-      path: "/r/tone/native/ToneTheme.kt",
-    },
-    {
-      platform: isZh ? "微信小程序 · WXSS" : "WeChat MiniProgram · WXSS",
-      path: "/r/tone/native/tone.wxss",
-    },
-  ] as const;
-
   const endpoints = [
     {
-      label: "GitHub",
-      path: "realchendahuang/tonenote",
-      href: "https://github.com/realchendahuang/tonenote",
-    },
-    {
-      label: "shadcn Registry",
-      path: "/r/tone/registry.json",
-      href: "/r/tone/registry.json",
-    },
-    {
-      label: "Component Manifest",
-      path: "/r/tone/manifest.json",
-      href: "/r/tone/manifest.json",
+      label: "Agent Skill",
+      path: "/packs/tone/SKILL.md",
+      href: "/packs/tone/SKILL.md",
     },
     {
       label: "Compact AI Guide",
@@ -95,24 +70,14 @@ export function AboutPage() {
       href: "/r/tone/llms.txt",
     },
     {
-      label: "Agent Skill",
-      path: "/packs/tone/SKILL.md",
-      href: "/packs/tone/SKILL.md",
-    },
-    {
       label: "Design Spec",
       path: "/packs/tone/DESIGN.md",
       href: "/packs/tone/DESIGN.md",
     },
     {
-      label: "Remote MCP",
-      path: "/mcp",
-      href: "/mcp",
-    },
-    {
-      label: "W3C DTCG Tokens",
-      path: "/packs/tone/tokens.json",
-      href: "/packs/tone/tokens.json",
+      label: "GitHub",
+      path: "realchendahuang/tonenote",
+      href: "https://github.com/realchendahuang/tonenote",
     },
   ] as const;
 
@@ -175,43 +140,12 @@ export function AboutPage() {
           </div>
         </section>
 
-        {/* Native Token & Glass Material Bridges */}
-        <section className="space-y-4">
-          <div className="flex items-center gap-2">
-            <Smartphone className="h-3.5 w-3.5 text-[var(--tone-ink-faint)]" />
-            <h2 className="text-xs font-semibold tracking-[0.06em] text-[var(--tone-ink-faint)] uppercase">
-              {isZh ? "多端原生 Token 桥接" : "Native Token Bridges"}
-            </h2>
-          </div>
-          <div className="grid gap-3 md:grid-cols-3">
-            {nativeBridges.map((item) => (
-              <a
-                key={item.path}
-                href={item.path}
-                target="_blank"
-                rel="noreferrer"
-                className="tone-hover-card tone-focus group flex flex-col justify-between gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)] p-4"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13px] font-semibold text-[var(--tone-ink)]">
-                    {item.platform}
-                  </span>
-                  <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--tone-ink-faint)] transition-colors group-hover:text-[var(--tone-ink)]" />
-                </div>
-                <code className="truncate rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-2 py-1 font-mono text-[11px] text-[var(--tone-ink-secondary)]">
-                  {item.path}
-                </code>
-              </a>
-            ))}
-          </div>
-        </section>
-
-        {/* Open Endpoints & Machine Specs */}
+        {/* AI-Native Context Files */}
         <section className="space-y-4">
           <div className="flex items-center gap-2">
             <FileCode2 className="h-3.5 w-3.5 text-[var(--tone-ink-faint)]" />
             <h2 className="text-xs font-semibold tracking-[0.06em] text-[var(--tone-ink-faint)] uppercase">
-              {isZh ? "开放协议与机器接口" : "Open Endpoints"}
+              {isZh ? "AI 上下文入口" : "AI Context Endpoints"}
             </h2>
           </div>
           <div className="grid divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)] sm:grid-cols-2 sm:divide-x sm:divide-y-0">

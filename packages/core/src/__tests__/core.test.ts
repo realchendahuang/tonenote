@@ -6,6 +6,7 @@ import { tonenoteGalleryIndex } from "../generated/gallery-index.ts";
 import { tonenoteManifestIndex } from "../generated/manifest-index.ts";
 import {
   appendCjkRulesToCss,
+  auditBrandComplianceRules,
   blendHexColors,
   buildDtcgTokens,
   buildDualThemeComparisonCss,
@@ -347,5 +348,108 @@ describe("@tonenote/core system pack engine", () => {
     );
     expect(pickReadableForeground("#09090b")).toBe("#ffffff");
     expect(pickReadableForeground("#ffffff")).toBe("#0a0a0a");
+  });
+
+  it("exports three-tier density, responsive breakpoints, and Brand Kit assets consistently", () => {
+    // 1. tokens.css declarations
+    expect(tonePack.tokensCss).toContain("--tone-bp-sm: 640px");
+    expect(tonePack.tokensCss).toContain("--tone-bp-2xl: 1536px");
+    expect(tonePack.tokensCss).toContain('[data-tone-density="compact"]');
+    expect(tonePack.tokensCss).toContain('[data-tone-density="default"]');
+    expect(tonePack.tokensCss).toContain('[data-tone-density="spacious"]');
+    expect(tonePack.tokensCss).toContain('[data-tone-font-size="15"]');
+    expect(tonePack.tokensCss).toContain('[dir="rtl"] .tone-rtl-flip');
+
+    // 2. DTCG 2025.10 + Figma Variables densityModes & breakpoints
+    const dtcg = buildDtcgTokens(tonePack);
+    expect(dtcg.dimension["tone-bp-lg"]?.$value).toEqual({ value: 1024, unit: "px" });
+    expect(dtcg.$extensions["com.tonenote"].densityModes?.compact.controlHeight).toEqual({
+      value: 30,
+      unit: "px",
+    });
+    expect(dtcg.$extensions["com.tonenote"].densityModes?.spacious.controlHeight).toEqual({
+      value: 44,
+      unit: "px",
+    });
+
+    const figma = buildFigmaVariables(tonePack);
+    expect(figma.$extensions["com.figma"].densityModes?.compact.controlHeight).toBe(30);
+    expect(figma.$extensions["com.figma"].densityModes?.default.controlHeight).toBe(36);
+    expect(figma.$extensions["com.figma"].densityModes?.spacious.controlHeight).toBe(44);
+
+    // 3. Native bridges (SwiftUI, Compose, MiniProgram)
+    const meta = { name: tonePack.manifest.name.en };
+    const swift = exportSwiftUI(tonePack.tokensCss, meta);
+    expect(swift).toContain("public enum Breakpoints");
+    expect(swift).toContain("public enum Density");
+    expect(swift).toContain("case compact");
+
+    const compose = exportCompose(tonePack.tokensCss, meta);
+    expect(compose).toContain("object Breakpoints");
+    expect(compose).toContain("enum class Density");
+
+    const wxss = exportMiniProgram(tonePack.tokensCss, meta);
+    expect(wxss).toContain("--tone-bp-lg: 1024px;");
+    expect(wxss).toContain(".tone-density-compact");
+    expect(wxss).toContain(".tone-density-spacious");
+
+    // 4. Unified Brand Kit public assets
+    const publicDir = resolve(import.meta.dirname, "../../../../apps/web/public");
+    for (const file of [
+      "logo.svg",
+      "logo-dark.svg",
+      "logo-mono.svg",
+      "favicon.svg",
+      "favicon.ico",
+      "og-image.png",
+      "site.webmanifest",
+    ]) {
+      expect(existsSync(join(publicDir, file))).toBe(true);
+    }
+    const manifestJson = JSON.parse(readFileSync(join(publicDir, "site.webmanifest"), "utf-8")) as {
+      background_color: string;
+    };
+    expect(manifestJson.background_color).toBe("#fdfdfc");
+  });
+
+  it("enforces RFC 2119 Brand House compliance rules (MUST failures vs SHOULD advisories)", () => {
+    const clean = auditBrandComplianceRules({
+      slug: "tone",
+      code: `<button className="tone-focus transition-colors bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] font-medium z-[var(--tone-z-header)]">Save changes</button>`,
+    });
+    expect(clean.passed).toBe(true);
+    expect(clean.mustCount).toBe(0);
+    expect(clean.shouldCount).toBe(0);
+
+    const violations = auditBrandComplianceRules({
+      slug: "tone",
+      code: `<div className="transition-all font-serif font-extrabold outline-none z-[9999] bg-[var(--tone-neutral-200)] backdrop-blur-md">Bad Card</div>`,
+    });
+    expect(violations.passed).toBe(false);
+    const ruleIds = violations.violations.map((v) => v.ruleId);
+    expect(ruleIds).toContain("TONE-001");
+    expect(ruleIds).toContain("TONE-002");
+    expect(ruleIds).toContain("TONE-003");
+    expect(ruleIds).toContain("TONE-004");
+    expect(ruleIds).toContain("TONE-005");
+    expect(ruleIds).toContain("TONE-006");
+    expect(ruleIds).toContain("TONE-007");
+    expect(violations.mustCount).toBe(6);
+    expect(violations.shouldCount).toBe(1);
+
+    // Advisory-only layout backdrop-blur should not fail MUST gate; legitimate ToneGlass overlay should not warn
+    const overlayGlass = auditBrandComplianceRules({
+      slug: "tone",
+      code: `<ToneGlass className="backdrop-blur-md">Overlay</ToneGlass>`,
+    });
+    expect(overlayGlass.passed).toBe(true);
+    expect(overlayGlass.shouldCount).toBe(0);
+
+    // outline-none WITH focus-visible recovery is valid
+    const focusSafe = auditBrandComplianceRules({
+      slug: "tone",
+      code: `<button className="outline-none focus-visible:ring-2">OK</button>`,
+    });
+    expect(focusSafe.passed).toBe(true);
   });
 });

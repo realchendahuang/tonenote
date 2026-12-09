@@ -371,8 +371,11 @@ function toneRegistryOutputsComplete(): boolean {
   for (const libFile of ["utils.json", "portal.json", "format.json", "motion.json"]) {
     if (!existsSync(join(toneRegDir, libFile))) return false;
   }
+  const toneDocsDir = join(toneRegDir, "docs");
+  if (!existsSync(join(toneDocsDir, "base.md"))) return false;
   for (const uiName of listToneUiComponentNames(TONE_MODULES_DIR)) {
     if (!existsSync(join(toneRegDir, `${uiName}.json`))) return false;
+    if (!existsSync(join(toneDocsDir, `${uiName}.md`))) return false;
   }
   const toneNativeDir = join(toneRegDir, "native");
   for (const nativeFile of TONE_NATIVE_FILES) {
@@ -967,9 +970,120 @@ function extractComponentsFromSource(
   return specs;
 }
 
+const GITHUB_REPO_BASE = "https://github.com/realchendahuang/tonenote/blob/main";
+const GITHUB_RAW_BASE = "https://raw.githubusercontent.com/realchendahuang/tonenote/main";
+
+interface ToneDocItemInput {
+  name: string;
+  title: string;
+  description: string;
+  dependencies: string[];
+  registryDependencies?: string[];
+  files: Array<{ path: string; target?: string; content: string }>;
+  meta: { layer: string };
+}
+
+function resolveGitHubRepoRelPath(itemName: string): string {
+  if (itemName === "base") return "registry/systems/brands/tone/tokens.css";
+  if (existsSync(join(TONE_MODULES_DIR, "ui", `${itemName}.tsx`))) {
+    return `registry/systems/brands/tone/modules/ui/${itemName}.tsx`;
+  }
+  const specialMap: Record<string, string> = {
+    utils: "registry/systems/brands/tone/modules/cn.ts",
+    motion: "registry/systems/brands/tone/modules/motion-tokens.ts",
+    format: "registry/systems/brands/tone/modules/format.ts",
+  };
+  if (specialMap[itemName]) return specialMap[itemName];
+  if (existsSync(join(TONE_MODULES_DIR, `${itemName}.tsx`))) {
+    return `registry/systems/brands/tone/modules/${itemName}.tsx`;
+  }
+  if (existsSync(join(TONE_MODULES_DIR, `${itemName}.ts`))) {
+    return `registry/systems/brands/tone/modules/${itemName}.ts`;
+  }
+  return "registry/systems/brands/tone/primitives.tsx";
+}
+
+function escapeMdCell(raw: string): string {
+  return raw.replace(/\|/g, "\\|").replace(/\r?\n/g, " ").trim();
+}
+
+function buildComponentDocMarkdown(
+  item: ToneDocItemInput,
+  matchedSpecs: ParsedComponentSpec[],
+  contentHash: string
+): string {
+  const displayVer = `v${TONE_UI_VERSION.split(".").slice(0, 2).join(".")}`;
+  const repoRelPath = resolveGitHubRepoRelPath(item.name);
+  const githubBlobUrl = `${GITHUB_REPO_BASE}/${repoRelPath}`;
+  const githubRawUrl = `${GITHUB_RAW_BASE}/${repoRelPath}`;
+  const docUrl = `${CANONICAL_ORIGIN}/r/tone/docs/${item.name}.md`;
+
+  const lines: string[] = [
+    `# ${item.title} (\`${item.name}\`)`,
+    "",
+    `> ${item.description}`,
+    "",
+    `- **System**: Tone UI (${displayVer}) · **Layer**: ${item.meta.layer} · **Hash**: \`${contentHash}\``,
+    `- **AI Doc**: ${docUrl}`,
+    `- **GitHub Source**: ${githubBlobUrl}`,
+    `- **GitHub Raw**: ${githubRawUrl}`,
+    `- **Design Skill**: ${CANONICAL_ORIGIN}/packs/tone/SKILL.md`,
+    `- **Design Tokens CSS**: ${CANONICAL_ORIGIN}/packs/tone/tokens.css`,
+  ];
+
+  if (item.dependencies.length > 0) {
+    lines.push(`- **npm Dependencies**: ${item.dependencies.map((d) => `\`${d}\``).join(", ")}`);
+  }
+
+  const internalDeps = (item.registryDependencies ?? [])
+    .map((dep) => {
+      const m = dep.match(/\/r\/tone\/([a-z0-9_-]+)\.json$/i);
+      return m ? m[1] : null;
+    })
+    .filter((v): v is string => Boolean(v));
+
+  if (internalDeps.length > 0) {
+    lines.push(
+      `- **Tone Dependencies**: ${internalDeps
+        .map((dep) => `[\`${dep}\`](${CANONICAL_ORIGIN}/r/tone/docs/${dep}.md)`)
+        .join(", ")}`
+    );
+  }
+
+  if (matchedSpecs.length > 0) {
+    lines.push("", "## Exports & Props", "");
+    for (const spec of matchedSpecs) {
+      lines.push(`### \`${spec.name}\` (${spec.kind})`);
+      if (spec.props.length > 0) {
+        lines.push("", "| Prop | Type | Default |", "| :--- | :--- | :--- |");
+        for (const prop of spec.props) {
+          const propName = prop.required ? `\`${prop.name}*\`` : `\`${prop.name}\``;
+          const propType = `\`${escapeMdCell(prop.type)}\``;
+          const propDef = prop.defaultValue ? `\`${escapeMdCell(prop.defaultValue)}\`` : "—";
+          lines.push(`| ${propName} | ${propType} | ${propDef} |`);
+        }
+      }
+      lines.push("");
+    }
+  }
+
+  lines.push("## Source Code", "");
+  for (const file of item.files) {
+    const ext = file.path.endsWith(".css") ? "css" : file.path.endsWith(".ts") ? "ts" : "tsx";
+    const targetPath = file.target ?? file.path;
+    lines.push(`### \`${targetPath}\``, "", `\`\`\`${ext}`, file.content.trimEnd(), "```", "");
+  }
+
+  return `${lines.join("\n").trimEnd()}\n`;
+}
+
 function buildToneLlmsTxt(
   components: ParsedComponentSpec[],
-  hasExtensions: boolean,
+  docItems: {
+    base: ToneDocItemInput;
+    modular: ToneDocItemInput[];
+    ui: ToneDocItemInput[];
+  },
   stats: { uiComponentCount: number; modularSliceCount: number; blockCount: number }
 ): string {
   const byCategory = new Map<string, string[]>();
@@ -1012,58 +1126,43 @@ function buildToneLlmsTxt(
     }
   }
 
-  const addAllCmd = hasExtensions
-    ? `npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/all.json`
-    : `npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/base.json ${CANONICAL_ORIGIN}/r/tone/primitives.json`;
-
   const displayVer = `v${TONE_UI_VERSION.split(".").slice(0, 2).join(".")}`;
+  const uiDocLines = [...docItems.ui]
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map(
+      (item) =>
+        `- [${item.name}](${CANONICAL_ORIGIN}/r/tone/docs/${item.name}.md): ${item.description}`
+    );
+  const modularDocLines = [docItems.base, ...docItems.modular].map(
+    (item) =>
+      `- [${item.name}](${CANONICAL_ORIGIN}/r/tone/docs/${item.name}.md) (${item.meta.layer}): ${item.description}`
+  );
 
   return `# Tone UI (${displayVer})
 
-> Reusable **Brand House Design System** grounded in proven open-source aesthetics for React 19 + Tailwind CSS v4 + \`@base-ui/react\` (zero Radix UI, zero WebGL2 DOM snapshots): **Radix Colors Sand 12-step warm-neutral surfaces** (\`#FDFDFC\` / \`#F3F3F2\` Light, \`#111110\` / \`#222220\` Dark), **Flexoki 600/400 ink-calibrated accents** (90/9/1 color restraint, WCAG 2.1 AA verified in light & dark), **Apple G² continuous squircle geometry** (\`--tone-corner-shape: superellipse(1.75)\` + concentric radii), **Shadow-Border & dark 1px top specular catchlights**, **pure CSS refined glass strictly on overlays**, modern bilingual sans-serif (\`Geist Variable\` + \`Tone CJK Sans\` at 100% scale, \`400/500/600\` weights, \`15px\` body, zero serif UI / \`Cal Sans\`), **${stats.uiComponentCount}** standalone atomic UI primitives, **${stats.modularSliceCount}** modular slices across **5 layers (L0–L4)**, **${stats.blockCount}** production business Blocks, native SwiftUI / Compose / WeChat Mini Program bridges, and **${components.length}** reusable exports.
+> AI-Native **Brand House Design System** for React 19 + Tailwind CSS v4 + \`@base-ui/react\` (zero Radix UI, zero WebGL2 snapshots): **Radix Colors Sand 12-step warm-neutral surfaces**, **Flexoki 600/400 ink-calibrated accents** (90/9/1 color restraint, WCAG 2.1 AA light & dark), **Apple G² continuous squircle geometry** (\`--tone-corner-shape: superellipse(1.75)\` + concentric radii), **Shadow-Border & dark 1px top specular catchlights**, **pure CSS refined glass strictly on overlays**, modern bilingual sans-serif (\`Geist Variable\` + \`Tone CJK Sans\`), **${stats.uiComponentCount}** atomic UI primitives, **${stats.modularSliceCount}** modular kits across **5 layers (L0–L4)**, **${stats.blockCount}** business Blocks, and **${components.length}** reusable exports.
+
+## AI Agent Workflow (Read First)
+1. **Design Rules & Redlines**: Fetch [SKILL.md](${CANONICAL_ORIGIN}/packs/tone/SKILL.md) (append \`?cjk=1\` for CJK typography guardrails).
+2. **Base Design Tokens**: Fetch [tokens.css](${CANONICAL_ORIGIN}/packs/tone/tokens.css) or [base.md](${CANONICAL_ORIGIN}/r/tone/docs/base.md) and load into the app root stylesheet first.
+3. **Fetch Exact Component Source**: Pick the components you need below and fetch their \`.md\` URL (\`${CANONICAL_ORIGIN}/r/tone/docs/<name>.md\`) to get exact AST-verified Props, dependencies, GitHub source links, and full TSX source code. Reuse the real component code instead of inventing ad-hoc styles.
+4. **GitHub Repository**: https://github.com/realchendahuang/tonenote (source root: \`registry/systems/brands/tone/\`).
 
 ## 5 Core Architectural Principles ("简约不简单，克制不放肆")
 1. **90/9/1 Color Restraint (Radix Sand × Flexoki)**: Keep 90% of every layout calm warm-neutral (\`--tone-bg\`, \`--tone-bg-surface\`, \`--tone-border\`), 9% monochrome typographic/CTA hierarchy (\`--tone-primary\`), and max 1% functional Flexoki brand accent (\`terracotta\`, \`obsidian\`, \`cobalt\`, \`forest\`, \`indigo\`, \`crimson\`, or any \`#RRGGBB\` hex at \`/r/tone/theme.json\`).
-2. **Apple G² Continuous Corners & Concentric Radii**: Rectangular surfaces default to \`--tone-corner-shape: superellipse(1.75)\` (60% smoothing) with nested radii obeying \`R_inner = max(2px, R_outer - pad)\`; pills and avatars stay true \`round\`.
-3. **Plain Neutral Panels for Layouts; Pure CSS Glass Strictly on Overlays**: Default cards, tables, forms, sidebars, and prose panels stay opaque neutral with light Shadow-Borders and dark 1px top specular catchlights (\`--tone-specular-top\`). Reserve \`<ToneGlass>\` strictly for floating headers, dialogs, popovers, and docks with \`data-tone-surface="solid"\` degradation.
-4. **Modern Bilingual Sans-Serif & Zero Filler Copy**: \`--tone-font-sans\` pairs \`Geist Variable\` with \`Tone CJK Sans\` (\`100%\` natural scale, \`400/500/600\` weights, \`15px\` default body, \`1.65–1.8\` CJK leading, \`tabular-nums\`). Never use Songti/serif in UI, never use \`Cal Sans\`, and never add redundant explanatory subtitles.
+2. **Apple G² Continuous Corners & Concentric Radii**: Rectangular surfaces default to \`--tone-corner-shape: superellipse(1.75)\` with nested radii obeying \`R_inner = max(2px, R_outer - pad)\`; pills and avatars stay true \`round\`.
+3. **Space Over Nested Borders; Pure CSS Glass Strictly on Overlays**: Separate layout sections with whitespace, typography weight, and soft tonal fills (\`--tone-bg-subtle\` ground + clean \`--tone-bg-surface\` / \`--tone-shadow-xs\` cards) — never stack bordered boxes inside bordered boxes. Reserve \`<ToneGlass>\` strictly for floating headers, dialogs, popovers, and docks with \`data-tone-surface="solid"\` degradation.
+4. **Zero Redundant Explanatory Copy, Subtitles & Captions (Show, Don't Tell)**: \`--tone-font-sans\` pairs \`Geist Variable\` with \`Tone CJK Sans\` (\`400/500/600\` weights, \`15px\` default body, \`tabular-nums\`; never Songti/serif or \`Cal Sans\`). **MUST NOT** add explanatory subtitles under headings, "how-it-looks" captions around canvases/cards, or instructional helper microcopy explaining obvious controls. Use concise 1–3 word noun labels only when needed — never filler sentences.
 5. **Tactile Micro-Physics & Accessibility**: Width-locked button loading, tactile press feedback (\`active:scale-[0.98]\`), double-ring \`:focus-visible\` (\`--tone-shadow-focus\`), explicit transitions (never \`transition-all\`), IME \`isComposing\` guards, and full \`prefers-reduced-motion\` support.
 
-## 5-Layer Architecture & 30-Second Installation
-- **Complete Suite**: \`${addAllCmd}\`
-- **L0 · Foundations & Utilities**: \`base.json\` (architectural tokens + OKLCH theme variables + Tailwind v4 bridge), \`utils.json\`, \`portal.json\`, \`format.json\`, \`motion.json\`, \`icons.json\` (1.5px \`ToneIcon\` + 24 animated icons)
-- **L1 · Atomic Primitives (${stats.uiComponentCount} single-component \`ui/*.json\` + \`avatar.json\` / \`empty-state.json\`)**:
-  - Install any primitive individually, e.g. \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/button.json\` -> writes to \`src/components/ui/button.tsx\` (import from \`@/components/ui/button\`)
-- **L2 · Pure CSS Refined Glass, Shells, Fluid & Mobile**:
-  - \`glass.json\` (\`ToneGlass\`, \`ToneGlassPill\`, \`ToneProgressiveBlur\`, \`ToneScrollHeader\`, \`ToneGlassSwap\`, \`ToneGlassReveal\`, \`ToneSpatialStage\`, \`ToneSpatialPin\`, \`ToneSlideToConfirm\`, \`ToneActionButton\`)
-  - \`fluid.json\` (\`ToneFluidTray\`, \`ToneDynamicPill\`, \`ToneSelectionToolbar\`)
-  - \`shells.json\` (\`ToneAppShell\`, \`TonePageHeader\`, \`ToneSettingsSection\`)
-  - \`mobile.json\` (\`ToneMobileHeader\`, \`ToneBottomTabBar\`, \`ToneFloatingDock\`, \`ToneActionSheet\`, \`ToneSwipeRow\`, \`TonePullRefresh\`, \`ToneDesktopTitlebar\`)
-- **L3 · Vertical Domain Kits**:
-  - \`patterns.json\`, \`ai.json\`, \`ai-stream.json\`, \`charts.json\`, \`data-grid.json\`, \`editorial.json\`
-- **L4 · Production Business Blocks (${stats.blockCount} data-driven templates)**:
-  - \`blocks.json\`: \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/blocks.json\`
-- **Dynamic OKLCH Accent Override**: \`npx shadcn@latest add "${CANONICAL_ORIGIN}/r/tone/theme.json?accent=terracotta"\` (6 Flexoki × Radix Sand presets or any \`#RRGGBB\` HEX)
-- **Namespace (\`components.json\`)**: \`{ "registries": { "@tone": "${CANONICAL_ORIGIN}/r/tone/{name}.json" } }\`
+## Foundations & Modular Kits (Markdown + Full Source)
+${modularDocLines.join("\n")}
 
-## Locked Brand House Geometry & Surface Rules
-- **Neutral Ground**: Fixed Radix Colors Sand 12-step neutral ladder (\`#fdfdfc\` Light / \`#111110\` Dark)
-- **Corner Geometry**: Single Apple G² continuous squircle (\`superellipse(1.75)\`, 65% smoothing) with 5-step concentric ladder: \`sm 6px / md 10px / lg 16px / xl 22px / pill 9999px\`
-- **Mode & Fallback Attributes**: \`data-tone-mode="dark"\` (\`.dark\`), \`data-tone-surface="solid"\` (accessibility fallback)
+## Atomic UI Components (${uiDocLines.length} Markdown Docs + Full Source)
+${uiDocLines.join("\n")}
 
-## Component Inventory (${components.length} Exports)
+## Component Export Inventory (${components.length} Exports)
 ${categoryLines.join("\n")}
-
-## Native Token Bridges (iOS / Android / MiniProgram)
-- **SwiftUI (iOS 26)**: \`${CANONICAL_ORIGIN}/r/tone/native/ToneTokens.swift\`
-- **Jetpack Compose (Android)**: \`${CANONICAL_ORIGIN}/r/tone/native/ToneTheme.kt\`
-- **WeChat Mini Program (WXSS)**: \`${CANONICAL_ORIGIN}/r/tone/native/tone.wxss\`
-
-## AI Coding & Remote MCP Tools
-- **Remote MCP Endpoint**: \`${CANONICAL_ORIGIN}/mcp\` (Streamable HTTP JSON-RPC 2.0)
-- \`search_components({ slug: "tone", query })\` · \`get_component_spec({ slug: "tone", name })\` · \`get_design_tokens({ slug: "tone", format })\` · \`audit_ui_compliance\`
-- **Machine Manifest**: \`${CANONICAL_ORIGIN}/r/tone/manifest.json\`
-- **shadcn Registry Index**: \`${CANONICAL_ORIGIN}/r/tone/registry.json\`
 `;
 }
 
@@ -1222,7 +1321,7 @@ function buildToneShadcnRegistry(
     title: "Tone UI Physical WebGL2 Liquid Glass & Base UI Primitives",
     description:
       "Physical WebGL2 Liquid Glass controls & overlays (clear 0-blur bevels, 3px radial glass cards, 38px sculptural dialogs, white-to-magnifying-droplet Switch/Slider/SegmentedControl/Tabs/SlideToConfirm) paired with razor-clean architectural neutral panels powered by @base-ui/react, ToneProgressiveBlur, opt-in Web Audio micro-acoustics, unified 1.5px optical icons, ToneProse, formatToneNumber, motion/react physics wrappers, multi-snap ToneSheet, 7 empty states, and 24 animated SVG icons.",
-    dependencies: ["@base-ui/react", "lucide-react", "motion"],
+    dependencies: ["@base-ui/react", "@react-symbols/icons", "lucide-react", "motion"],
     registryDependencies: [`${baseUrl}/base.json`],
     files: [
       {
@@ -1248,7 +1347,7 @@ function buildToneShadcnRegistry(
       "Tone UI Extensions (Fluid Tray/Pill, Editorial & Knowledge Suite, Layout Shells, Mobile/Desktop, 8-Step Charts, AI Studio & SaaS Patterns)",
     description:
       "Fluid single-surface interactions (ToneFluidTray, ToneDynamicPill, ToneSelectionToolbar), brand portal & knowledge editing suite, page layout shells (ToneAppShell, TonePageHeader, ToneSettingsSection), mobile & desktop glass shells, 8-step pure-neutral & colorblind-safe SVG charts, AI Agent Studio components, and SaaS workspace patterns.",
-    dependencies: ["lucide-react", "motion"],
+    dependencies: ["@react-symbols/icons", "lucide-react", "motion"],
     registryDependencies: [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
     files: hasExtensions
       ? [
@@ -1276,7 +1375,7 @@ function buildToneShadcnRegistry(
     title: "Tone UI Complete Physical Liquid Glass Design System",
     description:
       "Installs Tone UI architectural monochrome CSS tokens, Tailwind v4 @theme inline bridge, @base-ui/react primitives with built-in idle-0-rAF WebGL2 Liquid Glass physics, progressive blur, 1.5px icons, 24 animated icons, fluid interactions, and production extensions.",
-    dependencies: ["@base-ui/react", "lucide-react", "motion"],
+    dependencies: ["@base-ui/react", "@react-symbols/icons", "lucide-react", "motion"],
     registryDependencies: [
       `${baseUrl}/base.json`,
       `${baseUrl}/primitives.json`,
@@ -1446,8 +1545,30 @@ function buildToneShadcnRegistry(
     miniprogram: `${baseUrl}/native/tone.wxss`,
   };
 
+  const docItemsList: ToneDocItemInput[] = [baseItem, ...modularItems, ...uiComponentItems];
+  const manifestItems: Record<
+    string,
+    {
+      layer: string;
+      repoPath: string;
+      docUrl: string;
+      githubUrl: string;
+      githubRawUrl: string;
+    }
+  > = {};
+  for (const docItem of docItemsList) {
+    const repoPath = resolveGitHubRepoRelPath(docItem.name);
+    manifestItems[docItem.name] = {
+      layer: docItem.meta.layer,
+      repoPath,
+      docUrl: `${baseUrl}/docs/${docItem.name}.md`,
+      githubUrl: `${GITHUB_REPO_BASE}/${repoPath}`,
+      githubRawUrl: `${GITHUB_RAW_BASE}/${repoPath}`,
+    };
+  }
+
   const manifestDoc = {
-    schemaVersion: "1.1.0",
+    schemaVersion: "1.2.0",
     slug: "tone",
     id: pack.manifest.id,
     name: pack.manifest.name,
@@ -1456,6 +1577,8 @@ function buildToneShadcnRegistry(
     contentHash,
     registryUrl: `${baseUrl}/registry.json`,
     llmsUrl: `${baseUrl}/llms.txt`,
+    docsBaseUrl: `${baseUrl}/docs`,
+    githubBaseUrl: GITHUB_REPO_BASE,
     native: nativeUrls,
     architecture: {
       layers: {
@@ -1492,6 +1615,7 @@ function buildToneShadcnRegistry(
       layers: layerCounts,
       categories: categoryCounts,
     },
+    items: manifestItems,
     components: allComponents,
   };
 
@@ -1502,14 +1626,39 @@ function buildToneShadcnRegistry(
     totalExports: allComponents.length,
   });
 
-  const llmsTxt = buildToneLlmsTxt(allComponents, hasExtensions, {
-    uiComponentCount,
-    modularSliceCount,
-    blockCount,
-  });
+  const llmsTxt = buildToneLlmsTxt(
+    allComponents,
+    {
+      base: baseItem,
+      modular: modularItems,
+      ui: uiComponentItems,
+    },
+    {
+      uiComponentCount,
+      modularSliceCount,
+      blockCount,
+    }
+  );
   const nativeMeta = { name: pack.manifest.name.en };
   const nativeDir = join(regDir, "native");
+  const docsDir = join(regDir, "docs");
   mkdirSync(nativeDir, { recursive: true });
+  mkdirSync(docsDir, { recursive: true });
+
+  const specsByRegistryItem = new Map<string, ParsedComponentSpec[]>();
+  for (const spec of allComponents) {
+    const list = specsByRegistryItem.get(spec.registryItem) ?? [];
+    list.push(spec);
+    specsByRegistryItem.set(spec.registryItem, list);
+  }
+
+  for (const docItem of [baseItem, ...modularItems, ...uiComponentItems]) {
+    const matchedSpecs = specsByRegistryItem.get(docItem.name) ?? [];
+    writeTextIfChanged(
+      join(docsDir, `${docItem.name}.md`),
+      buildComponentDocMarkdown(docItem, matchedSpecs, contentHash)
+    );
+  }
 
   writeTextIfChanged(join(regDir, "registry.json"), `${JSON.stringify(registryIndex, null, 2)}\n`);
   writeTextIfChanged(join(regDir, "base.json"), `${JSON.stringify(baseItem, null, 2)}\n`);

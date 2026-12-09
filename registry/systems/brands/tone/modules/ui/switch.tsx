@@ -71,10 +71,20 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
 
   const dragRef = React.useRef<{
     active: boolean;
+    pointerId: number;
     startX: number;
     moved: boolean;
-  }>({ active: false, startX: 0, moved: false });
+  }>({ active: false, pointerId: -1, startX: 0, moved: false });
   const suppressClickRef = React.useRef(false);
+  const suppressTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (suppressTimerRef.current !== null) {
+        window.clearTimeout(suppressTimerRef.current);
+      }
+    };
+  }, []);
 
   const commitChecked = React.useCallback(
     (next: boolean) => {
@@ -131,23 +141,59 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
         commitChecked(next);
       }}
       onPointerDown={(e) => {
-        if (effectiveDisabled || e.button !== 0) return;
+        if (effectiveDisabled) return;
+        if (e.pointerType === "mouse" && e.button !== 0) return;
         setPressed(true);
-        dragRef.current = { active: true, startX: e.clientX, moved: false };
+        dragRef.current = { active: true, pointerId: e.pointerId, startX: e.clientX, moved: false };
+        try {
+          e.currentTarget.setPointerCapture?.(e.pointerId);
+        } catch {
+          // Ignore synthetic pointer events
+        }
       }}
       onPointerMove={(e) => {
         const d = dragRef.current;
-        if (!d.active || effectiveDisabled) return;
+        if (!d.active || d.pointerId !== e.pointerId || effectiveDisabled) return;
         const dx = e.clientX - d.startX;
         if (Math.abs(dx) >= 8) {
           d.moved = true;
           const next = dx > 0;
           if (next !== checked) {
             suppressClickRef.current = true;
-            window.setTimeout(() => {
+            if (suppressTimerRef.current !== null) {
+              window.clearTimeout(suppressTimerRef.current);
+            }
+            suppressTimerRef.current = window.setTimeout(() => {
+              suppressTimerRef.current = null;
               suppressClickRef.current = false;
             }, 90);
             commitChecked(next);
+          }
+        }
+      }}
+      onPointerUp={(e) => {
+        if (dragRef.current.pointerId === e.pointerId) {
+          dragRef.current.active = false;
+          setPressed(false);
+          try {
+            if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+              e.currentTarget.releasePointerCapture?.(e.pointerId);
+            }
+          } catch {
+            // Ignore synthetic pointer events
+          }
+        }
+      }}
+      onPointerCancel={(e) => {
+        if (dragRef.current.pointerId === e.pointerId) {
+          dragRef.current.active = false;
+          setPressed(false);
+          try {
+            if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+              e.currentTarget.releasePointerCapture?.(e.pointerId);
+            }
+          } catch {
+            // Ignore synthetic pointer events
           }
         }
       }}
@@ -155,7 +201,7 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
         backgroundColor: checked ? activeTrackBg : "var(--tone-switch-track)",
       }}
       className={toneCn(
-        "tone-focus relative inline-flex h-[26px] w-[48px] shrink-0 cursor-pointer items-center rounded-full p-[3px] transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] select-none",
+        "tone-focus relative inline-flex h-[26px] w-[48px] shrink-0 cursor-pointer touch-none items-center rounded-full p-[3px] transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] select-none",
         "shadow-[inset_0_1px_2px_rgba(0,0,0,0.12)]",
         effectiveDisabled && "cursor-not-allowed opacity-45",
         !label && className

@@ -157,7 +157,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
             : "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] hover:bg-[var(--tone-bg-hover)]"
           : hasError
             ? "tone-glass-lens border-[var(--tone-danger)]"
-            : "tone-glass-lens tone-glass-interactive",
+            : "tone-glass-lens hover:border-[var(--tone-border-hover)]",
     size === "sm"
       ? "h-[var(--tone-control-h-sm)] rounded-[var(--tone-radius-md)] text-[length:var(--tone-text-sm)]"
       : size === "lg"
@@ -189,7 +189,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
   );
 
   return (
-    <div className={toneCn("relative inline-block w-full min-w-0", errorMessage && "space-y-1", className)}>
+    <div className={toneCn("relative block w-full min-w-0", errorMessage && "space-y-1", className)}>
       {resolvedName && (
         <input
           type="hidden"
@@ -216,8 +216,8 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
             aria-invalid={hasError ? true : ariaInvalidProp}
             aria-required={effectiveRequired || ariaRequiredProp || undefined}
             disabled={effectiveDisabled}
-            data-tone-glass-host={useGlassTrigger ? "" : undefined}
-            data-tone-glass-tier={useGlassTrigger ? "lens" : undefined}
+            data-tone-glass-host={useGlassTrigger && !isFloatingTrigger ? "" : undefined}
+            data-tone-glass-tier={useGlassTrigger && !isFloatingTrigger ? "lens" : undefined}
             onClick={() => {
               if (!effectiveDisabled) setOpen((v) => !v);
             }}
@@ -301,8 +301,8 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
             <BaseSelect.Trigger
               ref={mergeRefs(triggerRef, forwardedRef)}
               id={effectiveId}
-              data-tone-glass-host={useGlassTrigger ? "" : undefined}
-              data-tone-glass-tier={useGlassTrigger ? "lens" : undefined}
+              data-tone-glass-host={useGlassTrigger && !isFloatingTrigger ? "" : undefined}
+              data-tone-glass-tier={useGlassTrigger && !isFloatingTrigger ? "lens" : undefined}
               aria-label={ariaLabelledbyProp && !ariaLabel ? undefined : resolvedAriaLabel}
               aria-labelledby={ariaLabelledbyProp}
               aria-describedby={describedBy}

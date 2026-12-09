@@ -15,6 +15,7 @@ import {
   ToneKbd,
   ToneLightbox,
   TonePopover,
+  ToneRollingNumber,
   ToneSheet,
   ToneTooltip,
   ToneTooltipProvider,
@@ -325,13 +326,8 @@ function ContextMenuDemo({ locale }: { locale: Locale }) {
           },
         ]}
       >
-        <div className="flex h-28 w-72 flex-col items-center justify-center gap-1 rounded-[var(--tone-radius-xl)] border border-dashed border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] text-xs select-none">
-          <span className="font-medium text-[var(--tone-ink)]">
-            {isZh ? "在此区域点击鼠标右键" : "Right-click inside this box"}
-          </span>
-          <span className="font-mono text-[10px] text-[var(--tone-ink-faint)]">
-            {last || "src/styles/tone-tokens.css"}
-          </span>
+        <div className="flex h-28 w-72 flex-col items-center justify-center gap-1 rounded-[var(--tone-radius-xl)] border border-dashed border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] font-mono text-[10px] text-[var(--tone-ink-faint)] select-none">
+          {last || "src/styles/tone-tokens.css"}
         </div>
       </ToneContextMenu>
     </div>
@@ -380,7 +376,7 @@ function CommandDialogDemo({ locale }: { locale: Locale }) {
             id: "tokens",
             group: isZh ? "导航" : "Navigation",
             label: "Design Tokens",
-            hint: "/foundations",
+            hint: "/system",
             onSelect: () => setPicked("Design Tokens"),
           },
         ]}
@@ -625,27 +621,18 @@ function LightboxDemo({ locale }: { locale: Locale }) {
       src: plates[0],
       alt: isZh ? "建筑网格几何规范图" : "Architectural grid specimen",
       title: isZh ? "01 · 建筑网格" : "01 · Spatial Grid",
-      caption: isZh
-        ? "支持滚轮 / +/- 缩放、拖拽平移与 R 键旋转。"
-        : "Supports +/- zoom, drag-to-pan, and R-key rotation.",
     },
     {
       kind: "surface",
       src: plates[1],
       alt: isZh ? "中性层次表面规范图" : "Neutral surface elevation specimen",
       title: isZh ? "02 · 中性层次" : "02 · Neutral Layers",
-      caption: isZh
-        ? "底部缩略图轨与液态玻璃操控胶囊自动对齐。"
-        : "Floating Liquid Glass capsule paired with thumbnail rail.",
     },
     {
       kind: "tokens",
       src: plates[2],
       alt: isZh ? "90/9/1 令牌色阶规范图" : "90/9/1 token ramp specimen",
       title: isZh ? "03 · 令牌色阶" : "03 · Token Ramp",
-      caption: isZh
-        ? "支持键盘左右方向键循环切换与 Esc 退出。"
-        : "Loop navigation with Left/Right arrows and Esc dismiss.",
     },
   ];
 
@@ -728,18 +715,26 @@ function ImageCompareDemo({ locale }: { locale: Locale }) {
           ))}
         </div>
         <div className="inline-flex items-center gap-1.5">
-          {([25, 50, 75] as const).map((pct) => (
-            <button
-              key={pct}
-              type="button"
-              onClick={() => setSplit(pct)}
-              className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 font-mono text-[11px] text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
-            >
-              {pct}%
-            </button>
-          ))}
-          <span className="ml-1 font-mono text-[11px] text-[var(--tone-ink-muted)]">
-            {Math.round(split)}%
+          {([25, 50, 75] as const).map((pct) => {
+            const active = Math.round(split) === pct;
+            return (
+              <button
+                key={pct}
+                type="button"
+                onClick={() => setSplit(pct)}
+                className={[
+                  "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border px-2 py-0.5 font-mono text-[11px] transition-colors",
+                  active
+                    ? "border-[var(--tone-border-hover)] bg-[var(--tone-bg-elevated)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                    : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
+                ].join(" ")}
+              >
+                {pct}%
+              </button>
+            );
+          })}
+          <span className="tone-tabular ml-1 inline-flex min-w-[3.2ch] justify-end font-mono text-[11px] text-[var(--tone-ink-muted)]">
+            <ToneRollingNumber value={Math.round(split)} decimals={0} suffix="%" stagger={false} />
           </span>
         </div>
       </div>
@@ -1170,33 +1165,30 @@ export function Example() {
     ],
     renderDemo: (locale) => (
       <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
-        <div className="flex items-center justify-between text-xs">
-          <div className="flex items-center gap-1.5 text-[var(--tone-ink-secondary)]">
-            <span>{locale === "zh" ? "维护团队" : "Maintained by"}</span>
-            <ToneHoverCard
-              trigger={
-                <button
-                  type="button"
-                  className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1 py-0.5 font-mono text-xs font-semibold text-[var(--tone-ink)] underline decoration-[var(--tone-border-strong)] underline-offset-4 hover:text-[var(--tone-accent-ink)]"
-                >
-                  @tonenote/ui
-                </button>
-              }
-            >
-              <div className="w-56 space-y-1.5 p-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[var(--tone-ink)]">Tone UI</span>
-                  <ToneBadge tone="accent">v12.0</ToneBadge>
-                </div>
-                <p className="text-xs text-[var(--tone-ink-muted)]">
-                  {locale === "zh"
-                    ? "开源跨端界面组件与设计规范。"
-                    : "Open-source UI components and design system."}
-                </p>
+        <div className="flex items-center gap-1.5 text-xs text-[var(--tone-ink-secondary)]">
+          <span>{locale === "zh" ? "维护团队" : "Maintained by"}</span>
+          <ToneHoverCard
+            trigger={
+              <button
+                type="button"
+                className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1 py-0.5 font-mono text-xs font-semibold text-[var(--tone-ink)] underline decoration-[var(--tone-border-strong)] underline-offset-4 hover:text-[var(--tone-accent-ink)]"
+              >
+                @tonenote/ui
+              </button>
+            }
+          >
+            <div className="w-56 space-y-1.5 p-1">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-[var(--tone-ink)]">Tone UI</span>
+                <ToneBadge tone="accent">v12.0</ToneBadge>
               </div>
-            </ToneHoverCard>
-          </div>
-          <ToneBadge tone="neutral">Hover</ToneBadge>
+              <p className="text-xs text-[var(--tone-ink-muted)]">
+                {locale === "zh"
+                  ? "开源跨端界面组件与设计规范。"
+                  : "Open-source UI components and design system."}
+              </p>
+            </div>
+          </ToneHoverCard>
         </div>
       </div>
     ),

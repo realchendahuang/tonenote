@@ -1,7 +1,8 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { TONE_BRAND_HOUSE } from "@tonenote/core";
-import { ArrowRight, ChevronDown, Menu, Moon, Search, Sun, X } from "lucide-react";
+import { Menu, Moon, Palette, Search, Sun, X } from "lucide-react";
 import * as React from "react";
+import { dispatchOpenThemeStudio, GlobalThemeStudio } from "@/components/global-theme-studio";
 import { FrameRivets, column } from "@/components/site/frame";
 import { LIQUID_GLASS_SHOWCASE } from "@/components/site/liquid-glass-catalog";
 import { ToneNoteMark, ToneNoteWordmark } from "@/components/tonenote-logo";
@@ -9,24 +10,21 @@ import {
   getLocalizedAboutRoute,
   getLocalizedComponentDetailRoute,
   getLocalizedComponentsRoute,
-  getLocalizedFoundationsRoute,
   getLocalizedHomeRoute,
-  getLocalizedShowcasesRoute,
+  getLocalizedSystemRoute,
   stripLocalePrefix,
 } from "@/lib/locale-url";
 import { useGallery } from "@/state/gallery-store";
 
 const REPO_URL = "https://github.com/realchendahuang/tonenote";
 
-type SectionId = "docs" | "components" | "showcases" | "ai" | null;
-type DockMenuId = "docs" | "components";
+type SectionId = "home" | "components" | "system" | null;
 
 function resolveSection(pathname: string): SectionId {
   const stripped = stripLocalePrefix(pathname);
-  if (stripped.startsWith("/components/")) return "components";
-  if (stripped === "/components") return "components";
-  if (stripped.startsWith("/foundations") || stripped.startsWith("/about")) return "docs";
-  if (stripped.startsWith("/showcases")) return "showcases";
+  if (stripped === "/" || stripped === "") return "home";
+  if (stripped === "/components" || stripped.startsWith("/components/")) return "components";
+  if (stripped === "/system" || stripped.startsWith("/system/")) return "system";
   return null;
 }
 
@@ -54,13 +52,13 @@ function GitHubMark({ className = "size-4" }: { className?: string }) {
 }
 
 /* ==========================================================================
- * Header Dock — Centered Floating Pill with Sliding Highlight & Morph Panel
+ * Header Dock — Flat 3-Pillar Pill (首页 | 组件 | 系统 + 给 AI 用)
  * ========================================================================== */
 
 type HighlightBox = { x: number; w: number; instant: boolean };
 
 function dockTriggerCls(active: boolean): string {
-  return `relative z-10 inline-flex h-8 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-3.5 text-[length:var(--text-ui)] whitespace-nowrap transition-colors duration-150 select-none ${
+  return `relative z-10 inline-flex h-8 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-3.5 text-[length:var(--text-ui)] whitespace-nowrap transition-colors duration-150 select-none ${
     active
       ? "font-medium text-[var(--site-fg)]"
       : "text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
@@ -70,192 +68,131 @@ function dockTriggerCls(active: boolean): string {
 function HeaderDock({ section, onOpenAi }: { section: SectionId; onOpenAi: () => void }) {
   const { locale } = useGallery();
   const isZh = locale === "zh";
-  const [openMenu, setOpenMenu] = React.useState<DockMenuId | null>(null);
   const [hl, setHl] = React.useState<HighlightBox | null>(null);
   const [pointerIn, setPointerIn] = React.useState(false);
   const [focusIn, setFocusIn] = React.useState(false);
-  const closeTimerRef = React.useRef<number>(0);
-  const openTimerRef = React.useRef<number>(0);
-  const dockRef = React.useRef<HTMLDivElement | null>(null);
+  const listRef = React.useRef<HTMLUListElement | null>(null);
 
-  const shown = Boolean(hl && (pointerIn || focusIn || openMenu !== null));
-  const shownRef = React.useRef(shown);
-  shownRef.current = shown;
+  const hovered = Boolean(hl && (pointerIn || focusIn));
+  const hoveredRef = React.useRef(hovered);
+  hoveredRef.current = hovered;
 
   const moveTo = React.useCallback((el: HTMLElement | null | undefined) => {
     if (!el) return;
-    setHl({ x: el.offsetLeft, w: el.offsetWidth, instant: !shownRef.current });
+    setHl({ x: el.offsetLeft, w: el.offsetWidth, instant: !hoveredRef.current });
   }, []);
 
-  const cancelTimers = () => {
-    window.clearTimeout(closeTimerRef.current);
-    window.clearTimeout(openTimerRef.current);
-  };
+  // Measure the active link so the indicator rests cleanly on the current section.
+  const [activeBox, setActiveBox] = React.useState<{ x: number; w: number } | null>(null);
 
-  React.useEffect(() => () => cancelTimers(), []);
-
-  React.useEffect(() => {
-    if (!openMenu) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpenMenu(null);
-    };
-    const onClickOut = (e: MouseEvent) => {
-      if (dockRef.current && !dockRef.current.contains(e.target as Node)) {
-        setOpenMenu(null);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("pointerdown", onClickOut);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("pointerdown", onClickOut);
-    };
-  }, [openMenu]);
-
-  const scheduleOpen = (menu: DockMenuId) => {
-    cancelTimers();
-    if (openMenu) {
-      setOpenMenu(menu);
-    } else {
-      openTimerRef.current = window.setTimeout(() => setOpenMenu(menu), 70);
+  React.useLayoutEffect(() => {
+    if (!section || !listRef.current) {
+      setActiveBox(null);
+      return;
     }
-  };
+    const anchor = listRef.current.querySelector<HTMLElement>(`[data-nav-section="${section}"]`);
+    if (anchor) {
+      setActiveBox({ x: anchor.offsetLeft, w: anchor.offsetWidth });
+    } else {
+      setActiveBox(null);
+    }
+  }, [section, locale]);
 
-  const scheduleClose = () => {
-    cancelTimers();
-    closeTimerRef.current = window.setTimeout(() => setOpenMenu(null), 160);
-  };
-
-  const panelItemCls =
-    "group flex rounded-lg transition-colors duration-100 hover:bg-[var(--site-muted)] hover:duration-0";
+  const indicator = hovered && hl ? hl : activeBox ? { ...activeBox, instant: false } : null;
+  const indicatorVisible = Boolean(indicator);
 
   return (
     <div
-      ref={dockRef}
-      onPointerEnter={() => {
-        cancelTimers();
-        setPointerIn(true);
-      }}
-      onPointerLeave={() => {
-        setPointerIn(false);
-        scheduleClose();
-      }}
+      onPointerEnter={() => setPointerIn(true)}
+      onPointerLeave={() => setPointerIn(false)}
       onFocus={() => setFocusIn(true)}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node)) {
           setFocusIn(false);
-          setOpenMenu(null);
         }
       }}
       className="relative"
     >
       <nav aria-label={isZh ? "主导航" : "Primary navigation"}>
-        <ul className="relative flex items-center rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--site-surface)]/75 p-1 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-          {/* Sliding highlight */}
+        <ul
+          ref={listRef}
+          className="relative flex items-center rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--site-surface)]/80 p-1 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+        >
+          {/* Sliding active / hover highlight */}
           <li
             aria-hidden="true"
             role="presentation"
             className={`pointer-events-none absolute inset-y-1 left-0 rounded-[var(--tone-radius-sm)] bg-[var(--site-muted)] shadow-[inset_0_0_0_1px_var(--site-border)] motion-reduce:transition-opacity ${
-              hl?.instant
+              indicator?.instant
                 ? "transition-opacity duration-150"
                 : "transition-[translate,width,opacity] duration-[220ms,220ms,150ms] ease-[var(--ease-drawer)]"
             }`}
             style={{
-              translate: `${hl?.x ?? 0}px 0`,
-              width: hl?.w ?? 0,
-              opacity: shown ? 1 : 0,
+              translate: `${indicator?.x ?? 0}px 0`,
+              width: indicator?.w ?? 0,
+              opacity: indicatorVisible ? 1 : 0,
             }}
           />
 
-          {/* Docs trigger */}
-          <li>
-            <button
-              type="button"
-              aria-expanded={openMenu === "docs"}
-              onPointerEnter={(e) => {
-                if (e.pointerType === "mouse") {
-                  moveTo(e.currentTarget);
-                  scheduleOpen("docs");
-                }
-              }}
-              onFocus={(e) => moveTo(e.currentTarget)}
-              onClick={(e) => {
-                moveTo(e.currentTarget);
-                setOpenMenu((prev) => (prev === "docs" ? null : "docs"));
-              }}
-              className={dockTriggerCls(section === "docs" || openMenu === "docs")}
-            >
-              <span>{isZh ? "文档" : "Docs"}</span>
-              <ChevronDown
-                className={`size-3 opacity-60 transition-transform duration-150 ${
-                  openMenu === "docs" ? "rotate-180" : ""
-                }`}
-                strokeWidth={1.75}
-              />
-            </button>
-          </li>
-
-          {/* Components trigger */}
-          <li>
-            <button
-              type="button"
-              aria-expanded={openMenu === "components"}
-              onPointerEnter={(e) => {
-                if (e.pointerType === "mouse") {
-                  moveTo(e.currentTarget);
-                  scheduleOpen("components");
-                }
-              }}
-              onFocus={(e) => moveTo(e.currentTarget)}
-              onClick={(e) => {
-                moveTo(e.currentTarget);
-                setOpenMenu((prev) => (prev === "components" ? null : "components"));
-              }}
-              className={dockTriggerCls(section === "components" || openMenu === "components")}
-            >
-              <span>{isZh ? "组件" : "Components"}</span>
-              <ChevronDown
-                className={`size-3 opacity-60 transition-transform duration-150 ${
-                  openMenu === "components" ? "rotate-180" : ""
-                }`}
-                strokeWidth={1.75}
-              />
-            </button>
-          </li>
-
-          {/* Showcases link */}
+          {/* Home */}
           <li>
             <Link
-              to={getLocalizedShowcasesRoute(locale)}
+              to={getLocalizedHomeRoute(locale)}
+              data-nav-section="home"
+              aria-current={section === "home" ? "page" : undefined}
               onPointerEnter={(e) => {
-                if (e.pointerType === "mouse") {
-                  moveTo(e.currentTarget);
-                  scheduleClose();
-                }
+                if (e.pointerType === "mouse") moveTo(e.currentTarget);
               }}
               onFocus={(e) => moveTo(e.currentTarget)}
-              onClick={() => setOpenMenu(null)}
-              className={dockTriggerCls(section === "showcases")}
+              className={dockTriggerCls(section === "home")}
             >
-              {isZh ? "示例" : "Examples"}
+              {isZh ? "首页" : "Home"}
             </Link>
           </li>
 
-          {/* For AI button */}
+          {/* Components */}
+          <li>
+            <Link
+              to={getLocalizedComponentsRoute(locale)}
+              data-nav-section="components"
+              aria-current={section === "components" ? "page" : undefined}
+              onPointerEnter={(e) => {
+                if (e.pointerType === "mouse") moveTo(e.currentTarget);
+              }}
+              onFocus={(e) => moveTo(e.currentTarget)}
+              className={dockTriggerCls(section === "components")}
+            >
+              {isZh ? "组件" : "Components"}
+            </Link>
+          </li>
+
+          {/* System */}
+          <li>
+            <Link
+              to={getLocalizedSystemRoute(locale)}
+              data-nav-section="system"
+              aria-current={section === "system" ? "page" : undefined}
+              onPointerEnter={(e) => {
+                if (e.pointerType === "mouse") moveTo(e.currentTarget);
+              }}
+              onFocus={(e) => moveTo(e.currentTarget)}
+              className={dockTriggerCls(section === "system")}
+            >
+              {isZh ? "系统" : "System"}
+            </Link>
+          </li>
+
+          <li aria-hidden="true" className="mx-0.5 h-4 w-px bg-[var(--site-border)]" />
+
+          {/* For AI */}
           <li>
             <button
               type="button"
               onPointerEnter={(e) => {
-                if (e.pointerType === "mouse") {
-                  moveTo(e.currentTarget);
-                  scheduleClose();
-                }
+                if (e.pointerType === "mouse") moveTo(e.currentTarget);
               }}
               onFocus={(e) => moveTo(e.currentTarget)}
-              onClick={() => {
-                setOpenMenu(null);
-                onOpenAi();
-              }}
+              onClick={onOpenAi}
               className={dockTriggerCls(false)}
             >
               {isZh ? "给 AI 用" : "For AI"}
@@ -263,110 +200,6 @@ function HeaderDock({ section, onOpenAi }: { section: SectionId; onOpenAi: () =>
           </li>
         </ul>
       </nav>
-
-      {/* Shared Morphing Dropdown Viewport */}
-      {openMenu && (
-        <div
-          onPointerEnter={cancelTimers}
-          className="absolute top-[calc(100%+10px)] left-1/2 z-50 -translate-x-1/2 overflow-hidden rounded-2xl border border-[var(--site-border)] bg-[var(--site-bg)]/95 shadow-[0_18px_48px_-14px_rgba(0,0,0,0.18)] backdrop-blur-xl transition-[width] duration-200 ease-[var(--ease-out)]"
-          style={{ animation: "drop-in 180ms var(--ease-out)" }}
-        >
-          {openMenu === "docs" ? (
-            <div className="flex w-[min(260px,calc(100vw-2rem))] flex-col gap-1 p-2">
-              <ul className="flex flex-col gap-0.5">
-                <li>
-                  <Link
-                    to={getLocalizedComponentsRoute(locale)}
-                    onClick={() => setOpenMenu(null)}
-                    className={`${panelItemCls} items-center px-3 py-2`}
-                  >
-                    <span className="text-[length:var(--text-ui)] font-medium text-[var(--site-fg)]">
-                      {isZh ? "组件" : "Components"}
-                    </span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to={getLocalizedFoundationsRoute(locale)}
-                    onClick={() => setOpenMenu(null)}
-                    className={`${panelItemCls} items-center px-3 py-2`}
-                  >
-                    <span className="text-[length:var(--text-ui)] font-medium text-[var(--site-fg)]">
-                      {isZh ? "设计规范" : "Foundations"}
-                    </span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to={getLocalizedShowcasesRoute(locale)}
-                    onClick={() => setOpenMenu(null)}
-                    className={`${panelItemCls} items-center px-3 py-2`}
-                  >
-                    <span className="text-[length:var(--text-ui)] font-medium text-[var(--site-fg)]">
-                      {isZh ? "示例" : "Examples"}
-                    </span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to={getLocalizedAboutRoute(locale)}
-                    onClick={() => setOpenMenu(null)}
-                    className={`${panelItemCls} items-center px-3 py-2`}
-                  >
-                    <span className="text-[length:var(--text-ui)] font-medium text-[var(--site-fg)]">
-                      {isZh ? "关于" : "About"}
-                    </span>
-                  </Link>
-                </li>
-              </ul>
-              <a
-                href="/r/tone/llms.txt"
-                className={`${panelItemCls} items-center justify-between gap-3 border-t border-[var(--site-border)] px-3 pt-2.5 pb-2`}
-              >
-                <span className="font-mono text-[length:var(--text-caption)] text-[var(--site-fg)]">
-                  llms.txt
-                </span>
-                <ArrowRight
-                  className="size-3.5 shrink-0 text-[var(--site-faint)] group-hover:text-[var(--site-fg)]"
-                  strokeWidth={1.75}
-                />
-              </a>
-            </div>
-          ) : (
-            <div className="flex w-[min(440px,calc(100vw-2rem))] flex-col gap-1 p-2">
-              <ul className="grid grid-cols-2 gap-0.5">
-                {LIQUID_GLASS_SHOWCASE.slice(0, 12).map((item) => (
-                  <li key={item.slug}>
-                    <Link
-                      to={getLocalizedComponentDetailRoute(locale)}
-                      params={{ name: item.slug }}
-                      onClick={() => setOpenMenu(null)}
-                      className={`${panelItemCls} items-center px-3 py-2`}
-                    >
-                      <span className="truncate text-[length:var(--text-ui)] font-medium text-[var(--site-fg)]">
-                        {item.title[locale]}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <Link
-                to={getLocalizedComponentsRoute(locale)}
-                onClick={() => setOpenMenu(null)}
-                className={`${panelItemCls} items-center justify-between gap-3 border-t border-[var(--site-border)] px-3 pt-2.5 pb-2`}
-              >
-                <span className="text-[length:var(--text-ui)] font-medium text-[var(--site-fg)]">
-                  {isZh ? "全部组件" : "All components"}
-                </span>
-                <ArrowRight
-                  className="size-3.5 shrink-0 text-[var(--site-faint)] group-hover:text-[var(--site-fg)] motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:translate-x-0.5"
-                  strokeWidth={1.75}
-                />
-              </Link>
-            </div>
-          )}
-        </div>
-      )}
     </div>
   );
 }
@@ -478,27 +311,27 @@ function MobileMenu({ onOpenAi }: { onOpenAi: () => void }) {
               className="flex flex-col gap-7"
             >
               <div className="flex flex-col">
-                <p className={groupCls}>{isZh ? "文档" : "Docs"}</p>
+                <p className={groupCls}>{isZh ? "导航" : "Navigation"}</p>
+                <Link
+                  to={getLocalizedHomeRoute(locale)}
+                  onClick={() => setOpen(false)}
+                  className={rowCls}
+                >
+                  {isZh ? "首页" : "Home"}
+                </Link>
                 <Link
                   to={getLocalizedComponentsRoute(locale)}
                   onClick={() => setOpen(false)}
                   className={rowCls}
                 >
-                  {isZh ? "组件总览" : "Components"}
+                  {isZh ? "组件" : "Components"}
                 </Link>
                 <Link
-                  to={getLocalizedFoundationsRoute(locale)}
+                  to={getLocalizedSystemRoute(locale)}
                   onClick={() => setOpen(false)}
                   className={rowCls}
                 >
-                  {isZh ? "设计规范" : "Foundations"}
-                </Link>
-                <Link
-                  to={getLocalizedShowcasesRoute(locale)}
-                  onClick={() => setOpen(false)}
-                  className={rowCls}
-                >
-                  {isZh ? "完整示例" : "Examples"}
+                  {isZh ? "系统" : "System"}
                 </Link>
                 <Link
                   to={getLocalizedAboutRoute(locale)}
@@ -607,7 +440,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-[var(--site-bg)] font-sans text-[var(--site-fg)] antialiased">
       {/* Sticky Architectural Header */}
-      <header className="sticky top-0 z-40 w-full border-b border-[var(--site-rail)]">
+      <header className="tone-vt-persist-header sticky top-0 z-40 w-full border-b border-[var(--site-rail)]">
         {/* Independent -z-10 blur layer so fixed/portal overlays aren't trapped */}
         <div
           aria-hidden="true"
@@ -634,13 +467,31 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
           </div>
 
-          {/* Center: Floating Dock with Sliding Highlight + Morph Panels */}
+          {/* Center: Flat 3-Pillar Pill Dock (首页 | 组件 | 系统 + 给 AI 用) */}
           <div className="absolute left-1/2 hidden w-max -translate-x-1/2 md:block">
             <HeaderDock section={section} onOpenAi={() => openDeliveryFor("tone")} />
           </div>
 
           {/* Right: Quiet Minimal Icon Utilities (Language toggle lives in Footer) */}
           <div className="ml-auto flex items-center gap-1">
+            <button
+              type="button"
+              data-theme-studio-trigger=""
+              onClick={dispatchOpenThemeStudio}
+              aria-label={isZh ? "全局调色台 (⌘⇧T)" : "Global Theme Studio (⌘⇧T)"}
+              title={
+                isZh ? "全局调色台 · 70 套开源色 (⌘⇧T)" : "Global Theme Studio · 70 Palettes (⌘⇧T)"
+              }
+              className="inline-flex h-8 press cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--site-surface)] px-2.5 text-[12.5px] font-medium text-[var(--site-fg)] shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--site-muted)]"
+            >
+              <span
+                className="size-2.5 rounded-full ring-1 ring-black/15 dark:ring-white/20"
+                style={{ backgroundColor: "var(--tone-accent)" }}
+              />
+              <Palette className="size-3.5 text-[var(--site-muted-fg)] sm:hidden" />
+              <span className="hidden sm:inline">{isZh ? "调色台" : "Themes"}</span>
+            </button>
+
             <button
               type="button"
               onClick={dispatchOpenCommand}
@@ -689,8 +540,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      {/* Main Content — Each Route Owns Its Own Frame Sections / DocsShell */}
-      <div id="content" className="flex flex-1 flex-col">
+      {/* Main Content — Each Route Owns Its Own Frame Sections / DocsShell / SystemShell */}
+      <div id="content" className="tone-vt-main flex flex-1 flex-col">
         {children}
       </div>
 
@@ -713,17 +564,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
           </div>
 
-          {/* Docs Column */}
-          <nav aria-label={isZh ? "文档" : "Docs"} className="flex flex-col gap-2">
-            <p className={footHead}>{isZh ? "文档" : "Docs"}</p>
+          {/* Navigation Column */}
+          <nav aria-label={isZh ? "导航" : "Navigation"} className="flex flex-col gap-2">
+            <p className={footHead}>{isZh ? "导航" : "Navigation"}</p>
+            <Link to={getLocalizedHomeRoute(locale)} className={footLink}>
+              {isZh ? "首页" : "Home"}
+            </Link>
             <Link to={getLocalizedComponentsRoute(locale)} className={footLink}>
               {isZh ? "组件" : "Components"}
             </Link>
-            <Link to={getLocalizedFoundationsRoute(locale)} className={footLink}>
-              {isZh ? "设计规范" : "Foundations"}
-            </Link>
-            <Link to={getLocalizedShowcasesRoute(locale)} className={footLink}>
-              {isZh ? "示例" : "Examples"}
+            <Link to={getLocalizedSystemRoute(locale)} className={footLink}>
+              {isZh ? "系统" : "System"}
             </Link>
             <Link to={getLocalizedAboutRoute(locale)} className={footLink}>
               {isZh ? "关于" : "About"}
@@ -736,11 +587,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className="flex flex-col gap-2 lg:col-start-4 lg:row-start-1"
           >
             <p className={footHead}>{isZh ? "资源" : "Resources"}</p>
+            <a href="/packs/tone/SKILL.md" className={footLink}>
+              SKILL.md
+            </a>
             <a href="/r/tone/llms.txt" className={footLink}>
               llms.txt
-            </a>
-            <a href="/r/tone/registry.json" className={footLink}>
-              registry.json
             </a>
             <button
               type="button"
@@ -790,6 +641,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <React.Suspense fallback={null}>
         <GlobalCommandMenu />
       </React.Suspense>
+
+      <GlobalThemeStudio />
     </div>
   );
 }

@@ -332,7 +332,13 @@ function ToneToastRow({
 }) {
   const isZh = useToneLocale() === "zh";
   const ref = React.useRef<HTMLDivElement | null>(null);
-  const dragRef = React.useRef<{ startX: number; startTime: number; active: boolean }>({
+  const dragRef = React.useRef<{
+    pointerId: number;
+    startX: number;
+    startTime: number;
+    active: boolean;
+  }>({
+    pointerId: -1,
     startX: 0,
     startTime: 0,
     active: false,
@@ -358,8 +364,11 @@ function ToneToastRow({
 
   const resetDrag = () => {
     dragRef.current.active = false;
+    dragRef.current.pointerId = -1;
     if (ref.current) {
-      ref.current.style.transition = "";
+      ref.current.style.transition =
+        "transform 280ms var(--tone-ease-spring-snappy), opacity 200ms ease-out";
+      ref.current.style.opacity = "";
       ref.current.style.transform = isTop ? computeTopTransform() : "";
     }
   };
@@ -407,14 +416,28 @@ function ToneToastRow({
       data-removing={item.removing ? "true" : "false"}
       style={rowStyle}
       onPointerDown={(e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
         if ((e.target as HTMLElement).closest("button")) return;
-        dragRef.current = { startX: e.clientX, startTime: performance.now(), active: true };
-        e.currentTarget.setPointerCapture(e.pointerId);
+        dragRef.current = {
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startTime: performance.now(),
+          active: true,
+        };
+        try {
+          e.currentTarget.setPointerCapture?.(e.pointerId);
+        } catch {
+          // Ignore synthetic pointer events
+        }
       }}
       onPointerMove={(e) => {
-        if (!dragRef.current.active || !ref.current) return;
+        if (!dragRef.current.active || dragRef.current.pointerId !== e.pointerId || !ref.current) {
+          return;
+        }
         const rawDx = e.clientX - dragRef.current.startX;
-        const dx = isLeft ? Math.min(24, rawDx) : Math.max(-24, rawDx);
+        const dismissDir = isLeft ? -1 : 1;
+        const aligned = rawDx * dismissDir;
+        const dx = aligned < 0 ? Math.max(-20, aligned * 0.22) * dismissDir : rawDx;
         const yOffset = isTop
           ? expanded
             ? offset
@@ -422,20 +445,43 @@ function ToneToastRow({
           : expanded
             ? -offset
             : index * -10;
+        const fade = aligned > 0 ? Math.max(0.25, 1 - aligned / 220) : 1;
         ref.current.style.transition = "none";
-        ref.current.style.transform = `translate3d(${dx}px, ${yOffset}px, 0)`;
+        ref.current.style.opacity = String(fade);
+        ref.current.style.transform = `translate3d(${dx.toFixed(1)}px, ${yOffset}px, 0)`;
       }}
       onPointerUp={(e) => {
-        if (!dragRef.current.active || !ref.current) return;
+        if (!dragRef.current.active || dragRef.current.pointerId !== e.pointerId || !ref.current) {
+          return;
+        }
         const dx = e.clientX - dragRef.current.startX;
         const dt = Math.max(1, performance.now() - dragRef.current.startTime);
-        const velocity = Math.abs(dx) / dt;
+        const dismissDir = isLeft ? -1 : 1;
+        const aligned = dx * dismissDir;
+        const velocity = aligned / dt;
+        try {
+          if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+            e.currentTarget.releasePointerCapture?.(e.pointerId);
+          }
+        } catch {
+          // Ignore synthetic pointer events
+        }
         resetDrag();
-        if (Math.abs(dx) > 72 || velocity > 0.11) {
+        if (aligned > 72 || (aligned > 24 && velocity > 0.22)) {
           onDismiss(item.id);
         }
       }}
-      onPointerCancel={resetDrag}
+      onPointerCancel={(e) => {
+        if (dragRef.current.pointerId !== e.pointerId) return;
+        try {
+          if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+            e.currentTarget.releasePointerCapture?.(e.pointerId);
+          }
+        } catch {
+          // Ignore synthetic pointer events
+        }
+        resetDrag();
+      }}
       className="tone-toast touch-pan-y overflow-visible select-none"
     >
       <div

@@ -107,10 +107,38 @@ function tokenizeRollingNumber(rawNumeric: string, asciiMinus: boolean): ToneRol
 
 const ROLLING_DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 
+const COMPACT_MULTIPLIERS: Record<string, number> = {
+  k: 1e3,
+  K: 1e3,
+  m: 1e6,
+  M: 1e6,
+  b: 1e9,
+  B: 1e9,
+  t: 1e12,
+  T: 1e12,
+  万: 1e4,
+  亿: 1e8,
+};
+
+function parseComparableNumeric(raw: number | string): number | null {
+  if (typeof raw === "number") {
+    return Number.isFinite(raw) ? raw : null;
+  }
+  const normalized = raw.replace(/\u2212/g, "-").replace(/,/g, "").trim();
+  const match = normalized.match(/([+-]?\d+(?:\.\d+)?)\s*([kKmMbBtT万亿])?/);
+  if (!match) return null;
+  const base = Number(match[1]);
+  if (!Number.isFinite(base)) return null;
+  const mult = match[2] ? (COMPACT_MULTIPLIERS[match[2]] ?? 1) : 1;
+  return base * mult;
+}
+
 export interface ToneRollingNumberProps {
   value: number | string;
   prefix?: string;
   suffix?: string;
+  prefixClassName?: string;
+  suffixClassName?: string;
   decimals?: number;
   asciiMinus?: boolean;
   locale?: ToneLocale;
@@ -118,19 +146,26 @@ export interface ToneRollingNumberProps {
   currency?: string;
   percent?: boolean;
   signDisplay?: "auto" | "always" | "exceptZero" | "never";
+  /** Direction of digit enter/exit motion: "auto" derives from value delta, or force 1 (up) / -1 (down) / 0 (neutral). */
+  trend?: "auto" | 1 | -1 | 0;
+  /** Subtle per-column wave stagger for mechanical odometer rhythm (default true). */
+  stagger?: boolean;
   fallback?: string;
   className?: string;
 }
 
 /**
  * NumberFlow-grade per-digit vertical drum cylinder with smooth column-width interpolation,
- * unified `formatToneNumber` locale/compact/currency/percent support, typographic minus `−` (`\u2212`),
- * decimal & thousand-separator anchoring, and tabular-nums parity.
+ * soft edge mask fade, trend-aware directional enter/exit with micro-blur & column stagger,
+ * layout-animated prefix/suffix tracking, unified `formatToneNumber` locale/compact/currency/percent support,
+ * typographic minus `−` (`\u2212`), decimal & thousand-separator anchoring, and tabular-nums parity.
  */
 export function ToneRollingNumber({
   value,
   prefix = "",
   suffix = "",
+  prefixClassName = "",
+  suffixClassName = "",
   decimals,
   asciiMinus = false,
   locale: localeProp,
@@ -138,13 +173,38 @@ export function ToneRollingNumber({
   currency,
   percent = false,
   signDisplay = "auto",
+  trend = "auto",
+  stagger = true,
   fallback = "—",
   className = "",
 }: ToneRollingNumberProps) {
   const reduced = useReducedMotion();
   const locale = useToneLocale(localeProp);
 
-  const { formatted, signToken, bodyTokens } = React.useMemo(() => {
+  const comparable = React.useMemo(() => parseComparableNumeric(value), [value]);
+  const trendStateRef = React.useRef<{
+    curr: number | null;
+    dir: 1 | -1 | 0;
+  }>({ curr: comparable, dir: 0 });
+
+  if (comparable !== trendStateRef.current.curr) {
+    const prev = trendStateRef.current.curr;
+    const nextDir: 1 | -1 | 0 =
+      prev !== null && comparable !== null
+        ? comparable > prev
+          ? 1
+          : comparable < prev
+            ? -1
+            : 0
+        : 0;
+    trendStateRef.current = { curr: comparable, dir: nextDir };
+  }
+
+  const resolvedDir: 1 | -1 | 0 = trend === "auto" ? trendStateRef.current.dir : trend;
+  const enterY = resolvedDir < 0 ? "-0.42em" : "0.42em";
+  const exitY = resolvedDir < 0 ? "0.42em" : "-0.42em";
+
+  const { formatted, signToken, bodyTokens, digitCount } = React.useMemo(() => {
     const rawNumeric =
       typeof value === "string"
         ? value
@@ -164,10 +224,12 @@ export function ToneRollingNumber({
     const sTok = hasSign ? numTokens[0]! : null;
     const restToks = hasSign ? numTokens.slice(1) : numTokens;
     const displayBody = restToks.map((t) => t.char).join("");
+    const totalDigits = restToks.reduce((acc, t) => acc + (t.digit !== undefined ? 1 : 0), 0);
     return {
       formatted: `${sTok ? sTok.char : ""}${prefix}${displayBody}${suffix}`,
       signToken: sTok,
       bodyTokens: restToks,
+      digitCount: totalDigits,
     };
   }, [
     value,
@@ -184,6 +246,17 @@ export function ToneRollingNumber({
   ]);
 
   const springTransition = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_FLUID;
+  const tokenInitial = reduced
+    ? false
+    : { opacity: 0, y: enterY, scale: 0.92, filter: "blur(2px)" };
+  const tokenAnimate = reduced
+    ? { opacity: 1 }
+    : { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" };
+  const tokenExit = reduced
+    ? { opacity: 0 }
+    : { opacity: 0, y: exitY, scale: 0.92, filter: "blur(2px)" };
+
+  let seenDigits = 0;
 
   return (
     <span
@@ -194,11 +267,11 @@ export function ToneRollingNumber({
         <AnimatePresence initial={false} mode="popLayout">
           {signToken && (
             <motion.span
-              key="sign"
+              key={`sign-${signToken.char}`}
               layout={!reduced ? "position" : false}
-              initial={reduced ? false : { opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+              initial={tokenInitial}
+              animate={tokenAnimate}
+              exit={tokenExit}
               transition={springTransition}
               className="inline-block"
             >
@@ -207,7 +280,16 @@ export function ToneRollingNumber({
           )}
         </AnimatePresence>
       </span>
-      {prefix && <span aria-hidden="true">{prefix}</span>}
+      {prefix && (
+        <motion.span
+          layout={!reduced ? "position" : false}
+          transition={springTransition}
+          className={toneCn("inline-block", prefixClassName)}
+          aria-hidden="true"
+        >
+          {prefix}
+        </motion.span>
+      )}
       <span className="inline-flex items-baseline" aria-hidden="true">
         <AnimatePresence initial={false} mode="popLayout">
           {bodyTokens.map((tok) => {
@@ -216,9 +298,9 @@ export function ToneRollingNumber({
                 <motion.span
                   key={tok.key}
                   layout={!reduced ? "position" : false}
-                  initial={reduced ? false : { opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                  initial={tokenInitial}
+                  animate={tokenAnimate}
+                  exit={tokenExit}
                   transition={springTransition}
                   className="inline-block"
                 >
@@ -227,27 +309,35 @@ export function ToneRollingNumber({
               );
             }
             const digit = tok.digit;
+            const rankFromRight = Math.max(0, digitCount - 1 - seenDigits);
+            seenDigits += 1;
+            const columnDelay =
+              !reduced && stagger ? Math.min(rankFromRight * 0.016, 0.08) : 0;
+            const drumTransition =
+              columnDelay > 0
+                ? { ...springTransition, delay: columnDelay }
+                : springTransition;
             return (
               <motion.span
                 key={tok.key}
                 layout={!reduced ? "position" : false}
-                initial={reduced ? false : { opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                initial={tokenInitial}
+                animate={tokenAnimate}
+                exit={tokenExit}
                 transition={springTransition}
-                className="tone-digit-window inline-flex h-[1em] overflow-hidden align-baseline leading-none"
+                className="tone-digit-window inline-flex h-[1.12em] overflow-hidden align-baseline leading-[1.12]"
               >
                 <motion.span
                   initial={false}
                   animate={{ y: `${-digit * 10}%` }}
-                  transition={springTransition}
-                  className="flex flex-col items-center leading-none"
+                  transition={drumTransition}
+                  className="flex flex-col items-center leading-[1.12]"
                   style={{ height: "1000%" }}
                 >
                   {ROLLING_DIGITS.map((d) => (
                     <span
                       key={d}
-                      className="flex h-[10%] items-center justify-center leading-none"
+                      className="flex h-[10%] items-center justify-center leading-[1.12]"
                     >
                       {d}
                     </span>
@@ -258,7 +348,16 @@ export function ToneRollingNumber({
           })}
         </AnimatePresence>
       </span>
-      {suffix && <span aria-hidden="true">{suffix}</span>}
+      {suffix && (
+        <motion.span
+          layout={!reduced ? "position" : false}
+          transition={springTransition}
+          className={toneCn("inline-block", suffixClassName)}
+          aria-hidden="true"
+        >
+          {suffix}
+        </motion.span>
+      )}
     </span>
   );
 }

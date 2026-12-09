@@ -122,7 +122,7 @@ registryRouter.get("/tone/theme.json", (c) => {
         "muted-foreground": "#65645f",
         accent: derived.lightVars["--tone-accent"],
         "accent-foreground": derived.lightVars["--tone-ink-on-accent"],
-        destructive: "#af3029",
+        destructive: "#e5484d",
         "destructive-foreground": "#ffffff",
         border: "#e3e3e0",
         input: "#d8d8d3",
@@ -159,7 +159,7 @@ registryRouter.get("/tone/theme.json", (c) => {
         content: `${derived.css}\n`,
       },
     ],
-    docs: 'Import "./styles/tone-theme-override.css" right after "./styles/tone-tokens.css". Supports curated presets (?accent=terracotta|obsidian|cobalt|forest|indigo|crimson) or any custom HEX (?accent=%23bc5215).',
+    docs: 'Import "./styles/tone-theme-override.css" right after "./styles/tone-tokens.css". Supports curated presets (?accent=terracotta|obsidian|cobalt|forest|indigo|crimson) or any custom HEX (?accent=%23e54d2e).',
     meta: {
       version: TONE_UI_VERSION,
       slug: "tone",
@@ -257,6 +257,25 @@ registryRouter.get("/:slug/theme.json", async (c) => {
     200,
     baseHeaders("application/json; charset=utf-8", etag, PACK_CACHE_CONTROL)
   );
+});
+
+registryRouter.get("/:slug/docs/:file", async (c) => {
+  const slug = c.req.param("slug");
+  const file = c.req.param("file");
+  if (!/^[a-z0-9-]+$/.test(slug) || !/^[a-z0-9_-]+\.md$/i.test(file)) {
+    return c.json({ error: "Invalid component doc path" }, 404, securityHeaders());
+  }
+
+  const etag = buildEtag(`r-${slug}-docs-${file}`);
+  const notMod = checkNotModified(c, etag, PACK_CACHE_CONTROL);
+  if (notMod) return notMod;
+
+  const text = await readRegistryAssetText(c, `${slug}/docs/${file}`);
+  if (!text) {
+    return c.json({ error: "Component doc not found", slug, file }, 404, securityHeaders());
+  }
+
+  return c.body(text, 200, baseHeaders("text/markdown; charset=utf-8", etag, PACK_CACHE_CONTROL));
 });
 
 registryRouter.get("/:slug/native/:file", async (c) => {

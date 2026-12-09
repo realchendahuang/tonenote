@@ -1,11 +1,17 @@
 "use client";
 
-import { motion } from "motion/react";
+import { AnimatePresence, motion, useAnimate } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
-import { TONE_SPRING_TACTILE } from "../motion-tokens";
+import {
+  TONE_DURATIONS,
+  TONE_EASE_OUT,
+  TONE_REDUCED_TRANSITION,
+  TONE_SPRING_SNAPPY,
+  TONE_SPRING_TACTILE,
+} from "../motion-tokens";
 import { triggerToneHaptic, useReducedMotion, useToneLocale } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
 
@@ -67,92 +73,196 @@ interface RatingGlyphProps {
   shape: ToneRatingShape;
   fillState: "empty" | "half" | "full";
   px: number;
-  clipId: string;
+  reduced: boolean;
+  pulseId?: number;
+  pulseDelay?: number;
+  isPulsed?: boolean;
+  isLeadPulse?: boolean;
 }
 
-function RatingGlyph({ shape, fillState, px, clipId }: RatingGlyphProps) {
-  const scaledStroke = Number(((TONE_ICON_STROKE * 24) / px).toFixed(2));
-  const isFilled = fillState === "full";
-  const isHalf = fillState === "half";
-
+function RatingGlyphShape({
+  shape,
+  scaledStroke,
+  filled,
+}: {
+  shape: ToneRatingShape;
+  scaledStroke: number;
+  filled: boolean;
+}) {
   if (shape === "circle") {
     return (
-      <svg
+      <circle
+        cx="12"
+        cy="12"
+        r="8.5"
+        stroke="currentColor"
+        strokeWidth={scaledStroke}
+        fill={filled ? "currentColor" : "none"}
+      />
+    );
+  }
+
+  return (
+    <path
+      d={RATING_STAR_PATH}
+      stroke="currentColor"
+      strokeWidth={scaledStroke}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      fill={filled ? "currentColor" : "none"}
+    />
+  );
+}
+
+function RatingGlyph({
+  shape,
+  fillState,
+  px,
+  reduced,
+  pulseId = 0,
+  pulseDelay = 0,
+  isPulsed = false,
+  isLeadPulse = false,
+}: RatingGlyphProps) {
+  const scaledStroke = Number(((TONE_ICON_STROKE * 24) / px).toFixed(2));
+  const fillPercent = fillState === "full" ? 100 : fillState === "half" ? 50 : 0;
+  const clipInset = `inset(0 ${100 - fillPercent}% 0 0)`;
+  const [scope, animate] = useAnimate();
+
+  React.useEffect(() => {
+    if (reduced || pulseId === 0 || !isPulsed || !scope.current) return;
+    const controls = animate(
+      scope.current,
+      { scale: [1, 1.2, 1] },
+      { duration: 0.32, delay: pulseDelay, ease: TONE_EASE_OUT }
+    );
+    return () => {
+      controls.stop();
+    };
+  }, [animate, isPulsed, pulseDelay, pulseId, reduced, scope]);
+
+  const fillTransition = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
+  const outlineTransition = reduced
+    ? TONE_REDUCED_TRANSITION
+    : { duration: TONE_DURATIONS.control, ease: TONE_EASE_OUT };
+
+  return (
+    <span
+      ref={scope}
+      style={{ width: px, height: px }}
+      className="relative inline-flex shrink-0 items-center justify-center"
+    >
+      {!reduced && pulseId > 0 && isLeadPulse && (
+        <motion.span
+          key={pulseId}
+          aria-hidden="true"
+          initial={{ scale: 0.72, opacity: 0.42 }}
+          animate={{ scale: 1.55, opacity: 0 }}
+          transition={{ duration: 0.4, ease: TONE_EASE_OUT }}
+          className="pointer-events-none absolute inset-0 rounded-full border border-current"
+        />
+      )}
+
+      {/* Outline base layer */}
+      <motion.svg
         width={px}
         height={px}
         viewBox="0 0 24 24"
         fill="none"
         aria-hidden="true"
+        initial={false}
+        animate={{ opacity: fillState === "empty" ? 0.32 : 1 }}
+        transition={outlineTransition}
         className="block shrink-0"
       >
-        {isHalf && (
-          <defs>
-            <clipPath id={clipId}>
-              <rect x="0" y="0" width="12" height="24" />
-            </clipPath>
-          </defs>
-        )}
-        <circle
-          cx="12"
-          cy="12"
-          r="8.5"
-          stroke="currentColor"
-          strokeWidth={scaledStroke}
-          fill={isFilled ? "currentColor" : "none"}
-          opacity={fillState === "empty" ? 0.32 : 1}
-        />
-        {isHalf && (
-          <circle
-            cx="12"
-            cy="12"
-            r="8.5"
-            fill="currentColor"
-            stroke="currentColor"
-            strokeWidth={scaledStroke}
-            clipPath={`url(#${clipId})`}
-          />
-        )}
-      </svg>
-    );
+        <RatingGlyphShape shape={shape} scaledStroke={scaledStroke} filled={false} />
+      </motion.svg>
+
+      {/* Spring-clipped solid fill overlay */}
+      <motion.span
+        aria-hidden="true"
+        initial={false}
+        animate={{
+          clipPath: clipInset,
+          opacity: fillState === "empty" ? 0 : 1,
+        }}
+        transition={fillTransition}
+        className="pointer-events-none absolute inset-0 block"
+      >
+        <svg
+          width={px}
+          height={px}
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+          className="block shrink-0"
+        >
+          <RatingGlyphShape shape={shape} scaledStroke={scaledStroke} filled />
+        </svg>
+      </motion.span>
+    </span>
+  );
+}
+
+const ratingSlideVariants = {
+  enter: (direction: 1 | -1) => ({
+    y: direction > 0 ? "65%" : "-65%",
+    opacity: 0,
+  }),
+  center: {
+    y: "0%",
+    opacity: 1,
+  },
+  exit: (direction: 1 | -1) => ({
+    y: direction > 0 ? "-65%" : "65%",
+    opacity: 0,
+  }),
+};
+
+function AnimatedRatingValue({
+  text,
+  direction,
+  reduced,
+}: {
+  text: string;
+  direction: 1 | -1;
+  reduced: boolean;
+}) {
+  if (reduced) {
+    return <span>{text}</span>;
   }
 
   return (
-    <svg
-      width={px}
-      height={px}
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-      className="block shrink-0"
-    >
-      {isHalf && (
-        <defs>
-          <clipPath id={clipId}>
-            <rect x="0" y="0" width="12" height="24" />
-          </clipPath>
-        </defs>
-      )}
-      <path
-        d={RATING_STAR_PATH}
-        stroke="currentColor"
-        strokeWidth={scaledStroke}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill={isFilled ? "currentColor" : "none"}
-        opacity={fillState === "empty" ? 0.32 : 1}
-      />
-      {isHalf && (
-        <path
-          d={RATING_STAR_PATH}
-          fill="currentColor"
-          stroke="currentColor"
-          strokeWidth={scaledStroke}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          clipPath={`url(#${clipId})`}
-        />
-      )}
-    </svg>
+    <span className="inline-flex items-center">
+      {Array.from(text).map((char, idx) => {
+        const isDigit = char >= "0" && char <= "9";
+        if (!isDigit) {
+          return <span key={`sep-${idx}`}>{char}</span>;
+        }
+
+        return (
+          <span
+            key={`slot-${idx}`}
+            className="relative inline-flex h-[1.25em] items-center justify-center overflow-hidden"
+          >
+            <AnimatePresence initial={false} mode="popLayout" custom={direction}>
+              <motion.span
+                key={char}
+                custom={direction}
+                variants={ratingSlideVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={TONE_SPRING_SNAPPY}
+                className="inline-block"
+              >
+                {char}
+              </motion.span>
+            </AnimatePresence>
+          </span>
+        );
+      })}
+    </span>
   );
 }
 
@@ -220,9 +330,16 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
   );
 
   const [hoverValue, setHoverValue] = React.useState<number | null>(null);
+  const [commitPulse, setCommitPulse] = React.useState({ id: 0, target: 0 });
   const itemRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const interactive = !readOnly && !disabled;
   const displayValue = hoverValue !== null ? hoverValue : currentValue;
+  const [prevDisplay, setPrevDisplay] = React.useState(displayValue);
+  const [direction, setDirection] = React.useState<1 | -1>(1);
+  if (displayValue !== prevDisplay) {
+    setDirection(displayValue > prevDisplay ? 1 : -1);
+    setPrevDisplay(displayValue);
+  }
   const px = RATING_SIZE_PX[size];
 
   const commitScore = (next: number) => {
@@ -232,6 +349,9 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
     if (resolved === currentValue) return;
     triggerToneHaptic("selection");
     triggerToneSound("tick");
+    if (resolved > 0) {
+      setCommitPulse((prev) => ({ id: prev.id + 1, target: resolved }));
+    }
     if (!isControlled) setUncontrolledValue(resolved);
     onChange?.(resolved);
   };
@@ -324,7 +444,7 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
             if (interactive) setHoverValue(null);
           }}
           className={toneCn(
-            "inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)]",
+            "inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] transition-colors duration-200",
             disabled && "opacity-45",
             RATING_TONE_CLASS[tone]
           )}
@@ -340,7 +460,9 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
             const isChecked =
               currentValue === index || (allowHalf && currentValue === index - 0.5);
             const isTabStop = interactive && index === activeTabIndex;
-            const clipId = `${baseId}-half-${index}`;
+            const pulseCount = Math.ceil(commitPulse.target);
+            const isPulsed = commitPulse.id > 0 && index <= pulseCount;
+            const isLeadPulse = commitPulse.id > 0 && index === pulseCount;
             const tierLabel = labels?.[i];
             const itemAriaLabel = tierLabel
               ? `${index} / ${safeMax} (${tierLabel})`
@@ -351,7 +473,7 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
             if (readOnly) {
               return (
                 <span key={index} className="inline-flex items-center justify-center p-0.5">
-                  <RatingGlyph shape={shape} fillState={fillState} px={px} clipId={clipId} />
+                  <RatingGlyph shape={shape} fillState={fillState} px={px} reduced={reduced} />
                 </span>
               );
             }
@@ -392,7 +514,16 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
                   interactive ? "cursor-pointer" : "cursor-not-allowed"
                 )}
               >
-                <RatingGlyph shape={shape} fillState={fillState} px={px} clipId={clipId} />
+                <RatingGlyph
+                  shape={shape}
+                  fillState={fillState}
+                  px={px}
+                  reduced={reduced}
+                  pulseId={commitPulse.id}
+                  pulseDelay={i * 0.032}
+                  isPulsed={isPulsed}
+                  isLeadPulse={isLeadPulse}
+                />
               </motion.button>
             );
           })}
@@ -401,13 +532,43 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
         {(showValue || activeTierLabel) && (
           <div className="inline-flex items-center gap-1.5 text-[length:var(--tone-text-xs)]">
             {showValue && (
-              <span className="tone-tabular font-semibold text-[var(--tone-ink)]">
-                {allowHalf ? displayValue.toFixed(1) : displayValue}
-                <span className="font-normal text-[var(--tone-ink-faint)]"> / {safeMax}</span>
+              <span className="tone-tabular inline-flex items-center font-semibold text-[var(--tone-ink)]">
+                <AnimatedRatingValue
+                  text={allowHalf ? displayValue.toFixed(1) : String(displayValue)}
+                  direction={direction}
+                  reduced={reduced}
+                />
+                <span className="font-normal text-[var(--tone-ink-faint)]">&nbsp;/ {safeMax}</span>
               </span>
             )}
-            {activeTierLabel && (
-              <span className="font-medium text-[var(--tone-ink-muted)]">{activeTierLabel}</span>
+            {labels && (
+              <span className="relative inline-grid h-[1.35em] items-center overflow-hidden font-medium text-[var(--tone-ink-muted)]">
+                {labels.map((tierLabel, idx) => (
+                  <span
+                    key={`${idx}-${tierLabel}`}
+                    aria-hidden="true"
+                    className="pointer-events-none invisible col-start-1 row-start-1 whitespace-nowrap select-none"
+                  >
+                    {tierLabel}
+                  </span>
+                ))}
+                <AnimatePresence initial={false} mode="popLayout" custom={direction}>
+                  {activeTierLabel && (
+                    <motion.span
+                      key={activeTierLabel}
+                      custom={direction}
+                      variants={ratingSlideVariants}
+                      initial={reduced ? false : "enter"}
+                      animate="center"
+                      exit={reduced ? undefined : "exit"}
+                      transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+                      className="col-start-1 row-start-1 inline-block whitespace-nowrap"
+                    >
+                      {activeTierLabel}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </span>
             )}
           </div>
         )}

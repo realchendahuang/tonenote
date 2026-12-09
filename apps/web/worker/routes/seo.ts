@@ -20,18 +20,374 @@ import {
   type Bindings,
 } from "../lib/shared.ts";
 
-const SHOWCASE_SCENE_IDS = [
-  "landing",
-  "workspace",
-  "content-or-chat",
-  "auth-and-settings",
-  "issues",
-  "docs",
-  "mobile",
-  "spatial",
+interface SystemTopicSeoEntry {
+  readonly slug: string;
+  readonly zhTitle: string;
+  readonly enTitle: string;
+  readonly zhDescription: string;
+  readonly enDescription: string;
+}
+
+export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
+  // Group 1 · Getting Started & Brand (4)
+  {
+    slug: "principles",
+    zhTitle: "设计原则",
+    enTitle: "Principles",
+    zhDescription:
+      "Tone UI 建筑克制哲学、90/9/1 色彩配比立场，以及品牌展陈面与产品工作台面的清晰边界。",
+    enDescription:
+      "Tone UI architectural restraint philosophy, 90/9/1 color discipline, and the boundary between brand showcase and product workspace surfaces.",
+  },
+  {
+    slug: "identity",
+    zhTitle: "品牌与标志",
+    enTitle: "Brand & App Icons",
+    zhDescription:
+      "无字母依赖的 Apple G² 建筑印章、0.25× 安全留白、最小尺寸、组合锁定与亮/暗/反白 Brand Kit 资产。",
+    enDescription:
+      "Letter-agnostic Apple G² architectural emblem, 0.25x clearspace, minimum sizing, lockup geometry, and light/dark/mono Brand Kit assets.",
+  },
+  {
+    slug: "graphics",
+    zhTitle: "辅助图形与影像",
+    enTitle: "Graphics & Images",
+    zhDescription:
+      "建筑精密网格、角标准星、1.5px 单色空态图形、截图 --tone-shadow-border 防融白与暗色影像压暗规则。",
+    enDescription:
+      "Precision optical grids, corner crosshairs, 1.5px monochrome empty illustrations, screenshot shadow-border framing, and dark-mode image dimming.",
+  },
+  {
+    slug: "redlines",
+    zhTitle: "正反红线",
+    enTitle: "Do & Don't",
+    zhDescription:
+      "10 组 Tone UI 核心设计红线活体正反对照：色彩、圆角、玻璃、字重、数字、Loading、文案、焦点、动效与暗色层次。",
+    enDescription:
+      "Ten live Do & Don't redlines covering color restraint, concentric radii, overlay glass, weights, tabular numbers, width-locked loading, copy, focus, motion, and dark elevation.",
+  },
+  // Group 2 · Foundations (12)
+  {
+    slug: "tokens",
+    zhTitle: "Token 与换肤",
+    enTitle: "Tokens & Theming",
+    zhDescription:
+      "Primitive → Semantic → Component 三层单向引用链、意图命名契约、OKLCH 动态换肤与 shadcn/ui 变量映射。",
+    enDescription:
+      "Three-tier Primitive → Semantic → Component token architecture, intent naming, dynamic OKLCH brand derivation, and shadcn/ui mapping.",
+  },
+  {
+    slug: "color",
+    zhTitle: "色彩",
+    enTitle: "Color",
+    zhDescription:
+      "90% Radix Sand 14 阶暖中性、9% 四级墨迹层级、1% Flexoki 单点强调色与 5 组 WCAG 2.1 AA 语义状态色。",
+    enDescription:
+      "90% Radix Sand 14-step warm neutrals, 9% monochrome ink hierarchy, 1% Flexoki brand accent, and 5 WCAG 2.1 AA semantic status palettes.",
+  },
+  {
+    slug: "dark-mode",
+    zhTitle: "深色模式",
+    enTitle: "Dark Mode",
+    zhDescription:
+      "非简单反色的暖黑分层（#111110 → #151514 → #222220）、暗色亮度抬升、1px 顶部高光与明暗双校准对比度。",
+    enDescription:
+      "Calibrated warm-obsidian elevation (#111110 → #151514 → #222220), dark-mode luminance lifting, 1px top specular rims, and dual-mode contrast parity.",
+  },
+  {
+    slug: "typography",
+    zhTitle: "字体与排印",
+    enTitle: "Typography",
+    zhDescription:
+      "Geist Variable 与 Tone CJK Sans 双语无衬线混排、400/500/600 字重锁定、15px 相对字阶与 tabular-nums 对齐。",
+    enDescription:
+      "Geist Variable + Tone CJK Sans bilingual sans-serif typography, 400/500/600 weight discipline, 15px relative type ladder, and tabular-nums alignment.",
+  },
+  {
+    slug: "layout",
+    zhTitle: "布局与间距",
+    enTitle: "Layout & Spacing",
+    zhDescription:
+      "4px 基准间距阶梯、6 档响应式断点、4/8/12 栏栅格、容器最大宽、65ch 阅读行宽与跨端安全区。",
+    enDescription:
+      "4px spacing ladder, 6 responsive breakpoints, 4/8/12-column grids, container bounds, 65ch prose measure, and cross-platform safe areas.",
+  },
+  {
+    slug: "density",
+    zhTitle: "信息密度",
+    enTitle: "Density",
+    zhDescription:
+      "容器级 data-tone-density 三档信息密度（compact / default / spacious）节律与同页一致原则。",
+    enDescription:
+      "Container-scoped three-tier information density (compact, default, spacious) controlling height, row rhythm, and card padding consistently.",
+  },
+  {
+    slug: "shape",
+    zhTitle: "圆角与边框",
+    enTitle: "Shape & Borders",
+    zhDescription:
+      "Apple G² 连续曲率 superellipse(1.75)、锁定 5 阶圆角、同心圆角定律 R_inner = max(2px, R_outer - pad) 与 4 阶描边。",
+    enDescription:
+      "Apple G² continuous squircle geometry (superellipse(1.75)), locked 5-step radius ladder, concentric nesting math, and 4 hairline border tiers.",
+  },
+  {
+    slug: "materials",
+    zhTitle: "材质与浮层玻璃",
+    enTitle: "Materials",
+    zhDescription:
+      "实色布局面板法则与 4 阶纯 CSS 精工浮层玻璃（Substrate / Vessel / Lens / Floating）及实色自动降级。",
+    enDescription:
+      "Opaque neutral layout panels paired with 4 pure-CSS refined overlay glass tiers (Substrate, Vessel, Lens, Floating) and automatic solid fallback.",
+  },
+  {
+    slug: "elevation",
+    zhTitle: "阴影与海拔",
+    enTitle: "Elevation & Shadows",
+    zhDescription:
+      "5 阶海拔系统、亮色 Shadow-Border 暖灰轮廓影与暗色 1px 顶部漫反射高光的双模式深度表达。",
+    enDescription:
+      "Five elevation levels pairing warm-ink Shadow-Borders in light mode with subtle 1px top specular catchlights in dark mode.",
+  },
+  {
+    slug: "layering",
+    zhTitle: "堆叠层级",
+    enTitle: "Layering & Z-Index",
+    zhDescription:
+      "8 阶语义 Z-Index 体系（0 → 80）与 Scrim 遮罩规则，保证 Popover(60) 高于 Modal(50) 零裁切。",
+    enDescription:
+      "Eight semantic z-index tiers (0 to 80) and scrim rules ensuring popovers (60) layer cleanly above modals (50) without clipping.",
+  },
+  {
+    slug: "icons",
+    zhTitle: "图标与符号",
+    enTitle: "Icons & Symbols",
+    zhDescription:
+      "恒定 1.5px 光学描边、5 档尺寸、3 态视觉权重（outline / duotone / filled）与 32 组 Lucide / SF Symbols / Material 映射。",
+    enDescription:
+      "Constant 1.5px optical stroke icons across 5 sizes, 3 visual weights (outline, duotone, filled), and 32 Lucide / SF Symbols / Material mappings.",
+  },
+  {
+    slug: "writing",
+    zhTitle: "微文案与格式",
+    enTitle: "Writing & Format",
+    zhDescription:
+      "直接、精准、平静的界面声音，具体动词词典、三段式报错，以及真减号 −、缺失值 — 与中英紧凑数字格式化。",
+    enDescription:
+      "Direct, precise, calm UX writing, concrete verb vocabulary, three-part errors, true minus signs, em-dash fallbacks, and localized compact numbers.",
+  },
+  // Group 3 · Inputs & Interaction (6)
+  {
+    slug: "states",
+    zhTitle: "交互状态机",
+    enTitle: "Interaction States",
+    zhDescription:
+      "完整 8 态交互谱系（rest / hover / selected / focus-visible / active / error / loading / disabled）、优先级与锁宽防抖 Loading。",
+    enDescription:
+      "Complete 8-state control matrix, precedence rules, and width-locked loading buttons that prevent layout shift.",
+  },
+  {
+    slug: "focus-pointer",
+    zhTitle: "聚焦、选择与指针",
+    enTitle: "Focus & Pointer",
+    zhDescription:
+      "双层 :focus-visible 键盘焦点环、精准指针 Hover 防粘滞、多选高亮与右键上下文菜单语义。",
+    enDescription:
+      "Double-ring :focus-visible keyboard focus, coarse-pointer hover hygiene, multi-selection highlights, and context menu pointer cues.",
+  },
+  {
+    slug: "keyboards",
+    zhTitle: "键盘与快捷键",
+    enTitle: "Keyboards",
+    zhDescription:
+      "全局快捷键惯例（⌘K / / / Esc 逐层关闭 / ↑↓ 游标）、焦点陷阱与中文 IME isComposing 回车护栏。",
+    enDescription:
+      "Global keyboard conventions (⌘K, /, layered Esc, arrow navigation), focus trapping, and CJK IME isComposing submission guards.",
+  },
+  {
+    slug: "touch-gestures",
+    zhTitle: "触控与手势",
+    enTitle: "Touch & Gestures",
+    zhDescription:
+      "移动端 ≥44×44px 透明外扩触控热区（.tone-touch-target）、滑动意图确认与拖拽排序防误触。",
+    enDescription:
+      "Minimum 44x44px coarse-pointer touch targets (.tone-touch-target), slide-to-confirm intent gates, and reorder gestures.",
+  },
+  {
+    slug: "motion",
+    zhTitle: "动态效果",
+    enTitle: "Motion",
+    zhDescription:
+      "速度优先的 7 档时长（常规 ≤250ms、退场快于进场）、4 组阻尼弹簧参数与高频操作禁动矩阵。",
+    enDescription:
+      "Speed-first 7-step duration scale (<=250ms, faster exits than enters), 4 damped springs, and explicit zero-transition rules for high-frequency navigation.",
+  },
+  {
+    slug: "transitions",
+    zhTitle: "页面转场",
+    enTitle: "Page Transitions",
+    zhDescription:
+      "空间导航转场规范：顶栏锚定不重绘、同级 180ms 轻淡入、下钻/返回 14px 方向性微位移、View Transitions API 与跨端映射。",
+    enDescription:
+      "Spatial navigation transitions: anchored chrome with zero redraw, 180ms sibling cross-fade, 14px hierarchical drill-in/back, View Transitions API, and cross-platform mapping.",
+  },
+  {
+    slug: "sound-haptics",
+    zhTitle: "微声与触觉",
+    enTitle: "Audio & Haptics",
+    zhDescription:
+      "默认静音 Opt-in 的 6 种 8–24ms Web Audio 合成微声、25ms 冷却门控与 iOS / Android 原生触觉映射。",
+    enDescription:
+      "Opt-in zero-asset Web Audio micro-acoustics (6 cues, 8–24ms, 25ms throttle) mapped 1:1 to iOS and Android native haptics.",
+  },
+  // Group 4 · Patterns (11)
+  {
+    slug: "charting",
+    zhTitle: "数据可视化",
+    enTitle: "Charting Data",
+    zhDescription:
+      "8 阶分类、5 阶顺序与 3 阶发散语义色板、色盲双重编码、去图表垃圾与 tabular-nums 数据对齐。",
+    enDescription:
+      "Categorical (8), sequential (5), and diverging (3) chart palettes with color-blind dual encoding, clean grids, and tabular numbers.",
+  },
+  {
+    slug: "entering-data",
+    zhTitle: "数据输入与表单",
+    enTitle: "Entering Data",
+    zhDescription:
+      "表单字段节奏、Reward Early, Punish Late 失焦报错与修正实时消错机制，以及选填项克制标注。",
+    enDescription:
+      "Form hierarchy, Reward Early / Punish Late validation timing (onBlur error, live onChange recovery), and minimal optional-field labeling.",
+  },
+  {
+    slug: "feedback",
+    zhTitle: "反馈与通知",
+    enTitle: "Feedback & Alerts",
+    zhDescription:
+      "4 级反馈选型决策树：局部 Inline Alert、全局 Banner、瞬态 Toast 与阻断 ConfirmDialog 的明确边界。",
+    enDescription:
+      "Four-tier feedback escalation tree defining clear boundaries across Inline Alerts, top Banners, transient Toasts, and blocking Dialogs.",
+  },
+  {
+    slug: "loading",
+    zhTitle: "加载策略",
+    enTitle: "Loading",
+    zhDescription:
+      "按耗时分 4 档加载策略：<150ms 乐观更新、锁宽提交按钮、防 CLS 同构骨架屏与可量化进度指示。",
+    enDescription:
+      "Duration-tiered loading patterns: <150ms optimistic updates, width-locked button spinners, layout-matched skeletons, and determinate progress.",
+  },
+  {
+    slug: "modality",
+    zhTitle: "模态与呈现",
+    enTitle: "Modality",
+    zhDescription:
+      "按打断强度选型 Popover、Sheet / Drawer、Dialog 与全屏聚焦模式，配完整焦点管理与 Esc 收口。",
+    enDescription:
+      "Choosing presentation surfaces by interruption level — Popover, Sheet/Drawer, Dialog, and full-screen focus — with clean Esc dismissal.",
+  },
+  {
+    slug: "searching",
+    zhTitle: "搜索与命令",
+    enTitle: "Searching",
+    zhDescription:
+      "即时过滤、全局 ⌘K 命令面板、关键词匹配高亮、分组筛选与不留死胡同的零结果兜底设计。",
+    enDescription:
+      "Instant filtering, global ⌘K command menus, match highlighting, scoped groups, and constructive zero-result recovery states.",
+  },
+  {
+    slug: "settings",
+    zhTitle: "设置与偏好",
+    enTitle: "Settings",
+    zhDescription: "设置项分组架构、开关即改即存与敏感配置显式保存浮条区分，以及账户危险区隔离。",
+    enDescription:
+      "Structured settings architecture separating instant-save switches from explicit save bars with unsaved-change prompts and isolated danger zones.",
+  },
+  {
+    slug: "undo-destructive",
+    zhTitle: "撤销与容错",
+    enTitle: "Undo & Destructive",
+    zhDescription:
+      "三级容错梯度：低风险优先 Toast Undo 撤销、中风险默认聚焦取消的 ConfirmDialog、高风险名称或滑动确认。",
+    enDescription:
+      "Three-tier destructive safeguards: instant Toast Undo for reversible actions, Cancel-focused ConfirmDialog, and typed/slide confirmation for high-risk deletion.",
+  },
+  {
+    slug: "onboarding",
+    zhTitle: "引导与空状态",
+    enTitle: "Onboarding & Empty",
+    zhDescription:
+      "空状态标准公式（1.5px 图形 + 一句事实 + 单一行动按钮）、渐进披露与轻量上下文提示。",
+    enDescription:
+      "Empty-state formula (1.5px illustration, one factual line, single action), progressive disclosure, and restrained contextual guidance.",
+  },
+  {
+    slug: "collaboration",
+    zhTitle: "协作、分享与文件",
+    enTitle: "Collaboration",
+    zhDescription: "多人头像栈与在线状态、角色权限分享面板、链接复制反馈与文件上传导出状态展示。",
+    enDescription:
+      "Presence avatar stacks, role-based sharing controls, instant link-copy feedback, and structured file upload/export states.",
+  },
+  {
+    slug: "generative-ai",
+    zhTitle: "生成式 AI 体验",
+    enTitle: "Generative AI",
+    zhDescription:
+      "独立 --tone-ai 紫靛语义、流式输出防滚动抢夺、可折叠推理过程、工具调用卡与高风险 Diff 人工审批。",
+    enDescription:
+      "Dedicated --tone-ai semantic palette, non-hijacking streaming output, collapsible reasoning, inspectable tool calls, and human-in-the-loop Diff approval.",
+  },
+  // Group 5 · Inclusivity, Privacy & Platforms (5)
+  {
+    slug: "accessibility",
+    zhTitle: "无障碍与系统偏好",
+    enTitle: "Accessibility",
+    zhDescription:
+      "WCAG 2.1 AA/AAA 对比度、ARIA Live Region（polite vs alert）与四重系统偏好（减弱动效/降透明/高对比/强制色）降级。",
+    enDescription:
+      "WCAG 2.1 contrast, ARIA live regions (polite vs alert), and graceful degradation across reduced-motion, reduced-transparency, contrast:more, and forced-colors.",
+  },
+  {
+    slug: "rtl-i18n",
+    zhTitle: "从右到左与国际化",
+    enTitle: "RTL & I18n",
+    zhDescription:
+      "CSS 逻辑属性镜像、方向性图标翻转（对勾与时钟恒定不翻）与超长德/俄语 +35% 文本防爆截断。",
+    enDescription:
+      "CSS logical property mirroring, selective directional icon flipping (keeping checkmarks and clocks invariant), and +35% expansion truncation guards.",
+  },
+  {
+    slug: "printing",
+    zhTitle: "打印与离线韧性",
+    enTitle: "Printing & Offline",
+    zhDescription:
+      "@media print 隐藏悬浮玻璃与阴影切白纸黑字防跨页腰斩，以及离线只读 Banner、待同步队列与重试态。",
+    enDescription:
+      "@media print white-paper styling (.tone-no-print & break-inside: avoid) paired with offline read-only banners, local edit queues, and retry controls.",
+  },
+  {
+    slug: "privacy",
+    zhTitle: "隐私、权限与信任",
+    enTitle: "Privacy & Trust",
+    zhDescription:
+      "API Key 与手机号默认脱敏及自动回遮、按需上下文权限请求（拒绝同等权重）与可逆数据/AI 授权开关。",
+    enDescription:
+      "Masked-by-default credentials with auto-remask timers, contextual permission prompts with equal-weight Decline, and reversible telemetry/AI switches.",
+  },
+  {
+    slug: "platforms",
+    zhTitle: "跨端原生与交付",
+    enTitle: "Platforms & Delivery",
+    zhDescription:
+      "单一真源确定性交付 Web Tailwind/shadcn、iOS 26 SwiftUI、Android Compose、微信小程序 WXSS、W3C DTCG、Figma Variables 与 Remote MCP。",
+    enDescription:
+      "Single-source delivery across Web Tailwind/shadcn, iOS 26 SwiftUI, Android Jetpack Compose, WeChat Mini Program WXSS, W3C DTCG, Figma Variables, and Remote MCP.",
+  },
 ] as const;
 
-const SHOWCASE_SCENE_ID_SET = new Set<string>(SHOWCASE_SCENE_IDS);
+const SYSTEM_TOPIC_SEO_MAP = new Map<string, SystemTopicSeoEntry>(
+  SYSTEM_TOPIC_SEO.map((entry) => [entry.slug, entry])
+);
 
 export interface PageMeta {
   status: 200 | 404;
@@ -281,24 +637,49 @@ export function resolvePageMeta(url: URL): PageMeta {
     };
   }
 
-  if (normalizedSection === "/foundations") {
-    const zhAlternateUrl = `${seoOrigin}/zh/foundations`;
-    const enAlternateUrl = `${seoOrigin}/en/foundations`;
+  if (normalizedSection === "/system") {
+    const zhAlternateUrl = `${seoOrigin}/zh/system`;
+    const enAlternateUrl = `${seoOrigin}/en/system`;
     return {
       status: 200,
       robots: "index,follow",
       htmlLang,
       ogLocale,
-      title: locale === "en" ? "Foundations — Tone UI" : "设计规范 ｜ Tone UI",
+      title: locale === "en" ? "System — Tone UI" : "系统 ｜ Tone UI",
       description:
         locale === "en"
-          ? "Tone UI L0 foundations: architectural neutral canvas, pure CSS refined glass overlays, OKLCH custom theming, Geist + Tone CJK Sans typography & spring physics."
-          : "Tone UI L0 设计规范：建筑级中性画布、纯 CSS 精工浮层玻璃、OKLCH 主题色引擎、Geist + CJK 排印、同心圆角与精密弹簧触感。",
+          ? "Tone UI complete design system across 5 groups and 39 interactive specifications: Brand, Visual Foundations, Inputs, Experience Patterns, Accessibility & Cross-Platform Delivery."
+          : "Tone UI 完整设计系统全景规范（5 大分组、39 个交互特性模块）：入门与品牌、视觉基础、输入与交互、体验模式、包容隐私与跨端交付。",
       canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
       zhAlternateUrl,
       enAlternateUrl,
       ogImageUrl: defaultOgImageUrl,
     };
+  }
+
+  const systemTopicMatch = normalizedSection.match(/^\/system\/([a-z0-9-]+)$/i);
+  if (systemTopicMatch) {
+    const topicSlug = systemTopicMatch[1].toLowerCase();
+    const topic = SYSTEM_TOPIC_SEO_MAP.get(topicSlug);
+    if (topic) {
+      const zhAlternateUrl = `${seoOrigin}/zh/system/${topic.slug}`;
+      const enAlternateUrl = `${seoOrigin}/en/system/${topic.slug}`;
+      return {
+        status: 200,
+        robots: "index,follow",
+        htmlLang,
+        ogLocale,
+        title:
+          locale === "en"
+            ? `${topic.enTitle} — System | Tone UI`
+            : `${topic.zhTitle} — 系统 ｜ Tone UI`,
+        description: locale === "en" ? topic.enDescription : topic.zhDescription,
+        canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
+        zhAlternateUrl,
+        enAlternateUrl,
+        ogImageUrl: defaultOgImageUrl,
+      };
+    }
   }
 
   if (normalizedSection === "/components") {
@@ -341,59 +722,6 @@ export function resolvePageMeta(url: URL): PageMeta {
       zhAlternateUrl,
       enAlternateUrl,
       ogImageUrl: defaultOgImageUrl,
-    };
-  }
-
-  const showcaseSceneMatch = normalizedSection.match(/^\/showcases(?:\/([a-z0-9-]+))?$/i);
-  if (showcaseSceneMatch) {
-    const sceneId = showcaseSceneMatch[1];
-    const validScene = !sceneId || SHOWCASE_SCENE_ID_SET.has(sceneId);
-    if (validScene) {
-      const suffix = sceneId ? `/${sceneId}` : "";
-      const zhAlternateUrl = `${seoOrigin}/zh/showcases${suffix}`;
-      const enAlternateUrl = `${seoOrigin}/en/showcases${suffix}`;
-      return {
-        status: 200,
-        robots: "index,follow",
-        htmlLang,
-        ogLocale,
-        title:
-          locale === "en"
-            ? sceneId
-              ? `${sceneId} Example — Tone UI`
-              : "Examples — Tone UI"
-            : sceneId
-              ? `${sceneId} 示例 ｜ Tone UI`
-              : "示例 ｜ Tone UI",
-        description:
-          locale === "en"
-            ? `${SHOWCASE_SCENE_IDS.length} interactive Tone UI page examples across desktop and mobile.`
-            : `Tone UI ${SHOWCASE_SCENE_IDS.length} 个桌面与移动端完整交互页面示例。`,
-        canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
-        zhAlternateUrl,
-        enAlternateUrl,
-        ogImageUrl: defaultOgImageUrl,
-      };
-    }
-  }
-
-  if (normalizedSection === "/examples" || /^\/examples\/[^/]+$/.test(normalizedSection)) {
-    const zhAlternateUrl = `${seoOrigin}/zh/showcases`;
-    const enAlternateUrl = `${seoOrigin}/en/showcases`;
-    return {
-      status: 200,
-      robots: "index,follow",
-      htmlLang,
-      ogLocale,
-      title: locale === "en" ? "Examples — Tone UI" : "示例 ｜ Tone UI",
-      description:
-        locale === "en"
-          ? "Interactive Tone UI page examples across viewports."
-          : "Tone UI 交互页面示例。",
-      canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
-      zhAlternateUrl,
-      enAlternateUrl,
-      ogImageUrl: `${seoOrigin}/og/tone.svg`,
     };
   }
 
@@ -449,7 +777,7 @@ export function resolvePageMeta(url: URL): PageMeta {
       description:
         locale === "en"
           ? "Tone UI architectural house design system with OKLCH custom theming, pure CSS refined glass, native iOS/Android/MiniProgram token bridges & Remote MCP."
-          : "Tone UI 建筑级母体设计系统：OKLCH 自定义主题色引擎、纯 CSS 精工浮层玻璃、跨端原生 Token 桥接与 Remote MCP。",
+          : "Tone UI 品牌设计系统：OKLCH 自定义主题色、纯 CSS 浮层玻璃、跨端原生 Token 桥接与 Remote MCP。",
       canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
       zhAlternateUrl,
       enAlternateUrl,
@@ -466,13 +794,11 @@ export function resolvePageMeta(url: URL): PageMeta {
       htmlLang,
       ogLocale,
       title:
-        locale === "en"
-          ? "Tone UI — Architectural Design System"
-          : "Tone UI — 建筑级中性母体设计系统",
+        locale === "en" ? "Tone UI — Simple, Not Simplistic" : "Tone UI — 简约不简单，克制不放肆",
       description:
         locale === "en"
-          ? "Reusable architectural React design system built on Base UI & Tailwind v4: neutral canvas, pure CSS refined glass overlays, tactile spring physics, OKLCH theming & CJK typography."
-          : "面向全品类项目的建筑级 React 母体设计系统：纯净中性画布、纯 CSS 精工浮层玻璃、精密弹簧触感、OKLCH 自定义主题色与 CJK 排印。",
+          ? "Reusable React design system built on Base UI & Tailwind v4: neutral canvas, pure CSS overlay glass, tactile springs, OKLCH theming & CJK typography."
+          : "Tone UI 开源品牌设计系统：简约不简单，克制不放肆。Radix Sand 暖中性画布、纯 CSS 浮层玻璃、精密弹簧触感与 OKLCH 主题色。",
       canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
       zhAlternateUrl,
       enAlternateUrl,
@@ -636,13 +962,12 @@ seoRouter.get("/sitemap.xml", (c) => {
 
   const localizedPages: Array<{ path: string; priority: string }> = [
     { path: "", priority: "1.0" },
-    { path: "/foundations", priority: "0.95" },
-    { path: "/components", priority: "0.95" },
-    { path: "/showcases", priority: "0.95" },
-    ...SHOWCASE_SCENE_IDS.map((sceneId) => ({
-      path: `/showcases/${sceneId}`,
+    { path: "/system", priority: "0.95" },
+    ...SYSTEM_TOPIC_SEO.map((topic) => ({
+      path: `/system/${topic.slug}`,
       priority: "0.9",
     })),
+    { path: "/components", priority: "0.95" },
     { path: "/about", priority: "0.85" },
   ];
 

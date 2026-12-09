@@ -10,7 +10,7 @@
 
 ## 0. 为什么要重写这份总纲
 
-经过对 Tone UI v12.0 源码（`tokens.css`、81 个原子组件、14 个模块切片、`dtcg.ts`、`theme-engine.ts`、`mcp.ts`）的全量盘点，以及对全网与 GitHub 头部品牌设计系统的横向调研，我们发现一个非常关键的事实：
+经过对 Tone UI v12.0 源码（`tokens.css`、82 个原子组件、14 个模块切片、`dtcg.ts`、`theme-engine.ts`、`mcp.ts`）的全量盘点，以及对全网与 GitHub 头部品牌设计系统的横向调研，我们发现一个非常关键的事实：
 
 > **Tone UI 的工程实现工艺，已经大幅领先于它当前的文档体系与品牌规则表达。**
 
@@ -95,18 +95,18 @@
 | **浮层玻璃** | 顶栏、悬浮 Dock、焦点展示卡可使用 `ToneGlass` | **仅限** Sticky 顶栏、⌘K 命令面板、Popover、Dialog、Toast |
 | **信息密度** | 宽松（`spacious` / `default`），留白占主导 | 默认 `default`，密集数据表/问题列表可切 `compact` |
 
-#### 1.3 品牌标志与 Brand Kit 规范（Logo & Visual Identity）`[v13 待补]`
+#### 1.3 品牌标志与 Brand Kit 规范（Logo & Visual Identity）`[已落代码]`
 
-当前标志为 `T.` 几何印章（`scripts/generate-brand-assets.mjs`）：方形圆角印底内嵌几何 `T` 横梁与垂轴，右下落款圆形音点（象征 Tone / Note）。
+官方标志采用 **无字母依赖的 Apple G² 连续曲率建筑印章**（`apps/web/public/logo.svg`、`favicon.svg`、`ToneNoteMark`、`ToneMark` 100% 同源）：`30×30` Apple G² 连续超椭圆外框（`cornerRadius = 7.2`，`cornerSmoothing = 0.6`，置于 `32×32` 画板中央留 `1px` 描边余量）内嵌**双单色建筑立柱**（主立柱 `100%` 墨色 + 次立柱 `24%` 弱化层次）与**单枚 1% 品牌点睛圆点**（默认 Flexoki Orange `#bc5215` / `#da702c`）。无特定字母绑定，方便 Brand House 白标改名时零冲突。
 
-- **几何与曲率演进**：`SHOULD` 将印章外框从标准圆形圆角（`rx=7.5/32`）升级为与全站一致的 **Apple G² 连续曲率路径**（`getAppleSquirclePath({ width: 32, height: 32, cornerRadius: 7.5, cornerSmoothing: 0.6 })`），做到 Logo 与 UI 容器曲率同源。
 - **安全留白（Clearspace）**：`MUST` 在标识四周保留不少于 **0.25× 标识边长** 的净空区（即 `32px` 图标四周至少留 `8px`），不得侵入其他文字或边框。
 - **最小尺寸**：数字端最小 `16×16px`（Favicon）；常规导航推荐 `24×24px` 或 `28×28px`；印刷端不小于 `6mm × 6mm`。
-- **组合锁定（Lockup）**：`[T. 印章] + gap (0.375 × 印章边长) + [Tone UI 字标（Geist 600, tracking -0.02em）]`，视觉基线与印章中线对齐。
-- **色彩版本**：
-  1. **主用单色**：亮底用 `#111110` 印底 + `#fdfdfc` 图形；暗底自动反转为 `#f0f0ec` 印底 + `#111110` 图形（已内置于 `favicon.svg` 的 `prefers-color-scheme`）。
-  2. **强调色印章（仅特殊品牌场景）**：`MAY` 使用当前产品 `--tone-accent-solid` 印底 + `--tone-ink-on-accent` 图形。
-- **禁用红线（MUST NOT）**：禁止拉伸变形、禁止给 Logo 施加彩虹渐变或外发光、禁止旋转倾斜、禁止更换内部音点颜色与主结构比例、禁止在低对比度杂乱图片上直接叠放。
+- **组合锁定（Lockup）**：`[G² 建筑印章] + gap (0.375 × 印章边长) + [Tone UI 字标（Geist 600, tracking -0.025em）]`，视觉基线与印章中线对齐。
+- **三套官方色彩版本（均由 `pnpm run generate:assets` 同源生成并开放下载）**：
+  1. **亮色标准版（`logo.svg`）**：Radix Sand `#fdfdfc` 印底 + `#e3e3e0` 描边 + `#1a1a17` 建筑立柱 + `#bc5215` 点睛圆点；
+  2. **暗色标准版（`logo-dark.svg`）**：Radix Sand Dark `#181817` 印底 + `#2e2d2a` 描边 + `#f0f0ec` 建筑立柱 + `#da702c` 点睛圆点；`favicon.svg` 通过 `prefers-color-scheme` 自动在两版间切换；
+  3. **纯单色反白版（`logo-mono.svg`）**：`#111110` 墨黑印底 + `#fdfdfc` 单色图形，适用于单色印刷、合作伙伴角标或压印场景；iOS 主屏图标（`apple-touch-icon.png`）采用无圆角满出血 `#111110` 底板交由系统裁切。
+- **禁用红线（MUST NOT）**：禁止拉伸变形、禁止给 Logo 施加彩虹渐变或外发光、禁止旋转倾斜、禁止改变立柱与圆点比例或随意添加多色点缀、禁止在低对比度杂乱图片上直接叠放。
 
 #### 1.4 辅助图形、插画与影像规范 `[v13 待补]`
 
@@ -388,7 +388,7 @@ Tone UI 天然包含 `ai.tsx` / `ai-stream.tsx` 与 `ToneAgentStudioBlock`，借
 
 一条真源（`tokens.css` + `theme-engine.ts`）通过 `@tonenote/core` 确定性衍生 5 类目标，同时**尊重各端原生交互惯例**（共享 Token 灵魂，不硬把 iOS 页面画成网页）：
 
-1. **Web（Tailwind v4 + shadcn v3 Registry）**：`/r/tone/*.json`（81 原子 + 14 切片 + 动态 `/r/tone/theme.json`）；
+1. **Web（Tailwind v4 + shadcn v3 Registry）**：`/r/tone/*.json`（82 原子 + 14 切片 + 动态 `/r/tone/theme.json`）；
 2. **标准交换层**：W3C DTCG 2025.10（`/packs/tone/tokens.json`）与 Figma Variables 原生 JSON（`figma-variables.json`）；
 3. **iOS 26 · SwiftUI**：`/r/tone/native/ToneTokens.swift`（原生连续圆角 `.clipShape(.rect(cornerRadius:, style: .continuous))`）；
 4. **Android · Jetpack Compose**：`/r/tone/native/ToneTheme.kt`（Material3 ColorScheme 桥接）；
@@ -447,15 +447,15 @@ Tone UI 天然包含 `ai.tsx` / `ai-stream.tsx` 与 `ToneAgentStudioBlock`，借
 9. **动效时长**：Do：160ms 进入 / 110ms 退出，高频导航零拖泥带水；Don't：全站 `transition-all duration-500` 配大幅弹性抖动。
 10. **暗色层次**：Do：`#111110` 画布 + `#151514` 卡片 + 顶部 `1px` 微高光；Don't：纯黑 `#000000` 上叠生硬白框或糊成一团的脏灰。
 
-#### 5.3 官网 Foundations 文档信息架构升级蓝图 `[v13 待补]`
+#### 5.3 官网「系统」页（`/zh/system`）信息架构升级 `[已升级 · 详见 06 号架构文档]`
 
-当前 `apps/web/src/routes/foundations-page.tsx` 仅有 **6 个章节**（颜色、排版、圆角、动效、主题、表面）。为把已落代码的隐藏能力与新补齐的品牌/模式规范清晰呈现，同时不破坏极简阅读体验，建议重组为 **3 大分组、12 个精炼锚点**（或拆为 `Brand / Foundations / Patterns` 三个轻量二级页签）：
+原单页 Foundations 方案已进一步演进并对标 Apple HIG 落地为官网 **[系统（`https://tonenote.chendahuang.com/zh/system`）](https://tonenote.chendahuang.com/zh/system)**（`apps/web/src/routes/system-page.tsx`，5 大分组、39 个严格单点特性独立规范页，原 `/foundations` 与 `/showcases` 已彻底移除）；完整设计蓝图见 [docs/06-system-page-architecture.md](./06-system-page-architecture.md)。早期的 12 锚点收敛草案留存参考如下：
 
 ```text
 Foundations（基础与品牌体系）
 ├── 一、品牌与内容（Brand & Content）
 │   ├── 01. 原则与红线（Charter & Do/Don't）        ← [新增视觉正反例]
-│   ├── 02. 标志与资产（Identity & Brand Kit）       ← [新增 T. 规范与 SVG/PNG 一键下载]
+│   ├── 02. 标志与资产（Identity & Brand Kit）       ← [新增 G² 建筑印章规范与 SVG/PNG 一键下载]
 │   └── 03. 声音与微文案（Voice, Tone & Writing）     ← [新增正面写作规范与格式试玩]
 ├── 二、视觉底座（Visual Foundations）
 │   ├── 04. 色彩与 OKLCH 引擎（Color & Theme）       ← [保留并合并现有 #color + #theme]
@@ -499,11 +499,11 @@ Foundations（基础与品牌体系）
 
 ### Phase A · 口径收口与“藏在代码里的宝藏”显性化（最高性价比）
 1. 同步更新 `README.md` 与 `registry/systems/brands/tone/DESIGN.md`、`SKILL.md`，消除 v11/v12 历史口径分歧；
-2. 扩充 `apps/web/src/routes/foundations-page.tsx`，把已落代码的 **间距与容器、Z-Index 8 阶、图标体系（含 32 组原生映射）、数据可视化 3 套色阶、8 态交互矩阵、Web Audio 微声试听、5 重无障碍与打印降级** 搬上文档页；
+2. 上线 [系统（`https://tonenote.chendahuang.com/zh/system`）](https://tonenote.chendahuang.com/zh/system)（`apps/web/src/routes/system-page.tsx`，取代原 Foundations 与 Showcases），把已落代码的 **间距与容器、Z-Index 8 阶、图标体系（含 32 组原生映射）、数据可视化 3 套色阶、8 态交互矩阵、Web Audio 微声试听、5 重无障碍与打印降级** 拆解为 5 大分组、38 个单点交互专题；
 3. 新增 **Do / Don't 视觉红线活体对照区**。
 
 ### Phase B · 品牌识别与体系硬短板补齐（迈入真正 Brand House）
-1. 升级 `T.` 品牌印章为 Apple G² 连续曲率，新增 **Brand Kit / Identity** 区块（安全留白、最小尺寸、Lockup、SVG/PNG 一键下载）；
+1. 统一官网、组件库（`ToneMark`）与公共资产脚本（`generate-brand-assets.mjs`）为官方 Apple G² 建筑印章，新增 **Brand Kit / Identity** 区块（安全留白、最小尺寸、Lockup、SVG/PNG 一键下载）；
 2. 上线 **Voice, Tone & UX Writing** 正面微文案规范与 **4 大交互模式决策树**（反馈分级 / 加载连续性 / 表单校验 / 破坏性确认）；
 3. 在 `tokens.css` 正式引入 **`[data-tone-density="compact" | "default" | "spacious"]`** 三档密度变量与断点栅格约定，并补进 `dtcg.ts` 与原生桥接。
 

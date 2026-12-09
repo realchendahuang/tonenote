@@ -130,6 +130,7 @@ const PRIMITIVES_UI_PRIORITY_ORDER: ReadonlyArray<string> = [
   "toaster",
   "copy-button",
   "transition-panel",
+  "page-transition",
   "animated-list",
   "rolling-number",
   "kpi-card",
@@ -1388,6 +1389,7 @@ export function buildToneModularSlicesFromModules(
   const chartsContent = bundleToneModules({
     modulesDir,
     entries: [
+      { file: "cn.ts", stripExports: true },
       { file: "motion-tokens.ts", stripExports: true },
       {
         file: "format.ts",
@@ -1399,10 +1401,11 @@ export function buildToneModularSlicesFromModules(
           "formatToneNumber",
         ]),
       },
+      { file: "ui/rolling-number.tsx", stripExports: true },
       { file: "charts.tsx" },
     ],
     rewriteImport(specifier) {
-      if (specifier === "../primitives") return null;
+      if (specifier === "../primitives" || specifier === "../portal") return null;
       return undefined;
     },
     extraImports: [
@@ -1664,7 +1667,7 @@ function useToneLocale(locale?: ToneLocale): ToneLocale {
       type: "registry:component",
       path: "components/tone/ai.tsx",
       target: "src/components/tone/ai.tsx",
-      dependencies: ["lucide-react", "motion"],
+      dependencies: ["@react-symbols/icons", "lucide-react", "motion"],
       registryDependencies: mergeRegDeps(
         [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
         aiAnalysis.siblingSlices
@@ -2151,6 +2154,11 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
     title: "Tone UI Transition Panel",
     description:
       "Height-morphing view transition panel (ToneTransitionPanel / TransitionPanel) with directional slide motion.",
+  },
+  "page-transition": {
+    title: "Tone UI Page Transition",
+    description:
+      "Router-agnostic spatial page transition container and View Transitions API helpers (TonePageTransition / PageTransition, useToneViewTransition, startToneViewTransition, resolveToneNavDirection).",
   },
   "tree-select": {
     title: "Tone UI Tree Select & Cascader",

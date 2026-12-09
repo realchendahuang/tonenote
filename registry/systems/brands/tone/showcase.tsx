@@ -3462,7 +3462,6 @@ function FoundationsExtendedExhibits({
                   onToast("info");
                 }}
                 multiline
-                rows={2}
                 locale={locale}
               />
             </div>

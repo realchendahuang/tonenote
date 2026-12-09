@@ -971,7 +971,7 @@ export function ToneDateRangePicker({
           }
         >
           <div className="space-y-4">
-            <div className="tone-no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            <div className="tone-no-scrollbar flex items-center gap-1.5 overflow-x-auto py-0.5">
               {presets.map((p) => {
                 const active =
                   range.from === p.range.from && range.to === p.range.to && !draftStart;
@@ -1377,7 +1377,7 @@ export function ToneFilterBar({
     <div className={`space-y-2.5 ${className}`}>
       {/* Saved Views Strip */}
       {(savedViews.length > 0 || (allowSaveView && rules.length > 0)) && (
-        <div className="tone-no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <div className="tone-no-scrollbar flex items-center gap-1.5 overflow-x-auto py-0.5">
           <span
             style={{ fontSize: "var(--tone-text-xs)" }}
             className="shrink-0 pr-1 text-[var(--tone-ink-faint)]"
@@ -3523,11 +3523,11 @@ export function ToneActivityFeed({
                                   >
                                     {c.field}
                                   </span>
-                                  <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-danger-soft)] px-1.5 py-0.5 font-mono text-[var(--tone-danger-ink)] line-through">
+                                  <span className="inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-danger-soft)] px-1.5 py-0.5 font-mono text-[var(--tone-danger-ink)] line-through">
                                     {c.before}
                                   </span>
                                   <span className="text-[var(--tone-ink-faint)]">→</span>
-                                  <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-success-soft)] px-1.5 py-0.5 font-mono text-[var(--tone-success-ink)]">
+                                  <span className="inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-success-soft)] px-1.5 py-0.5 font-mono text-[var(--tone-success-ink)]">
                                     {c.after}
                                   </span>
                                 </div>
@@ -3956,7 +3956,7 @@ export function ToneKanbanBoard({
                             <span
                               key={tag}
                               style={{ fontSize: "var(--tone-text-2xs)" }}
-                              className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
+                              className="inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
                             >
                               {tag}
                             </span>

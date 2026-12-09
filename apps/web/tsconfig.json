@@ -9,6 +9,8 @@
       "react/*": ["./node_modules/@types/react/*"],
       "react-dom": ["./node_modules/@types/react-dom"],
       "react-dom/*": ["./node_modules/@types/react-dom/*"],
+      "@react-symbols/icons": ["./node_modules/@react-symbols/icons/build/index.d.mts"],
+      "@react-symbols/icons/utils": ["./node_modules/@react-symbols/icons/build/utils/index.d.mts"],
       "lucide-react": ["./node_modules/lucide-react"],
       "motion": ["./node_modules/motion"],
       "motion/react": ["./node_modules/motion/dist/react.d.ts"],

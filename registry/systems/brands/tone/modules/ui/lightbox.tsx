@@ -103,7 +103,14 @@ export function ToneLightbox({
   const [zoom, setZoom] = React.useState(1);
   const [rotation, setRotation] = React.useState(0);
   const [pan, setPan] = React.useState({ x: 0, y: 0 });
-  const dragOriginRef = React.useRef<{ startX: number; startY: number; panX: number; panY: number } | null>(null);
+  const [panning, setPanning] = React.useState(false);
+  const dragOriginRef = React.useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    panX: number;
+    panY: number;
+  } | null>(null);
 
   const resetTransform = React.useCallback(() => {
     setZoom(1);
@@ -232,7 +239,7 @@ export function ToneLightbox({
             >
               <div className="flex min-w-0 items-center gap-2.5">
                 {hasMultiple && (
-                  <span className="tone-glass-floating tone-tabular rounded-[var(--tone-radius-sm)] border px-2.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]">
+                  <span className="tone-glass-floating tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] border px-2.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]">
                     {safeIdx + 1} / {items.length}
                   </span>
                 )}
@@ -257,7 +264,7 @@ export function ToneLightbox({
                 onClick={onClose}
                 aria-label={isZh ? "关闭预览" : "Close lightbox"}
                 data-tone-glass-host=""
-                className="tone-glass-lens tone-glass-btn tone-glass-interactive tone-focus relative inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] border text-[var(--tone-ink)]"
+                className="tone-glass-lens tone-glass-btn tone-pressable tone-focus relative inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] border text-[var(--tone-ink)]"
               >
                 <X size={16} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </button>
@@ -284,7 +291,7 @@ export function ToneLightbox({
                     }}
                     aria-label={isZh ? "上一张" : "Previous image"}
                     data-tone-glass-host=""
-                    className="tone-glass-lens tone-glass-btn tone-glass-interactive tone-focus relative inline-flex h-10 w-10 cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] border text-[var(--tone-ink)]"
+                    className="tone-glass-lens tone-glass-btn tone-pressable tone-focus relative inline-flex h-10 w-10 cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] border text-[var(--tone-ink)]"
                   >
                     <ChevronLeft size={18} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
@@ -304,7 +311,13 @@ export function ToneLightbox({
                   x: pan.x,
                   y: pan.y,
                 }}
-                transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_FLUID}
+                transition={
+                  reduced
+                    ? TONE_REDUCED_TRANSITION
+                    : panning
+                      ? { duration: 0 }
+                      : TONE_SPRING_FLUID
+                }
                 onClick={(e) => e.stopPropagation()}
                 onDoubleClick={(e) => {
                   e.stopPropagation();
@@ -316,9 +329,17 @@ export function ToneLightbox({
                 }}
                 onPointerDown={(e) => {
                   if (zoom <= 1) return;
+                  if (e.pointerType === "mouse" && e.button !== 0) return;
                   e.stopPropagation();
-                  e.currentTarget.setPointerCapture(e.pointerId);
+                  e.preventDefault();
+                  try {
+                    e.currentTarget.setPointerCapture?.(e.pointerId);
+                  } catch {
+                    // Ignore synthetic pointer events
+                  }
+                  setPanning(true);
                   dragOriginRef.current = {
+                    pointerId: e.pointerId,
                     startX: e.clientX,
                     startY: e.clientY,
                     panX: pan.x,
@@ -326,22 +347,42 @@ export function ToneLightbox({
                   };
                 }}
                 onPointerMove={(e) => {
-                  if (!dragOriginRef.current) return;
-                  const dx = e.clientX - dragOriginRef.current.startX;
-                  const dy = e.clientY - dragOriginRef.current.startY;
+                  const origin = dragOriginRef.current;
+                  if (!origin || origin.pointerId !== e.pointerId) return;
+                  const dx = e.clientX - origin.startX;
+                  const dy = e.clientY - origin.startY;
                   setPan({
-                    x: dragOriginRef.current.panX + dx,
-                    y: dragOriginRef.current.panY + dy,
+                    x: origin.panX + dx,
+                    y: origin.panY + dy,
                   });
                 }}
-                onPointerUp={() => {
+                onPointerUp={(e) => {
+                  if (dragOriginRef.current?.pointerId !== e.pointerId) return;
                   dragOriginRef.current = null;
+                  setPanning(false);
+                  try {
+                    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+                      e.currentTarget.releasePointerCapture?.(e.pointerId);
+                    }
+                  } catch {
+                    // Ignore synthetic pointer events
+                  }
                 }}
-                onPointerCancel={() => {
+                onPointerCancel={(e) => {
+                  if (dragOriginRef.current?.pointerId !== e.pointerId) return;
                   dragOriginRef.current = null;
+                  setPanning(false);
+                  try {
+                    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+                      e.currentTarget.releasePointerCapture?.(e.pointerId);
+                    }
+                  } catch {
+                    // Ignore synthetic pointer events
+                  }
                 }}
+                onDragStart={(e) => e.preventDefault()}
                 className={toneCn(
-                  "max-h-[72vh] max-w-[90vw] rounded-[var(--tone-radius-lg)] object-contain shadow-[var(--tone-shadow-lg)]",
+                  "max-h-[72vh] max-w-[90vw] touch-none rounded-[var(--tone-radius-lg)] object-contain shadow-[var(--tone-shadow-lg)] select-none",
                   zoom > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in"
                 )}
               />
@@ -356,7 +397,7 @@ export function ToneLightbox({
                     }}
                     aria-label={isZh ? "下一张" : "Next image"}
                     data-tone-glass-host=""
-                    className="tone-glass-lens tone-glass-btn tone-glass-interactive tone-focus relative inline-flex h-10 w-10 cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] border text-[var(--tone-ink)]"
+                    className="tone-glass-lens tone-glass-btn tone-pressable tone-focus relative inline-flex h-10 w-10 cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] border text-[var(--tone-ink)]"
                   >
                     <ChevronRight size={18} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
@@ -633,23 +674,46 @@ export const ToneImageCompare = React.forwardRef<HTMLDivElement, ToneImageCompar
       <div
         ref={setContainerRef}
         onPointerDown={(e) => {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          e.preventDefault();
           draggingRef.current = true;
           setDragging(true);
-          e.currentTarget.setPointerCapture(e.pointerId);
+          try {
+            e.currentTarget.setPointerCapture?.(e.pointerId);
+          } catch {
+            // Ignore synthetic pointer events
+          }
           updateFromPointer(e.clientX, e.clientY);
         }}
         onPointerMove={(e) => {
           if (!draggingRef.current) return;
           updateFromPointer(e.clientX, e.clientY);
         }}
-        onPointerUp={() => {
+        onPointerUp={(e) => {
+          if (!draggingRef.current) return;
           draggingRef.current = false;
           setDragging(false);
+          try {
+            if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+              e.currentTarget.releasePointerCapture?.(e.pointerId);
+            }
+          } catch {
+            // Ignore synthetic pointer events
+          }
         }}
-        onPointerCancel={() => {
+        onPointerCancel={(e) => {
+          if (!draggingRef.current) return;
           draggingRef.current = false;
           setDragging(false);
+          try {
+            if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+              e.currentTarget.releasePointerCapture?.(e.pointerId);
+            }
+          } catch {
+            // Ignore synthetic pointer events
+          }
         }}
+        onDragStart={(e) => e.preventDefault()}
         style={{
           aspectRatio,
           fontFamily: "var(--tone-font-sans)",

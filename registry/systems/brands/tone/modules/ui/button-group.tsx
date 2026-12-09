@@ -1,5 +1,6 @@
 "use client";
 
+import { LayoutGroup } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { ToneButtonGroupContext } from "./button";
@@ -11,6 +12,38 @@ export interface ToneButtonGroupProps extends React.HTMLAttributes<HTMLDivElemen
   variant?: "clear" | "tinted";
   /** Opt-in SDF liquid bridge cohesion between adjacent buttons (works on both unified bar and detached buttons). */
   cohesion?: boolean;
+}
+
+function isActiveGroupItem(node: React.ReactNode): boolean {
+  if (!React.isValidElement(node)) return false;
+  const props = node.props as Record<string, unknown>;
+  const ariaPressed = props["aria-pressed"];
+  const ariaSelected = props["aria-selected"];
+  const dataActive = props["data-active"];
+  const dataPressed = props["data-pressed"];
+  if (
+    ariaPressed === true ||
+    ariaPressed === "true" ||
+    ariaSelected === true ||
+    ariaSelected === "true" ||
+    dataActive === "" ||
+    dataActive === true ||
+    dataActive === "true" ||
+    dataPressed === "" ||
+    dataPressed === true ||
+    dataPressed === "true"
+  ) {
+    return true;
+  }
+  const variant = props.variant;
+  return (
+    variant === "primary" ||
+    variant === "seal" ||
+    variant === "accent" ||
+    variant === "soft" ||
+    variant === "soft-accent" ||
+    variant === "soft-danger"
+  );
 }
 
 /**
@@ -31,10 +64,20 @@ export const ToneButtonGroup = React.forwardRef<HTMLDivElement, ToneButtonGroupP
     },
     ref
   ) {
+    const groupId = React.useId();
+    const [hoveredId, setHoveredId] = React.useState<string | null>(null);
     const isVertical = orientation === "vertical";
     const ctxValue = React.useMemo(
-      () => ({ attached, orientation, cohesion }),
-      [attached, orientation, cohesion]
+      () => ({
+        attached,
+        orientation,
+        cohesion,
+        variant,
+        groupId,
+        hoveredId,
+        setHoveredId,
+      }),
+      [attached, orientation, cohesion, variant, groupId, hoveredId]
     );
 
     if (!attached) {
@@ -60,40 +103,51 @@ export const ToneButtonGroup = React.forwardRef<HTMLDivElement, ToneButtonGroupP
     const items = React.Children.toArray(children);
 
     return (
-      <ToneButtonGroupContext.Provider value={ctxValue}>
-        <div
-          ref={ref}
-          role="group"
-          data-orientation={orientation}
-          data-tone-button-group="attached"
-          data-tone-glass-host=""
-          data-tone-glass-tier="lens"
-          className={toneCn(
-            "relative inline-flex overflow-visible rounded-[var(--tone-radius-md)] border p-1",
-            isVertical ? "flex-col items-stretch" : "flex-row items-center",
-            variant === "tinted"
-              ? "border-transparent bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-sm)]"
-              : "tone-glass-lens text-[var(--tone-ink)]",
-            className
-          )}
-          {...rest}
-        >
-          {items.map((child, idx) => (
-            <React.Fragment key={React.isValidElement(child) && child.key != null ? child.key : idx}>
-              {idx > 0 && (
-                <span
-                  aria-hidden="true"
-                  className={toneCn(
-                    "pointer-events-none shrink-0 bg-current opacity-20",
-                    isVertical ? "mx-2 my-0.5 h-px" : "mx-0.5 h-4 w-px"
+      <LayoutGroup id={groupId}>
+        <ToneButtonGroupContext.Provider value={ctxValue}>
+          <div
+            ref={ref}
+            role="group"
+            data-orientation={orientation}
+            data-tone-button-group="attached"
+            data-tone-glass-host=""
+            data-tone-glass-tier="lens"
+            onMouseLeave={(e) => {
+              setHoveredId(null);
+              rest.onMouseLeave?.(e);
+            }}
+            className={toneCn(
+              "relative inline-flex overflow-visible rounded-[var(--tone-radius-md)] border p-1",
+              isVertical ? "flex-col items-stretch" : "flex-row items-center",
+              variant === "tinted"
+                ? "border-[var(--tone-border)] bg-[var(--tone-control-track)] text-[var(--tone-ink)]"
+                : "tone-glass-lens text-[var(--tone-ink)]",
+              className
+            )}
+            {...rest}
+          >
+            {items.map((child, idx) => {
+              const hideDivider =
+                idx > 0 && (isActiveGroupItem(items[idx - 1]) || isActiveGroupItem(child));
+              return (
+                <React.Fragment key={React.isValidElement(child) && child.key != null ? child.key : idx}>
+                  {idx > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className={toneCn(
+                        "pointer-events-none shrink-0 bg-current transition-opacity duration-[var(--tone-dur-micro)]",
+                        hideDivider ? "opacity-0" : "opacity-20",
+                        isVertical ? "mx-2 my-0.5 h-px" : "mx-0.5 h-4 w-px"
+                      )}
+                    />
                   )}
-                />
-              )}
-              {child}
-            </React.Fragment>
-          ))}
-        </div>
-      </ToneButtonGroupContext.Provider>
+                  {child}
+                </React.Fragment>
+              );
+            })}
+          </div>
+        </ToneButtonGroupContext.Provider>
+      </LayoutGroup>
     );
   }
 );

@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
-import { useReducedMotion, useToneLocale } from "../primitives";
+import { ToneRollingNumber, useReducedMotion, useToneLocale } from "../primitives";
 import { formatToneNumber, type ToneLocale } from "./format";
 import { TONE_EASE_OUT, TONE_SPRING_GENTLE } from "./motion-tokens";
 
@@ -3185,7 +3185,7 @@ export function ToneFunnelChart({
                     </span>
                   )}
                   {showOverallRates && (
-                    <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-secondary)]">
+                    <span className="inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-secondary)]">
                       {fmtPct(overallRate)}
                     </span>
                   )}
@@ -3500,7 +3500,7 @@ export function ToneRadialGauge({
         className="pointer-events-none absolute inset-x-4 flex flex-col items-center text-center"
       >
         <span className="tone-tabular text-[length:var(--tone-text-2xl)] leading-none font-bold tracking-[-0.025em] text-[var(--tone-ink)]">
-          {formattedValue}
+          <ToneRollingNumber value={formattedValue} />
         </span>
         {label && (
           <span className="mt-1 max-w-full truncate text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
@@ -3597,14 +3597,19 @@ export function ToneChartCard({
             <div className="flex flex-wrap items-baseline gap-2 pt-1">
               {metric !== undefined && (
                 <span className="tone-tabular text-[length:var(--tone-text-2xl)] leading-none font-bold tracking-[-0.025em] text-[var(--tone-ink)]">
-                  {metric}
+                  {typeof metric === "number" ||
+                  (typeof metric === "string" && /\d/.test(metric)) ? (
+                    <ToneRollingNumber value={metric} />
+                  ) : (
+                    metric
+                  )}
                 </span>
               )}
               {delta && (
                 <span
                   className={`tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] border px-1.5 py-0.5 text-[length:var(--tone-text-xs)] leading-none font-medium ${deltaBadgeClass}`}
                 >
-                  {delta}
+                  {/\d/.test(delta) ? <ToneRollingNumber value={delta} /> : delta}
                 </span>
               )}
             </div>

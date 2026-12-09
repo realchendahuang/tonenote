@@ -12,6 +12,8 @@ export const TONE_DURATIONS = {
   sheet: 0.3,
   spring: 0.36,
   roll: 0.44,
+  pageExit: 0.12,
+  pageEnter: 0.18,
 } as const;
 
 /** Snappy spring (k=520, c=38, m=0.9, zeta=0.878) — exact match for CSS `--tone-ease-spring-snappy`. */
@@ -57,6 +59,21 @@ export const TONE_EXIT_TRANSITION: Transition = {
   duration: TONE_DURATIONS.micro,
   ease: TONE_EASE_OUT,
 };
+
+/** Standard page enter transition (180ms = `--tone-dur-page-enter`; always <= 250ms). */
+export const TONE_PAGE_ENTER_TRANSITION: Transition = {
+  duration: TONE_DURATIONS.pageEnter,
+  ease: TONE_EASE_OUT,
+};
+
+/** Standard page exit transition (120ms = `--tone-dur-page-exit`; exit faster than enter). */
+export const TONE_PAGE_EXIT_TRANSITION: Transition = {
+  duration: TONE_DURATIONS.pageExit,
+  ease: TONE_EASE_OUT,
+};
+
+/** Architectural spatial travel distance (px) for hierarchical drill-in/back transitions. */
+export const TONE_PAGE_TRAVEL = 14;
 
 /** Calm opacity fallback under `prefers-reduced-motion: reduce` (120ms). */
 export const TONE_REDUCED_TRANSITION: Transition = {

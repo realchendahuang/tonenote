@@ -656,16 +656,14 @@ export function OpticalDemoStage({
                 </div>
               </div>
 
-              {/* Restrained monochrome + single accent metric trio */}
+              {/* Restrained monochrome + single accent metric trio (high contrast for glass blur legibility) */}
               <div className="grid grid-cols-3 gap-2.5">
-                <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
-                  <div className="font-mono text-[10px] text-[var(--tone-ink-faint)]">HKG-01</div>
-                  <div className="tone-tabular mt-0.5 text-sm font-semibold text-[var(--tone-ink)]">
-                    18 ms
-                  </div>
+                <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-primary)] px-3 py-2.5 text-[var(--tone-ink-on-primary)]">
+                  <div className="font-mono text-[10px] opacity-70">HKG-01</div>
+                  <div className="tone-tabular mt-0.5 text-sm font-semibold">18 ms</div>
                 </div>
-                <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] px-3 py-2.5 text-[var(--tone-accent-ink)]">
-                  <div className="font-mono text-[10px] opacity-80">NRT-04</div>
+                <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-accent-border)] bg-[var(--tone-accent)] px-3 py-2.5 text-white">
+                  <div className="font-mono text-[10px] opacity-85">NRT-04</div>
                   <div className="tone-tabular mt-0.5 text-sm font-semibold">99.98%</div>
                 </div>
                 <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5">

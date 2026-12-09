@@ -2,11 +2,13 @@
 
 import { NavigationMenu as BaseNavigationMenu } from "@base-ui/react/navigation-menu";
 import { ChevronDown } from "lucide-react";
+import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { ToneGlassSurfaceContext } from "../glass";
 import { TONE_ICON_STROKE } from "../icons";
-import { useToneBasePortal } from "../portal";
+import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { useReducedMotion, useToneBasePortal } from "../portal";
 
 export interface ToneNavigationLinkItem {
   title: string;
@@ -41,45 +43,76 @@ export function ToneNavigationMenu({
   ariaLabel = "Main navigation",
   className = "",
 }: ToneNavigationMenuProps) {
+  const navId = React.useId();
+  const reduced = useReducedMotion();
+  const springTx = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
+  const [hoveredId, setHoveredId] = React.useState<string | null>(null);
   const portal = useToneBasePortal();
 
   return (
-    <div className={toneCn("relative inline-flex", className)}>
-      <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
-      <BaseNavigationMenu.Root
-        aria-label={ariaLabel}
-        style={{ fontFamily: "var(--tone-font-sans)" }}
-      >
-        <BaseNavigationMenu.List className="m-0 flex list-none items-center gap-1 p-0">
-          {items.map((item) => {
-            const hasPanel = Boolean((item.links && item.links.length > 0) || item.content);
-            if (!hasPanel) {
-              return (
-                <BaseNavigationMenu.Item key={item.id}>
-                  <BaseNavigationMenu.Link
-                    href={item.href ?? "#"}
-                    onClick={(e) => {
-                      if (item.onSelect) {
-                        if (!item.href || item.href === "#") e.preventDefault();
-                        item.onSelect();
-                      }
-                    }}
-                    className="tone-pressable tone-focus inline-flex h-[var(--tone-control-h-sm)] items-center rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                  >
-                    {item.label}
-                  </BaseNavigationMenu.Link>
-                </BaseNavigationMenu.Item>
-              );
-            }
+    <LayoutGroup id={navId}>
+      <div className={toneCn("relative inline-flex", className)}>
+        <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
+        <BaseNavigationMenu.Root
+          aria-label={ariaLabel}
+          style={{ fontFamily: "var(--tone-font-sans)" }}
+        >
+          <BaseNavigationMenu.List
+            onMouseLeave={() => setHoveredId(null)}
+            className="m-0 flex list-none items-center gap-1 p-0"
+          >
+            {items.map((item) => {
+              const hasPanel = Boolean((item.links && item.links.length > 0) || item.content);
+              const isHovered = hoveredId === item.id;
+              if (!hasPanel) {
+                return (
+                  <BaseNavigationMenu.Item key={item.id}>
+                    <BaseNavigationMenu.Link
+                      href={item.href ?? "#"}
+                      onMouseEnter={() => setHoveredId(item.id)}
+                      onClick={(e) => {
+                        if (item.onSelect) {
+                          if (!item.href || item.href === "#") e.preventDefault();
+                          item.onSelect();
+                        }
+                      }}
+                      className="tone-pressable tone-focus relative inline-flex h-[var(--tone-control-h-sm)] items-center rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)]"
+                    >
+                      {isHovered && (
+                        <motion.span
+                          layoutId={`${navId}-hover`}
+                          layoutDependency={hoveredId}
+                          transition={springTx}
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-hover)]"
+                        />
+                      )}
+                      <span className="relative z-10">{item.label}</span>
+                    </BaseNavigationMenu.Link>
+                  </BaseNavigationMenu.Item>
+                );
+              }
 
-            return (
-              <BaseNavigationMenu.Item key={item.id} value={item.id}>
-                <BaseNavigationMenu.Trigger className="tone-pressable tone-focus group inline-flex h-[var(--tone-control-h-sm)] cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[popup-open]:bg-[var(--tone-bg-hover)] data-[popup-open]:text-[var(--tone-ink)]">
-                  <span>{item.label}</span>
-                  <BaseNavigationMenu.Icon className="inline-flex text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-control)] group-data-[popup-open]:rotate-180">
-                    <ChevronDown size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                  </BaseNavigationMenu.Icon>
-                </BaseNavigationMenu.Trigger>
+              return (
+                <BaseNavigationMenu.Item key={item.id} value={item.id}>
+                  <BaseNavigationMenu.Trigger
+                    onMouseEnter={() => setHoveredId(item.id)}
+                    className="tone-pressable tone-focus group relative inline-flex h-[var(--tone-control-h-sm)] cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)] data-[popup-open]:bg-[var(--tone-bg-hover)] data-[popup-open]:text-[var(--tone-ink)]"
+                  >
+                    {isHovered && (
+                      <motion.span
+                        layoutId={`${navId}-hover`}
+                        layoutDependency={hoveredId}
+                        transition={springTx}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-hover)]"
+                      />
+                    )}
+                    <span className="relative z-10">{item.label}</span>
+                    <BaseNavigationMenu.Icon className="relative z-10 inline-flex text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-control)] group-data-[popup-open]:rotate-180">
+                      <ChevronDown size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    </BaseNavigationMenu.Icon>
+                  </BaseNavigationMenu.Trigger>
                 <BaseNavigationMenu.Content className="tone-nav-content p-2">
                   {item.content ?? (
                     <ul
@@ -111,7 +144,7 @@ export function ToneNavigationMenu({
                               <span className="flex items-center gap-1.5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
                                 <span className="truncate">{link.title}</span>
                                 {link.badge && (
-                                  <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
+                                  <span className="inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
                                     {link.badge}
                                   </span>
                                 )}
@@ -176,6 +209,7 @@ export function ToneNavigationMenu({
         </BaseNavigationMenu.Portal>
       </BaseNavigationMenu.Root>
     </div>
+    </LayoutGroup>
   );
 }
 

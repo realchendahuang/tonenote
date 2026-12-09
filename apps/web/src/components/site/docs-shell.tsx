@@ -9,8 +9,7 @@ import { LIQUID_GLASS_SHOWCASE } from "@/components/site/liquid-glass-catalog";
 import {
   getLocalizedComponentDetailRoute,
   getLocalizedComponentsRoute,
-  getLocalizedFoundationsRoute,
-  getLocalizedShowcasesRoute,
+  getLocalizedSystemRoute,
   stripLocalePrefix,
 } from "@/lib/locale-url";
 import { useGallery } from "@/state/gallery-store";
@@ -34,8 +33,7 @@ export function DocsSidebar({ activeSlug }: { activeSlug?: string }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const stripped = stripLocalePrefix(pathname);
   const onIndex = !activeSlug && stripped === "/components";
-  const onFoundations = stripped.startsWith("/foundations");
-  const onShowcases = stripped.startsWith("/showcases");
+  const onSystem = stripped.startsWith("/system");
 
   const systemGroups = React.useMemo(
     () =>
@@ -62,11 +60,8 @@ export function DocsSidebar({ activeSlug }: { activeSlug?: string }) {
           <Link to={getLocalizedComponentsRoute(locale)} className={SIDEBAR_ROW(onIndex)}>
             <span className="truncate">{isZh ? "介绍与总览" : "Introduction"}</span>
           </Link>
-          <Link to={getLocalizedFoundationsRoute(locale)} className={SIDEBAR_ROW(onFoundations)}>
-            <span className="truncate">{isZh ? "样式与主题" : "Foundations"}</span>
-          </Link>
-          <Link to={getLocalizedShowcasesRoute(locale)} className={SIDEBAR_ROW(onShowcases)}>
-            <span className="truncate">{isZh ? "完整界面示例" : "Examples"}</span>
+          <Link to={getLocalizedSystemRoute(locale)} className={SIDEBAR_ROW(onSystem)}>
+            <span className="truncate">{isZh ? "设计系统" : "Design System"}</span>
           </Link>
           <button
             type="button"

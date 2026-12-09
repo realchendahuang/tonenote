@@ -15,9 +15,8 @@ export const GALLERY_COPY = {
     },
     nav: {
       overview: "首页",
-      foundations: "样式",
       components: "组件",
-      showcases: "示例",
+      system: "系统",
       about: "关于",
     },
     actions: {
@@ -243,9 +242,8 @@ export const GALLERY_COPY = {
     },
     nav: {
       overview: "Home",
-      foundations: "Styles",
       components: "Components",
-      showcases: "Examples",
+      system: "System",
       about: "About",
     },
     actions: {

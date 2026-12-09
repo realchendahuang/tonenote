@@ -100,18 +100,18 @@
   --site-surface: #ffffff;
   --site-rail: rgba(26, 26, 23, 0.085);
   --site-node: rgba(26, 26, 23, 0.22);
-  --site-brand: #bc5215;
-  --site-ring: #bc5215;
+  --site-brand: #e54d2e;
+  --site-ring: #e54d2e;
 
-  --kind-new: #24837b;
-  --kind-improved: #205ea6;
-  --kind-fixed: #ad8301;
-  --kind-removed: #af3029;
+  --kind-new: #29a383;
+  --kind-improved: #0090ff;
+  --kind-fixed: #ab6400;
+  --kind-removed: #e5484d;
 
-  --tok-keyword: #5e409d;
-  --tok-string: #24837b;
-  --tok-tag: #205ea6;
-  --tok-attr: #bc5215;
+  --tok-keyword: #5753c6;
+  --tok-string: #208368;
+  --tok-tag: #0d74ce;
+  --tok-attr: #d13415;
   --tok-comment: #7c7b75;
 
   /* What controls/glass/runtime.ts refracts where nothing is drawn: the stage they sit on. */
@@ -135,18 +135,18 @@
   --site-surface: #151514;
   --site-rail: rgba(240, 240, 236, 0.09);
   --site-node: rgba(240, 240, 236, 0.24);
-  --site-brand: #da702c;
-  --site-ring: #da702c;
+  --site-brand: #e54d2e;
+  --site-ring: #e54d2e;
 
-  --kind-new: #3aa99f;
-  --kind-improved: #4385be;
-  --kind-fixed: #d0a215;
-  --kind-removed: #dc6054;
+  --kind-new: #29a383;
+  --kind-improved: #0090ff;
+  --kind-fixed: #ffc53d;
+  --kind-removed: #e5484d;
 
-  --tok-keyword: #a699d6;
-  --tok-string: #5abdac;
-  --tok-tag: #66a0c8;
-  --tok-attr: #e28244;
+  --tok-keyword: #b1a9ff;
+  --tok-string: #1fd8a4;
+  --tok-tag: #70b8ff;
+  --tok-attr: #ff977d;
   --tok-comment: #84827a;
 
   --glass-surface: var(--site-stage);

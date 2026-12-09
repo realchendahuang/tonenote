@@ -26,7 +26,7 @@ export interface ToneInlineEditProps {
   validate?: (value: string) => string | null | undefined;
   /** Enable multi-line textarea editing (default `false`). */
   multiline?: boolean;
-  /** Initial rows when `multiline` is `true` (default `3`). */
+  /** Optional initial minimum rows when `multiline` is `true` (default auto-grows from content with zero height jump). */
   rows?: number;
   /** In multiline mode, commit on plain Enter instead of Cmd/Ctrl+Enter (default `false`). */
   submitOnEnter?: boolean;
@@ -90,7 +90,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
       onEditingChange,
       validate,
       multiline = false,
-      rows = 3,
+      rows: _rows,
       submitOnEnter = false,
       submitOnBlur = true,
       showControls = true,
@@ -266,139 +266,183 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
       [ariaDescribedbyProp, errorMessage ? errorId : undefined].filter(Boolean).join(" ") ||
       undefined;
     const iconPx = INLINE_EDIT_ICON_SIZE[size];
+    const multilineMirrorText = draft
+      ? draft.endsWith("\n")
+        ? `${draft}\u200b`
+        : draft
+      : placeholder || "\u200b";
+    const singlelineMirrorText = draft || placeholder || "\u200b";
 
     return (
       <div
         ref={ref}
         style={{ fontFamily: "var(--tone-font-sans)" }}
-        className={toneCn("min-w-0", multiline ? "block w-full" : "inline-block max-w-full", className)}
+        className={toneCn(
+          "relative min-w-0",
+          multiline ? "flex w-full flex-col" : "inline-flex max-w-full flex-col align-top",
+          className
+        )}
       >
         {name && <input type="hidden" name={name} value={committedValue} disabled={disabled} />}
 
         {editing ? (
-          <div
-            className={toneCn(
-              "min-w-0",
-              multiline ? "flex w-full flex-col gap-1.5" : "inline-flex max-w-full items-center gap-1.5"
-            )}
-          >
+          <div className={toneCn("relative min-w-0", multiline ? "w-full" : "inline-grid max-w-full")}>
             {multiline ? (
-              <textarea
-                ref={textareaRef}
-                id={controlId}
-                rows={rows}
-                value={draft}
-                maxLength={maxLength}
-                disabled={saving}
-                placeholder={placeholder}
-                aria-label={ariaLabelProp ?? (isZh ? "编辑内容" : "Edit text")}
-                aria-invalid={errorMessage ? true : undefined}
-                aria-describedby={describedBy}
-                onChange={(e) => {
-                  const next = e.target.value;
-                  setDraft(next);
-                  if (errorMessage) setErrorMessage(null);
-                  onChange?.(next);
-                }}
-                onKeyDown={handleKeyDown}
-                onBlur={() => {
-                  if (submitOnBlur && !skipBlurCommitRef.current) {
-                    void commitEditing();
-                  }
-                }}
-                className={toneCn(
-                  "tone-scrollbar w-full min-w-0 resize-y rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] text-[var(--tone-ink)] outline-none transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] placeholder:text-[var(--tone-ink-faint)]",
-                  errorMessage
-                    ? "border-[var(--tone-danger)] shadow-[var(--tone-shadow-danger-focus)]"
-                    : "border-[var(--tone-control-accent)] shadow-[var(--tone-shadow-input-focus)]",
-                  INLINE_EDIT_SIZE_CLASS[size],
-                  inputClassName
-                )}
-              />
+              <div className="grid w-full min-w-0">
+                <div
+                  aria-hidden="true"
+                  className={toneCn(
+                    "pointer-events-none invisible col-start-1 row-start-1 whitespace-pre-wrap break-words rounded-[var(--tone-radius-md)] border border-transparent",
+                    INLINE_EDIT_SIZE_CLASS[size],
+                    inputClassName
+                  )}
+                >
+                  {multilineMirrorText}
+                </div>
+                <textarea
+                  ref={textareaRef}
+                  id={controlId}
+                  rows={1}
+                  value={draft}
+                  maxLength={maxLength}
+                  disabled={saving}
+                  placeholder={placeholder}
+                  aria-label={ariaLabelProp ?? (isZh ? "编辑内容" : "Edit text")}
+                  aria-invalid={errorMessage ? true : undefined}
+                  aria-describedby={describedBy}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    setDraft(next);
+                    if (errorMessage) setErrorMessage(null);
+                    onChange?.(next);
+                  }}
+                  onKeyDown={handleKeyDown}
+                  onBlur={() => {
+                    if (submitOnBlur && !skipBlurCommitRef.current) {
+                      void commitEditing();
+                    }
+                  }}
+                  className={toneCn(
+                    "col-start-1 row-start-1 h-full w-full min-w-0 resize-none overflow-hidden rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] text-[var(--tone-ink)] outline-none transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] placeholder:text-[var(--tone-ink-faint)]",
+                    errorMessage
+                      ? "border-[var(--tone-danger)] shadow-[var(--tone-shadow-danger-focus)]"
+                      : "border-[var(--tone-control-accent)] shadow-[var(--tone-shadow-input-focus)]",
+                    INLINE_EDIT_SIZE_CLASS[size],
+                    inputClassName
+                  )}
+                />
+              </div>
             ) : (
-              <input
-                ref={inputRef}
-                id={controlId}
-                type="text"
-                value={draft}
-                maxLength={maxLength}
-                disabled={saving}
-                placeholder={placeholder}
-                aria-label={ariaLabelProp ?? (isZh ? "编辑内容" : "Edit text")}
-                aria-invalid={errorMessage ? true : undefined}
-                aria-describedby={describedBy}
-                onChange={(e) => {
-                  const next = e.target.value;
-                  setDraft(next);
-                  if (errorMessage) setErrorMessage(null);
-                  onChange?.(next);
-                }}
-                onKeyDown={handleKeyDown}
-                onBlur={() => {
-                  if (submitOnBlur && !skipBlurCommitRef.current) {
-                    void commitEditing();
-                  }
-                }}
-                className={toneCn(
-                  "min-w-[120px] flex-1 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] text-[var(--tone-ink)] outline-none transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] placeholder:text-[var(--tone-ink-faint)]",
-                  errorMessage
-                    ? "border-[var(--tone-danger)] shadow-[var(--tone-shadow-danger-focus)]"
-                    : "border-[var(--tone-control-accent)] shadow-[var(--tone-shadow-input-focus)]",
-                  INLINE_EDIT_SIZE_CLASS[size],
-                  inputClassName
-                )}
-              />
+              <>
+                <span
+                  aria-hidden="true"
+                  className={toneCn(
+                    "pointer-events-none invisible col-start-1 row-start-1 min-w-[4ch] whitespace-pre rounded-[var(--tone-radius-md)] border border-transparent",
+                    INLINE_EDIT_SIZE_CLASS[size],
+                    inputClassName
+                  )}
+                >
+                  {singlelineMirrorText}
+                </span>
+                <input
+                  ref={inputRef}
+                  id={controlId}
+                  type="text"
+                  size={1}
+                  value={draft}
+                  maxLength={maxLength}
+                  disabled={saving}
+                  placeholder={placeholder}
+                  aria-label={ariaLabelProp ?? (isZh ? "编辑内容" : "Edit text")}
+                  aria-invalid={errorMessage ? true : undefined}
+                  aria-describedby={describedBy}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    setDraft(next);
+                    if (errorMessage) setErrorMessage(null);
+                    onChange?.(next);
+                  }}
+                  onKeyDown={handleKeyDown}
+                  onBlur={() => {
+                    if (submitOnBlur && !skipBlurCommitRef.current) {
+                      void commitEditing();
+                    }
+                  }}
+                  className={toneCn(
+                    "col-start-1 row-start-1 w-full min-w-[4ch] rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] text-[var(--tone-ink)] outline-none transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] placeholder:text-[var(--tone-ink-faint)]",
+                    errorMessage
+                      ? "border-[var(--tone-danger)] shadow-[var(--tone-shadow-danger-focus)]"
+                      : "border-[var(--tone-control-accent)] shadow-[var(--tone-shadow-input-focus)]",
+                    INLINE_EDIT_SIZE_CLASS[size],
+                    inputClassName
+                  )}
+                />
+              </>
             )}
 
-            {showControls && (
+            {(showControls || errorMessage) && (
               <div
                 className={toneCn(
-                  "flex shrink-0 items-center gap-1",
-                  multiline && "justify-between"
+                  "pointer-events-none absolute top-full z-20 mt-1.5 flex items-center gap-2",
+                  multiline ? "inset-x-0 justify-between" : "right-0 justify-end"
                 )}
               >
-                {multiline && (
-                  <span className="text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
-                    {submitOnEnter
-                      ? isZh
-                        ? "Enter 保存 · Shift+Enter 换行"
-                        : "Enter to save · Shift+Enter newline"
-                      : isZh
-                        ? "⌘/Ctrl+Enter 保存 · Esc 取消"
-                        : "⌘/Ctrl+Enter to save · Esc cancel"}
-                  </span>
+                {errorMessage ? (
+                  <p
+                    id={errorId}
+                    role="alert"
+                    className="pointer-events-auto rounded-[var(--tone-radius-sm)] border border-[var(--tone-danger)]/25 bg-[var(--tone-bg-surface)] px-2 py-0.5 text-[length:var(--tone-text-xs)] font-medium whitespace-nowrap text-[var(--tone-danger-ink)] shadow-[var(--tone-shadow-sm)]"
+                  >
+                    {errorMessage}
+                  </p>
+                ) : (
+                  <span />
                 )}
-                <div className="inline-flex items-center gap-1">
-                  <button
-                    type="button"
-                    disabled={saving}
-                    aria-label={isZh ? "保存" : "Save"}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => void commitEditing()}
-                    className="tone-pressable tone-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] transition-colors hover:bg-[var(--tone-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {saving ? (
-                      <Loader2
-                        size={13}
-                        strokeWidth={TONE_ICON_STROKE}
-                        absoluteStrokeWidth
-                        className="tone-spinner"
-                      />
-                    ) : (
-                      <Check size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+
+                {showControls && (
+                  <div className="pointer-events-auto inline-flex shrink-0 items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1 shadow-[var(--tone-shadow-md)]">
+                    {multiline && (
+                      <span className="px-1.5 text-[11px] whitespace-nowrap text-[var(--tone-ink-faint)]">
+                        {submitOnEnter
+                          ? isZh
+                            ? "↵ 保存 · ⇧↵ 换行"
+                            : "↵ save · ⇧↵ newline"
+                          : isZh
+                            ? "⌘/Ctrl+↵ 保存 · Esc 取消"
+                            : "⌘/Ctrl+↵ save · Esc cancel"}
+                      </span>
                     )}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={saving}
-                    aria-label={isZh ? "取消" : "Cancel"}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={cancelEditing}
-                    className="tone-pressable tone-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                  </button>
-                </div>
+                    <button
+                      type="button"
+                      disabled={saving}
+                      aria-label={isZh ? "保存" : "Save"}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => void commitEditing()}
+                      className="tone-pressable tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] transition-colors hover:bg-[var(--tone-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {saving ? (
+                        <Loader2
+                          size={12}
+                          strokeWidth={TONE_ICON_STROKE}
+                          absoluteStrokeWidth
+                          className="tone-spinner"
+                        />
+                      ) : (
+                        <Check size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={saving}
+                      aria-label={isZh ? "取消" : "Cancel"}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={cancelEditing}
+                      className="tone-pressable tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -418,8 +462,8 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
             aria-describedby={describedBy}
             onClick={startEditing}
             className={toneCn(
-              "tone-focus group inline-flex max-w-full items-start gap-1.5 rounded-[var(--tone-radius-md)] border border-transparent bg-transparent text-left transition-colors duration-[var(--tone-dur-micro)]",
-              multiline ? "w-full whitespace-pre-wrap" : "items-center",
+              "tone-focus group relative inline-flex max-w-full items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-transparent bg-transparent text-left transition-colors duration-[var(--tone-dur-micro)]",
+              multiline && "block w-full whitespace-pre-wrap",
               disabled
                 ? "cursor-not-allowed opacity-50"
                 : readOnly
@@ -431,7 +475,8 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
           >
             <span
               className={toneCn(
-                "min-w-0 flex-1 break-words",
+                "min-w-0 break-words",
+                multiline ? "block w-full" : "flex-1",
                 hasValue ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-faint)]"
               )}
             >
@@ -444,22 +489,12 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
                 absoluteStrokeWidth
                 aria-hidden="true"
                 className={toneCn(
-                  "shrink-0 text-[var(--tone-ink-faint)] opacity-0 transition-opacity duration-[var(--tone-dur-micro)] group-hover:opacity-100 group-focus-visible:opacity-100",
-                  multiline && "mt-1"
+                  "pointer-events-none shrink-0 text-[var(--tone-ink-faint)] opacity-0 transition-opacity duration-[var(--tone-dur-micro)] group-hover:opacity-100 group-focus-visible:opacity-100",
+                  multiline && "absolute top-1.5 right-1.5"
                 )}
               />
             )}
           </button>
-        )}
-
-        {errorMessage && (
-          <p
-            id={errorId}
-            role="alert"
-            className="mt-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-danger-ink)]"
-          >
-            {errorMessage}
-          </p>
         )}
       </div>
     );

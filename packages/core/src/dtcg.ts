@@ -45,6 +45,14 @@ export interface DtcgTokenNode {
   $extensions?: Record<string, unknown>;
 }
 
+export interface DtcgDensityPreset {
+  controlHeight: DtcgDimensionValue;
+  rowPy: DtcgDimensionValue;
+  cardPadding: DtcgDimensionValue;
+  gapField: DtcgDimensionValue;
+  gapSection: DtcgDimensionValue;
+}
+
 export interface DtcgDocument {
   $schema: string;
   $description: string;
@@ -60,6 +68,7 @@ export interface DtcgDocument {
       modeProvenance?: SystemManifest["modeProvenance"];
       sourceSurface?: SystemManifest["sourceSurface"];
       fontImportUrls: string[];
+      densityModes?: Record<"compact" | "default" | "spacious", DtcgDensityPreset>;
     };
   };
   color: Record<string, DtcgTokenNode>;
@@ -96,6 +105,10 @@ export interface FigmaVariablesDocument {
       modes: ColorMode[];
       defaultMode: ColorMode;
       source: string;
+      densityModes?: Record<
+        "compact" | "default" | "spacious",
+        Record<"controlHeight" | "rowPy" | "cardPadding" | "gapField" | "gapSection", number>
+      >;
     };
   };
   color: Record<string, FigmaVariableToken>;
@@ -768,6 +781,29 @@ export function buildDtcgTokens(brand: Pick<SystemPack, "manifest" | "tokensCss"
         modeProvenance: manifest.modeProvenance,
         sourceSurface: manifest.sourceSurface,
         fontImportUrls: manifest.fontImportUrls,
+        densityModes: {
+          compact: {
+            controlHeight: { value: 30, unit: "px" },
+            rowPy: { value: 6, unit: "px" },
+            cardPadding: { value: 14, unit: "px" },
+            gapField: { value: 8, unit: "px" },
+            gapSection: { value: 18, unit: "px" },
+          },
+          default: {
+            controlHeight: { value: 36, unit: "px" },
+            rowPy: { value: 10, unit: "px" },
+            cardPadding: { value: 20, unit: "px" },
+            gapField: { value: 12, unit: "px" },
+            gapSection: { value: 24, unit: "px" },
+          },
+          spacious: {
+            controlHeight: { value: 44, unit: "px" },
+            rowPy: { value: 14, unit: "px" },
+            cardPadding: { value: 24, unit: "px" },
+            gapField: { value: 16, unit: "px" },
+            gapSection: { value: 32, unit: "px" },
+          },
+        },
       },
     },
     color: {},
@@ -880,6 +916,29 @@ export function buildFigmaVariables(
         modes: modesList,
         defaultMode: manifest.defaultMode,
         source: `https://tonenote.chendahuang.com/packs/${manifest.slug}/figma-variables.json`,
+        densityModes: {
+          compact: {
+            controlHeight: 30,
+            rowPy: 6,
+            cardPadding: 14,
+            gapField: 8,
+            gapSection: 18,
+          },
+          default: {
+            controlHeight: 36,
+            rowPy: 10,
+            cardPadding: 20,
+            gapField: 12,
+            gapSection: 24,
+          },
+          spacious: {
+            controlHeight: 44,
+            rowPy: 14,
+            cardPadding: 24,
+            gapField: 16,
+            gapSection: 32,
+          },
+        },
       },
     },
     color: {},

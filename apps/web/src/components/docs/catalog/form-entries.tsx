@@ -33,6 +33,7 @@ import {
   ToneNumberField,
   ToneOtpInput,
   TonePresetTile,
+  ToneRollingNumber,
   TonePresetTileGroup,
   ToneRadioGroup,
   ToneSelect,
@@ -282,7 +283,7 @@ function SliderDemo({ locale }: { locale: Locale }) {
       <div className="flex items-baseline justify-between text-sm">
         <span className="font-medium text-[var(--tone-ink)]">{isZh ? "亮度" : "Brightness"}</span>
         <span className="tone-tabular font-mono text-xs text-[var(--tone-ink-muted)]">
-          {brightness}
+          <ToneRollingNumber value={brightness} decimals={0} suffix="%" stagger={false} />
         </span>
       </div>
       <div className="flex items-center gap-3">
@@ -307,16 +308,35 @@ function SliderDemo({ locale }: { locale: Locale }) {
 function ArcSliderDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const [level, setLevel] = React.useState(72);
+  const kelvin = 2700 + Math.round((level / 100) * 2800);
+  const warmthLabel =
+    level < 35
+      ? isZh
+        ? "暖烛微光"
+        : "Warm Candle"
+      : level < 75
+        ? isZh
+          ? "柔和日光"
+          : "Soft Sun"
+        : isZh
+          ? "清澈日光"
+          : "Crisp Daylight";
+
   return (
     <div className="flex w-full max-w-xs flex-col items-center rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-5 py-6">
-      <div className="tone-telemetry-num text-[44px] text-[var(--tone-ink)]">{level}%</div>
+      <div className="tone-telemetry-num text-[44px] text-[var(--tone-ink)]">
+        <ToneRollingNumber value={level} decimals={0} suffix="%" stagger={false} />
+      </div>
       <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-elevated)] px-2.5 py-0.5 text-[11px] text-[var(--tone-ink-muted)] shadow-[var(--tone-shadow-xs)]">
         <span
           aria-hidden="true"
           className="h-1.5 w-1.5 rounded-full"
           style={{ backgroundColor: "var(--tone-spectrum-warm)" }}
         />
-        <span className="tone-tabular">3800K · {isZh ? "柔和日光" : "Soft Sun"}</span>
+        <span className="tone-tabular inline-flex items-baseline gap-1">
+          <ToneRollingNumber value={kelvin} decimals={0} suffix="K" stagger={false} />
+          <span>· {warmthLabel}</span>
+        </span>
       </div>
       <div className="mt-3">
         <ToneArcSlider

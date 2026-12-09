@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, ChevronRight, FileCode2, Minus } from "lucide-react";
+import { FileIcon } from "@react-symbols/icons/utils";
+import { Check, ChevronRight, Minus } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
@@ -38,6 +39,11 @@ export interface ToneTreeViewProps {
   checkedIds?: ReadonlyArray<string>;
   defaultCheckedIds?: ReadonlyArray<string>;
   onCheckedChange?: (ids: string[]) => void;
+  /** Optional custom icon renderer for nodes (overridden by `node.icon` when provided). */
+  renderIcon?: (
+    node: ToneTreeNode,
+    state: { isBranch: boolean; isOpen: boolean }
+  ) => React.ReactNode;
   className?: string;
 }
 
@@ -63,6 +69,7 @@ export function ToneTreeView({
   checkedIds: controlledCheckedIds,
   defaultCheckedIds = [],
   onCheckedChange,
+  renderIcon,
   className = "",
 }: ToneTreeViewProps) {
   const reduced = useReducedMotion();
@@ -297,15 +304,19 @@ export function ToneTreeView({
 
               {node.icon !== undefined ? (
                 <span className="inline-flex shrink-0 text-[var(--tone-ink-muted)]">{node.icon}</span>
+              ) : renderIcon ? (
+                <span className="inline-flex shrink-0 text-[var(--tone-ink-muted)]">
+                  {renderIcon(node, { isBranch, isOpen })}
+                </span>
               ) : resolvedVariant === "files" ? (
                 isBranch ? (
                   <ToneIconFolder size={14} active={isOpen} className="text-[var(--tone-ink-muted)]" />
                 ) : (
-                  <FileCode2
-                    size={13}
-                    strokeWidth={TONE_ICON_STROKE}
-                    absoluteStrokeWidth
-                    className="shrink-0 text-[var(--tone-ink-faint)]"
+                  <FileIcon
+                    fileName={node.label}
+                    autoAssign
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5 shrink-0"
                   />
                 )
               ) : null}
@@ -322,7 +333,7 @@ export function ToneTreeView({
               </span>
             </span>
             {node.badge && (
-              <span className="relative z-10 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
+              <span className="relative z-10 inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
                 {node.badge}
               </span>
             )}

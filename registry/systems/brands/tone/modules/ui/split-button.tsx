@@ -101,11 +101,12 @@ const SPLIT_BUTTON_TRIGGER_SIZE: Record<ToneSplitButtonSize, string> = {
 
 const SPLIT_BUTTON_SHELL_VARIANT: Record<SplitButtonResolvedVariant, string> = {
   primary:
-    "border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-sm)]",
-  secondary: "tone-glass-lens text-[var(--tone-ink)]",
-  outline: "tone-glass-lens text-[var(--tone-ink)]",
+    "tone-bevel-cta border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-bevel-primary)]",
+  secondary:
+    "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]",
+  outline: "border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink)]",
   destructive:
-    "border-transparent bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)] shadow-[var(--tone-shadow-sm)]",
+    "tone-bevel-cta border-transparent bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)] shadow-[var(--tone-bevel-primary)]",
   glass: "tone-glass-lens tone-glass-btn text-[var(--tone-ink)]",
 };
 
@@ -517,7 +518,13 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
       variant === "danger" ? "destructive" : variant;
     const isPrimaryDisabled = disabled || primaryDisabled || loading;
     const isTriggerDisabled = disabled || menuDisabled || items.length === 0;
-    const glint = useToneGlassGlint(!disabled, { mode: "both" });
+
+    const glassCtx = useToneGlassContext();
+    const isFloatingSecondary =
+      glassCtx.isInsideFloating &&
+      (resolvedVariant === "secondary" || resolvedVariant === "outline");
+    const isGlassShell = resolvedVariant === "glass";
+    const glint = useToneGlassGlint(!disabled && isGlassShell, { mode: "both" });
 
     const resolvedMenuLabel = menuAriaLabel ?? (isZh ? "更多操作" : "More actions");
     const resolvedSheetTitle = mobileTitle ?? resolvedMenuLabel;
@@ -542,6 +549,10 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
           "tone-focus relative z-10 inline-flex shrink-0 items-center justify-center rounded-r-[var(--tone-radius-md)] transition-colors duration-[var(--tone-dur-micro)]",
           SPLIT_BUTTON_TRIGGER_SIZE[size],
           SPLIT_BUTTON_SEGMENT_INTERACTION[resolvedVariant],
+          menuOpen &&
+            (resolvedVariant === "primary" || resolvedVariant === "destructive"
+              ? "bg-white/15"
+              : "bg-black/[0.06] dark:bg-white/[0.08]"),
           isTriggerDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
           triggerClassName
         )}
@@ -558,21 +569,12 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
       </button>
     );
 
-    const glassCtx = useToneGlassContext();
-    const isFloatingSecondary =
-      glassCtx.isInsideFloating &&
-      (resolvedVariant === "secondary" || resolvedVariant === "outline");
-    const isTintedShell =
-      resolvedVariant === "primary" || resolvedVariant === "destructive" || isFloatingSecondary;
-    // Optical layer removed — shell polarity kept for future CSS tinting.
-    void isTintedShell;
-
     return (
       <div
         ref={ref}
         role="group"
-        data-tone-glass-host=""
-        data-tone-glass-tier="lens"
+        data-tone-glass-host={isGlassShell ? "" : undefined}
+        data-tone-glass-tier={isGlassShell ? "lens" : undefined}
         onPointerMove={(e) => {
           glint.onPointerMove(e);
           onPointerMove?.(e);
@@ -595,7 +597,8 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
         }}
         style={{ fontFamily: "var(--tone-font-sans)", ...style }}
         className={toneCn(
-          "tone-glass-interactive relative inline-flex items-stretch overflow-visible border font-medium select-none",
+          "relative inline-flex items-stretch overflow-visible border font-medium select-none",
+          isGlassShell && "tone-glass-interactive",
           SPLIT_BUTTON_RADIUS[size],
           isFloatingSecondary
             ? "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
@@ -626,16 +629,27 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
             primaryClassName
           )}
         >
+          <span
+            className={toneCn(
+              "inline-flex items-center justify-center gap-[inherit]",
+              loading && "invisible"
+            )}
+          >
+            {children}
+          </span>
           {loading && (
-            <Loader2
-              size={14}
-              strokeWidth={TONE_ICON_STROKE}
-              absoluteStrokeWidth
-              className="tone-spinner shrink-0"
+            <span
               aria-hidden="true"
-            />
+              className="pointer-events-none absolute inset-0 flex items-center justify-center"
+            >
+              <Loader2
+                size={14}
+                strokeWidth={TONE_ICON_STROKE}
+                absoluteStrokeWidth
+                className="tone-spinner shrink-0"
+              />
+            </span>
           )}
-          {children}
         </button>
 
         <span

@@ -15,12 +15,12 @@
     "en": "Tone UI"
   },
   "shortTag": {
-    "zh": "建筑感母体设计系统",
-    "en": "Architectural Design System"
+    "zh": "简约克制的设计系统",
+    "en": "Restrained Design System"
   },
   "tagline": {
-    "zh": "Radix Sand 暖中性母体、Flexoki 双套油墨色、现代中英无衬线排印与 Apple G² 连续圆角设计系统。",
-    "en": "Brand house design system built on Radix Sand 12-step neutrals, Flexoki ink accents, modern bilingual sans typography, and Apple G² continuous corners."
+    "zh": "简约不简单，克制不放肆。Radix Sand 暖中性基底、Flexoki 强调色、现代中英无衬线排印与 Apple G² 连续圆角设计系统。",
+    "en": "Simple, not simplistic; restrained, not loud. Radix Sand neutrals, Flexoki ink accents, bilingual sans typography, and Apple G² continuous corners."
   },
   "tags": [
     "tone",
@@ -47,18 +47,21 @@
     "data-grid",
     "shadcn-registry",
     "ai-workbench",
-    "cjk"
+    "cjk",
+    "density",
+    "brand-kit",
+    "dtcg"
   ],
   "signatureTraits": {
     "zh": [
       "90/9/1 色彩克制（Radix Sand × Flexoki 600/400）：暖中性基底配合 6 套开源人工校准双套色阶与任意自定义 HEX OKLCH 推导，全链路通过亮暗 WCAG 2.1 AA",
       "Apple G² 连续圆角与光影材质：全站默认 superellipse(1.75) 连续曲率与同心圆角公式，亮色 Shadow-Border 轮廓阴影配暗色 1px 顶部高光边，纯 CSS 玻璃仅用于浮层",
-      "现代双语无衬线与微触感工程：Geist + Tone CJK Sans（100% 比例、400/500/600 字重、15px 正文）、按钮 Loading 锁宽防抖、双层键盘焦点环、81 个独立原子 UI 与多端原生桥接"
+      "现代双语无衬线与微触感工程：Geist + Tone CJK Sans（100% 比例、400/500/600 字重、15px 正文）、按钮 Loading 锁宽防抖、双层键盘焦点环、82 个独立原子 UI 与多端原生桥接"
     ],
     "en": [
       "90/9/1 color restraint (Radix Sand × Flexoki 600/400): warm-neutral canvas paired with 6 calibrated open-source ink accents plus WCAG-verified OKLCH custom HEX derivation",
       "Apple G² continuous corners & tactile materiality: default superellipse(1.75) with concentric radii, light Shadow-Borders, dark 1px top specular catchlights, and overlay-only pure CSS glass",
-      "Modern bilingual sans & micro-interaction craft: Geist + Tone CJK Sans (100% scale, 400/500/600 weights, 15px body), width-locked loading buttons, double-ring keyboard focus, 81 atomic primitives, and native bridges"
+      "Modern bilingual sans & micro-interaction craft: Geist + Tone CJK Sans (100% scale, 400/500/600 weights, 15px body), width-locked loading buttons, double-ring keyboard focus, 82 atomic primitives, and native bridges"
     ]
   },
   "swatches": [
@@ -102,7 +105,7 @@
     "cornerStyle": "1.5px rounded stroke",
     "sizeScale": "12–24px",
     "activeTreatment": "Muted outline at rest; foreground ink when active.",
-    "spotIllustration": "Geometric T. monogram",
+    "spotIllustration": "Letter-agnostic Apple G² squircle mark (two monochrome pillars + 1% brand accent dot)",
     "rationale": "1.5px rounded strokes stay crisp across 12px–24px UI sizes."
   },
   "motionSignature": {
@@ -142,8 +145,8 @@
     "tokenSource": "css-variables",
     "relationship": "token-normalized",
     "note": {
-      "zh": "MIT 开源母体设计系统与 Token 体系。",
-      "en": "MIT-licensed house design system and token architecture."
+      "zh": "MIT 开源品牌设计系统与 Token 体系。",
+      "en": "MIT-licensed brand design system and token architecture."
     }
   },
   "references": [

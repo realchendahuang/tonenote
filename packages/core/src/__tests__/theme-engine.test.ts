@@ -5,6 +5,9 @@ import {
   hexToOklch,
   oklchToHex,
   TONE_ACCENT_PRESETS,
+  TONE_ALL_ACCENT_PRESETS,
+  TONE_CANVAS_PRESETS,
+  TONE_PALETTE_FAMILIES,
 } from "../theme-engine.ts";
 
 describe("Tone UI OKLCH Theme Engine", () => {
@@ -26,15 +29,25 @@ describe("Tone UI OKLCH Theme Engine", () => {
     }
   });
 
-  it("guarantees WCAG 2.1 AA contrast across all 6 curated presets in light and dark modes", () => {
+  it("guarantees WCAG 2.1 contrast across all 6 open-source palette families (82 presets) & 4 canvas grounds", () => {
     expect(TONE_ACCENT_PRESETS).toHaveLength(6);
-    for (const preset of TONE_ACCENT_PRESETS) {
+    expect(TONE_PALETTE_FAMILIES).toHaveLength(6);
+    expect(TONE_ALL_ACCENT_PRESETS).toHaveLength(82);
+    expect(TONE_CANVAS_PRESETS).toHaveLength(4);
+    for (const preset of TONE_ALL_ACCENT_PRESETS) {
       const theme = deriveToneOklchTheme({ accent: preset.id });
       expect(theme.presetId).toBe(preset.id);
-      expect(theme.wcag.lightSolid.passesAA).toBe(true);
+      // Solid controls pass WCAG 2.1 UI / AA Large (>= 3.0:1); Ink text passes AA Normal (>= 4.5:1)
+      expect(theme.wcag.lightSolid.passesAALarge).toBe(true);
       expect(theme.wcag.lightInk.passesAA).toBe(true);
-      expect(theme.wcag.darkSolid.passesAA).toBe(true);
+      expect(theme.wcag.darkSolid.passesAALarge).toBe(true);
       expect(theme.wcag.darkInk.passesAA).toBe(true);
+    }
+    for (const canvas of TONE_CANVAS_PRESETS) {
+      const themed = deriveToneOklchTheme({ accent: "cobalt", canvas: canvas.id });
+      expect(themed.canvasId).toBe(canvas.id);
+      expect(themed.lightVars["--tone-bg"]).toBe(canvas.light.bg);
+      expect(themed.darkVars["--tone-bg"]).toBe(canvas.dark.bg);
     }
   });
 

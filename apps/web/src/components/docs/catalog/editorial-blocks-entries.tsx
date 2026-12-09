@@ -222,9 +222,7 @@ function AnnotationThreadDemo({ locale }: { locale: Locale }) {
         {
           id: "c-2",
           author: "Tone Review Bot",
-          body: isZh
-            ? "已生成带参数口径的修订建议，点击下方「采纳建议」即可原地应用。"
-            : "Drafted a calibrated wording suggestion—click Apply to adopt inline.",
+          body: isZh ? "已生成带参数口径的修订建议。" : "Calibrated wording suggestion drafted.",
           timestamp: "10:19",
           isAi: true,
         },
@@ -299,11 +297,6 @@ function DocumentHeaderDemo({ locale }: { locale: Locale }) {
         icon={<BookOpen className="h-4 w-4" />}
         title={title}
         onTitleChange={setTitle}
-        subtitle={
-          isZh
-            ? "点击标题可直接行内编辑，支持文档状态、协作者头像组与阅读时长标注。"
-            : "Click the title to edit inline. Supports status badges, collaborators & read time."
-        }
         status="verified"
         collaborators={[{ name: "Chen" }, { name: "Lin" }, { name: "Mina" }]}
         updatedAt={isZh ? "10 分钟前更新" : "Updated 10m ago"}
@@ -564,7 +557,7 @@ export function Example() {
               {
                 id: "tokens",
                 label: "Design Tokens",
-                summary: isZh ? "明暗双色与玻璃质感" : "Light & dark colors and glass styles",
+                summary: isZh ? "色彩令牌" : "Color tokens",
                 stage: (
                   <div className="grid grid-cols-3 gap-2.5 p-4 font-mono text-xs">
                     <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3">
@@ -594,7 +587,7 @@ export function Example() {
               {
                 id: "registry",
                 label: "Registry CLI",
-                summary: isZh ? "按需拉取单文件源码" : "Single-file source installs",
+                summary: isZh ? "单文件安装" : "Single-file install",
                 stage: (
                   <div className="p-4">
                     <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-3.5 font-mono text-xs">
@@ -1186,11 +1179,6 @@ export function Example() {
             index="01"
             eyebrow={isZh ? "光学法则" : "Optical Law"}
             title={isZh ? "控件用玻璃，面板用素面" : "Glass on controls, plain panels"}
-            description={
-              isZh
-                ? "左轨承载编号与导语，右侧在克制中性面板上让精工浮层玻璃控件成为焦点。"
-                : "Left rail anchors ordinal index & summary while main column lets refined overlay glass controls stand out."
-            }
             spacing="compact"
             bordered={false}
             locale={locale}

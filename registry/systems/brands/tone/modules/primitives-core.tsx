@@ -1,6 +1,7 @@
 "use client";
 
-import { AlertCircle, ArrowDown, ArrowUp, ArrowUpDown, Check, ChevronDown, ChevronRight, FileCode2, FileText, Loader2, Paperclip, Search, ShieldAlert, ShieldCheck, SlidersHorizontal, Square, Terminal, Volume2, X } from "lucide-react";
+import { FileIcon } from "@react-symbols/icons/utils";
+import { AlertCircle, ArrowDown, ArrowUp, ArrowUpDown, Check, ChevronDown, ChevronRight, FileCode2, Loader2, Paperclip, Search, ShieldAlert, ShieldCheck, SlidersHorizontal, Square, Terminal, Volume2, X } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion, MotionConfig, type Transition } from "motion/react";
 import * as React from "react";
 import { toneCn } from "./cn";
@@ -196,16 +197,39 @@ export function ToneMotionRoot({ children }: { children: React.ReactNode }) {
   return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
 }
 
+const TONE_MARK_SQUIRCLE_PATH =
+  "M 18.48 0 C 22.512 0 24.529 0 26.069 0.785 A 7.2 7.2 0 0 1 29.215 3.931 C 30 5.471 30 7.488 30 11.52 L 30 18.48 C 30 22.512 30 24.529 29.215 26.069 A 7.2 7.2 0 0 1 26.069 29.215 C 24.529 30 22.512 30 18.48 30 L 11.52 30 C 7.488 30 5.471 30 3.931 29.215 A 7.2 7.2 0 0 1 0.785 26.069 C 0 24.529 0 22.512 0 18.48 L 0 11.52 C 0 7.488 0 5.471 0.785 3.931 A 7.2 7.2 0 0 1 3.931 0.785 C 5.471 0 7.488 0 11.52 0 Z";
+
 /**
- * Geometric monochrome T. emblem matching ToneNote & cover.tsx 1:1.
+ * Official Tone UI Brand House emblem framed in an Apple G² continuous squircle:
+ * two architectural pillars + a single 1% functional accent dot.
  */
-export function ToneMark({ className = "h-7 w-7" }: { className?: string }) {
+export function ToneMark({
+  className = "h-7 w-7",
+  variant = "surface",
+}: {
+  className?: string;
+  variant?: "surface" | "solid" | "mono";
+}) {
+  const isSurface = variant === "surface";
+  const isMono = variant === "mono";
+  const bgFill = isSurface ? "var(--tone-bg-surface)" : "var(--tone-primary)";
+  const strokeColor = isSurface ? "var(--tone-border)" : "none";
+  const inkFill = isSurface ? "var(--tone-ink)" : "var(--tone-ink-on-primary)";
+  const dotFill = isMono ? "var(--tone-ink-on-primary)" : "var(--tone-accent)";
+
   return (
     <svg viewBox="0 0 32 32" fill="none" className={`shrink-0 ${className}`} aria-hidden="true">
-      <rect width="32" height="32" rx="7.5" fill="var(--tone-primary)" />
-      <rect x="7.5" y="8.5" width="17" height="2.7" rx="0.5" fill="var(--tone-ink-on-primary)" />
-      <rect x="14.65" y="8.5" width="2.7" height="15" rx="0.5" fill="var(--tone-ink-on-primary)" />
-      <circle cx="22.1" cy="21.1" r="2.4" fill="var(--tone-ink-on-primary)" />
+      <path
+        d={TONE_MARK_SQUIRCLE_PATH}
+        transform="translate(1 1)"
+        fill={bgFill}
+        stroke={strokeColor}
+        strokeWidth={isSurface ? 1.5 : 0}
+      />
+      <rect x="7" y="7.5" width="7" height="17" rx="2.4" fill={inkFill} />
+      <rect x="16.5" y="14" width="8.5" height="10.5" rx="2.4" fill={inkFill} opacity="0.24" />
+      <circle cx="20.75" cy="10" r="2.8" fill={dotFill} />
     </svg>
   );
 }
@@ -734,14 +758,14 @@ export function ToneStatefulButton({
   const variantCls = {
     primary:
       status === "error"
-        ? "border-transparent bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)] shadow-[var(--tone-shadow-sm)]"
-        : "border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-sm)] hover:bg-[var(--tone-primary-hover)]",
+        ? "tone-pressable tone-bevel-cta border-transparent bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)] shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-danger-solid-hover)] active:shadow-[var(--tone-bevel-pressed)]"
+        : "tone-pressable tone-bevel-cta border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-primary-hover)] active:bg-[var(--tone-primary-active)] active:shadow-[var(--tone-bevel-pressed)]",
     outline: isFloatingSecondary
-      ? "tone-glass-interactive border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
-      : "tone-glass-lens tone-glass-interactive text-[var(--tone-ink)]",
+      ? "tone-pressable border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+      : "tone-pressable border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
     secondary: isFloatingSecondary
-      ? "tone-glass-interactive border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
-      : "tone-glass-lens tone-glass-interactive text-[var(--tone-ink)]",
+      ? "tone-pressable border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+      : "tone-pressable border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-subtle)] active:shadow-[var(--tone-input-trough)]",
   }[variant];
 
   const sizeCls =
@@ -753,8 +777,6 @@ export function ToneStatefulButton({
     <motion.button
       type="button"
       layout
-      data-tone-glass-host=""
-      data-tone-glass-tier="lens"
       animate={status === "error" ? { x: [0, -4, 4, -3, 3, 0] } : { x: 0 }}
       transition={TONE_SPRING_SNAPPY}
       disabled={status === "loading"}
@@ -1226,7 +1248,7 @@ export function ToneSidebarNav({
                     {!collapsed && (
                       <span className="relative z-10 flex shrink-0 items-center gap-1.5">
                         {item.badge !== undefined && (
-                          <span className="tone-tabular rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
+                          <span className="tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
                             {item.badge}
                           </span>
                         )}
@@ -2367,7 +2389,7 @@ export function ToneModelSwitcher({
         >
           <span className="truncate font-medium">{activeModel?.label ?? value}</span>
           {activeModel?.badge && (
-            <span className="shrink-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
+            <span className="inline-flex shrink-0 items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
               {activeModel.badge}
             </span>
           )}
@@ -2433,7 +2455,7 @@ export function ToneModelSwitcher({
                             {item.label}
                           </span>
                           {item.badge && (
-                            <span className="shrink-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
+                            <span className="inline-flex shrink-0 items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
                               {item.badge}
                             </span>
                           )}
@@ -2822,7 +2844,12 @@ export function TonePromptComposer({
                     {att.kind === "audio" ? (
                       <Volume2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     ) : (
-                      <FileText size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                      <FileIcon
+                        fileName={att.name}
+                        autoAssign
+                        aria-hidden="true"
+                        className="h-4 w-4 shrink-0"
+                      />
                     )}
                   </span>
                 )}

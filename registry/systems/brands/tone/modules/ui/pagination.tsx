@@ -1,12 +1,15 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, MoreHorizontal } from "lucide-react";
+import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
-import { useToneLocale } from "../portal";
+import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { useReducedMotion, useToneLocale } from "../portal";
 import { ToneButton } from "./button";
+import { ToneRollingNumber } from "./rolling-number";
 import { ToneSelect } from "./select";
 
 export interface TonePaginationProps {
@@ -70,6 +73,10 @@ export function TonePagination({
   locale: localeProp,
   className = "",
 }: TonePaginationProps) {
+  const paginationId = React.useId();
+  const reduced = useReducedMotion();
+  const springTx = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
+  const [hoveredPage, setHoveredPage] = React.useState<number | null>(null);
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
   const safeCount = Math.max(1, pageCount);
@@ -108,8 +115,12 @@ export function TonePagination({
       </div>
 
       <div className="flex flex-wrap items-center gap-1">
-        <span className="tone-tabular px-1.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
-          {safePage} / {safeCount}
+        <span
+          aria-label={`${safePage} / ${safeCount}`}
+          className="tone-tabular inline-flex items-center px-1.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]"
+        >
+          <ToneRollingNumber value={safePage} decimals={0} locale={locale} />
+          <span>&nbsp;/ {safeCount}</span>
         </span>
         <ToneButton
           variant="outline"
@@ -131,39 +142,64 @@ export function TonePagination({
         </ToneButton>
 
         {showPageNumbers && (
-          <div className="mx-0.5 flex items-center gap-1">
-            {tokens.map((tok) => {
-              if (typeof tok !== "number") {
+          <LayoutGroup id={paginationId}>
+            <div
+              onMouseLeave={() => setHoveredPage(null)}
+              className="mx-0.5 inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-control-track)] p-0.5"
+            >
+              {tokens.map((tok) => {
+                if (typeof tok !== "number") {
+                  return (
+                    <span
+                      key={tok}
+                      aria-hidden="true"
+                      className="inline-flex h-[calc(var(--tone-control-h-sm)-4px)] w-7 items-center justify-center text-[var(--tone-ink-faint)] select-none"
+                    >
+                      <MoreHorizontal size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    </span>
+                  );
+                }
+                const active = tok === safePage;
+                const hovered = hoveredPage === tok && !active;
                 return (
-                  <span
+                  <button
                     key={tok}
-                    aria-hidden="true"
-                    className="inline-flex h-[var(--tone-control-h-sm)] w-7 items-center justify-center text-[var(--tone-ink-faint)] select-none"
+                    type="button"
+                    aria-current={active ? "page" : undefined}
+                    aria-label={isZh ? `第 ${tok} 页` : `Page ${tok}`}
+                    onMouseEnter={() => setHoveredPage(tok)}
+                    onClick={() => onPageChange(tok)}
+                    className={toneCn(
+                      "tone-focus tone-tabular relative inline-flex h-[calc(var(--tone-control-h-sm)-4px)] min-w-[calc(var(--tone-control-h-sm)-4px)] cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] px-2 text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                      active
+                        ? "font-semibold text-[var(--tone-ink)]"
+                        : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                    )}
                   >
-                    <MoreHorizontal size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                  </span>
+                    {hovered && (
+                      <motion.span
+                        layoutId={`${paginationId}-hover`}
+                        layoutDependency={hoveredPage}
+                        transition={springTx}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)]"
+                      />
+                    )}
+                    {active && (
+                      <motion.span
+                        layoutId={`${paginationId}-active`}
+                        layoutDependency={safePage}
+                        transition={springTx}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-control-thumb-border)] bg-[var(--tone-control-thumb)] shadow-[var(--tone-control-thumb-shadow)]"
+                      />
+                    )}
+                    <span className="relative z-10">{tok}</span>
+                  </button>
                 );
-              }
-              const active = tok === safePage;
-              return (
-                <button
-                  key={tok}
-                  type="button"
-                  aria-current={active ? "page" : undefined}
-                  aria-label={isZh ? `第 ${tok} 页` : `Page ${tok}`}
-                  onClick={() => onPageChange(tok)}
-                  className={toneCn(
-                    "tone-pressable tone-focus tone-tabular inline-flex h-[var(--tone-control-h-sm)] min-w-[var(--tone-control-h-sm)] cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border px-2 text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-micro)]",
-                    active
-                      ? "border-[var(--tone-border-hover)] bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)]"
-                      : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                  )}
-                >
-                  {tok}
-                </button>
-              );
-            })}
-          </div>
+              })}
+            </div>
+          </LayoutGroup>
         )}
 
         <ToneButton

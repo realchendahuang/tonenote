@@ -648,7 +648,7 @@ function CheckboxDemo({ locale }: { locale: Locale }) {
           label={isZh ? "全部环境权限" : "All environment scopes"}
         />
       </div>
-      <div className="mt-3 space-y-2.5 pl-5">
+      <div className="mt-3 flex flex-col items-start gap-2.5 pl-5">
         <ToneCheckbox
           checked={readLogs}
           onCheckedChange={setReadLogs}
@@ -736,28 +736,27 @@ function ButtonGroupDemo({ locale }: { locale: Locale }) {
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <ToneButtonGroup
-        attached
-        variant="tinted"
-        className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)]"
-      >
+      <ToneButtonGroup attached variant="tinted">
         <ToneButton
-          variant={view === "list" ? "soft" : "ghost"}
+          variant="ghost"
           size="sm"
+          aria-pressed={view === "list"}
           onClick={() => setView("list")}
         >
           {isZh ? "列表" : "List"}
         </ToneButton>
         <ToneButton
-          variant={view === "board" ? "soft" : "ghost"}
+          variant="ghost"
           size="sm"
+          aria-pressed={view === "board"}
           onClick={() => setView("board")}
         >
           {isZh ? "看板" : "Board"}
         </ToneButton>
         <ToneButton
-          variant={view === "timeline" ? "soft" : "ghost"}
+          variant="ghost"
           size="sm"
+          aria-pressed={view === "timeline"}
           onClick={() => setView("timeline")}
         >
           {isZh ? "时间线" : "Timeline"}
@@ -1120,7 +1119,7 @@ function PopoverDemo({ locale }: { locale: Locale }) {
               {isZh ? "重置" : "Reset"}
             </button>
           </div>
-          <div className="space-y-2.5">
+          <div className="flex flex-col items-start gap-2.5">
             <ToneCheckbox
               size="sm"
               checked={onlyProd}
@@ -1590,10 +1589,10 @@ import { ToneButtonGroup } from "@/components/ui/button-group";
 
 export function ViewToolbarDemo() {
   return (
-    <ToneButtonGroup attached variant="tinted" className="rounded-[var(--tone-radius-md)]">
-      <ToneButton variant="soft" size="sm">List</ToneButton>
-      <ToneButton variant="ghost" size="sm">Board</ToneButton>
-      <ToneButton variant="ghost" size="sm">Timeline</ToneButton>
+    <ToneButtonGroup attached variant="tinted">
+      <ToneButton variant="ghost" size="sm" aria-pressed>List</ToneButton>
+      <ToneButton variant="ghost" size="sm" aria-pressed={false}>Board</ToneButton>
+      <ToneButton variant="ghost" size="sm" aria-pressed={false}>Timeline</ToneButton>
     </ToneButtonGroup>
   );
 }`,
@@ -1732,7 +1731,7 @@ export function FilterPopoverDemo() {
       surface="solid"
       trigger={<ToneButton variant="outline">Filters</ToneButton>}
     >
-      <div className="w-56 space-y-2.5 p-1">
+      <div className="flex w-56 flex-col items-start gap-2.5 p-1">
         <ToneCheckbox size="sm" defaultChecked label="Production only" />
         <ToneCheckbox size="sm" label="Failed builds only" />
       </div>

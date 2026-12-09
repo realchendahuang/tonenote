@@ -1,3 +1,4 @@
+import { FileIcon } from "@react-symbols/icons/utils";
 import {
   ToneAppShell,
   TonePageHeader,
@@ -13,6 +14,7 @@ import {
   ToneMenubar,
   ToneNavigationMenu,
   TonePagination,
+  ToneRollingNumber,
   ToneSegmentedControl,
   ToneSidebarNav,
   ToneStepper,
@@ -24,16 +26,8 @@ import {
   type ToneTocVariant,
 } from "@registry/systems/brands/tone/primitives";
 import type { Locale } from "@tonenote/core";
-import {
-  Check,
-  ChevronDown,
-  FileCode2,
-  Folder,
-  Inbox,
-  LayoutGrid,
-  Settings,
-  Users,
-} from "lucide-react";
+import { Check, ChevronDown, Folder, Inbox, LayoutGrid, Settings, Users } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import type { ComponentDocEntry } from "./types";
 
@@ -80,30 +74,60 @@ function TabsDemo({ locale }: { locale: Locale }) {
   );
 }
 
+const SEGMENTED_RANGE_ORDER = ["day", "week", "month", "year"] as const;
+
 function SegmentedControlDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const [range, setRange] = React.useState<"day" | "week" | "month" | "year">("week");
+  const prevIdxRef = React.useRef(SEGMENTED_RANGE_ORDER.indexOf("week"));
+  const currIdx = SEGMENTED_RANGE_ORDER.indexOf(range);
+  const direction: 1 | -1 = currIdx >= prevIdxRef.current ? 1 : -1;
+
+  const handleRangeChange = (next: "day" | "week" | "month" | "year") => {
+    prevIdxRef.current = SEGMENTED_RANGE_ORDER.indexOf(range);
+    setRange(next);
+  };
+
   const metrics = {
-    day: { value: "8.4", caption: isZh ? "今日里程" : "Distance today" },
-    week: { value: "52.1", caption: isZh ? "本周里程" : "Distance this week" },
-    month: { value: "214.6", caption: isZh ? "本月里程" : "Distance this month" },
-    year: { value: "1,842", caption: isZh ? "今年累计" : "Distance this year" },
+    day: { value: 8.4, decimals: 1, caption: isZh ? "今日里程" : "Distance today" },
+    week: { value: 52.1, decimals: 1, caption: isZh ? "本周里程" : "Distance this week" },
+    month: { value: 214.6, decimals: 1, caption: isZh ? "本月里程" : "Distance this month" },
+    year: { value: 1842, decimals: 0, caption: isZh ? "今年累计" : "Distance this year" },
   }[range];
 
   return (
     <div className="flex flex-col items-center gap-6 py-4">
-      <div className="text-center">
+      <div className="flex flex-col items-center text-center">
         <div className="tone-tabular text-4xl font-bold tracking-[-0.04em] text-[var(--tone-ink)] sm:text-5xl">
-          {metrics.value}
-          <span className="ml-1.5 text-lg font-medium text-[var(--tone-ink-muted)]">km</span>
+          <ToneRollingNumber
+            value={metrics.value}
+            decimals={metrics.decimals}
+            trend={direction}
+            locale="en"
+            suffix="km"
+            suffixClassName="ml-1.5 text-lg font-medium tracking-normal text-[var(--tone-ink-muted)]"
+          />
         </div>
-        <div className="mt-1 text-xs text-[var(--tone-ink-muted)]">{metrics.caption}</div>
+        <div className="relative mt-1 h-4 overflow-hidden text-xs text-[var(--tone-ink-muted)]">
+          <AnimatePresence initial={false} mode="wait">
+            <motion.span
+              key={range}
+              initial={{ opacity: 0, x: direction * 8, filter: "blur(2px)" }}
+              animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+              exit={{ opacity: 0, x: direction * -8, filter: "blur(2px)" }}
+              transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+              className="inline-block whitespace-nowrap"
+            >
+              {metrics.caption}
+            </motion.span>
+          </AnimatePresence>
+        </div>
       </div>
 
       <ToneSegmentedControl
         rounded="pill"
         value={range}
-        onChange={setRange}
+        onChange={handleRangeChange}
         ariaLabel={isZh ? "时间跨度" : "Time range"}
         options={[
           { value: "day", label: isZh ? "日" : "Day" },
@@ -439,6 +463,8 @@ function TreeViewDemo() {
                 { id: "tokens", label: "tone-tokens.css", kind: "file" },
               ],
             },
+            { id: "pkg", label: "package.json", kind: "file" },
+            { id: "readme", label: "README.md", kind: "file" },
           ]}
         />
       </div>
@@ -629,7 +655,7 @@ function TocDemo({ locale }: { locale: Locale }) {
       </div>
 
       <div className="grid grid-cols-1 gap-4 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 sm:grid-cols-[1fr_196px]">
-        <div className="flex flex-col justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] p-4">
+        <div className="flex flex-col rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] p-4">
           <div className="space-y-1.5">
             <div className="font-mono text-[10px] text-[var(--tone-ink-faint)] uppercase">
               {isZh ? "当前锚点章节" : "Active section"}
@@ -638,9 +664,6 @@ function TocDemo({ locale }: { locale: Locale }) {
             <p className="text-xs leading-relaxed text-[var(--tone-ink-secondary)]">
               {current.summary}
             </p>
-          </div>
-          <div className="mt-4 font-mono text-[10px] text-[var(--tone-ink-faint)]">
-            {isZh ? "点击右侧目录切换激活章节" : "Click outline items to switch section"}
           </div>
         </div>
 
@@ -1183,6 +1206,14 @@ export function Example() {
         descriptionZh: "当前选中节点 ID。",
         descriptionEn: "Selected node ID.",
       },
+      {
+        name: "renderIcon",
+        type: "(node, state) => ReactNode",
+        descriptionZh:
+          "自定义节点图标渲染器；未传时文件模式自动按文件名匹配 @react-symbols/icons 图标。",
+        descriptionEn:
+          "Custom icon renderer; defaults to auto-assigned @react-symbols/icons file icons in files mode.",
+      },
     ],
     renderDemo: () => <TreeViewDemo />,
     renderThumbnail: () => (
@@ -1191,10 +1222,11 @@ export function Example() {
           <Folder className="h-3 w-3" /> src/ui
         </div>
         <div className="flex items-center gap-1.5 rounded bg-[var(--tone-bg-hover)] pl-4 font-medium text-[var(--tone-ink)]">
-          <FileCode2 className="h-3 w-3" /> button.tsx
+          <FileIcon fileName="button.tsx" autoAssign className="h-3 w-3 shrink-0" /> button.tsx
         </div>
         <div className="flex items-center gap-1.5 pl-4 text-[var(--tone-ink-faint)]">
-          <FileCode2 className="h-3 w-3" /> dialog.tsx
+          <FileIcon fileName="tone-tokens.css" autoAssign className="h-3 w-3 shrink-0" />{" "}
+          tone-tokens.css
         </div>
       </div>
     ),
@@ -1288,21 +1320,17 @@ export function Example() {
         defaultRatio={0.36}
         className="h-52 w-full rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]"
         first={
-          <div className="flex h-full flex-col justify-between p-4 text-xs">
+          <div className="flex h-full flex-col p-4 text-xs">
             <div className="font-medium text-[var(--tone-ink)]">
               {locale === "zh" ? "左侧面板" : "Left pane"}
-            </div>
-            <div className="text-[var(--tone-ink-faint)]">
-              {locale === "zh" ? "拖动中缝调整比例" : "Drag divider to resize"}
             </div>
           </div>
         }
         second={
-          <div className="flex h-full flex-col justify-between bg-[var(--tone-bg-subtle)]/40 p-4 text-xs">
+          <div className="flex h-full flex-col bg-[var(--tone-bg-subtle)]/40 p-4 text-xs">
             <div className="font-medium text-[var(--tone-ink)]">
               {locale === "zh" ? "主编辑区" : "Main canvas"}
             </div>
-            <div className="font-mono text-[11px] text-[var(--tone-ink-muted)]">min-w-0</div>
           </div>
         }
       />

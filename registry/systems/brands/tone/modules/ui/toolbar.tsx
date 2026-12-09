@@ -1,9 +1,16 @@
 "use client";
 
 import { Toolbar as BaseToolbar } from "@base-ui/react/toolbar";
+import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { ToneGlassSurfaceContext } from "../glass";
+import { ToneGlassSurfaceContext, resolveToneGlassOptics } from "../glass";
+import {
+  TONE_EASE_OUT,
+  TONE_REDUCED_TRANSITION,
+  TONE_SPRING_TACTILE,
+} from "../motion-tokens";
+import { useReducedMotion } from "../portal";
 
 export interface ToneToolbarProps {
   orientation?: "horizontal" | "vertical";
@@ -37,16 +44,30 @@ export const ToneToolbar = React.forwardRef<HTMLDivElement, ToneToolbarProps>(fu
   ref
 ) {
   const isVertical = orientation === "vertical";
-  // Optical layer removed — optical props stay on the public API but are inert.
-  void frost;
-  void glassTone;
+  const hasCustomOptics = frost !== undefined || glassTone !== "auto";
+  const toolbarOptics = React.useMemo(
+    () => (hasCustomOptics ? resolveToneGlassOptics(frost ?? 38) : null),
+    [hasCustomOptics, frost]
+  );
+  const glassStyle: React.CSSProperties | undefined = toolbarOptics
+    ? ({
+        "--tone-glass-blur-local": `${toolbarOptics.blurPx}px`,
+        "--tone-glass-saturate-local": String(toolbarOptics.saturate),
+        "--tone-glass-tint-local": `${toolbarOptics.tintPercent}%`,
+        "--tone-glass-tint-dark-local": `${toolbarOptics.darkTintPercent}%`,
+        "--tone-glass-rim-local": String(toolbarOptics.rimOpacity),
+        ...style,
+      } as React.CSSProperties)
+    : style;
 
   if (surface === "glass") {
     return (
       <div
         data-tone-glass-host=""
         data-tone-glass-surface="true"
-        style={style}
+        data-tone-glass-optics={hasCustomOptics ? "true" : undefined}
+        data-tone-glass-tone={glassTone !== "auto" ? glassTone : undefined}
+        style={glassStyle}
         className={toneCn(
           "tone-glass-floating relative inline-flex overflow-visible rounded-[var(--tone-radius-md)] border p-1",
           disabled && "opacity-50",
@@ -114,6 +135,16 @@ export const ToneToolbarButton = React.forwardRef<HTMLButtonElement, ToneToolbar
     },
     ref
   ) {
+    const reduced = useReducedMotion();
+    const [interacted, setInteracted] = React.useState(false);
+    const prevActiveRef = React.useRef(active);
+    React.useEffect(() => {
+      if (active !== prevActiveRef.current) {
+        setInteracted(true);
+        prevActiveRef.current = active;
+      }
+    }, [active]);
+
     const isSolid = appearance === "solid";
     const sizeClass =
       size === "icon"
@@ -128,19 +159,59 @@ export const ToneToolbarButton = React.forwardRef<HTMLButtonElement, ToneToolbar
         disabled={disabled}
         data-active={active ? "true" : undefined}
         className={toneCn(
-          "tone-pressable tone-focus inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] select-none",
+          "tone-pressable tone-focus relative inline-flex items-center justify-center gap-1.5 overflow-hidden rounded-[var(--tone-radius-sm)] bg-transparent font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] select-none",
           active
             ? isSolid
-              ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]"
-              : "tone-glass-pill-active text-[var(--tone-ink)]"
-            : "bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+              ? "text-[var(--tone-ink-on-primary)]"
+              : "text-[var(--tone-ink)]"
+            : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
           disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
           sizeClass,
           className
         )}
         {...rest}
       >
-        {children}
+        <AnimatePresence initial={false}>
+          {active && (
+            <motion.span
+              key="tone-toolbar-active"
+              aria-hidden="true"
+              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.84 }}
+              animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+              exit={
+                reduced
+                  ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
+                  : {
+                      opacity: 0,
+                      scale: 0.88,
+                      transition: { duration: 0.13, ease: TONE_EASE_OUT },
+                    }
+              }
+              transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_TACTILE}
+              className={toneCn(
+                "pointer-events-none absolute inset-0 rounded-[inherit]",
+                isSolid
+                  ? "bg-[var(--tone-primary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),var(--tone-shadow-xs)]"
+                  : "tone-glass-pill-active"
+              )}
+            />
+          )}
+        </AnimatePresence>
+        <motion.span
+          animate={
+            reduced || !interacted
+              ? { scale: 1 }
+              : active
+                ? { scale: [0.91, 1.05, 1] }
+                : { scale: [1.02, 0.97, 1] }
+          }
+          transition={
+            reduced ? TONE_REDUCED_TRANSITION : { duration: 0.24, ease: TONE_EASE_OUT }
+          }
+          className="relative z-10 inline-flex items-center justify-center gap-1.5"
+        >
+          {children}
+        </motion.span>
       </BaseToolbar.Button>
     );
   }

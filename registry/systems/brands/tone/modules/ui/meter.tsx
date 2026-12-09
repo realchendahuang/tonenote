@@ -3,6 +3,8 @@
 import { Meter as BaseMeter } from "@base-ui/react/meter";
 import * as React from "react";
 import { toneCn } from "../cn";
+import { useReducedMotion } from "../portal";
+import { ToneRollingNumber } from "./rolling-number";
 
 export type ToneMeterTone = "neutral" | "accent" | "success" | "warning" | "danger" | "auto";
 
@@ -53,6 +55,7 @@ export const ToneMeter = React.forwardRef<HTMLDivElement, ToneMeterProps>(functi
   },
   ref
 ) {
+  const reduced = useReducedMotion();
   const safeSpan = max > min ? max - min : 100;
   const clamped = Math.min(max, Math.max(min, value));
   const pct = Math.round(((clamped - min) / safeSpan) * 100);
@@ -116,8 +119,13 @@ export const ToneMeter = React.forwardRef<HTMLDivElement, ToneMeterProps>(functi
               <span className="tone-tabular shrink-0 font-medium text-[var(--tone-ink-muted)]">
                 {formatValue(clamped, pct)}
               </span>
-            ) : (
+            ) : format ? (
               <BaseMeter.Value className="tone-tabular shrink-0 font-medium text-[var(--tone-ink-muted)]" />
+            ) : (
+              <span className="inline-flex shrink-0 items-center font-medium text-[var(--tone-ink-muted)]">
+                <BaseMeter.Value className="sr-only" />
+                <ToneRollingNumber value={pct} suffix="%" decimals={0} />
+              </span>
             ))}
         </div>
       )}
@@ -132,7 +140,9 @@ export const ToneMeter = React.forwardRef<HTMLDivElement, ToneMeterProps>(functi
           <BaseMeter.Indicator
             style={{ backgroundColor: fillVar[resolvedTone] }}
             className={toneCn(
-              "h-full transition-[width,background-color] duration-[var(--tone-dur-panel)] ease-[var(--tone-ease-out)]",
+              "h-full",
+              !reduced &&
+                "transition-[width,background-color] duration-[var(--tone-dur-panel)] ease-[var(--tone-ease-out)]",
               segmentCount > 0 ? "rounded-[var(--tone-radius-sm)]" : "rounded-[var(--tone-radius-pill)]"
             )}
           />

@@ -1,4 +1,5 @@
 import {
+  computeApcaLc,
   computeWcagContrast,
   normalizeHexOrNull,
   parseHexColor,
@@ -15,13 +16,208 @@ import {
  * corner geometry (`sm 6px / md 10px / lg 16px / xl 22px / pill 9999px`).
  * ========================================================================== */
 
-export type ToneAccentPresetId =
-  | "cobalt"
-  | "obsidian"
-  | "terracotta"
-  | "forest"
-  | "indigo"
-  | "crimson";
+export type TonePaletteFamilyId =
+  | "radix"
+  | "apple"
+  | "tailwind"
+  | "open-color"
+  | "geist"
+  | "primer";
+
+export type ToneCanvasId = "sand" | "neutral" | "slate" | "paper";
+
+export interface ToneCanvasPolarity {
+  bg: string;
+  stage: string;
+  subtle: string;
+  surface: string;
+  border: string;
+  borderStrong: string;
+  ink: string;
+  inkSecondary: string;
+  inkMuted: string;
+  inkFaint: string;
+  primary: string;
+  primaryHover: string;
+  onPrimary: string;
+}
+
+export interface ToneCanvasPreset {
+  id: ToneCanvasId;
+  labelZh: string;
+  labelEn: string;
+  swatchLight: string;
+  swatchDark: string;
+  light: ToneCanvasPolarity;
+  dark: ToneCanvasPolarity;
+}
+
+/**
+ * 90% Architectural Neutral Grounds + Harmonized 9% Ink Ladders (4 color temperatures):
+ * Sand (warm stone, default) · Neutral (pure monochrome) · Slate (cool tech) · Paper (warm editorial)
+ */
+export const TONE_CANVAS_PRESETS: readonly ToneCanvasPreset[] = [
+  {
+    id: "sand",
+    labelZh: "暖沙",
+    labelEn: "Sand",
+    swatchLight: "#f5f4f0",
+    swatchDark: "#1a1a18",
+    light: {
+      bg: "#fdfdfc",
+      stage: "#f3f3f2",
+      subtle: "#f9f9f8",
+      surface: "#ffffff",
+      border: "#e3e3e0",
+      borderStrong: "#d8d8d3",
+      ink: "#1a1a17",
+      inkSecondary: "#3f3e3a",
+      inkMuted: "#65645f",
+      inkFaint: "#7c7b75",
+      primary: "#1a1a17",
+      primaryHover: "#2e2e2a",
+      onPrimary: "#fdfdfc",
+    },
+    dark: {
+      bg: "#111110",
+      stage: "#222220",
+      subtle: "#181817",
+      surface: "#151514",
+      border: "#2e2d2a",
+      borderStrong: "#3e3d39",
+      ink: "#f0f0ec",
+      inkSecondary: "#c8c7c1",
+      inkMuted: "#a8a69e",
+      inkFaint: "#84827a",
+      primary: "#f0f0ec",
+      primaryHover: "#ddddd8",
+      onPrimary: "#111110",
+    },
+  },
+  {
+    id: "neutral",
+    labelZh: "纯白",
+    labelEn: "Pure",
+    swatchLight: "#ffffff",
+    swatchDark: "#0a0a0a",
+    light: {
+      bg: "#ffffff",
+      stage: "#f4f4f5",
+      subtle: "#fafafa",
+      surface: "#ffffff",
+      border: "#e4e4e7",
+      borderStrong: "#d4d4d8",
+      ink: "#09090b",
+      inkSecondary: "#3f3f46",
+      inkMuted: "#52525b",
+      inkFaint: "#71717a",
+      primary: "#09090b",
+      primaryHover: "#27272a",
+      onPrimary: "#ffffff",
+    },
+    dark: {
+      bg: "#0a0a0a",
+      stage: "#1c1c1e",
+      subtle: "#141414",
+      surface: "#111111",
+      border: "#27272a",
+      borderStrong: "#3f3f46",
+      ink: "#fafafa",
+      inkSecondary: "#d4d4d8",
+      inkMuted: "#a1a1aa",
+      inkFaint: "#71717a",
+      primary: "#fafafa",
+      primaryHover: "#e4e4e7",
+      onPrimary: "#0a0a0a",
+    },
+  },
+  {
+    id: "slate",
+    labelZh: "冷石",
+    labelEn: "Slate",
+    swatchLight: "#eef2f6",
+    swatchDark: "#0f172a",
+    light: {
+      bg: "#fbfcfe",
+      stage: "#eff3f8",
+      subtle: "#f5f8fc",
+      surface: "#ffffff",
+      border: "#dde4ee",
+      borderStrong: "#cbd5e1",
+      ink: "#0f172a",
+      inkSecondary: "#334155",
+      inkMuted: "#475569",
+      inkFaint: "#64748b",
+      primary: "#0f172a",
+      primaryHover: "#1e293b",
+      onPrimary: "#fbfcfe",
+    },
+    dark: {
+      bg: "#0d1117",
+      stage: "#1c2331",
+      subtle: "#141923",
+      surface: "#111620",
+      border: "#263042",
+      borderStrong: "#364359",
+      ink: "#f1f5f9",
+      inkSecondary: "#cbd5e1",
+      inkMuted: "#94a3b8",
+      inkFaint: "#64748b",
+      primary: "#f1f5f9",
+      primaryHover: "#e2e8f0",
+      onPrimary: "#0d1117",
+    },
+  },
+  {
+    id: "paper",
+    labelZh: "宣纸",
+    labelEn: "Paper",
+    swatchLight: "#f7f1e1",
+    swatchDark: "#161412",
+    light: {
+      bg: "#fffcf0",
+      stage: "#f2f0e5",
+      subtle: "#f8f5ea",
+      surface: "#fffdf7",
+      border: "#e6e4d9",
+      borderStrong: "#dad8ce",
+      ink: "#100f0f",
+      inkSecondary: "#403e3c",
+      inkMuted: "#575653",
+      inkFaint: "#6f6e69",
+      primary: "#100f0f",
+      primaryHover: "#282726",
+      onPrimary: "#fffcf0",
+    },
+    dark: {
+      bg: "#100f0f",
+      stage: "#201e1c",
+      subtle: "#171615",
+      surface: "#141312",
+      border: "#2d2a27",
+      borderStrong: "#403c37",
+      ink: "#cecdc3",
+      inkSecondary: "#b7b5ac",
+      inkMuted: "#878580",
+      inkFaint: "#6f6e69",
+      primary: "#cecdc3",
+      primaryHover: "#b7b5ac",
+      onPrimary: "#100f0f",
+    },
+  },
+] as const;
+
+export type ToneAccentPresetId = string;
+
+export interface TonePaletteFamily {
+  id: TonePaletteFamilyId;
+  nameZh: string;
+  nameEn: string;
+  repo: string;
+  taglineZh: string;
+  taglineEn: string;
+  presets: readonly ToneAccentPreset[];
+}
 
 export interface OklchColor {
   /** Perceptual lightness in [0, 1] */
@@ -52,8 +248,9 @@ export interface ToneAccentPreset {
   labelEn: string;
   noteZh: string;
   noteEn: string;
-  /** Authoritative open-source palette provenance (Flexoki / Radix Colors). */
+  /** Authoritative open-source palette provenance (Radix / Tailwind / Geist / Primer / Open Color). */
   source: string;
+  family?: TonePaletteFamilyId;
   hex: string;
   isMono?: boolean;
   calibrated: {
@@ -63,45 +260,47 @@ export interface ToneAccentPreset {
 }
 
 /**
- * Curated accent presets grounded in Flexoki (Steph Ango's warm-paper ink palette)
- * paired with Radix Colors Sand 12-step neutrals. Every Light (600 ink) and Dark
- * (400 luminous ink) token is hand-calibrated and WCAG 2.1 AA verified.
+ * Curated accent presets grounded in Radix Colors v3 paired natively with
+ * Radix Sand 12-step neutrals:
+ * - Step 9 (solid / accent): vibrant, clean surface fill for controls & indicators (WCAG UI >= 3:1)
+ * - Step 10 (solidHover): crisp hover elevation
+ * - Step 11 (ink): high-contrast readable text & links (WCAG 2.1 AA >= 4.5:1)
  */
 export const TONE_ACCENT_PRESETS: readonly ToneAccentPreset[] = [
   {
     id: "terracotta",
     labelZh: "赤陶",
-    labelEn: "Terracotta",
-    noteZh: "Flexoki Orange",
-    noteEn: "Flexoki Orange",
-    source: "Flexoki Orange 600 / 400",
-    hex: "#bc5215",
+    labelEn: "Tomato",
+    noteZh: "Radix Tomato",
+    noteEn: "Radix Tomato",
+    source: "Radix Tomato 9 / 11",
+    hex: "#e54d2e",
     calibrated: {
       light: {
-        accent: "#bc5215",
-        solid: "#bc5215",
-        solidHover: "#a34510",
-        active: "#8c3a0d",
+        accent: "#e54d2e",
+        solid: "#e54d2e",
+        solidHover: "#dd4425",
+        active: "#d13415",
         onAccent: "#ffffff",
-        ink: "#a84610",
-        soft: "#fbf2eb",
-        border: "#edd4c2",
-        ring: "rgba(188, 82, 21, 0.28)",
-        selectionBg: "rgba(188, 82, 21, 0.16)",
-        bgSelected: "rgba(188, 82, 21, 0.09)",
+        ink: "#d13415",
+        soft: "#feebe7",
+        border: "#f9c6bc",
+        ring: "rgba(229, 77, 46, 0.28)",
+        selectionBg: "rgba(229, 77, 46, 0.16)",
+        bgSelected: "rgba(229, 77, 46, 0.09)",
       },
       dark: {
-        accent: "#da702c",
-        solid: "#da702c",
-        solidHover: "#e58242",
-        active: "#c76222",
-        onAccent: "#111110",
-        ink: "#e28244",
-        soft: "rgba(218, 112, 44, 0.15)",
-        border: "rgba(218, 112, 44, 0.34)",
-        ring: "rgba(218, 112, 44, 0.36)",
-        selectionBg: "rgba(218, 112, 44, 0.24)",
-        bgSelected: "rgba(218, 112, 44, 0.16)",
+        accent: "#e54d2e",
+        solid: "#e54d2e",
+        solidHover: "#ec6142",
+        active: "#d13415",
+        onAccent: "#ffffff",
+        ink: "#ff977d",
+        soft: "rgba(229, 77, 46, 0.16)",
+        border: "rgba(229, 77, 46, 0.36)",
+        ring: "rgba(229, 77, 46, 0.38)",
+        selectionBg: "rgba(229, 77, 46, 0.24)",
+        bgSelected: "rgba(229, 77, 46, 0.16)",
       },
     },
   },
@@ -145,75 +344,75 @@ export const TONE_ACCENT_PRESETS: readonly ToneAccentPreset[] = [
   },
   {
     id: "cobalt",
-    labelZh: "普鲁士蓝",
-    labelEn: "Prussian",
-    noteZh: "Flexoki Blue",
-    noteEn: "Flexoki Blue",
-    source: "Flexoki Blue 600 / 400",
-    hex: "#205ea6",
+    labelZh: "蔚蓝",
+    labelEn: "Blue",
+    noteZh: "Radix Blue",
+    noteEn: "Radix Blue",
+    source: "Radix Blue 9 / 11",
+    hex: "#0090ff",
     calibrated: {
       light: {
-        accent: "#205ea6",
-        solid: "#205ea6",
-        solidHover: "#1a4f8d",
-        active: "#154175",
+        accent: "#0090ff",
+        solid: "#0090ff",
+        solidHover: "#0588f0",
+        active: "#0d74ce",
         onAccent: "#ffffff",
-        ink: "#205ea6",
-        soft: "#eef4fa",
-        border: "#c8dbee",
-        ring: "rgba(32, 94, 166, 0.28)",
-        selectionBg: "rgba(32, 94, 166, 0.16)",
-        bgSelected: "rgba(32, 94, 166, 0.09)",
+        ink: "#0d74ce",
+        soft: "#e6f4fe",
+        border: "#acd8fc",
+        ring: "rgba(0, 144, 255, 0.28)",
+        selectionBg: "rgba(0, 144, 255, 0.16)",
+        bgSelected: "rgba(0, 144, 255, 0.09)",
       },
       dark: {
-        accent: "#4385be",
-        solid: "#4385be",
-        solidHover: "#5797ce",
-        active: "#3774aa",
-        onAccent: "#111110",
-        ink: "#66a0c8",
-        soft: "rgba(67, 133, 190, 0.16)",
-        border: "rgba(67, 133, 190, 0.34)",
-        ring: "rgba(67, 133, 190, 0.36)",
-        selectionBg: "rgba(67, 133, 190, 0.24)",
-        bgSelected: "rgba(67, 133, 190, 0.16)",
+        accent: "#0090ff",
+        solid: "#0090ff",
+        solidHover: "#3b9eff",
+        active: "#0588f0",
+        onAccent: "#ffffff",
+        ink: "#70b8ff",
+        soft: "rgba(0, 144, 255, 0.16)",
+        border: "rgba(0, 144, 255, 0.36)",
+        ring: "rgba(0, 144, 255, 0.38)",
+        selectionBg: "rgba(0, 144, 255, 0.24)",
+        bgSelected: "rgba(0, 144, 255, 0.16)",
       },
     },
   },
   {
     id: "forest",
     labelZh: "青松",
-    labelEn: "Cyan",
-    noteZh: "Flexoki Cyan",
-    noteEn: "Flexoki Cyan",
-    source: "Flexoki Cyan 600 / 400",
-    hex: "#24837b",
+    labelEn: "Jade",
+    noteZh: "Radix Jade",
+    noteEn: "Radix Jade",
+    source: "Radix Jade 9 / 11",
+    hex: "#29a383",
     calibrated: {
       light: {
-        accent: "#24837b",
-        solid: "#24837b",
-        solidHover: "#1d6e67",
-        active: "#175a54",
+        accent: "#29a383",
+        solid: "#29a383",
+        solidHover: "#26997b",
+        active: "#208368",
         onAccent: "#ffffff",
-        ink: "#1e766e",
-        soft: "#edf7f6",
-        border: "#c2e3df",
-        ring: "rgba(36, 131, 123, 0.28)",
-        selectionBg: "rgba(36, 131, 123, 0.16)",
-        bgSelected: "rgba(36, 131, 123, 0.09)",
+        ink: "#208368",
+        soft: "#e6f7ed",
+        border: "#b1dec8",
+        ring: "rgba(41, 163, 131, 0.28)",
+        selectionBg: "rgba(41, 163, 131, 0.16)",
+        bgSelected: "rgba(41, 163, 131, 0.09)",
       },
       dark: {
-        accent: "#3aa99f",
-        solid: "#3aa99f",
-        solidHover: "#4dbab0",
-        active: "#30948b",
-        onAccent: "#111110",
-        ink: "#5abdac",
-        soft: "rgba(58, 169, 159, 0.15)",
-        border: "rgba(58, 169, 159, 0.34)",
-        ring: "rgba(58, 169, 159, 0.36)",
-        selectionBg: "rgba(58, 169, 159, 0.24)",
-        bgSelected: "rgba(58, 169, 159, 0.16)",
+        accent: "#29a383",
+        solid: "#29a383",
+        solidHover: "#27b08b",
+        active: "#208368",
+        onAccent: "#ffffff",
+        ink: "#1fd8a4",
+        soft: "rgba(41, 163, 131, 0.16)",
+        border: "rgba(41, 163, 131, 0.36)",
+        ring: "rgba(41, 163, 131, 0.38)",
+        selectionBg: "rgba(41, 163, 131, 0.24)",
+        bgSelected: "rgba(41, 163, 131, 0.16)",
       },
     },
   },
@@ -221,98 +420,1280 @@ export const TONE_ACCENT_PRESETS: readonly ToneAccentPreset[] = [
     id: "indigo",
     labelZh: "鸢尾",
     labelEn: "Iris",
-    noteZh: "Flexoki Purple",
-    noteEn: "Flexoki Purple",
-    source: "Flexoki Purple 600 / 400",
-    hex: "#5e409d",
+    noteZh: "Radix Iris",
+    noteEn: "Radix Iris",
+    source: "Radix Iris 9 / 11",
+    hex: "#5b5bd6",
     calibrated: {
       light: {
-        accent: "#5e409d",
-        solid: "#5e409d",
-        solidHover: "#4f3487",
-        active: "#412a71",
+        accent: "#5b5bd6",
+        solid: "#5b5bd6",
+        solidHover: "#5151cd",
+        active: "#4747b8",
         onAccent: "#ffffff",
-        ink: "#5e409d",
-        soft: "#f3f0fa",
-        border: "#d8cef0",
-        ring: "rgba(94, 64, 157, 0.28)",
-        selectionBg: "rgba(94, 64, 157, 0.16)",
-        bgSelected: "rgba(94, 64, 157, 0.09)",
+        ink: "#5753c6",
+        soft: "#f0f1fe",
+        border: "#cbd1fb",
+        ring: "rgba(91, 91, 214, 0.28)",
+        selectionBg: "rgba(91, 91, 214, 0.16)",
+        bgSelected: "rgba(91, 91, 214, 0.09)",
       },
       dark: {
-        accent: "#8b7ec8",
-        solid: "#8b7ec8",
-        solidHover: "#9d91d4",
-        active: "#796bb9",
-        onAccent: "#111110",
-        ink: "#a699d6",
-        soft: "rgba(139, 126, 200, 0.16)",
-        border: "rgba(139, 126, 200, 0.34)",
-        ring: "rgba(139, 126, 200, 0.36)",
-        selectionBg: "rgba(139, 126, 200, 0.24)",
-        bgSelected: "rgba(139, 126, 200, 0.16)",
+        accent: "#5b5bd6",
+        solid: "#5b5bd6",
+        solidHover: "#6e6ade",
+        active: "#5151cd",
+        onAccent: "#ffffff",
+        ink: "#b1a9ff",
+        soft: "rgba(91, 91, 214, 0.16)",
+        border: "rgba(91, 91, 214, 0.36)",
+        ring: "rgba(91, 91, 214, 0.38)",
+        selectionBg: "rgba(91, 91, 214, 0.24)",
+        bgSelected: "rgba(91, 91, 214, 0.16)",
       },
     },
   },
   {
     id: "crimson",
     labelZh: "朱砂",
-    labelEn: "Vermilion",
-    noteZh: "Flexoki Red",
-    noteEn: "Flexoki Red",
-    source: "Flexoki Red 600 / 350",
-    hex: "#af3029",
+    labelEn: "Red",
+    noteZh: "Radix Red",
+    noteEn: "Radix Red",
+    source: "Radix Red 9 / 11",
+    hex: "#e5484d",
     calibrated: {
       light: {
-        accent: "#af3029",
-        solid: "#af3029",
-        solidHover: "#962721",
-        active: "#7f201b",
+        accent: "#e5484d",
+        solid: "#e5484d",
+        solidHover: "#dc3e42",
+        active: "#ce2c31",
         onAccent: "#ffffff",
-        ink: "#af3029",
-        soft: "#fcf0ef",
-        border: "#efcbc8",
-        ring: "rgba(175, 48, 41, 0.28)",
-        selectionBg: "rgba(175, 48, 41, 0.16)",
-        bgSelected: "rgba(175, 48, 41, 0.09)",
+        ink: "#ce2c31",
+        soft: "#feebec",
+        border: "#f9c6c6",
+        ring: "rgba(229, 72, 77, 0.28)",
+        selectionBg: "rgba(229, 72, 77, 0.16)",
+        bgSelected: "rgba(229, 72, 77, 0.09)",
       },
       dark: {
-        accent: "#dc6054",
-        solid: "#dc6054",
-        solidHover: "#e67267",
-        active: "#c84e43",
-        onAccent: "#111110",
-        ink: "#e6786e",
-        soft: "rgba(220, 96, 84, 0.16)",
-        border: "rgba(220, 96, 84, 0.34)",
-        ring: "rgba(220, 96, 84, 0.36)",
-        selectionBg: "rgba(220, 96, 84, 0.24)",
-        bgSelected: "rgba(220, 96, 84, 0.16)",
+        accent: "#e5484d",
+        solid: "#e5484d",
+        solidHover: "#ec5d5e",
+        active: "#ce2c31",
+        onAccent: "#ffffff",
+        ink: "#ff9592",
+        soft: "rgba(229, 72, 77, 0.16)",
+        border: "rgba(229, 72, 77, 0.36)",
+        ring: "rgba(229, 72, 77, 0.38)",
+        selectionBg: "rgba(229, 72, 77, 0.24)",
+        bgSelected: "rgba(229, 72, 77, 0.16)",
       },
     },
   },
 ] as const;
 
-export interface ToneThemeConfig {
-  /** Curated preset ID (`terracotta`, `obsidian`, `cobalt`, `forest`, `indigo`, `crimson`) or any `#RRGGBB` hex. */
-  accent?: string;
+interface CompactPresetSeed {
+  id: ToneAccentPresetId;
+  family: TonePaletteFamilyId;
+  zh: string;
+  en: string;
+  source: string;
+  /** Official light solid (e.g. Step 9 / 600 / 6) */
+  ls: string;
+  /** Official light hover (optional — auto-derived via OKLCH if omitted) */
+  lh?: string;
+  /** Official light ink (e.g. Step 11 / 700 / 8 — auto-guarded to >= 4.5:1 on #fdfdfc) */
+  li: string;
+  /** Official dark solid (optional — defaults to ls for Radix Step 9) */
+  ds?: string;
+  /** Official dark ink (e.g. Dark Step 11 / 400 — auto-guarded to >= 4.5:1 on #111110) */
+  di: string;
+  isMono?: boolean;
 }
+
+function createOpenSourcePreset(s: CompactPresetSeed): ToneAccentPreset {
+  const lightSolid = s.ls;
+  const darkSolid = s.ds ?? s.ls;
+
+  const lOk = hexToOklch(lightSolid);
+  const dOk = hexToOklch(darkSolid);
+
+  const lightHover =
+    s.lh ?? (s.isMono ? "#2e2d2a" : oklchToHex(Math.max(0.26, lOk.l - 0.045), lOk.c, lOk.h));
+  const lightActive = s.isMono ? "#111110" : oklchToHex(Math.max(0.22, lOk.l - 0.09), lOk.c, lOk.h);
+  const lightOnAccent = pickReadableForeground(lightSolid, "#ffffff", "#111110");
+  const lightInk = s.isMono
+    ? s.li
+    : computeWcagContrast(s.li, "#fdfdfc").passesAA
+      ? s.li
+      : ensureContrastL(hexToOklch(s.li), "#fdfdfc", "darker", 4.65);
+  const lightSoft = s.isMono ? "#f3f3f2" : oklchToHex(0.966, Math.min(0.024, lOk.c * 0.16), lOk.h);
+  const lightBorder = s.isMono
+    ? "#d8d8d3"
+    : oklchToHex(0.878, Math.min(0.068, lOk.c * 0.42), lOk.h);
+
+  const darkHover = s.isMono
+    ? "#ddddd8"
+    : oklchToHex(Math.min(0.86, dOk.l + 0.055), dOk.c * 0.94, dOk.h);
+  const darkActive = s.isMono ? "#ccccc6" : oklchToHex(Math.max(0.42, dOk.l - 0.05), dOk.c, dOk.h);
+  const darkOnAccent = pickReadableForeground(darkSolid, "#ffffff", "#111110");
+  const darkInk = s.isMono
+    ? s.di
+    : computeWcagContrast(s.di, "#111110").passesAA
+      ? s.di
+      : ensureContrastL(hexToOklch(s.di), "#111110", "lighter", 6.0);
+
+  return {
+    id: s.id,
+    family: s.family,
+    labelZh: s.zh,
+    labelEn: s.en,
+    noteZh: s.source,
+    noteEn: s.source,
+    source: s.source,
+    hex: lightSolid,
+    isMono: s.isMono,
+    calibrated: {
+      light: {
+        accent: lightSolid,
+        solid: lightSolid,
+        solidHover: lightHover,
+        active: lightActive,
+        onAccent: lightOnAccent,
+        ink: lightInk,
+        soft: lightSoft,
+        border: lightBorder,
+        ring: hexWithAlpha(lightSolid, 0.28),
+        selectionBg: hexWithAlpha(lightSolid, 0.16),
+        bgSelected: hexWithAlpha(lightSolid, 0.09),
+      },
+      dark: {
+        accent: darkSolid,
+        solid: darkSolid,
+        solidHover: darkHover,
+        active: darkActive,
+        onAccent: darkOnAccent,
+        ink: darkInk,
+        soft: hexWithAlpha(darkSolid, 0.16),
+        border: hexWithAlpha(darkSolid, 0.36),
+        ring: hexWithAlpha(darkSolid, 0.38),
+        selectionBg: hexWithAlpha(darkSolid, 0.24),
+        bgSelected: hexWithAlpha(darkSolid, 0.16),
+      },
+    },
+  };
+}
+
+/** Additional Radix Colors v3 scales complementing the 6 core presets (total 21 Radix scales). */
+const RADIX_EXTRA_PRESETS: readonly ToneAccentPreset[] = [
+  createOpenSourcePreset({
+    id: "radix-ruby",
+    family: "radix",
+    zh: "红宝石",
+    en: "Ruby",
+    source: "Radix Ruby 9 / 11",
+    ls: "#e54666",
+    lh: "#dc3b5d",
+    li: "#ca244d",
+    di: "#ff949d",
+  }),
+  createOpenSourcePreset({
+    id: "radix-crimson",
+    family: "radix",
+    zh: "绯红",
+    en: "Crimson",
+    source: "Radix Crimson 9 / 11",
+    ls: "#e93d82",
+    lh: "#df3478",
+    li: "#cb1d63",
+    di: "#ff92ad",
+  }),
+  createOpenSourcePreset({
+    id: "radix-pink",
+    family: "radix",
+    zh: "蔷薇",
+    en: "Pink",
+    source: "Radix Pink 9 / 11",
+    ls: "#d6409f",
+    lh: "#cf3897",
+    li: "#c2298a",
+    di: "#ff8dcc",
+  }),
+  createOpenSourcePreset({
+    id: "radix-plum",
+    family: "radix",
+    zh: "梅紫",
+    en: "Plum",
+    source: "Radix Plum 9 / 11",
+    ls: "#ab4aba",
+    lh: "#a144af",
+    li: "#953ea3",
+    di: "#f4a9f4",
+  }),
+  createOpenSourcePreset({
+    id: "radix-purple",
+    family: "radix",
+    zh: "紫藤",
+    en: "Purple",
+    source: "Radix Purple 9 / 11",
+    ls: "#8e4ec6",
+    lh: "#8347b9",
+    li: "#8145b5",
+    di: "#d19dff",
+  }),
+  createOpenSourcePreset({
+    id: "radix-violet",
+    family: "radix",
+    zh: "紫罗兰",
+    en: "Violet",
+    source: "Radix Violet 9 / 11",
+    ls: "#6e56cf",
+    lh: "#654dc4",
+    li: "#6550b9",
+    di: "#baa7ff",
+  }),
+  createOpenSourcePreset({
+    id: "radix-indigo",
+    family: "radix",
+    zh: "靛蓝",
+    en: "Indigo",
+    source: "Radix Indigo 9 / 11",
+    ls: "#3e63dd",
+    lh: "#3358d4",
+    li: "#3a5bc7",
+    di: "#9eb1ff",
+  }),
+  createOpenSourcePreset({
+    id: "radix-cyan",
+    family: "radix",
+    zh: "海青",
+    en: "Cyan",
+    source: "Radix Cyan 9 / 11",
+    ls: "#00a2c7",
+    lh: "#0797b9",
+    li: "#107d98",
+    di: "#4ccce6",
+  }),
+  createOpenSourcePreset({
+    id: "radix-teal",
+    family: "radix",
+    zh: "青碧",
+    en: "Teal",
+    source: "Radix Teal 9 / 11",
+    ls: "#12a594",
+    lh: "#0d9b8a",
+    li: "#008573",
+    di: "#0bd8b6",
+  }),
+  createOpenSourcePreset({
+    id: "radix-green",
+    family: "radix",
+    zh: "森绿",
+    en: "Green",
+    source: "Radix Green 9 / 11",
+    ls: "#30a46c",
+    lh: "#2b9a66",
+    li: "#218358",
+    di: "#3dd68c",
+  }),
+  createOpenSourcePreset({
+    id: "radix-grass",
+    family: "radix",
+    zh: "草绿",
+    en: "Grass",
+    source: "Radix Grass 9 / 11",
+    ls: "#46a758",
+    lh: "#3e9b4f",
+    li: "#2a7e3b",
+    di: "#71d083",
+  }),
+  createOpenSourcePreset({
+    id: "radix-orange",
+    family: "radix",
+    zh: "暖橙",
+    en: "Orange",
+    source: "Radix Orange 9 / 11",
+    ls: "#f76b15",
+    lh: "#ef5f00",
+    li: "#cc4e00",
+    di: "#ffa057",
+  }),
+  createOpenSourcePreset({
+    id: "radix-amber",
+    family: "radix",
+    zh: "琥珀",
+    en: "Amber",
+    source: "Radix Amber 9 / 11",
+    ls: "#ffc53d",
+    lh: "#ffba18",
+    li: "#ab6400",
+    di: "#ffca16",
+  }),
+  createOpenSourcePreset({
+    id: "radix-brown",
+    family: "radix",
+    zh: "焦糖",
+    en: "Brown",
+    source: "Radix Brown 9 / 11",
+    ls: "#ad7f58",
+    lh: "#a07553",
+    li: "#825c3e",
+    di: "#dbb594",
+  }),
+  createOpenSourcePreset({
+    id: "radix-bronze",
+    family: "radix",
+    zh: "古铜",
+    en: "Bronze",
+    source: "Radix Bronze 9 / 11",
+    ls: "#a18072",
+    lh: "#957468",
+    li: "#7d5e54",
+    di: "#d4b3a5",
+  }),
+];
+
+/** Radix Colors v3 in smooth spectral order (Mono → Red → Pink → Purple → Blue → Cyan/Green → Yellow/Orange → Earth). */
+const RADIX_BY_ID = new Map<string, ToneAccentPreset>(
+  [...TONE_ACCENT_PRESETS, ...RADIX_EXTRA_PRESETS].map((p) => [p.id, p])
+);
+
+const RADIX_SPECTRAL_ORDER = [
+  "obsidian",
+  "crimson",
+  "radix-ruby",
+  "radix-crimson",
+  "radix-pink",
+  "radix-plum",
+  "radix-purple",
+  "radix-violet",
+  "indigo",
+  "radix-indigo",
+  "cobalt",
+  "radix-cyan",
+  "radix-teal",
+  "forest",
+  "radix-green",
+  "radix-grass",
+  "radix-amber",
+  "radix-orange",
+  "terracotta",
+  "radix-brown",
+  "radix-bronze",
+] as const;
+
+const RADIX_FULL_PRESETS: readonly ToneAccentPreset[] = RADIX_SPECTRAL_ORDER.map((id) =>
+  RADIX_BY_ID.get(id)
+).filter((p): p is ToneAccentPreset => Boolean(p));
+
+/** Apple HIG 12 system colors calibrated for liquid glass & G² continuous corners. */
+const APPLE_HIG_PRESETS: readonly ToneAccentPreset[] = [
+  createOpenSourcePreset({
+    id: "apple-graphite",
+    family: "apple",
+    zh: "石墨",
+    en: "Graphite",
+    source: "Apple HIG Graphite",
+    ls: "#1d1d1f",
+    lh: "#333336",
+    li: "#1d1d1f",
+    ds: "#f5f5f7",
+    di: "#f5f5f7",
+    isMono: true,
+  }),
+  createOpenSourcePreset({
+    id: "apple-red",
+    family: "apple",
+    zh: "苹果红",
+    en: "Red",
+    source: "Apple HIG System Red",
+    ls: "#ff3b30",
+    lh: "#e02f25",
+    li: "#d70015",
+    ds: "#ff453a",
+    di: "#ff6961",
+  }),
+  createOpenSourcePreset({
+    id: "apple-pink",
+    family: "apple",
+    zh: "粉红",
+    en: "Pink",
+    source: "Apple HIG System Pink",
+    ls: "#ff2d55",
+    lh: "#e02046",
+    li: "#d30f45",
+    ds: "#ff375f",
+    di: "#ff6482",
+  }),
+  createOpenSourcePreset({
+    id: "apple-purple",
+    family: "apple",
+    zh: "系统紫",
+    en: "Purple",
+    source: "Apple HIG System Purple",
+    ls: "#af52de",
+    lh: "#9b3ec9",
+    li: "#8944ab",
+    ds: "#bf5af2",
+    di: "#da8fff",
+  }),
+  createOpenSourcePreset({
+    id: "apple-indigo",
+    family: "apple",
+    zh: "系统靛",
+    en: "Indigo",
+    source: "Apple HIG System Indigo",
+    ls: "#5856d6",
+    lh: "#4846c4",
+    li: "#3634a3",
+    ds: "#5e5ce6",
+    di: "#7d7aff",
+  }),
+  createOpenSourcePreset({
+    id: "apple-blue",
+    family: "apple",
+    zh: "系统蓝",
+    en: "Blue",
+    source: "Apple HIG System Blue",
+    ls: "#007aff",
+    lh: "#0066d6",
+    li: "#0040dd",
+    ds: "#0a84ff",
+    di: "#409cff",
+  }),
+  createOpenSourcePreset({
+    id: "apple-cyan",
+    family: "apple",
+    zh: "晴蓝",
+    en: "Cyan",
+    source: "Apple HIG System Cyan",
+    ls: "#32ade6",
+    lh: "#2099d1",
+    li: "#0071a4",
+    ds: "#64d2ff",
+    di: "#70d7ff",
+  }),
+  createOpenSourcePreset({
+    id: "apple-teal",
+    family: "apple",
+    zh: "海蓝",
+    en: "Teal",
+    source: "Apple HIG System Teal",
+    ls: "#30b0c7",
+    lh: "#219ab0",
+    li: "#008299",
+    ds: "#40c8e0",
+    di: "#5de6ff",
+  }),
+  createOpenSourcePreset({
+    id: "apple-mint",
+    family: "apple",
+    zh: "薄荷",
+    en: "Mint",
+    source: "Apple HIG System Mint",
+    ls: "#00c7be",
+    lh: "#00b0a8",
+    li: "#0c817b",
+    ds: "#63e6e2",
+    di: "#66d4cf",
+  }),
+  createOpenSourcePreset({
+    id: "apple-green",
+    family: "apple",
+    zh: "系统绿",
+    en: "Green",
+    source: "Apple HIG System Green",
+    ls: "#34c759",
+    lh: "#28b04a",
+    li: "#248a3d",
+    ds: "#30d158",
+    di: "#32d74b",
+  }),
+  createOpenSourcePreset({
+    id: "apple-yellow",
+    family: "apple",
+    zh: "系统黄",
+    en: "Yellow",
+    source: "Apple HIG System Yellow",
+    ls: "#ffcc00",
+    lh: "#e6b800",
+    li: "#b25000",
+    ds: "#ffd60a",
+    di: "#ffd426",
+  }),
+  createOpenSourcePreset({
+    id: "apple-orange",
+    family: "apple",
+    zh: "系统橙",
+    en: "Orange",
+    source: "Apple HIG System Orange",
+    ls: "#ff9500",
+    lh: "#e58400",
+    li: "#c93400",
+    ds: "#ff9f0a",
+    di: "#ffb340",
+  }),
+];
+
+/** Complete 17 chromatic Tailwind CSS v4 OKLCH palettes (600 solid / 700 ink; dark 500 / 400). */
+const TAILWIND_PRESETS: readonly ToneAccentPreset[] = [
+  createOpenSourcePreset({
+    id: "tw-red",
+    family: "tailwind",
+    zh: "正红",
+    en: "Red",
+    source: "Tailwind v4 red-600 / 700",
+    ls: "#dc2626",
+    lh: "#b91c1c",
+    li: "#b91c1c",
+    ds: "#ef4444",
+    di: "#f87171",
+  }),
+  createOpenSourcePreset({
+    id: "tw-orange",
+    family: "tailwind",
+    zh: "炽橙",
+    en: "Orange",
+    source: "Tailwind v4 orange-600 / 700",
+    ls: "#ea580c",
+    lh: "#c2410c",
+    li: "#c2410c",
+    ds: "#f97316",
+    di: "#fb923c",
+  }),
+  createOpenSourcePreset({
+    id: "tw-amber",
+    family: "tailwind",
+    zh: "琥珀",
+    en: "Amber",
+    source: "Tailwind v4 amber-600 / 700",
+    ls: "#d97706",
+    lh: "#b45309",
+    li: "#b45309",
+    ds: "#f59e0b",
+    di: "#fbbf24",
+  }),
+  createOpenSourcePreset({
+    id: "tw-yellow",
+    family: "tailwind",
+    zh: "明黄",
+    en: "Yellow",
+    source: "Tailwind v4 yellow-500 / 700",
+    ls: "#eab308",
+    lh: "#ca8a04",
+    li: "#a16207",
+    ds: "#facc15",
+    di: "#fde047",
+  }),
+  createOpenSourcePreset({
+    id: "tw-lime",
+    family: "tailwind",
+    zh: "青柠",
+    en: "Lime",
+    source: "Tailwind v4 lime-600 / 700",
+    ls: "#65a30d",
+    lh: "#4d7c0f",
+    li: "#4d7c0f",
+    ds: "#84cc16",
+    di: "#a3e635",
+  }),
+  createOpenSourcePreset({
+    id: "tw-green",
+    family: "tailwind",
+    zh: "翠绿",
+    en: "Green",
+    source: "Tailwind v4 green-600 / 700",
+    ls: "#16a34a",
+    lh: "#15803d",
+    li: "#15803d",
+    ds: "#22c55e",
+    di: "#4ade80",
+  }),
+  createOpenSourcePreset({
+    id: "tw-emerald",
+    family: "tailwind",
+    zh: "祖母绿",
+    en: "Emerald",
+    source: "Tailwind v4 emerald-600 / 700",
+    ls: "#059669",
+    lh: "#047857",
+    li: "#047857",
+    ds: "#10b981",
+    di: "#34d399",
+  }),
+  createOpenSourcePreset({
+    id: "tw-teal",
+    family: "tailwind",
+    zh: "水鸭青",
+    en: "Teal",
+    source: "Tailwind v4 teal-600 / 700",
+    ls: "#0d9488",
+    lh: "#0f766e",
+    li: "#0f766e",
+    ds: "#14b8a6",
+    di: "#2dd4bf",
+  }),
+  createOpenSourcePreset({
+    id: "tw-cyan",
+    family: "tailwind",
+    zh: "青空",
+    en: "Cyan",
+    source: "Tailwind v4 cyan-600 / 700",
+    ls: "#0891b2",
+    lh: "#0e7490",
+    li: "#0e7490",
+    ds: "#06b6d4",
+    di: "#22d3ee",
+  }),
+  createOpenSourcePreset({
+    id: "tw-sky",
+    family: "tailwind",
+    zh: "天蓝",
+    en: "Sky",
+    source: "Tailwind v4 sky-600 / 700",
+    ls: "#0284c7",
+    lh: "#0369a1",
+    li: "#0369a1",
+    ds: "#0ea5e9",
+    di: "#38bdf8",
+  }),
+  createOpenSourcePreset({
+    id: "tw-blue",
+    family: "tailwind",
+    zh: "钴蓝",
+    en: "Blue",
+    source: "Tailwind v4 blue-600 / 700",
+    ls: "#2563eb",
+    lh: "#1d4ed8",
+    li: "#1d4ed8",
+    ds: "#3b82f6",
+    di: "#60a5fa",
+  }),
+  createOpenSourcePreset({
+    id: "tw-indigo",
+    family: "tailwind",
+    zh: "靛蓝",
+    en: "Indigo",
+    source: "Tailwind v4 indigo-600 / 700",
+    ls: "#4f46e5",
+    lh: "#4338ca",
+    li: "#4338ca",
+    ds: "#6366f1",
+    di: "#818cf8",
+  }),
+  createOpenSourcePreset({
+    id: "tw-violet",
+    family: "tailwind",
+    zh: "紫罗兰",
+    en: "Violet",
+    source: "Tailwind v4 violet-600 / 700",
+    ls: "#7c3aed",
+    lh: "#6d28d9",
+    li: "#6d28d9",
+    ds: "#8b5cf6",
+    di: "#a78bfa",
+  }),
+  createOpenSourcePreset({
+    id: "tw-purple",
+    family: "tailwind",
+    zh: "绛紫",
+    en: "Purple",
+    source: "Tailwind v4 purple-600 / 700",
+    ls: "#9333ea",
+    lh: "#7e22ce",
+    li: "#7e22ce",
+    ds: "#a855f7",
+    di: "#c084fc",
+  }),
+  createOpenSourcePreset({
+    id: "tw-fuchsia",
+    family: "tailwind",
+    zh: "品红",
+    en: "Fuchsia",
+    source: "Tailwind v4 fuchsia-600 / 700",
+    ls: "#c026d3",
+    lh: "#a21caf",
+    li: "#a21caf",
+    ds: "#d946ef",
+    di: "#e879f9",
+  }),
+  createOpenSourcePreset({
+    id: "tw-pink",
+    family: "tailwind",
+    zh: "桃粉",
+    en: "Pink",
+    source: "Tailwind v4 pink-600 / 700",
+    ls: "#db2777",
+    lh: "#be185d",
+    li: "#be185d",
+    ds: "#ec4899",
+    di: "#f472b6",
+  }),
+  createOpenSourcePreset({
+    id: "tw-rose",
+    family: "tailwind",
+    zh: "玫瑰",
+    en: "Rose",
+    source: "Tailwind v4 rose-600 / 700",
+    ls: "#e11d48",
+    lh: "#be123c",
+    li: "#be123c",
+    ds: "#f43f5e",
+    di: "#fb7185",
+  }),
+];
+
+/** Complete 13 Open Color (yeun/open-color) palettes. */
+const OPEN_COLOR_PRESETS: readonly ToneAccentPreset[] = [
+  createOpenSourcePreset({
+    id: "oc-dark",
+    family: "open-color",
+    zh: "炭黑",
+    en: "Dark",
+    source: "Open Color dark-8",
+    ls: "#212529",
+    lh: "#343a40",
+    li: "#212529",
+    ds: "#f1f3f5",
+    di: "#f1f3f5",
+    isMono: true,
+  }),
+  createOpenSourcePreset({
+    id: "oc-red",
+    family: "open-color",
+    zh: "丹红",
+    en: "Red",
+    source: "Open Color red-6 / 8",
+    ls: "#fa5252",
+    lh: "#f03e3e",
+    li: "#e03131",
+    ds: "#ff6b6b",
+    di: "#ffa8a8",
+  }),
+  createOpenSourcePreset({
+    id: "oc-pink",
+    family: "open-color",
+    zh: "樱花粉",
+    en: "Pink",
+    source: "Open Color pink-6 / 8",
+    ls: "#e64980",
+    lh: "#d6336c",
+    li: "#c2255c",
+    ds: "#f06595",
+    di: "#faa2c1",
+  }),
+  createOpenSourcePreset({
+    id: "oc-grape",
+    family: "open-color",
+    zh: "葡萄紫",
+    en: "Grape",
+    source: "Open Color grape-6 / 8",
+    ls: "#be4bdb",
+    lh: "#ae3ec9",
+    li: "#9c36b5",
+    ds: "#cc5de8",
+    di: "#e599f7",
+  }),
+  createOpenSourcePreset({
+    id: "oc-violet",
+    family: "open-color",
+    zh: "堇紫",
+    en: "Violet",
+    source: "Open Color violet-6 / 8",
+    ls: "#7950f2",
+    lh: "#7048e8",
+    li: "#6741d9",
+    ds: "#845ef7",
+    di: "#b197fc",
+  }),
+  createOpenSourcePreset({
+    id: "oc-indigo",
+    family: "open-color",
+    zh: "矢车菊",
+    en: "Indigo",
+    source: "Open Color indigo-6 / 8",
+    ls: "#4c6ef5",
+    lh: "#4263eb",
+    li: "#3b5bdb",
+    ds: "#5c7cfa",
+    di: "#91a7ff",
+  }),
+  createOpenSourcePreset({
+    id: "oc-blue",
+    family: "open-color",
+    zh: "晴空蓝",
+    en: "Blue",
+    source: "Open Color blue-6 / 8",
+    ls: "#228be6",
+    lh: "#1c7ed6",
+    li: "#1971c2",
+    ds: "#339af0",
+    di: "#74c0fc",
+  }),
+  createOpenSourcePreset({
+    id: "oc-cyan",
+    family: "open-color",
+    zh: "湖蓝",
+    en: "Cyan",
+    source: "Open Color cyan-6 / 9",
+    ls: "#15aabf",
+    lh: "#1098ad",
+    li: "#0b7285",
+    ds: "#22b8cf",
+    di: "#66d9e8",
+  }),
+  createOpenSourcePreset({
+    id: "oc-teal",
+    family: "open-color",
+    zh: "薄荷青",
+    en: "Teal",
+    source: "Open Color teal-6 / 9",
+    ls: "#12b886",
+    lh: "#0ca678",
+    li: "#087f5b",
+    ds: "#20c997",
+    di: "#63e6be",
+  }),
+  createOpenSourcePreset({
+    id: "oc-green",
+    family: "open-color",
+    zh: "嫩绿",
+    en: "Green",
+    source: "Open Color green-6 / 9",
+    ls: "#40c057",
+    lh: "#37b24d",
+    li: "#2b8a3e",
+    ds: "#51cf66",
+    di: "#8ce99a",
+  }),
+  createOpenSourcePreset({
+    id: "oc-lime",
+    family: "open-color",
+    zh: "青苹",
+    en: "Lime",
+    source: "Open Color lime-6 / 9",
+    ls: "#82c91e",
+    lh: "#74b816",
+    li: "#5c940d",
+    ds: "#94d82d",
+    di: "#c0eb75",
+  }),
+  createOpenSourcePreset({
+    id: "oc-yellow",
+    family: "open-color",
+    zh: "鹅黄",
+    en: "Yellow",
+    source: "Open Color yellow-6 / 9",
+    ls: "#fab005",
+    lh: "#f59f00",
+    li: "#e67700",
+    ds: "#fcc419",
+    di: "#ffe066",
+  }),
+  createOpenSourcePreset({
+    id: "oc-orange",
+    family: "open-color",
+    zh: "柑橘橙",
+    en: "Orange",
+    source: "Open Color orange-6 / 9",
+    ls: "#fd7e14",
+    lh: "#f76707",
+    li: "#c9400b",
+    ds: "#ff922b",
+    di: "#ffc078",
+  }),
+];
+
+/** Complete 10 Vercel Geist Design System color scales. */
+const GEIST_PRESETS: readonly ToneAccentPreset[] = [
+  createOpenSourcePreset({
+    id: "geist-mono",
+    family: "geist",
+    zh: "极简黑",
+    en: "Mono",
+    source: "Geist Gray 1000",
+    ls: "#171717",
+    lh: "#2e2e2e",
+    li: "#171717",
+    ds: "#ededed",
+    di: "#ededed",
+    isMono: true,
+  }),
+  createOpenSourcePreset({
+    id: "geist-blue",
+    family: "geist",
+    zh: "极客蓝",
+    en: "Blue",
+    source: "Geist Blue 700 / 800",
+    ls: "#0070f3",
+    lh: "#0060df",
+    li: "#0060df",
+    ds: "#3291ff",
+    di: "#52a8ff",
+  }),
+  createOpenSourcePreset({
+    id: "geist-cyan",
+    family: "geist",
+    zh: "电光青",
+    en: "Cyan",
+    source: "Geist Cyan 700 / 800",
+    ls: "#00a6d6",
+    lh: "#008fb8",
+    li: "#007399",
+    ds: "#50e3c2",
+    di: "#79ffe1",
+  }),
+  createOpenSourcePreset({
+    id: "geist-teal",
+    family: "geist",
+    zh: "青碧",
+    en: "Teal",
+    source: "Geist Teal 700 / 800",
+    ls: "#067a6e",
+    lh: "#05635a",
+    li: "#067a6e",
+    ds: "#0ac5b3",
+    di: "#2dd4bf",
+  }),
+  createOpenSourcePreset({
+    id: "geist-green",
+    family: "geist",
+    zh: "通行绿",
+    en: "Green",
+    source: "Geist Green 700 / 800",
+    ls: "#299764",
+    lh: "#238054",
+    li: "#1d7a4e",
+    ds: "#46a758",
+    di: "#62c073",
+  }),
+  createOpenSourcePreset({
+    id: "geist-amber",
+    family: "geist",
+    zh: "琥珀",
+    en: "Amber",
+    source: "Geist Amber 700 / 800",
+    ls: "#a35200",
+    lh: "#8a4400",
+    li: "#a35200",
+    ds: "#f5a623",
+    di: "#ffb224",
+  }),
+  createOpenSourcePreset({
+    id: "geist-red",
+    family: "geist",
+    zh: "警报红",
+    en: "Red",
+    source: "Geist Red 700 / 800",
+    ls: "#e5484d",
+    lh: "#cb2a2f",
+    li: "#cb2a2f",
+    ds: "#f75f5f",
+    di: "#ff6166",
+  }),
+  createOpenSourcePreset({
+    id: "geist-pink",
+    family: "geist",
+    zh: "洋红",
+    en: "Pink",
+    source: "Geist Pink 700 / 800",
+    ls: "#eb367f",
+    lh: "#d6256d",
+    li: "#c01b60",
+    ds: "#f75f9f",
+    di: "#ff7eb3",
+  }),
+  createOpenSourcePreset({
+    id: "geist-purple",
+    family: "geist",
+    zh: "霓虹紫",
+    en: "Purple",
+    source: "Geist Purple 700 / 800",
+    ls: "#7928ca",
+    lh: "#6b21b6",
+    li: "#6b21b6",
+    ds: "#8e4ec6",
+    di: "#bf7af0",
+  }),
+  createOpenSourcePreset({
+    id: "geist-violet",
+    family: "geist",
+    zh: "星紫",
+    en: "Violet",
+    source: "Geist Violet 700 / 800",
+    ls: "#6e56cf",
+    lh: "#5b42c2",
+    li: "#5b42c2",
+    ds: "#8b72f2",
+    di: "#b1a2ff",
+  }),
+];
+
+/** Complete 9 GitHub Primer semantic color scales. */
+const PRIMER_PRESETS: readonly ToneAccentPreset[] = [
+  createOpenSourcePreset({
+    id: "primer-neutral",
+    family: "primer",
+    zh: "墨黑",
+    en: "Neutral",
+    source: "Primer gray-9",
+    ls: "#1f2328",
+    lh: "#32383f",
+    li: "#1f2328",
+    ds: "#f0f6fc",
+    di: "#f0f6fc",
+    isMono: true,
+  }),
+  createOpenSourcePreset({
+    id: "primer-blue",
+    family: "primer",
+    zh: "深海蓝",
+    en: "Blue",
+    source: "Primer blue-5 / dark blue-4",
+    ls: "#0969da",
+    lh: "#0858b9",
+    li: "#0969da",
+    ds: "#2f81f7",
+    di: "#58a6ff",
+  }),
+  createOpenSourcePreset({
+    id: "primer-green",
+    family: "primer",
+    zh: "合并绿",
+    en: "Green",
+    source: "Primer green-5 / dark green-4",
+    ls: "#1a7f37",
+    lh: "#15692d",
+    li: "#1a7f37",
+    ds: "#2ea043",
+    di: "#3fb950",
+  }),
+  createOpenSourcePreset({
+    id: "primer-yellow",
+    family: "primer",
+    zh: "警示黄",
+    en: "Yellow",
+    source: "Primer yellow-5 / dark yellow-4",
+    ls: "#9a6700",
+    lh: "#7d4e00",
+    li: "#9a6700",
+    ds: "#d29922",
+    di: "#e3b341",
+  }),
+  createOpenSourcePreset({
+    id: "primer-orange",
+    family: "primer",
+    zh: "铜橙",
+    en: "Orange",
+    source: "Primer orange-5 / dark orange-4",
+    ls: "#bc4c00",
+    lh: "#9e3f00",
+    li: "#bc4c00",
+    ds: "#db6d28",
+    di: "#f0883e",
+  }),
+  createOpenSourcePreset({
+    id: "primer-coral",
+    family: "primer",
+    zh: "珊瑚红",
+    en: "Coral",
+    source: "Primer coral-5 / dark coral-4",
+    ls: "#c4432b",
+    lh: "#a63520",
+    li: "#c4432b",
+    ds: "#ec6547",
+    di: "#f78166",
+  }),
+  createOpenSourcePreset({
+    id: "primer-red",
+    family: "primer",
+    zh: "错误红",
+    en: "Red",
+    source: "Primer red-5 / dark red-4",
+    ls: "#cf222e",
+    lh: "#b51c27",
+    li: "#cf222e",
+    ds: "#da3633",
+    di: "#f85149",
+  }),
+  createOpenSourcePreset({
+    id: "primer-pink",
+    family: "primer",
+    zh: "赞助粉",
+    en: "Pink",
+    source: "Primer pink-5 / dark pink-4",
+    ls: "#bf3989",
+    lh: "#a42e74",
+    li: "#bf3989",
+    ds: "#db61a2",
+    di: "#f778ba",
+  }),
+  createOpenSourcePreset({
+    id: "primer-purple",
+    family: "primer",
+    zh: "星云紫",
+    en: "Purple",
+    source: "Primer purple-5 / dark purple-4",
+    ls: "#8250df",
+    lh: "#703fd0",
+    li: "#8250df",
+    ds: "#8957e5",
+    di: "#a371f7",
+  }),
+];
+
+/**
+ * Six complete open-source / platform color systems (82 calibrated presets total):
+ * Radix v3 (21) · Apple HIG (12) · Tailwind v4 (17) · Open Color (13) · Vercel Geist (10) · GitHub Primer (9)
+ */
+export const TONE_PALETTE_FAMILIES: readonly TonePaletteFamily[] = [
+  {
+    id: "radix",
+    nameZh: "Radix v3",
+    nameEn: "Radix v3",
+    repo: "radix-ui/colors",
+    taglineZh: "现代通透 · 与 Sand 中性灰 100% 原生配套（21 色全量）",
+    taglineEn: "Clean & native to Radix Sand (full 21 scales)",
+    presets: RADIX_FULL_PRESETS,
+  },
+  {
+    id: "apple",
+    nameZh: "Apple HIG",
+    nameEn: "Apple HIG",
+    repo: "apple/hig-colors",
+    taglineZh: "iOS / macOS 液态玻璃原生系统色（12 色全量）",
+    taglineEn: "iOS & macOS native glass system colors (full 12 scales)",
+    presets: APPLE_HIG_PRESETS,
+  },
+  {
+    id: "tailwind",
+    nameZh: "Tailwind v4",
+    nameEn: "Tailwind v4",
+    repo: "tailwindlabs/tailwindcss",
+    taglineZh: "OKLCH 全量重校 · 清爽现代、高辨识度（17 色全量）",
+    taglineEn: "OKLCH-calibrated · crisp modern vibrancy (full 17 scales)",
+    presets: TAILWIND_PRESETS,
+  },
+  {
+    id: "open-color",
+    nameZh: "Open Color",
+    nameEn: "Open Color",
+    repo: "yeun/open-color",
+    taglineZh: "温和明亮 · 经典手调 UI 色板（13 色全量）",
+    taglineEn: "Soft, bright hand-tuned UI palette (full 13 scales)",
+    presets: OPEN_COLOR_PRESETS,
+  },
+  {
+    id: "geist",
+    nameZh: "Vercel Geist",
+    nameEn: "Vercel Geist",
+    repo: "vercel/geist",
+    taglineZh: "极简黑白 + 锋利单色点睛（10 色全量）",
+    taglineEn: "Monochrome minimalism with razor-sharp accents (full 10 scales)",
+    presets: GEIST_PRESETS,
+  },
+  {
+    id: "primer",
+    nameZh: "GitHub Primer",
+    nameEn: "GitHub Primer",
+    repo: "primer/primitives",
+    taglineZh: "理性克制 · 开发者工具标准语义色（9 色全量）",
+    taglineEn: "Disciplined engineering clarity for developer tools (full 9 scales)",
+    presets: PRIMER_PRESETS,
+  },
+] as const;
+
+export const TONE_ALL_ACCENT_PRESETS: readonly ToneAccentPreset[] = TONE_PALETTE_FAMILIES.flatMap(
+  (family) => family.presets
+);
+
+export function findPaletteFamilyForPreset(
+  presetId: ToneAccentPresetId | null
+): TonePaletteFamilyId {
+  if (!presetId) return "radix";
+  for (const family of TONE_PALETTE_FAMILIES) {
+    if (family.presets.some((p) => p.id === presetId)) {
+      return family.id;
+    }
+  }
+  return "radix";
+}
+
+export interface ToneThemeConfig {
+  /** Curated preset ID or any `#RRGGBB` hex. */
+  accent?: string;
+  /** 90% Neutral ground temperature (`sand` | `neutral` | `slate` | `paper`). */
+  canvas?: ToneCanvasId;
+}
+
+export type ToneSemanticCollision = "danger" | "success" | "warning" | null;
 
 export interface DerivedToneTheme {
   accentInput: string;
   accentHex: string;
+  canvasId: ToneCanvasId;
+  familyId: TonePaletteFamilyId;
   presetId: ToneAccentPresetId | null;
   isMono: boolean;
   oklch: OklchColor;
   lightVars: Record<string, string>;
   darkVars: Record<string, string>;
   css: string;
+  semanticCollision: ToneSemanticCollision;
   wcag: {
     lightSolid: WcagContrastAudit;
     lightInk: WcagContrastAudit;
     darkSolid: WcagContrastAudit;
     darkInk: WcagContrastAudit;
   };
+  apca: {
+    lightSolidLc: number;
+    lightInkLc: number;
+    darkSolidLc: number;
+    darkInkLc: number;
+  };
+}
+
+/** Family-harmonized semantic status colors so Success / Warning / Danger / Info / AI match the chosen color system. */
+const FAMILY_SEMANTIC_STATUS: Record<
+  TonePaletteFamilyId,
+  {
+    light: { success: string; warning: string; danger: string; info: string; ai: string };
+    dark: { success: string; warning: string; danger: string; info: string; ai: string };
+  }
+> = {
+  radix: {
+    light: { success: "#29a383", warning: "#ffc53d", danger: "#e5484d", info: "#0090ff", ai: "#5b5bd6" },
+    dark: { success: "#29a383", warning: "#ffc53d", danger: "#e5484d", info: "#0090ff", ai: "#5b5bd6" },
+  },
+  apple: {
+    light: { success: "#34c759", warning: "#ff9500", danger: "#ff3b30", info: "#007aff", ai: "#af52de" },
+    dark: { success: "#30d158", warning: "#ff9f0a", danger: "#ff453a", info: "#0a84ff", ai: "#bf5af2" },
+  },
+  tailwind: {
+    light: { success: "#059669", warning: "#d97706", danger: "#dc2626", info: "#2563eb", ai: "#7c3aed" },
+    dark: { success: "#10b981", warning: "#f59e0b", danger: "#ef4444", info: "#3b82f6", ai: "#8b5cf6" },
+  },
+  "open-color": {
+    light: { success: "#12b886", warning: "#fab005", danger: "#fa5252", info: "#228be6", ai: "#7950f2" },
+    dark: { success: "#20c997", warning: "#fcc419", danger: "#ff6b6b", info: "#339af0", ai: "#845ef7" },
+  },
+  geist: {
+    light: { success: "#299764", warning: "#a35200", danger: "#e5484d", info: "#0070f3", ai: "#7928ca" },
+    dark: { success: "#46a758", warning: "#f5a623", danger: "#f75f5f", info: "#3291ff", ai: "#8e4ec6" },
+  },
+  primer: {
+    light: { success: "#1a7f37", warning: "#9a6700", danger: "#cf222e", info: "#0969da", ai: "#8250df" },
+    dark: { success: "#2ea043", warning: "#d29922", danger: "#da3633", info: "#2f81f7", ai: "#8957e5" },
+  },
+};
+
+function detectSemanticCollision(oklch: OklchColor, isMono: boolean): ToneSemanticCollision {
+  if (isMono || oklch.c < 0.085) return null;
+  if (oklch.h <= 32 || oklch.h >= 344) return "danger";
+  if (oklch.h >= 134 && oklch.h <= 172) return "success";
+  if (oklch.h >= 72 && oklch.h <= 102) return "warning";
+  return null;
 }
 
 /* ---------- sRGB <-> OKLab <-> OKLCH Exact Conversions ---------- */
@@ -468,7 +1849,7 @@ export function resolveAccentInput(raw?: string): {
   isMono: boolean;
 } {
   const cleaned = (raw ?? "terracotta").trim().toLowerCase();
-  const preset = TONE_ACCENT_PRESETS.find((p) => p.id === cleaned);
+  const preset = TONE_ALL_ACCENT_PRESETS.find((p) => p.id === cleaned);
   if (preset) {
     return { presetId: preset.id, preset, hex: preset.hex, isMono: Boolean(preset.isMono) };
   }
@@ -492,19 +1873,21 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
   const baseOklch = hexToOklch(resolvedAccent.hex);
   const isMono = resolvedAccent.isMono;
 
-  // Fixed authentic Radix Colors Sand neutral ground (Light / Dark)
-  const lightBg = "#fdfdfc";
-  const lightStage = "#f3f3f2";
-  const lightSubtle = "#f9f9f8";
-  const lightSurface = "#ffffff";
+  const canvasPreset =
+    TONE_CANVAS_PRESETS.find((c) => c.id === config.canvas) ?? TONE_CANVAS_PRESETS[0];
 
-  const darkBg = "#111110";
-  const darkStage = "#222220";
-  const darkSubtle = "#181817";
-  const darkSurface = "#151514";
+  const lightBg = canvasPreset.light.bg;
+  const lightStage = canvasPreset.light.stage;
+  const lightSubtle = canvasPreset.light.subtle;
+  const lightSurface = canvasPreset.light.surface;
+
+  const darkBg = canvasPreset.dark.bg;
+  const darkStage = canvasPreset.dark.stage;
+  const darkSubtle = canvasPreset.dark.subtle;
+  const darkSurface = canvasPreset.dark.surface;
 
   // Light & Dark accent derivation:
-  // 1) Curated presets use exact hand-calibrated Flexoki / Radix Sand scales (never naive L shifts).
+  // 1) Curated presets use exact Radix Colors v3 Step 9 (solid) + Step 11 (ink) pairs on Radix Sand.
   // 2) Arbitrary custom HEX inputs use chroma-restrained OKLCH derivation with WCAG 2.1 AA guarantees.
   let lightAccent: string;
   let lightSolid: string;
@@ -623,6 +2006,10 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     darkBgSelected = hexWithAlpha(darkAccent, 0.16);
   }
 
+  const familyId = findPaletteFamilyForPreset(resolvedAccent.presetId);
+  const semantic = FAMILY_SEMANTIC_STATUS[familyId];
+  const semanticCollision = detectSemanticCollision(baseOklch, isMono);
+
   const lightVars: Record<string, string> = {
     "--tone-bg": lightBg,
     "--tone-canvas-base": lightBg,
@@ -633,6 +2020,15 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     "--tone-bg-surface": lightSurface,
     "--tone-bg-card": lightSurface,
     "--tone-bg-elevated": lightSurface,
+    "--tone-border": canvasPreset.light.border,
+    "--tone-border-strong": canvasPreset.light.borderStrong,
+    "--tone-ink": canvasPreset.light.ink,
+    "--tone-ink-secondary": canvasPreset.light.inkSecondary,
+    "--tone-ink-muted": canvasPreset.light.inkMuted,
+    "--tone-ink-faint": canvasPreset.light.inkFaint,
+    "--tone-primary": canvasPreset.light.primary,
+    "--tone-primary-hover": canvasPreset.light.primaryHover,
+    "--tone-ink-on-primary": canvasPreset.light.onPrimary,
     "--tone-accent": lightAccent,
     "--tone-accent-solid": lightSolid,
     "--tone-accent-solid-hover": lightSolidHover,
@@ -646,6 +2042,16 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     "--tone-bg-selected": lightBgSelected,
     "--tone-ring": lightRing,
     "--tone-selection-bg": lightSelectionBg,
+    "--tone-success": semantic.light.success,
+    "--tone-success-solid": semantic.light.success,
+    "--tone-warning": semantic.light.warning,
+    "--tone-warning-solid": semantic.light.warning,
+    "--tone-danger": semantic.light.danger,
+    "--tone-danger-solid": semantic.light.danger,
+    "--tone-info": semantic.light.info,
+    "--tone-info-solid": semantic.light.info,
+    "--tone-ai": semantic.light.ai,
+    "--tone-ai-solid": semantic.light.ai,
     "--tone-chart-4": lightAccent,
     ...TONE_RADIUS_TOKENS,
   };
@@ -660,6 +2066,15 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     "--tone-bg-surface": darkSurface,
     "--tone-bg-card": darkSurface,
     "--tone-bg-elevated": darkSubtle,
+    "--tone-border": canvasPreset.dark.border,
+    "--tone-border-strong": canvasPreset.dark.borderStrong,
+    "--tone-ink": canvasPreset.dark.ink,
+    "--tone-ink-secondary": canvasPreset.dark.inkSecondary,
+    "--tone-ink-muted": canvasPreset.dark.inkMuted,
+    "--tone-ink-faint": canvasPreset.dark.inkFaint,
+    "--tone-primary": canvasPreset.dark.primary,
+    "--tone-primary-hover": canvasPreset.dark.primaryHover,
+    "--tone-ink-on-primary": canvasPreset.dark.onPrimary,
     "--tone-accent": darkAccent,
     "--tone-accent-solid": darkSolid,
     "--tone-accent-solid-hover": darkSolidHover,
@@ -673,10 +2088,20 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     "--tone-bg-selected": darkBgSelected,
     "--tone-ring": darkRing,
     "--tone-selection-bg": darkSelectionBg,
+    "--tone-success": semantic.dark.success,
+    "--tone-success-solid": semantic.dark.success,
+    "--tone-warning": semantic.dark.warning,
+    "--tone-warning-solid": semantic.dark.warning,
+    "--tone-danger": semantic.dark.danger,
+    "--tone-danger-solid": semantic.dark.danger,
+    "--tone-info": semantic.dark.info,
+    "--tone-info-solid": semantic.dark.info,
+    "--tone-ai": semantic.dark.ai,
+    "--tone-ai-solid": semantic.dark.ai,
     "--tone-chart-4": darkAccent,
   };
 
-  const css = `/* Tone UI · OKLCH Theme Override (accent=${resolvedAccent.hex}) */
+  const css = `/* Tone UI · OKLCH Theme Override (accent=${resolvedAccent.hex}, canvas=${canvasPreset.id}, family=${familyId}) */
 :root {
 ${formatCssVarBlock(lightVars)}
 }
@@ -688,17 +2113,26 @@ ${formatCssVarBlock(darkVars)}
   return {
     accentInput: config.accent ?? "terracotta",
     accentHex: resolvedAccent.hex,
+    canvasId: canvasPreset.id,
+    familyId,
     presetId: resolvedAccent.presetId,
     isMono,
     oklch: baseOklch,
     lightVars,
     darkVars,
     css,
+    semanticCollision,
     wcag: {
       lightSolid: computeWcagContrast(lightOnAccent, lightSolid),
       lightInk: computeWcagContrast(lightInk, lightBg),
       darkSolid: computeWcagContrast(darkOnAccent, darkSolid),
       darkInk: computeWcagContrast(darkInk, darkBg),
+    },
+    apca: {
+      lightSolidLc: computeApcaLc(lightOnAccent, lightSolid),
+      lightInkLc: computeApcaLc(lightInk, lightBg),
+      darkSolidLc: computeApcaLc(darkOnAccent, darkSolid),
+      darkInkLc: computeApcaLc(darkInk, darkBg),
     },
   };
 }
