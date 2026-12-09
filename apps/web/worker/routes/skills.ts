@@ -455,22 +455,61 @@ async function loadManifest(origin, cacheDir, state) {
   return JSON.parse(res.text);
 }
 
+async function loadLlmsDescriptions(cacheDir) {
+  const raw = await readTextIfExists(path.join(cacheDir, "llms.txt"));
+  const map = new Map();
+  if (!raw) return map;
+  for (const line of raw.split("\\n")) {
+    const match = line.match(/^- \\[([a-z0-9-]+)\\]\\([^)]+\\)(?:\\s*\\([^)]+\\))?:\\s*(.+)$/i);
+    if (match) {
+      map.set(match[1].toLowerCase(), match[2].trim());
+    }
+  }
+  return map;
+}
+
 async function cmdSearch(positional, flags) {
   const origin = normalizeOrigin(flags.origin);
   const cacheDir = resolveCacheDir();
   const state = await loadState(cacheDir);
   const manifest = await loadManifest(origin, cacheDir, state);
+  const llmsDescriptions = await loadLlmsDescriptions(cacheDir);
   const query = positional.join(" ").trim().toLowerCase();
   const layerFilter = flags.layer ? flags.layer.trim().toUpperCase() : "";
   const tokens = query ? query.split(/\\s+/).filter(Boolean) : [];
+
+  const exportsByItem = new Map();
+  const categoriesByItem = new Map();
+  const descByItem = new Map();
+  const components = Array.isArray(manifest.components) ? manifest.components : [];
+  for (const comp of components) {
+    const itemKey = comp.registryItem;
+    if (!itemKey) continue;
+    if (!exportsByItem.has(itemKey)) exportsByItem.set(itemKey, []);
+    if (comp.name) exportsByItem.get(itemKey).push(String(comp.name));
+    if (comp.category) {
+      if (!categoriesByItem.has(itemKey)) categoriesByItem.set(itemKey, new Set());
+      categoriesByItem.get(itemKey).add(String(comp.category));
+    }
+    if (!descByItem.has(itemKey) && typeof comp.description === "string" && comp.description.trim()) {
+      descByItem.set(itemKey, comp.description.trim());
+    }
+  }
 
   const items = manifest.items || {};
   const matches = [];
   for (const [name, meta] of Object.entries(items)) {
     const layer = String(meta.layer || "").toUpperCase();
     if (layerFilter && layer !== layerFilter) continue;
-    const exportsList = Array.isArray(meta.exports) ? meta.exports : [];
-    const haystack = [name, meta.title || "", meta.description || "", layer, ...exportsList]
+    const exportsList = exportsByItem.get(name) || (Array.isArray(meta.exports) ? meta.exports : []);
+    const categories = categoriesByItem.has(name) ? [...categoriesByItem.get(name)] : [];
+    const description =
+      llmsDescriptions.get(name.toLowerCase()) ||
+      meta.description ||
+      descByItem.get(name) ||
+      meta.repoPath ||
+      "";
+    const haystack = [name, meta.title || "", description, layer, ...categories, ...exportsList]
       .join(" ")
       .toLowerCase();
     if (tokens.length === 0 || tokens.every((t) => haystack.includes(t))) {
@@ -478,8 +517,8 @@ async function cmdSearch(positional, flags) {
         name,
         layer: meta.layer || "L1",
         title: meta.title || name,
-        description: meta.description || "",
-        exports: exportsList.slice(0, 6),
+        description,
+        exports: exportsList.slice(0, 8),
         docUrl: meta.docUrl || \`\${origin}/r/tone/docs/\${name}.md\`,
         installUrl: \`\${origin}/r/tone/\${name}.json\`,
       });
@@ -494,7 +533,7 @@ async function cmdSearch(positional, flags) {
 
   process.stdout.write(\`Found \${matches.length} Tone UI item(s)\${query ? \` for "\${query}"\` : ""} (showing \${limited.length}):\\n\\n\`);
   for (const m of limited) {
-    process.stdout.write(\`- [\${m.layer}] \${m.name} — \${m.description}\\n\`);
+    process.stdout.write(\`- [\${m.layer}] \${m.name}\${m.description ? \` — \${m.description}\` : ""}\\n\`);
     if (m.exports.length) process.stdout.write(\`  exports: \${m.exports.join(", ")}\\n\`);
     process.stdout.write(\`  doc:     node \${SCRIPT_PATH} doc \${m.name}\\n\`);
   }

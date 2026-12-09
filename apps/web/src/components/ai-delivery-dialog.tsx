@@ -137,11 +137,11 @@ export function AiDeliveryDialog() {
       <Dialog.Portal>
         <Dialog.Backdrop
           style={{ backgroundColor: "var(--tone-scrim)" }}
-          className="tone-modal-scrim fixed inset-0 z-[1000] transition-opacity duration-150 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0"
+          className="tone-modal-scrim fixed inset-0 z-[var(--tone-z-modal)] transition-opacity duration-150 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0"
         />
         <Dialog.Popup
           data-tone-glass-surface="true"
-          className="tone-glass-floating tone-popup-motion fixed top-1/2 left-1/2 z-[1001] flex max-h-[min(86dvh,720px)] w-[min(92vw,580px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[28px] font-sans text-[var(--tone-ink)] focus-visible:outline-none"
+          className="tone-glass-floating tone-popup-motion fixed top-1/2 left-1/2 z-[var(--tone-z-modal)] flex max-h-[min(86dvh,720px)] w-[min(92vw,580px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[28px] font-sans text-[var(--tone-ink)] focus-visible:outline-none"
         >
           {/* Header */}
           <div className="relative z-10 flex items-center justify-between gap-3 border-b border-[var(--tone-border-subtle)] px-5 py-4 sm:px-6">
