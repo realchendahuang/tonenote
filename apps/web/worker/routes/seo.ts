@@ -1182,7 +1182,7 @@ seoRouter.get("*", async (c) => {
     headers,
   });
 
-  const hreflangLinks = `\n    <link rel="alternate" hreflang="zh-CN" href="${meta.zhAlternateUrl}" />\n    <link rel="alternate" hreflang="en" href="${meta.enAlternateUrl}" />\n    <link rel="alternate" hreflang="x-default" href="${meta.zhAlternateUrl}" />`;
+  const hreflangLinks = `\n    <link rel="alternate" hreflang="en" href="${escapeXml(meta.enAlternateUrl)}" />\n    <link rel="alternate" hreflang="zh-CN" href="${escapeXml(meta.zhAlternateUrl)}" />\n    <link rel="alternate" hreflang="x-default" href="${escapeXml(meta.enAlternateUrl)}" />`;
   const jsonLdPayload = buildWebSiteJsonLd(meta, origin);
 
   return new HTMLRewriter()
