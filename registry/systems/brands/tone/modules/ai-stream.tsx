@@ -25,6 +25,30 @@ function normalizeStreamPct(value: number): number {
   return Math.max(0, Math.min(100, Math.round(pct)));
 }
 
+function sanitizeStreamSafeHref(raw?: string): string | undefined {
+  if (!raw) return undefined;
+  const cleaned = raw.replace(/[\u0000-\u001F\u007F]+/g, "").trim();
+  if (!cleaned) return undefined;
+  if (
+    cleaned.startsWith("#") ||
+    cleaned.startsWith("?") ||
+    cleaned.startsWith("./") ||
+    cleaned.startsWith("../") ||
+    (cleaned.startsWith("/") && !cleaned.startsWith("//"))
+  ) {
+    return cleaned;
+  }
+  try {
+    const parsed = new URL(cleaned);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:" || parsed.protocol === "mailto:") {
+      return cleaned;
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
+
 /* ==========================================================================
  * Tone UI v12.0 — AI Streaming Markdown & Inline Review Ecosystem Slice
  *   ToneStreamMarkdown (Streamdown wrapper), ToneInlineReview
@@ -54,6 +78,7 @@ export interface ToneStreamMarkdownProps extends Omit<StreamdownProps, "children
   citations?: ReadonlyArray<ToneStreamCitation>;
   /** Called when the user clicks an inline citation chip */
   onSelectCitation?: (source: ToneStreamCitation) => void;
+  locale?: "zh" | "en";
   className?: string;
 }
 
@@ -73,10 +98,13 @@ const INLINE_CITATION_RE = /\[\^?(\d+)\]/g;
 function StreamCitationBadge({
   source,
   onSelect,
+  isZh = false,
 }: {
   source: ToneStreamCitation;
   onSelect?: (source: ToneStreamCitation) => void;
+  isZh?: boolean;
 }) {
+  const safeUrl = sanitizeStreamSafeHref(source.url);
   return (
     <ToneHoverCard
       side="top"
@@ -114,9 +142,9 @@ function StreamCitationBadge({
               {source.publishedAt ? ` · ${source.publishedAt}` : ""}
             </div>
           </div>
-          {source.url && (
+          {safeUrl && (
             <a
-              href={source.url}
+              href={safeUrl}
               target="_blank"
               rel="noreferrer noopener"
               aria-label={source.title}
@@ -137,8 +165,12 @@ function StreamCitationBadge({
             style={{ fontSize: "var(--tone-text-2xs)" }}
             className="tone-tabular flex items-center justify-between text-[var(--tone-ink-faint)]"
           >
-            <span>Source #{source.index}</span>
-            <span>Match {normalizeStreamPct(source.confidence)}%</span>
+            <span>{isZh ? `来源 #${source.index}` : `Source #${source.index}`}</span>
+            <span>
+              {isZh
+                ? `匹配度 ${normalizeStreamPct(source.confidence)}%`
+                : `Match ${normalizeStreamPct(source.confidence)}%`}
+            </span>
           </div>
         )}
       </div>
@@ -150,7 +182,8 @@ function injectStreamCitations(
   node: React.ReactNode,
   citationMap: ReadonlyMap<number, ToneStreamCitation>,
   onSelect?: (source: ToneStreamCitation) => void,
-  keyPrefix = "c"
+  keyPrefix = "c",
+  isZh = false
 ): React.ReactNode {
   if (typeof node === "string") {
     INLINE_CITATION_RE.lastIndex = 0;
@@ -175,6 +208,7 @@ function injectStreamCitations(
           key={`${keyPrefix}-${source.id}-${matchCount}`}
           source={source}
           onSelect={onSelect}
+          isZh={isZh}
         />
       );
       lastIdx = match.index + match[0].length;
@@ -188,7 +222,7 @@ function injectStreamCitations(
 
   if (Array.isArray(node)) {
     return node.map((child, idx) =>
-      injectStreamCitations(child, citationMap, onSelect, `${keyPrefix}-${idx}`)
+      injectStreamCitations(child, citationMap, onSelect, `${keyPrefix}-${idx}`, isZh)
     );
   }
 
@@ -211,7 +245,8 @@ function injectStreamCitations(
       elementProps.children,
       citationMap,
       onSelect,
-      `${keyPrefix}-el`
+      `${keyPrefix}-el`,
+      isZh
     );
     if (nextChildren === elementProps.children) return node;
     return React.cloneElement(node, undefined, nextChildren);
@@ -220,27 +255,99 @@ function injectStreamCitations(
   return node;
 }
 
+interface StreamCitationContextValue {
+  citationMap: ReadonlyMap<number, ToneStreamCitation>;
+  onSelectRef: React.RefObject<((source: ToneStreamCitation) => void) | undefined>;
+  isZh: boolean;
+}
+
+const StreamCitationContext = React.createContext<StreamCitationContextValue | null>(null);
+
+function renderStreamCitedTag(
+  BaseComp: unknown,
+  fallbackTag: "p" | "li" | "td" | "blockquote",
+  rawProps: Record<string, unknown>,
+  enhancedChildren: React.ReactNode,
+  fallbackClassName?: string
+): React.ReactNode {
+  if (BaseComp) {
+    return React.createElement(BaseComp as React.ElementType, rawProps, enhancedChildren);
+  }
+  const { node: _node, className: propClassName, ...domProps } = rawProps;
+  return React.createElement(
+    fallbackTag,
+    fallbackClassName
+      ? {
+          ...domProps,
+          className: toneCn(
+            fallbackClassName,
+            typeof propClassName === "string" ? propClassName : undefined
+          ),
+        }
+      : { ...domProps, className: propClassName },
+    enhancedChildren
+  );
+}
+
+type StreamdownComponentsMap = NonNullable<StreamdownProps["components"]>;
+
+function createStreamCitedComponent<K extends "p" | "li" | "td" | "blockquote">(
+  tag: K,
+  keyPrefix: string,
+  BaseComp?: StreamdownComponentsMap[K],
+  fallbackClassName?: string
+): StreamdownComponentsMap[K] {
+  const StreamCitedElement = ({
+    children,
+    ...props
+  }: React.JSX.IntrinsicElements[K] & { node?: unknown }) => {
+    const ctx = React.useContext(StreamCitationContext);
+    const enhanced =
+      ctx && ctx.citationMap.size > 0
+        ? injectStreamCitations(
+            children,
+            ctx.citationMap,
+            (src) => ctx.onSelectRef.current?.(src),
+            keyPrefix,
+            ctx.isZh
+          )
+        : children;
+    return renderStreamCitedTag(
+      BaseComp,
+      tag,
+      props as Record<string, unknown>,
+      enhanced,
+      fallbackClassName
+    );
+  };
+  return StreamCitedElement as StreamdownComponentsMap[K];
+}
+
+const TONE_STREAMDOWN_BLOCKQUOTE_CLASS =
+  "my-3 border-l-2 border-[var(--tone-border-strong)] pl-3.5 text-[var(--tone-ink-secondary)]";
+
 const TONE_STREAMDOWN_COMPONENTS: NonNullable<StreamdownProps["components"]> = {
-  a: ({ href, children, ...props }) => (
-    <a
-      href={href}
-      target={href?.startsWith("http") ? "_blank" : undefined}
-      rel={href?.startsWith("http") ? "noreferrer noopener" : undefined}
-      className="font-medium text-[var(--tone-accent-ink)] underline decoration-[var(--tone-border-strong)] underline-offset-[3px] transition-colors duration-[var(--tone-dur-micro)] hover:decoration-[var(--tone-accent-ink)]"
-      {...props}
-    >
-      {children}
-    </a>
-  ),
-  blockquote: ({ children, ...props }) => (
-    <blockquote
-      className="my-3 border-l-2 border-[var(--tone-border-strong)] pl-3.5 text-[var(--tone-ink-secondary)]"
-      {...props}
-    >
+  blockquote: ({ children, node: _node, className, ...props }) => (
+    <blockquote className={toneCn(TONE_STREAMDOWN_BLOCKQUOTE_CLASS, className)} {...props}>
       {children}
     </blockquote>
   ),
-  hr: (props) => <hr className="my-4 border-0 border-t border-[var(--tone-border)]" {...props} />,
+  hr: ({ node: _node, className, ...props }) => (
+    <hr className={toneCn("my-4 border-0 border-t border-[var(--tone-border)]", className)} {...props} />
+  ),
+};
+
+const TONE_STREAMDOWN_CITED_COMPONENTS: NonNullable<StreamdownProps["components"]> = {
+  ...TONE_STREAMDOWN_COMPONENTS,
+  p: createStreamCitedComponent("p", "p"),
+  li: createStreamCitedComponent("li", "li"),
+  td: createStreamCitedComponent("td", "td"),
+  blockquote: createStreamCitedComponent(
+    "blockquote",
+    "bq",
+    TONE_STREAMDOWN_COMPONENTS.blockquote,
+    TONE_STREAMDOWN_BLOCKQUOTE_CLASS
+  ),
 };
 
 export function ToneStreamMarkdown({
@@ -257,11 +364,15 @@ export function ToneStreamMarkdown({
   size = "sm",
   citations,
   onSelectCitation,
+  locale,
   components,
   className = "",
   ...rest
 }: ToneStreamMarkdownProps) {
+  const isZh = useToneLocale(locale) === "zh";
   const markdown = children ?? content ?? "";
+  const onSelectCitationRef = React.useRef(onSelectCitation);
+  onSelectCitationRef.current = onSelectCitation;
 
   const citationMap = React.useMemo(() => {
     const map = new Map<number, ToneStreamCitation>();
@@ -273,70 +384,42 @@ export function ToneStreamMarkdown({
     return map;
   }, [citations]);
 
+  const hasCitations = citationMap.size > 0;
+
+  const citationContextValue = React.useMemo<StreamCitationContextValue>(
+    () => ({
+      citationMap,
+      onSelectRef: onSelectCitationRef,
+      isZh,
+    }),
+    [citationMap, isZh]
+  );
+
   const mergedComponents = React.useMemo<NonNullable<StreamdownProps["components"]>>(() => {
-    const base: NonNullable<StreamdownProps["components"]> = components
-      ? { ...TONE_STREAMDOWN_COMPONENTS, ...components }
-      : { ...TONE_STREAMDOWN_COMPONENTS };
+    if (!components) {
+      return hasCitations ? TONE_STREAMDOWN_CITED_COMPONENTS : TONE_STREAMDOWN_COMPONENTS;
+    }
 
-    if (citationMap.size === 0) return base;
-
-    const BaseP = base.p;
-    const BaseLi = base.li;
-    const BaseTd = base.td;
-    const BaseBlockquote = base.blockquote;
-
-    const renderTag = (
-      BaseComp: unknown,
-      fallbackTag: "p" | "li" | "td" | "blockquote",
-      rawProps: Record<string, unknown>,
-      enhancedChildren: React.ReactNode,
-      fallbackClassName?: string
-    ): React.ReactNode => {
-      if (BaseComp) {
-        return React.createElement(BaseComp as React.ElementType, rawProps, enhancedChildren);
-      }
-      const { node: _node, className: propClassName, ...domProps } = rawProps;
-      return React.createElement(
-        fallbackTag,
-        fallbackClassName
-          ? {
-              ...domProps,
-              className: toneCn(
-                fallbackClassName,
-                typeof propClassName === "string" ? propClassName : undefined
-              ),
-            }
-          : { ...domProps, className: propClassName },
-        enhancedChildren
-      );
+    const base: NonNullable<StreamdownProps["components"]> = {
+      ...TONE_STREAMDOWN_COMPONENTS,
+      ...components,
     };
+
+    if (!hasCitations) return base;
 
     return {
       ...base,
-      p: ({ children: pChildren, ...props }) => {
-        const enhanced = injectStreamCitations(pChildren, citationMap, onSelectCitation, "p");
-        return renderTag(BaseP, "p", props as Record<string, unknown>, enhanced);
-      },
-      li: ({ children: liChildren, ...props }) => {
-        const enhanced = injectStreamCitations(liChildren, citationMap, onSelectCitation, "li");
-        return renderTag(BaseLi, "li", props as Record<string, unknown>, enhanced);
-      },
-      td: ({ children: tdChildren, ...props }) => {
-        const enhanced = injectStreamCitations(tdChildren, citationMap, onSelectCitation, "td");
-        return renderTag(BaseTd, "td", props as Record<string, unknown>, enhanced);
-      },
-      blockquote: ({ children: bqChildren, ...props }) => {
-        const enhanced = injectStreamCitations(bqChildren, citationMap, onSelectCitation, "bq");
-        return renderTag(
-          BaseBlockquote,
-          "blockquote",
-          props as Record<string, unknown>,
-          enhanced,
-          "my-3 border-l-2 border-[var(--tone-border-strong)] pl-3.5 text-[var(--tone-ink-secondary)]"
-        );
-      },
+      p: createStreamCitedComponent("p", "p", base.p),
+      li: createStreamCitedComponent("li", "li", base.li),
+      td: createStreamCitedComponent("td", "td", base.td),
+      blockquote: createStreamCitedComponent(
+        "blockquote",
+        "bq",
+        base.blockquote,
+        TONE_STREAMDOWN_BLOCKQUOTE_CLASS
+      ),
     };
-  }, [components, citationMap, onSelectCitation]);
+  }, [components, hasCitations]);
 
   return (
     <div
@@ -347,6 +430,7 @@ export function ToneStreamMarkdown({
       }}
       className={toneCn(
         "tone-prose min-w-0 max-w-none text-[var(--tone-ink)]",
+        "[&_[data-streamdown=link]]:font-medium [&_[data-streamdown=link]]:text-[var(--tone-accent-ink)] [&_[data-streamdown=link]]:underline [&_[data-streamdown=link]]:decoration-[var(--tone-border-strong)] [&_[data-streamdown=link]]:underline-offset-[3px] [&_[data-streamdown=link]]:transition-colors [&_[data-streamdown=link]]:duration-[var(--tone-dur-micro)] [&_[data-streamdown=link]:hover]:decoration-[var(--tone-accent-ink)]",
         "[&_[data-streamdown=inline-code]]:rounded-[var(--tone-radius-sm)] [&_[data-streamdown=inline-code]]:border [&_[data-streamdown=inline-code]]:border-[var(--tone-border)] [&_[data-streamdown=inline-code]]:bg-[var(--tone-bg-subtle)] [&_[data-streamdown=inline-code]]:px-1.5 [&_[data-streamdown=inline-code]]:py-0.5 [&_[data-streamdown=inline-code]]:font-mono [&_[data-streamdown=inline-code]]:text-[0.86em] [&_[data-streamdown=inline-code]]:text-[var(--tone-ink)]",
         "[&_[data-streamdown=code-block]]:my-3 [&_[data-streamdown=code-block]]:gap-0 [&_[data-streamdown=code-block]]:overflow-hidden [&_[data-streamdown=code-block]]:rounded-[var(--tone-radius-xl)] [&_[data-streamdown=code-block]]:border [&_[data-streamdown=code-block]]:border-[var(--tone-border)] [&_[data-streamdown=code-block]]:bg-[var(--tone-bg-subtle)] [&_[data-streamdown=code-block]]:p-0",
         "[&_[data-streamdown=code-block-header]]:h-9 [&_[data-streamdown=code-block-header]]:border-b [&_[data-streamdown=code-block-header]]:border-[var(--tone-border-subtle)] [&_[data-streamdown=code-block-header]]:px-3.5 [&_[data-streamdown=code-block-header]]:text-[var(--tone-ink-muted)]",
@@ -358,20 +442,22 @@ export function ToneStreamMarkdown({
         className
       )}
     >
-      <Streamdown
-        mode={mode}
-        isAnimating={isAnimating}
-        caret={caret}
-        parseIncompleteMarkdown={parseIncompleteMarkdown}
-        controls={controls}
-        codeBlockMaxHeight={codeBlockMaxHeight}
-        tableMaxHeight={tableMaxHeight}
-        lineNumbers={lineNumbers}
-        components={mergedComponents}
-        {...rest}
-      >
-        {markdown}
-      </Streamdown>
+      <StreamCitationContext.Provider value={citationContextValue}>
+        <Streamdown
+          mode={mode}
+          isAnimating={isAnimating}
+          caret={caret}
+          parseIncompleteMarkdown={parseIncompleteMarkdown}
+          controls={controls}
+          codeBlockMaxHeight={codeBlockMaxHeight}
+          tableMaxHeight={tableMaxHeight}
+          lineNumbers={lineNumbers}
+          components={mergedComponents}
+          {...rest}
+        >
+          {markdown}
+        </Streamdown>
+      </StreamCitationContext.Provider>
     </div>
   );
 }
@@ -562,10 +648,12 @@ export function ToneInlineReview({
             </ToneBadge>
           )}
 
-          {source &&
-            (source.href ? (
+          {(() => {
+            if (!source) return null;
+            const safeSourceHref = sanitizeStreamSafeHref(source.href);
+            return safeSourceHref ? (
               <a
-                href={source.href}
+                href={safeSourceHref}
                 target="_blank"
                 rel="noreferrer noopener"
                 style={{ fontSize: "var(--tone-text-xs)" }}
@@ -581,7 +669,8 @@ export function ToneInlineReview({
               >
                 {source.label}
               </span>
-            ))}
+            );
+          })()}
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">

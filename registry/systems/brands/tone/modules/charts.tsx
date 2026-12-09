@@ -22,6 +22,43 @@ const CHART_COLOR_VARS = [
   "var(--tone-chart-8)",
 ] as const;
 
+const CHART_SEQ_VARS = [
+  "var(--tone-chart-seq-1)",
+  "var(--tone-chart-seq-2)",
+  "var(--tone-chart-seq-3)",
+  "var(--tone-chart-seq-4)",
+  "var(--tone-chart-seq-5)",
+] as const;
+
+function resolveHeatmapCellInk(colorVar: string | undefined, seqBucket: number, fillOpacity: number): string {
+  // Default sequential palette (--tone-chart-seq-1..5):
+  // Steps 0..2 guarantee >=5.5:1 against --tone-ink in both light & dark modes;
+  // Step 4 guarantees >=5.5:1 against --tone-ink-on-primary in both light & dark modes.
+  if (!colorVar) {
+    return seqBucket >= 4 ? "var(--tone-ink-on-primary)" : "var(--tone-ink)";
+  }
+  if (fillOpacity < 0.56) return "var(--tone-ink)";
+  // Fixed bright amber/yellow tokens stay bright in both modes -> dark ink always reads best
+  if (colorVar.includes("--tone-chart-6") || colorVar.includes("--tone-warning")) {
+    return "var(--tone-ink)";
+  }
+  // Fixed mid/dark chromatic tokens stay saturated in both modes -> white ink (--tone-ink-on-accent)
+  if (
+    colorVar.includes("--tone-chart-4") ||
+    colorVar.includes("--tone-chart-5") ||
+    colorVar.includes("--tone-chart-7") ||
+    colorVar.includes("--tone-chart-8") ||
+    colorVar.includes("--tone-accent") ||
+    colorVar.includes("--tone-danger") ||
+    colorVar.includes("--tone-info") ||
+    colorVar.includes("--tone-success")
+  ) {
+    return "var(--tone-ink-on-accent)";
+  }
+  // Adaptive primary/monochrome token (--tone-chart-1) flips dark<->light alongside --tone-ink-on-primary
+  return "var(--tone-ink-on-primary)";
+}
+
 const getChartColorVar = (i: number, override?: string) =>
   override ?? CHART_COLOR_VARS[i % CHART_COLOR_VARS.length];
 
@@ -171,11 +208,13 @@ interface ChartSeriesBase {
 }
 
 function useContainerWidth(initial = 440) {
-  const wrapRef = React.useRef<HTMLDivElement | null>(null);
+  const [el, setEl] = React.useState<HTMLDivElement | null>(null);
   const [width, setWidth] = React.useState(initial);
+  const wrapRef = React.useCallback((node: HTMLDivElement | null) => {
+    setEl(node);
+  }, []);
 
   useChartLayoutEffect(() => {
-    const el = wrapRef.current;
     if (!el) return;
     const setW = (w: number) => w > 0 && setWidth(Math.floor(w));
     setW(el.getBoundingClientRect().width);
@@ -183,7 +222,7 @@ function useContainerWidth(initial = 440) {
     const ro = new ResizeObserver((es) => setW(es[0]?.contentRect.width ?? 0));
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [el]);
 
   return { wrapRef, width };
 }
@@ -420,7 +459,12 @@ function ChartFrame({
   tooltipExtra?: (hoverIdx: number) => React.ReactNode;
   children: React.ReactNode;
 }) {
+  const reduced = useReducedMotion();
   const lbl = c.hoverIdx !== null ? c.labels[c.hoverIdx] : undefined;
+  const resolvedTipWidth = Math.min(tipWidth, Math.max(120, c.width - 16));
+  const resolvedTipLeft = Math.max(8, Math.min(Math.max(8, c.width - resolvedTipWidth - 8), tipLeft));
+  const resolvedTipTop = Math.max(6, Math.min(tipTop, Math.max(6, c.height - 72)));
+  const resolvedTipMaxH = Math.max(72, c.height - 16);
   const readout =
     lbl !== undefined && c.hoverIdx !== null
       ? `${lbl}: ${c.visible
@@ -591,12 +635,21 @@ function ChartFrame({
           {c.hoverIdx !== null && lbl !== undefined && (
             <motion.div
               key="tip"
-              initial={{ opacity: 0, y: 4 }}
+              initial={reduced ? { opacity: 0 } : { opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 2, transition: { duration: 0.1 } }}
-              transition={{ duration: 0.12, ease: TONE_EASE_OUT }}
-              style={{ left: tipLeft, top: tipTop, width: tipWidth }}
-              className="tone-glass-floating pointer-events-none absolute z-20 rounded-[var(--tone-radius-md)] border p-2.5 text-[length:var(--tone-text-xs)]"
+              exit={
+                reduced
+                  ? { opacity: 0, transition: { duration: 0.04 } }
+                  : { opacity: 0, y: 2, transition: { duration: 0.1 } }
+              }
+              transition={reduced ? { duration: 0.04 } : { duration: 0.12, ease: TONE_EASE_OUT }}
+              style={{
+                left: resolvedTipLeft,
+                top: resolvedTipTop,
+                width: resolvedTipWidth,
+                maxHeight: resolvedTipMaxH,
+              }}
+              className="tone-glass-floating pointer-events-none absolute z-20 overflow-y-auto rounded-[var(--tone-radius-md)] border p-2.5 text-[length:var(--tone-text-xs)]"
             >
               <div className="mb-1.5 font-medium text-[var(--tone-ink-muted)]">{lbl}</div>
               <div className="space-y-1">
@@ -731,6 +784,7 @@ export interface ToneLineAreaChartProps {
   referenceLines?: ReadonlyArray<ToneChartReferenceLine>;
   thresholdBands?: ReadonlyArray<ToneChartThresholdBand>;
   onPointClick?: (payload: ToneChartPointClickPayload) => void;
+  emptyLabel?: string;
   locale?: ToneLocale;
   className?: string;
 }
@@ -751,6 +805,7 @@ export function ToneLineAreaChart({
   referenceLines,
   thresholdBands,
   onPointClick,
+  emptyLabel,
   locale: localeProp,
   className = "",
 }: ToneLineAreaChartProps) {
@@ -809,6 +864,19 @@ export function ToneLineAreaChart({
       return { bases, tops };
     });
   }, [stacked, visible, labels.length]);
+
+  if (!labels.length || !series.some((s) => s.data.length > 0)) {
+    return (
+      <div
+        role="img"
+        aria-label={ariaLabel}
+        style={{ height }}
+        className={`flex w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)] ${className}`}
+      >
+        {emptyLabel ?? (isZh ? "暂无数据" : "No data")}
+      </div>
+    );
+  }
 
   const onPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -910,18 +978,29 @@ export function ToneLineAreaChart({
                 transition={{ duration: 0.45, ease: TONE_EASE_OUT }}
               />
             )}
-            <motion.path
-              d={linePath}
-              fill="none"
-              stroke={s.color}
-              strokeWidth={rawIdx === 0 ? 2 : 1.75}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeDasharray={s.dashed ? "4 4" : undefined}
-              initial={reduced ? { pathLength: 1 } : { pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 0.65, ease: TONE_EASE_OUT, delay: idx * 0.06 }}
-            />
+            {pts.length === 1 ? (
+              <circle
+                cx={pts[0].x}
+                cy={pts[0].y}
+                r={4}
+                fill={s.color}
+                stroke="var(--tone-bg-surface)"
+                strokeWidth={2}
+              />
+            ) : (
+              <motion.path
+                d={linePath}
+                fill="none"
+                stroke={s.color}
+                strokeWidth={rawIdx === 0 ? 2 : 1.75}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeDasharray={s.dashed ? "4 4" : undefined}
+                initial={reduced ? { pathLength: 1 } : { pathLength: 0 }}
+                animate={{ pathLength: 1 }}
+                transition={{ duration: 0.65, ease: TONE_EASE_OUT, delay: idx * 0.06 }}
+              />
+            )}
           </g>
         );
       })}
@@ -996,14 +1075,30 @@ export function ToneSparkline({
   const reduced = useReducedMotion();
   const [hoverIdx, setHoverIdx] = React.useState<number | null>(null);
 
-  if (data.length === 0) return null;
+  const finiteEntries = React.useMemo(
+    () =>
+      data
+        .map((v, i) => ({ v, label: labels?.[i] }))
+        .filter((entry) => Number.isFinite(entry.v)),
+    [data, labels]
+  );
+
+  if (finiteEntries.length === 0) return null;
+
+  const safeData = finiteEntries.map((e) => e.v);
+  const safeLabels = labels ? finiteEntries.map((e) => e.label) : undefined;
 
   const domain =
     referenceValue !== undefined && Number.isFinite(referenceValue)
-      ? [...data, referenceValue]
-      : data;
-  const minVal = Math.min(...domain);
-  const maxVal = Math.max(...domain);
+      ? [...safeData, referenceValue]
+      : safeData;
+  let minVal = domain[0]!;
+  let maxVal = domain[0]!;
+  for (let i = 1; i < domain.length; i++) {
+    const v = domain[i]!;
+    if (v < minVal) minVal = v;
+    if (v > maxVal) maxVal = v;
+  }
   const isFlat = maxVal === minVal;
   const span = maxVal - minVal || 1;
   const pad = 4;
@@ -1019,21 +1114,21 @@ export function ToneSparkline({
       : null;
 
   const gap = 2;
-  const barW = Math.max(2, (innerW - gap * (data.length - 1)) / data.length);
-  const pts = data.map((v, i) => ({
+  const barW = Math.max(2, (innerW - gap * (safeData.length - 1)) / safeData.length);
+  const pts = safeData.map((v, i) => ({
     x:
       variant === "bars"
         ? pad + i * (barW + gap) + barW / 2
-        : pad + (data.length <= 1 ? innerW / 2 : (i / (data.length - 1)) * innerW),
+        : pad + (safeData.length <= 1 ? innerW / 2 : (i / (safeData.length - 1)) * innerW),
     y: getYForValue(v),
   }));
 
-  const activeIdx = interactive && hoverIdx !== null && hoverIdx < data.length ? hoverIdx : null;
+  const activeIdx = interactive && hoverIdx !== null && hoverIdx < safeData.length ? hoverIdx : null;
   const activePt = activeIdx !== null ? pts[activeIdx] : null;
 
   let content: React.ReactNode;
   if (variant === "bars") {
-    content = data.map((v, i) => {
+    content = safeData.map((v, i) => {
       const h = Math.max(3, (isFlat ? 0.5 : (v - minVal) / span) * innerH);
       const isHighlighted = activeIdx === i;
       const isDimmed = activeIdx !== null && activeIdx !== i;
@@ -1045,11 +1140,13 @@ export function ToneSparkline({
           width={barW}
           height={h}
           rx={1.25}
-          fill={isHighlighted || i === data.length - 1 ? colorVar : "var(--tone-chart-3)"}
+          fill={isHighlighted || i === safeData.length - 1 ? colorVar : "var(--tone-chart-3)"}
           initial={reduced ? undefined : { scaleY: 0 }}
           animate={{ scaleY: 1, opacity: isDimmed ? 0.4 : 1 }}
           style={{ transformOrigin: "bottom" }}
-          transition={{ duration: 0.35, delay: i * 0.025, ease: TONE_EASE_OUT }}
+          transition={
+            reduced ? { duration: 0 } : { duration: 0.35, delay: i * 0.025, ease: TONE_EASE_OUT }
+          }
         />
       );
     });
@@ -1057,9 +1154,10 @@ export function ToneSparkline({
     const linePath = buildCurvePath(pts, "smooth");
     const lastPt = pts[pts.length - 1];
     const areaPath = `${linePath} L ${lastPt.x.toFixed(2)} ${height - pad} L ${pts[0].x.toFixed(2)} ${height - pad} Z`;
+    const shouldRenderDot = (showEndDot || pts.length === 1) && activeIdx === null;
     content = (
       <>
-        {variant === "area" && (
+        {variant === "area" && pts.length > 1 && (
           <>
             <defs>
               <linearGradient id={`tone-spark-${uid}`} x1="0" y1="0" x2="0" y2="1">
@@ -1070,18 +1168,20 @@ export function ToneSparkline({
             <path d={areaPath} fill={`url(#tone-spark-${uid})`} />
           </>
         )}
-        <motion.path
-          d={linePath}
-          fill="none"
-          stroke={colorVar}
-          strokeWidth={1.6}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          initial={reduced ? { pathLength: 1 } : { pathLength: 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{ duration: 0.5, ease: TONE_EASE_OUT }}
-        />
-        {showEndDot && activeIdx === null && (
+        {pts.length > 1 && (
+          <motion.path
+            d={linePath}
+            fill="none"
+            stroke={colorVar}
+            strokeWidth={1.6}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            initial={reduced ? { pathLength: 1 } : { pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={reduced ? { duration: 0 } : { duration: 0.5, ease: TONE_EASE_OUT }}
+          />
+        )}
+        {shouldRenderDot && (
           <g>
             {!reduced && (
               <motion.circle
@@ -1144,14 +1244,16 @@ export function ToneSparkline({
     if (relX < -4 || relX > innerW + 4) return setHoverIdx(null);
     const ratio = Math.max(0, Math.min(1, relX / innerW));
     const idx =
-      variant === "bars"
-        ? Math.min(data.length - 1, Math.floor(ratio * data.length))
-        : Math.round(ratio * (data.length - 1));
-    setHoverIdx(Math.max(0, Math.min(data.length - 1, idx)));
+      safeData.length <= 1
+        ? 0
+        : variant === "bars"
+          ? Math.min(safeData.length - 1, Math.floor(ratio * safeData.length))
+          : Math.round(ratio * (safeData.length - 1));
+    setHoverIdx(Math.max(0, Math.min(safeData.length - 1, idx)));
   };
 
   const onKeyDown = (e: React.KeyboardEvent<SVGSVGElement>) => {
-    const n = data.length;
+    const n = safeData.length;
     if (!n) return;
     if (e.key === "ArrowRight") {
       e.preventDefault();
@@ -1165,8 +1267,8 @@ export function ToneSparkline({
     }
   };
 
-  const activeLabel = activeIdx !== null ? labels?.[activeIdx] : undefined;
-  const activeValueText = activeIdx !== null ? valueFormatter(data[activeIdx]) : "";
+  const activeLabel = activeIdx !== null ? safeLabels?.[activeIdx] : undefined;
+  const activeValueText = activeIdx !== null ? valueFormatter(safeData[activeIdx]!) : "";
 
   return (
     <span className={`relative inline-flex shrink-0 items-center select-none ${className}`}>
@@ -1184,7 +1286,7 @@ export function ToneSparkline({
         tabIndex={0}
         onPointerMove={onPointerMove}
         onPointerLeave={() => setHoverIdx(null)}
-        onFocus={() => setHoverIdx((p) => (p === null ? data.length - 1 : p))}
+        onFocus={() => setHoverIdx((p) => (p === null ? safeData.length - 1 : p))}
         onBlur={() => setHoverIdx(null)}
         onKeyDown={onKeyDown}
         className="tone-focus block shrink-0 cursor-crosshair overflow-visible rounded-[var(--tone-radius-sm)]"
@@ -1221,14 +1323,20 @@ export function ToneSparkline({
         {activePt && activeIdx !== null && (
           <motion.span
             key="spark-tip"
-            initial={{ opacity: 0, y: 2 }}
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 2 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 2, transition: { duration: 0.08 } }}
-            transition={{ duration: 0.1, ease: TONE_EASE_OUT }}
-            style={{
-              left: `${Math.max(12, Math.min(88, (activePt.x / width) * 100))}%`,
-            }}
-            className="tone-tabular tone-glass-floating pointer-events-none absolute bottom-full z-20 mb-1.5 -translate-x-1/2 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-2xs)] leading-tight whitespace-nowrap text-[var(--tone-ink)]"
+            exit={
+              reduced
+                ? { opacity: 0, transition: { duration: 0.04 } }
+                : { opacity: 0, y: 2, transition: { duration: 0.08 } }
+            }
+            transition={reduced ? { duration: 0.04 } : { duration: 0.1, ease: TONE_EASE_OUT }}
+            style={
+              activePt.x > width * 0.5
+                ? { right: Math.max(0, width - activePt.x + 6) }
+                : { left: Math.max(0, activePt.x + 6) }
+            }
+            className="tone-tabular tone-glass-floating pointer-events-none absolute top-1/2 z-20 -translate-y-1/2 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-2xs)] leading-tight whitespace-nowrap text-[var(--tone-ink)]"
           >
             {activeLabel && (
               <span className="mr-1 text-[var(--tone-ink-muted)]">{activeLabel}</span>
@@ -1258,6 +1366,8 @@ export interface ToneDonutChartProps {
   centerValue?: string;
   valueFormatter?: (value: number) => string;
   showLegend?: boolean;
+  emptyLabel?: string;
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -1269,23 +1379,45 @@ export function ToneDonutChart({
   centerValue,
   valueFormatter = defaultChartValueFormatter,
   showLegend = true,
+  emptyLabel,
+  locale: localeProp,
   className = "",
 }: ToneDonutChartProps) {
+  const isZh = useToneLocale(localeProp) === "zh";
   const reduced = useReducedMotion();
   const [hoveredId, setHoveredId] = React.useState<string | null>(null);
-  const total = segments.reduce((acc, s) => acc + Math.max(0, s.value), 0);
+  const total = segments.reduce(
+    (acc, s) => acc + (Number.isFinite(s.value) ? Math.max(0, s.value) : 0),
+    0
+  );
+
+  if (segments.length === 0 || total <= 0) {
+    return (
+      <div
+        role="img"
+        aria-label={isZh ? "环形占比图" : "Donut breakdown chart"}
+        style={{ minHeight: Math.min(size, 140) }}
+        className={`flex w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)] ${className}`}
+      >
+        {emptyLabel ?? (isZh ? "暂无数据" : "No data")}
+      </div>
+    );
+  }
+
   const r = (size - thickness - 6) / 2;
   const circ = 2 * Math.PI * r;
   const c = size / 2;
   const gap = segments.length > 1 ? 3 : 0;
   let cum = 0;
   const arcs = segments.map((seg, idx) => {
-    const share = total > 0 ? Math.max(0, seg.value) / total : 0;
+    const val = Number.isFinite(seg.value) ? Math.max(0, seg.value) : 0;
+    const share = total > 0 ? val / total : 0;
     const raw = share * circ;
     const offset = -cum;
     cum += raw;
     return {
       ...seg,
+      value: val,
       share,
       drawLen: Math.max(0, raw - gap),
       offset,
@@ -1303,7 +1435,7 @@ export function ToneDonutChart({
           viewBox={`0 0 ${size} ${size}`}
           className="-rotate-90 overflow-visible"
           role="img"
-          aria-label="Donut breakdown chart"
+          aria-label={isZh ? "环形占比图" : "Donut breakdown chart"}
         >
           <circle
             cx={c}
@@ -1331,7 +1463,7 @@ export function ToneDonutChart({
                     : { strokeDashoffset: circ, opacity: 0.2 }
                 }
                 animate={{ strokeDashoffset: a.offset, opacity: hoveredId && !on ? 0.35 : 1 }}
-                transition={TONE_SPRING_GENTLE}
+                transition={reduced ? { duration: 0 } : TONE_SPRING_GENTLE}
                 onMouseEnter={() => setHoveredId(a.id)}
                 onMouseLeave={() => setHoveredId(null)}
                 className="cursor-pointer"
@@ -1397,6 +1529,7 @@ export interface ToneHeatmapCell {
 export interface ToneHeatmapGridProps {
   data: ReadonlyArray<ToneHeatmapCell>;
   unitLabel?: string;
+  emptyLabel?: string;
   locale?: ToneLocale;
   className?: string;
 }
@@ -1406,15 +1539,35 @@ const HEATMAP_OPACITIES = [0, 0.16, 0.36, 0.64, 0.94] as const;
 export function ToneHeatmapGrid({
   data,
   unitLabel,
+  emptyLabel,
   locale: localeProp,
   className = "",
 }: ToneHeatmapGridProps) {
   const isZh = useToneLocale(localeProp) === "zh";
+  const reduced = useReducedMotion();
   const [hovered, setHovered] = React.useState<{ cell: ToneHeatmapCell; idx: number } | null>(null);
-  const maxCount = Math.max(1, ...data.map((d) => d.count));
+
+  if (data.length === 0) {
+    return (
+      <div
+        role="img"
+        aria-label={isZh ? "活动热力图" : "Activity heatmap"}
+        className={`flex min-h-[120px] w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)] ${className}`}
+      >
+        {emptyLabel ?? (isZh ? "暂无数据" : "No data")}
+      </div>
+    );
+  }
+
+  let maxCount = 1;
+  let totalCount = 0;
+  for (const d of data) {
+    const cnt = Number.isFinite(d.count) ? Math.max(0, d.count) : 0;
+    if (cnt > maxCount) maxCount = cnt;
+    totalCount += cnt;
+  }
   const cols: ToneHeatmapCell[][] = [];
   for (let i = 0; i < data.length; i += 7) cols.push(data.slice(i, i + 7));
-  const totalCount = data.reduce((sum, d) => sum + d.count, 0);
   const unit = unitLabel ?? (isZh ? "次活动" : "events");
 
   return (
@@ -1454,7 +1607,7 @@ export function ToneHeatmapGrid({
               {op > 0 && (
                 <span
                   className="absolute inset-0"
-                  style={{ backgroundColor: "var(--tone-chart-1)", opacity: op }}
+                  style={{ backgroundColor: CHART_SEQ_VARS[lvl] ?? "var(--tone-chart-seq-5)" }}
                 />
               )}
             </span>
@@ -1463,36 +1616,42 @@ export function ToneHeatmapGrid({
         </div>
       </div>
       <div className="tone-no-scrollbar overflow-x-auto pb-1">
-        <div className="inline-flex gap-1" role="grid" aria-label="Activity heatmap">
+        <div
+          className="inline-flex gap-1"
+          role="grid"
+          aria-label={isZh ? "活动热力图" : "Activity heatmap"}
+        >
           {cols.map((week, wIdx) => (
             <div key={wIdx} className="flex flex-col gap-1" role="row">
               {week.map((cell, dIdx) => {
-                const r = cell.count / maxCount;
-                const lvl = cell.count <= 0 ? 0 : r <= 0.25 ? 1 : r <= 0.5 ? 2 : r <= 0.78 ? 3 : 4;
+                const count = Number.isFinite(cell.count) ? Math.max(0, cell.count) : 0;
+                const r = count / maxCount;
+                const lvl = count <= 0 ? 0 : r <= 0.25 ? 1 : r <= 0.5 ? 2 : r <= 0.78 ? 3 : 4;
                 const cellIdx = wIdx * 7 + dIdx;
                 const active = hovered?.idx === cellIdx;
                 return (
                   <button
-                    key={cell.date}
+                    key={`${cell.date}-${cellIdx}`}
                     type="button"
                     role="gridcell"
-                    aria-label={`${cell.date}: ${cell.count} ${unit}`}
+                    aria-label={`${cell.date}: ${count} ${unit}`}
                     onMouseEnter={() => setHovered({ cell, idx: cellIdx })}
                     onMouseLeave={() => setHovered(null)}
                     onFocus={() => setHovered({ cell, idx: cellIdx })}
                     onBlur={() => setHovered(null)}
-                    className="tone-focus relative h-3 w-3 cursor-pointer overflow-hidden rounded-[3px] border bg-[var(--tone-bg-muted)] transition-transform"
+                    className={`tone-focus relative h-3 w-3 cursor-pointer overflow-hidden rounded-[3px] border bg-[var(--tone-bg-muted)] ${
+                      reduced ? "" : "transition-transform"
+                    }`}
                     style={{
                       borderColor: active ? "var(--tone-ink)" : "var(--tone-border-subtle)",
-                      transform: active ? "scale(1.18)" : "scale(1)",
+                      transform: !reduced && active ? "scale(1.18)" : "scale(1)",
                     }}
                   >
                     {lvl > 0 && (
                       <span
                         className="absolute inset-0"
                         style={{
-                          backgroundColor: "var(--tone-chart-1)",
-                          opacity: HEATMAP_OPACITIES[lvl],
+                          backgroundColor: CHART_SEQ_VARS[lvl] ?? "var(--tone-chart-seq-5)",
                         }}
                       />
                     )}
@@ -2653,6 +2812,19 @@ export function ToneComboChart({
           {visibleLines.map((s, idx) => {
             if (!s.data.length) return null;
             const pts = s.data.map((v, i) => ({ x: getSlotCenterX(i), y: getRightY(v) }));
+            if (pts.length === 1) {
+              return (
+                <circle
+                  key={s.id}
+                  cx={pts[0].x}
+                  cy={pts[0].y}
+                  r={4}
+                  fill={s.color}
+                  stroke="var(--tone-bg-surface)"
+                  strokeWidth={2}
+                />
+              );
+            }
             const pathD = buildCurvePath(pts, curve);
             return (
               <motion.path
@@ -2666,7 +2838,7 @@ export function ToneComboChart({
                 strokeDasharray={s.dashed ? "4 4" : undefined}
                 initial={reduced ? { pathLength: 1 } : { pathLength: 0 }}
                 animate={{ pathLength: 1 }}
-                transition={{ duration: 0.6, ease: TONE_EASE_OUT, delay: idx * 0.06 }}
+                transition={reduced ? { duration: 0 } : { duration: 0.6, ease: TONE_EASE_OUT, delay: idx * 0.06 }}
               />
             );
           })}
@@ -2736,16 +2908,27 @@ export function ToneComboChart({
           {hoverIdx !== null && hoverLbl !== undefined && hoverX !== null && (
             <motion.div
               key="combo-tip"
-              initial={{ opacity: 0, y: 4 }}
+              initial={reduced ? { opacity: 0 } : { opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 2, transition: { duration: 0.1 } }}
-              transition={{ duration: 0.12, ease: TONE_EASE_OUT }}
+              exit={
+                reduced
+                  ? { opacity: 0, transition: { duration: 0.04 } }
+                  : { opacity: 0, y: 2, transition: { duration: 0.1 } }
+              }
+              transition={reduced ? { duration: 0.04 } : { duration: 0.12, ease: TONE_EASE_OUT }}
               style={{
-                left: clampTipLeft(hoverX, padLeft, plotW, width, 176),
+                left: clampTipLeft(
+                  hoverX,
+                  padLeft,
+                  plotW,
+                  width,
+                  Math.min(176, Math.max(120, width - 16))
+                ),
                 top: 10,
-                width: 176,
+                width: Math.min(176, Math.max(120, width - 16)),
+                maxHeight: Math.max(72, height - 16),
               }}
-              className="tone-glass-floating pointer-events-none absolute z-20 rounded-[var(--tone-radius-md)] border p-2.5 text-[length:var(--tone-text-xs)]"
+              className="tone-glass-floating pointer-events-none absolute z-20 overflow-y-auto rounded-[var(--tone-radius-md)] border p-2.5 text-[length:var(--tone-text-xs)]"
             >
               <div className="mb-1.5 font-medium text-[var(--tone-ink-muted)]">{hoverLbl}</div>
               <div className="space-y-1">
@@ -2820,7 +3003,7 @@ export function ToneMatrixHeatmap({
   xLabels,
   yLabels,
   cells,
-  colorVar = "var(--tone-chart-1)",
+  colorVar,
   showValues = true,
   valueFormatter,
   unitLabel,
@@ -2868,6 +3051,7 @@ export function ToneMatrixHeatmap({
   const activeCell = hovered ? cellMap.get(`${hovered.x}:${hovered.y}`) ?? null : null;
   const activeXLabel = hovered ? xLabels[hovered.x] : undefined;
   const activeYLabel = hovered ? yLabels[hovered.y] : undefined;
+  const rowGridTemplate = `minmax(56px, 84px) repeat(${xLabels.length}, minmax(36px, 1fr))`;
 
   return (
     <div className={`space-y-3 ${className}`}>
@@ -2909,10 +3093,17 @@ export function ToneMatrixHeatmap({
               key={lvl}
               className="relative h-2.5 w-3.5 overflow-hidden rounded-[2px] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-muted)]"
             >
-              {op > 0 && (
+              {colorVar ? (
+                op > 0 && (
+                  <span
+                    className="absolute inset-0"
+                    style={{ backgroundColor: colorVar, opacity: op }}
+                  />
+                )
+              ) : (
                 <span
                   className="absolute inset-0"
-                  style={{ backgroundColor: colorVar, opacity: op }}
+                  style={{ backgroundColor: CHART_SEQ_VARS[lvl] }}
                 />
               )}
             </span>
@@ -2921,42 +3112,48 @@ export function ToneMatrixHeatmap({
         </div>
       </div>
 
-      {/* 2D Matrix Grid */}
+      {/* 2D Matrix Grid (WAI-ARIA compliant grid > row > header/gridcell) */}
       <div className="tone-no-scrollbar overflow-x-auto pb-1">
         <div
           role="grid"
           aria-label={ariaLabel ?? (isZh ? "二维矩阵热力图" : "2D matrix heatmap")}
-          style={{
-            gridTemplateColumns: `minmax(56px, auto) repeat(${xLabels.length}, minmax(36px, 1fr))`,
-          }}
-          className="grid items-center gap-1"
+          className="space-y-1"
         >
-          {/* Corner Spacer */}
-          <div aria-hidden="true" />
+          {/* Header Row */}
+          <div
+            role="row"
+            style={{ gridTemplateColumns: rowGridTemplate }}
+            className="grid items-center gap-1"
+          >
+            <div role="columnheader" aria-label={isZh ? "行维度" : "Row"} />
+            {xLabels.map((xLbl, xIdx) => {
+              const colActive = hovered?.x === xIdx;
+              return (
+                <div
+                  key={`x-${xIdx}`}
+                  role="columnheader"
+                  className={`truncate px-1 pb-1 text-center text-[length:var(--tone-text-2xs)] transition-colors ${
+                    colActive
+                      ? "font-semibold text-[var(--tone-ink)]"
+                      : "font-medium text-[var(--tone-ink-faint)]"
+                  }`}
+                >
+                  {xLbl}
+                </div>
+              );
+            })}
+          </div>
 
-          {/* Column Headers */}
-          {xLabels.map((xLbl, xIdx) => {
-            const colActive = hovered?.x === xIdx;
-            return (
-              <div
-                key={`x-${xIdx}`}
-                role="columnheader"
-                className={`truncate px-1 pb-1 text-center text-[length:var(--tone-text-2xs)] transition-colors ${
-                  colActive
-                    ? "font-semibold text-[var(--tone-ink)]"
-                    : "font-medium text-[var(--tone-ink-faint)]"
-                }`}
-              >
-                {xLbl}
-              </div>
-            );
-          })}
-
-          {/* Matrix Rows */}
+          {/* Matrix Data Rows */}
           {yLabels.map((yLbl, yIdx) => {
             const rowActive = hovered?.y === yIdx;
             return (
-              <React.Fragment key={`y-${yIdx}`}>
+              <div
+                key={`y-${yIdx}`}
+                role="row"
+                style={{ gridTemplateColumns: rowGridTemplate }}
+                className="grid items-center gap-1"
+              >
                 <div
                   role="rowheader"
                   className={`truncate pr-2 text-right text-[length:var(--tone-text-xs)] transition-colors ${
@@ -2971,11 +3168,12 @@ export function ToneMatrixHeatmap({
                   const cell = cellMap.get(`${xIdx}:${yIdx}`);
                   const hasVal = cell !== undefined && Number.isFinite(cell.value);
                   const ratio = hasVal ? Math.max(0, Math.min(1, (cell.value - lo) / range)) : 0;
+                  const seqBucket = Math.min(4, Math.floor(ratio * 4.999));
                   const fillOpacity = !hasVal ? 0 : ratio === 0 ? 0.05 : 0.1 + ratio * 0.84;
                   const isCellActive = hovered?.x === xIdx && hovered?.y === yIdx;
                   const isCrosshair =
                     hovered !== null && !isCellActive && (hovered.x === xIdx || hovered.y === yIdx);
-                  const highIntensity = hasVal && fillOpacity >= 0.56;
+                  const cellInk = resolveHeatmapCellInk(colorVar, seqBucket, fillOpacity);
 
                   return (
                     <button
@@ -3007,16 +3205,16 @@ export function ToneMatrixHeatmap({
                         <span
                           aria-hidden="true"
                           className="absolute inset-0"
-                          style={{ backgroundColor: colorVar, opacity: fillOpacity }}
+                          style={
+                            colorVar
+                              ? { backgroundColor: colorVar, opacity: fillOpacity }
+                              : { backgroundColor: CHART_SEQ_VARS[seqBucket] }
+                          }
                         />
                       )}
                       {showValues && hasVal && (
                         <span
-                          style={{
-                            color: highIntensity
-                              ? "var(--tone-ink-on-primary)"
-                              : "var(--tone-ink)",
-                          }}
+                          style={{ color: cellInk }}
                           className="tone-tabular relative z-10 text-[length:var(--tone-text-2xs)] font-medium"
                         >
                           {fmt(cell.value)}
@@ -3025,7 +3223,7 @@ export function ToneMatrixHeatmap({
                     </button>
                   );
                 })}
-              </React.Fragment>
+              </div>
             );
           })}
         </div>

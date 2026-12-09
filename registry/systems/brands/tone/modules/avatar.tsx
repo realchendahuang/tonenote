@@ -10,22 +10,40 @@ interface ToneAvatarOrbPalette {
 
 const TONE_AVATAR_ORBS: readonly ToneAvatarOrbPalette[] = [
   // 0 · Graphite Stone (中性石墨)
-  { hue: "#52525B", accent: "#A1A1AA" },
+  { hue: "var(--tone-ink-secondary)", accent: "var(--tone-ink-faint)" },
   // 1 · Cobalt Studio (功能钴蓝)
-  { hue: "#0B7FFF", accent: "#60AAFF" },
+  { hue: "var(--tone-info)", accent: "var(--tone-info-border)" },
   // 2 · Glacier Pine (青松石)
-  { hue: "#0D9488", accent: "#2DD4BF" },
+  { hue: "var(--tone-success)", accent: "var(--tone-success-border)" },
   // 3 · Indigo Ink (暮靛蓝)
-  { hue: "#4F46E5", accent: "#818CF8" },
-  // 4 · Nordic Moss (冷杉绿)
-  { hue: "#16A34A", accent: "#4ADE80" },
+  { hue: "var(--tone-ai)", accent: "var(--tone-ai-border)" },
+  // 4 · Vermilion Accent (朱砂红)
+  { hue: "var(--tone-accent)", accent: "var(--tone-accent-border)" },
   // 5 · Warm Ochre (暖砂珀)
-  { hue: "#D97706", accent: "#FBBF24" },
+  { hue: "var(--tone-warning-ink)", accent: "var(--tone-warning)" },
   // 6 · Claret Dust (绛灰粉)
-  { hue: "#E11D48", accent: "#FB7185" },
+  { hue: "var(--tone-danger)", accent: "var(--tone-danger-border)" },
   // 7 · Slate Mist (岩灰蓝)
-  { hue: "#475569", accent: "#94A3B8" },
+  { hue: "var(--tone-chart-2)", accent: "var(--tone-chart-3)" },
 ] as const;
+
+const TONE_AVATAR_STATUS_LABELS: Record<
+  "zh" | "en",
+  Record<"online" | "busy" | "away" | "offline", string>
+> = {
+  en: {
+    online: "Online",
+    busy: "Busy",
+    away: "Away",
+    offline: "Offline",
+  },
+  zh: {
+    online: "在线",
+    busy: "忙碌",
+    away: "离开",
+    offline: "离线",
+  },
+};
 
 function hashToneAvatarSeed(input: string): number {
   let h = 2166136261;
@@ -135,6 +153,8 @@ export function ToneAvatar({
   size = "md",
   shape = "circle",
   status,
+  statusLabel,
+  locale,
   showInitials = true,
   compactInitials,
   className = "",
@@ -145,6 +165,9 @@ export function ToneAvatar({
   size?: "xs" | "sm" | "md" | "lg" | "xl";
   shape?: ToneAvatarShape;
   status?: "online" | "busy" | "away" | "offline";
+  /** Accessible screen-reader text for the status indicator */
+  statusLabel?: string;
+  locale?: "zh" | "en";
   showInitials?: boolean;
   compactInitials?: boolean;
   className?: string;
@@ -246,12 +269,17 @@ export function ToneAvatar({
           )}
         </span>
       )}
-      {statusColor && (
-        <span
-          aria-hidden="true"
-          style={{ backgroundColor: statusColor }}
-          className={`absolute rounded-full ring-[1.5px] ring-[var(--tone-bg-card)] ${sizeConfig.dot}`}
-        />
+      {statusColor && status && (
+        <>
+          <span
+            aria-hidden="true"
+            style={{ backgroundColor: statusColor }}
+            className={`absolute rounded-full ring-[1.5px] ring-[var(--tone-bg-card)] ${sizeConfig.dot}`}
+          />
+          <span className="sr-only">
+            {statusLabel ?? TONE_AVATAR_STATUS_LABELS[locale ?? "en"][status]}
+          </span>
+        </>
       )}
     </span>
   );

@@ -61,6 +61,35 @@ import {
   useToneLocale,
 } from "../primitives";
 
+function safePatternJsonStringify(value: unknown, maxChars = 64_000): string {
+  const seen = new WeakSet<object>();
+  try {
+    const result = JSON.stringify(
+      value,
+      (_key, val) => {
+        if (typeof val === "bigint") return `${val.toString()}n`;
+        if (typeof val === "object" && val !== null) {
+          if (seen.has(val)) return "[Circular]";
+          seen.add(val);
+        }
+        return val;
+      },
+      2
+    );
+    if (result === undefined) return "undefined";
+    return result.length > maxChars
+      ? `${result.slice(0, maxChars)}\n… [truncated ${result.length - maxChars} chars]`
+      : result;
+  } catch {
+    try {
+      const fallback = String(value);
+      return fallback.length > maxChars ? `${fallback.slice(0, maxChars)}\n… [truncated]` : fallback;
+    } catch {
+      return "[Unserializable payload]";
+    }
+  }
+}
+
 /* ==========================================================================
  * 2. 6 High-Frequency Production Primitives
  *    ToneField / ToneFieldGroup, ToneSplitPane, ToneStatusView,
@@ -208,17 +237,24 @@ export function ToneSplitPane({
   const resolvedDefaultRatio = defaultRatio ?? (hasThird ? 0.24 : 0.42);
 
   const containerRef = React.useRef<HTMLDivElement | null>(null);
-  const [internalRatio, setInternalRatio] = React.useState<number>(() => {
-    const stored = readStoredSplitRatios(storageKey);
-    return typeof stored?.r1 === "number" ? stored.r1 : resolvedDefaultRatio;
-  });
-  const [internalThirdRatio, setInternalThirdRatio] = React.useState<number>(() => {
-    const stored = readStoredSplitRatios(storageKey);
-    return typeof stored?.r3 === "number" ? stored.r3 : defaultThirdRatio;
-  });
+  // Always initialize from deterministic props to prevent SSR/client hydration mismatch;
+  // hydrate persisted ratios from localStorage after mount in useEffect.
+  const [internalRatio, setInternalRatio] = React.useState<number>(resolvedDefaultRatio);
+  const [internalThirdRatio, setInternalThirdRatio] = React.useState<number>(defaultThirdRatio);
   const [internalCollapsed, setInternalCollapsed] = React.useState<ToneSplitPaneCollapsed>(null);
   const [draggingHandle, setDraggingHandle] = React.useState<null | "primary" | "secondary">(null);
   const [narrowStack, setNarrowStack] = React.useState(false);
+
+  React.useEffect(() => {
+    const stored = readStoredSplitRatios(storageKey);
+    if (!stored) return;
+    if (controlledRatio === undefined && typeof stored.r1 === "number") {
+      setInternalRatio(stored.r1);
+    }
+    if (controlledThirdRatio === undefined && typeof stored.r3 === "number") {
+      setInternalThirdRatio(stored.r3);
+    }
+  }, [storageKey, controlledRatio, controlledThirdRatio]);
 
   const ratio = controlledRatio ?? internalRatio;
   const thirdRatio = controlledThirdRatio ?? internalThirdRatio;
@@ -654,6 +690,8 @@ export interface ToneDateRangePickerProps {
   disabledDates?: ReadonlyArray<string> | ((iso: string) => boolean);
   /** Custom preset ranges replacing built-in 7d/30d/90d/MTD */
   presets?: ReadonlyArray<ToneDateRangePreset>;
+  /** Optional deterministic anchor date (`YYYY-MM-DD`) for SSR-safe default range & presets */
+  referenceDate?: string;
   locale?: "zh" | "en";
   align?: "start" | "center" | "end";
   placeholder?: string;
@@ -690,9 +728,8 @@ function diffDaysInclusive(fromIso: string, toIso: string): number {
   return Math.max(1, Math.round(Math.abs(b.getTime() - a.getTime()) / 86_400_000) + 1);
 }
 
-function createDefaultRange(): ToneDateRange {
-  const today = new Date();
-  return { from: formatIsoDate(addDays(today, -6)), to: formatIsoDate(today) };
+function createRangeFromAnchor(anchor: Date): ToneDateRange {
+  return { from: formatIsoDate(addDays(anchor, -6)), to: formatIsoDate(anchor) };
 }
 
 export function ToneDateRangePicker({
@@ -703,6 +740,7 @@ export function ToneDateRangePicker({
   maxDate,
   disabledDates,
   presets: customPresets,
+  referenceDate,
   locale: localeProp,
   align = "start",
   placeholder,
@@ -714,13 +752,23 @@ export function ToneDateRangePicker({
   const isZh = locale === "zh";
   const isMobileViewport = useToneIsMobile();
   const useBottomSheet = (forceMobile || isMobileViewport) && mobileSheet;
-  const [internal, setInternal] = React.useState<ToneDateRange>(
-    () => defaultValue ?? createDefaultRange()
+
+  // SSR-safe initialization: never call `new Date()` during render or useState initializer.
+  // When neither `value`, `defaultValue`, nor `referenceDate` is given, populate default 7d range after mount.
+  const [clientTodayIso, setClientTodayIso] = React.useState<string | null>(
+    () => referenceDate ?? null
   );
+  const [internal, setInternal] = React.useState<ToneDateRange>(() => {
+    if (defaultValue) return defaultValue;
+    const refDt = referenceDate ? parseIsoDate(referenceDate) : null;
+    if (refDt) return createRangeFromAnchor(refDt);
+    return { from: "", to: "" };
+  });
   const range = value ?? internal;
   const [open, setOpen] = React.useState(false);
   const [draftStart, setDraftStart] = React.useState<string | null>(null);
   const [hoverIso, setHoverIso] = React.useState<string | null>(null);
+  const calendarHostRef = React.useRef<HTMLDivElement | null>(null);
 
   const disabledSet = React.useMemo(
     () => (Array.isArray(disabledDates) ? new Set(disabledDates) : null),
@@ -738,11 +786,28 @@ export function ToneDateRangePicker({
     [minDate, maxDate, disabledSet, disabledDates]
   );
 
-  const initialAnchor = parseIsoDate(range.from) ?? new Date();
-  const [view, setView] = React.useState({
-    year: initialAnchor.getFullYear(),
-    month: initialAnchor.getMonth(),
+  const [view, setView] = React.useState<{ year: number; month: number }>(() => {
+    const dt =
+      parseIsoDate(value?.from ?? defaultValue?.from ?? referenceDate ?? "") ?? null;
+    return dt ? { year: dt.getFullYear(), month: dt.getMonth() } : { year: 2026, month: 0 };
   });
+
+  // Hydrate client local date strictly after mount so SSR HTML matches first client render 100%.
+  React.useEffect(() => {
+    if (referenceDate) {
+      setClientTodayIso(referenceDate);
+      return;
+    }
+    const now = new Date();
+    const todayIso = formatIsoDate(now);
+    setClientTodayIso(todayIso);
+    if (!value && !defaultValue) {
+      setInternal((prev) => (prev.from || prev.to ? prev : createRangeFromAnchor(now)));
+    }
+    if (!value?.from && !defaultValue?.from) {
+      setView({ year: now.getFullYear(), month: now.getMonth() });
+    }
+  }, [referenceDate, value, defaultValue]);
 
   React.useEffect(() => {
     const dt = parseIsoDate(range.from);
@@ -771,24 +836,25 @@ export function ToneDateRangePicker({
 
   const presets = React.useMemo<ReadonlyArray<ToneDateRangePreset>>(() => {
     if (customPresets && customPresets.length > 0) return customPresets;
-    const today = new Date();
-    const todayIso = formatIsoDate(today);
-    const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+    const anchor = clientTodayIso ? parseIsoDate(clientTodayIso) : null;
+    if (!anchor) return [];
+    const todayIso = formatIsoDate(anchor);
+    const monthStart = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
     return [
       {
         id: "7d",
         label: isZh ? "近 7 天" : "Last 7 days",
-        range: { from: formatIsoDate(addDays(today, -6)), to: todayIso },
+        range: { from: formatIsoDate(addDays(anchor, -6)), to: todayIso },
       },
       {
         id: "30d",
         label: isZh ? "近 30 天" : "Last 30 days",
-        range: { from: formatIsoDate(addDays(today, -29)), to: todayIso },
+        range: { from: formatIsoDate(addDays(anchor, -29)), to: todayIso },
       },
       {
         id: "90d",
         label: isZh ? "近 90 天" : "Last 90 days",
-        range: { from: formatIsoDate(addDays(today, -89)), to: todayIso },
+        range: { from: formatIsoDate(addDays(anchor, -89)), to: todayIso },
       },
       {
         id: "mtd",
@@ -796,12 +862,16 @@ export function ToneDateRangePicker({
         range: { from: formatIsoDate(monthStart), to: todayIso },
       },
     ];
-  }, [customPresets, isZh]);
+  }, [customPresets, clientTodayIso, isZh]);
 
   const activeStart = draftStart ?? range.from;
   const activeEnd = draftStart ? (hoverIso ?? draftStart) : range.to;
   const [normFrom, normTo] =
-    activeStart <= activeEnd ? [activeStart, activeEnd] : [activeEnd, activeStart];
+    activeStart && activeEnd
+      ? activeStart <= activeEnd
+        ? [activeStart, activeEnd]
+        : [activeEnd, activeStart]
+      : [activeStart, activeEnd];
 
   const handleDayClick = (iso: string) => {
     if (isDateDisabled(iso)) return;
@@ -818,6 +888,50 @@ export function ToneDateRangePicker({
     setOpen(false);
   };
 
+  const handleDayKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, iso: string) => {
+    const dt = parseIsoDate(iso);
+    if (!dt) return;
+    let deltaDays = 0;
+    if (e.key === "ArrowLeft") deltaDays = -1;
+    else if (e.key === "ArrowRight") deltaDays = 1;
+    else if (e.key === "ArrowUp") deltaDays = -7;
+    else if (e.key === "ArrowDown") deltaDays = 7;
+    else if (e.key === "Home") deltaDays = -dt.getDay();
+    else if (e.key === "End") deltaDays = 6 - dt.getDay();
+    else if (e.key === "PageUp") {
+      e.preventDefault();
+      shiftMonth(-1);
+      return;
+    } else if (e.key === "PageDown") {
+      e.preventDefault();
+      shiftMonth(1);
+      return;
+    } else {
+      return;
+    }
+    e.preventDefault();
+    const targetDt = addDays(dt, deltaDays);
+    const targetIso = formatIsoDate(targetDt);
+    if (draftStart && !isDateDisabled(targetIso)) {
+      setHoverIso(targetIso);
+    }
+    const targetBtn = calendarHostRef.current?.querySelector<HTMLButtonElement>(
+      `button[data-tone-iso="${targetIso}"]`
+    );
+    if (targetBtn) {
+      targetBtn.focus();
+      return;
+    }
+    setView({ year: targetDt.getFullYear(), month: targetDt.getMonth() });
+    if (typeof window !== "undefined") {
+      window.requestAnimationFrame(() => {
+        calendarHostRef.current
+          ?.querySelector<HTMLButtonElement>(`button[data-tone-iso="${targetIso}"]`)
+          ?.focus();
+      });
+    }
+  };
+
   const weekdays = isZh
     ? ["日", "一", "二", "三", "四", "五", "六"]
     : ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
@@ -829,6 +943,16 @@ export function ToneDateRangePicker({
       ? `${year}年 ${month + 1}月`
       : new Date(year, month, 1).toLocaleDateString("en-US", { year: "numeric", month: "short" });
 
+    const cells: Array<number | null> = [
+      ...Array.from({ length: firstDow }, () => null),
+      ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+    ];
+    while (cells.length % 7 !== 0) cells.push(null);
+    const weeks: Array<Array<number | null>> = [];
+    for (let i = 0; i < cells.length; i += 7) {
+      weeks.push(cells.slice(i, i + 7));
+    }
+
     return (
       <div className={fullWidth ? "w-full space-y-2.5" : "w-[216px] space-y-2"}>
         <div
@@ -837,77 +961,96 @@ export function ToneDateRangePicker({
         >
           {monthLabel}
         </div>
-        <div className="grid grid-cols-7 gap-y-1 text-center">
-          {weekdays.map((w) => (
-            <span
-              key={w}
-              style={{ fontSize: "var(--tone-text-2xs)" }}
-              className="py-1 font-medium text-[var(--tone-ink-faint)]"
-            >
-              {w}
-            </span>
-          ))}
-          {Array.from({ length: firstDow }).map((_, idx) => (
-            <span key={`empty-${idx}`} />
-          ))}
-          {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((day) => {
-            const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-            const disabled = isDateDisabled(iso);
-            const isStart = !disabled && iso === normFrom;
-            const isEnd = !disabled && iso === normTo;
-            const isEndpoint = isStart || isEnd;
-            const inRange = !disabled && iso > normFrom && iso < normTo;
-
-            return (
-              <button
-                key={iso}
-                type="button"
-                disabled={disabled}
-                aria-disabled={disabled || undefined}
-                onMouseEnter={() => {
-                  if (draftStart && !disabled) setHoverIso(iso);
-                }}
-                onClick={() => handleDayClick(iso)}
-                style={{
-                  fontSize: fullWidth ? "var(--tone-text-sm)" : "var(--tone-text-xs)",
-                  backgroundColor: isEndpoint
-                    ? "var(--tone-primary)"
-                    : inRange
-                      ? "var(--tone-bg-muted)"
-                      : "transparent",
-                  color: disabled
-                    ? "var(--tone-ink-disabled)"
-                    : isEndpoint
-                      ? "var(--tone-ink-on-primary)"
-                      : "var(--tone-ink)",
-                }}
-                className={[
-                  "tone-focus tone-tabular tone-tap-highlight-none flex w-full items-center justify-center font-medium transition-colors",
-                  disabled ? "cursor-not-allowed opacity-45 line-through" : "cursor-pointer",
-                  fullWidth ? "h-10" : "h-7",
-                  isStart && isEnd
-                    ? "rounded-[var(--tone-radius-sm)]"
-                    : isStart
-                      ? "rounded-l-[var(--tone-radius-sm)]"
-                      : isEnd
-                        ? "rounded-r-[var(--tone-radius-sm)]"
-                        : inRange
-                          ? "rounded-none"
-                          : disabled
-                            ? "rounded-[var(--tone-radius-sm)]"
-                            : "rounded-[var(--tone-radius-sm)] hover:bg-[var(--tone-bg-hover)]",
-                ].join(" ")}
+        <div role="grid" aria-label={monthLabel} className="space-y-1 text-center">
+          <div role="row" className="grid grid-cols-7">
+            {weekdays.map((w) => (
+              <span
+                key={w}
+                role="columnheader"
+                style={{ fontSize: "var(--tone-text-2xs)" }}
+                className="py-1 font-medium text-[var(--tone-ink-faint)]"
               >
-                {day}
-              </button>
-            );
-          })}
+                {w}
+              </span>
+            ))}
+          </div>
+          {weeks.map((week, wIdx) => (
+            <div key={`wk-${year}-${month}-${wIdx}`} role="row" className="grid grid-cols-7">
+              {week.map((day, dIdx) => {
+                if (day === null) {
+                  return <span key={`empty-${wIdx}-${dIdx}`} role="gridcell" aria-hidden="true" />;
+                }
+                const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+                const disabled = isDateDisabled(iso);
+                const isStart = Boolean(!disabled && normFrom && iso === normFrom);
+                const isEnd = Boolean(!disabled && normTo && iso === normTo);
+                const isEndpoint = isStart || isEnd;
+                const inRange = Boolean(!disabled && normFrom && normTo && iso > normFrom && iso < normTo);
+                const isToday = clientTodayIso === iso;
+
+                return (
+                  <div key={iso} role="gridcell" aria-selected={isEndpoint || inRange}>
+                    <button
+                      type="button"
+                      data-tone-iso={iso}
+                      disabled={disabled}
+                      aria-disabled={disabled || undefined}
+                      aria-current={isToday ? "date" : undefined}
+                      aria-label={iso}
+                      onMouseEnter={() => {
+                        if (draftStart && !disabled) setHoverIso(iso);
+                      }}
+                      onFocus={() => {
+                        if (draftStart && !disabled) setHoverIso(iso);
+                      }}
+                      onKeyDown={(e) => handleDayKeyDown(e, iso)}
+                      onClick={() => handleDayClick(iso)}
+                      style={{
+                        fontSize: fullWidth ? "var(--tone-text-sm)" : "var(--tone-text-xs)",
+                        backgroundColor: isEndpoint
+                          ? "var(--tone-primary)"
+                          : inRange
+                            ? "var(--tone-bg-muted)"
+                            : "transparent",
+                        color: disabled
+                          ? "var(--tone-ink-disabled)"
+                          : isEndpoint
+                            ? "var(--tone-ink-on-primary)"
+                            : "var(--tone-ink)",
+                      }}
+                      className={[
+                        "tone-focus tone-tabular tone-tap-highlight-none flex w-full items-center justify-center font-medium transition-colors",
+                        disabled ? "cursor-not-allowed opacity-45 line-through" : "cursor-pointer",
+                        fullWidth ? "h-11 min-h-[44px]" : "h-7",
+                        isToday && !isEndpoint ? "ring-1 ring-[var(--tone-border-strong)] ring-inset" : "",
+                        isStart && isEnd
+                          ? "rounded-[var(--tone-radius-sm)]"
+                          : isStart
+                            ? "rounded-l-[var(--tone-radius-sm)]"
+                            : isEnd
+                              ? "rounded-r-[var(--tone-radius-sm)]"
+                              : inRange
+                                ? "rounded-none"
+                                : disabled
+                                  ? "rounded-[var(--tone-radius-sm)]"
+                                  : "rounded-[var(--tone-radius-sm)] hover:bg-[var(--tone-bg-hover)]",
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
+                    >
+                      {day}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          ))}
         </div>
       </div>
     );
   };
 
-  const daysSpan = diffDaysInclusive(range.from, range.to);
+  const daysSpan = range.from && range.to ? diffDaysInclusive(range.from, range.to) : 0;
 
   const handleOpenChange = (next: boolean) => {
     setOpen(next);
@@ -937,9 +1080,11 @@ export function ToneDateRangePicker({
             : (placeholder ?? (isZh ? "选择日期区间" : "Pick date range"))}
         </span>
       </span>
-      <ToneBadge tone="secondary" className="tone-tabular shrink-0">
-        {isZh ? `${daysSpan} 天` : `${daysSpan}d`}
-      </ToneBadge>
+      {daysSpan > 0 && (
+        <ToneBadge tone="secondary" className="tone-tabular shrink-0">
+          {isZh ? `${daysSpan} 天` : `${daysSpan}d`}
+        </ToneBadge>
+      )}
     </ToneButton>
   );
 
@@ -962,7 +1107,9 @@ export function ToneDateRangePicker({
                   ? isZh
                     ? `${draftStart} 起，请选择结束日期`
                     : `From ${draftStart}, pick end`
-                  : `${range.from} – ${range.to}`}
+                  : range.from && range.to
+                    ? `${range.from} – ${range.to}`
+                    : (placeholder ?? (isZh ? "选择日期区间" : "Pick date range"))}
               </span>
               <ToneButton variant="primary" size="sm" onClick={() => handleOpenChange(false)}>
                 {isZh ? "完成" : "Done"}
@@ -970,38 +1117,40 @@ export function ToneDateRangePicker({
             </div>
           }
         >
-          <div className="space-y-4">
-            <div className="tone-no-scrollbar flex items-center gap-1.5 overflow-x-auto py-0.5">
-              {presets.map((p) => {
-                const active =
-                  range.from === p.range.from && range.to === p.range.to && !draftStart;
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => {
-                      commitRange(p.range);
-                      handleOpenChange(false);
-                    }}
-                    style={{
-                      fontSize: "var(--tone-text-xs)",
-                      backgroundColor: active ? "var(--tone-primary)" : "var(--tone-bg-subtle)",
-                      color: active ? "var(--tone-ink-on-primary)" : "var(--tone-ink-secondary)",
-                    }}
-                    className="tone-focus tone-tap-highlight-none min-h-[36px] shrink-0 cursor-pointer rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] px-3 py-1.5 font-medium transition-colors"
-                  >
-                    {p.label}
-                  </button>
-                );
-              })}
-            </div>
+          <div ref={calendarHostRef} className="space-y-4">
+            {presets.length > 0 && (
+              <div className="tone-no-scrollbar flex items-center gap-1.5 overflow-x-auto py-0.5">
+                {presets.map((p) => {
+                  const active =
+                    range.from === p.range.from && range.to === p.range.to && !draftStart;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => {
+                        commitRange(p.range);
+                        handleOpenChange(false);
+                      }}
+                      style={{
+                        fontSize: "var(--tone-text-xs)",
+                        backgroundColor: active ? "var(--tone-primary)" : "var(--tone-bg-subtle)",
+                        color: active ? "var(--tone-ink-on-primary)" : "var(--tone-ink-secondary)",
+                      }}
+                      className="tone-focus tone-tap-highlight-none min-h-[44px] shrink-0 cursor-pointer rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] px-3.5 py-2 font-medium transition-colors"
+                    >
+                      {p.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             <div className="flex items-center justify-between">
               <button
                 type="button"
                 aria-label={isZh ? "上个月" : "Previous month"}
                 onClick={() => shiftMonth(-1)}
-                className="tone-focus tone-touch-target tone-tap-highlight-none flex h-9 w-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-focus tone-touch-target tone-tap-highlight-none flex h-11 w-11 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
                 <ChevronLeft size={16} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </button>
@@ -1021,7 +1170,7 @@ export function ToneDateRangePicker({
                 type="button"
                 aria-label={isZh ? "下个月" : "Next month"}
                 onClick={() => shiftMonth(1)}
-                className="tone-focus tone-touch-target tone-tap-highlight-none flex h-9 w-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-focus tone-touch-target tone-tap-highlight-none flex h-11 w-11 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
                 <ChevronRight size={16} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </button>
@@ -1042,7 +1191,7 @@ export function ToneDateRangePicker({
       className="max-w-[calc(100vw-24px)] p-0"
       trigger={triggerButton}
     >
-      <div className="flex flex-col sm:flex-row">
+      <div ref={calendarHostRef} className="flex flex-col sm:flex-row">
         {/* Preset Rail */}
         <div className="flex flex-row gap-1 overflow-x-auto border-b border-[var(--tone-border)] p-2.5 sm:w-32 sm:flex-col sm:border-r sm:border-b-0">
           {presets.map((p) => {
@@ -2995,7 +3144,9 @@ export function ToneMasterDetail({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
       if (isEditableElement(e.target)) return;
-      if (containerRef.current && document.activeElement && !containerRef.current.contains(document.activeElement) && document.activeElement !== document.body) {
+      const container = containerRef.current;
+      const active = document.activeElement;
+      if (!container || !active || !container.contains(active)) {
         return;
       }
       if (e.key === "j" || e.key === "ArrowDown") {
@@ -3534,34 +3685,37 @@ export function ToneActivityFeed({
                               ))}
                             </div>
                           )}
-                          {item.metadata && (
-                            <div className="space-y-1">
-                              <div className="flex items-center justify-between">
-                                <span
-                                  style={{ fontSize: "var(--tone-text-2xs)" }}
-                                  className="font-semibold tracking-[0.04em] text-[var(--tone-ink-faint)] uppercase"
+                          {item.metadata && (() => {
+                            const serializedMeta = safePatternJsonStringify(item.metadata);
+                            return (
+                              <div className="space-y-1">
+                                <div className="flex items-center justify-between">
+                                  <span
+                                    style={{ fontSize: "var(--tone-text-2xs)" }}
+                                    className="font-semibold tracking-[0.04em] text-[var(--tone-ink-faint)] uppercase"
+                                  >
+                                    {isZh ? "JSON 上下文" : "JSON Context"}
+                                  </span>
+                                  <ToneCopyButton
+                                    value={serializedMeta}
+                                    label={isZh ? "复制" : "Copy"}
+                                    copiedLabel={isZh ? "已复制" : "Copied"}
+                                    size="sm"
+                                    variant="ghost"
+                                  />
+                                </div>
+                                <pre
+                                  style={{
+                                    fontFamily: "var(--tone-font-mono)",
+                                    fontSize: "var(--tone-text-2xs)",
+                                  }}
+                                  className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
                                 >
-                                  JSON Context
-                                </span>
-                                <ToneCopyButton
-                                  value={JSON.stringify(item.metadata, null, 2)}
-                                  label={isZh ? "复制" : "Copy"}
-                                  copiedLabel={isZh ? "已复制" : "Copied"}
-                                  size="sm"
-                                  variant="ghost"
-                                />
+                                  {serializedMeta}
+                                </pre>
                               </div>
-                              <pre
-                                style={{
-                                  fontFamily: "var(--tone-font-mono)",
-                                  fontSize: "var(--tone-text-2xs)",
-                                }}
-                                className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
-                              >
-                                {JSON.stringify(item.metadata, null, 2)}
-                              </pre>
-                            </div>
-                          )}
+                            );
+                          })()}
                         </div>
                       )}
                     </div>

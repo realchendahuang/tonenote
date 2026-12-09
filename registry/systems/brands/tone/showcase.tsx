@@ -330,26 +330,27 @@ interface DeployRow {
   id: string;
   service: string;
   region: string;
+  regionEn: string;
   status: "healthy" | "degraded";
   p95Ms: number;
 }
 
 const TABLE_ROWS: ReadonlyArray<DeployRow> = [
-  { id: "HKG-01", service: "edge-router", region: "香港", status: "healthy", p95Ms: 34 },
-  { id: "SIN-02", service: "auth-gateway", region: "新加坡", status: "healthy", p95Ms: 39 },
-  { id: "NRT-03", service: "media-proxy", region: "东京", status: "degraded", p95Ms: 84 },
-  { id: "SJC-04", service: "sync-worker", region: "圣何塞", status: "healthy", p95Ms: 36 },
-  { id: "FRA-05", service: "billing-api", region: "法兰克福", status: "healthy", p95Ms: 41 },
+  { id: "HKG-01", service: "edge-router", region: "香港", regionEn: "Hong Kong", status: "healthy", p95Ms: 34 },
+  { id: "SIN-02", service: "auth-gateway", region: "新加坡", regionEn: "Singapore", status: "healthy", p95Ms: 39 },
+  { id: "NRT-03", service: "media-proxy", region: "东京", regionEn: "Tokyo", status: "degraded", p95Ms: 84 },
+  { id: "SJC-04", service: "sync-worker", region: "圣何塞", regionEn: "San Jose", status: "healthy", p95Ms: 36 },
+  { id: "FRA-05", service: "billing-api", region: "法兰克福", regionEn: "Frankfurt", status: "healthy", p95Ms: 41 },
 ];
 
 const CHART_MONTHS = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"];
 
 function buildHeatmapData(): ToneHeatmapCell[] {
   const cells: ToneHeatmapCell[] = [];
-  const now = new Date();
+  const baseUtcMs = Date.UTC(2026, 11, 9);
   for (let i = 16 * 7 - 1; i >= 0; i--) {
-    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
-    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const d = new Date(baseUtcMs - i * 86400000);
+    const iso = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
     const v = Math.max(0, Math.round(Math.sin(i * 0.42) * 3.5 + 4 + ((i * 5) % 4)));
     cells.push({ date: iso, count: v % 9 === 0 ? 0 : v });
   }
@@ -418,13 +419,24 @@ const AGENT_TREE: ReadonlyArray<ToneAgentTreeNode> = [
   },
 ];
 
-const CODE_SAMPLE = `import { ToneGlass, ToneButton } from "./primitives";
+const CODE_SAMPLE_ZH = `import { ToneGlass, ToneButton } from "./primitives";
 
 export function FloatingBar() {
   return (
     <ToneGlass rounded="pill" interactive className="flex items-center gap-2 px-3 py-1.5">
       <ToneButton variant="primary" size="sm">发布</ToneButton>
       <ToneButton variant="glass" size="sm">预览</ToneButton>
+    </ToneGlass>
+  );
+}`;
+
+const CODE_SAMPLE_EN = `import { ToneGlass, ToneButton } from "./primitives";
+
+export function FloatingBar() {
+  return (
+    <ToneGlass rounded="pill" interactive className="flex items-center gap-2 px-3 py-1.5">
+      <ToneButton variant="primary" size="sm">Publish</ToneButton>
+      <ToneButton variant="glass" size="sm">Preview</ToneButton>
     </ToneGlass>
   );
 }`;
@@ -463,6 +475,13 @@ function ColorSwatchGrid({ locale }: { locale: "zh" | "en" }) {
   const hostRef = React.useRef<HTMLDivElement | null>(null);
   const [isDark, setIsDark] = React.useState(false);
   const [copiedId, setCopiedId] = React.useState<string | null>(null);
+  const copyTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   React.useEffect(() => {
     const el = hostRef.current;
@@ -494,7 +513,7 @@ function ColorSwatchGrid({ locale }: { locale: "zh" | "en" }) {
       id: "canvas",
       name: isZh ? "画布" : "Canvas",
       bg: "var(--tone-bg)",
-      hex: isDark ? "#09090B" : "#FFFFFF",
+      hex: isDark ? "#111110" : "#FDFDFC",
       fg: "var(--tone-ink)",
       sub: "var(--tone-ink-muted)",
       ring: "var(--tone-border)",
@@ -503,47 +522,47 @@ function ColorSwatchGrid({ locale }: { locale: "zh" | "en" }) {
       id: "ink",
       name: isZh ? "文字" : "Ink",
       bg: "var(--tone-ink)",
-      hex: isDark ? "#FAFAFA" : "#09090B",
+      hex: isDark ? "#F0F0EC" : "#1A1A17",
       fg: "var(--tone-bg)",
       sub: "color-mix(in srgb, var(--tone-bg) 66%, transparent)",
-      ring: isDark ? "rgba(0, 0, 0, 0.08)" : "rgba(255, 255, 255, 0.1)",
+      ring: "color-mix(in srgb, var(--tone-bg) 12%, transparent)",
     },
     {
       id: "border",
       name: isZh ? "边框" : "Border",
       bg: "var(--tone-border)",
-      hex: isDark ? "10% WHITE" : "#E4E4E7",
-      copyValue: isDark ? "rgba(255, 255, 255, 0.1)" : "#E4E4E7",
+      hex: isDark ? "#2E2D2A" : "#E3E3E0",
+      copyValue: isDark ? "#2E2D2A" : "#E3E3E0",
       fg: "var(--tone-ink)",
       sub: "var(--tone-ink-secondary)",
-      ring: isDark ? "rgba(255, 255, 255, 0.14)" : "rgba(9, 9, 11, 0.06)",
+      ring: "var(--tone-border-strong)",
     },
     {
       id: "accent",
       name: isZh ? "强调" : "Accent",
       bg: "var(--tone-accent)",
-      hex: isDark ? "#4099FF" : "#0B7FFF",
-      fg: "#FFFFFF",
-      sub: "rgba(255, 255, 255, 0.78)",
-      ring: "rgba(0, 0, 0, 0.08)",
+      hex: "#E54D2E",
+      fg: "var(--tone-ink-on-accent)",
+      sub: "color-mix(in srgb, var(--tone-ink-on-accent) 78%, transparent)",
+      ring: "var(--tone-border-subtle)",
     },
     {
       id: "success",
       name: isZh ? "成功" : "Success",
       bg: "var(--tone-success)",
-      hex: isDark ? "#34D399" : "#16A34A",
-      fg: isDark ? "#052E16" : "#FFFFFF",
-      sub: isDark ? "rgba(5, 46, 22, 0.72)" : "rgba(255, 255, 255, 0.8)",
-      ring: "rgba(0, 0, 0, 0.08)",
+      hex: "#29A383",
+      fg: "var(--tone-ink-on-success)",
+      sub: "color-mix(in srgb, var(--tone-ink-on-success) 78%, transparent)",
+      ring: "var(--tone-border-subtle)",
     },
     {
       id: "danger",
       name: isZh ? "危险" : "Danger",
       bg: "var(--tone-danger-solid)",
-      hex: "#DC2626",
-      fg: "#FFFFFF",
-      sub: "rgba(255, 255, 255, 0.8)",
-      ring: "rgba(0, 0, 0, 0.08)",
+      hex: "#E5484D",
+      fg: "var(--tone-ink-on-danger)",
+      sub: "color-mix(in srgb, var(--tone-ink-on-danger) 78%, transparent)",
+      ring: "var(--tone-border-subtle)",
     },
   ];
 
@@ -554,7 +573,9 @@ function ColorSwatchGrid({ locale }: { locale: "zh" | "en" }) {
       // Clipboard unavailable in restricted contexts
     }
     setCopiedId(id);
-    window.setTimeout(() => {
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => {
+      copyTimerRef.current = null;
       setCopiedId((prev) => (prev === id ? null : prev));
     }, 1400);
   };
@@ -1301,15 +1322,29 @@ function LiquidGlassClarityStudio({
               />
               {/* Apple elongated capsule thumb — morphs into clear magnifying droplet lens on drag */}
               <div
-                style={{ left: `calc(${frost}% - ${(frost / 100) * 30}px)` }}
+                style={{
+                  left: `calc(${frost}% - ${(frost / 100) * 30}px)`,
+                  backgroundColor:
+                    sliderDragging && !reduceTransparency
+                      ? "color-mix(in srgb, var(--tone-control-thumb) 45%, transparent)"
+                      : "var(--tone-control-thumb)",
+                  borderColor:
+                    sliderDragging && !reduceTransparency
+                      ? "var(--tone-border-strong)"
+                      : "var(--tone-control-thumb-border)",
+                  boxShadow:
+                    sliderDragging && !reduceTransparency
+                      ? "var(--tone-shadow-md), var(--tone-specular-top)"
+                      : "var(--tone-control-thumb-shadow)",
+                }}
                 data-dragging={sliderDragging && !reduceTransparency ? "true" : undefined}
                 aria-hidden="true"
                 className={[
                   "tone-slider-thumb pointer-events-none absolute top-1/2 h-[20px] w-[30px] -translate-y-1/2 rounded-full border",
-                  sliderDragging && !reduceTransparency
-                    ? "scale-[1.16] border-white/80 bg-white/35 shadow-[0_4px_14px_-2px_rgba(9,9,11,0.22),inset_0_1px_0.5px_rgba(255,255,255,0.96),inset_0_-0.5px_0_rgba(255,255,255,0.65)] backdrop-blur-[3px] backdrop-saturate-[210%]"
-                    : "border-[rgba(9,9,11,0.12)] bg-white shadow-[0_2px_6px_rgba(0,0,0,0.18),0_0.5px_1px_rgba(0,0,0,0.08)]",
-                ].join(" ")}
+                  sliderDragging && !reduceTransparency && "scale-[1.16]",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
               />
             </div>
 
@@ -2430,7 +2465,7 @@ function EditorialShowcaseSection({
       comments: [
         {
           id: "c-1",
-          author: "林知夏",
+          author: isZh ? "林知夏" : "Maya Lin",
           body: isZh
             ? "建议把默认零色散与可选折射写清，方便移动端与 Safari 团队对齐。"
             : "Worth clarifying neutral default vs opt-in refraction for Safari alignment.",
@@ -2658,12 +2693,21 @@ function EditorialShowcaseSection({
           <ToneDirectoryHeader
             locale={locale}
             title={isZh ? "组件清单" : "Inventory"}
-            avatars={[
-              { name: "林知夏" },
-              { name: "周明远" },
-              { name: "苏清禾" },
-              { name: "Alex Chen" },
-            ]}
+            avatars={
+              isZh
+                ? [
+                    { name: "林知夏" },
+                    { name: "周明远" },
+                    { name: "苏清禾" },
+                    { name: "Alex Chen" },
+                  ]
+                : [
+                    { name: "Maya Lin" },
+                    { name: "Daniel Zhou" },
+                    { name: "Claire Su" },
+                    { name: "Alex Chen" },
+                  ]
+            }
             avatarLabel={isZh ? "4 位维护者" : "4 maintainers"}
             stats={[
               { id: "st-exp", label: isZh ? "导出" : "Exports", value: 11 },
@@ -2763,11 +2807,11 @@ function EditorialShowcaseSection({
             }
             eyebrow="SPEC · RFC-012"
             status="verified"
-            collaborators={[
-              { name: "林知夏" },
-              { name: "周明远" },
-              { name: "苏清禾" },
-            ]}
+            collaborators={
+              isZh
+                ? [{ name: "林知夏" }, { name: "周明远" }, { name: "苏清禾" }]
+                : [{ name: "Maya Lin" }, { name: "Daniel Zhou" }, { name: "Claire Su" }]
+            }
             updatedAt={isZh ? "今天 10:24" : "Today 10:24"}
             readingMinutes={6}
             tags={["Spatial Craft", "CJK", "Tokens"]}
@@ -3929,12 +3973,12 @@ function OverlaysExtendedExhibits({
   const [notifications, setNotifications] = React.useState<ToneNotificationItem[]>([
     {
       id: "n1",
-      title: isZh ? "林知夏在 RFC-012 提及了你" : "Lin Zhixia mentioned you in RFC-012",
+      title: isZh ? "林知夏在 RFC-012 提及了你" : "Maya Lin mentioned you in RFC-012",
       body: isZh ? "确认中性液态玻璃默认关闭 RGB 色散。" : "Confirmed zero-dispersion neutral glass default.",
       category: "mention",
       timestamp: isZh ? "2 分钟前" : "2m ago",
       read: false,
-      actor: "林知夏",
+      actor: isZh ? "林知夏" : "Maya Lin",
       actionLabel: isZh ? "查看" : "View",
       onAction: () => onToast("info"),
     },
@@ -3962,12 +4006,12 @@ function OverlaysExtendedExhibits({
       {
         src: SHOWCASE_BLUEPRINT_LIGHT,
         title: isZh ? "浅色纸面架构图" : "Light Paper Blueprint",
-        caption: "Pure #FFFFFF · 14-step Zinc ladder",
+        caption: "Radix Sand #FDFDFC · 14-step warm-neutral ladder",
       },
       {
         src: SHOWCASE_BLUEPRINT_DARK,
         title: isZh ? "深黑曜石架构图" : "Obsidian Dark Blueprint",
-        caption: "Obsidian #09090B · 5-step elevation",
+        caption: "Radix Sand Dark #111110 · 5-step elevation",
       },
       {
         src: SHOWCASE_BLUEPRINT_OPTICS,
@@ -4359,7 +4403,7 @@ function DataExtendedExhibits({
       code: "TN-408",
       title: isZh ? "接入 SwiftUI 4 档 Clarity 映射" : "Wire SwiftUI 4-stop clarity map",
       priority: "high",
-      assignee: "林知夏",
+      assignee: isZh ? "林知夏" : "Maya Lin",
       tags: ["iOS 26"],
     },
     {
@@ -4368,7 +4412,7 @@ function DataExtendedExhibits({
       code: "TN-412",
       title: isZh ? "WAL 单写者压力基准回归" : "Single-writer WAL load regression",
       priority: "urgent",
-      assignee: "周明远",
+      assignee: isZh ? "周明远" : "Daniel Zhou",
       tags: ["Edge", "SQLite"],
     },
     {
@@ -4377,7 +4421,7 @@ function DataExtendedExhibits({
       code: "TN-401",
       title: isZh ? "Geist Mono ss09 斜杠零校准" : "Calibrate Geist Mono ss09 slashed zero",
       priority: "medium",
-      assignee: "苏清禾",
+      assignee: isZh ? "苏清禾" : "Claire Su",
       tags: ["Typography"],
     },
   ]);
@@ -4625,7 +4669,7 @@ function DataExtendedExhibits({
                 <ToneTableRow key={row.id}>
                   <ToneTableCell className="font-mono">{row.id}</ToneTableCell>
                   <ToneTableCell>{row.service}</ToneTableCell>
-                  <ToneTableCell>{row.region}</ToneTableCell>
+                  <ToneTableCell>{isZh ? row.region : row.regionEn}</ToneTableCell>
                   <ToneTableCell className="tone-tabular font-mono">{row.p95Ms} ms</ToneTableCell>
                 </ToneTableRow>
               ))}
@@ -4792,7 +4836,7 @@ function AiExtendedExhibits({
         label: "v2 · WAL Pool",
         timestamp: "09:42",
         summary: isZh ? "8 路只读池 + 5s busyTimeout" : "8 readers + 5s busyTimeout",
-        code: CODE_SAMPLE,
+        code: isZh ? CODE_SAMPLE_ZH : CODE_SAMPLE_EN,
         language: "tsx",
         filename: "floating-bar.tsx",
         hunks: DIFF_HUNKS,
@@ -5005,6 +5049,15 @@ function ToneShowcaseInner({
 
   // Foundations state
   const [btnStatus, setBtnStatus] = React.useState<ToneStatefulButtonStatus>("idle");
+  const statefulTimerRef = React.useRef<number | null>(null);
+  const statefulResetTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (statefulTimerRef.current !== null) window.clearTimeout(statefulTimerRef.current);
+      if (statefulResetTimerRef.current !== null) window.clearTimeout(statefulResetTimerRef.current);
+    };
+  }, []);
   const [segVal, setSegVal] = React.useState("overview");
   const [glassSegVal, setGlassSegVal] = React.useState("all");
   const [sw1, setSw1] = React.useState(true);
@@ -5114,7 +5167,7 @@ function ToneShowcaseInner({
     {
       id: "s3",
       title: isZh ? "NRT 延迟恢复至 38ms" : "NRT latency recovered to 38ms",
-      time: "昨天",
+      time: isZh ? "昨天" : "Yesterday",
       pinned: false,
     },
   ]);
@@ -5188,7 +5241,7 @@ function ToneShowcaseInner({
       {
         id: "region",
         header: isZh ? "区域" : "Region",
-        cell: (r) => <span>{r.region}</span>,
+        cell: (r) => <span>{isZh ? r.region : r.regionEn}</span>,
       },
       {
         id: "status",
@@ -5227,9 +5280,9 @@ function ToneShowcaseInner({
         label: isZh ? "区域" : "Region",
         type: "select",
         options: [
-          { value: "香港", label: isZh ? "香港" : "HKG" },
-          { value: "新加坡", label: isZh ? "新加坡" : "SIN" },
-          { value: "东京", label: isZh ? "东京" : "NRT" },
+          { value: isZh ? "香港" : "Hong Kong", label: isZh ? "香港" : "Hong Kong" },
+          { value: isZh ? "新加坡" : "Singapore", label: isZh ? "新加坡" : "Singapore" },
+          { value: isZh ? "东京" : "Tokyo", label: isZh ? "东京" : "Tokyo" },
         ],
       },
     ],
@@ -5280,10 +5333,16 @@ function ToneShowcaseInner({
 
   const triggerStateful = () => {
     if (btnStatus !== "idle") return;
+    if (statefulTimerRef.current !== null) window.clearTimeout(statefulTimerRef.current);
+    if (statefulResetTimerRef.current !== null) window.clearTimeout(statefulResetTimerRef.current);
     setBtnStatus("loading");
-    window.setTimeout(() => {
+    statefulTimerRef.current = window.setTimeout(() => {
+      statefulTimerRef.current = null;
       setBtnStatus("success");
-      window.setTimeout(() => setBtnStatus("idle"), 1200);
+      statefulResetTimerRef.current = window.setTimeout(() => {
+        statefulResetTimerRef.current = null;
+        setBtnStatus("idle");
+      }, 1200);
     }, 650);
   };
 
@@ -5416,17 +5475,17 @@ function ToneShowcaseInner({
           <Exhibit title={isZh ? "头像" : "Avatars"}>
             <div className="grid grid-cols-1 gap-6 divide-y divide-[var(--tone-border-subtle)] md:grid-cols-12 md:items-center md:gap-0 md:divide-x md:divide-y-0">
               <div className="flex flex-wrap items-center gap-3.5 md:col-span-5 md:pr-6">
-                <ToneAvatar name="沈清音" size="xl" status="online" />
-                <ToneAvatar name="林知夏" size="lg" status="away" />
-                <ToneAvatar name="陆沉" size="md" status="busy" />
-                <ToneAvatar name="周明远" size="sm" />
+                <ToneAvatar name={isZh ? "沈清音" : "Alex Chen"} size="xl" status="online" />
+                <ToneAvatar name={isZh ? "林知夏" : "Maya Lin"} size="lg" status="away" />
+                <ToneAvatar name={isZh ? "陆沉" : "Ethan Lu"} size="md" status="busy" />
+                <ToneAvatar name={isZh ? "周明远" : "Daniel Zhou"} size="sm" />
                 <ToneAvatar name="Alex Chen" size="xs" />
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5 pt-5 md:col-span-4 md:px-6 md:pt-0">
-                <ToneAvatar name="沈清音" size="md" showInitials={false} />
-                <ToneAvatar name="陆沉" size="md" showInitials={false} />
-                <ToneAvatar name="许清" size="md" showInitials={false} />
+                <ToneAvatar name={isZh ? "沈清音" : "Alex Chen"} size="md" showInitials={false} />
+                <ToneAvatar name={isZh ? "陆沉" : "Ethan Lu"} size="md" showInitials={false} />
+                <ToneAvatar name={isZh ? "许清" : "Chloe Xu"} size="md" showInitials={false} />
                 <ToneAvatar name="Tone UI" size="md" showInitials={false} />
               </div>
 
@@ -5434,15 +5493,27 @@ function ToneShowcaseInner({
                 <ToneAvatarGroup
                   size="md"
                   max={4}
-                  items={[
-                    { name: "沈清音" },
-                    { name: "林知夏" },
-                    { name: "周明远" },
-                    { name: "陆沉" },
-                    { name: "许清" },
-                    { name: "Alex Chen" },
-                    { name: "Tone UI" },
-                  ]}
+                  items={
+                    isZh
+                      ? [
+                          { name: "沈清音" },
+                          { name: "林知夏" },
+                          { name: "周明远" },
+                          { name: "陆沉" },
+                          { name: "许清" },
+                          { name: "Alex Chen" },
+                          { name: "Tone UI" },
+                        ]
+                      : [
+                          { name: "Alex Chen" },
+                          { name: "Maya Lin" },
+                          { name: "Daniel Zhou" },
+                          { name: "Ethan Lu" },
+                          { name: "Chloe Xu" },
+                          { name: "Hannah Park" },
+                          { name: "Tone UI" },
+                        ]
+                  }
                 />
               </div>
             </div>
@@ -5846,13 +5917,13 @@ function ToneShowcaseInner({
                 }
               >
                 <div className="flex items-center gap-3">
-                  <ToneAvatar name="沈清音" size="md" status="online" />
+                  <ToneAvatar name={isZh ? "沈清音" : "Alex Chen"} size="md" status="online" />
                   <div className="min-w-0">
                     <div
                       style={{ fontSize: "var(--tone-text-sm)" }}
                       className="font-semibold text-[var(--tone-ink)]"
                     >
-                      {isZh ? "沈清音" : "Tone UI"}
+                      {isZh ? "沈清音" : "Alex Chen"}
                     </div>
                     <div
                       style={{ fontSize: "var(--tone-text-xs)" }}
@@ -6169,7 +6240,7 @@ function ToneShowcaseInner({
                 columns={tableColumns}
                 getRowId={(r) => r.id}
                 selectable
-                searchKeys={["id", "service", "region"]}
+                searchKeys={["id", "service", "region", "regionEn"]}
                 mobileView="cards"
                 locale={locale}
                 bulkActions={(ids, clear) => (
@@ -6363,7 +6434,7 @@ function ToneShowcaseInner({
                 onReject={() => setApprovalStatus("rejected")}
               />
               <ToneCodeBlock
-                tabs={[{ id: "floating", label: "floating-bar.tsx", code: CODE_SAMPLE }]}
+                tabs={[{ id: "floating", label: "floating-bar.tsx", code: isZh ? CODE_SAMPLE_ZH : CODE_SAMPLE_EN }]}
                 locale={locale}
               />
             </div>
@@ -6927,7 +6998,7 @@ function ToneShowcaseInner({
                         {
                           id: "s3",
                           title: isZh ? "NRT 延迟恢复至 38ms" : "NRT latency recovered to 38ms",
-                          time: "昨天",
+                          time: isZh ? "昨天" : "Yesterday",
                           pinned: false,
                         },
                       ])
@@ -7025,7 +7096,7 @@ function ToneShowcaseInner({
                       {
                         id: "tokens",
                         label: "tokens.css",
-                        code: `--tone-bg: #ffffff;\n--tone-primary: #09090b;\n--tone-accent: #0b7fff;\n--tone-glass-blur: 18px;`,
+                        code: `--tone-bg: #fdfdfc;\n--tone-primary: #1a1a17;\n--tone-accent: #e54d2e;\n--tone-glass-blur: 18px;`,
                       },
                     ]}
                     locale={locale}

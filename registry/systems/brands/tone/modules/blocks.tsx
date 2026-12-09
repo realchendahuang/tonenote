@@ -995,6 +995,15 @@ export function ToneAiWorkspaceBlock({
   const [followUpsByThread, setFollowUpsByThread] = React.useState<
     Record<string, Array<{ id: string; user: string; assistant: string }>>
   >({});
+  const submitTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (submitTimerRef.current !== null) {
+        window.clearTimeout(submitTimerRef.current);
+      }
+    };
+  }, []);
 
   const fullMarkdown = activeThreadData.replyMarkdown;
   const reviewStatus = reviewStatuses[activeThreadData.id] ?? "pending";
@@ -1047,7 +1056,13 @@ export function ToneAiWorkspaceBlock({
         { id: `fu-${Date.now()}`, user: trimmed, assistant: reply },
       ],
     }));
-    window.setTimeout(() => setPillStatus("success"), 280);
+    if (submitTimerRef.current !== null) {
+      window.clearTimeout(submitTimerRef.current);
+    }
+    submitTimerRef.current = window.setTimeout(() => {
+      setPillStatus("success");
+      submitTimerRef.current = null;
+    }, 280);
   };
 
   const displayedMarkdown = fullMarkdown.slice(0, streamedChars);
@@ -1613,11 +1628,20 @@ const PORTAL_DIRECTORY_ENTRIES: ReadonlyArray<TonePortalDirectoryEntry> = [
   },
 ];
 
-const PORTAL_MAINTAINERS = [
+const PORTAL_MAINTAINERS_ZH = [
   { name: "林知夏" },
   { name: "周明远" },
   { name: "苏清禾" },
   { name: "陈屿" },
+  { name: "Hannah Park" },
+  { name: "Devon Brooks" },
+] as const;
+
+const PORTAL_MAINTAINERS_EN = [
+  { name: "Maya Lin" },
+  { name: "Daniel Zhou" },
+  { name: "Claire Su" },
+  { name: "Owen Chen" },
   { name: "Hannah Park" },
   { name: "Devon Brooks" },
 ] as const;
@@ -1634,7 +1658,12 @@ export function ToneEditorialPortalBlock({
   const isZh = activeLocale === "zh";
 
   const activeEntries = entries && entries.length > 0 ? entries : PORTAL_DIRECTORY_ENTRIES;
-  const activeMaintainers = maintainers && maintainers.length > 0 ? maintainers : PORTAL_MAINTAINERS;
+  const activeMaintainers =
+    maintainers && maintainers.length > 0
+      ? maintainers
+      : isZh
+        ? PORTAL_MAINTAINERS_ZH
+        : PORTAL_MAINTAINERS_EN;
 
   const [stageId, setStageId] = React.useState("architecture");
   const [category, setCategory] = React.useState("all");
@@ -2730,6 +2759,15 @@ export function ToneAgentStudioBlock({
   const [extraMessages, setExtraMessages] = React.useState<
     Array<{ id: string; role: "user" | "assistant"; text: string }>
   >([]);
+  const streamTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (streamTimerRef.current !== null) {
+        window.clearTimeout(streamTimerRef.current);
+      }
+    };
+  }, []);
   const [contextItems, setContextItems] = React.useState([
     {
       id: "ctx-sys",
@@ -2828,7 +2866,13 @@ export function ToneAgentStudioBlock({
           : `Updated Artifact v2 for "${text.slice(0, 24)}" and verified all 26/26 regression assertions [2].`,
       },
     ]);
-    window.setTimeout(() => setStreaming(false), 320);
+    if (streamTimerRef.current !== null) {
+      window.clearTimeout(streamTimerRef.current);
+    }
+    streamTimerRef.current = window.setTimeout(() => {
+      setStreaming(false);
+      streamTimerRef.current = null;
+    }, 320);
   };
 
   const artifactVersions = React.useMemo<ReadonlyArray<ToneArtifactVersion>>(
@@ -3223,28 +3267,43 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
   const [slashOpen, setSlashOpen] = React.useState(false);
   const [rightTab, setRightTab] = React.useState<"annotations" | "toc">("annotations");
   const [insertedBlocks, setInsertedBlocks] = React.useState<string[]>([]);
-  const [threads, setThreads] = React.useState<ToneAnnotationThreadItem[]>([
-    {
-      id: "ann-1",
-      quote: isZh
-        ? "布局面板、表格与长文区域保持克制的中性建筑平面，物理 WebGL2 液态玻璃聚焦于控件、浮层与媒体焦点卡片。"
-        : "Layout panels, tables, and longform surfaces stay razor-clean neutral; physical WebGL2 Liquid Glass lives on controls, overlays, and focal cards.",
-      status: "open",
-      suggestion: isZh
-        ? "清零廉价粉紫渐变雾霾与伪彩虹边框：使用纯中性舞台（#fbfbfc/#ececee）配 WebGL2 0px 清晰折射按钮与 38px 雕塑感浮层。"
-        : "Keep pure neutral architectural grounds (#fbfbfc/#ececee) paired with 0-blur WebGL2 clear controls and 38px sculptural overlays.",
-      comments: [
-        {
-          id: "cm-1",
-          author: "林知夏",
-          body: isZh
-            ? "把控件级 WebGL2 物理光学与平面布局的克制边界写清楚，整体质感瞬间像博物馆展陈。"
-            : "Keeping glass focused on controls and focal cards while keeping structural panels plain makes the refraction pop.",
-          timestamp: isZh ? "12 分钟前" : "12m ago",
-        },
-      ],
-    },
-  ]);
+  const buildInitialThreads = React.useCallback(
+    (zh: boolean): ToneAnnotationThreadItem[] => [
+      {
+        id: "ann-1",
+        quote: zh
+          ? "布局面板、表格与长文区域保持克制的中性建筑平面，物理 WebGL2 液态玻璃聚焦于控件、浮层与媒体焦点卡片。"
+          : "Layout panels, tables, and longform surfaces stay razor-clean neutral; physical WebGL2 Liquid Glass lives on controls, overlays, and focal cards.",
+        status: "open",
+        suggestion: zh
+          ? "清零廉价粉紫渐变雾霾与伪彩虹边框：使用纯中性舞台（#fdfdfc/#f3f3f2）配 WebGL2 0px 清晰折射按钮与 38px 雕塑感浮层。"
+          : "Keep pure neutral architectural grounds (#fdfdfc/#f3f3f2) paired with 0-blur WebGL2 clear controls and 38px sculptural overlays.",
+        comments: [
+          {
+            id: "cm-1",
+            author: zh ? "林知夏" : "Maya Lin",
+            body: zh
+              ? "把控件级 WebGL2 物理光学与平面布局的克制边界写清楚，整体质感瞬间像博物馆展陈。"
+              : "Keeping glass focused on controls and focal cards while keeping structural panels plain makes the refraction pop.",
+            timestamp: zh ? "12 分钟前" : "12m ago",
+          },
+        ],
+      },
+    ],
+    []
+  );
+  const [threads, setThreads] = React.useState<ToneAnnotationThreadItem[]>(() =>
+    buildInitialThreads(isZh)
+  );
+
+  React.useEffect(() => {
+    setThreads((prev) => {
+      const defaults = buildInitialThreads(isZh);
+      const nextDefault = defaults[0];
+      if (!nextDefault) return prev;
+      return prev.map((t) => (t.id === "ann-1" ? { ...nextDefault, status: t.status } : t));
+    });
+  }, [isZh, buildInitialThreads]);
 
   React.useEffect(() => {
     setDocTitle(
@@ -3347,7 +3406,11 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
                 onTitleChange={setDocTitle}
                 status="verified"
                 icon={<FileText size={16} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />}
-                collaborators={[{ name: "沈清音" }, { name: "林知夏" }, { name: "周明远" }]}
+                collaborators={
+                  isZh
+                    ? [{ name: "沈清音" }, { name: "林知夏" }, { name: "周明远" }]
+                    : [{ name: "Alex Chen" }, { name: "Maya Lin" }, { name: "Daniel Zhou" }]
+                }
                 updatedAt={isZh ? "15 分钟前" : "15m ago"}
                 readingMinutes={4}
                 tags={["Liquid Glass", "WCAG AAA"]}
@@ -3462,7 +3525,7 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
               <ToneCodeBlock
                 title="tokens.css"
                 language="css"
-                code={`:root {\n  --tone-bg: #fbfbfc;\n  --tone-bg-stage: #ececee;\n  --tone-control-accent: #3291ff;\n}`}
+                code={`:root {\n  --tone-bg: #fdfdfc;\n  --tone-bg-stage: #f3f3f2;\n  --tone-control-accent: #e54d2e;\n}`}
                 locale={activeLocale}
               />
 
@@ -3608,7 +3671,7 @@ function buildDefaultIssues(isZh: boolean): ToneIssueItem[] {
       title: isZh ? "边缘节点零停机灰度切换协议" : "Zero-downtime edge canary switchover",
       status: "in_progress",
       priority: "urgent",
-      assignee: "沈清音",
+      assignee: isZh ? "沈清音" : "Alex Chen",
       pillar: "infra",
       estimatePts: 5,
       tags: ["Edge", "SLA"],
@@ -3620,7 +3683,7 @@ function buildDefaultIssues(isZh: boolean): ToneIssueItem[] {
       title: isZh ? "ToneArtifactCanvas 分屏版本对比" : "ToneArtifactCanvas split version diff",
       status: "review",
       priority: "high",
-      assignee: "林知夏",
+      assignee: isZh ? "林知夏" : "Maya Lin",
       pillar: "ai",
       estimatePts: 3,
       tags: ["AI Studio", "Diff"],
@@ -3632,7 +3695,7 @@ function buildDefaultIssues(isZh: boolean): ToneIssueItem[] {
       title: isZh ? "VirtualDataGrid 固定列 hover 修复" : "Fix pinned column hover bleed in VirtualDataGrid",
       status: "done",
       priority: "medium",
-      assignee: "周明远",
+      assignee: isZh ? "周明远" : "Daniel Zhou",
       pillar: "core",
       estimatePts: 2,
       tags: ["DataGrid", "Fix"],
@@ -3644,7 +3707,7 @@ function buildDefaultIssues(isZh: boolean): ToneIssueItem[] {
       title: isZh ? "SwiftUI 4 档 Clarity 玻璃映射对齐" : "Align SwiftUI 4-step glass clarity stops",
       status: "todo",
       priority: "medium",
-      assignee: "苏清禾",
+      assignee: isZh ? "苏清禾" : "Claire Su",
       pillar: "native",
       estimatePts: 3,
       tags: ["SwiftUI", "Glass"],
@@ -3656,7 +3719,7 @@ function buildDefaultIssues(isZh: boolean): ToneIssueItem[] {
       title: isZh ? "RBAC 权限矩阵继承锁与浮空保存条" : "RBAC matrix inherited locks & floating save bar",
       status: "review",
       priority: "high",
-      assignee: "林知夏",
+      assignee: isZh ? "林知夏" : "Maya Lin",
       pillar: "saas",
       estimatePts: 5,
       tags: ["RBAC", "Security"],
@@ -3680,27 +3743,40 @@ export function ToneIssueWorkspaceBlock({
   const [view, setView] = React.useState<"table" | "kanban" | "activity">(defaultView);
   const [rules, setRules] = React.useState<ToneFilterRule[]>([]);
   const [selectedId, setSelectedId] = React.useState<string | null>("iss-1");
-  const [notifications, setNotifications] = React.useState<ToneNotificationItem[]>([
-    {
-      id: "n-1",
-      title: isZh ? "林知夏请求评审 TN-402" : "Lin requested review on TN-402",
-      body: isZh ? "Artifact 画布已补齐 Preview/Code/Diff 三视图切换" : "Artifact canvas preview/code/diff ready",
-      category: "mention",
-      timestamp: isZh ? "5m 前" : "5m ago",
-      actor: "林知夏",
-      read: false,
-      actionLabel: isZh ? "打开任务" : "Inspect",
-      onAction: () => setSelectedId("iss-2"),
-    },
-    {
-      id: "n-2",
-      title: isZh ? "TN-403 回归测试全部通过" : "TN-403 regression suite passed",
-      body: isZh ? "26/26 单测与 2,000 行滚动基准通过" : "26/26 unit tests and 2k-row scroll benchmark passed",
-      category: "system",
-      timestamp: isZh ? "1h 前" : "1h ago",
-      read: true,
-    },
-  ]);
+  const buildDefaultNotifications = React.useCallback(
+    (zh: boolean): ToneNotificationItem[] => [
+      {
+        id: "n-1",
+        title: zh ? "林知夏请求评审 TN-402" : "Maya Lin requested review on TN-402",
+        body: zh ? "Artifact 画布已补齐 Preview/Code/Diff 三视图切换" : "Artifact canvas preview/code/diff ready",
+        category: "mention",
+        timestamp: zh ? "5m 前" : "5m ago",
+        actor: zh ? "林知夏" : "Maya Lin",
+        read: false,
+        actionLabel: zh ? "打开任务" : "Inspect",
+        onAction: () => setSelectedId("iss-2"),
+      },
+      {
+        id: "n-2",
+        title: zh ? "TN-403 回归测试全部通过" : "TN-403 regression suite passed",
+        body: zh ? "26/26 单测与 2,000 行滚动基准通过" : "26/26 unit tests and 2k-row scroll benchmark passed",
+        category: "system",
+        timestamp: zh ? "1h 前" : "1h ago",
+        read: true,
+      },
+    ],
+    []
+  );
+  const [notifications, setNotifications] = React.useState<ToneNotificationItem[]>(() =>
+    buildDefaultNotifications(isZh)
+  );
+
+  React.useEffect(() => {
+    if (!customIssues || customIssues.length === 0) {
+      setIssues(buildDefaultIssues(isZh));
+    }
+    setNotifications(buildDefaultNotifications(isZh));
+  }, [isZh, customIssues, buildDefaultNotifications]);
 
   const filteredIssues = React.useMemo(() => {
     if (rules.length === 0) return issues;
@@ -4047,7 +4123,7 @@ export function ToneIssueWorkspaceBlock({
                 title,
                 status: colId as ToneIssueItem["status"],
                 priority: "medium",
-                assignee: "沈清音",
+                assignee: isZh ? "沈清音" : "Alex Chen",
                 pillar: "core",
                 estimatePts: 2,
                 tags: ["New"],
@@ -4069,7 +4145,7 @@ export function ToneIssueWorkspaceBlock({
             {
               id: "af-1",
               dateGroup: isZh ? "今天" : "Today",
-              actor: "沈清音",
+              actor: isZh ? "沈清音" : "Alex Chen",
               action: isZh ? "更新任务优先级" : "changed priority on",
               target: "TN-401",
               scope: "workflow",
@@ -4080,7 +4156,7 @@ export function ToneIssueWorkspaceBlock({
             {
               id: "af-2",
               dateGroup: isZh ? "今天" : "Today",
-              actor: "林知夏",
+              actor: isZh ? "林知夏" : "Maya Lin",
               action: isZh ? "提交审校补丁" : "submitted review for",
               target: "TN-402",
               scope: "review",
@@ -4092,7 +4168,7 @@ export function ToneIssueWorkspaceBlock({
             {
               id: "af-3",
               dateGroup: isZh ? "昨天" : "Yesterday",
-              actor: "周明远",
+              actor: isZh ? "周明远" : "Daniel Zhou",
               action: isZh ? "完成回归验证并关闭" : "verified and closed",
               target: "TN-403",
               scope: "release",

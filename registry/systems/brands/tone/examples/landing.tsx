@@ -124,6 +124,16 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
   const bentoRef = React.useRef<HTMLElement | null>(null);
   const pricingRef = React.useRef<HTMLElement | null>(null);
   const cliRef = React.useRef<HTMLElement | null>(null);
+  const toastTimersRef = React.useRef<number[]>([]);
+
+  React.useEffect(() => {
+    return () => {
+      for (const id of toastTimersRef.current) {
+        window.clearTimeout(id);
+      }
+      toastTimersRef.current = [];
+    };
+  }, []);
 
   const periodData = PERIOD_SERIES[period];
 
@@ -154,10 +164,12 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
           },
         ];
     items.forEach((item, idx) => {
-      window.setTimeout(() => {
+      const id = window.setTimeout(() => {
+        toastTimersRef.current = toastTimersRef.current.filter((t) => t !== id);
         toast(item);
         setToastCount((c) => c + 1);
       }, idx * 130);
+      toastTimersRef.current.push(id);
     });
   }, [isZh, toast]);
 

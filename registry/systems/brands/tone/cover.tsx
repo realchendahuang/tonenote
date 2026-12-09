@@ -11,22 +11,22 @@ export default function Cover({
 }) {
   const isDark = mode === "dark";
 
-  // Self-contained monochrome architectural palette + physical crystal Liquid Glass
-  // (covers render outside `[data-tn-brand="tone"]` scope, so styles are pure literals)
-  const groundBg = isDark ? "#08090a" : "#fbfbfc";
-  const stageBg = isDark ? "#121315" : "#ececee";
-  const railColor = isDark ? "rgba(220, 230, 255, 0.09)" : "rgba(10, 20, 40, 0.08)";
-  const gridLine = isDark ? "rgba(255, 255, 255, 0.09)" : "rgba(0, 0, 0, 0.09)";
+  // Self-contained Radix Sand monochrome architectural palette + physical crystal Liquid Glass
+  // (covers render outside `[data-tn-brand="tone"]` scope, so styles are pure v12 literals — no CSS custom properties)
+  const groundBg = isDark ? "#111110" : "#fdfdfc";
+  const stageBg = isDark ? "#1c1c1a" : "#f3f3f2";
+  const railColor = isDark ? "rgba(240, 240, 236, 0.09)" : "rgba(26, 26, 23, 0.085)";
+  const gridLine = isDark ? "rgba(240, 240, 236, 0.09)" : "rgba(26, 26, 23, 0.09)";
 
-  const ink = isDark ? "#fafafa" : "#09090b";
-  const muted = isDark ? "rgba(250, 250, 250, 0.62)" : "rgba(9, 9, 11, 0.56)";
-  const faint = isDark ? "rgba(250, 250, 250, 0.42)" : "rgba(9, 9, 11, 0.4)";
-  const primaryBg = isDark ? "#fafafa" : "#09090b";
-  const primaryFg = isDark ? "#09090b" : "#ffffff";
+  const ink = isDark ? "#f0f0ec" : "#1a1a17";
+  const muted = isDark ? "rgba(240, 240, 236, 0.62)" : "rgba(26, 26, 23, 0.58)";
+  const faint = isDark ? "rgba(240, 240, 236, 0.44)" : "rgba(26, 26, 23, 0.42)";
+  const primaryBg = isDark ? "#f0f0ec" : "#1a1a17";
+  const primaryFg = isDark ? "#111110" : "#fdfdfc";
 
-  // Apple-calibrated soft neutral control track + crisp sky-blue accent
-  const trackBg = isDark ? "#34353b" : "#c6c5c9";
-  const accent = "#3291ff";
+  // Radix Sand neutral control track + v12 Radix Tomato 9 functional accent
+  const trackBg = isDark ? "#2e2d2a" : "#d0cfc9";
+  const accent = "#e54d2e";
 
   // Crisp 40px-proportioned hairline grid for clear glass refraction stage
   const opticalGridStyle: CSSProperties = {
@@ -38,13 +38,13 @@ export default function Cover({
 
   // Frosted radial-bend glass card (low blur, zero heavy dark outline in light mode)
   const frostedCardStyle: CSSProperties = {
-    backgroundColor: isDark ? "rgba(40, 40, 44, 0.68)" : "rgba(255, 255, 255, 0.84)",
-    borderColor: isDark ? "rgba(255, 255, 255, 0.22)" : "rgba(255, 255, 255, 0.92)",
+    backgroundColor: isDark ? "rgba(34, 34, 32, 0.72)" : "rgba(255, 255, 255, 0.84)",
+    borderColor: isDark ? "rgba(240, 240, 236, 0.22)" : "rgba(255, 255, 255, 0.92)",
     backdropFilter: "blur(5px) saturate(150%)",
     WebkitBackdropFilter: "blur(5px) saturate(150%)",
     boxShadow: isDark
-      ? "inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 10px 24px rgba(0, 0, 0, 0.42)"
-      : "inset 0 1px 0 rgba(255, 255, 255, 1), 0 10px 24px rgba(0, 0, 0, 0.08)",
+      ? "inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 24px rgba(0, 0, 0, 0.42)"
+      : "inset 0 1px 0 rgba(255, 255, 255, 1), 0 10px 24px rgba(26, 26, 23, 0.08)",
   };
 
   // Clear 0-blur crystal bevel pill (transparent interior, specular rim + soft drop shadow)
@@ -108,19 +108,19 @@ export default function Cover({
             className="pointer-events-none absolute inset-x-2 top-3.5 flex items-center justify-between gap-1.5 opacity-95"
           >
             <span
-              style={{ backgroundColor: "#0a84ff" }}
+              style={{ backgroundColor: "#0090ff" }}
               className="h-3.5 w-11 rounded-full"
             />
             <span
-              style={{ backgroundColor: "#ff6b3d" }}
+              style={{ backgroundColor: "#e54d2e" }}
               className="h-3.5 w-9 rounded-full"
             />
             <span
-              style={{ backgroundColor: "#30d158" }}
+              style={{ backgroundColor: "#29a383" }}
               className="h-3.5 w-10 rounded-full"
             />
             <span
-              style={{ backgroundColor: "#bf5af2" }}
+              style={{ backgroundColor: "#5b5bd6" }}
               className="h-3.5 w-8 rounded-full"
             />
           </div>

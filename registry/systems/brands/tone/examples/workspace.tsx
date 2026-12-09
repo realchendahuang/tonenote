@@ -141,6 +141,7 @@ interface EdgeNodeRecord {
 interface AuditEntry {
   id: string;
   actor: string;
+  actorEn: string;
   actionZh: string;
   actionEn: string;
   target: string;
@@ -203,6 +204,7 @@ const AUDIT_ENTRIES: ReadonlyArray<AuditEntry> = [
   {
     id: "AUD-901",
     actor: "沈清音",
+    actorEn: "Alex Chen",
     actionZh: "推送边缘灰度配置 10% -> 100%",
     actionEn: "Promoted edge canary 10% -> 100%",
     target: "ToneNote / prod",
@@ -214,6 +216,7 @@ const AUDIT_ENTRIES: ReadonlyArray<AuditEntry> = [
   {
     id: "AUD-902",
     actor: "林知夏",
+    actorEn: "Maya Lin",
     actionZh: "更新 SQLite WAL 写锁超时至 5000ms",
     actionEn: "Updated SQLite WAL busy_timeout to 5000ms",
     target: "AgyMate / pool",
@@ -225,6 +228,7 @@ const AUDIT_ENTRIES: ReadonlyArray<AuditEntry> = [
   {
     id: "AUD-903",
     actor: "周明远",
+    actorEn: "Daniel Zhou",
     actionZh: "轮换 Webhook HMAC 签名密钥",
     actionEn: "Rotated Webhook HMAC signing key",
     target: "GrillForm / sec",
@@ -236,6 +240,7 @@ const AUDIT_ENTRIES: ReadonlyArray<AuditEntry> = [
   {
     id: "AUD-904",
     actor: "System",
+    actorEn: "System",
     actionZh: "NRT 节点 TLS 会话复用率下降触发自动告警",
     actionEn: "NRT edge TLS session resumption dipped below SLO",
     target: "CloudEdge / NRT",
@@ -247,6 +252,7 @@ const AUDIT_ENTRIES: ReadonlyArray<AuditEntry> = [
   {
     id: "AUD-905",
     actor: "苏清禾",
+    actorEn: "Claire Su",
     actionZh: "开启万行 BOM 流式导出压缩开关",
     actionEn: "Enabled streaming gzip for 10k BOM export",
     target: "Heyuan Quote / prod",
@@ -264,6 +270,7 @@ interface WorkspaceTask {
   project: string;
   pillar: ProductPillar;
   owner: string;
+  ownerEn: string;
   status: TaskStatus;
   latencyMs: number;
   progress: number;
@@ -280,6 +287,7 @@ const INITIAL_TASKS: WorkspaceTask[] = [
     project: "ToneNote",
     pillar: "infra",
     owner: "沈清音",
+    ownerEn: "Alex Chen",
     status: "published",
     latencyMs: 38,
     progress: 100,
@@ -294,6 +302,7 @@ const INITIAL_TASKS: WorkspaceTask[] = [
     project: "AgyMate",
     pillar: "ai",
     owner: "林知夏",
+    ownerEn: "Maya Lin",
     status: "review",
     latencyMs: 64,
     progress: 85,
@@ -308,6 +317,7 @@ const INITIAL_TASKS: WorkspaceTask[] = [
     project: "MarkToast",
     pillar: "ai",
     owner: "周明远",
+    ownerEn: "Daniel Zhou",
     status: "published",
     latencyMs: 29,
     progress: 100,
@@ -322,6 +332,7 @@ const INITIAL_TASKS: WorkspaceTask[] = [
     project: "Heyuan Quote",
     pillar: "b2b",
     owner: "苏清禾",
+    ownerEn: "Claire Su",
     status: "review",
     latencyMs: 82,
     progress: 78,
@@ -336,6 +347,7 @@ const INITIAL_TASKS: WorkspaceTask[] = [
     project: "Shisui Weekly",
     pillar: "editorial",
     owner: "沈清音",
+    ownerEn: "Alex Chen",
     status: "published",
     latencyMs: 45,
     progress: 100,
@@ -350,6 +362,7 @@ const INITIAL_TASKS: WorkspaceTask[] = [
     project: "GrillForm",
     pillar: "b2b",
     owner: "陆星辰",
+    ownerEn: "Lucas Lu",
     status: "in_progress",
     latencyMs: 51,
     progress: 62,
@@ -364,6 +377,7 @@ const INITIAL_TASKS: WorkspaceTask[] = [
     project: "CloudEdge",
     pillar: "infra",
     owner: "林知夏",
+    ownerEn: "Maya Lin",
     status: "blocked",
     latencyMs: 108,
     progress: 40,
@@ -378,6 +392,7 @@ const INITIAL_TASKS: WorkspaceTask[] = [
     project: "PulseSync",
     pillar: "b2b",
     owner: "周明远",
+    ownerEn: "Daniel Zhou",
     status: "in_progress",
     latencyMs: 47,
     progress: 55,
@@ -479,6 +494,7 @@ const RECENT_ACTIVITY = [
   {
     id: "act-1",
     name: "林知夏",
+    nameEn: "Maya Lin",
     project: "AgyMate · v1.8.2",
     value: "+¥24,800",
     status: "online" as const,
@@ -486,6 +502,7 @@ const RECENT_ACTIVITY = [
   {
     id: "act-2",
     name: "苏清禾",
+    nameEn: "Claire Su",
     project: "Heyuan Quote · v3.1.0",
     value: "+¥18,200",
     status: "online" as const,
@@ -493,6 +510,7 @@ const RECENT_ACTIVITY = [
   {
     id: "act-3",
     name: "周明远",
+    nameEn: "Daniel Zhou",
     project: "MarkToast · v0.9.4",
     value: "+¥12,400",
     status: "away" as const,
@@ -500,6 +518,7 @@ const RECENT_ACTIVITY = [
   {
     id: "act-4",
     name: "沈清音",
+    nameEn: "Alex Chen",
     project: "ToneNote · v2.4.0",
     value: "38ms",
     status: "online" as const,
@@ -507,6 +526,7 @@ const RECENT_ACTIVITY = [
   {
     id: "act-5",
     name: "陆星辰",
+    nameEn: "Lucas Lu",
     project: "GrillForm · v0.7.1",
     value: "51ms",
     status: "busy" as const,
@@ -580,12 +600,15 @@ function buildWorkspaceColumns(
       id: "owner",
       header: isZh ? "负责人" : "Owner",
       hideBelowMd: true,
-      cell: (r) => (
-        <div className="flex items-center gap-2">
-          <ToneAvatar name={r.owner} size="xs" />
-          <span className="text-xs text-[var(--tone-ink-secondary)]">{r.owner}</span>
-        </div>
-      ),
+      cell: (r) => {
+        const ownerName = isZh ? r.owner : r.ownerEn;
+        return (
+          <div className="flex items-center gap-2">
+            <ToneAvatar name={ownerName} size="xs" />
+            <span className="text-xs text-[var(--tone-ink-secondary)]">{ownerName}</span>
+          </div>
+        );
+      },
     },
     {
       id: "status",
@@ -1014,7 +1037,9 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
             ? entry.scope
             : rule.fieldId === "status"
               ? entry.status
-              : entry.actor;
+              : isZh
+                ? entry.actor
+                : entry.actorEn;
         const lhs = val.toLowerCase();
         const rhs = rule.value.toLowerCase();
         if (rule.operator === "is" && lhs !== rhs) return false;
@@ -1023,7 +1048,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
       }
       return true;
     });
-  }, [auditRules]);
+  }, [auditRules, isZh]);
 
   const statusLabel = (s: TaskStatus) => getStatusLabel(s, isZh);
   const pillarLabel = (p: ProductPillar) => getPillarLabel(p, isZh);
@@ -1123,6 +1148,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
       project: newProject,
       pillar: newPillar,
       owner: "沈清音",
+      ownerEn: "Alex Chen",
       status: "in_progress",
       latencyMs: 42,
       progress: 25,
@@ -1325,7 +1351,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
         }`}
       >
         <div className="flex min-w-0 items-center gap-2">
-          <ToneAvatar name="沈清音" size="sm" status="online" />
+          <ToneAvatar name={isZh ? "沈清音" : "Alex Chen"} size="sm" status="online" />
           {!collapsed && (
             <div className="min-w-0">
               <div className="truncate text-xs font-medium text-[var(--tone-ink)]">
@@ -1462,7 +1488,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                     aria-label={isZh ? "用户菜单" : "User menu"}
                     className="h-8 w-8 rounded-full p-0"
                   >
-                    <ToneAvatar name="沈清音" size="sm" status="online" />
+                    <ToneAvatar name={isZh ? "沈清音" : "Alex Chen"} size="sm" status="online" />
                   </ToneButton>
                 }
                 items={[
@@ -1804,13 +1830,17 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                               className="flex w-full items-center justify-between gap-3"
                             >
                               <div className="flex min-w-0 items-center gap-2.5">
-                                <ToneAvatar name={entry.name} size="sm" status={entry.status} />
+                                <ToneAvatar
+                                  name={isZh ? entry.name : entry.nameEn}
+                                  size="sm"
+                                  status={entry.status}
+                                />
                                 <div className="min-w-0">
                                   <div
                                     style={{ fontSize: "var(--tone-text-caption)" }}
                                     className="truncate font-medium text-[var(--tone-ink)]"
                                   >
-                                    {entry.name}
+                                    {isZh ? entry.name : entry.nameEn}
                                   </div>
                                   <div
                                     style={{ fontSize: "var(--tone-text-xs)" }}
@@ -2028,7 +2058,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                         className="flex flex-wrap items-center justify-between gap-3"
                       >
                         <div className="flex min-w-0 items-center gap-3">
-                          <ToneAvatar name={entry.actor} size="xs" />
+                          <ToneAvatar name={isZh ? entry.actor : entry.actorEn} size="xs" />
                           <div className="min-w-0">
                             <div
                               style={{ fontSize: "var(--tone-text-base)" }}
@@ -2042,7 +2072,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                             >
                               <span style={{ fontFamily: "var(--tone-font-mono)" }}>{entry.id}</span>
                               <span>·</span>
-                              <span>{entry.actor}</span>
+                              <span>{isZh ? entry.actor : entry.actorEn}</span>
                               <span>·</span>
                               <span style={{ fontFamily: "var(--tone-font-mono)" }}>
                                 {entry.target}
@@ -2267,7 +2297,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                   {isZh ? "负责人" : "Owner"}
                 </div>
                 <div className="mt-1 text-xs font-medium text-[var(--tone-ink)]">
-                  {activeTask.owner}
+                  {isZh ? activeTask.owner : activeTask.ownerEn}
                 </div>
               </div>
               <div className="px-3 py-2.5">

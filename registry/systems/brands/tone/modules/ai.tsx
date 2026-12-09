@@ -31,6 +31,7 @@ import {
   SlidersHorizontal,
   Smartphone,
   Sparkles,
+  Square,
   Terminal,
   ThumbsDown,
   ThumbsUp,
@@ -72,6 +73,59 @@ function normalizePct(value: number): number {
   if (!Number.isFinite(value)) return 0;
   const pct = value > 0 && value <= 1 ? value * 100 : value;
   return Math.max(0, Math.min(100, Math.round(pct)));
+}
+
+function sanitizeAiSafeHref(raw?: string): string | undefined {
+  if (!raw) return undefined;
+  const cleaned = raw.replace(/[\u0000-\u001F\u007F]+/g, "").trim();
+  if (!cleaned) return undefined;
+  if (
+    cleaned.startsWith("#") ||
+    cleaned.startsWith("?") ||
+    cleaned.startsWith("./") ||
+    cleaned.startsWith("../") ||
+    (cleaned.startsWith("/") && !cleaned.startsWith("//"))
+  ) {
+    return cleaned;
+  }
+  try {
+    const parsed = new URL(cleaned);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:" || parsed.protocol === "mailto:") {
+      return cleaned;
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
+
+function safeAiJsonStringify(value: unknown, maxChars = 64_000): string {
+  const seen = new WeakSet<object>();
+  try {
+    const result = JSON.stringify(
+      value,
+      (_key, val) => {
+        if (typeof val === "bigint") return `${val.toString()}n`;
+        if (typeof val === "object" && val !== null) {
+          if (seen.has(val)) return "[Circular]";
+          seen.add(val);
+        }
+        return val;
+      },
+      2
+    );
+    if (result === undefined) return "undefined";
+    return result.length > maxChars
+      ? `${result.slice(0, maxChars)}\n… [truncated ${result.length - maxChars} chars]`
+      : result;
+  } catch {
+    try {
+      const fallback = String(value);
+      return fallback.length > maxChars ? `${fallback.slice(0, maxChars)}\n… [truncated]` : fallback;
+    } catch {
+      return "[Unserializable payload]";
+    }
+  }
 }
 
 /* ==========================================================================
@@ -262,6 +316,7 @@ export interface ToneCitationChipProps {
   source: ToneCitationSource;
   showDomain?: boolean;
   onSelect?: (source: ToneCitationSource) => void;
+  locale?: "zh" | "en";
   className?: string;
 }
 
@@ -269,8 +324,11 @@ export function ToneCitationChip({
   source,
   showDomain = false,
   onSelect,
+  locale: localeProp,
   className = "",
 }: ToneCitationChipProps) {
+  const isZh = useToneLocale(localeProp) === "zh";
+  const safeUrl = sanitizeAiSafeHref(source.url);
   return (
     <ToneHoverCard
       side="top"
@@ -305,11 +363,11 @@ export function ToneCitationChip({
               {source.publishedAt ? ` · ${source.publishedAt}` : ""}
             </div>
           </div>
-          {source.url && (
+          {safeUrl && (
             <a
-              href={source.url}
+              href={safeUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noreferrer noopener"
               aria-label={source.title}
               className="tone-focus shrink-0 rounded-[var(--tone-radius-sm)] p-1 text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
@@ -328,8 +386,12 @@ export function ToneCitationChip({
             style={{ fontSize: "var(--tone-text-2xs)" }}
             className="tone-tabular flex items-center justify-between text-[var(--tone-ink-faint)]"
           >
-            <span>Source #{source.index}</span>
-            <span>Match {normalizePct(source.confidence)}%</span>
+            <span>{isZh ? `来源 #${source.index}` : `Source #${source.index}`}</span>
+            <span>
+              {isZh
+                ? `匹配度 ${normalizePct(source.confidence)}%`
+                : `Match ${normalizePct(source.confidence)}%`}
+            </span>
           </div>
         )}
       </div>
@@ -1433,11 +1495,11 @@ export function ToneAgentTree({
                     {isZh ? "输入 / 输出检查器" : "Input / Output Inspector"}
                   </span>
                   <ToneCopyButton
-                    value={JSON.stringify(
-                      { input: node.input, output: node.output, error: node.error },
-                      null,
-                      2
-                    )}
+                    value={safeAiJsonStringify({
+                      input: node.input,
+                      output: node.output,
+                      error: node.error,
+                    })}
                     label={isZh ? "复制 JSON" : "Copy JSON"}
                     copiedLabel={isZh ? "已复制" : "Copied"}
                     size="sm"
@@ -1450,7 +1512,7 @@ export function ToneAgentTree({
                         style={{ fontSize: "var(--tone-text-2xs)" }}
                         className="font-medium text-[var(--tone-ink-faint)]"
                       >
-                        Input
+                        {isZh ? "输入" : "Input"}
                       </div>
                       <pre
                         style={{
@@ -1459,7 +1521,7 @@ export function ToneAgentTree({
                         }}
                         className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
                       >
-                        {JSON.stringify(node.input, null, 2)}
+                        {safeAiJsonStringify(node.input)}
                       </pre>
                     </div>
                   )}
@@ -1469,7 +1531,7 @@ export function ToneAgentTree({
                         style={{ fontSize: "var(--tone-text-2xs)" }}
                         className="font-medium text-[var(--tone-ink-faint)]"
                       >
-                        Output
+                        {isZh ? "输出" : "Output"}
                       </div>
                       <pre
                         style={{
@@ -1478,7 +1540,7 @@ export function ToneAgentTree({
                         }}
                         className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
                       >
-                        {JSON.stringify(node.output, null, 2)}
+                        {safeAiJsonStringify(node.output)}
                       </pre>
                     </div>
                   )}
@@ -2679,6 +2741,8 @@ export interface ToneChatThreadMessage {
   content: React.ReactNode;
   copyText?: string;
   streaming?: boolean;
+  status?: "normal" | "error" | "aborted";
+  error?: string;
   branch?: ToneMessageBranch;
   feedback?: ToneChatFeedback;
   onFeedback?: (value: ToneChatFeedback) => void;
@@ -2690,6 +2754,10 @@ export interface ToneChatThreadMessage {
 export interface ToneChatThreadProps {
   messages: ReadonlyArray<ToneChatThreadMessage>;
   streaming?: boolean;
+  /** Optional handler to stop/abort an active streaming generation */
+  onStop?: () => void;
+  /** Custom label for the stop button */
+  stopLabel?: string;
   /** Distance from bottom (px) before auto-stick pauses (default `64`) */
   stickThreshold?: number;
   emptyState?: React.ReactNode;
@@ -2703,6 +2771,8 @@ export interface ToneChatThreadProps {
 export function ToneChatThread({
   messages,
   streaming = false,
+  onStop,
+  stopLabel,
   stickThreshold = 64,
   emptyState,
   onFeedback,
@@ -2717,10 +2787,19 @@ export function ToneChatThread({
   const scrollRef = React.useRef<HTMLDivElement | null>(null);
   const contentRef = React.useRef<HTMLDivElement | null>(null);
   const pinnedRef = React.useRef(true);
+  const lastScrollTopRef = React.useRef(0);
+  const touchStartYRef = React.useRef<number | null>(null);
   const [isPinned, setIsPinned] = React.useState(true);
   const [internalFeedback, setInternalFeedback] = React.useState<Record<string, ToneChatFeedback>>(
     {}
   );
+
+  const unpinImmediately = React.useCallback(() => {
+    if (pinnedRef.current) {
+      pinnedRef.current = false;
+      setIsPinned(false);
+    }
+  }, []);
 
   const scrollToBottom = React.useCallback(
     (smooth = false) => {
@@ -2730,6 +2809,7 @@ export function ToneChatThread({
         top: el.scrollHeight,
         behavior: smooth && !reduced ? "smooth" : "auto",
       });
+      lastScrollTopRef.current = el.scrollHeight;
       pinnedRef.current = true;
       setIsPinned(true);
     },
@@ -2739,13 +2819,50 @@ export function ToneChatThread({
   const handleScroll = React.useCallback(() => {
     const el = scrollRef.current;
     if (!el) return;
+    const prevTop = lastScrollTopRef.current;
+    lastScrollTopRef.current = el.scrollTop;
     const distance = el.scrollHeight - el.scrollTop - el.clientHeight;
+    // Immediately unpin when user scrolls upward so high-frequency streaming never yanks them back
+    if (el.scrollTop < prevTop - 2 && distance > 4) {
+      unpinImmediately();
+      return;
+    }
     const nextPinned = distance <= stickThreshold;
     if (pinnedRef.current !== nextPinned) {
       pinnedRef.current = nextPinned;
       setIsPinned(nextPinned);
     }
-  }, [stickThreshold]);
+  }, [stickThreshold, unpinImmediately]);
+
+  const handleWheel = React.useCallback(
+    (e: React.WheelEvent<HTMLDivElement>) => {
+      if (e.deltaY < 0) {
+        const el = scrollRef.current;
+        if (el && el.scrollHeight > el.clientHeight) {
+          unpinImmediately();
+        }
+      }
+    },
+    [unpinImmediately]
+  );
+
+  const handleTouchStart = React.useCallback((e: React.TouchEvent<HTMLDivElement>) => {
+    touchStartYRef.current = e.touches[0]?.clientY ?? null;
+  }, []);
+
+  const handleTouchMove = React.useCallback(
+    (e: React.TouchEvent<HTMLDivElement>) => {
+      if (touchStartYRef.current === null) return;
+      const curY = e.touches[0]?.clientY;
+      if (curY !== undefined && curY - touchStartYRef.current > 6) {
+        const el = scrollRef.current;
+        if (el && el.scrollHeight > el.clientHeight) {
+          unpinImmediately();
+        }
+      }
+    },
+    [unpinImmediately]
+  );
 
   // Stick to bottom on new messages or streaming resize while pinned
   React.useEffect(() => {
@@ -2760,7 +2877,10 @@ export function ToneChatThread({
     const ro = new ResizeObserver(() => {
       if (pinnedRef.current) {
         const scroller = scrollRef.current;
-        if (scroller) scroller.scrollTop = scroller.scrollHeight;
+        if (scroller) {
+          scroller.scrollTop = scroller.scrollHeight;
+          lastScrollTopRef.current = scroller.scrollTop;
+        }
       }
     });
     ro.observe(contentEl);
@@ -2779,6 +2899,8 @@ export function ToneChatThread({
     onFeedback?.(msg.id, next);
   };
 
+  const resolvedStopLabel = stopLabel ?? (isZh ? "停止生成" : "Stop generating");
+
   return (
     <div
       data-tone-chat-thread="true"
@@ -2787,11 +2909,20 @@ export function ToneChatThread({
         className
       )}
     >
+      <div className="sr-only" aria-live="polite" aria-atomic="true">
+        {streaming
+          ? isZh
+            ? "助手正在生成回复"
+            : "Assistant is generating a response"
+          : ""}
+      </div>
       <div
         ref={scrollRef}
         onScroll={handleScroll}
+        onWheel={handleWheel}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
         role="log"
-        aria-live="polite"
         aria-relevant="additions"
         className={toneCn(
           "tone-scrollbar min-h-0 flex-1 overflow-y-auto px-4 py-4",
@@ -2869,20 +3000,62 @@ export function ToneChatThread({
                     style={{ fontSize: "var(--tone-text-sm)" }}
                   >
                     {msg.content}
+                    {msg.status === "aborted" && !isMsgStreaming && (
+                      <div
+                        style={{ fontSize: "var(--tone-text-xs)" }}
+                        className="mt-2 inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 text-[var(--tone-ink-muted)]"
+                      >
+                        <span>{isZh ? "已中止生成" : "Generation stopped"}</span>
+                      </div>
+                    )}
+                    {(msg.status === "error" || msg.error) && !isMsgStreaming && (
+                      <div
+                        role="alert"
+                        style={{ fontSize: "var(--tone-text-xs)" }}
+                        className="mt-2 flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)] px-3 py-2 text-[var(--tone-danger-ink)]"
+                      >
+                        <AlertCircle
+                          size={14}
+                          strokeWidth={TONE_ICON_STROKE}
+                          absoluteStrokeWidth
+                          className="shrink-0"
+                        />
+                        <span className="min-w-0 flex-1 break-words">
+                          {msg.error ?? (isZh ? "生成失败，请重试。" : "Generation failed. Please retry.")}
+                        </span>
+                      </div>
+                    )}
                     {isMsgStreaming && (
                       <div
                         style={{ fontSize: "var(--tone-text-2xs)" }}
-                        className="mt-2 inline-flex items-center gap-1.5 text-[var(--tone-accent-ink)]"
+                        className="mt-2 flex flex-wrap items-center gap-2 text-[var(--tone-accent-ink)]"
                       >
-                        <span
-                          className={toneCn(
-                            "h-1.5 w-1.5 rounded-full bg-[var(--tone-accent)]",
-                            !reduced && "animate-pulse"
-                          )}
-                        />
-                        <span className="tone-shimmer-text font-medium">
-                          {isZh ? "正在生成…" : "Generating…"}
+                        <span className="inline-flex items-center gap-1.5">
+                          <span
+                            className={toneCn(
+                              "h-1.5 w-1.5 rounded-full bg-[var(--tone-accent)]",
+                              !reduced && "animate-pulse"
+                            )}
+                          />
+                          <span className="tone-shimmer-text font-medium">
+                            {isZh ? "正在生成…" : "Generating…"}
+                          </span>
                         </span>
+                        {onStop && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              triggerToneHaptic("impact-light");
+                              triggerToneSound("tick");
+                              onStop();
+                            }}
+                            style={{ fontSize: "var(--tone-text-2xs)" }}
+                            className="tone-focus tone-pressable inline-flex h-6 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+                          >
+                            <Square size={9} fill="currentColor" strokeWidth={0} />
+                            <span>{resolvedStopLabel}</span>
+                          </button>
+                        )}
                       </div>
                     )}
                   </div>
@@ -3080,7 +3253,13 @@ export function ToneChatThread({
  * ========================================================================== */
 
 export type ToneToolCallKind = "terminal" | "sql" | "search" | "screenshot" | "generic";
-export type ToneToolCallStatus = "queued" | "running" | "success" | "error";
+export type ToneToolCallStatus =
+  | "queued"
+  | "running"
+  | "awaiting_approval"
+  | "success"
+  | "error"
+  | "cancelled";
 
 export interface ToneToolSearchResult {
   title: string;
@@ -3115,6 +3294,16 @@ export interface ToneToolCallCardProps {
   input?: unknown;
   output?: unknown;
   error?: string;
+  /** Optional approval prompt message rendered when `status === "awaiting_approval"` */
+  approvalReason?: string;
+  /** Approve execution when `status === "awaiting_approval"` */
+  onApprove?: () => void;
+  /** Reject execution when `status === "awaiting_approval"` */
+  onReject?: () => void;
+  /** Cancel/abort an active tool execution when `status === "running"` or `"queued"` */
+  onCancel?: () => void;
+  /** Retry a failed or cancelled tool execution */
+  onRetry?: () => void;
   defaultExpanded?: boolean;
   expanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
@@ -3148,6 +3337,11 @@ export function ToneToolCallCard({
   input,
   output,
   error,
+  approvalReason,
+  onApprove,
+  onReject,
+  onCancel,
+  onRetry,
   defaultExpanded = true,
   expanded: controlledExpanded,
   onExpandedChange,
@@ -3173,6 +3367,16 @@ export function ToneToolCallCard({
 
   const hasStructuredIO = input !== undefined || output !== undefined;
   const formattedDuration = formatToolDuration(durationMs);
+  const safeScreenshotUrl = sanitizeAiSafeHref(url);
+
+  const serializedIO = React.useMemo(() => {
+    if (!ioOpen || !hasStructuredIO) return null;
+    return {
+      combined: safeAiJsonStringify({ input, output }),
+      inputStr: input !== undefined ? safeAiJsonStringify(input) : null,
+      outputStr: output !== undefined ? safeAiJsonStringify(output) : null,
+    };
+  }, [ioOpen, hasStructuredIO, input, output]);
 
   const kindIcon =
     kind === "terminal" ? (
@@ -3190,15 +3394,19 @@ export function ToneToolCallCard({
   const statusDotColor: Record<ToneToolCallStatus, string> = {
     queued: "var(--tone-ink-faint)",
     running: "var(--tone-accent)",
+    awaiting_approval: "var(--tone-warning)",
     success: "var(--tone-success)",
     error: "var(--tone-danger)",
+    cancelled: "var(--tone-ink-muted)",
   };
 
   const statusLabel: Record<ToneToolCallStatus, string> = {
     queued: isZh ? "排队中" : "Queued",
     running: isZh ? "运行中" : "Running",
+    awaiting_approval: isZh ? "待审批" : "Needs approval",
     success: isZh ? "完成" : "Done",
     error: isZh ? "失败" : "Error",
+    cancelled: isZh ? "已中止" : "Cancelled",
   };
 
   return (
@@ -3254,9 +3462,11 @@ export function ToneToolCallCard({
                 ? "success"
                 : status === "error"
                   ? "danger"
-                  : status === "running"
-                    ? "accent"
-                    : "neutral"
+                  : status === "awaiting_approval"
+                    ? "warning"
+                    : status === "running"
+                      ? "accent"
+                      : "neutral"
             }
           >
             {statusLabel[status]}
@@ -3464,60 +3674,63 @@ export function ToneToolCallCard({
                   )}
                   {searchResults && searchResults.length > 0 && (
                     <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]">
-                      {searchResults.map((res, idx) => (
-                        <div
-                          key={idx}
-                          className="space-y-0.5 px-3 py-2 transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            {res.url ? (
-                              <a
-                                href={res.url}
-                                target="_blank"
-                                rel="noreferrer noopener"
-                                style={{ fontSize: "var(--tone-text-xs)" }}
-                                className="tone-focus truncate font-semibold text-[var(--tone-accent-ink)] hover:underline"
+                      {searchResults.map((res, idx) => {
+                        const safeResUrl = sanitizeAiSafeHref(res.url);
+                        return (
+                          <div
+                            key={idx}
+                            className="space-y-0.5 px-3 py-2 transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              {safeResUrl ? (
+                                <a
+                                  href={safeResUrl}
+                                  target="_blank"
+                                  rel="noreferrer noopener"
+                                  style={{ fontSize: "var(--tone-text-xs)" }}
+                                  className="tone-focus truncate font-semibold text-[var(--tone-accent-ink)] hover:underline"
+                                >
+                                  {res.title}
+                                </a>
+                              ) : (
+                                <span
+                                  style={{ fontSize: "var(--tone-text-xs)" }}
+                                  className="truncate font-semibold text-[var(--tone-ink)]"
+                                >
+                                  {res.title}
+                                </span>
+                              )}
+                              {safeResUrl && (
+                                <ArrowUpRight
+                                  size={12}
+                                  strokeWidth={TONE_ICON_STROKE}
+                                  absoluteStrokeWidth
+                                  className="shrink-0 text-[var(--tone-ink-faint)]"
+                                />
+                              )}
+                            </div>
+                            {res.domain && (
+                              <div
+                                style={{
+                                  fontFamily: "var(--tone-font-mono)",
+                                  fontSize: "var(--tone-text-2xs)",
+                                }}
+                                className="truncate text-[var(--tone-ink-faint)]"
                               >
-                                {res.title}
-                              </a>
-                            ) : (
-                              <span
-                                style={{ fontSize: "var(--tone-text-xs)" }}
-                                className="truncate font-semibold text-[var(--tone-ink)]"
-                              >
-                                {res.title}
-                              </span>
+                                {res.domain}
+                              </div>
                             )}
-                            {res.url && (
-                              <ArrowUpRight
-                                size={12}
-                                strokeWidth={TONE_ICON_STROKE}
-                                absoluteStrokeWidth
-                                className="shrink-0 text-[var(--tone-ink-faint)]"
-                              />
+                            {res.snippet && (
+                              <p
+                                style={{ fontSize: "var(--tone-text-xs)" }}
+                                className="line-clamp-2 text-[var(--tone-ink-muted)]"
+                              >
+                                {res.snippet}
+                              </p>
                             )}
                           </div>
-                          {res.domain && (
-                            <div
-                              style={{
-                                fontFamily: "var(--tone-font-mono)",
-                                fontSize: "var(--tone-text-2xs)",
-                              }}
-                              className="truncate text-[var(--tone-ink-faint)]"
-                            >
-                              {res.domain}
-                            </div>
-                          )}
-                          {res.snippet && (
-                            <p
-                              style={{ fontSize: "var(--tone-text-xs)" }}
-                              className="line-clamp-2 text-[var(--tone-ink-muted)]"
-                            >
-                              {res.snippet}
-                            </p>
-                          )}
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -3555,9 +3768,9 @@ export function ToneToolCallCard({
                           {viewportLabel}
                         </span>
                       )}
-                      {url && (
+                      {safeScreenshotUrl && (
                         <a
-                          href={url}
+                          href={safeScreenshotUrl}
                           target="_blank"
                           rel="noreferrer noopener"
                           aria-label={isZh ? "新窗口打开" : "Open URL"}
@@ -3585,6 +3798,51 @@ export function ToneToolCallCard({
                 </div>
               )}
 
+              {/* Approval / Cancel / Retry Action Strip */}
+              {status === "awaiting_approval" && (onApprove || onReject || approvalReason) && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-warning-border)] bg-[var(--tone-warning-soft)] px-3 py-2">
+                  <span
+                    style={{ fontSize: "var(--tone-text-xs)" }}
+                    className="min-w-0 flex-1 text-[var(--tone-warning-ink)]"
+                  >
+                    {approvalReason ??
+                      (isZh
+                        ? "此工具调用需要人工确认后执行。"
+                        : "This tool call requires approval before execution.")}
+                  </span>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {onReject && (
+                      <ToneButton variant="outline" size="sm" onClick={onReject}>
+                        {isZh ? "拒绝" : "Reject"}
+                      </ToneButton>
+                    )}
+                    {onApprove && (
+                      <ToneButton variant="primary" size="sm" onClick={onApprove}>
+                        {isZh ? "批准执行" : "Approve"}
+                      </ToneButton>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {((status === "running" || status === "queued") && onCancel) ||
+              ((status === "error" || status === "cancelled") && onRetry) ? (
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                  {(status === "running" || status === "queued") && onCancel && (
+                    <ToneButton variant="outline" size="sm" onClick={onCancel}>
+                      <Square size={10} fill="currentColor" strokeWidth={0} />
+                      <span>{isZh ? "中止调用" : "Cancel"}</span>
+                    </ToneButton>
+                  )}
+                  {(status === "error" || status === "cancelled") && onRetry && (
+                    <ToneButton variant="outline" size="sm" onClick={onRetry}>
+                      <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                      <span>{isZh ? "重试" : "Retry"}</span>
+                    </ToneButton>
+                  )}
+                </div>
+              ) : null}
+
               {/* Error Banner */}
               {error && (
                 <div
@@ -3606,7 +3864,7 @@ export function ToneToolCallCard({
                 </div>
               )}
 
-              {/* Collapsible Structured Input / Output Payload */}
+              {/* Collapsible Structured Input / Output Payload (Lazy Serialization) */}
               {hasStructuredIO && (
                 <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]">
                   <div className="flex items-center justify-between px-3 py-1.5">
@@ -3628,23 +3886,25 @@ export function ToneToolCallCard({
                       />
                       <span>{isZh ? "入参 / 出参 (JSON)" : "Parameters / Output (JSON)"}</span>
                     </button>
-                    <ToneCopyButton
-                      value={JSON.stringify({ input, output }, null, 2)}
-                      label={isZh ? "复制 JSON" : "Copy JSON"}
-                      copiedLabel={isZh ? "已复制" : "Copied"}
-                      variant="ghost"
-                      size="sm"
-                    />
+                    {serializedIO && (
+                      <ToneCopyButton
+                        value={serializedIO.combined}
+                        label={isZh ? "复制 JSON" : "Copy JSON"}
+                        copiedLabel={isZh ? "已复制" : "Copied"}
+                        variant="ghost"
+                        size="sm"
+                      />
+                    )}
                   </div>
-                  {ioOpen && (
+                  {serializedIO && (
                     <div className="grid grid-cols-1 gap-2 border-t border-[var(--tone-border-subtle)] p-2.5 sm:grid-cols-2">
-                      {input !== undefined && (
+                      {serializedIO.inputStr !== null && (
                         <div className="space-y-1">
                           <div
                             style={{ fontSize: "var(--tone-text-2xs)" }}
                             className="font-medium text-[var(--tone-ink-faint)]"
                           >
-                            Input
+                            {isZh ? "输入" : "Input"}
                           </div>
                           <pre
                             style={{
@@ -3653,17 +3913,17 @@ export function ToneToolCallCard({
                             }}
                             className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
                           >
-                            {JSON.stringify(input, null, 2)}
+                            {serializedIO.inputStr}
                           </pre>
                         </div>
                       )}
-                      {output !== undefined && (
+                      {serializedIO.outputStr !== null && (
                         <div className="space-y-1">
                           <div
                             style={{ fontSize: "var(--tone-text-2xs)" }}
                             className="font-medium text-[var(--tone-ink-faint)]"
                           >
-                            Output
+                            {isZh ? "输出" : "Output"}
                           </div>
                           <pre
                             style={{
@@ -3672,7 +3932,7 @@ export function ToneToolCallCard({
                             }}
                             className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
                           >
-                            {JSON.stringify(output, null, 2)}
+                            {serializedIO.outputStr}
                           </pre>
                         </div>
                       )}
@@ -4623,18 +4883,14 @@ export function ToneAgentGraph({
 
                 <div className="flex items-center gap-1.5">
                   <ToneCopyButton
-                    value={JSON.stringify(
-                      {
-                        id: selectedNode.id,
-                        name: selectedNode.name,
-                        status: selectedNode.status,
-                        input: selectedNode.input,
-                        output: selectedNode.output,
-                        error: selectedNode.error,
-                      },
-                      null,
-                      2
-                    )}
+                    value={safeAiJsonStringify({
+                      id: selectedNode.id,
+                      name: selectedNode.name,
+                      status: selectedNode.status,
+                      input: selectedNode.input,
+                      output: selectedNode.output,
+                      error: selectedNode.error,
+                    })}
                     label={isZh ? "复制 JSON" : "Copy JSON"}
                     copiedLabel={isZh ? "已复制" : "Copied"}
                     size="sm"
@@ -4658,7 +4914,7 @@ export function ToneAgentGraph({
                         style={{ fontSize: "var(--tone-text-2xs)" }}
                         className="font-medium text-[var(--tone-ink-faint)]"
                       >
-                        Input
+                        {isZh ? "输入" : "Input"}
                       </div>
                       <pre
                         style={{
@@ -4667,7 +4923,7 @@ export function ToneAgentGraph({
                         }}
                         className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
                       >
-                        {JSON.stringify(selectedNode.input, null, 2)}
+                        {safeAiJsonStringify(selectedNode.input)}
                       </pre>
                     </div>
                   )}
@@ -4677,7 +4933,7 @@ export function ToneAgentGraph({
                         style={{ fontSize: "var(--tone-text-2xs)" }}
                         className="font-medium text-[var(--tone-ink-faint)]"
                       >
-                        Output
+                        {isZh ? "输出" : "Output"}
                       </div>
                       <pre
                         style={{
@@ -4686,7 +4942,7 @@ export function ToneAgentGraph({
                         }}
                         className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
                       >
-                        {JSON.stringify(selectedNode.output, null, 2)}
+                        {safeAiJsonStringify(selectedNode.output)}
                       </pre>
                     </div>
                   )}

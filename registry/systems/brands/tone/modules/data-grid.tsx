@@ -264,6 +264,10 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
   const [sorting, setSorting] = React.useState<SortingState>(() => initialSorting ?? []);
   const [globalFilter, setGlobalFilter] = React.useState("");
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
+  const deferredSorting = React.useDeferredValue(sorting);
+  const deferredGlobalFilter = React.useDeferredValue(globalFilter);
+  const deferredColumnFilters = React.useDeferredValue(columnFilters);
+  const [focusedRowIdx, setFocusedRowIdx] = React.useState(0);
   const [columnVisibility, setColumnVisibility] = React.useState<ColumnVisibilityState>(
     () => initialColumnVisibility ?? {}
   );
@@ -477,9 +481,9 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
     enableSorting,
     enableGlobalFilter: enableFiltering,
     state: {
-      sorting,
-      globalFilter,
-      columnFilters,
+      sorting: deferredSorting,
+      globalFilter: deferredGlobalFilter,
+      columnFilters: deferredColumnFilters,
       columnVisibility,
       columnSizing,
       columnPinning: effectiveColumnPinning,
@@ -520,10 +524,101 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
   });
 
   React.useEffect(() => {
-    if (hasSubRows) {
-      rowVirtualizer.measure();
-    }
-  }, [expandedIds, hasSubRows, rowVirtualizer]);
+    rowVirtualizer.measure();
+  }, [expandedIds, hasSubRows, isMobile, rowHeight, mobileCardHeight, subRowHeight, rowVirtualizer]);
+
+  const clampedFocusedRowIdx = rows.length > 0 ? Math.min(focusedRowIdx, rows.length - 1) : 0;
+
+  const focusGridRow = React.useCallback(
+    (nextIdx: number) => {
+      if (rows.length === 0) return;
+      const target = Math.max(0, Math.min(rows.length - 1, nextIdx));
+      setFocusedRowIdx(target);
+      rowVirtualizer.scrollToIndex(target, { align: "auto" });
+      if (typeof window !== "undefined") {
+        window.requestAnimationFrame(() => {
+          const el = scrollContainerRef.current?.querySelector<HTMLElement>(
+            `[data-tone-grid-row-index="${target}"]`
+          );
+          el?.focus();
+        });
+      }
+    },
+    [rows.length, rowVirtualizer]
+  );
+
+  const handleGridRowKeyDown = React.useCallback(
+    (e: React.KeyboardEvent<HTMLDivElement>, rowIndex: number, row: (typeof rows)[number]) => {
+      const targetEl = e.target as HTMLElement | null;
+      if (
+        targetEl &&
+        targetEl !== e.currentTarget &&
+        (targetEl.tagName === "INPUT" ||
+          targetEl.tagName === "TEXTAREA" ||
+          targetEl.tagName === "SELECT" ||
+          targetEl.tagName === "BUTTON" ||
+          targetEl.tagName === "A" ||
+          targetEl.isContentEditable)
+      ) {
+        return;
+      }
+      const pageStep = Math.max(1, Math.floor(height / Math.max(24, rowHeight)));
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        focusGridRow(rowIndex + 1);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        focusGridRow(rowIndex - 1);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        focusGridRow(0);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        focusGridRow(rows.length - 1);
+      } else if (e.key === "PageDown") {
+        e.preventDefault();
+        focusGridRow(rowIndex + pageStep);
+      } else if (e.key === "PageUp") {
+        e.preventDefault();
+        focusGridRow(rowIndex - pageStep);
+      } else if (e.key === "ArrowRight" && hasSubRows && !expandedIds.has(row.id)) {
+        e.preventDefault();
+        toggleRowExpanded(row.id);
+      } else if (e.key === "ArrowLeft" && hasSubRows && expandedIds.has(row.id)) {
+        e.preventDefault();
+        toggleRowExpanded(row.id);
+      } else if (e.key === "Enter") {
+        if (onRowClick) {
+          e.preventDefault();
+          onRowClick(row.original);
+        } else if (hasSubRows) {
+          e.preventDefault();
+          toggleRowExpanded(row.id);
+        }
+      } else if (e.key === " " && e.target === e.currentTarget) {
+        if (selectable) {
+          e.preventDefault();
+          toggleRowSelection(row.id, !selectedIdSet.has(row.id));
+        } else if (onRowClick) {
+          e.preventDefault();
+          onRowClick(row.original);
+        }
+      }
+    },
+    [
+      height,
+      rowHeight,
+      rows.length,
+      focusGridRow,
+      hasSubRows,
+      expandedIds,
+      toggleRowExpanded,
+      onRowClick,
+      selectable,
+      toggleRowSelection,
+      selectedIdSet,
+    ]
+  );
 
   const virtualItems = rowVirtualizer.getVirtualItems();
   const totalVirtualSize = rowVirtualizer.getTotalSize();
@@ -1098,9 +1193,22 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                     mobileCardRender(row.original, vRow.index)
                   ) : (
                     <div
+                      role={onRowClick ? "button" : undefined}
+                      tabIndex={onRowClick ? 0 : undefined}
                       onClick={() => onRowClick?.(row.original)}
+                      onKeyDown={
+                        onRowClick
+                          ? (e) => {
+                              if (e.target !== e.currentTarget) return;
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                onRowClick(row.original);
+                              }
+                            }
+                          : undefined
+                      }
                       className={toneCn(
-                        "rounded-[var(--tone-radius-lg)] border p-3 transition-colors duration-[var(--tone-dur-micro)]",
+                        "tone-focus rounded-[var(--tone-radius-lg)] border p-3 transition-colors duration-[var(--tone-dur-micro)]",
                         isSelected
                           ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)]"
                           : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)]",
@@ -1125,27 +1233,23 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                                 />
                               </span>
                             )}
-                            {primaryCol && (
-                              <span
-                                style={{ fontSize: "var(--tone-text-sm)" }}
-                                className="truncate font-semibold text-[var(--tone-ink)]"
-                              >
-                                {primaryCol.cell
-                                  ? primaryCol.cell(
-                                      row.original,
-                                      primaryCol.accessorFn
-                                        ? primaryCol.accessorFn(row.original, vRow.index)
-                                        : primaryCol.accessorKey
-                                          ? row.original[primaryCol.accessorKey]
-                                          : row.original[primaryCol.id]
-                                    )
-                                  : String(
-                                      primaryCol.accessorKey
-                                        ? row.original[primaryCol.accessorKey]
-                                        : (row.original[primaryCol.id] ?? "—")
-                                    )}
-                              </span>
-                            )}
+                            {primaryCol && (() => {
+                              const primaryRaw = primaryCol.accessorFn
+                                ? primaryCol.accessorFn(row.original, vRow.index)
+                                : primaryCol.accessorKey
+                                  ? row.original[primaryCol.accessorKey]
+                                  : row.original[primaryCol.id];
+                              return (
+                                <span
+                                  style={{ fontSize: "var(--tone-text-sm)" }}
+                                  className="truncate font-semibold text-[var(--tone-ink)]"
+                                >
+                                  {primaryCol.cell
+                                    ? primaryCol.cell(row.original, primaryRaw)
+                                    : String(primaryRaw ?? "—")}
+                                </span>
+                              );
+                            })()}
                           </div>
                           <div className="flex shrink-0 items-center gap-1.5">
                             <span
@@ -1163,7 +1267,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                                   e.stopPropagation();
                                   toggleRowExpanded(row.id);
                                 }}
-                                className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                                className="tone-focus tone-tap-highlight-none -my-2 -mr-1.5 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                               >
                                 <ChevronRight
                                   size={14}
@@ -1227,8 +1331,10 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
           className="tone-scrollbar relative w-full overflow-auto bg-[var(--tone-bg-surface)]"
         >
           <div
-            role="table"
-            aria-rowcount={rows.length}
+            role="grid"
+            aria-rowcount={rows.length + 1 + (hasFooter ? 1 : 0)}
+            aria-colcount={visibleLeafColumns.length}
+            aria-multiselectable={selectable ? true : undefined}
             style={{ width: Math.max(totalTableWidth, 100), minWidth: "100%" }}
           >
             {/* Sticky Header Row */}
@@ -1237,7 +1343,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
               className="sticky top-0 z-[var(--tone-z-sticky)] border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]"
             >
               {table.getHeaderGroups().map((headerGroup) => (
-                <div key={headerGroup.id} role="row" className="flex w-full">
+                <div key={headerGroup.id} role="row" aria-rowindex={1} className="flex w-full">
                   {headerGroup.headers.map((header) => {
                     const col = header.column;
                     const meta = columnMetaMap.get(col.id);
@@ -1521,13 +1627,34 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                         {canResize && (
                           <div
                             role="separator"
+                            tabIndex={0}
                             aria-orientation="vertical"
-                            aria-label={isZh ? "拖拽调整列宽" : "Resize column"}
+                            aria-valuenow={Math.round(col.getSize())}
+                            aria-valuemin={col.columnDef.minSize ?? 84}
+                            aria-valuemax={col.columnDef.maxSize ?? 520}
+                            aria-label={
+                              isZh
+                                ? `调整列 ${colTextLabel} 宽度（方向键调整，双击重置）`
+                                : `Resize column ${colTextLabel} (arrow keys to resize, double-click to reset)`
+                            }
                             onMouseDown={header.getResizeHandler()}
                             onTouchStart={header.getResizeHandler()}
                             onDoubleClick={() => col.resetSize()}
+                            onKeyDown={(e) => {
+                              const minS = col.columnDef.minSize ?? 84;
+                              const maxS = col.columnDef.maxSize ?? 520;
+                              if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+                                e.preventDefault();
+                                const delta = (e.shiftKey ? 32 : 16) * (e.key === "ArrowRight" ? 1 : -1);
+                                const nextSize = Math.max(minS, Math.min(maxS, col.getSize() + delta));
+                                setColumnSizing((prev) => ({ ...prev, [col.id]: nextSize }));
+                              } else if (e.key === "Home" || e.key === "0") {
+                                e.preventDefault();
+                                col.resetSize();
+                              }
+                            }}
                             className={toneCn(
-                              "absolute top-0 right-0 h-full w-2 cursor-col-resize touch-none select-none",
+                              "tone-focus absolute top-0 right-0 h-full w-2 cursor-col-resize touch-none select-none",
                               "after:absolute after:inset-y-1.5 after:right-0 after:w-[2px] after:rounded-full after:transition-colors after:duration-[var(--tone-dur-micro)]",
                               col.getIsResizing()
                                 ? "after:bg-[var(--tone-accent)]"
@@ -1574,7 +1701,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                     return (
                       <div
                         key={cell.id}
-                        role="cell"
+                        role="gridcell"
                         onClick={(e) => e.stopPropagation()}
                         style={{
                           width: col.getSize(),
@@ -1604,7 +1731,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                     return (
                       <div
                         key={cell.id}
-                        role="cell"
+                        role="gridcell"
                         onClick={(e) => e.stopPropagation()}
                         style={{
                           width: col.getSize(),
@@ -1643,7 +1770,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                   return (
                     <div
                       key={cell.id}
-                      role="cell"
+                      role="gridcell"
                       style={{
                         width: col.getSize(),
                         flex: `0 0 ${col.getSize()}px`,
@@ -1674,6 +1801,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                   return (
                     <div
                       key={row.id}
+                      role="presentation"
                       data-index={vRow.index}
                       ref={rowVirtualizer.measureElement}
                       style={{
@@ -1687,12 +1815,19 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                     >
                       <div
                         role="row"
-                        aria-rowindex={vRow.index + 1}
+                        data-tone-grid-row-index={vRow.index}
+                        tabIndex={vRow.index === clampedFocusedRowIdx ? 0 : -1}
+                        aria-rowindex={vRow.index + 2}
                         aria-selected={selectable ? isSelected : undefined}
-                        onClick={() => onRowClick?.(row.original)}
+                        onFocus={() => setFocusedRowIdx(vRow.index)}
+                        onKeyDown={(e) => handleGridRowKeyDown(e, vRow.index, row)}
+                        onClick={() => {
+                          setFocusedRowIdx(vRow.index);
+                          onRowClick?.(row.original);
+                        }}
                         style={{ height: rowHeight }}
                         className={toneCn(
-                          "group/row flex transition-colors duration-[var(--tone-dur-micro)]",
+                          "tone-focus group/row flex transition-colors duration-[var(--tone-dur-micro)]",
                           isSelected
                             ? "bg-[var(--tone-bg-selected)]"
                             : "bg-[var(--tone-bg-surface)] hover:bg-[var(--tone-bg-hover)]",
@@ -1702,11 +1837,14 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                         {rowCells}
                       </div>
                       {isExpanded && renderSubRow && (
-                        <div
-                          onClick={(e) => e.stopPropagation()}
-                          className="w-full border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-3 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-secondary)]"
-                        >
-                          {renderSubRow(row.original)}
+                        <div role="row" onClick={(e) => e.stopPropagation()}>
+                          <div
+                            role="gridcell"
+                            aria-colspan={visibleLeafColumns.length}
+                            className="w-full border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-3 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-secondary)]"
+                          >
+                            {renderSubRow(row.original)}
+                          </div>
                         </div>
                       )}
                     </div>
@@ -1717,9 +1855,16 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                   <div
                     key={row.id}
                     role="row"
-                    aria-rowindex={vRow.index + 1}
+                    data-tone-grid-row-index={vRow.index}
+                    tabIndex={vRow.index === clampedFocusedRowIdx ? 0 : -1}
+                    aria-rowindex={vRow.index + 2}
                     aria-selected={selectable ? isSelected : undefined}
-                    onClick={() => onRowClick?.(row.original)}
+                    onFocus={() => setFocusedRowIdx(vRow.index)}
+                    onKeyDown={(e) => handleGridRowKeyDown(e, vRow.index, row)}
+                    onClick={() => {
+                      setFocusedRowIdx(vRow.index);
+                      onRowClick?.(row.original);
+                    }}
                     style={{
                       position: "absolute",
                       top: 0,
@@ -1729,7 +1874,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                       transform: `translate3d(0, ${vRow.start}px, 0)`,
                     }}
                     className={toneCn(
-                      "group/row flex border-b border-[var(--tone-border-subtle)] transition-colors duration-[var(--tone-dur-micro)]",
+                      "tone-focus group/row flex border-b border-[var(--tone-border-subtle)] transition-colors duration-[var(--tone-dur-micro)]",
                       isSelected
                         ? "bg-[var(--tone-bg-selected)]"
                         : "bg-[var(--tone-bg-surface)] hover:bg-[var(--tone-bg-hover)]",
@@ -1748,7 +1893,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                 role="rowgroup"
                 className="sticky bottom-0 z-[var(--tone-z-sticky)] border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]"
               >
-                <div role="row" className="flex h-9 w-full">
+                <div role="row" aria-rowindex={rows.length + 2} className="flex h-9 w-full">
                   {visibleLeafColumns.map((col) => {
                     const meta = columnMetaMap.get(col.id);
                     const pinned = col.getIsPinned();
@@ -1769,7 +1914,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                     return (
                       <div
                         key={`footer-${col.id}`}
-                        role="cell"
+                        role="gridcell"
                         style={{
                           width: col.getSize(),
                           flex: `0 0 ${col.getSize()}px`,

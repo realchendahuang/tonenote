@@ -883,7 +883,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
                     copyText={turn.markdown}
                     content={
                       turn.role === "assistant" ? (
-                        <ToneStreamMarkdown isAnimating={Boolean(turn.streaming)}>
+                        <ToneStreamMarkdown isAnimating={Boolean(turn.streaming)} locale={locale}>
                           {turn.markdown}
                         </ToneStreamMarkdown>
                       ) : (
@@ -897,7 +897,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
           </div>
 
           {/* Clean Hairline Bottom Composer Dock */}
-          <div className="sticky bottom-0 z-10 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg)]/95 px-5 py-3.5 backdrop-blur-md @3xl:px-8">
+          <div className="sticky bottom-0 z-10 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg)] px-5 py-3.5 @3xl:px-8">
             <div className="mx-auto w-full max-w-[760px] space-y-2">
               <TonePresence show={mentions.length === 0} variant="blur-scale">
                 <ToneButton variant="ghost" size="sm" onClick={() => setMentions([...INITIAL_MENTIONS])}>

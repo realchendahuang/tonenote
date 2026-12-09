@@ -79,6 +79,7 @@ interface ApiKeyItem {
 interface MemberItem {
   id: string;
   name: string;
+  nameEn?: string;
   email: string;
   role: "owner" | "admin" | "member";
   status: "online" | "away";
@@ -108,10 +109,10 @@ const INITIAL_API_KEYS: readonly ApiKeyItem[] = [
 ];
 
 const INITIAL_MEMBERS: readonly MemberItem[] = [
-  { id: "m-1", name: "沈清音", email: "alex@toneui.dev", role: "owner", status: "online" },
-  { id: "m-2", name: "林知夏", email: "lin@toneui.dev", role: "admin", status: "online" },
-  { id: "m-3", name: "周明远", email: "zhou@toneui.dev", role: "member", status: "away" },
-  { id: "m-4", name: "苏清禾", email: "su@toneui.dev", role: "member", status: "online" },
+  { id: "m-1", name: "沈清音", nameEn: "Alex Chen", email: "alex@toneui.dev", role: "owner", status: "online" },
+  { id: "m-2", name: "林知夏", nameEn: "Maya Lin", email: "lin@toneui.dev", role: "admin", status: "online" },
+  { id: "m-3", name: "周明远", nameEn: "Daniel Zhou", email: "zhou@toneui.dev", role: "member", status: "away" },
+  { id: "m-4", name: "苏清禾", nameEn: "Claire Su", email: "su@toneui.dev", role: "member", status: "online" },
 ];
 
 const INVOICES = [
@@ -124,6 +125,8 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const { toast } = useToneToast();
   const redirectTimerRef = React.useRef<number | null>(null);
+  const saveTimerRef = React.useRef<number | null>(null);
+  const saveResetTimerRef = React.useRef<number | null>(null);
 
   const [pageView, setPageView] = React.useState<"auth" | "settings">("auth");
 
@@ -173,6 +176,8 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
   React.useEffect(() => {
     return () => {
       if (redirectTimerRef.current !== null) window.clearTimeout(redirectTimerRef.current);
+      if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
+      if (saveResetTimerRef.current !== null) window.clearTimeout(saveResetTimerRef.current);
     };
   }, []);
 
@@ -257,11 +262,17 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
 
   const runSaveAccount = () => {
     if (saveState !== "idle") return;
+    if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
+    if (saveResetTimerRef.current !== null) window.clearTimeout(saveResetTimerRef.current);
     setSaveState("loading");
-    window.setTimeout(() => {
+    saveTimerRef.current = window.setTimeout(() => {
+      saveTimerRef.current = null;
       setSaveState("success");
       toast({ title: isZh ? "账户资料已保存" : "Account profile saved", tone: "success" });
-      window.setTimeout(() => setSaveState("idle"), 1400);
+      saveResetTimerRef.current = window.setTimeout(() => {
+        saveResetTimerRef.current = null;
+        setSaveState("idle");
+      }, 1400);
     }, 550);
   };
 
@@ -884,13 +895,15 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                       </form>
 
                       <ToneCard className="divide-y divide-[var(--tone-border-subtle)]">
-                        {members.map((m) => (
+                        {members.map((m) => {
+                          const memberLabel = isZh ? m.name : (m.nameEn ?? m.name);
+                          return (
                           <div key={m.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                             <div className="flex min-w-0 items-center gap-3">
-                              <ToneAvatar name={m.name} size="sm" status={m.status} />
+                              <ToneAvatar name={memberLabel} size="sm" status={m.status} />
                               <div className="min-w-0">
                                 <div className="truncate text-sm font-medium text-[var(--tone-ink)]">
-                                  {m.name}
+                                  {memberLabel}
                                 </div>
                                 <div className="truncate font-mono text-xs text-[var(--tone-ink-muted)]">
                                   {m.email}
@@ -911,7 +924,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                                         : item
                                     )
                                   );
-                                  toast({ title: isZh ? `已更新 ${m.name} 角色` : `Updated ${m.name}'s role`, tone: "info" });
+                                  toast({ title: isZh ? `已更新 ${memberLabel} 角色` : `Updated ${memberLabel}'s role`, tone: "info" });
                                 }}
                                 options={[
                                   { value: "owner", label: "Owner" },
@@ -921,7 +934,8 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                               />
                             </div>
                           </div>
-                        ))}
+                          );
+                        })}
                       </ToneCard>
                     </div>
                   )}

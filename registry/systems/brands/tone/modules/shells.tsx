@@ -87,6 +87,8 @@ export interface ToneAppShellProps {
   forceMobile?: boolean;
   /** Use an internal scrollable flex container instead of full-page `min-h-dvh` */
   contained?: boolean;
+  /** Attach Spatial Navigation View Transition anchor classes (`.tone-vt-persist-header`, `.tone-vt-persist-sidebar`, `.tone-vt-main`); defaults to `!contained` */
+  viewTransition?: boolean;
   locale?: "zh" | "en";
   className?: string;
   mainClassName?: string;
@@ -123,6 +125,7 @@ export function ToneAppShell({
   padded = true,
   forceMobile,
   contained = false,
+  viewTransition,
   locale: localeProp,
   className = "",
   mainClassName = "",
@@ -133,7 +136,11 @@ export function ToneAppShell({
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
   const isMobileViewport = useToneIsMobile(768);
+  const isCompactInspectorViewport = useToneIsMobile(1024);
   const isMobile = forceMobile ?? isMobileViewport;
+  const useSheetInspector =
+    forceMobile === true || (forceMobile !== false && isCompactInspectorViewport);
+  const enableViewTransition = viewTransition ?? !contained;
   const scrollRef = React.useRef<HTMLDivElement | null>(null);
   const [internalSidebarOpen, setInternalSidebarOpen] = React.useState(false);
   const [internalMobileInspectorOpen, setInternalMobileInspectorOpen] = React.useState(false);
@@ -158,11 +165,11 @@ export function ToneAppShell({
   const showDesktopSidebar = hasSidebar && forceMobile !== true;
   const showMobileBar = hasMobileTabs && forceMobile !== false;
   const showDesktopInspector =
-    hasInspector && forceMobile !== true && (controlledInspectorOpen ?? true);
+    hasInspector && !useSheetInspector && (controlledInspectorOpen ?? true);
 
   const mobileInspectorOpen =
     controlledInspectorOpen !== undefined
-      ? Boolean(controlledInspectorOpen && isMobile)
+      ? Boolean(controlledInspectorOpen && useSheetInspector)
       : internalMobileInspectorOpen;
   const closeMobileInspector = React.useCallback(() => {
     if (controlledInspectorOpen === undefined) {
@@ -183,8 +190,8 @@ export function ToneAppShell({
     </button>
   ) : null;
 
-  const mobileInspectorTrigger =
-    hasInspector && controlledInspectorOpen === undefined && forceMobile !== false ? (
+  const sheetInspectorTrigger =
+    hasInspector && controlledInspectorOpen === undefined && useSheetInspector ? (
       <button
         type="button"
         aria-label={inspectorTitle ?? (isZh ? "打开检查器面板" : "Open inspector panel")}
@@ -196,16 +203,30 @@ export function ToneAppShell({
       </button>
     ) : null;
 
-  const desktopHeaderNode = header ? (
-    <ToneScrollHeader scrollTargetRef={contained ? scrollRef : undefined} progressiveBlur>
-      {header}
-    </ToneScrollHeader>
-  ) : null;
+  const vtHeaderClass = enableViewTransition ? "tone-vt-persist-header" : "";
+
+  const desktopHeaderNode =
+    header || sheetInspectorTrigger ? (
+      <ToneScrollHeader
+        scrollTargetRef={contained ? scrollRef : undefined}
+        progressiveBlur
+        className={vtHeaderClass}
+      >
+        {sheetInspectorTrigger ? (
+          <div className="flex w-full min-w-0 items-center justify-between gap-2 px-2">
+            <div className="min-w-0 flex-1">{header}</div>
+            {sheetInspectorTrigger}
+          </div>
+        ) : (
+          header
+        )}
+      </ToneScrollHeader>
+    ) : null;
 
   const resolvedMobileHeaderLeft =
     mobileHeaderLeft !== undefined ? mobileHeaderLeft : onMobileBack ? undefined : mobileMenuTrigger;
   const resolvedMobileHeaderRight =
-    mobileHeaderRight !== undefined ? mobileHeaderRight : mobileInspectorTrigger;
+    mobileHeaderRight !== undefined ? mobileHeaderRight : sheetInspectorTrigger;
 
   const mobileHeaderNode =
     mobileTitle !== undefined ? (
@@ -217,19 +238,26 @@ export function ToneAppShell({
         onBack={onMobileBack}
         sticky
         safeTop={!contained}
+        persistViewTransition={enableViewTransition}
         locale={locale}
       />
-    ) : enableMobileSidebarDrawer || mobileInspectorTrigger ? (
-      <ToneScrollHeader scrollTargetRef={contained ? scrollRef : undefined} progressiveBlur>
+    ) : enableMobileSidebarDrawer || sheetInspectorTrigger ? (
+      <ToneScrollHeader
+        scrollTargetRef={contained ? scrollRef : undefined}
+        progressiveBlur
+        className={vtHeaderClass}
+      >
         <div className="flex w-full min-w-0 items-center justify-between gap-2 px-2">
           {mobileMenuTrigger}
           <div className="min-w-0 flex-1">{header}</div>
-          {mobileInspectorTrigger}
+          {sheetInspectorTrigger}
         </div>
       </ToneScrollHeader>
     ) : (
       desktopHeaderNode
     );
+
+  const activeHeaderNode = isMobile ? mobileHeaderNode : desktopHeaderNode;
 
   return (
     <div
@@ -262,8 +290,11 @@ export function ToneAppShell({
           className={[
             forceMobile === false ? "flex" : "hidden md:flex",
             contained ? "h-full" : "sticky top-0 h-dvh",
+            enableViewTransition ? "tone-vt-persist-sidebar" : "",
             "z-[var(--tone-z-sticky)] shrink-0 flex-col border-r border-[var(--tone-rail)] transition-[width] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
-          ].join(" ")}
+          ]
+            .filter(Boolean)
+            .join(" ")}
         >
           {sidebarHeader && (
             <div
@@ -297,16 +328,7 @@ export function ToneAppShell({
           contained ? "min-h-0 overflow-y-auto" : "min-h-dvh",
         ].join(" ")}
       >
-        {forceMobile === true ? (
-          mobileHeaderNode
-        ) : forceMobile === false ? (
-          desktopHeaderNode
-        ) : (
-          <>
-            {mobileHeaderNode && <div className="md:hidden">{mobileHeaderNode}</div>}
-            {desktopHeaderNode && <div className="hidden md:block">{desktopHeaderNode}</div>}
-          </>
-        )}
+        {activeHeaderNode}
 
         <main
           id={resolvedMainId}
@@ -318,15 +340,22 @@ export function ToneAppShell({
           }}
           className={[
             "mx-auto w-full min-w-0 flex-1 outline-none",
+            enableViewTransition ? "tone-vt-main" : "",
             padded
               ? showMobileBar
                 ? forceMobile === true
-                  ? "pb-24"
-                  : "pb-24 md:pb-[var(--tone-space-6)]"
+                  ? "pb-[calc(var(--tone-mobile-tabbar-h)+var(--tone-safe-bottom)+1.5rem)]"
+                  : "pb-[calc(var(--tone-mobile-tabbar-h)+var(--tone-safe-bottom)+1.5rem)] md:pb-[var(--tone-space-6)]"
                 : "pb-[var(--tone-space-6)]"
-              : "",
+              : showMobileBar
+                ? forceMobile === true
+                  ? "pb-[calc(var(--tone-mobile-tabbar-h)+var(--tone-safe-bottom)+0.75rem)]"
+                  : "pb-[calc(var(--tone-mobile-tabbar-h)+var(--tone-safe-bottom)+0.75rem)] md:pb-0"
+                : "",
             mainClassName,
-          ].join(" ")}
+          ]
+            .filter(Boolean)
+            .join(" ")}
         >
           {children}
         </main>
@@ -338,6 +367,7 @@ export function ToneAppShell({
             onChange={onMobileTabChange}
             variant={mobileTabVariant}
             position={contained ? "sticky" : "fixed"}
+            persistViewTransition={enableViewTransition}
             locale={locale}
             className={forceMobile === true ? "" : "md:hidden"}
           />
@@ -410,8 +440,8 @@ export function ToneAppShell({
         </ToneSheet>
       )}
 
-      {/* Mobile Inspector Right Sheet Fallback */}
-      {hasInspector && forceMobile !== false && (
+      {/* Compact (< 1024px) Inspector Right Sheet Fallback */}
+      {hasInspector && useSheetInspector && (
         <ToneSheet
           open={mobileInspectorOpen}
           onClose={closeMobileInspector}

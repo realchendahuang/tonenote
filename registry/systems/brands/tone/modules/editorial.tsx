@@ -59,6 +59,34 @@ function formatOrdinal(index: number): string {
   return String(index).padStart(2, "0");
 }
 
+function sanitizeEditorialSafeHref(raw?: string): string | undefined {
+  if (!raw) return undefined;
+  const trimmed = raw.replace(/[\u0000-\u001f\u007f]+/g, "").trim();
+  if (!trimmed) return undefined;
+  if (
+    (trimmed.startsWith("/") && !trimmed.startsWith("//")) ||
+    trimmed.startsWith("./") ||
+    trimmed.startsWith("../") ||
+    trimmed.startsWith("#") ||
+    trimmed.startsWith("?")
+  ) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (
+      parsed.protocol === "http:" ||
+      parsed.protocol === "https:" ||
+      parsed.protocol === "mailto:"
+    ) {
+      return trimmed;
+    }
+    return undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /* --- 1. ToneEditorialHero --- */
 
 export interface ToneEditorialHeroProps {
@@ -575,11 +603,13 @@ export function ToneIndexedList({
           item.disabled && "opacity-[var(--tone-opacity-disabled)]"
         );
 
-        if (item.href && !item.onClick && !onSelect && !hasDedicatedAction && !item.disabled) {
+        const safeHref = sanitizeEditorialSafeHref(item.href);
+
+        if (safeHref && !item.onClick && !onSelect && !hasDedicatedAction && !item.disabled) {
           return (
             <li key={item.id}>
               <a
-                href={item.href}
+                href={safeHref}
                 className={toneCn(baseRowClass, "tone-focus tone-tap-highlight-none")}
               >
                 {rowBody}
@@ -1301,9 +1331,11 @@ export function ToneShowcaseCard({
     className
   );
 
-  if (href && !onClick) {
+  const safeHref = sanitizeEditorialSafeHref(href);
+
+  if (safeHref && !onClick) {
     return (
-      <a lang={activeLocale} href={href} className={cardClass}>
+      <a lang={activeLocale} href={safeHref} className={cardClass}>
         {inner}
       </a>
     );
@@ -1367,7 +1399,8 @@ export function ToneActionTile({
 }: ToneActionTileProps) {
   const activeLocale = useToneLocale(locale);
   const isPrimary = tone === "primary";
-  const interactive = !disabled && Boolean(href || onClick);
+  const safeHref = sanitizeEditorialSafeHref(href);
+  const interactive = !disabled && Boolean(safeHref || onClick);
 
   const surfaceClass = isPrimary
     ? "tone-tactile-bevel border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)]"
@@ -1477,9 +1510,9 @@ export function ToneActionTile({
     className
   );
 
-  if (href && !onClick && !disabled) {
+  if (safeHref && !onClick && !disabled) {
     return (
-      <a lang={activeLocale} href={href} className={sharedClass}>
+      <a lang={activeLocale} href={safeHref} className={sharedClass}>
         {content}
       </a>
     );
@@ -1585,6 +1618,7 @@ export function ToneMarquee({
         </div>
         <div
           aria-hidden="true"
+          inert={true}
           data-tone-marquee-clone="true"
           className="flex shrink-0 items-center gap-3 pr-3"
         >
@@ -1657,6 +1691,8 @@ export function ToneSlashMenu({
 }: ToneSlashMenuProps) {
   const activeLocale = useToneLocale(locale);
   const isZh = activeLocale === "zh";
+  const menuId = React.useId();
+  const listboxId = `${menuId}-listbox`;
   const [internalQuery, setInternalQuery] = React.useState("");
   const [activeIndex, setActiveIndex] = React.useState(0);
 
@@ -1697,7 +1733,10 @@ export function ToneSlashMenu({
 
   if (!open) return null;
 
-  const activeItem = flatSelectable[activeIndex] ?? flatSelectable[0] ?? null;
+  const clampedActiveIndex =
+    flatSelectable.length > 0 ? Math.min(activeIndex, flatSelectable.length - 1) : -1;
+  const activeItem = clampedActiveIndex >= 0 ? flatSelectable[clampedActiveIndex] ?? null : null;
+  const activeOptionId = activeItem ? `${menuId}-opt-${clampedActiveIndex}` : undefined;
 
   const triggerSelect = (item: ToneSlashCommandItem) => {
     if (item.disabled) return;
@@ -1720,6 +1759,16 @@ export function ToneSlashMenu({
       if (flatSelectable.length > 0) {
         setActiveIndex((prev) => (prev - 1 + flatSelectable.length) % flatSelectable.length);
       }
+    } else if (e.key === "Home") {
+      if (flatSelectable.length > 0 && !showSearch) {
+        e.preventDefault();
+        setActiveIndex(0);
+      }
+    } else if (e.key === "End") {
+      if (flatSelectable.length > 0 && !showSearch) {
+        e.preventDefault();
+        setActiveIndex(flatSelectable.length - 1);
+      }
     } else if (e.key === "Enter") {
       if (activeItem) {
         e.preventDefault();
@@ -1732,12 +1781,7 @@ export function ToneSlashMenu({
   };
 
   const body = (
-    <div
-      role="listbox"
-      aria-label={isZh ? "斜杠块级指令" : "Slash block commands"}
-      onKeyDown={handleKeyDown}
-      className="flex flex-col"
-    >
+    <div onKeyDown={handleKeyDown} className="flex flex-col">
       {showSearch && (
         <div className="flex items-center gap-2 border-b border-[var(--tone-border-subtle)] px-3 py-2">
           <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]">
@@ -1745,6 +1789,12 @@ export function ToneSlashMenu({
           </span>
           <input
             type="text"
+            role="combobox"
+            aria-expanded={open}
+            aria-controls={listboxId}
+            aria-autocomplete="list"
+            aria-activedescendant={activeOptionId}
+            aria-label={isZh ? "筛选斜杠指令" : "Filter slash commands"}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={placeholder ?? (isZh ? "筛选块类型或 AI 指令…" : "Filter blocks or AI actions…")}
@@ -1766,7 +1816,14 @@ export function ToneSlashMenu({
       )}
 
       <div className={toneCn("grid", showPreview && activeItem ? "grid-cols-1 sm:grid-cols-[minmax(0,1fr)_180px]" : "grid-cols-1")}>
-        <div className="tone-scrollbar max-h-[280px] space-y-2 overflow-y-auto p-1.5">
+        <div
+          id={listboxId}
+          role="listbox"
+          aria-label={isZh ? "斜杠块级指令" : "Slash block commands"}
+          tabIndex={showSearch ? undefined : 0}
+          aria-activedescendant={showSearch ? undefined : activeOptionId}
+          className="tone-scrollbar max-h-[280px] space-y-2 overflow-y-auto p-1.5 outline-none"
+        >
           {flatSelectable.length === 0 ? (
             <div
               style={{ fontSize: "var(--tone-text-xs)" }}
@@ -1775,9 +1832,12 @@ export function ToneSlashMenu({
               {emptyLabel ?? (isZh ? "未找到匹配的块指令" : "No matching commands")}
             </div>
           ) : (
-            grouped.map(([group, groupItems]) => (
-              <div key={group} className="space-y-0.5">
+            grouped.map(([group, groupItems], groupIdx) => {
+              const groupLabelId = `${menuId}-grp-${groupIdx}`;
+              return (
+              <div key={group} role="group" aria-labelledby={groupLabelId} className="space-y-0.5">
                 <div
+                  id={groupLabelId}
                   style={{ fontSize: "var(--tone-text-2xs)" }}
                   className="px-2 pt-1 pb-0.5 font-semibold tracking-[0.04em] text-[var(--tone-ink-faint)] uppercase"
                 >
@@ -1785,14 +1845,17 @@ export function ToneSlashMenu({
                 </div>
                 {groupItems.map((item) => {
                   const flatIdx = flatSelectable.indexOf(item);
-                  const isActive = flatIdx === activeIndex;
+                  const isActive = flatIdx === clampedActiveIndex;
                   return (
                     <button
                       key={item.id}
+                      id={`${menuId}-opt-${flatIdx}`}
                       type="button"
                       role="option"
                       aria-selected={isActive}
+                      aria-disabled={item.disabled || undefined}
                       disabled={item.disabled}
+                      tabIndex={showSearch ? -1 : isActive ? 0 : -1}
                       data-tone-glass-item=""
                       onMouseEnter={() => setActiveIndex(flatIdx)}
                       onClick={() => triggerSelect(item)}
@@ -1835,7 +1898,8 @@ export function ToneSlashMenu({
                   );
                 })}
               </div>
-            ))
+              );
+            })
           )}
         </div>
 
@@ -2521,6 +2585,8 @@ export function ToneBookmarkCard({
     className
   );
 
+  const safeUrl = sanitizeEditorialSafeHref(url);
+
   if (onClick) {
     return (
       <button type="button" onClick={onClick} className={toneCn(sharedClass, "cursor-pointer")}>
@@ -2529,8 +2595,21 @@ export function ToneBookmarkCard({
     );
   }
 
+  if (!safeUrl) {
+    return (
+      <div
+        className={toneCn(
+          "group tone-card flex w-full overflow-hidden rounded-[var(--tone-radius-xl)] text-left",
+          className
+        )}
+      >
+        {inner}
+      </div>
+    );
+  }
+
   return (
-    <a href={url} target="_blank" rel="noreferrer noopener" className={sharedClass}>
+    <a href={safeUrl} target="_blank" rel="noreferrer noopener" className={sharedClass}>
       {inner}
     </a>
   );
