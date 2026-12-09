@@ -442,8 +442,8 @@ export function ShowcaseStage({
     <section aria-label={isZh ? "示例预览" : "Example stage"} className="space-y-3">
       {/* Single-Row Restrained Architectural Stage Bar (Desktop-first single row; stacks cleanly via max-md:) */}
       <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
-        <div className="flex flex-row flex-nowrap items-center justify-between gap-3 px-2.5 py-1.5 max-md:flex-col max-md:items-stretch max-md:gap-2 max-md:px-2 max-md:py-2">
-          <div className="flex min-w-0 flex-1 items-center gap-1.5 max-md:w-full max-md:border-b max-md:border-[var(--tone-border-subtle)] max-md:pb-2">
+        <div className="flex flex-row flex-nowrap items-center justify-between gap-3 px-2.5 py-1.5 max-md:flex-col! max-md:items-stretch! max-md:gap-2! max-md:px-2! max-md:py-2!">
+          <div className="flex min-w-0 flex-1 items-center gap-1.5 max-md:w-full! max-md:flex-none! max-md:border-b! max-md:border-[var(--tone-border-subtle)]! max-md:pb-2!">
             {onBackToIndex ? (
               <>
                 <button
@@ -490,7 +490,7 @@ export function ShowcaseStage({
             </div>
           </div>
 
-          <div className="flex shrink-0 flex-nowrap items-center justify-end gap-1.5 max-md:w-full max-md:justify-between">
+          <div className="flex shrink-0 flex-nowrap items-center justify-end gap-1.5 max-md:w-full! max-md:justify-between!">
             {/* Preview / Source */}
             <div
               role="group"
