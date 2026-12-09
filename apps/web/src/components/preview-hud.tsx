@@ -215,7 +215,7 @@ export function PreviewFloatingHud<TScene extends string = SystemSceneId>({
           aria-label={copy.actions.showHud}
           title={copy.actions.showHud}
           style={{ fontFamily: "var(--tone-font-sans)" }}
-          className="tone-glass-floating tone-glass-interactive tone-pressable tone-focus fixed right-4 bottom-[max(1rem,var(--tone-safe-bottom))] z-[999] inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-pill)] px-3 text-[12px] font-medium text-[var(--tone-ink)]"
+          className="tone-glass-floating tone-glass-interactive tone-pressable tone-focus fixed right-4 bottom-[max(1rem,var(--tone-safe-bottom))] z-[999] inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-3 text-[12px] font-medium text-[var(--tone-ink)]"
         >
           <span className="relative z-10">{systemName}</span>
           <ChevronUp className="relative z-10 h-3.5 w-3.5 opacity-75" />
@@ -241,7 +241,7 @@ export function PreviewFloatingHud<TScene extends string = SystemSceneId>({
               onClick={onExitFullscreen}
               aria-label={isZh ? "退出全屏 (ESC)" : "Exit fullscreen (ESC)"}
               title={isZh ? "退出全屏 (ESC)" : "Exit fullscreen (ESC)"}
-              className="tone-focus tone-pressable inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-pill)] px-2.5 font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus tone-pressable inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2.5 font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               <Minimize2 className="h-3.5 w-3.5" />
               <span className="hidden md:inline">{isZh ? "退出" : "Exit"}</span>
@@ -251,7 +251,7 @@ export function PreviewFloatingHud<TScene extends string = SystemSceneId>({
               to={galleryRoute}
               aria-label={backLabel}
               title={backLabel}
-              className="tone-focus tone-pressable inline-flex h-7 shrink-0 items-center gap-1.5 rounded-[var(--tone-radius-pill)] px-2 font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus tone-pressable inline-flex h-7 shrink-0 items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2 font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span className="hidden max-w-[110px] truncate md:inline">{systemName}</span>
@@ -278,7 +278,7 @@ export function PreviewFloatingHud<TScene extends string = SystemSceneId>({
                   title={fullTitle}
                   onClick={() => onSelectScene(s.id)}
                   className={[
-                    "tone-focus tone-pressable max-w-[116px] shrink-0 cursor-pointer truncate rounded-[var(--tone-radius-pill)] px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                    "tone-focus tone-pressable max-w-[116px] shrink-0 cursor-pointer truncate rounded-[var(--tone-radius-md)] px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
                     active
                       ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
                       : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
@@ -297,7 +297,7 @@ export function PreviewFloatingHud<TScene extends string = SystemSceneId>({
             onClick={onToggleMode}
             aria-label={mode === "dark" ? "Light preview mode" : "Dark preview mode"}
             title={modeHint}
-            className="tone-focus tone-pressable inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+            className="tone-focus tone-pressable inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
           >
             {mode === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
           </button>
@@ -322,7 +322,7 @@ export function PreviewFloatingHud<TScene extends string = SystemSceneId>({
                 aria-pressed={viewport === id}
                 title={label}
                 className={[
-                  "tone-focus tone-pressable inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] transition-colors duration-[var(--tone-dur-micro)]",
+                  "tone-focus tone-pressable inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-colors duration-[var(--tone-dur-micro)]",
                   viewport === id
                     ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
                     : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
@@ -337,7 +337,7 @@ export function PreviewFloatingHud<TScene extends string = SystemSceneId>({
             type="button"
             onClick={onToggleLocale}
             aria-label="Toggle language"
-            className="tone-focus tone-pressable inline-flex h-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] px-2 text-[11px] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+            className="tone-focus tone-pressable inline-flex h-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] px-2 text-[11px] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
           >
             {isZh ? "EN" : "中"}
           </button>
@@ -348,7 +348,7 @@ export function PreviewFloatingHud<TScene extends string = SystemSceneId>({
               params={inspectLink.params}
               search={inspectLink.search}
               title={copy.actions.inspectSpec}
-              className="tone-focus tone-pressable inline-flex h-7 shrink-0 items-center gap-1 rounded-[var(--tone-radius-pill)] px-2 text-[11px] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus tone-pressable inline-flex h-7 shrink-0 items-center gap-1 rounded-[var(--tone-radius-md)] px-2 text-[11px] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               <LayoutPanelTop className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">{copy.actions.inspectSpec}</span>
@@ -359,7 +359,7 @@ export function PreviewFloatingHud<TScene extends string = SystemSceneId>({
               onClick={onInspectSpec}
               aria-label={isZh ? "源码" : "Source"}
               title={isZh ? "源码" : "Source"}
-              className="tone-focus tone-pressable inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-pill)] px-2 text-[11px] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus tone-pressable inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-2 text-[11px] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               <LayoutPanelTop className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">{isZh ? "源码" : "Source"}</span>
@@ -369,7 +369,7 @@ export function PreviewFloatingHud<TScene extends string = SystemSceneId>({
           <button
             type="button"
             onClick={onOpenDelivery}
-            className="tone-focus tone-pressable inline-flex h-7 shrink-0 cursor-pointer items-center rounded-[var(--tone-radius-pill)] bg-[var(--tone-primary)] px-2.5 text-[11px] font-medium whitespace-nowrap text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)] sm:px-3"
+            className="tone-focus tone-pressable inline-flex h-7 shrink-0 cursor-pointer items-center rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-2.5 text-[11px] font-medium whitespace-nowrap text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)] sm:px-3"
           >
             <span>{copy.actions.useWithAi}</span>
           </button>
@@ -379,7 +379,7 @@ export function PreviewFloatingHud<TScene extends string = SystemSceneId>({
             onClick={() => onSetCollapsed(true)}
             aria-label={copy.actions.hideHud}
             title={copy.actions.hideHud}
-            className="tone-focus tone-pressable inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+            className="tone-focus tone-pressable inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
           >
             <ChevronDown className="h-3.5 w-3.5" />
           </button>

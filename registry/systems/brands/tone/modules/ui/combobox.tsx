@@ -350,7 +350,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
             if (!effectiveDisabled) setOpen((v) => !v);
           }}
           className={toneCn(
-            "tone-pressable tone-focus inline-flex h-[var(--tone-control-h-sm)] items-center gap-1.5 rounded-full border border-dashed border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
+            "tone-pressable tone-focus inline-flex h-[var(--tone-control-h-sm)] items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-dashed border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
             hasError && "border-[var(--tone-danger)]",
             effectiveDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
           )}
@@ -392,7 +392,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
               visibleSelectedTags.map((opt) => (
                 <span
                   key={opt.value}
-                  className="inline-flex items-center gap-1 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]"
+                  className="inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]"
                 >
                   <span>{opt.label}</span>
                   <button
@@ -409,7 +409,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
             {multiple && hiddenSelectedTags.length > 0 && (
               <span
                 title={hiddenSelectedTags.map((o) => o.label).join(", ")}
-                className="tone-tabular inline-flex items-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]"
+                className="tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]"
               >
                 +{hiddenSelectedTags.length}
               </span>
@@ -463,7 +463,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
       {useSheet ? (
         <ToneSheet open={open} onClose={closeMenu} side="bottom" title={sheetTitle} locale={locale}>
           <div className="space-y-2">
-            <div className="flex items-center gap-2 rounded-full border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3.5 py-2">
+            <div className="flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3 py-2">
               <Search size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="shrink-0 text-[var(--tone-ink-faint)]" />
               <input
                 type="text"

@@ -170,7 +170,7 @@ export function ToneTabs<T extends string>({
                       </span>
                     </span>
                     {item.badge !== undefined && (
-                      <span className="tone-tabular rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
+                      <span className="tone-tabular rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
                         {item.badge}
                       </span>
                     )}
@@ -222,10 +222,8 @@ export function ToneTabs<T extends string>({
           onMouseLeave={() => setHoveredVal(null)}
           style={{ fontFamily: "var(--tone-font-sans)" }}
           className={toneCn(
-            "relative isolate inline-flex max-w-full gap-0.5 overflow-visible bg-black/[0.055] p-1 select-none dark:bg-white/[0.08]",
-            isVertical
-              ? "shrink-0 flex-col items-stretch rounded-[16px]"
-              : "items-center rounded-full",
+            "relative isolate inline-flex max-w-full gap-0.5 overflow-visible rounded-[var(--tone-radius-lg)] bg-black/[0.055] p-1 select-none dark:bg-white/[0.08]",
+            isVertical ? "shrink-0 flex-col items-stretch" : "items-center",
             className
           )}
         >
@@ -241,8 +239,8 @@ export function ToneTabs<T extends string>({
                   if (!item.disabled) setHoveredVal(item.value);
                 }}
                 className={toneCn(
-                  "tone-focus relative inline-flex items-center gap-1.5 font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
-                  isVertical ? "justify-between rounded-[11px] text-left" : "justify-center rounded-full",
+                  "tone-focus relative inline-flex items-center gap-1.5 rounded-[var(--tone-radius-md)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                  isVertical ? "justify-between text-left" : "justify-center",
                   active
                     ? isSolid
                       ? "text-[var(--tone-ink-on-primary)]"
@@ -256,10 +254,7 @@ export function ToneTabs<T extends string>({
                   <motion.span
                     layoutId={`${tabId}-seg-hover`}
                     transition={springTx}
-                    className={toneCn(
-                      "pointer-events-none absolute inset-0 bg-black/[0.04] dark:bg-white/[0.05]",
-                      isVertical ? "rounded-[11px]" : "rounded-full"
-                    )}
+                    className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-black/[0.04] dark:bg-white/[0.05]"
                   />
                 )}
                 {active && (
@@ -270,11 +265,10 @@ export function ToneTabs<T extends string>({
                     data-tone-glass-highlight=""
                     aria-hidden="true"
                     className={toneCn(
-                      "pointer-events-none absolute inset-0",
+                      "pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)]",
                       isSolid
                         ? "bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]"
-                        : "tone-glass-pill-active bg-white dark:bg-neutral-700",
-                      isVertical ? "rounded-[11px]" : "rounded-full"
+                        : "tone-glass-pill-active bg-white dark:bg-neutral-700"
                     )}
                   />
                 )}

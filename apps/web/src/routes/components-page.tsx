@@ -419,7 +419,7 @@ function ComponentIndexGallery() {
             <button
               type="button"
               onClick={() => setSelectedCategory("all")}
-              className={`tone-focus inline-flex h-7 shrink-0 cursor-pointer items-center rounded-full border px-3 text-xs font-medium whitespace-nowrap transition-colors ${
+              className={`tone-focus inline-flex h-7 shrink-0 cursor-pointer items-center rounded-[var(--tone-radius-md)] border px-3 text-xs font-medium whitespace-nowrap transition-colors ${
                 selectedCategory === "all"
                   ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
                   : "border-[var(--site-border)] bg-[var(--site-surface)] text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
@@ -437,7 +437,7 @@ function ComponentIndexGallery() {
                   onClick={() =>
                     setSelectedCategory((prev) => (prev === category.id ? "all" : category.id))
                   }
-                  className={`tone-focus inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-medium whitespace-nowrap transition-colors ${
+                  className={`tone-focus inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-3 text-xs font-medium whitespace-nowrap transition-colors ${
                     active
                       ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
                       : "border-[var(--site-border)] bg-[var(--site-surface)] text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
@@ -453,7 +453,7 @@ function ComponentIndexGallery() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="ml-auto inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-medium whitespace-nowrap text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]"
+                className="ml-auto inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-2.5 text-xs font-medium whitespace-nowrap text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]"
               >
                 <X className="size-3" />
                 <span>{isZh ? "重置" : "Reset"}</span>
@@ -474,7 +474,7 @@ function ComponentIndexGallery() {
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="inline-flex h-8 cursor-pointer items-center rounded-full border border-[var(--site-border)] bg-[var(--site-surface)] px-3.5 text-xs font-medium text-[var(--site-fg)]"
+                    className="inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--site-surface)] px-3.5 text-xs font-medium text-[var(--site-fg)]"
                   >
                     {isZh ? "重置筛选" : "Reset filters"}
                   </button>

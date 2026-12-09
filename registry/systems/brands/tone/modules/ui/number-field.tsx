@@ -241,7 +241,7 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
                 <BaseNumberField.Decrement
                   aria-label={isZh ? "减少数值" : "Decrease value"}
                   className={toneCn(
-                    "tone-pressable tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-40",
+                    "tone-pressable tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-40",
                     inlineBtnSize
                   )}
                 >
@@ -250,7 +250,7 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
                 <BaseNumberField.Increment
                   aria-label={isZh ? "增加数值" : "Increase value"}
                   className={toneCn(
-                    "tone-pressable tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-40",
+                    "tone-pressable tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-40",
                     inlineBtnSize
                   )}
                 >

@@ -508,7 +508,7 @@ export function FoundationsPage() {
               <a
                 key={sec.id}
                 href={`#${sec.id}`}
-                className="tone-focus inline-flex h-7 items-center rounded-full border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)] px-3 text-xs font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-focus inline-flex h-7 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)] px-3 text-xs font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
               >
                 {isZh ? sec.zh : sec.en}
               </a>

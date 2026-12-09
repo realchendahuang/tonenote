@@ -137,7 +137,7 @@ const BADGE_CLASS_MAP: Record<
 export const ToneBadge = React.forwardRef<HTMLSpanElement, ToneBadgeProps>(function ToneBadge(
   {
     tone = "neutral",
-    variant = "pill",
+    variant = "soft",
     dot = false,
     className = "",
     style,
@@ -180,7 +180,7 @@ export const ToneBadge = React.forwardRef<HTMLSpanElement, ToneBadgeProps>(funct
         data-tone-glass-tier="lens"
         style={{ fontFamily: "var(--tone-font-sans)", ...style }}
         className={toneCn(
-          "tone-glass-lens tone-tabular relative inline-flex items-center gap-1.5 overflow-visible rounded-full border px-3 py-1 text-[length:var(--tone-text-xs)] leading-4 font-medium whitespace-nowrap text-[var(--tone-ink)]",
+          "tone-glass-lens tone-tabular relative inline-flex items-center gap-1.5 overflow-visible rounded-[var(--tone-radius-sm)] border px-2.5 py-0.5 text-[length:var(--tone-text-xs)] leading-4 font-medium whitespace-nowrap text-[var(--tone-ink)]",
           className
         )}
         {...rest}
@@ -197,8 +197,7 @@ export const ToneBadge = React.forwardRef<HTMLSpanElement, ToneBadgeProps>(funct
     variant === "solid" ? pal.solid : variant === "outline" ? pal.outline : pal.soft;
   const dotClass =
     variant === "solid" ? pal.solidDot : variant === "outline" ? pal.outlineDot : pal.dot;
-  const radiusClass =
-    variant === "pill" ? "rounded-full px-2.5" : "rounded-[var(--tone-radius-sm)] px-2";
+  const radiusClass = "rounded-[var(--tone-radius-sm)] px-2";
 
   return (
     <span

@@ -4541,7 +4541,7 @@ const BADGE_CLASS_MAP: Record<
 export const ToneBadge = React.forwardRef<HTMLSpanElement, ToneBadgeProps>(function ToneBadge(
   {
     tone = "neutral",
-    variant = "pill",
+    variant = "soft",
     dot = false,
     className = "",
     style,
@@ -4584,7 +4584,7 @@ export const ToneBadge = React.forwardRef<HTMLSpanElement, ToneBadgeProps>(funct
         data-tone-glass-tier="lens"
         style={{ fontFamily: "var(--tone-font-sans)", ...style }}
         className={toneCn(
-          "tone-glass-lens tone-tabular relative inline-flex items-center gap-1.5 overflow-visible rounded-full border px-3 py-1 text-[length:var(--tone-text-xs)] leading-4 font-medium whitespace-nowrap text-[var(--tone-ink)]",
+          "tone-glass-lens tone-tabular relative inline-flex items-center gap-1.5 overflow-visible rounded-[var(--tone-radius-sm)] border px-2.5 py-0.5 text-[length:var(--tone-text-xs)] leading-4 font-medium whitespace-nowrap text-[var(--tone-ink)]",
           className
         )}
         {...rest}
@@ -4601,8 +4601,7 @@ export const ToneBadge = React.forwardRef<HTMLSpanElement, ToneBadgeProps>(funct
     variant === "solid" ? pal.solid : variant === "outline" ? pal.outline : pal.soft;
   const dotClass =
     variant === "solid" ? pal.solidDot : variant === "outline" ? pal.outlineDot : pal.dot;
-  const radiusClass =
-    variant === "pill" ? "rounded-full px-2.5" : "rounded-[var(--tone-radius-sm)] px-2";
+  const radiusClass = "rounded-[var(--tone-radius-sm)] px-2";
 
   return (
     <span
@@ -5036,7 +5035,7 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
         className={toneCn(
           "relative flex h-full items-center",
           isGlassSurface &&
-            "tone-glass-lens overflow-visible rounded-full border transition-colors duration-[var(--tone-dur-micro)]",
+            "tone-glass-lens overflow-visible rounded-[var(--tone-radius-md)] border transition-colors duration-[var(--tone-dur-micro)]",
           isGlassSurface && hasError && "border-[var(--tone-danger)]",
           useGlassClearDrop && canClear && "pr-11"
         )}
@@ -5071,7 +5070,7 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
             ...style,
           }}
           className={toneCn(
-            "tone-focus relative z-10 w-full min-w-0 rounded-full border text-[16px] text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)]",
+            "tone-focus relative z-10 w-full min-w-0 rounded-[var(--tone-radius-md)] border text-[16px] text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)]",
             "placeholder:text-[var(--tone-ink-faint)] disabled:cursor-not-allowed disabled:opacity-50",
             size === "sm"
               ? "h-[var(--tone-control-h-sm)] sm:text-[length:var(--tone-text-sm)]"
@@ -9548,7 +9547,7 @@ export function ToneTabs<T extends string>({
                       </span>
                     </span>
                     {item.badge !== undefined && (
-                      <span className="tone-tabular rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
+                      <span className="tone-tabular rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
                         {item.badge}
                       </span>
                     )}
@@ -9600,10 +9599,8 @@ export function ToneTabs<T extends string>({
           onMouseLeave={() => setHoveredVal(null)}
           style={{ fontFamily: "var(--tone-font-sans)" }}
           className={toneCn(
-            "relative isolate inline-flex max-w-full gap-0.5 overflow-visible bg-black/[0.055] p-1 select-none dark:bg-white/[0.08]",
-            isVertical
-              ? "shrink-0 flex-col items-stretch rounded-[16px]"
-              : "items-center rounded-full",
+            "relative isolate inline-flex max-w-full gap-0.5 overflow-visible rounded-[var(--tone-radius-lg)] bg-black/[0.055] p-1 select-none dark:bg-white/[0.08]",
+            isVertical ? "shrink-0 flex-col items-stretch" : "items-center",
             className
           )}
         >
@@ -9619,8 +9616,8 @@ export function ToneTabs<T extends string>({
                   if (!item.disabled) setHoveredVal(item.value);
                 }}
                 className={toneCn(
-                  "tone-focus relative inline-flex items-center gap-1.5 font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
-                  isVertical ? "justify-between rounded-[11px] text-left" : "justify-center rounded-full",
+                  "tone-focus relative inline-flex items-center gap-1.5 rounded-[var(--tone-radius-md)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                  isVertical ? "justify-between text-left" : "justify-center",
                   active
                     ? isSolid
                       ? "text-[var(--tone-ink-on-primary)]"
@@ -9634,10 +9631,7 @@ export function ToneTabs<T extends string>({
                   <motion.span
                     layoutId={`${tabId}-seg-hover`}
                     transition={springTx}
-                    className={toneCn(
-                      "pointer-events-none absolute inset-0 bg-black/[0.04] dark:bg-white/[0.05]",
-                      isVertical ? "rounded-[11px]" : "rounded-full"
-                    )}
+                    className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-black/[0.04] dark:bg-white/[0.05]"
                   />
                 )}
                 {active && (
@@ -9648,11 +9642,10 @@ export function ToneTabs<T extends string>({
                     data-tone-glass-highlight=""
                     aria-hidden="true"
                     className={toneCn(
-                      "pointer-events-none absolute inset-0",
+                      "pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)]",
                       isSolid
                         ? "bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]"
-                        : "tone-glass-pill-active bg-white dark:bg-neutral-700",
-                      isVertical ? "rounded-[11px]" : "rounded-full"
+                        : "tone-glass-pill-active bg-white dark:bg-neutral-700"
                     )}
                   />
                 )}
@@ -9709,7 +9702,7 @@ export function ToneSegmentedControl<T extends string>({
   size?: "sm" | "md";
   surface?: "default" | "glass";
   appearance?: "surface" | "solid";
-  /** Corner geometry: `"default"` (`rounded-[14px]`/`rounded-[10px]`) or `"pill"` (full-capsule neutral tray). Defaults to `"pill"`. */
+  /** Corner geometry: unified concentric Apple G² continuous corners (`lg` 12px tray + `md` 8px thumb). */
   rounded?: "default" | "pill";
   fullWidth?: boolean;
   frost?: number;
@@ -9723,8 +9716,8 @@ export function ToneSegmentedControl<T extends string>({
   void _glassTone;
   const segId = React.useId();
   const reduced = useReducedMotion();
-  const isGlass = surface === "glass";
-  const isPill = rounded === "pill" || (rounded === undefined && isGlass);
+  void surface;
+  void rounded;
   const isSolid = appearance === "solid";
   const [hoveredVal, setHoveredVal] = React.useState<string | null>(null);
   const tabRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
@@ -9795,9 +9788,8 @@ export function ToneSegmentedControl<T extends string>({
           if (!opt.disabled) selectValue(opt.value);
         }}
         className={toneCn(
-          "tone-focus relative inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+          "tone-focus relative inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
           fullWidth && "min-w-0 flex-1",
-          isPill ? "rounded-full" : "rounded-[10px]",
           active
             ? isSolid
               ? "text-[var(--tone-ink-on-primary)]"
@@ -9811,10 +9803,7 @@ export function ToneSegmentedControl<T extends string>({
           <motion.span
             layoutId={`${segId}-hover`}
             transition={springTx}
-            className={toneCn(
-              "pointer-events-none absolute inset-0 bg-black/[0.04] dark:bg-white/[0.05]",
-              isPill ? "rounded-full" : "rounded-[10px]"
-            )}
+            className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-black/[0.04] dark:bg-white/[0.05]"
           />
         )}
         {active && (
@@ -9825,16 +9814,10 @@ export function ToneSegmentedControl<T extends string>({
             data-tone-glass-highlight=""
             aria-hidden="true"
             className={toneCn(
-              "pointer-events-none absolute inset-0",
+              "pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)]",
               isSolid
-                ? toneCn(
-                    "bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]",
-                    isPill ? "rounded-full" : "rounded-[10px]"
-                  )
-                : toneCn(
-                    "tone-glass-pill-active bg-white dark:bg-neutral-700",
-                    isPill ? "rounded-full" : "rounded-[10px]"
-                  )
+                ? "bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]"
+                : "tone-glass-pill-active bg-white dark:bg-neutral-700"
             )}
           />
         )}
@@ -9855,8 +9838,7 @@ export function ToneSegmentedControl<T extends string>({
         onMouseLeave={() => setHoveredVal(null)}
         style={{ fontFamily: "var(--tone-font-sans)" }}
         className={toneCn(
-          "relative max-w-full items-center gap-0.5 overflow-visible bg-black/[0.055] p-1 select-none dark:bg-white/[0.08]",
-          isPill ? "rounded-full" : "rounded-[14px]",
+          "relative max-w-full items-center gap-0.5 overflow-visible rounded-[var(--tone-radius-lg)] bg-black/[0.055] p-1 select-none dark:bg-white/[0.08]",
           fullWidth ? "flex w-full" : "inline-flex",
           className
         )}
@@ -11267,10 +11249,10 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
             ? "tone-glass-lens border-[var(--tone-danger)]"
             : "tone-glass-lens tone-glass-interactive",
     size === "sm"
-      ? "h-[var(--tone-control-h-sm)] rounded-full text-[length:var(--tone-text-sm)]"
+      ? "h-[var(--tone-control-h-sm)] rounded-[var(--tone-radius-md)] text-[length:var(--tone-text-sm)]"
       : size === "lg"
-        ? "h-[var(--tone-control-h-lg)] rounded-full text-[length:var(--tone-text-base)]"
-        : "h-[var(--tone-control-h-md)] rounded-full text-[length:var(--tone-text-caption)]",
+        ? "h-[var(--tone-control-h-lg)] rounded-[var(--tone-radius-md)] text-[length:var(--tone-text-base)]"
+        : "h-[var(--tone-control-h-md)] rounded-[var(--tone-radius-md)] text-[length:var(--tone-text-caption)]",
     effectiveDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
   );
 
@@ -11851,7 +11833,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
             if (!effectiveDisabled) setOpen((v) => !v);
           }}
           className={toneCn(
-            "tone-pressable tone-focus inline-flex h-[var(--tone-control-h-sm)] items-center gap-1.5 rounded-full border border-dashed border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
+            "tone-pressable tone-focus inline-flex h-[var(--tone-control-h-sm)] items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-dashed border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
             hasError && "border-[var(--tone-danger)]",
             effectiveDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
           )}
@@ -11893,7 +11875,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
               visibleSelectedTags.map((opt) => (
                 <span
                   key={opt.value}
-                  className="inline-flex items-center gap-1 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]"
+                  className="inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]"
                 >
                   <span>{opt.label}</span>
                   <button
@@ -11910,7 +11892,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
             {multiple && hiddenSelectedTags.length > 0 && (
               <span
                 title={hiddenSelectedTags.map((o) => o.label).join(", ")}
-                className="tone-tabular inline-flex items-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]"
+                className="tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]"
               >
                 +{hiddenSelectedTags.length}
               </span>
@@ -11964,7 +11946,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
       {useSheet ? (
         <ToneSheet open={open} onClose={closeMenu} side="bottom" title={sheetTitle} locale={locale}>
           <div className="space-y-2">
-            <div className="flex items-center gap-2 rounded-full border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3.5 py-2">
+            <div className="flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3 py-2">
               <Search size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="shrink-0 text-[var(--tone-ink-faint)]" />
               <input
                 type="text"
@@ -15814,7 +15796,7 @@ export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps
                   }
                   transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
                   className={toneCn(
-                    "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium transition-colors",
+                    "inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-xs)] font-medium transition-colors",
                     isArmed
                       ? "border-[var(--tone-danger)] bg-[var(--tone-danger-soft)] text-[var(--tone-danger-ink)]"
                       : "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
@@ -16136,7 +16118,7 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
                 <BaseNumberField.Decrement
                   aria-label={isZh ? "减少数值" : "Decrease value"}
                   className={toneCn(
-                    "tone-pressable tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-40",
+                    "tone-pressable tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-40",
                     inlineBtnSize
                   )}
                 >
@@ -16145,7 +16127,7 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
                 <BaseNumberField.Increment
                   aria-label={isZh ? "增加数值" : "Increase value"}
                   className={toneCn(
-                    "tone-pressable tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-40",
+                    "tone-pressable tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-40",
                     inlineBtnSize
                   )}
                 >

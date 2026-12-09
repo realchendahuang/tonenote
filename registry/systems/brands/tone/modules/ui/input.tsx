@@ -178,7 +178,7 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
         className={toneCn(
           "relative flex h-full items-center",
           isGlassSurface &&
-            "tone-glass-lens overflow-visible rounded-full border transition-colors duration-[var(--tone-dur-micro)]",
+            "tone-glass-lens overflow-visible rounded-[var(--tone-radius-md)] border transition-colors duration-[var(--tone-dur-micro)]",
           isGlassSurface && hasError && "border-[var(--tone-danger)]",
           useGlassClearDrop && canClear && "pr-11"
         )}
@@ -213,7 +213,7 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
             ...style,
           }}
           className={toneCn(
-            "tone-focus relative z-10 w-full min-w-0 rounded-full border text-[16px] text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)]",
+            "tone-focus relative z-10 w-full min-w-0 rounded-[var(--tone-radius-md)] border text-[16px] text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)]",
             "placeholder:text-[var(--tone-ink-faint)] disabled:cursor-not-allowed disabled:opacity-50",
             size === "sm"
               ? "h-[var(--tone-control-h-sm)] sm:text-[length:var(--tone-text-sm)]"

@@ -159,10 +159,10 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
             ? "tone-glass-lens border-[var(--tone-danger)]"
             : "tone-glass-lens tone-glass-interactive",
     size === "sm"
-      ? "h-[var(--tone-control-h-sm)] rounded-full text-[length:var(--tone-text-sm)]"
+      ? "h-[var(--tone-control-h-sm)] rounded-[var(--tone-radius-md)] text-[length:var(--tone-text-sm)]"
       : size === "lg"
-        ? "h-[var(--tone-control-h-lg)] rounded-full text-[length:var(--tone-text-base)]"
-        : "h-[var(--tone-control-h-md)] rounded-full text-[length:var(--tone-text-caption)]",
+        ? "h-[var(--tone-control-h-lg)] rounded-[var(--tone-radius-md)] text-[length:var(--tone-text-base)]"
+        : "h-[var(--tone-control-h-md)] rounded-[var(--tone-radius-md)] text-[length:var(--tone-text-caption)]",
     effectiveDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
   );
 

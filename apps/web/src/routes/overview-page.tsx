@@ -162,7 +162,7 @@ export function OverviewPage() {
                       key={preset.id}
                       type="button"
                       onClick={() => updateThemeConfig({ accent: preset.id })}
-                      className={`tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-[13px] font-medium transition-colors ${
+                      className={`tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 text-[13px] font-medium transition-colors ${
                         active
                           ? "border-[var(--site-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                           : "border-transparent bg-transparent text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -179,7 +179,7 @@ export function OverviewPage() {
 
                 <label
                   title={isZh ? "自定义品牌色" : "Custom HEX"}
-                  className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--site-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[13px] font-medium text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+                  className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[13px] font-medium text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
                 >
                   <span className="relative size-3 overflow-hidden rounded-full ring-1 ring-black/15">
                     <input
@@ -455,7 +455,7 @@ export function OverviewPage() {
                 <Link
                   to={getLocalizedComponentDetailRoute(locale)}
                   params={{ name: item.slug }}
-                  className="inline-flex h-9 items-center rounded-full border border-[var(--site-border)] bg-[var(--tone-bg-surface)] px-4 text-[14px] font-medium text-[var(--site-fg)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-subtle)]"
+                  className="inline-flex h-9 items-center rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--tone-bg-surface)] px-4 text-[14px] font-medium text-[var(--site-fg)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-subtle)]"
                 >
                   {item.title[locale]}
                 </Link>

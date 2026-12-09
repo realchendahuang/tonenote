@@ -60,7 +60,7 @@ function GitHubMark({ className = "size-4" }: { className?: string }) {
 type HighlightBox = { x: number; w: number; instant: boolean };
 
 function dockTriggerCls(active: boolean): string {
-  return `relative z-10 inline-flex h-8 cursor-pointer items-center gap-1 rounded-full px-3.5 text-[length:var(--text-ui)] whitespace-nowrap transition-colors duration-150 select-none ${
+  return `relative z-10 inline-flex h-8 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-3.5 text-[length:var(--text-ui)] whitespace-nowrap transition-colors duration-150 select-none ${
     active
       ? "font-medium text-[var(--site-fg)]"
       : "text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
@@ -150,12 +150,12 @@ function HeaderDock({ section, onOpenAi }: { section: SectionId; onOpenAi: () =>
       className="relative"
     >
       <nav aria-label={isZh ? "主导航" : "Primary navigation"}>
-        <ul className="relative flex items-center rounded-full border border-[var(--site-border)] bg-[var(--site-surface)]/75 p-1 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-          {/* Sliding highlight pill */}
+        <ul className="relative flex items-center rounded-[var(--tone-radius-lg)] border border-[var(--site-border)] bg-[var(--site-surface)]/75 p-1 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+          {/* Sliding highlight */}
           <li
             aria-hidden="true"
             role="presentation"
-            className={`pointer-events-none absolute inset-y-1 left-0 rounded-full bg-[var(--site-muted)] shadow-[inset_0_0_0_1px_var(--site-border)] motion-reduce:transition-opacity ${
+            className={`pointer-events-none absolute inset-y-1 left-0 rounded-[var(--tone-radius-md)] bg-[var(--site-muted)] shadow-[inset_0_0_0_1px_var(--site-border)] motion-reduce:transition-opacity ${
               hl?.instant
                 ? "transition-opacity duration-150"
                 : "transition-[translate,width,opacity] duration-[220ms,220ms,150ms] ease-[var(--ease-drawer)]"
@@ -550,7 +550,7 @@ function FooterLangSwitch() {
   return (
     <nav
       aria-label={locale === "zh" ? "语言切换" : "Language"}
-      className="flex items-center rounded-full border border-[var(--site-border)] p-0.5"
+      className="flex items-center rounded-[var(--tone-radius-md)] border border-[var(--site-border)] p-0.5"
     >
       {(
         [
@@ -565,7 +565,7 @@ function FooterLangSwitch() {
             type="button"
             aria-current={active ? "true" : undefined}
             onClick={() => setLocale(item.id)}
-            className={`flex h-6 press cursor-pointer items-center rounded-full px-2.5 text-[length:var(--text-caption)] ${
+            className={`flex h-6 press cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-2.5 text-[length:var(--text-caption)] ${
               active
                 ? "bg-[var(--site-muted)] font-medium text-[var(--site-fg)]"
                 : "text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"

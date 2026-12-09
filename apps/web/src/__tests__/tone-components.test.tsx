@@ -1842,8 +1842,8 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
     expect(html).toContain('data-tone="accent"');
     expect(html).toContain("tone-switch-thumb");
     expect(html).toContain("tone-slider-thumb");
-    // Badge pill truly rounded-full & WCAG AA warning solid without inline background lock
-    expect(html).toContain("rounded-full px-2.5");
+    // Badge unified to Apple G² sm radius & WCAG AA warning solid without inline background lock
+    expect(html).toContain("rounded-[var(--tone-radius-sm)] px-2");
     expect(html).toContain("bg-[var(--tone-warning-solid)]");
     expect(html).toContain("text-[var(--tone-ink-on-warning)]");
     expect(html).not.toContain("background-color:var(--tone-warning)");
