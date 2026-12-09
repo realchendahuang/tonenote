@@ -103,20 +103,13 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
 
       <div
         ref={dragBoxRef}
+        data-tone-mode={isObsidian ? "dark" : undefined}
         style={{
-          backgroundImage: isObsidian
-            ? "linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)"
-            : "linear-gradient(to right, var(--tone-border-subtle) 1px, transparent 1px), linear-gradient(to bottom, var(--tone-border-subtle) 1px, transparent 1px)",
+          backgroundImage:
+            "linear-gradient(to right, var(--tone-border-subtle) 1px, transparent 1px), linear-gradient(to bottom, var(--tone-border-subtle) 1px, transparent 1px)",
           backgroundSize: "24px 24px",
         }}
-        className={[
-          "relative h-[280px] w-full overflow-hidden rounded-[20px] border",
-          isObsidian
-            ? planeMode === "obsidian"
-              ? "border-white/12 bg-[#111110] text-white"
-              : "border-white/12 bg-[#121315] text-white"
-            : "border-[var(--tone-rail,var(--tone-border))] bg-[#ececee] text-[var(--tone-ink)]",
-        ].join(" ")}
+        className="relative h-[280px] w-full overflow-hidden rounded-[20px] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] text-[var(--tone-ink)]"
       >
         <div
           aria-hidden="true"
@@ -128,10 +121,7 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
             <div>
               <div
                 style={{ fontFamily: "var(--tone-font-mono)" }}
-                className={[
-                  "text-[10px] tracking-[0.08em] uppercase",
-                  isObsidian ? "text-white/50" : "text-[var(--tone-ink-faint)]",
-                ].join(" ")}
+                className="text-[10px] tracking-[0.08em] text-[var(--tone-ink-faint)] uppercase"
               >
                 LIVE PREVIEW
               </div>
@@ -148,13 +138,9 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
                     "w-2.5 rounded-t-[3px]",
                     i === 3
                       ? "bg-[var(--tone-accent)]"
-                      : isObsidian
-                        ? i % 2 === 0
-                          ? "bg-white/80"
-                          : "bg-white/20"
-                        : i % 2 === 0
-                          ? "bg-[#09090b]"
-                          : "bg-[#d4d4d8]",
+                      : i % 2 === 0
+                        ? "bg-[var(--tone-ink)]"
+                        : "bg-[var(--tone-border-strong)]",
                   ].join(" ")}
                 />
               ))}
@@ -162,44 +148,18 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
           </div>
 
           <div className="grid grid-cols-3 gap-2.5">
-            <div
-              className={[
-                "rounded-[var(--tone-radius-lg)] p-3",
-                isObsidian
-                  ? "border border-white/14 bg-white/10 text-white"
-                  : "bg-[#09090b] text-white",
-              ].join(" ")}
-            >
+            <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-primary)] p-3 text-[var(--tone-ink-on-primary)]">
               <div className="text-[10px] opacity-70">{isZh ? "模式" : "MODE"}</div>
               <div className="tone-tabular mt-0.5 text-sm font-semibold">
                 {isObsidian ? (isZh ? "深色" : "Dark") : isZh ? "浅色" : "Light"}
               </div>
             </div>
-            <div
-              className={[
-                "rounded-[var(--tone-radius-lg)] border p-3",
-                isObsidian
-                  ? "border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]"
-                  : "border-[#bfdbfe] bg-[#eff6ff] text-[#0066dd]",
-              ].join(" ")}
-            >
+            <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] p-3 text-[var(--tone-accent-ink)]">
               <div className="text-[10px] opacity-80">{isZh ? "模糊" : "BLUR"}</div>
               <div className="tone-tabular mt-0.5 text-sm font-semibold">{optics.blurPx}px</div>
             </div>
-            <div
-              className={[
-                "rounded-[var(--tone-radius-lg)] border p-3",
-                isObsidian
-                  ? "border-white/12 bg-white/[0.04] text-white"
-                  : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]",
-              ].join(" ")}
-            >
-              <div
-                className={[
-                  "text-[10px]",
-                  isObsidian ? "text-white/55" : "text-[var(--tone-ink-faint)]",
-                ].join(" ")}
-              >
+            <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 text-[var(--tone-ink)]">
+              <div className="text-[10px] text-[var(--tone-ink-faint)]">
                 {isZh ? "不透明" : "OPACITY"}
               </div>
               <div className="tone-tabular mt-0.5 text-sm font-semibold">{optics.tintPercent}%</div>
@@ -220,10 +180,7 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
             rounded="pill"
             interactive
             bezelWidth={22}
-            className={[
-              "flex items-center gap-2.5 px-5 py-2.5 select-none",
-              isObsidian ? "text-white" : "text-[#09090b]",
-            ].join(" ")}
+            className="flex items-center gap-2.5 px-5 py-2.5 text-[var(--tone-ink)] select-none"
           >
             <span className="h-2 w-2 rounded-full bg-[var(--tone-accent)]" />
             <span className="text-xs font-semibold">{isZh ? "液态玻璃" : "Liquid Glass"}</span>
@@ -249,7 +206,10 @@ function GlassPillDemo({ locale }: { locale: Locale }) {
       renderOverlay={({ frost, tone }) => {
         const isDarkGlass = tone === "dark";
         return (
-          <div className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 p-4">
+          <div
+            data-tone-mode={isDarkGlass ? "dark" : undefined}
+            className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 p-4"
+          >
             <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2.5">
               <ToneGlassPill
                 variant="clear"
@@ -258,15 +218,7 @@ function GlassPillDemo({ locale }: { locale: Locale }) {
                 interactive
                 onClick={() => setSelected("optics")}
                 icon={<Sparkles className="h-3.5 w-3.5" />}
-                badge={
-                  <ToneKbd
-                    className={
-                      isDarkGlass ? "!border-white/20 !bg-white/10 !text-white/90" : undefined
-                    }
-                  >
-                    New
-                  </ToneKbd>
-                }
+                badge={<ToneKbd>New</ToneKbd>}
                 className={selected === "optics" ? "ring-1 ring-[var(--tone-accent)]" : ""}
               >
                 {isZh ? "清透胶囊" : "Clear Pill"}
@@ -295,14 +247,7 @@ function GlassPillDemo({ locale }: { locale: Locale }) {
                 {isDarkGlass ? "Dark Ink" : "Live Sync"}
               </ToneGlassPill>
             </div>
-            <span
-              className={[
-                "rounded-full border px-2.5 py-0.5 font-mono text-[10px] shadow-[var(--tone-shadow-xs)]",
-                isDarkGlass
-                  ? "border-white/15 bg-black/55 text-white/80 backdrop-blur-sm"
-                  : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)]",
-              ].join(" ")}
-            >
+            <span className="rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 font-mono text-[10px] text-[var(--tone-ink-muted)] shadow-[var(--tone-shadow-xs)]">
               active: {selected}
             </span>
           </div>
@@ -501,6 +446,7 @@ function FluidTrayDemo({ locale }: { locale: Locale }) {
       renderScrollContent={({ tone }) => (
         <div
           aria-hidden="true"
+          data-tone-mode={tone === "dark" ? "dark" : undefined}
           className="flex h-full flex-col justify-between p-5 font-mono text-[10px] opacity-40"
         >
           <div className="flex justify-between">
@@ -508,44 +454,27 @@ function FluidTrayDemo({ locale }: { locale: Locale }) {
             <span>AES-256-GCM</span>
           </div>
           <div className="grid grid-cols-3 gap-2">
-            <div
-              className={[
-                "h-16 rounded-lg border",
-                tone === "dark" ? "border-white/10 bg-white/[0.03]" : "border-[var(--tone-border)]",
-              ].join(" ")}
-            />
-            <div
-              className={[
-                "h-16 rounded-lg border",
-                tone === "dark"
-                  ? "border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)]"
-                  : "border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)]",
-              ].join(" ")}
-            />
-            <div
-              className={[
-                "h-16 rounded-lg border",
-                tone === "dark" ? "border-white/10 bg-white/[0.03]" : "border-[var(--tone-border)]",
-              ].join(" ")}
-            />
+            <div className="h-16 rounded-lg border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]" />
+            <div className="h-16 rounded-lg border border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)]" />
+            <div className="h-16 rounded-lg border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]" />
           </div>
         </div>
       )}
       renderOverlay={({ frost, tone }) => {
         const isDarkGlass = tone === "dark";
-        const rowClass = isDarkGlass
-          ? "border-white/15 bg-white/10 text-white"
-          : "border-black/10 bg-black/[0.04] text-zinc-900";
-        const actionBtnClass = isDarkGlass
-          ? "border-white/18 bg-white/12 text-white hover:bg-white/20"
-          : "border-black/12 bg-white/80 text-zinc-900 hover:bg-white";
-        const primaryBtnClass = isDarkGlass
-          ? "bg-white text-zinc-950 hover:bg-white/90"
-          : "bg-zinc-950 text-white hover:bg-zinc-800";
-        const subtleTextClass = isDarkGlass ? "text-white/80" : "text-zinc-700";
+        const rowClass =
+          "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]";
+        const actionBtnClass =
+          "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]";
+        const primaryBtnClass =
+          "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] hover:opacity-90";
+        const subtleTextClass = "text-[var(--tone-ink-secondary)]";
 
         return (
-          <div className="absolute inset-0 z-20 flex items-center justify-center p-4">
+          <div
+            data-tone-mode={isDarkGlass ? "dark" : undefined}
+            className="absolute inset-0 z-20 flex items-center justify-center p-4"
+          >
             <div className="w-full max-w-sm">
               <ToneFluidTray
                 open
@@ -1139,9 +1068,12 @@ function FloatingDockDemo({ locale }: { locale: Locale }) {
       heightClass="h-[260px]"
       showControls={false}
       renderOverlay={({ frost, tone }) => (
-        <div className="pointer-events-none absolute inset-x-4 bottom-4 z-20 flex flex-col items-center gap-2">
+        <div
+          data-tone-mode={tone === "dark" ? "dark" : undefined}
+          className="pointer-events-none absolute inset-x-4 bottom-4 z-20 flex flex-col items-center gap-2"
+        >
           {search ? (
-            <span className="rounded-full bg-black/65 px-2.5 py-0.5 font-mono text-[10px] text-white backdrop-blur-sm">
+            <span className="rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 font-mono text-[10px] text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)]">
               query: {search}
             </span>
           ) : null}
@@ -1489,7 +1421,7 @@ export const FLUID_MOBILE_ENTRIES: readonly ComponentDocEntry[] = [
     name: "Liquid Glass",
     nameZh: "液态玻璃",
     exportName: "ToneGlass",
-    category: "fluid",
+    category: "core",
     registryItem: "glass",
     keywords: ["frost", "blur", "refraction", "specular", "surface", "毛玻璃", "液态玻璃"],
     wideStage: true,
@@ -1552,7 +1484,7 @@ export function Example() {
     name: "Glass Pill",
     nameZh: "玻璃胶囊",
     exportName: "ToneGlassPill",
-    category: "fluid",
+    category: "core",
     registryItem: "glass",
     keywords: ["capsule", "floating", "chip", "glass", "胶囊"],
     wideStage: true,
@@ -1604,7 +1536,7 @@ export function Example() {
     name: "Progressive Blur",
     nameZh: "渐进羽化模糊",
     exportName: "ToneProgressiveBlur",
-    category: "fluid",
+    category: "core",
     registryItem: "glass",
     keywords: ["backdrop", "fade", "edge", "feather", "渐进模糊"],
     code: `import { ToneProgressiveBlur } from "@/components/tone/glass";
@@ -1669,7 +1601,7 @@ export function Example() {
     name: "Scroll Header",
     nameZh: "滚动吸顶玻璃栏",
     exportName: "ToneScrollHeader",
-    category: "fluid",
+    category: "core",
     registryItem: "glass",
     keywords: ["sticky", "navbar", "scroll", "blur", "吸顶栏"],
     wideStage: true,
@@ -1724,7 +1656,7 @@ export function Example() {
     name: "Fluid Tray",
     nameZh: "流体多级托盘",
     exportName: "ToneFluidTray",
-    category: "fluid",
+    category: "core",
     registryItem: "fluid",
     keywords: ["family", "morph", "sheet", "drawer", "spring", "流体托盘"],
     wideStage: true,
@@ -1792,7 +1724,7 @@ export function Example() {
     name: "Dynamic Pill",
     nameZh: "灵动状态胶囊",
     exportName: "ToneDynamicPill",
-    category: "fluid",
+    category: "core",
     registryItem: "fluid",
     keywords: ["island", "status", "live", "capsule", "灵动岛", "状态胶囊"],
     wideStage: true,
@@ -1843,7 +1775,7 @@ export function Example() {
     name: "Selection Toolbar",
     nameZh: "划词悬浮工具栏",
     exportName: "ToneSelectionToolbar",
-    category: "fluid",
+    category: "core",
     registryItem: "fluid",
     keywords: ["text", "highlight", "popover", "editor", "划词", "选中工具条"],
     code: `import { ToneSelectionToolbar } from "@/components/tone/fluid";
@@ -1903,7 +1835,7 @@ export function Example() {
     name: "Transition Panel",
     nameZh: "动效切换容器",
     exportName: "ToneTransitionPanel",
-    category: "fluid",
+    category: "core",
     registryItem: "transition-panel",
     keywords: ["motion", "animate", "swap", "panel", "过渡面板"],
     code: `import { ToneTransitionPanel } from "@/components/ui/transition-panel";
@@ -1934,7 +1866,7 @@ export function Example() {
     renderDemo: (locale) => <TransitionPanelDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="w-44 space-y-1.5">
-        <div className="inline-flex gap-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-recessed)] p-0.5 font-mono text-[9px]">
+        <div className="inline-flex gap-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-recessed)] p-0.5 font-mono text-[10px]">
           <span className="px-1.5 py-0.5 text-[var(--tone-ink-faint)]">01</span>
           <span className="tone-glass-lens rounded-[3px] px-1.5 py-0.5 font-medium text-[var(--tone-ink)]">
             02
@@ -1943,7 +1875,7 @@ export function Example() {
         </div>
         <div className="tone-glass-vessel rounded-[var(--tone-radius-md)] px-2.5 py-2 text-left text-[10px]">
           <div className="font-semibold text-[var(--tone-ink)]">Automated Gates</div>
-          <div className="text-[9px] text-[var(--tone-ink-muted)]">84/84 passed</div>
+          <div className="text-[10px] text-[var(--tone-ink-muted)]">84/84 passed</div>
         </div>
       </div>
     ),
@@ -1953,7 +1885,7 @@ export function Example() {
     name: "Animated List",
     nameZh: "动效列表",
     exportName: "ToneAnimatedList",
-    category: "fluid",
+    category: "core",
     registryItem: "animated-list",
     keywords: ["list", "spring", "reorder", "insert", "列表动画"],
     code: `import { ToneAnimatedList, ToneAnimatedItem } from "@/components/ui/animated-list";
@@ -2001,7 +1933,7 @@ export function Example() {
     name: "Spatial Stage",
     nameZh: "空间舞台",
     exportName: "ToneSpatialStage",
-    category: "fluid",
+    category: "core",
     registryItem: "glass",
     keywords: ["spatial", "stage", "pin", "callout", "ambient", "frame", "空间舞台", "锚点"],
     code: `import { ToneSpatialStage, ToneSpatialPin } from "@/components/tone/glass";
@@ -2061,7 +1993,7 @@ export function Example() {
     name: "Action Button",
     nameZh: "异步动作按钮",
     exportName: "ToneActionButton",
-    category: "fluid",
+    category: "core",
     registryItem: "glass",
     keywords: ["action", "async", "pending", "button", "confirm", "异步按钮", "焦点动作"],
     code: `import { ToneActionButton } from "@/components/ui/action-button";
@@ -2140,7 +2072,7 @@ export function Example() {
     name: "Slide to Confirm",
     nameZh: "滑动确认",
     exportName: "ToneSlideToConfirm",
-    category: "fluid",
+    category: "core",
     registryItem: "glass",
     keywords: ["slide", "confirm", "gesture", "tactile", "drag", "滑动确认", "高危确认"],
     code: `import { ToneSlideToConfirm } from "@/components/ui/slide-to-confirm";
@@ -2197,7 +2129,7 @@ export function Example() {
     name: "Mobile Header",
     nameZh: "移动端导航栏",
     exportName: "ToneMobileHeader",
-    category: "mobile",
+    category: "navigation",
     registryItem: "mobile",
     keywords: ["ios", "navbar", "back", "topbar", "移动端顶栏"],
     code: `import { ToneMobileHeader } from "@/components/tone/mobile";
@@ -2261,7 +2193,7 @@ export function Example() {
     name: "Bottom Tab Bar",
     nameZh: "底部标签栏",
     exportName: "ToneBottomTabBar",
-    category: "mobile",
+    category: "navigation",
     registryItem: "mobile",
     keywords: ["tabbar", "mobile", "ios", "navigation", "底部导航"],
     code: `import { ToneBottomTabBar } from "@/components/tone/mobile";
@@ -2320,7 +2252,7 @@ export function Example() {
     name: "Floating Dock",
     nameZh: "悬浮玻璃坞",
     exportName: "ToneFloatingDock",
-    category: "mobile",
+    category: "navigation",
     registryItem: "mobile",
     keywords: ["dock", "ios26", "glass", "floating", "search", "悬浮坞"],
     wideStage: true,
@@ -2366,11 +2298,12 @@ export function Example() {
           frost={20}
           tone="dark"
           rounded="pill"
+          data-tone-mode="dark"
           className="relative z-10 inline-flex items-center gap-2.5 px-3.5 py-1.5"
         >
           <Home className="h-3.5 w-3.5" />
           <Compass className="h-3.5 w-3.5 opacity-70" />
-          <span className="h-3 w-px bg-white/25" />
+          <span className="h-3 w-px bg-[var(--tone-border-strong)]" />
           <Search className="h-3.5 w-3.5 opacity-70" />
         </ToneGlass>
       </div>
@@ -2381,7 +2314,7 @@ export function Example() {
     name: "Action Sheet",
     nameZh: "底部操作表",
     exportName: "ToneActionSheet",
-    category: "mobile",
+    category: "overlay",
     registryItem: "mobile",
     keywords: ["ios", "sheet", "menu", "mobile", "底部菜单"],
     code: `import { ToneActionSheet } from "@/components/tone/mobile";
@@ -2436,7 +2369,7 @@ export function Example() {
     name: "Swipe Row",
     nameZh: "滑动操作行",
     exportName: "ToneSwipeRow",
-    category: "mobile",
+    category: "navigation",
     registryItem: "mobile",
     keywords: ["gesture", "swipe", "list", "delete", "左滑删除"],
     code: `import { ToneSwipeRow } from "@/components/tone/mobile";
@@ -2488,7 +2421,7 @@ export function Example() {
     name: "Pull Refresh",
     nameZh: "下拉刷新",
     exportName: "TonePullRefresh",
-    category: "mobile",
+    category: "navigation",
     registryItem: "mobile",
     keywords: ["pull", "refresh", "gesture", "mobile", "下拉刷新"],
     code: `import { TonePullRefresh } from "@/components/tone/mobile";
@@ -2522,7 +2455,7 @@ export function Example() {
           <RefreshCw className="h-3 w-3" />
           <span className="font-medium">Syncing PoPs...</span>
         </div>
-        <div className="flex justify-between px-2.5 py-1.5 font-mono text-[9px] text-[var(--tone-ink-muted)]">
+        <div className="flex justify-between px-2.5 py-1.5 font-mono text-[10px] text-[var(--tone-ink-muted)]">
           <span>HKG-01</span>
           <span>18 ms</span>
         </div>
@@ -2534,7 +2467,7 @@ export function Example() {
     name: "Desktop Titlebar",
     nameZh: "桌面端标题栏",
     exportName: "ToneDesktopTitlebar",
-    category: "mobile",
+    category: "navigation",
     registryItem: "mobile",
     keywords: ["electron", "tauri", "macos", "window", "titlebar", "桌面顶栏"],
     wideStage: true,
@@ -2575,11 +2508,11 @@ export function Example() {
       <div className="tone-glass-vessel w-44 overflow-hidden rounded-[var(--tone-radius-md)]">
         <div className="flex h-7 items-center justify-between border-b border-[var(--tone-border-subtle)] px-2">
           <div className="flex gap-1">
-            <span className="h-2 w-2 rounded-full bg-[#ff5f57]" />
-            <span className="h-2 w-2 rounded-full bg-[#febc2e]" />
-            <span className="h-2 w-2 rounded-full bg-[#28c840]" />
+            <span className="h-2 w-2 rounded-full bg-[var(--tone-danger)]/70" />
+            <span className="h-2 w-2 rounded-full bg-[var(--tone-warning)]/70" />
+            <span className="h-2 w-2 rounded-full bg-[var(--tone-success)]/70" />
           </div>
-          <span className="rounded bg-[var(--tone-bg-subtle)] px-2 py-0.5 font-mono text-[9px] text-[var(--tone-ink-muted)]">
+          <span className="rounded bg-[var(--tone-bg-subtle)] px-2 py-0.5 font-mono text-[10px] text-[var(--tone-ink-muted)]">
             Tone Studio · ⌘P
           </span>
         </div>

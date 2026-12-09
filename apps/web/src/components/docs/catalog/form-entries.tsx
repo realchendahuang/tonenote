@@ -1262,7 +1262,9 @@ export function Example() {
     renderThumbnail: () => (
       <div className="flex h-16 w-44 flex-col justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-input)] p-2 text-left text-[10px]">
         <span className="text-[var(--tone-ink-secondary)]">Release notes for v2.0...</span>
-        <span className="text-right font-mono text-[9px] text-[var(--tone-ink-faint)]">24/160</span>
+        <span className="text-right font-mono text-[10px] text-[var(--tone-ink-faint)]">
+          24/160
+        </span>
       </div>
     ),
   },
@@ -1385,8 +1387,8 @@ export function Example() {
     renderDemo: (locale) => <CheckboxGroupDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="w-40 space-y-1.5">
-        <div className="flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] border-[var(--tone-primary)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 text-[11px] font-medium">
-          <span className="flex h-3.5 w-3.5 items-center justify-center rounded-[3px] bg-[var(--tone-primary)] text-[9px] text-[var(--tone-ink-on-primary)]">
+        <div className="flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-primary)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 text-[11px] font-medium">
+          <span className="flex h-3.5 w-3.5 items-center justify-center rounded-[3px] bg-[var(--tone-primary)] text-[10px] text-[var(--tone-ink-on-primary)]">
             ✓
           </span>
           <span>Tokens</span>
@@ -1438,7 +1440,7 @@ export function Example() {
     renderDemo: (locale) => <RadioGroupDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="w-40 space-y-1.5">
-        <div className="flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] border-[var(--tone-primary)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 text-[11px] font-medium">
+        <div className="flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-primary)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 text-[11px] font-medium">
           <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full border border-[var(--tone-primary)]">
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--tone-primary)]" />
           </span>
@@ -1871,7 +1873,7 @@ export function Example() {
         <div className="mb-1.5 text-center font-mono text-[10px] font-semibold text-[var(--tone-ink)]">
           2026 · 12
         </div>
-        <div className="grid grid-cols-7 gap-0.5 text-center font-mono text-[9px] text-[var(--tone-ink-muted)]">
+        <div className="grid grid-cols-7 gap-0.5 text-center font-mono text-[10px] text-[var(--tone-ink-muted)]">
           {Array.from({ length: 14 }, (_, i) => (
             <span
               key={i}
@@ -1999,7 +2001,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <FileDropzoneDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex h-20 w-44 flex-col items-center justify-center gap-1 rounded-[var(--tone-radius-lg)] border border-dashed border-[var(--tone-border)] border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] text-[10px] text-[var(--tone-ink-muted)]">
+      <div className="flex h-20 w-44 flex-col items-center justify-center gap-1 rounded-[var(--tone-radius-lg)] border border-dashed border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] text-[10px] text-[var(--tone-ink-muted)]">
         <Upload className="h-4 w-4 text-[var(--tone-accent)]" />
         <span>Drop JSON / PNG</span>
       </div>
@@ -2046,7 +2048,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <FormDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[9px]">
+      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[10px]">
         <div className="font-semibold text-[var(--tone-ink)]">Project *</div>
         <div className="rounded border border-[var(--tone-danger)] bg-[var(--tone-bg-input)] px-1.5 py-0.5 font-mono text-[var(--tone-ink)]">
           tn
@@ -2099,10 +2101,10 @@ export function Example() {
     renderThumbnail: () => (
       <div className="w-44 space-y-1 text-left">
         <div className="text-[10px] font-medium text-[var(--tone-ink)]">Work email *</div>
-        <div className="rounded border border-[var(--tone-border)] border-[var(--tone-danger)] bg-[var(--tone-bg-surface)] px-2 py-1 font-mono text-[9px] text-[var(--tone-ink)]">
+        <div className="rounded border border-[var(--tone-danger)] bg-[var(--tone-bg-surface)] px-2 py-1 font-mono text-[10px] text-[var(--tone-ink)]">
           invalid-email
         </div>
-        <div className="text-[9px] text-[var(--tone-danger)]">Invalid email format</div>
+        <div className="text-[10px] text-[var(--tone-danger)]">Invalid email format</div>
       </div>
     ),
   },
@@ -2159,7 +2161,7 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="grid w-44 grid-cols-2 gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[9px]">
+      <div className="grid w-44 grid-cols-2 gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[10px]">
         <div>
           <div className="text-[var(--tone-ink-faint)]">Org</div>
           <div className="font-medium text-[var(--tone-ink)]">Tone Labs</div>
@@ -2294,7 +2296,7 @@ export function Example() {
           <Clock className="h-3.5 w-3.5 text-[var(--tone-ink-muted)]" />
           <span>09:30</span>
         </span>
-        <span className="text-[9px] text-[var(--tone-ink-faint)]">24h</span>
+        <span className="text-[10px] text-[var(--tone-ink-faint)]">24h</span>
       </div>
     ),
   },
@@ -2441,11 +2443,11 @@ export function Example() {
     ],
     renderDemo: (locale) => <TreeSelectDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[9px]">
+      <div className="w-44 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[10px]">
         <div className="font-medium text-[var(--tone-ink-muted)]">▾ Core System</div>
         <div className="flex items-center justify-between rounded bg-[var(--tone-bg-selected)] py-0.5 pr-1.5 pl-3 font-medium text-[var(--tone-ink)]">
           <span>Primitives</span>
-          <span className="font-mono text-[8px] text-[var(--tone-accent-ink)]">L1</span>
+          <span className="font-mono text-[10px] text-[var(--tone-accent-ink)]">L1</span>
         </div>
         <div className="pl-3 text-[var(--tone-ink-muted)]">Liquid Glass</div>
       </div>
@@ -2524,7 +2526,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <CascaderDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="grid w-44 grid-cols-2 divide-x divide-[var(--tone-border)] overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-left text-[9px]">
+      <div className="grid w-44 grid-cols-2 divide-x divide-[var(--tone-border)] overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-left text-[10px]">
         <div className="space-y-0.5 p-1.5">
           <div className="flex justify-between rounded bg-[var(--tone-bg-selected)] px-1 py-0.5 font-medium text-[var(--tone-ink)]">
             <span>Asia</span>
@@ -2610,7 +2612,7 @@ export function Example() {
         <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-1 text-[10px] text-[var(--tone-ink)]">
           Ask <span className="font-mono text-[var(--tone-accent-ink)]">@lin</span>
         </div>
-        <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1 text-[9px]">
+        <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1 text-[10px]">
           <div className="flex items-center justify-between rounded bg-[var(--tone-bg-hover)] px-1.5 py-0.5 font-medium text-[var(--tone-ink)]">
             <span>@lin</span>
             <span className="text-[var(--tone-ink-faint)]">Design</span>
@@ -2690,7 +2692,7 @@ export function Example() {
             <span className="h-3.5 w-3.5 rounded-[var(--tone-radius-xs)] bg-[var(--tone-accent)]" />
             <span className="font-mono text-[10px] text-[var(--tone-ink)]">OKLCH</span>
           </div>
-          <span className="font-mono text-[9px] text-[var(--tone-ink-faint)]">100%</span>
+          <span className="font-mono text-[10px] text-[var(--tone-ink-faint)]">100%</span>
         </div>
         <div className="grid grid-cols-4 gap-1">
           <span className="h-2.5 rounded-sm bg-[var(--tone-ink)]" />

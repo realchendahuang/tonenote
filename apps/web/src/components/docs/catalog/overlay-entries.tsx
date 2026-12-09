@@ -329,7 +329,7 @@ function ContextMenuDemo({ locale }: { locale: Locale }) {
           },
         ]}
       >
-        <div className="flex h-28 w-72 flex-col items-center justify-center gap-1 rounded-[var(--tone-radius-xl)] border border-dashed border-[var(--tone-border)] border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] text-xs select-none">
+        <div className="flex h-28 w-72 flex-col items-center justify-center gap-1 rounded-[var(--tone-radius-xl)] border border-dashed border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] text-xs select-none">
           <span className="font-medium text-[var(--tone-ink)]">
             {isZh ? "在此区域点击鼠标右键" : "Right-click inside this box"}
           </span>
@@ -447,127 +447,173 @@ function ShortcutSheetDemo({ locale }: { locale: Locale }) {
   );
 }
 
-function svgDataUri(svg: string): string {
+function buildPlateUri(svg: string): string {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.trim())}`;
 }
 
-const LIGHTBOX_PLATE_GRID = svgDataUri(`
+function readToneToken(name: string, fallback: string): string {
+  if (typeof window === "undefined") return fallback;
+  const val = window.getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return val || fallback;
+}
+
+function buildNeutralLightboxPlates(): readonly [string, string, string] {
+  const bg = readToneToken("--tone-bg-canvas", "#f9f9f8");
+  const surface = readToneToken("--tone-bg-surface", "#ffffff");
+  const subtle = readToneToken("--tone-bg-subtle", "#f1f0ec");
+  const border = readToneToken("--tone-border", "#e2e1dc");
+  const strong = readToneToken("--tone-border-strong", "#c8c7c0");
+  const ink = readToneToken("--tone-ink", "#1b1b19");
+  const muted = readToneToken("--tone-ink-muted", "#6a6963");
+  const accent = readToneToken("--tone-accent", "#b8562b");
+
+  const gridPlate = buildPlateUri(`
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600">
-  <rect width="960" height="600" fill="#fafafa"/>
-  <g stroke="#e4e4e7" stroke-width="1">
+  <rect width="960" height="600" fill="${bg}"/>
+  <g stroke="${border}" stroke-width="1">
     <path d="M0 120H960M0 240H960M0 360H960M0 480H960M160 0V600M320 0V600M480 0V600M640 0V600M800 0V600"/>
   </g>
-  <rect x="160" y="120" width="640" height="360" rx="20" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.5"/>
-  <circle cx="480" cy="300" r="118" fill="none" stroke="#18181b" stroke-width="1.5"/>
-  <circle cx="480" cy="300" r="72" fill="#f4f4f5" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6 6"/>
-  <line x1="320" y1="300" x2="640" y2="300" stroke="#71717a" stroke-width="1"/>
-  <line x1="480" y1="150" x2="480" y2="450" stroke="#71717a" stroke-width="1"/>
-  <text x="196" y="164" font-family="ui-monospace, monospace" font-size="14" fill="#71717a">PLATE 01 · OPTICAL 1.5PX GRID</text>
-  <text x="196" y="452" font-family="ui-sans-serif, system-ui" font-size="20" font-weight="600" fill="#18181b">Tone Spatial Geometry</text>
-  <text x="764" y="452" text-anchor="end" font-family="ui-monospace, monospace" font-size="13" fill="#2563eb">960 × 600</text>
-</svg>
-`);
+  <rect x="160" y="120" width="640" height="360" rx="20" fill="${surface}" stroke="${strong}" stroke-width="1.5"/>
+  <circle cx="480" cy="300" r="118" fill="none" stroke="${ink}" stroke-width="1.5"/>
+  <circle cx="480" cy="300" r="72" fill="${subtle}" stroke="${accent}" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <line x1="320" y1="300" x2="640" y2="300" stroke="${muted}" stroke-width="1"/>
+  <line x1="480" y1="150" x2="480" y2="450" stroke="${muted}" stroke-width="1"/>
+  <text x="196" y="164" font-family="ui-monospace, monospace" font-size="14" fill="${muted}">PLATE 01 · ARCHITECTURAL GRID</text>
+  <text x="196" y="452" font-family="ui-sans-serif, system-ui" font-size="20" font-weight="600" fill="${ink}">Tone Spatial Geometry</text>
+  <text x="764" y="452" text-anchor="end" font-family="ui-monospace, monospace" font-size="13" fill="${muted}">960 × 600</text>
+</svg>`);
 
-const LIGHTBOX_PLATE_GLASS = svgDataUri(`
+  const elevationPlate = buildPlateUri(`
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600">
-  <defs>
-    <linearGradient id="g-bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#09090b"/>
-      <stop offset="100%" stop-color="#18181b"/>
-    </linearGradient>
-    <linearGradient id="g-card" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.04"/>
-    </linearGradient>
-  </defs>
-  <rect width="960" height="600" fill="url(#g-bg)"/>
-  <circle cx="290" cy="210" r="140" fill="#2563eb" opacity="0.22"/>
-  <circle cx="670" cy="390" r="160" fill="#a1a1aa" opacity="0.14"/>
-  <rect x="180" y="130" width="600" height="340" rx="24" fill="url(#g-card)" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.5"/>
-  <rect x="220" y="190" width="230" height="190" rx="14" fill="#09090b" fill-opacity="0.55" stroke="#ffffff" stroke-opacity="0.16"/>
-  <rect x="480" y="190" width="260" height="84" rx="14" fill="#09090b" fill-opacity="0.55" stroke="#ffffff" stroke-opacity="0.16"/>
-  <rect x="480" y="296" width="260" height="84" rx="14" fill="#2563eb" fill-opacity="0.24" stroke="#60a5fa" stroke-opacity="0.5"/>
-  <text x="220" y="166" font-family="ui-monospace, monospace" font-size="14" fill="#a1a1aa">PLATE 02 · LIQUID GLASS ELEVATION</text>
-  <text x="220" y="438" font-family="ui-sans-serif, system-ui" font-size="20" font-weight="600" fill="#fafafa">Neutral Floating Surface</text>
-  <text x="740" y="438" text-anchor="end" font-family="ui-monospace, monospace" font-size="13" fill="#60a5fa">blur 20px</text>
-</svg>
-`);
+  <rect width="960" height="600" fill="${subtle}"/>
+  <rect x="140" y="100" width="680" height="400" rx="24" fill="${surface}" stroke="${border}" stroke-width="1.5"/>
+  <rect x="190" y="166" width="250" height="214" rx="14" fill="${subtle}" stroke="${border}" stroke-width="1"/>
+  <rect x="466" y="166" width="304" height="96" rx="14" fill="${bg}" stroke="${border}" stroke-width="1"/>
+  <rect x="466" y="284" width="304" height="96" rx="14" fill="${bg}" stroke="${strong}" stroke-width="1"/>
+  <text x="190" y="142" font-family="ui-monospace, monospace" font-size="14" fill="${muted}">PLATE 02 · SURFACE ELEVATION</text>
+  <text x="190" y="446" font-family="ui-sans-serif, system-ui" font-size="20" font-weight="600" fill="${ink}">Restrained Neutral Layers</text>
+  <text x="770" y="446" text-anchor="end" font-family="ui-monospace, monospace" font-size="13" fill="${muted}">Radix Sand</text>
+</svg>`);
 
-const LIGHTBOX_PLATE_TOKENS = svgDataUri(`
+  const tokensPlate = buildPlateUri(`
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600">
-  <rect width="960" height="600" fill="#f4f4f5"/>
-  <rect x="110" y="96" width="740" height="408" rx="20" fill="#ffffff" stroke="#e4e4e7" stroke-width="1.5"/>
-  <text x="150" y="146" font-family="ui-monospace, monospace" font-size="14" fill="#71717a">PLATE 03 · OKLCH ZINC + SEMANTIC RAMP</text>
+  <rect width="960" height="600" fill="${subtle}"/>
+  <rect x="110" y="96" width="740" height="408" rx="20" fill="${surface}" stroke="${border}" stroke-width="1.5"/>
+  <text x="150" y="146" font-family="ui-monospace, monospace" font-size="14" fill="${muted}">PLATE 03 · 90 / 9 / 1 TOKEN RAMP</text>
   <g transform="translate(150, 184)">
-    <rect x="0" y="0" width="96" height="170" rx="12" fill="#09090b"/>
-    <rect x="112" y="0" width="96" height="170" rx="12" fill="#27272a"/>
-    <rect x="224" y="0" width="96" height="170" rx="12" fill="#52525b"/>
-    <rect x="336" y="0" width="96" height="170" rx="12" fill="#a1a1aa"/>
-    <rect x="448" y="0" width="96" height="170" rx="12" fill="#2563eb"/>
-    <rect x="560" y="0" width="100" height="170" rx="12" fill="#16a34a"/>
+    <rect x="0" y="0" width="120" height="170" rx="12" fill="${ink}"/>
+    <rect x="136" y="0" width="120" height="170" rx="12" fill="${muted}"/>
+    <rect x="272" y="0" width="120" height="170" rx="12" fill="${strong}"/>
+    <rect x="408" y="0" width="120" height="170" rx="12" fill="${subtle}" stroke="${border}"/>
+    <rect x="544" y="0" width="116" height="170" rx="12" fill="${accent}"/>
   </g>
-  <text x="150" y="408" font-family="ui-sans-serif, system-ui" font-size="20" font-weight="600" fill="#18181b">Monochrome-First Token System</text>
-  <text x="810" y="408" text-anchor="end" font-family="ui-monospace, monospace" font-size="13" fill="#71717a">TN-BRAND-111 v12</text>
+  <text x="150" y="408" font-family="ui-sans-serif, system-ui" font-size="20" font-weight="600" fill="${ink}">Monochrome-First Token System</text>
+  <text x="810" y="408" text-anchor="end" font-family="ui-monospace, monospace" font-size="13" fill="${muted}">TN-BRAND-111 v12</text>
+</svg>`);
+
+  return [gridPlate, elevationPlate, tokensPlate] as const;
+}
+
+function LightboxSpecimenPreview({ kind }: { kind: "grid" | "surface" | "tokens" }) {
+  if (kind === "grid") {
+    return (
+      <div className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[var(--tone-bg-canvas)]">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 opacity-60"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, var(--tone-border-subtle) 1px, transparent 1px), linear-gradient(to bottom, var(--tone-border-subtle) 1px, transparent 1px)",
+            backgroundSize: "18px 18px",
+          }}
+        />
+        <div className="relative flex h-12 w-12 items-center justify-center rounded-full border border-[var(--tone-ink)]/60">
+          <span className="h-6 w-6 rounded-full border border-dashed border-[var(--tone-accent)] bg-[var(--tone-bg-surface)]" />
+        </div>
+      </div>
+    );
+  }
+
+  if (kind === "surface") {
+    return (
+      <div className="grid aspect-[16/10] w-full grid-cols-5 gap-1.5 bg-[var(--tone-bg-subtle)] p-2.5">
+        <div className="col-span-2 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]" />
+        <div className="col-span-3 flex flex-col gap-1.5">
+          <div className="flex-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]" />
+          <div className="flex-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-canvas)]" />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex aspect-[16/10] w-full items-end gap-1.5 bg-[var(--tone-bg-subtle)] p-2.5">
+      <span className="h-full flex-1 rounded-[4px] bg-[var(--tone-ink)]" />
+      <span className="h-full flex-1 rounded-[4px] bg-[var(--tone-ink-muted)]" />
+      <span className="h-full flex-1 rounded-[4px] bg-[var(--tone-border-strong)]" />
+      <span className="h-full flex-1 rounded-[4px] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]" />
+      <span className="h-full flex-1 rounded-[4px] bg-[var(--tone-accent)]" />
+    </div>
+  );
+}
+
+const COMPARE_LIGHT_SVG = buildPlateUri(`
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <rect width="800" height="500" fill="#f9f9f8"/>
+  <rect x="24" y="24" width="752" height="452" rx="18" fill="#ffffff" stroke="#d9d8d2" stroke-width="1.5"/>
+  <rect x="24" y="24" width="176" height="452" rx="18" fill="#f3f2ee"/>
+  <line x1="200" y1="24" x2="200" y2="476" stroke="#e4e3dd" stroke-width="1.5"/>
+  <line x1="200" y1="84" x2="776" y2="84" stroke="#e4e3dd" stroke-width="1.5"/>
+  <circle cx="54" cy="54" r="6" fill="#1c1c1a"/>
+  <rect x="72" y="48" width="82" height="12" rx="4" fill="#1c1c1a"/>
+  <rect x="44" y="108" width="136" height="30" rx="8" fill="#1c1c1a"/>
+  <rect x="44" y="150" width="136" height="24" rx="6" fill="#e4e3dd"/>
+  <rect x="44" y="186" width="112" height="24" rx="6" fill="#e4e3dd"/>
+  <rect x="44" y="222" width="124" height="24" rx="6" fill="#e4e3dd"/>
+  <text x="226" y="60" font-family="ui-monospace, monospace" font-size="13" font-weight="600" fill="#1c1c1a">RADIX SAND · LIGHT CANVAS</text>
+  <rect x="652" y="42" width="100" height="26" rx="8" fill="#1c1c1a"/>
+  <rect x="226" y="108" width="166" height="96" rx="12" fill="#f9f9f8" stroke="#e4e3dd" stroke-width="1.5"/>
+  <rect x="408" y="108" width="166" height="96" rx="12" fill="#f9f9f8" stroke="#e4e3dd" stroke-width="1.5"/>
+  <rect x="590" y="108" width="162" height="96" rx="12" fill="#f9f9f8" stroke="#e4e3dd" stroke-width="1.5"/>
+  <text x="244" y="142" font-family="ui-monospace, monospace" font-size="11" fill="#6f6e68">P99 LATENCY</text>
+  <text x="244" y="180" font-family="ui-monospace, monospace" font-size="24" font-weight="700" fill="#1c1c1a">24 ms</text>
+  <text x="426" y="142" font-family="ui-monospace, monospace" font-size="11" fill="#6f6e68">CONTRAST</text>
+  <text x="426" y="180" font-family="ui-monospace, monospace" font-size="24" font-weight="700" fill="#1c1c1a">15.8 : 1</text>
+  <text x="608" y="142" font-family="ui-monospace, monospace" font-size="11" fill="#6f6e68">BUNDLE</text>
+  <text x="608" y="180" font-family="ui-monospace, monospace" font-size="24" font-weight="700" fill="#b8562b">14 KB</text>
+  <rect x="226" y="224" width="526" height="226" rx="14" fill="#f9f9f8" stroke="#e4e3dd" stroke-width="1.5"/>
+  <path d="M254 396 L326 352 L398 370 L470 302 L542 320 L614 274 L724 288" fill="none" stroke="#1c1c1a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M254 416 L326 392 L398 398 L470 356 L542 368 L614 334 L724 344" fill="none" stroke="#a6a59e" stroke-width="2" stroke-dasharray="5 5"/>
 </svg>
 `);
 
-const COMPARE_LIGHT_SVG = svgDataUri(`
+const COMPARE_DARK_SVG = buildPlateUri(`
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
-  <rect width="800" height="500" fill="#fafafa"/>
-  <rect x="24" y="24" width="752" height="452" rx="18" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.5"/>
-  <rect x="24" y="24" width="176" height="452" rx="18" fill="#f4f4f5"/>
-  <line x1="200" y1="24" x2="200" y2="476" stroke="#e4e4e7" stroke-width="1.5"/>
-  <line x1="200" y1="84" x2="776" y2="84" stroke="#e4e4e7" stroke-width="1.5"/>
-  <circle cx="54" cy="54" r="6" fill="#18181b"/>
-  <rect x="72" y="48" width="82" height="12" rx="4" fill="#18181b"/>
-  <rect x="44" y="108" width="136" height="30" rx="8" fill="#18181b"/>
-  <rect x="44" y="150" width="136" height="24" rx="6" fill="#e4e4e7"/>
-  <rect x="44" y="186" width="112" height="24" rx="6" fill="#e4e4e7"/>
-  <rect x="44" y="222" width="124" height="24" rx="6" fill="#e4e4e7"/>
-  <text x="226" y="60" font-family="ui-monospace, monospace" font-size="13" font-weight="600" fill="#18181b">ARCHITECTURE · LIGHT GLASS</text>
-  <rect x="652" y="42" width="100" height="26" rx="8" fill="#2563eb"/>
-  <rect x="226" y="108" width="166" height="96" rx="12" fill="#fafafa" stroke="#e4e4e7" stroke-width="1.5"/>
-  <rect x="408" y="108" width="166" height="96" rx="12" fill="#fafafa" stroke="#e4e4e7" stroke-width="1.5"/>
-  <rect x="590" y="108" width="162" height="96" rx="12" fill="#fafafa" stroke="#e4e4e7" stroke-width="1.5"/>
-  <text x="244" y="142" font-family="ui-monospace, monospace" font-size="11" fill="#71717a">P99 LATENCY</text>
-  <text x="244" y="180" font-family="ui-monospace, monospace" font-size="24" font-weight="700" fill="#18181b">24 ms</text>
-  <text x="426" y="142" font-family="ui-monospace, monospace" font-size="11" fill="#71717a">CONTRAST</text>
-  <text x="426" y="180" font-family="ui-monospace, monospace" font-size="24" font-weight="700" fill="#18181b">15.8 : 1</text>
-  <text x="608" y="142" font-family="ui-monospace, monospace" font-size="11" fill="#71717a">BUNDLE</text>
-  <text x="608" y="180" font-family="ui-monospace, monospace" font-size="24" font-weight="700" fill="#2563eb">14 KB</text>
-  <rect x="226" y="224" width="526" height="226" rx="14" fill="#fafafa" stroke="#e4e4e7" stroke-width="1.5"/>
-  <path d="M254 396 L326 352 L398 370 L470 302 L542 320 L614 274 L724 288" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M254 416 L326 392 L398 398 L470 356 L542 368 L614 334 L724 344" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-dasharray="5 5"/>
-</svg>
-`);
-
-const COMPARE_DARK_SVG = svgDataUri(`
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
-  <rect width="800" height="500" fill="#09090b"/>
-  <rect x="24" y="24" width="752" height="452" rx="18" fill="#111113" stroke="#27272a" stroke-width="1.5"/>
-  <rect x="24" y="24" width="176" height="452" rx="18" fill="#18181b"/>
-  <line x1="200" y1="24" x2="200" y2="476" stroke="#27272a" stroke-width="1.5"/>
-  <line x1="200" y1="84" x2="776" y2="84" stroke="#27272a" stroke-width="1.5"/>
-  <circle cx="54" cy="54" r="6" fill="#fafafa"/>
-  <rect x="72" y="48" width="82" height="12" rx="4" fill="#fafafa"/>
-  <rect x="44" y="108" width="136" height="30" rx="8" fill="#fafafa"/>
-  <rect x="44" y="150" width="136" height="24" rx="6" fill="#27272a"/>
-  <rect x="44" y="186" width="112" height="24" rx="6" fill="#27272a"/>
-  <rect x="44" y="222" width="124" height="24" rx="6" fill="#27272a"/>
-  <text x="226" y="60" font-family="ui-monospace, monospace" font-size="13" font-weight="600" fill="#fafafa">ARCHITECTURE · DARK OBSIDIAN</text>
-  <rect x="652" y="42" width="100" height="26" rx="8" fill="#3b82f6"/>
-  <rect x="226" y="108" width="166" height="96" rx="12" fill="#18181b" stroke="#27272a" stroke-width="1.5"/>
-  <rect x="408" y="108" width="166" height="96" rx="12" fill="#18181b" stroke="#27272a" stroke-width="1.5"/>
-  <rect x="590" y="108" width="162" height="96" rx="12" fill="#18181b" stroke="#27272a" stroke-width="1.5"/>
-  <text x="244" y="142" font-family="ui-monospace, monospace" font-size="11" fill="#a1a1aa">P99 LATENCY</text>
-  <text x="244" y="180" font-family="ui-monospace, monospace" font-size="24" font-weight="700" fill="#fafafa">24 ms</text>
-  <text x="426" y="142" font-family="ui-monospace, monospace" font-size="11" fill="#a1a1aa">CONTRAST</text>
-  <text x="426" y="180" font-family="ui-monospace, monospace" font-size="24" font-weight="700" fill="#fafafa">15.8 : 1</text>
-  <text x="608" y="142" font-family="ui-monospace, monospace" font-size="11" fill="#a1a1aa">BUNDLE</text>
-  <text x="608" y="180" font-family="ui-monospace, monospace" font-size="24" font-weight="700" fill="#60a5fa">14 KB</text>
-  <rect x="226" y="224" width="526" height="226" rx="14" fill="#18181b" stroke="#27272a" stroke-width="1.5"/>
-  <path d="M254 396 L326 352 L398 370 L470 302 L542 320 L614 274 L724 288" fill="none" stroke="#60a5fa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M254 416 L326 392 L398 398 L470 356 L542 368 L614 334 L724 344" fill="none" stroke="#71717a" stroke-width="2" stroke-dasharray="5 5"/>
+  <rect width="800" height="500" fill="#111110"/>
+  <rect x="24" y="24" width="752" height="452" rx="18" fill="#171716" stroke="#2c2c29" stroke-width="1.5"/>
+  <rect x="24" y="24" width="176" height="452" rx="18" fill="#1c1c1a"/>
+  <line x1="200" y1="24" x2="200" y2="476" stroke="#2c2c29" stroke-width="1.5"/>
+  <line x1="200" y1="84" x2="776" y2="84" stroke="#2c2c29" stroke-width="1.5"/>
+  <circle cx="54" cy="54" r="6" fill="#eeeeec"/>
+  <rect x="72" y="48" width="82" height="12" rx="4" fill="#eeeeec"/>
+  <rect x="44" y="108" width="136" height="30" rx="8" fill="#eeeeec"/>
+  <rect x="44" y="150" width="136" height="24" rx="6" fill="#2c2c29"/>
+  <rect x="44" y="186" width="112" height="24" rx="6" fill="#2c2c29"/>
+  <rect x="44" y="222" width="124" height="24" rx="6" fill="#2c2c29"/>
+  <text x="226" y="60" font-family="ui-monospace, monospace" font-size="13" font-weight="600" fill="#eeeeec">RADIX SAND · DARK CANVAS</text>
+  <rect x="652" y="42" width="100" height="26" rx="8" fill="#eeeeec"/>
+  <rect x="226" y="108" width="166" height="96" rx="12" fill="#1c1c1a" stroke="#2c2c29" stroke-width="1.5"/>
+  <rect x="408" y="108" width="166" height="96" rx="12" fill="#1c1c1a" stroke="#2c2c29" stroke-width="1.5"/>
+  <rect x="590" y="108" width="162" height="96" rx="12" fill="#1c1c1a" stroke="#2c2c29" stroke-width="1.5"/>
+  <text x="244" y="142" font-family="ui-monospace, monospace" font-size="11" fill="#9c9b93">P99 LATENCY</text>
+  <text x="244" y="180" font-family="ui-monospace, monospace" font-size="24" font-weight="700" fill="#eeeeec">24 ms</text>
+  <text x="426" y="142" font-family="ui-monospace, monospace" font-size="11" fill="#9c9b93">CONTRAST</text>
+  <text x="426" y="180" font-family="ui-monospace, monospace" font-size="24" font-weight="700" fill="#eeeeec">15.8 : 1</text>
+  <text x="608" y="142" font-family="ui-monospace, monospace" font-size="11" fill="#9c9b93">BUNDLE</text>
+  <text x="608" y="180" font-family="ui-monospace, monospace" font-size="24" font-weight="700" fill="#d97b4c">14 KB</text>
+  <rect x="226" y="224" width="526" height="226" rx="14" fill="#1c1c1a" stroke="#2c2c29" stroke-width="1.5"/>
+  <path d="M254 396 L326 352 L398 370 L470 302 L542 320 L614 274 L724 288" fill="none" stroke="#eeeeec" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M254 416 L326 392 L398 398 L470 356 L542 368 L614 334 L724 344" fill="none" stroke="#6f6e68" stroke-width="2" stroke-dasharray="5 5"/>
 </svg>
 `);
 
@@ -575,28 +621,32 @@ function LightboxDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const [open, setOpen] = React.useState(false);
   const [index, setIndex] = React.useState(0);
+  const plates = React.useMemo(() => buildNeutralLightboxPlates(), []);
 
-  const items: ToneLightboxItem[] = [
+  const items: Array<ToneLightboxItem & { kind: "grid" | "surface" | "tokens" }> = [
     {
-      src: LIGHTBOX_PLATE_GRID,
-      alt: isZh ? "光学 1.5px 网格规范图" : "Optical 1.5px grid specimen",
-      title: isZh ? "01 · 光学几何网格" : "01 · Optical Grid",
+      kind: "grid",
+      src: plates[0],
+      alt: isZh ? "建筑网格几何规范图" : "Architectural grid specimen",
+      title: isZh ? "01 · 建筑网格" : "01 · Spatial Grid",
       caption: isZh
         ? "支持滚轮 / +/- 缩放、拖拽平移与 R 键旋转。"
         : "Supports +/- zoom, drag-to-pan, and R-key rotation.",
     },
     {
-      src: LIGHTBOX_PLATE_GLASS,
-      alt: isZh ? "液态玻璃层级规范图" : "Liquid Glass elevation specimen",
-      title: isZh ? "02 · 液态玻璃浮层" : "02 · Liquid Glass Surface",
+      kind: "surface",
+      src: plates[1],
+      alt: isZh ? "中性层次表面规范图" : "Neutral surface elevation specimen",
+      title: isZh ? "02 · 中性层次" : "02 · Neutral Layers",
       caption: isZh
         ? "底部缩略图轨与液态玻璃操控胶囊自动对齐。"
         : "Floating Liquid Glass capsule paired with thumbnail rail.",
     },
     {
-      src: LIGHTBOX_PLATE_TOKENS,
-      alt: isZh ? "OKLCH 色阶令牌规范图" : "OKLCH token ramp specimen",
-      title: isZh ? "03 · OKLCH 令牌色阶" : "03 · OKLCH Token Ramp",
+      kind: "tokens",
+      src: plates[2],
+      alt: isZh ? "90/9/1 令牌色阶规范图" : "90/9/1 token ramp specimen",
+      title: isZh ? "03 · 令牌色阶" : "03 · Token Ramp",
       caption: isZh
         ? "支持键盘左右方向键循环切换与 Esc 退出。"
         : "Loop navigation with Left/Right arrows and Esc dismiss.",
@@ -631,12 +681,10 @@ function LightboxDemo({ locale }: { locale: Locale }) {
             }}
             className="tone-focus group cursor-pointer overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-left transition-colors hover:border-[var(--tone-border-strong)]"
           >
-            <img
-              src={item.src}
-              alt={item.alt}
-              className="aspect-[16/10] w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
-            />
-            <div className="truncate px-2 py-1.5 font-mono text-[10px] text-[var(--tone-ink-secondary)]">
+            <div className="transition-transform duration-200 group-hover:scale-[1.02]">
+              <LightboxSpecimenPreview kind={item.kind} />
+            </div>
+            <div className="truncate border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] px-2 py-1.5 font-mono text-[10px] text-[var(--tone-ink-secondary)]">
               {item.title}
             </div>
           </button>
@@ -777,10 +825,10 @@ export function Example() {
     renderThumbnail: () => (
       <div className="w-44 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
         <div className="text-[10px] font-semibold text-[var(--tone-ink)]">Rename workspace</div>
-        <div className="mt-1.5 rounded border border-[var(--tone-border)] bg-[var(--tone-bg-input)] px-1.5 py-0.5 font-mono text-[9px] text-[var(--tone-ink-muted)]">
+        <div className="mt-1.5 rounded border border-[var(--tone-border)] bg-[var(--tone-bg-input)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--tone-ink-muted)]">
           tonenote-web
         </div>
-        <div className="mt-2 flex justify-end gap-1 text-[9px]">
+        <div className="mt-2 flex justify-end gap-1 text-[10px]">
           <span className="rounded border border-[var(--tone-border)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]">
             Cancel
           </span>
@@ -834,10 +882,10 @@ export function Example() {
     ],
     renderDemo: (locale) => <ConfirmDialogDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] border-[var(--tone-danger)]/35 bg-[var(--tone-bg-surface)] p-2.5 text-left shadow-[var(--tone-shadow-xs)]">
+      <div className="w-48 rounded-[var(--tone-radius-lg)] border border-[var(--tone-danger)]/35 bg-[var(--tone-bg-surface)] p-2.5 text-left shadow-[var(--tone-shadow-xs)]">
         <div className="text-[10px] font-semibold text-[var(--tone-ink)]">Revoke token?</div>
-        <div className="mt-0.5 text-[9px] text-[var(--tone-ink-muted)]">Cannot be undone.</div>
-        <div className="mt-2 flex justify-end gap-1 text-[9px]">
+        <div className="mt-0.5 text-[10px] text-[var(--tone-ink-muted)]">Cannot be undone.</div>
+        <div className="mt-2 flex justify-end gap-1 text-[10px]">
           <span className="rounded border border-[var(--tone-border)] px-1.5 py-0.5">Cancel</span>
           <span className="rounded bg-[var(--tone-danger)] px-1.5 py-0.5 text-white">Revoke</span>
         </div>
@@ -893,7 +941,7 @@ export function Example() {
             <span>Deploy</span>
             <span className="text-[var(--tone-ink-faint)]">×</span>
           </div>
-          <div className="flex items-center justify-between font-mono text-[9px] text-[var(--tone-ink-muted)]">
+          <div className="flex items-center justify-between font-mono text-[10px] text-[var(--tone-ink-muted)]">
             <span>NRT-04</span>
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--tone-success)]" />
           </div>
@@ -944,9 +992,9 @@ export function Example() {
           <div className="mx-auto mb-1.5 h-1 w-8 rounded-full bg-[var(--tone-border-strong)]" />
           <div className="flex items-center justify-between text-[10px] font-semibold text-[var(--tone-ink)]">
             <span>Env Vars</span>
-            <span className="font-mono text-[9px] text-[var(--tone-accent-ink)]">2 keys</span>
+            <span className="font-mono text-[10px] text-[var(--tone-accent-ink)]">2 keys</span>
           </div>
-          <div className="mt-0.5 font-mono text-[9px] text-[var(--tone-ink-muted)]">
+          <div className="mt-0.5 font-mono text-[10px] text-[var(--tone-ink-muted)]">
             NODE_ENV=prod
           </div>
         </div>
@@ -1020,7 +1068,7 @@ export function Example() {
         </span>
         <div className="w-40 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 text-left text-[10px]">
           <div className="font-medium text-[var(--tone-ink)]">Build metadata</div>
-          <div className="font-mono text-[9px] text-[var(--tone-ink-muted)]">main · 3345e84</div>
+          <div className="font-mono text-[10px] text-[var(--tone-ink-muted)]">main · 3345e84</div>
         </div>
       </div>
     ),
@@ -1164,7 +1212,7 @@ export function Example() {
             <span>Tone UI</span>
             <span className="text-[var(--tone-accent-ink)]">v2.0</span>
           </div>
-          <div className="text-[9px] text-[var(--tone-ink-muted)]">Web · iOS · Android</div>
+          <div className="text-[10px] text-[var(--tone-ink-muted)]">Web · iOS · Android</div>
         </div>
       </div>
     ),
@@ -1211,7 +1259,7 @@ export function Example() {
       <div className="w-40 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1 text-[10px]">
         <div className="flex justify-between rounded bg-[var(--tone-bg-hover)] px-2 py-1 font-medium text-[var(--tone-ink)]">
           <span>Copy path</span>
-          <span className="font-mono text-[9px] text-[var(--tone-ink-faint)]">⌘C</span>
+          <span className="font-mono text-[10px] text-[var(--tone-ink-faint)]">⌘C</span>
         </div>
         <div className="px-2 py-1 text-[var(--tone-danger)]">Delete</div>
       </div>
@@ -1255,8 +1303,8 @@ export function Example() {
     ],
     renderDemo: (locale) => <ContextMenuDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="relative flex h-20 w-44 items-center justify-center rounded-[var(--tone-radius-md)] border border-dashed border-[var(--tone-border)] border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)]">
-        <div className="w-32 translate-x-2 translate-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1 text-left text-[9px]">
+      <div className="relative flex min-h-[84px] w-48 items-center justify-center rounded-[var(--tone-radius-md)] border border-dashed border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] py-2">
+        <div className="w-32 translate-x-2 translate-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1 text-left text-[10px]">
           <div className="flex justify-between rounded bg-[var(--tone-bg-hover)] px-1.5 py-0.5 font-medium text-[var(--tone-ink)]">
             <span>Copy path</span>
             <span className="font-mono text-[var(--tone-ink-faint)]">⌘C</span>
@@ -1306,7 +1354,7 @@ export function Example() {
           <span>Search...</span>
           <ToneKbd>⌘K</ToneKbd>
         </div>
-        <div className="mt-1.5 flex items-center justify-between rounded bg-[var(--tone-bg-hover)] px-1.5 py-0.5 text-[9px] text-[var(--tone-ink)]">
+        <div className="mt-1.5 flex items-center justify-between rounded bg-[var(--tone-bg-hover)] px-1.5 py-0.5 text-[10px] text-[var(--tone-ink)]">
           <span>New document</span>
           <span className="font-mono opacity-60">⌘N</span>
         </div>
@@ -1436,7 +1484,7 @@ export function Example() {
     renderThumbnail: () => (
       <div className="flex h-20 w-44 flex-col items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-primary)] p-2 text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]">
         <div className="h-9 w-28 rounded-[var(--tone-radius-sm)] border border-current/25 bg-[var(--tone-bg-surface)]" />
-        <div className="flex items-center gap-2 rounded-[var(--tone-radius-pill)] border border-current/20 px-2.5 py-0.5 font-mono text-[8px]">
+        <div className="flex items-center gap-2 rounded-[var(--tone-radius-pill)] border border-current/20 px-2.5 py-0.5 font-mono text-[10px]">
           <span>−</span>
           <span>100%</span>
           <span>+</span>
@@ -1509,13 +1557,13 @@ export function Example() {
     renderDemo: (locale) => <ImageCompareDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="relative flex h-16 w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] shadow-[var(--tone-shadow-xs)]">
-        <div className="flex w-1/2 items-center justify-center bg-[var(--tone-bg-surface)] font-mono text-[9px] text-[var(--tone-ink)]">
+        <div className="flex w-1/2 items-center justify-center bg-[var(--tone-bg-surface)] font-mono text-[10px] text-[var(--tone-ink)]">
           Light
         </div>
-        <div className="flex w-1/2 items-center justify-center bg-[var(--tone-primary)] font-mono text-[9px] text-[var(--tone-ink-on-primary)]">
+        <div className="flex w-1/2 items-center justify-center bg-[var(--tone-primary)] font-mono text-[10px] text-[var(--tone-ink-on-primary)]">
           Dark
         </div>
-        <span className="absolute top-1/2 left-1/2 flex h-4 w-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] font-mono text-[8px] text-[var(--tone-ink)]">
+        <span className="absolute top-1/2 left-1/2 flex h-4 w-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] font-mono text-[10px] text-[var(--tone-ink)]">
           ↔
         </span>
       </div>

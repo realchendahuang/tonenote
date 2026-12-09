@@ -879,7 +879,7 @@ export const PATTERNS_ENTRIES: readonly ComponentDocEntry[] = [
     name: "Shortcut Recorder",
     nameZh: "快捷键录制器",
     exportName: "ToneShortcutRecorder",
-    category: "patterns",
+    category: "blocks",
     registryItem: "patterns",
     keywords: ["shortcut", "hotkey", "keybinding", "kbd", "recorder", "快捷键", "按键录制"],
     code: `import { ToneShortcutRecorder } from "@/components/tone/patterns";
@@ -925,7 +925,7 @@ export function Example() {
     renderThumbnail: () => (
       <div className="flex w-44 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2">
         <span className="text-[10px] text-[var(--tone-ink-muted)]">Palette</span>
-        <span className="inline-flex items-center gap-1 font-mono text-[9px]">
+        <span className="inline-flex items-center gap-1 font-mono text-[10px]">
           <kbd className="rounded border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1 py-0.5 text-[var(--tone-ink)]">
             ⌘
           </kbd>
@@ -941,7 +941,7 @@ export function Example() {
     name: "Property Inspector",
     nameZh: "属性检查器",
     exportName: "TonePropertyInspector",
-    category: "patterns",
+    category: "blocks",
     registryItem: "patterns",
     keywords: [
       "inspector",
@@ -1004,7 +1004,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <PropertyInspectorDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[9px]">
+      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[10px]">
         <div className="font-semibold text-[var(--tone-ink)]">edge-gateway</div>
         <div className="flex justify-between">
           <span className="text-[var(--tone-ink-faint)]">Status</span>
@@ -1022,7 +1022,7 @@ export function Example() {
     name: "Master Detail",
     nameZh: "主从分栏视图",
     exportName: "ToneMasterDetail",
-    category: "patterns",
+    category: "blocks",
     registryItem: "patterns",
     keywords: ["master", "detail", "split", "inbox", "keyboard", "主从视图", "分栏详情"],
     wideStage: true,
@@ -1077,7 +1077,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <MasterDetailDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="grid h-12 w-44 grid-cols-5 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[8px]">
+      <div className="grid min-h-[60px] w-48 grid-cols-5 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[10px]">
         <div className="col-span-2 space-y-1 border-r border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-1.5">
           <div className="rounded bg-[var(--tone-bg-selected)] px-1 py-0.5 font-mono text-[var(--tone-ink)]">
             TN-412
@@ -1096,7 +1096,7 @@ export function Example() {
     name: "Notification Center",
     nameZh: "通知中心",
     exportName: "ToneNotificationCenter",
-    category: "patterns",
+    category: "blocks",
     registryItem: "patterns",
     keywords: ["notification", "inbox", "bell", "alerts", "unread", "通知中心", "消息铃铛"],
     code: `import { ToneNotificationCenter } from "@/components/tone/patterns";
@@ -1148,9 +1148,9 @@ export function Example() {
       <div className="flex w-44 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2">
         <div className="text-left">
           <div className="text-[10px] font-medium text-[var(--tone-ink)]">Notifications</div>
-          <div className="text-[8px] text-[var(--tone-ink-faint)]">All · Unread · Mentions</div>
+          <div className="text-[10px] text-[var(--tone-ink-faint)]">All · Unread · Mentions</div>
         </div>
-        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--tone-accent)] px-1 font-mono text-[9px] font-semibold text-white">
+        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--tone-accent)] px-1 font-mono text-[10px] font-semibold text-white">
           2
         </span>
       </div>
@@ -1161,7 +1161,7 @@ export function Example() {
     name: "Activity Feed",
     nameZh: "活动时间流",
     exportName: "ToneActivityFeed",
-    category: "patterns",
+    category: "blocks",
     registryItem: "patterns",
     keywords: ["activity", "audit", "log", "diff", "events", "活动流", "审计日志"],
     code: `import { ToneActivityFeed } from "@/components/tone/patterns";
@@ -1207,12 +1207,12 @@ export function Example() {
     ],
     renderDemo: (locale) => <ActivityFeedDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[9px]">
+      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[10px]">
         <div className="flex justify-between text-[var(--tone-ink)]">
           <span className="font-medium">Lin Wei</span>
           <span className="font-mono text-[var(--tone-ink-faint)]">14:26</span>
         </div>
-        <div className="flex items-center gap-1 font-mono text-[8px]">
+        <div className="flex items-center gap-1 font-mono text-[10px]">
           <span className="rounded bg-[var(--tone-danger-soft)] px-1 text-[var(--tone-danger-ink)] line-through">
             1200
           </span>
@@ -1229,7 +1229,7 @@ export function Example() {
     name: "Kanban Board",
     nameZh: "看板视图",
     exportName: "ToneKanbanBoard",
-    category: "patterns",
+    category: "blocks",
     registryItem: "patterns",
     keywords: ["kanban", "board", "columns", "tasks", "wip", "sprint", "看板", "任务流"],
     wideStage: true,
@@ -1311,7 +1311,7 @@ export function Example() {
     name: "Permission Matrix",
     nameZh: "权限矩阵",
     exportName: "TonePermissionMatrix",
-    category: "patterns",
+    category: "blocks",
     registryItem: "patterns",
     keywords: ["rbac", "acl", "roles", "permissions", "matrix", "security", "权限矩阵", "角色管理"],
     wideStage: true,
@@ -1368,7 +1368,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <PermissionMatrixDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 font-mono text-[8px]">
+      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 font-mono text-[10px]">
         <div className="grid grid-cols-4 pb-1 text-[var(--tone-ink-faint)]">
           <span>Scope</span>
           <span className="text-center">Own</span>
@@ -1389,7 +1389,7 @@ export function Example() {
     name: "API Key List",
     nameZh: "密钥管理列表",
     exportName: "ToneApiKeyList",
-    category: "patterns",
+    category: "blocks",
     registryItem: "patterns",
     keywords: ["api", "key", "token", "secret", "rotate", "revoke", "密钥管理", "访问令牌"],
     wideStage: true,
@@ -1443,7 +1443,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <ApiKeyListDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left font-mono text-[9px]">
+      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left font-mono text-[10px]">
         <div className="flex items-center justify-between">
           <span className="font-medium text-[var(--tone-ink)]">Edge CI</span>
           <span className="text-[var(--tone-success-ink)]">● active</span>
@@ -1460,7 +1460,7 @@ export function Example() {
     name: "Pricing Table",
     nameZh: "定价方案表",
     exportName: "TonePricingTable",
-    category: "patterns",
+    category: "blocks",
     registryItem: "patterns",
     keywords: [
       "pricing",
@@ -1516,7 +1516,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <PricingTableDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="grid w-44 grid-cols-3 gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1.5 text-center font-mono text-[8px]">
+      <div className="grid w-48 grid-cols-3 gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1.5 text-center font-mono text-[10px]">
         <div className="rounded border border-[var(--tone-border-subtle)] py-1.5 text-[var(--tone-ink-muted)]">
           $0
         </div>

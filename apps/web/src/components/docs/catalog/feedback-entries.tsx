@@ -319,8 +319,8 @@ function ToasterDemo({ locale }: { locale: Locale }) {
           {isZh ? "触发通知" : "Show toast"}
         </ToneButton>
         <ToneButton
-          variant="primary"
-          className="h-10 rounded-full !bg-[#0088ff] px-5 !text-white"
+          variant="accent"
+          className="h-10 rounded-full px-5"
           onClick={() => toneToast.info(isZh ? "已开始后台构建" : "Build queued")}
         >
           {isZh ? "信息提示" : "Info"}
@@ -595,7 +595,7 @@ export const FEEDBACK_ENTRIES: readonly ComponentDocEntry[] = [
     name: "Alert",
     nameZh: "提示条",
     exportName: "ToneAlert",
-    category: "feedback",
+    category: "data",
     registryItem: "alert",
     keywords: ["callout", "notice", "warning", "error", "提示", "警告"],
     code: `import { ToneAlert } from "@/components/ui/alert";
@@ -640,7 +640,7 @@ export function Example() {
     name: "Banner",
     nameZh: "通栏公告",
     exportName: "ToneBanner",
-    category: "feedback",
+    category: "data",
     registryItem: "banner",
     keywords: ["announcement", "notice", "strip", "bar", "公告栏", "横幅"],
     code: `import { ToneBanner } from "@/components/ui/banner";
@@ -681,7 +681,7 @@ export function Example() {
     name: "Toaster",
     nameZh: "轻提示通知",
     exportName: "ToneToaster",
-    category: "feedback",
+    category: "data",
     registryItem: "toaster",
     keywords: ["toast", "snackbar", "notification", "sonner", "消息提示"],
     code: `import { ToneToaster, toneToast } from "@/components/ui/toaster";
@@ -725,7 +725,7 @@ export function Example() {
     name: "Progress",
     nameZh: "进度条",
     exportName: "ToneProgress",
-    category: "feedback",
+    category: "data",
     registryItem: "progress",
     keywords: ["bar", "loading", "percent", "进度条"],
     code: `import { ToneProgress } from "@/components/ui/progress";
@@ -760,7 +760,7 @@ export function Example() {
     name: "Meter",
     nameZh: "用量仪表条",
     exportName: "ToneMeter",
-    category: "feedback",
+    category: "data",
     registryItem: "meter",
     keywords: ["quota", "capacity", "gauge", "usage", "仪表条", "用量"],
     code: `import { ToneMeter } from "@/components/ui/meter";
@@ -801,7 +801,7 @@ export function Example() {
     name: "Spinner",
     nameZh: "加载指示器",
     exportName: "ToneSpinner",
-    category: "feedback",
+    category: "data",
     registryItem: "spinner",
     keywords: ["loading", "busy", "loader", "加载中", "转圈"],
     code: `import { ToneSpinner } from "@/components/ui/spinner";
@@ -847,7 +847,7 @@ export function Example() {
     name: "Skeleton",
     nameZh: "骨架屏",
     exportName: "ToneSkeleton",
-    category: "feedback",
+    category: "data",
     registryItem: "skeleton",
     keywords: ["placeholder", "shimmer", "loading", "骨架屏", "占位"],
     code: `import { ToneSkeleton } from "@/components/ui/skeleton";
@@ -894,7 +894,7 @@ export function Example() {
     name: "Empty State",
     nameZh: "空状态",
     exportName: "ToneEmptyState",
-    category: "feedback",
+    category: "data",
     registryItem: "empty-state",
     keywords: ["blank", "nodata", "illustration", "zero", "空态", "缺省页"],
     code: `import { ToneEmptyState } from "@/components/tone/empty-state";
@@ -931,7 +931,7 @@ export function Example() {
           <Inbox className="h-3.5 w-3.5" />
         </span>
         <span className="text-[10px] font-medium text-[var(--tone-ink)]">No matching records</span>
-        <span className="rounded border border-[var(--tone-border)] px-2 py-0.5 text-[9px] text-[var(--tone-ink-secondary)]">
+        <span className="rounded border border-[var(--tone-border)] px-2 py-0.5 text-[10px] text-[var(--tone-ink-secondary)]">
           Reset
         </span>
       </div>
@@ -942,7 +942,7 @@ export function Example() {
     name: "Status View",
     nameZh: "状态页视图",
     exportName: "ToneStatusView",
-    category: "feedback",
+    category: "data",
     registryItem: "status-view",
     keywords: ["404", "500", "offline", "error", "page", "异常页", "状态页"],
     code: `import { ToneStatusView } from "@/components/ui/status-view";
@@ -975,7 +975,7 @@ export function Example() {
       <div className="flex w-44 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
         <div className="text-left">
           <div className="font-mono text-sm font-semibold text-[var(--tone-ink)]">404</div>
-          <div className="font-mono text-[9px] text-[var(--tone-ink-faint)]">req_94f2a8c</div>
+          <div className="font-mono text-[10px] text-[var(--tone-ink-faint)]">req_94f2a8c</div>
         </div>
         <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-1 text-[10px] font-medium text-[var(--tone-ink)]">
           Retry
@@ -988,7 +988,7 @@ export function Example() {
     name: "Progress Ring",
     nameZh: "环形进度条",
     exportName: "ToneProgressRing",
-    category: "feedback",
+    category: "data",
     registryItem: "progress-ring",
     keywords: ["ring", "circle", "progress", "radial", "loader", "环形进度", "圆环"],
     code: `import { ToneProgressRing } from "@/components/ui/progress-ring";
@@ -1051,7 +1051,7 @@ export function Example() {
         <ToneProgressRing value={78} size="md" tone="auto" showValue />
         <div className="text-left">
           <div className="text-[10px] font-semibold text-[var(--tone-ink)]">Health</div>
-          <div className="font-mono text-[9px] text-[var(--tone-ink-faint)]">auto tone</div>
+          <div className="font-mono text-[10px] text-[var(--tone-ink-faint)]">auto tone</div>
         </div>
       </div>
     ),
@@ -1061,7 +1061,7 @@ export function Example() {
     name: "Callout",
     nameZh: "知识标注框",
     exportName: "ToneCallout",
-    category: "feedback",
+    category: "data",
     registryItem: "callout",
     keywords: ["admonition", "note", "tip", "quote", "docs", "markdown", "标注框", "提示块"],
     code: `import { ToneCallout } from "@/components/ui/callout";
@@ -1117,7 +1117,7 @@ export function Example() {
     renderThumbnail: () => (
       <div className="w-44 rounded-[var(--tone-radius-md)] border border-l-2 border-[var(--tone-info-border)] border-l-[var(--tone-info)] bg-[var(--tone-info-soft)] px-2.5 py-2 text-left">
         <div className="text-[10px] font-semibold text-[var(--tone-info-ink)]">Note</div>
-        <div className="mt-0.5 text-[9px] text-[var(--tone-ink-secondary)]">
+        <div className="mt-0.5 text-[10px] text-[var(--tone-ink-secondary)]">
           Liquid Glass tokens active.
         </div>
       </div>

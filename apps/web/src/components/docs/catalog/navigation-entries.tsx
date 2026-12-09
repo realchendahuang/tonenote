@@ -1086,7 +1086,7 @@ export function Example() {
           <span>Build output</span>
           <ChevronDown className="h-3 w-3" />
         </div>
-        <div className="mt-1.5 rounded bg-[var(--tone-bg-subtle)] px-2 py-1 font-mono text-[9px] text-[var(--tone-success-ink)]">
+        <div className="mt-1.5 rounded bg-[var(--tone-bg-subtle)] px-2 py-1 font-mono text-[10px] text-[var(--tone-success-ink)]">
           ✓ 86 items built
         </div>
       </div>
@@ -1135,7 +1135,7 @@ export function Example() {
           ✓
         </span>
         <span className="h-0.5 w-6 bg-[var(--tone-primary)]" />
-        <span className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-[var(--tone-accent)] font-semibold text-[var(--tone-accent-ink)]">
+        <span className="flex h-5 w-5 items-center justify-center rounded-full border border-[var(--tone-border-strong)] font-semibold text-[var(--tone-ink)]">
           2
         </span>
         <span className="h-0.5 w-6 bg-[var(--tone-border)]" />
@@ -1239,7 +1239,7 @@ export function Example() {
       <div className="w-40 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1.5 text-[10px]">
         <div className="flex items-center justify-between rounded bg-[var(--tone-primary)] px-2 py-1 text-[var(--tone-ink-on-primary)]">
           <span>Inbox</span>
-          <span className="font-mono text-[9px] opacity-80">4</span>
+          <span className="font-mono text-[10px] opacity-80">4</span>
         </div>
         <div className="px-2 py-0.5 text-[var(--tone-ink-muted)]">Projects</div>
         <div className="px-2 py-0.5 text-[var(--tone-ink-muted)]">Settings</div>
@@ -1308,7 +1308,7 @@ export function Example() {
       />
     ),
     renderThumbnail: () => (
-      <div className="flex h-16 w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[9px]">
+      <div className="flex h-20 w-48 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[10px]">
         <div className="flex w-16 items-center justify-center border-r-2 border-[var(--tone-accent)] bg-[var(--tone-bg-subtle)] font-mono text-[var(--tone-ink-muted)]">
           36%
         </div>
@@ -1358,7 +1358,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <AppShellDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex h-20 w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[8px]">
+      <div className="flex h-24 w-48 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[10px]">
         <div className="w-12 space-y-1 border-r border-[var(--tone-border)] bg-[var(--tone-bg-sidebar)] p-1.5 font-medium text-[var(--tone-ink-muted)]">
           <div className="text-[var(--tone-ink)]">Tone</div>
           <div>Nav</div>
@@ -1422,7 +1422,7 @@ export function Example() {
       <div className="flex w-44 items-center justify-between border-b border-[var(--tone-border)] pb-2 text-left">
         <div>
           <div className="text-[11px] font-semibold text-[var(--tone-ink)]">Deployments</div>
-          <div className="text-[9px] text-[var(--tone-ink-muted)]">Updated 2m ago</div>
+          <div className="text-[10px] text-[var(--tone-ink-muted)]">Updated 2m ago</div>
         </div>
         <ToneButton size="sm" variant="primary">
           Deploy
@@ -1469,7 +1469,9 @@ export function Example() {
           <span className="font-semibold text-[var(--tone-ink)]">Auto-save</span>
           <ToneBadge tone="success">Active</ToneBadge>
         </div>
-        <div className="mt-1.5 text-[9px] text-[var(--tone-ink-muted)]">Sync drafts after idle</div>
+        <div className="mt-1.5 text-[10px] text-[var(--tone-ink-muted)]">
+          Sync drafts after idle
+        </div>
       </div>
     ),
   },
@@ -1546,8 +1548,8 @@ export function Example() {
     ],
     renderDemo: (locale) => <TocDemo locale={locale} />,
     renderThumbnail: (locale) => (
-      <div className="w-40 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[9px]">
-        <div className="mb-1 text-[8px] font-semibold tracking-wide text-[var(--tone-ink-faint)] uppercase">
+      <div className="w-40 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[10px]">
+        <div className="mb-1 text-[10px] font-semibold tracking-wide text-[var(--tone-ink-faint)] uppercase">
           {locale === "zh" ? "本页目录" : "On this page"}
         </div>
         <div className="space-y-1 border-l border-[var(--tone-border)] pl-2">

@@ -453,7 +453,7 @@ function ComponentIndexGallery() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="ml-auto inline-flex h-7 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-medium text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]"
+                className="ml-auto inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-medium whitespace-nowrap text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]"
               >
                 <X className="size-3" />
                 <span>{isZh ? "重置" : "Reset"}</span>
@@ -524,8 +524,12 @@ function ComponentIndexGallery() {
                             key={item.slug}
                             className="tone-card group flex min-w-0 flex-col overflow-hidden"
                           >
-                            <LiveTileStage className="relative flex h-[176px] w-full items-center justify-center overflow-hidden bg-[var(--site-stage)] p-4">
-                              {item.renderDemo(locale)}
+                            <LiveTileStage className="relative flex min-h-[184px] w-full flex-1 items-center justify-center bg-[var(--site-stage)] px-5 py-6">
+                              <div className="flex w-full max-w-full items-center justify-center">
+                                {item.renderThumbnail
+                                  ? item.renderThumbnail(locale)
+                                  : item.renderDemo(locale)}
+                              </div>
                             </LiveTileStage>
 
                             <Link

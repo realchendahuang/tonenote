@@ -1,19 +1,7 @@
 import type { Locale } from "@tonenote/core";
 import type * as React from "react";
 
-export type ComponentCategoryId =
-  | "core"
-  | "form"
-  | "overlay"
-  | "navigation"
-  | "feedback"
-  | "patterns"
-  | "data"
-  | "ai"
-  | "fluid"
-  | "mobile"
-  | "editorial"
-  | "blocks";
+export type ComponentCategoryId = "core" | "form" | "overlay" | "navigation" | "data" | "blocks";
 
 export interface ComponentCategorySpec {
   id: ComponentCategoryId;
@@ -22,18 +10,12 @@ export interface ComponentCategorySpec {
 }
 
 export const COMPONENT_CATEGORIES: readonly ComponentCategorySpec[] = [
-  { id: "core", labelZh: "基础组件", labelEn: "Core" },
-  { id: "form", labelZh: "表单", labelEn: "Forms" },
-  { id: "overlay", labelZh: "弹窗与浮层", labelEn: "Overlays" },
-  { id: "navigation", labelZh: "导航", labelEn: "Navigation" },
-  { id: "feedback", labelZh: "提示与状态", labelEn: "Feedback" },
-  { id: "patterns", labelZh: "SaaS 业务套件", labelEn: "SaaS Patterns" },
-  { id: "data", labelZh: "数据与图表", labelEn: "Data & Charts" },
-  { id: "ai", labelZh: "AI", labelEn: "AI" },
-  { id: "fluid", labelZh: "玻璃与动效", labelEn: "Glass & Motion" },
-  { id: "mobile", labelZh: "移动端与桌面", labelEn: "Mobile & Desktop" },
-  { id: "editorial", labelZh: "页面模块", labelEn: "Layout" },
-  { id: "blocks", labelZh: "完整区块", labelEn: "Blocks" },
+  { id: "core", labelZh: "基础与交互", labelEn: "Core & Motion" },
+  { id: "form", labelZh: "表单输入", labelEn: "Forms" },
+  { id: "overlay", labelZh: "浮层与弹窗", labelEn: "Overlays" },
+  { id: "navigation", labelZh: "导航与布局", labelEn: "Navigation & Layout" },
+  { id: "data", labelZh: "数据与反馈", labelEn: "Data & Feedback" },
+  { id: "blocks", labelZh: "AI 与区块", labelEn: "AI & Blocks" },
 ] as const;
 
 export interface ComponentPropRow {

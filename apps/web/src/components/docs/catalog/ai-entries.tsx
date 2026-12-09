@@ -959,7 +959,7 @@ export const AI_ENTRIES: readonly ComponentDocEntry[] = [
     name: "Prompt Composer",
     nameZh: "AI 提示输入框",
     exportName: "TonePromptComposer",
-    category: "ai",
+    category: "blocks",
     registryItem: "primitives",
     keywords: ["chat", "input", "llm", "mention", "composer", "对话框输入"],
     code: `import { TonePromptComposer } from "@/components/tone/primitives";
@@ -988,7 +988,7 @@ export function Example() {
       <div className="w-44 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left">
         <div className="text-[10px] text-[var(--tone-ink-faint)]">Ask anything...</div>
         <div className="mt-2 flex items-center justify-between">
-          <span className="rounded bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 font-mono text-[9px]">
+          <span className="rounded bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 font-mono text-[10px]">
             @glass.tsx
           </span>
           <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--tone-primary)] text-[10px] text-[var(--tone-ink-on-primary)]">
@@ -1003,7 +1003,7 @@ export function Example() {
     name: "Chat Message",
     nameZh: "对话气泡",
     exportName: "ToneChatMessage",
-    category: "ai",
+    category: "blocks",
     registryItem: "primitives",
     keywords: ["message", "assistant", "user", "conversation", "对话消息"],
     code: `import { ToneChatMessage } from "@/components/tone/primitives";
@@ -1048,7 +1048,7 @@ export function Example() {
     name: "Stream Markdown",
     nameZh: "流式 Markdown",
     exportName: "ToneStreamMarkdown",
-    category: "ai",
+    category: "blocks",
     registryItem: "ai-stream",
     keywords: ["markdown", "streamdown", "llm", "render", "流式渲染"],
     code: `import { ToneStreamMarkdown } from "@/components/tone/ai-stream";
@@ -1100,7 +1100,7 @@ export function Example() {
     name: "Reasoning Panel",
     nameZh: "推理过程面板",
     exportName: "ToneReasoningPanel",
-    category: "ai",
+    category: "blocks",
     registryItem: "ai",
     keywords: ["thinking", "cot", "chain", "reasoning", "思考过程"],
     code: `import { ToneReasoningPanel } from "@/components/tone/ai";
@@ -1136,7 +1136,7 @@ export function Example() {
           <span>Thought</span>
           <span className="font-mono text-[var(--tone-ink-faint)]">1.8s</span>
         </div>
-        <div className="mt-1 text-[9px] text-[var(--tone-ink-muted)]">3 reasoning steps</div>
+        <div className="mt-1 text-[10px] text-[var(--tone-ink-muted)]">3 reasoning steps</div>
       </div>
     ),
   },
@@ -1145,7 +1145,7 @@ export function Example() {
     name: "Tool Trace",
     nameZh: "工具调用轨迹",
     exportName: "ToneToolTrace",
-    category: "ai",
+    category: "blocks",
     registryItem: "primitives",
     keywords: ["tool", "agent", "mcp", "execution", "trace", "工具调用"],
     code: `import { ToneToolTrace } from "@/components/tone/primitives";
@@ -1196,7 +1196,7 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="w-44 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 font-mono text-[9px]">
+      <div className="w-44 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 font-mono text-[10px]">
         <div className="flex justify-between">
           <span className="text-[var(--tone-success-ink)]">✓ read_file</span>
           <span className="text-[var(--tone-ink-faint)]">38ms</span>
@@ -1213,7 +1213,7 @@ export function Example() {
     name: "Inline Review",
     nameZh: "行内修订审阅",
     exportName: "ToneInlineReview",
-    category: "ai",
+    category: "blocks",
     registryItem: "ai-stream",
     keywords: ["suggestion", "accept", "revert", "diff", "edit", "行内建议"],
     code: `import { ToneInlineReview } from "@/components/tone/ai-stream";
@@ -1268,7 +1268,7 @@ export function Example() {
     name: "Approval Card",
     nameZh: "权限审批卡",
     exportName: "ToneApprovalCard",
-    category: "ai",
+    category: "blocks",
     registryItem: "primitives",
     keywords: ["hitl", "permission", "confirm", "agent", "审批", "授权"],
     code: `import { ToneApprovalCard } from "@/components/tone/primitives";
@@ -1302,10 +1302,10 @@ export function Example() {
       <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[10px]">
         <div className="font-medium text-[var(--tone-ink)]">Run migration</div>
         <div className="mt-2 flex justify-end gap-1">
-          <span className="rounded border border-[var(--tone-border)] px-1.5 py-0.5 text-[9px]">
+          <span className="rounded border border-[var(--tone-border)] px-1.5 py-0.5 text-[10px]">
             Reject
           </span>
-          <span className="rounded bg-[var(--tone-primary)] px-1.5 py-0.5 text-[9px] text-[var(--tone-ink-on-primary)]">
+          <span className="rounded bg-[var(--tone-primary)] px-1.5 py-0.5 text-[10px] text-[var(--tone-ink-on-primary)]">
             Approve
           </span>
         </div>
@@ -1317,7 +1317,7 @@ export function Example() {
     name: "Diff Viewer",
     nameZh: "代码差异视图",
     exportName: "ToneDiffViewer",
-    category: "ai",
+    category: "blocks",
     registryItem: "ai",
     keywords: ["code", "patch", "git", "review", "hunk", "差异对比"],
     wideStage: true,
@@ -1356,7 +1356,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <DiffViewerDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-left font-mono text-[9px]">
+      <div className="w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-left font-mono text-[10px]">
         <div className="bg-[var(--tone-danger-soft)] px-2 py-0.5 text-[var(--tone-danger-ink)]">
           - radius: 6px
         </div>
@@ -1371,7 +1371,7 @@ export function Example() {
     name: "Agent Tree",
     nameZh: "多智能体执行树",
     exportName: "ToneAgentTree",
-    category: "ai",
+    category: "blocks",
     registryItem: "ai",
     keywords: ["subagent", "timeline", "waterfall", "trace", "执行树"],
     wideStage: true,
@@ -1452,7 +1452,7 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="w-44 space-y-1.5 text-left font-mono text-[9px]">
+      <div className="w-44 space-y-1.5 text-left font-mono text-[10px]">
         <div className="flex items-center gap-1.5">
           <span className="w-14 truncate text-[var(--tone-ink)]">coord</span>
           <span className="h-2 flex-1 rounded-full bg-[var(--tone-primary)]/85" />
@@ -1473,7 +1473,7 @@ export function Example() {
     name: "Token Meter",
     nameZh: "上下文用量计",
     exportName: "ToneTokenMeter",
-    category: "ai",
+    category: "blocks",
     registryItem: "ai",
     keywords: ["context", "window", "llm", "cost", "budget", "Token计数"],
     code: `import { ToneTokenMeter } from "@/components/tone/ai";
@@ -1524,7 +1524,7 @@ export function Example() {
     name: "Sources Bar",
     nameZh: "引用来源条",
     exportName: "ToneSourcesBar",
-    category: "ai",
+    category: "blocks",
     registryItem: "ai",
     keywords: ["citation", "rag", "references", "grounding", "引用来源"],
     code: `import { ToneSourcesBar } from "@/components/tone/ai";
@@ -1598,7 +1598,7 @@ export function Example() {
     name: "Agent Plan Card",
     nameZh: "任务规划清单",
     exportName: "ToneAgentPlanCard",
-    category: "ai",
+    category: "blocks",
     registryItem: "ai",
     keywords: ["checklist", "plan", "todo", "agent", "steps", "任务清单"],
     code: `import { ToneAgentPlanCard } from "@/components/tone/ai";
@@ -1643,7 +1643,7 @@ export function Example() {
     name: "Model Switcher",
     nameZh: "模型切换器",
     exportName: "ToneModelSwitcher",
-    category: "ai",
+    category: "blocks",
     registryItem: "primitives",
     keywords: ["model", "llm", "selector", "temperature", "reasoning", "模型切换", "参数调节"],
     code: `import { ToneModelSwitcher } from "@/components/tone/primitives";
@@ -1710,9 +1710,9 @@ export function Example() {
       <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left">
         <div className="flex items-center justify-between text-[10px] font-medium text-[var(--tone-ink)]">
           <span>Tone 4.5 Pro</span>
-          <span className="font-mono text-[9px] text-[var(--tone-ink-faint)]">200K ▾</span>
+          <span className="font-mono text-[10px] text-[var(--tone-ink-faint)]">200K ▾</span>
         </div>
-        <div className="mt-1.5 flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-1 font-mono text-[9px] text-[var(--tone-ink-muted)]">
+        <div className="mt-1.5 flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-1 font-mono text-[10px] text-[var(--tone-ink-muted)]">
           <span>temp 0.3</span>
           <span className="text-[var(--tone-accent-ink)]">reasoning</span>
         </div>
@@ -1724,7 +1724,7 @@ export function Example() {
     name: "Artifact Canvas",
     nameZh: "产物分屏画布",
     exportName: "ToneArtifactCanvas",
-    category: "ai",
+    category: "blocks",
     registryItem: "ai",
     keywords: [
       "artifact",
@@ -1791,16 +1791,16 @@ export function Example() {
     renderDemo: (locale) => <ArtifactCanvasDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-left">
-        <div className="flex items-center justify-between border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-1 font-mono text-[9px]">
+        <div className="flex items-center justify-between border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-1 font-mono text-[10px]">
           <span className="font-medium text-[var(--tone-ink)]">v2 · TSX</span>
           <span className="text-[var(--tone-ink-faint)]">Prev | Code | Diff</span>
         </div>
         <div className="flex items-center justify-between px-2.5 py-2">
           <div>
-            <div className="text-[8px] text-[var(--tone-ink-muted)]">Edge P95</div>
+            <div className="text-[10px] text-[var(--tone-ink-muted)]">Edge P95</div>
             <div className="font-mono text-xs font-semibold text-[var(--tone-ink)]">19 ms</div>
           </div>
-          <span className="rounded-full bg-[var(--tone-success-soft)] px-1.5 py-0.5 font-mono text-[8px] text-[var(--tone-success-ink)]">
+          <span className="rounded-full bg-[var(--tone-success-soft)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--tone-success-ink)]">
             99.98%
           </span>
         </div>
@@ -1812,7 +1812,7 @@ export function Example() {
     name: "Chat Thread",
     nameZh: "对话流容器",
     exportName: "ToneChatThread",
-    category: "ai",
+    category: "blocks",
     registryItem: "ai",
     keywords: ["thread", "conversation", "branch", "feedback", "scroll", "对话流", "消息分支"],
     wideStage: true,
@@ -1874,14 +1874,14 @@ export function Example() {
     ],
     renderDemo: (locale) => <ChatThreadDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[9px]">
+      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[10px]">
         <div className="ml-auto w-28 truncate rounded bg-[var(--tone-bg-recessed)] px-1.5 py-1 text-[var(--tone-ink)]">
           Optimize pagination
         </div>
         <div className="rounded border border-[var(--tone-border-subtle)] px-1.5 py-1 text-[var(--tone-ink-secondary)]">
           Keyset index · 38ms
         </div>
-        <div className="flex items-center justify-between font-mono text-[8px] text-[var(--tone-ink-faint)]">
+        <div className="flex items-center justify-between font-mono text-[10px] text-[var(--tone-ink-faint)]">
           <span>← 2 / 3 →</span>
           <span>↓ Bottom</span>
         </div>
@@ -1893,7 +1893,7 @@ export function Example() {
     name: "Tool Call Card",
     nameZh: "工具调用结果卡",
     exportName: "ToneToolCallCard",
-    category: "ai",
+    category: "blocks",
     registryItem: "ai",
     keywords: ["tool", "terminal", "sql", "search", "mcp", "result", "工具结果", "调用卡片"],
     code: `import { ToneToolCallCard } from "@/components/tone/ai";
@@ -1958,7 +1958,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <ToolCallCardDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-left font-mono text-[9px]">
+      <div className="w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-left font-mono text-[10px]">
         <div className="flex items-center justify-between border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-2 py-1">
           <span className="text-[var(--tone-success-ink)]">✓ postgres_query</span>
           <span className="text-[var(--tone-ink-faint)]">84ms</span>
@@ -1975,7 +1975,7 @@ export function Example() {
     name: "Context Tray",
     nameZh: "上下文预算托盘",
     exportName: "ToneContextTray",
-    category: "ai",
+    category: "blocks",
     registryItem: "ai",
     keywords: ["context", "budget", "tokens", "compact", "prune", "上下文管理", "窗口预算"],
     code: `import { ToneContextTray } from "@/components/tone/ai";
@@ -2034,7 +2034,7 @@ export function Example() {
     renderDemo: (locale) => <ContextTrayDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left">
-        <div className="flex items-center justify-between font-mono text-[9px]">
+        <div className="flex items-center justify-between font-mono text-[10px]">
           <span className="font-medium text-[var(--tone-ink)]">Context</span>
           <span className="text-[var(--tone-ink-muted)]">99.6k / 128k</span>
         </div>
@@ -2043,7 +2043,7 @@ export function Example() {
           <span className="w-1/4 bg-[var(--tone-chart-2)]" />
           <span className="w-1/3 bg-[var(--tone-chart-3)]" />
         </div>
-        <div className="flex justify-between font-mono text-[8px] text-[var(--tone-ink-faint)]">
+        <div className="flex justify-between font-mono text-[10px] text-[var(--tone-ink-faint)]">
           <span>Compact</span>
           <span>Prune</span>
         </div>
@@ -2055,7 +2055,7 @@ export function Example() {
     name: "Agent Graph",
     nameZh: "多智能体 DAG 图",
     exportName: "ToneAgentGraph",
-    category: "ai",
+    category: "blocks",
     registryItem: "ai",
     keywords: ["dag", "graph", "workflow", "multi-agent", "pipeline", "拓扑图", "编排图"],
     wideStage: true,
@@ -2112,7 +2112,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <AgentGraphDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 font-mono text-[8px]">
+      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 font-mono text-[10px]">
         <div className="flex items-center justify-between gap-1">
           <span className="rounded border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-success-ink)]">
             plan

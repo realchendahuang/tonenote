@@ -70,38 +70,25 @@ function ButtonDemo({ locale }: { locale: Locale }) {
   const [loading, setLoading] = React.useState(false);
 
   return (
-    <div className="flex w-full max-w-xl flex-col items-center gap-7 py-2">
-      {/* Focal Clear Overlay Glass Button on the 40px Optical Grid */}
+    <div className="flex w-full max-w-xl flex-col items-center gap-6 py-2">
       <ToneButton
-        variant="glass"
+        variant="primary"
         size="lg"
         onClick={() => setPlaying((prev) => !prev)}
-        className="rounded-full px-7 text-[15px] font-medium"
+        className="px-6 text-[14px] font-medium"
       >
         {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
         <span>{playing ? (isZh ? "暂停" : "Pause") : isZh ? "播放" : "Play"}</span>
       </ToneButton>
 
-      {/* Standard-Height Tinted & Clear Overlay Glass Variants */}
-      <div className="flex flex-wrap items-center justify-center gap-2.5">
-        <ToneButton variant="primary" className="h-10 rounded-full !bg-[#0088ff] px-5 !text-white">
-          {isZh ? "钴蓝玻璃" : "Cobalt"}
-        </ToneButton>
-        <ToneButton variant="primary" className="h-10 rounded-full px-5">
-          {isZh ? "主按钮" : "Primary"}
-        </ToneButton>
-        <ToneButton variant="outline" className="h-10 rounded-full px-5">
-          {isZh ? "透明玻璃" : "Clear"}
-        </ToneButton>
-        <ToneButton variant="primary" className="h-10 rounded-full !bg-[#16a34a] px-5 !text-white">
-          {isZh ? "翠绿" : "Emerald"}
-        </ToneButton>
-        <ToneButton variant="destructive" className="h-10 rounded-full px-5">
-          {isZh ? "删除" : "Delete"}
-        </ToneButton>
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <ToneButton variant="primary">{isZh ? "主按钮" : "Primary"}</ToneButton>
+        <ToneButton variant="secondary">{isZh ? "次级" : "Secondary"}</ToneButton>
+        <ToneButton variant="outline">{isZh ? "线框" : "Outline"}</ToneButton>
+        <ToneButton variant="ghost">{isZh ? "幽灵" : "Ghost"}</ToneButton>
+        <ToneButton variant="destructive">{isZh ? "危险" : "Destructive"}</ToneButton>
         <ToneButton
-          variant="primary"
-          className="h-10 rounded-full px-5"
+          variant="outline"
           loading={loading}
           onClick={() => {
             setLoading(true);
@@ -244,7 +231,7 @@ function CardDemo({ locale }: { locale: Locale }) {
           </span>
         </div>
         <div className="mt-4 space-y-2.5">
-          <div className="border-l-2 border-[#0a84ff] pl-2.5">
+          <div className="border-l-2 border-[var(--tone-accent)] pl-2.5">
             <div className="truncate text-xs font-semibold text-[var(--tone-ink)]">
               {isZh ? "浮层玻璃内核" : "Overlay Glass Core"}
             </div>
@@ -252,7 +239,7 @@ function CardDemo({ locale }: { locale: Locale }) {
               Idle 0-rAF · 60fps
             </div>
           </div>
-          <div className="border-l-2 border-[#ff6b3d] pl-2.5">
+          <div className="border-l-2 border-[var(--tone-warning)] pl-2.5">
             <div className="truncate text-xs font-semibold text-[var(--tone-ink)]">
               {isZh ? "Base UI 179 组件" : "179 Base UI Atoms"}
             </div>
@@ -920,15 +907,21 @@ export function Example() {
     ],
     renderDemo: (locale) => <ButtonDemo locale={locale} />,
     renderThumbnail: (locale) => (
-      <div className="flex items-center gap-2">
+      <div className="flex max-w-[240px] flex-wrap items-center justify-center gap-1.5">
         <ToneButton variant="primary" size="sm">
           {locale === "zh" ? "主按钮" : "Primary"}
         </ToneButton>
-        <ToneButton variant="glass" size="sm">
-          {locale === "zh" ? "玻璃" : "Glass"}
+        <ToneButton variant="secondary" size="sm">
+          {locale === "zh" ? "次级" : "Secondary"}
         </ToneButton>
         <ToneButton variant="outline" size="sm">
-          {locale === "zh" ? "描边" : "Outline"}
+          {locale === "zh" ? "线框" : "Outline"}
+        </ToneButton>
+        <ToneButton variant="ghost" size="sm">
+          {locale === "zh" ? "幽灵" : "Ghost"}
+        </ToneButton>
+        <ToneButton variant="destructive" size="sm">
+          {locale === "zh" ? "危险" : "Destructive"}
         </ToneButton>
       </div>
     ),
@@ -2135,13 +2128,13 @@ export function Example() {
     ],
     renderDemo: (locale) => <CarouselDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex w-44 flex-col items-center gap-1.5">
-        <div className="flex h-14 w-full items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2">
-          <span className="flex h-4 w-4 items-center justify-center rounded-full border border-[var(--tone-border)] text-[9px] text-[var(--tone-ink-muted)]">
+      <div className="flex w-48 flex-col items-center gap-1.5">
+        <div className="flex h-16 w-full items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5">
+          <span className="flex h-5 w-5 items-center justify-center rounded-full border border-[var(--tone-border)] text-[10px] text-[var(--tone-ink-muted)]">
             ‹
           </span>
           <span className="font-mono text-[10px] font-medium text-[var(--tone-ink)]">01 / 04</span>
-          <span className="flex h-4 w-4 items-center justify-center rounded-full border border-[var(--tone-border)] text-[9px] text-[var(--tone-ink-muted)]">
+          <span className="flex h-5 w-5 items-center justify-center rounded-full border border-[var(--tone-border)] text-[10px] text-[var(--tone-ink-muted)]">
             ›
           </span>
         </div>

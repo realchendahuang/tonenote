@@ -837,7 +837,7 @@ export function Example() {
           <ToneAvatar name="Lin Wei" size="sm" status="online" />
           <div className="text-left">
             <div className="text-[10px] font-medium text-[var(--tone-ink)]">Lin Wei</div>
-            <div className="font-mono text-[9px] text-[var(--tone-ink-muted)]">online</div>
+            <div className="font-mono text-[10px] text-[var(--tone-ink-muted)]">online</div>
           </div>
         </div>
         <ToneAvatarGroup max={2} size="xs" items={[{ name: "Alex Chen" }, { name: "Mina Park" }]} />
@@ -935,7 +935,7 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[9px]">
+      <div className="w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[10px]">
         <div className="grid grid-cols-3 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-1 font-medium text-[var(--tone-ink-muted)]">
           <span>Route</span>
           <span>Code</span>
@@ -1008,7 +1008,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <DataTableDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 space-y-1.5 text-[9px]">
+      <div className="w-44 space-y-1.5 text-[10px]">
         <div className="flex items-center justify-between rounded border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-1 text-[var(--tone-ink-faint)]">
           <span>Filter packages...</span>
           <span className="font-mono">5</span>
@@ -1085,7 +1085,7 @@ export function Example() {
       </React.Suspense>
     ),
     renderThumbnail: () => (
-      <div className="w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] font-mono text-[9px]">
+      <div className="w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] font-mono text-[10px]">
         <div className="flex justify-between border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-1 text-[var(--tone-ink-muted)]">
           <span>200 rows</span>
           <span className="text-[var(--tone-accent-ink)]">60fps</span>
@@ -1158,7 +1158,7 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="grid w-44 grid-cols-2 gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[9px]">
+      <div className="grid w-44 grid-cols-2 gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[10px]">
         <div>
           <div className="text-[var(--tone-ink-faint)]">Version</div>
           <div className="font-mono font-semibold text-[var(--tone-ink)]">2.0.4</div>
@@ -1789,7 +1789,7 @@ export function Example() {
     ),
     renderThumbnail: () => (
       <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2">
-        <div className="mb-1.5 flex items-center justify-between font-mono text-[9px] text-[var(--tone-ink-muted)]">
+        <div className="mb-1.5 flex items-center justify-between font-mono text-[10px] text-[var(--tone-ink-muted)]">
           <span>Activity</span>
           <span>84d</span>
         </div>
@@ -2221,7 +2221,7 @@ export function Example() {
     renderDemo: (locale) => <ChartCardDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left">
-        <div className="flex items-center justify-between text-[9px]">
+        <div className="flex items-center justify-between text-[10px]">
           <span className="font-semibold text-[var(--tone-ink)]">489k</span>
           <span className="font-mono text-[var(--tone-ink-faint)]">Chart | Table</span>
         </div>
@@ -2291,7 +2291,7 @@ export function Example() {
     renderDemo: (locale) => <ChartSyncProviderDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="grid w-44 grid-cols-2 gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2">
-        <div className="relative border-r border-dashed border-[var(--tone-accent)] pr-1">
+        <div className="relative border-r border-[var(--tone-border)] pr-1">
           <ToneSparkline data={[14, 22, 29, 25]} variant="area" width={66} height={28} />
         </div>
         <div className="relative">

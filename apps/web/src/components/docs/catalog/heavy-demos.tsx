@@ -260,7 +260,7 @@ export function StreamMarkdownHeavyDemo({ locale }: { locale: Locale }) {
 
   return (
     <div className="w-full max-w-lg overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
-      <div className="flex items-center justify-between border border-b border-[var(--tone-border)] border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-2">
+      <div className="flex items-center justify-between border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-2">
         <span className="flex items-center gap-2 font-mono text-[11px] text-[var(--tone-ink-muted)]">
           <span
             className={[
