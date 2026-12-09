@@ -157,7 +157,10 @@ function transitionModeCleanly(commit: () => void) {
     return;
   }
   const doc = document as Document & {
-    startViewTransition?: (cb: () => void) => { finished?: Promise<void> };
+    startViewTransition?: (cb: () => void) => {
+      ready?: Promise<void>;
+      finished?: Promise<void>;
+    };
   };
   const reduced =
     typeof window !== "undefined" &&
@@ -165,14 +168,32 @@ function transitionModeCleanly(commit: () => void) {
   if (!reduced && typeof doc.startViewTransition === "function") {
     const root = document.documentElement;
     root.classList.add("tone-theme-switching");
-    const vt = doc.startViewTransition(() => {
-      flushSync(commit);
-    });
-    const clear = () => root.classList.remove("tone-theme-switching");
-    if (vt?.finished && typeof vt.finished.finally === "function") {
-      void vt.finished.finally(clear);
-    } else {
-      window.requestAnimationFrame(() => window.requestAnimationFrame(clear));
+    let cleared = false;
+    const clear = () => {
+      if (cleared) return;
+      cleared = true;
+      root.classList.remove("tone-theme-switching");
+    };
+    const safetyTimer = window.setTimeout(clear, 260);
+    const clearAll = () => {
+      window.clearTimeout(safetyTimer);
+      clear();
+    };
+    try {
+      const vt = doc.startViewTransition(() => {
+        flushSync(commit);
+      });
+      // Once the new-state snapshot is captured (`ready`), re-enable element transitions immediately.
+      if (vt?.ready && typeof vt.ready.finally === "function") {
+        void vt.ready.finally(clearAll);
+      } else if (vt?.finished && typeof vt.finished.finally === "function") {
+        void vt.finished.finally(clearAll);
+      } else {
+        window.requestAnimationFrame(() => window.requestAnimationFrame(clearAll));
+      }
+    } catch {
+      commit();
+      window.requestAnimationFrame(() => window.requestAnimationFrame(clearAll));
     }
   } else {
     runWithoutColorTear(commit);
