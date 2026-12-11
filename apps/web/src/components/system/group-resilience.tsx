@@ -318,7 +318,7 @@ function AccessibilityTopic({ locale }: { locale: Locale }) {
                 <div className="min-w-0 space-y-1.5 sm:col-span-8">
                   <label
                     htmlFor="a11y-webhook-input"
-                    className="block text-[13.5px] font-medium text-[var(--tone-ink)]"
+                    className="block text-[14px] font-medium text-[var(--tone-ink)]"
                   >
                     {isZh ? "通知地址" : "Notification URL"}
                   </label>
@@ -440,7 +440,7 @@ function RtlI18nTopic({ locale }: { locale: Locale }) {
         badge: "متزامن",
         cardTitle: "تمت مراجعة تحديثات الرموز وأصبحت جاهزة للنشر",
         cardBody:
-          "راجع الفريق التباين واتجاه النص، وبقيت كل العناصر واضحة عند الترجمة إلى لغات أطول.",
+          "تم تحديث رموز الألوان والخطوط في حزمة الإصدار ٢.٤ بعد مراجعة التباين عبر منصات الويب وتطبيقات الجوال.",
         time: "قبل دقيقتين",
         verified: "تم التحقق من التباين",
         primaryBtn: "نشر كل التغييرات",
@@ -455,8 +455,7 @@ function RtlI18nTopic({ locale }: { locale: Locale }) {
         leaf: "رموز التصميم",
         badge: "نشط",
         cardTitle: "مراجعة تغييرات نظام التصميم",
-        cardBody:
-          "تنعكس المسافات والأسهم مع اتجاه اللغة تلقائياً، بينما تبقى علامة الصح والساعة كما هي.",
+        cardBody: "تم تحديث حزمة الرموز وإرسال إشعار المراجعة إلى جميع أعضاء الفريق قبل النشر.",
         time: "١٤:٣٠",
         verified: "تم التحقق",
         primaryBtn: "اعتماد التغييرات",
@@ -472,7 +471,7 @@ function RtlI18nTopic({ locale }: { locale: Locale }) {
         badge: "Abgestimmt",
         cardTitle: "Token-Änderungen sind geprüft und bereit für die Freigabe",
         cardBody:
-          "Lange deutsche und russische Übersetzungen dehnen Buttons und Karten oft um ein Drittel aus. Hier bleibt trotzdem alles lesbar.",
+          "Die aktualisierten Farb- und Abstands-Tokens für das Quartals-Release wurden geprüft und stehen ab sofort für alle Produktteams bereit.",
         time: "Vor 2 Min.",
         verified: "Kontrast bestätigt",
         primaryBtn: "Änderungen speichern",
@@ -487,7 +486,8 @@ function RtlI18nTopic({ locale }: { locale: Locale }) {
           leaf: "设计令牌同步",
           badge: "已通过",
           cardTitle: "设计令牌更新已审阅，可以发布了",
-          cardBody: "边距和起始描边会跟着语言方向自动镜像；返回箭头翻转，对勾和时钟保持不动。",
+          cardBody:
+            "本季度的色彩与间距令牌已完成对比度校验，确认后将同步推送到 Web 与移动端代码库。",
           time: "14:30",
           verified: "对比度达标",
           primaryBtn: "批准并发布",
@@ -501,7 +501,7 @@ function RtlI18nTopic({ locale }: { locale: Locale }) {
           badge: "Reviewed",
           cardTitle: "Token updates are reviewed and ready to ship",
           cardBody:
-            "Spacing and start-edge borders mirror with the reading direction; arrows flip while checkmarks and clocks stay put.",
+            "Color and spacing tokens for this release passed contrast checks and are ready to sync across Web and native repositories.",
           time: "14:30",
           verified: "Contrast checked",
           primaryBtn: "Approve & Publish",
@@ -540,12 +540,12 @@ function RtlI18nTopic({ locale }: { locale: Locale }) {
           <ToneSwitch
             checked={isRtl}
             onCheckedChange={setIsRtl}
-            label={isZh ? "阿拉伯语界面（从右到左）" : "Arabic layout (right to left)"}
+            label={isZh ? "阿拉伯语（RTL）" : "Arabic (RTL)"}
           />
           <ToneSwitch
             checked={stressLong}
             onCheckedChange={setStressLong}
-            label={isZh ? "换成更长的德文 / 俄文" : "Switch to longer German / Russian"}
+            label={isZh ? "长文本（德语）" : "Long copy (DE)"}
           />
         </div>
       </SystemControlBar>
@@ -611,7 +611,7 @@ function RtlI18nTopic({ locale }: { locale: Locale }) {
                   </p>
                 </div>
               </div>
-              <span className="tone-tabular inline-flex shrink-0 items-center gap-1 font-mono text-[13px] text-[var(--tone-ink-faint)]">
+              <span className="tone-tabular inline-flex shrink-0 items-center gap-1 text-[13.5px] text-[var(--tone-ink-faint)]">
                 <Clock size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 <span>{copy.time}</span>
               </span>
@@ -866,11 +866,13 @@ function PrintingOfflineTopic({ locale }: { locale: Locale }) {
 
           {/* Print Metadata Strip (Only in print mode) */}
           {isPrint && (
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#d4d4d8] pb-2 font-mono text-[13px] text-[#3f3f46]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#d4d4d8] pb-2 text-[13.5px] text-[#3f3f46]">
               <span>
                 {isZh ? "Tone UI 质量月报 · 2026 年 11 月" : "Tone UI Quality Report · Nov 2026"}
               </span>
-              <span>{isZh ? "第 1 页 / 共 1 页" : "Page 1 of 1"}</span>
+              <span className="tone-tabular font-mono text-[13px]">
+                {isZh ? "第 1 页 / 共 1 页" : "Page 1 of 1"}
+              </span>
             </div>
           )}
 
@@ -1066,16 +1068,12 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
     {
       token: "equal-weight-decline",
       value: "outline vs primary (same size)",
-      note: isZh
-        ? "拒绝与允许同级尺寸，杜绝暗黑模式诱导"
-        : "Same-size Decline beside Allow; zero dark patterns",
+      note: isZh ? "拒绝与允许等大，无诱导样式" : "Equal-weight Decline and Allow",
     },
     {
       token: "reversible-consent",
       value: "opt-in · instant revoke",
-      note: isZh
-        ? "每项数据与 AI 授权均标明状态且一键可撤"
-        : "Every telemetry & AI grant is instantly reversible",
+      note: isZh ? "数据与 AI 授权可随时撤销" : "Telemetry & AI grants revocable anytime",
     },
   ];
 
@@ -1094,7 +1092,7 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
             </ToneButton>
           )}
         </div>
-        <span className="text-[13px] text-[var(--tone-ink-faint)]">
+        <span className="tone-tabular text-[14px] text-[var(--tone-ink-faint)]">
           {[crashDiag, aiContext, webhookSync].filter(Boolean).length} / 3{" "}
           {isZh ? "项已开启" : "enabled"}
         </span>
@@ -1124,9 +1122,9 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
 
             {/* API Key Row */}
             <div className="space-y-1.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3">
-              <div className="flex items-center justify-between gap-2 text-[13px] text-[var(--tone-ink-muted)]">
+              <div className="flex items-center justify-between gap-2 text-[14px] text-[var(--tone-ink-muted)]">
                 <span>{isZh ? "正式环境密钥" : "Production key"}</span>
-                <span className="font-mono">{isZh ? "只读" : "read-only"}</span>
+                <span className="text-[13.5px]">{isZh ? "只读" : "Read-only"}</span>
               </div>
               <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                 <code className="min-w-0 flex-1 truncate font-mono text-[13.5px] text-[var(--tone-ink)]">
@@ -1186,7 +1184,7 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
             {/* Phone Row with Hold-to-Reveal */}
             <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3 py-2.5">
               <div className="min-w-0">
-                <div className="text-[13px] text-[var(--tone-ink-muted)]">
+                <div className="text-[14px] text-[var(--tone-ink-muted)]">
                   {isZh ? "找回手机号" : "Recovery phone"}
                 </div>
                 <div className="tone-tabular font-mono text-[13.5px] font-medium text-[var(--tone-ink)]">
@@ -1314,7 +1312,7 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
               >
                 <div className="min-w-0">
                   <div className="text-[14px] font-medium text-[var(--tone-ink)]">{item.title}</div>
-                  <div className="text-[13px] text-[var(--tone-ink-muted)]">
+                  <div className="text-[14px] text-[var(--tone-ink-muted)]">
                     {item.checked ? item.statusOn : item.statusOff}
                   </div>
                 </div>
@@ -1358,16 +1356,16 @@ const PLATFORM_SPECS: ReadonlyArray<PlatformSpec> = [
     tabEn: "Web · Tailwind",
     fileName: "shadcn CLI + tokens.css",
     rulesZh: [
-      "L0 base.json 注入 Radix Sand、三档 Density 与 Apple G² corner-shape。",
-      "L1–L4 按需源码安装进项目 src/components/ui/，零黑盒运行时锁定。",
-      "支持动态 /r/tone/theme.json?accent=<preset|#hex> 经 OKLCH 实时派生双模主题。",
-      "交互原语全部基于 @base-ui/react，提供完整键盘导航与 ARIA 语义。",
+      "base.json 注入 Sand 色阶、三档密度与 G² 圆角",
+      "L1–L4 按需源码安装进 src/components/ui/",
+      "theme.json?accent=<preset|#hex> 实时派生双模主题",
+      "基于 @base-ui/react，内置键盘导航与 ARIA 语义",
     ],
     rulesEn: [
-      "L0 base.json installs Radix Sand tokens, 3-tier density, and Apple G² corner-shape.",
-      "L1–L4 primitives copy clean source into src/components/ui/ with zero black-box lock-in.",
-      "Dynamic /r/tone/theme.json?accent=<preset|#hex> derives AA-verified light/dark pairs via OKLCH.",
-      "Built on @base-ui/react for keyboard navigation, focus management, and ARIA semantics.",
+      "base.json installs Sand tokens, 3-tier density & G² radii",
+      "L1–L4 copy clean source directly into src/components/ui/",
+      "theme.json?accent=<preset|#hex> derives AA light/dark pairs",
+      "Built on @base-ui/react with keyboard & ARIA semantics",
     ],
     endpoints: [
       { label: "/r/tone/registry.json", href: "/r/tone/registry.json" },
@@ -1392,16 +1390,16 @@ pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/button.json`,
     tabEn: "iOS 26 · SwiftUI",
     fileName: "ToneTokens.swift",
     rulesZh: [
-      "使用 UIColor / NSColor 动态 trait 适配明暗双模 sRGB 令牌，无需手写双分支。",
-      "矩形容器统一 .clipShape(.rect(cornerRadius: ToneTokens.Radius.lg, style: .continuous))。",
-      "浮层控件桥接 iOS 26 原生 .glassEffect()，内容卡片坚守不透明中性面。",
-      "微声事件 1:1 映射到 UISelectionFeedbackGenerator / UIImpactFeedbackGenerator。",
+      "UIColor / NSColor 动态 trait 自动切换明暗 sRGB",
+      "容器圆角统一 .continuous 超椭圆曲率",
+      "浮层控件桥接 .glassEffect()，内容卡保持实色",
+      "微声反馈 1:1 映射 UIFeedbackGenerator",
     ],
     rulesEn: [
-      "Adaptive UIColor/NSColor traits switch Light & Dark sRGB tokens automatically.",
-      "Rectangular surfaces use .clipShape(.rect(cornerRadius: ToneTokens.Radius.lg, style: .continuous)).",
-      "Floating controls bridge native iOS 26 .glassEffect() while content cards stay opaque.",
-      "Micro-acoustic cues map 1:1 to UISelectionFeedbackGenerator and UIImpactFeedbackGenerator.",
+      "Dynamic UIColor/NSColor traits switch light/dark sRGB",
+      "Surfaces use .continuous corner style",
+      "Floating chrome bridges .glassEffect(); cards stay opaque",
+      "Acoustic cues map 1:1 to UIFeedbackGenerator",
     ],
     endpoints: [
       {
@@ -1428,16 +1426,16 @@ VStack(alignment: .leading, spacing: ToneTokens.Spacing.space3) {
     tabEn: "Android · Compose",
     fileName: "ToneTheme.kt",
     rulesZh: [
-      "导出完整 Material 3 lightColorScheme / darkColorScheme 与 CompositionLocal 语义令牌。",
-      "圆角阶梯通过 ToneTokens.Radius.concentricRadius(outer, padding) 保证同心几何。",
-      "API 31+ 使用 RenderEffect 浮层模糊，低版本自动静默退回高对比实色表面。",
-      "交互触觉桥接 LocalHapticFeedback 与 Android 语义 HapticFeedbackType。",
+      "导出 Material 3 light/dark ColorScheme 与语义令牌",
+      "ToneTokens.Radius.concentricRadius() 维持同心圆角",
+      "API 31+ 启用 RenderEffect 浮层模糊，低版本退回实色",
+      "触觉反馈桥接 Compose HapticFeedbackType",
     ],
     rulesEn: [
-      "Exports complete Material 3 lightColorScheme / darkColorScheme plus ToneTokens locals.",
-      "ToneTokens.Radius.concentricRadius(outer, padding) preserves concentric geometry in Compose.",
-      "Applies RenderEffect blur on API 31+ and falls back to crisp opaque surfaces on older SDKs.",
-      "Maps Tone tactile cues directly to Compose HapticFeedbackType.",
+      "Exports M3 light/dark ColorScheme & ToneTokens locals",
+      "concentricRadius() preserves nested corner geometry",
+      "RenderEffect blur on API 31+; solid fallback below",
+      "Tactile cues map directly to Compose HapticFeedbackType",
     ],
     endpoints: [
       {
@@ -1464,16 +1462,16 @@ fun ToneActionCard(onSave: () -> Unit) {
     tabEn: "WeChat Mini Program",
     fileName: "tone.wxss",
     rulesZh: [
-      "在 page 根节点注入全量 --tone-* 变量，自动响应 @media (prefers-color-scheme: dark)。",
-      "附带 .tone-dark 手动类名覆盖，方便小程序内独立切换深色外观。",
-      "内置 .tone-card / .tone-stage / .tone-optical-grid 与底部安全区适配变量。",
-      "在 app.wxss 首行 @import 即可全量生效，零额外构建插件依赖。",
+      "page 节点注入 --tone-*，自动响应深色媒体查询",
+      "内置 .tone-dark 类名支持页面内手动切深色",
+      "提供 .tone-card、.tone-optical-grid 与安全区变量",
+      "app.wxss 首行 @import 即可生效，无需构建插件",
     ],
     rulesEn: [
-      "Declares all --tone-* variables on page with native @media (prefers-color-scheme: dark) support.",
-      "Ships a .tone-dark class override for manual in-app appearance toggles.",
-      "Includes .tone-card, .tone-stage, .tone-optical-grid, and bottom safe-area variables.",
-      "Single-line @import in app.wxss with zero custom build plugins required.",
+      "Declares --tone-* on page with dark-mode media support",
+      "Includes .tone-dark override for manual theme toggles",
+      "Ships .tone-card, .tone-optical-grid & safe-area tokens",
+      "Single @import in app.wxss with zero build plugins",
     ],
     endpoints: [{ label: "/r/tone/native/tone.wxss", href: "/r/tone/native/tone.wxss" }],
     snippet: `/* app.wxss */
@@ -1493,16 +1491,16 @@ fun ToneActionCard(onSave: () -> Unit) {
     tabEn: "DTCG · Figma + MCP",
     fileName: "tokens.json · figma-variables.json · /mcp",
     rulesZh: [
-      "tokens.json 严格遵循 W3C DTCG 2025.10（$type / $value / densityModes），可直接驱动 Style Dictionary。",
-      "figma-variables.json 含 Light/Dark 双 Mode 与 WEB codeSyntax，直接导入 Figma Variables。",
-      "/r/tone/llms.txt 为 AI Agent 提供极简组件与规则目录，比整篇文档省 ~80% 上下文。",
-      "Remote MCP (/mcp) 暴露 search_components、get_design_tokens 与 RFC 2119 audit_ui_compliance 门禁。",
+      "tokens.json 遵循 W3C DTCG 2025.10，支持 Style Dictionary",
+      "figma-variables.json 含双 Mode 与 WEB codeSyntax",
+      "/r/tone/llms.txt 为 AI Agent 提供低占用索引",
+      "/mcp 暴露组件检索、令牌读取与合规审计工具",
     ],
     rulesEn: [
-      "tokens.json conforms to W3C DTCG 2025.10 ($type / $value / densityModes) for Style Dictionary pipelines.",
-      "figma-variables.json ships Light/Dark modes and WEB codeSyntax for direct Figma Variables import.",
-      "/r/tone/llms.txt gives coding agents a compact manifest saving ~80% context tokens.",
-      "Remote MCP (/mcp) exposes search_components, get_design_tokens, and RFC 2119 audit_ui_compliance.",
+      "tokens.json follows W3C DTCG 2025.10 for Style Dictionary",
+      "figma-variables.json ships Light/Dark modes & codeSyntax",
+      "/r/tone/llms.txt delivers a compact index for AI agents",
+      "/mcp exposes component search, tokens & compliance audit",
     ],
     endpoints: [
       { label: "/packs/tone/tokens.json", href: "/packs/tone/tokens.json" },
@@ -1636,7 +1634,7 @@ function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
             <div className="flex min-w-0 flex-col justify-between gap-4 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] lg:col-span-5">
               <div className="space-y-2.5">
                 <div className="text-[14px] font-semibold text-[var(--tone-ink)]">
-                  {isZh ? "接入时要注意的地方" : "Things to get right"}
+                  {isZh ? "平台适配要点" : "Platform notes"}
                 </div>
                 <ul className="space-y-2 text-[14px] leading-relaxed text-[var(--tone-ink-secondary)]">
                   {(isZh ? current.rulesZh : current.rulesEn).map((rule) => (
@@ -1652,8 +1650,8 @@ function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
               </div>
 
               <div className="space-y-2 border-t border-[var(--tone-border-subtle)] pt-3">
-                <div className="text-[13px] font-medium text-[var(--tone-ink-muted)]">
-                  {isZh ? "当前平台直链端点" : "Direct Platform Endpoints"}
+                <div className="text-[14px] font-medium text-[var(--tone-ink-muted)]">
+                  {isZh ? "直接下载" : "Endpoints"}
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {current.endpoints.map((ep) => (
@@ -1723,8 +1721,8 @@ function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
 
           {/* All Canonical Delivery Endpoints Quick Strip */}
           <div className="flex flex-wrap items-center gap-2 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] px-3.5 py-3">
-            <span className="me-1 text-[13px] font-medium text-[var(--tone-ink-muted)]">
-              {isZh ? "全部下载地址：" : "All downloads:"}
+            <span className="me-1 text-[14px] font-medium text-[var(--tone-ink-muted)]">
+              {isZh ? "全部文件" : "All files"}
             </span>
             {ALL_DELIVERY_ENDPOINTS.map((ep) => (
               <a

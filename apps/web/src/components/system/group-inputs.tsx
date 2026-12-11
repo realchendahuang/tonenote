@@ -866,7 +866,7 @@ function FocusPointerTopic({ locale }: { locale: Locale }) {
                   <button
                     type="button"
                     onClick={() => setSelectedIds([])}
-                    className="tone-focus cursor-pointer text-[13px] font-medium text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                    className="tone-focus cursor-pointer text-[14px] font-medium text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
                   >
                     {isZh ? "清空" : "Clear"}
                   </button>
@@ -874,7 +874,7 @@ function FocusPointerTopic({ locale }: { locale: Locale }) {
                   <button
                     type="button"
                     onClick={() => setSelectedIds(SELECTABLE_DOCS.map((d) => d.id))}
-                    className="tone-focus cursor-pointer text-[13px] font-medium text-[var(--tone-accent-ink)] hover:underline"
+                    className="tone-focus cursor-pointer text-[14px] font-medium text-[var(--tone-accent-ink)] hover:underline"
                   >
                     {isZh ? "全选" : "Select all"}
                   </button>
@@ -944,7 +944,7 @@ function FocusPointerTopic({ locale }: { locale: Locale }) {
                       />
                       <span className="truncate">{isZh ? "上下文菜单" : "Context menu"}</span>
                     </div>
-                    <div className="truncate font-mono text-[13px] text-[var(--tone-ink-muted)]">
+                    <div className="truncate text-[14px] text-[var(--tone-ink-muted)]">
                       {contextLog}
                     </div>
                   </div>
@@ -1006,7 +1006,7 @@ function FocusPointerTopic({ locale }: { locale: Locale }) {
                     <code className="block font-mono text-[13px] font-semibold text-[var(--tone-ink)]">
                       {c.name}
                     </code>
-                    <span className="block truncate text-[13px] text-[var(--tone-ink-muted)]">
+                    <span className="block truncate text-[14px] text-[var(--tone-ink-muted)]">
                       {isZh ? c.zh : c.en}
                     </span>
                   </div>
@@ -1154,28 +1154,28 @@ function KeyboardsTopic({ locale }: { locale: Locale }) {
     {
       id: "cmdk",
       keys: ["⌘", "K"],
-      zh: "呼出全局命令面板",
-      en: "Toggle command palette",
+      zh: "命令面板",
+      en: "Command palette",
     },
     {
       id: "slash",
       keys: ["/"],
-      zh: "快速聚焦搜索框",
-      en: "Focus search field",
+      zh: "聚焦搜索",
+      en: "Focus search",
     },
     {
       id: "esc",
       keys: ["Esc"],
-      zh: "逐层收起当前浮层",
-      en: "Dismiss topmost layer",
+      zh: "关闭浮层",
+      en: "Dismiss layer",
     },
-    { id: "up", keys: ["↑"], zh: "光标上移", en: "Move cursor up" },
-    { id: "down", keys: ["↓"], zh: "光标下移", en: "Move cursor down" },
+    { id: "up", keys: ["↑"], zh: "光标上移", en: "Move up" },
+    { id: "down", keys: ["↓"], zh: "光标下移", en: "Move down" },
     {
       id: "enter",
       keys: ["↵"],
-      zh: "确认执行高亮项",
-      en: "Execute highlighted item",
+      zh: "执行选中",
+      en: "Run selected",
     },
   ];
 
@@ -1193,9 +1193,7 @@ function KeyboardsTopic({ locale }: { locale: Locale }) {
     {
       token: "⌘K / / / Esc / ↑↓",
       value: "Global Conventions",
-      note: isZh
-        ? "全站一致快捷键习惯，Esc 严格逐层收起"
-        : "Consistent shortcuts with layered Esc dismiss",
+      note: isZh ? "统一快捷键与 Esc 逐层收起" : "Consistent shortcuts & layered Esc",
     },
     {
       token: "Focus Trap + Return",
@@ -1253,7 +1251,7 @@ function KeyboardsTopic({ locale }: { locale: Locale }) {
 
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[13.5px] shadow-[var(--tone-shadow-xs)]">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="tone-tabular text-[13px] text-[var(--tone-ink-secondary)]">
+              <span className="tone-tabular text-[14px] text-[var(--tone-ink-secondary)]">
                 {isZh ? `已拦截 ${blockedEnters}` : `Blocked ${blockedEnters}`}
               </span>
               {submittedHistory.length > 0 ? (
@@ -1300,7 +1298,7 @@ function KeyboardsTopic({ locale }: { locale: Locale }) {
                       </ToneKbd>
                     ))}
                   </div>
-                  <span className="truncate text-[13px] text-[var(--tone-ink-secondary)]">
+                  <span className="truncate text-[14px] text-[var(--tone-ink-secondary)]">
                     {isZh ? sc.zh : sc.en}
                   </span>
                 </button>
@@ -1446,7 +1444,7 @@ function TouchGesturesTopic({ locale }: { locale: Locale }) {
           label={isZh ? "触控热区" : "Touch bounds"}
         />
         {lastTapped ? (
-          <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
+          <span className="tone-tabular text-[14px] text-[var(--tone-ink-muted)]">
             {lastTapped}
           </span>
         ) : null}
@@ -1499,7 +1497,7 @@ function TouchGesturesTopic({ locale }: { locale: Locale }) {
                     setSlideConfirmed(false);
                     setSlideKey((k) => k + 1);
                   }}
-                  className="tone-focus inline-flex cursor-pointer items-center gap-1 font-mono text-[13px] text-[var(--tone-accent-ink)] hover:underline"
+                  className="tone-focus inline-flex cursor-pointer items-center gap-1 text-[14px] font-medium text-[var(--tone-accent-ink)] hover:underline"
                 >
                   <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   <span>{isZh ? "重置" : "Reset"}</span>
@@ -1622,14 +1620,12 @@ function MotionTopic({ locale }: { locale: Locale }) {
     {
       token: "TONE_SPRING_TACTILE",
       value: "k=500 · c=30 · m=0.8",
-      note: isZh
-        ? "开关拨杆、滑块、微交互 2.8% 回弹"
-        : "Switches & sliders with subtle 2.8% detent",
+      note: isZh ? "开关与滑块 2.8% 轻回弹" : "Switches & sliders with 2.8% detent",
     },
     {
       token: "TONE_SPRING_FLUID",
       value: "k=420 · c=34 · m=0.85",
-      note: isZh ? "折叠面板、卡片展开流畅过渡" : "Collapsible panels & layout transitions",
+      note: isZh ? "折叠面板与卡片流畅展开" : "Collapsible panels & layout transitions",
     },
     {
       token: "TONE_SPRING_GENTLE",
@@ -1639,14 +1635,12 @@ function MotionTopic({ locale }: { locale: Locale }) {
     {
       token: "Enter / Exit Timing",
       value: "160ms / 110ms (≤250ms)",
-      note: isZh ? "进慢出快，常规交互严格 ≤250ms" : "Exit faster than enter; standard UI ≤250ms",
+      note: isZh ? "进慢出快，常规交互 ≤250ms" : "Exit faster than enter; UI ≤250ms",
     },
     {
       token: "Command Cursor",
       value: "0ms (zero transition)",
-      note: isZh
-        ? "⌘K 游标与高频筛选明确禁止动画"
-        : "Explicitly 0ms for ⌘K cursors & table filters",
+      note: isZh ? "⌘K 游标与高频筛选 0ms" : "0ms for ⌘K cursors & filters",
     },
   ];
 
@@ -1658,7 +1652,7 @@ function MotionTopic({ locale }: { locale: Locale }) {
           onCheckedChange={setReducedMotion}
           label={isZh ? "减弱动效" : "Reduced motion"}
         />
-        <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
+        <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-muted)]">
           {reducedMotion ? "120ms · 0px" : "160ms / 110ms"}
         </span>
       </SystemControlBar>
@@ -2077,7 +2071,7 @@ function SoundHapticsTopic({ locale }: { locale: Locale }) {
             label={isZh ? "控件音效" : "Control sounds"}
           />
         </div>
-        <span className="text-[13px] text-[var(--tone-ink-muted)]">
+        <span className="text-[14px] text-[var(--tone-ink-muted)]">
           {lastCueNote ?? (soundEnabled ? (isZh ? "已开启" : "On") : isZh ? "静音" : "Muted")}
         </span>
       </SystemControlBar>
@@ -2243,7 +2237,7 @@ function SoundHapticsTopic({ locale }: { locale: Locale }) {
                       }
                     />
                   </div>
-                  <div className="tone-tabular truncate text-[13px] text-[var(--tone-ink-faint)]">
+                  <div className="tone-tabular truncate font-mono text-[13px] text-[var(--tone-ink-faint)]">
                     {pad.wave}
                   </div>
                 </button>
@@ -2452,21 +2446,17 @@ function TransitionsTopic({ locale }: { locale: Locale }) {
     {
       token: "--tone-page-travel",
       value: "14px",
-      note: isZh
-        ? "仅下钻/返回使用的微位移，拒绝整屏甩动"
-        : "Subtle directional travel for push/pop only",
+      note: isZh ? "仅下钻/返回使用 14px 微位移" : "14px travel for push/pop only",
     },
     {
       token: ".tone-vt-persist-header",
       value: "view-transition-name: tone-header",
-      note: isZh ? "锚定顶栏不参与重绘与闪烁" : "Keeps top bar anchored with zero redraw",
+      note: isZh ? "锚定顶栏不重绘" : "Keeps top bar anchored",
     },
     {
       token: "data-tone-nav-dir",
       value: "sibling | forward | back | none",
-      note: isZh
-        ? "驱动原生 View Transitions 的空间方向"
-        : "Drives spatial direction for View Transitions",
+      note: isZh ? "驱动页面转场空间方向" : "Drives View Transitions direction",
     },
     {
       token: "TonePageTransition",
@@ -2528,7 +2518,7 @@ function TransitionsTopic({ locale }: { locale: Locale }) {
               })}
             </div>
             <ToneBadge variant="outline" tone="neutral">
-              {isZh ? "顶栏锚定 · 0 重绘" : "Header anchored · 0 redraw"}
+              {isZh ? "顶栏固定" : "Header anchored"}
             </ToneBadge>
           </div>
 
@@ -2596,11 +2586,11 @@ function TransitionsTopic({ locale }: { locale: Locale }) {
                       <ToneButton size="xs" variant="outline" onClick={toggleFilter}>
                         {filterOnlyPublished
                           ? isZh
-                            ? "显示全部 (0ms)"
-                            : "Show all (0ms)"
+                            ? "显示全部"
+                            : "Show all"
                           : isZh
-                            ? "仅看已发布 (0ms)"
-                            : "Published only (0ms)"}
+                            ? "仅看已发布"
+                            : "Published only"}
                       </ToneButton>
                     </div>
                     <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
@@ -2619,7 +2609,7 @@ function TransitionsTopic({ locale }: { locale: Locale }) {
                               {item.owner} · {item.updated}
                             </div>
                           </div>
-                          <span className="inline-flex items-center gap-1.5 text-[13px] text-[var(--tone-ink-muted)]">
+                          <span className="inline-flex items-center gap-1.5 text-[14px] text-[var(--tone-ink-muted)]">
                             <span>{isZh ? item.statusZh : item.statusEn}</span>
                             <ArrowRight
                               size={13}
@@ -2661,7 +2651,7 @@ function TransitionsTopic({ locale }: { locale: Locale }) {
         <div className="tone-scrollbar overflow-x-auto rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg)]">
           <table className="w-full min-w-[680px] border-collapse text-left text-[13.5px]">
             <thead>
-              <tr className="border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[13px] text-[var(--tone-ink-muted)]">
+              <tr className="border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[14px] text-[var(--tone-ink-muted)]">
                 <th className="px-3 py-2.5 font-medium">{isZh ? "关系" : "Relation"}</th>
                 <th className="px-3 py-2.5 font-medium">{isZh ? "预算" : "Budget"}</th>
                 <th className="px-3 py-2.5 font-medium">Web</th>
@@ -2673,14 +2663,14 @@ function TransitionsTopic({ locale }: { locale: Locale }) {
             <tbody className="divide-y divide-[var(--tone-border-subtle)] font-mono text-[13px]">
               {TRANSITION_TOPOLOGY.map((row) => (
                 <tr key={row.kind} className="hover:bg-[var(--tone-bg-hover)]">
-                  <td className="px-3 py-2.5 font-sans font-semibold text-[var(--tone-ink)]">
+                  <td className="px-3 py-2.5 font-sans text-[14px] font-semibold text-[var(--tone-ink)]">
                     {isZh ? row.nameZh : row.nameEn}
                   </td>
                   <td className="px-3 py-2.5 text-[var(--tone-accent-ink)]">{row.budget}</td>
                   <td className="px-3 py-2.5 text-[var(--tone-ink-secondary)]">{row.web}</td>
                   <td className="px-3 py-2.5 text-[var(--tone-ink-secondary)]">{row.ios}</td>
                   <td className="px-3 py-2.5 text-[var(--tone-ink-secondary)]">{row.android}</td>
-                  <td className="px-3 py-2.5 text-[var(--tone-ink-muted)]">
+                  <td className="px-3 py-2.5 font-sans text-[13.5px] text-[var(--tone-ink-muted)]">
                     {isZh ? row.miniZh : row.miniEn}
                   </td>
                 </tr>
