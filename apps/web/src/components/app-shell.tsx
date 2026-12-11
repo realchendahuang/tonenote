@@ -229,7 +229,7 @@ function HeaderLangSwitch() {
               onClick={() => {
                 if (!active) setLocale(item.id);
               }}
-              className={`tone-focus tone-pressable inline-flex h-[26px] cursor-pointer items-center rounded-[calc(var(--tone-radius-md)-2px)] px-2.5 text-[length:var(--tone-text-sm)] leading-none whitespace-nowrap ${
+              className={`tone-focus tone-pressable inline-flex h-[26px] cursor-pointer items-center rounded-[calc(var(--tone-radius-md)-2px)] px-2.5 text-[length:var(--tone-text-caption)] leading-none whitespace-nowrap ${
                 active
                   ? "bg-[var(--tone-bg-stage)] font-medium text-[var(--tone-ink)]"
                   : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -246,7 +246,7 @@ function HeaderLangSwitch() {
         type="button"
         onClick={() => setLocale(isZh ? "en" : "zh")}
         aria-label={isZh ? "Switch to English" : "切换到简体中文"}
-        className="tone-touch-target tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)] sm:hidden"
+        className="tone-touch-target tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)] sm:hidden"
       >
         <span lang={isZh ? "en" : "zh-CN"}>{isZh ? "EN" : "中"}</span>
       </button>
@@ -282,7 +282,7 @@ function MobileMenu() {
   const rowCls =
     "tone-focus flex h-11 items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-base)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]";
   const groupCls =
-    "px-3 pb-2 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]";
+    "px-3 pb-2 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)]";
 
   return (
     <>
@@ -362,7 +362,7 @@ function MobileMenu() {
             >
               {/* Language Switcher for Mobile */}
               <div className="flex items-center justify-between gap-3 px-3">
-                <span className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
+                <span className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)]">
                   {isZh ? "语言" : "Language"}
                 </span>
                 <div
@@ -386,7 +386,7 @@ function MobileMenu() {
                           setLocale(item.id);
                           setOpen(false);
                         }}
-                        className={`tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--tone-radius-md)-2px)] px-3 text-[length:var(--tone-text-sm)] ${
+                        className={`tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--tone-radius-md)-2px)] px-3 text-[length:var(--tone-text-caption)] ${
                           active
                             ? "bg-[var(--tone-bg-stage)] font-medium text-[var(--tone-ink)]"
                             : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -484,7 +484,7 @@ function FooterLangSwitch() {
             type="button"
             aria-current={active ? "true" : undefined}
             onClick={() => setLocale(item.id)}
-            className={`tone-touch-target tone-focus tone-pressable flex h-7 cursor-pointer items-center rounded-[calc(var(--tone-radius-md)-2px)] px-2.5 text-[length:var(--tone-text-sm)] ${
+            className={`tone-touch-target tone-focus tone-pressable flex h-7 cursor-pointer items-center rounded-[calc(var(--tone-radius-md)-2px)] px-2.5 text-[length:var(--tone-text-caption)] ${
               active
                 ? "bg-[var(--tone-bg-stage)] font-medium text-[var(--tone-ink)]"
                 : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -697,7 +697,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               to={getLocalizedAiRoute(locale)}
               aria-current={isAiPage ? "page" : undefined}
               data-for-ai-trigger=""
-              className={`tone-focus tone-pressable hidden h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-3.5 text-[13.5px] font-medium whitespace-nowrap md:inline-flex ${
+              className={`tone-focus tone-pressable hidden h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-3.5 text-[14px] font-medium whitespace-nowrap md:inline-flex ${
                 isAiPage
                   ? "bg-[var(--tone-accent)] text-[var(--tone-ink-on-accent)] hover:bg-[var(--tone-accent-solid-hover)]"
                   : "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)]"
@@ -795,7 +795,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Bottom Bar */}
         <div className="border-t border-[var(--tone-rail)]">
           <div
-            className={`${column} flex flex-wrap items-center justify-between gap-3 px-6 py-5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)] sm:px-10`}
+            className={`${column} flex flex-wrap items-center justify-between gap-3 px-6 py-5 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-faint)] sm:px-10`}
           >
             <FrameRivets at={["tl", "tr"]} />
             <p>

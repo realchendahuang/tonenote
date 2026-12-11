@@ -436,9 +436,7 @@ function TokensTopic({ locale }: { locale: Locale }) {
     {
       token: "--accent (shadcn bridge)",
       value: "var(--tone-secondary)",
-      note: isZh
-        ? "映射到中性悬浮底，严禁混同品牌强调色"
-        : "Maps to neutral hover, never brand accent",
+      note: isZh ? "映射到中性悬浮底" : "Maps to neutral hover, never accent",
       swatch: "var(--tone-secondary)",
     },
   ];
@@ -457,7 +455,7 @@ function TokensTopic({ locale }: { locale: Locale }) {
                   onClick={() => handleSelectFamily(family.id)}
                   title={`${family.repo} · ${isZh ? family.taglineZh : family.taglineEn}`}
                   className={[
-                    "tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-2.5 text-[13px] font-medium transition-colors",
+                    "tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-2.5 text-[13.5px] font-medium transition-colors",
                     selected
                       ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] ring-1 ring-[var(--tone-border-strong)]"
                       : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -995,7 +993,7 @@ function ColorTopic({ locale }: { locale: Locale }) {
             {/* Sidebar (90% neutral ground + 1% selected state) */}
             <aside className="flex flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-sidebar)] p-3 md:col-span-4">
               <div className="space-y-1">
-                <div className="px-2 pb-1 text-[13px] font-medium text-[var(--tone-ink-faint)]">
+                <div className="px-2 pb-1 text-[14px] font-medium text-[var(--tone-ink-faint)]">
                   {isZh ? "侧栏" : "Sidebar"}
                 </div>
                 {(
@@ -1242,7 +1240,7 @@ function ColorTopic({ locale }: { locale: Locale }) {
                           : "border-[var(--tone-border-subtle)] bg-[var(--tone-bg)] hover:border-[var(--tone-border-hover)]",
                       ].join(" ")}
                     >
-                      <div className="truncate text-[13px] font-medium text-[var(--tone-ink)]">
+                      <div className="truncate text-[13.5px] font-medium text-[var(--tone-ink)]">
                         {copied ? (isZh ? "已复制" : "Copied") : isZh ? layer.roleZh : layer.roleEn}
                       </div>
                       <div className="tone-tabular truncate font-mono text-[13px] text-[var(--tone-ink-faint)]">
@@ -1465,7 +1463,7 @@ function DualPolarityPane({
 
         {/* Synced Compact Table Showing Elevated / Surface Layers */}
         <div className="overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg)]">
-          <div className="grid grid-cols-12 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-2.5 py-2 font-mono text-[13px] text-[var(--tone-ink-faint)]">
+          <div className="grid grid-cols-12 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-2.5 py-2 text-[13.5px] font-medium text-[var(--tone-ink-faint)]">
             <span className="col-span-5">{isZh ? "表面层级" : "Surface"}</span>
             <span className="col-span-4">{isZh ? "色值" : "HEX"}</span>
             <span className="col-span-3 text-right">{isZh ? "状态" : "State"}</span>
@@ -1652,7 +1650,7 @@ function DarkModeTopic({ locale }: { locale: Locale }) {
           </div>
 
           {/* Calibration Comparison Strip */}
-          <div className="grid grid-cols-2 gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-3.5 text-[13px] sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-3.5 sm:grid-cols-4">
             {[
               { labelZh: "画布基底", labelEn: "Canvas", pair: "#FDFDFC ↔ #111110" },
               { labelZh: "卡片表面", labelEn: "Surface", pair: "#FFFFFF ↔ #151514" },
@@ -1660,7 +1658,7 @@ function DarkModeTopic({ locale }: { locale: Locale }) {
               { labelZh: "边缘高光", labelEn: "Edge Cue", pair: "Shadow ↔ 1px Rim" },
             ].map((item) => (
               <div key={item.labelEn} className="min-w-0 space-y-0.5">
-                <div className="text-[13px] text-[var(--tone-ink-muted)]">
+                <div className="text-[14px] text-[var(--tone-ink-muted)]">
                   {isZh ? item.labelZh : item.labelEn}
                 </div>
                 <div className="tone-tabular truncate font-mono text-[13px] font-medium text-[var(--tone-ink)]">
@@ -1764,26 +1762,22 @@ function TypographyTopic({ locale }: { locale: Locale }) {
     {
       token: "--tone-text-xs",
       value: `${Math.max(basePx - 3, 12)}px (floor 12px)`,
-      note: isZh
-        ? "绝对地板，仅限徽章、kbd 与图表刻度"
-        : "Hard floor — badges, kbd & axis ticks only",
+      note: isZh ? "绝对地板，仅限徽章、kbd 与刻度" : "Hard floor: badges, kbd & ticks",
     },
     {
       token: "--tone-font-sans",
       value: "Tone CJK Sans (95.5%) + Geist",
-      note: isZh
-        ? "中英光学对齐，中文配 Tone CJK Punct"
-        : "95.5% metric-calibrated CJK sans + Geist",
+      note: isZh ? "中英光学对齐与标点校准" : "Calibrated CJK sans + Geist",
     },
     {
       token: "--tone-font-mono",
       value: "Geist Mono (ss09)",
-      note: isZh ? "斜杠零 + 2ch 中英等宽对齐" : "Slashed zero + 2ch bilingual alignment",
+      note: isZh ? "斜杠零 + 2ch 等宽对齐" : "Slashed zero + 2ch alignment",
     },
     {
       token: ".tone-tabular",
       value: "tabular-nums lining-nums",
-      note: isZh ? "表格、KPI、时间与货币强制等宽" : "Mandatory for tables, KPIs & timestamps",
+      note: isZh ? "表格、KPI 与时间等宽数字" : "Tabular numerals for metrics & tables",
     },
   ];
 
@@ -1939,7 +1933,7 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                   <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
                     {isZh ? "金额对齐" : "Number alignment"}
                   </span>
-                  <span className="font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                  <span className="text-[14px] text-[var(--tone-ink-muted)]">
                     {tabularOn ? (isZh ? "已等宽对齐" : "Aligned") : isZh ? "未对齐" : "Misaligned"}
                   </span>
                 </div>
@@ -1977,7 +1971,7 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                             fontVariantNumeric: tabularOn ? "tabular-nums" : "proportional-nums",
                           }}
                           className={[
-                            "w-16 text-right text-[13px] font-medium",
+                            "w-16 text-right font-mono text-[length:var(--tone-text-sm)] font-medium",
                             row.val < 0
                               ? "text-[var(--tone-danger-ink)]"
                               : "text-[var(--tone-success-ink)]",
@@ -2023,9 +2017,9 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                   },
                 ].map((w) => (
                   <div key={w.weight} className="space-y-1 px-4 py-3">
-                    <div className="flex items-center justify-between gap-2 font-mono text-[13px] text-[var(--tone-ink-faint)]">
-                      <span>{w.name}</span>
-                      <span>{isZh ? w.roleZh : w.roleEn}</span>
+                    <div className="flex items-center justify-between gap-2 text-[var(--tone-ink-faint)]">
+                      <span className="font-mono text-[13px]">{w.name}</span>
+                      <span className="text-[14px]">{isZh ? w.roleZh : w.roleEn}</span>
                     </div>
                     <div
                       style={{
@@ -2137,7 +2131,7 @@ const SPACING_RULER = [
 
 function SpacingGuideBadge({ px, label }: { px: number; label?: string }) {
   return (
-    <span className="tone-tabular inline-flex items-center gap-1 rounded-[4px] border border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] px-1.5 py-0.5 font-mono text-[12px] font-semibold text-[var(--tone-accent-ink)]">
+    <span className="tone-tabular inline-flex items-center gap-1 rounded-[4px] border border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] px-1.5 py-0.5 font-mono text-[13px] font-semibold text-[var(--tone-accent-ink)]">
       <span>{px}px</span>
       {label ? <span className="opacity-75">{label}</span> : null}
     </span>

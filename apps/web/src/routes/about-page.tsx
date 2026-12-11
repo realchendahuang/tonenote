@@ -64,7 +64,7 @@ export function AboutPage() {
       href: "/packs/tone/SKILL.md",
     },
     {
-      label: "Compact AI Guide",
+      label: "LLM Index",
       path: "/r/tone/llms.txt",
       href: "/r/tone/llms.txt",
     },

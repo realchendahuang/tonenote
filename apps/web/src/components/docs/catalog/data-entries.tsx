@@ -133,7 +133,7 @@ function RollingNumberDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[13px] font-medium text-[var(--tone-ink-muted)]">
+        <span className="text-[14px] font-medium text-[var(--tone-ink-muted)]">
           {isZh ? "月度经常性收入 (MRR)" : "Monthly Recurring Revenue"}
         </span>
         <ToneBadge tone={delta >= 0 ? "success" : "danger"} dot>
@@ -205,7 +205,7 @@ function BarChartDemo({ locale }: { locale: Locale }) {
                 key={dir}
                 type="button"
                 onClick={() => setOrientation(dir)}
-                className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[13px] transition-colors ${
+                className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[14px] transition-colors ${
                   active
                     ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                     : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -250,7 +250,7 @@ function LineAreaChartDemo({ locale }: { locale: Locale }) {
           <button
             type="button"
             onClick={() => setSmooth(true)}
-            className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[13px] transition-colors ${
+            className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[14px] transition-colors ${
               smooth
                 ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                 : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -261,7 +261,7 @@ function LineAreaChartDemo({ locale }: { locale: Locale }) {
           <button
             type="button"
             onClick={() => setSmooth(false)}
-            className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[13px] transition-colors ${
+            className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[14px] transition-colors ${
               !smooth
                 ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                 : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -309,7 +309,7 @@ function ComboChartDemo({ locale }: { locale: Locale }) {
                 key={mode}
                 type="button"
                 onClick={() => setCurve(mode)}
-                className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[13px] transition-colors ${
+                className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[14px] transition-colors ${
                   curve === mode
                     ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                     : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -322,7 +322,7 @@ function ComboChartDemo({ locale }: { locale: Locale }) {
           <button
             type="button"
             onClick={() => setStackedBars((s) => !s)}
-            className={`rounded-[var(--tone-radius-md)] border px-2.5 py-1 text-[13px] transition-colors ${
+            className={`rounded-[var(--tone-radius-md)] border px-2.5 py-1 text-[14px] transition-colors ${
               stackedBars
                 ? "border-[var(--tone-primary)] bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
                 : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -459,7 +459,7 @@ function FunnelChartDemo({ locale }: { locale: Locale }) {
         <button
           type="button"
           onClick={() => setCompare((c) => !c)}
-          className={`rounded-[var(--tone-radius-md)] border px-2.5 py-1 text-[13px] transition-colors ${
+          className={`rounded-[var(--tone-radius-md)] border px-2.5 py-1 text-[14px] transition-colors ${
             compare
               ? "border-[var(--tone-primary)] bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
               : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)]"
@@ -492,7 +492,7 @@ function RadialGaugeDemo({ locale }: { locale: Locale }) {
               key={v}
               type="button"
               onClick={() => setVariant(v)}
-              className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[13px] transition-colors ${
+              className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[14px] transition-colors ${
                 variant === v
                   ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                   : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -772,7 +772,7 @@ export function Example() {
                   <ToneAvatar name={m.name} size={m.size} status={m.status} />
                   <div>
                     <div className="text-[14px] font-medium text-[var(--tone-ink)]">{m.name}</div>
-                    <div className="text-[13px] text-[var(--tone-ink-muted)]">{m.role}</div>
+                    <div className="text-[14px] text-[var(--tone-ink-muted)]">{m.role}</div>
                   </div>
                 </div>
                 <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">
@@ -788,7 +788,7 @@ export function Example() {
       <div className="flex w-52 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
         <div className="flex items-center gap-2">
           <ToneAvatar name="Lin Wei" size="sm" status="online" />
-          <span className="text-[13px] font-medium text-[var(--tone-ink)]">Lin Wei</span>
+          <span className="text-[14px] font-medium text-[var(--tone-ink)]">Lin Wei</span>
         </div>
         <ToneAvatarGroup max={2} size="xs" items={[{ name: "Alex Chen" }, { name: "Mina Park" }]} />
       </div>
@@ -885,18 +885,18 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="w-52 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[13px]">
+      <div className="w-52 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[14px]">
         <div className="grid grid-cols-3 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5 font-medium text-[var(--tone-ink-muted)]">
           <span>Route</span>
           <span>Code</span>
           <span className="text-right">P95</span>
         </div>
-        <div className="grid grid-cols-3 border-b border-[var(--tone-border-subtle)] px-2.5 py-1.5 font-mono">
+        <div className="grid grid-cols-3 border-b border-[var(--tone-border-subtle)] px-2.5 py-1.5 font-mono text-[13px]">
           <span>/r/tone</span>
           <span className="text-[var(--tone-success-ink)]">200</span>
           <span className="text-right">18ms</span>
         </div>
-        <div className="grid grid-cols-3 px-2.5 py-1.5 font-mono">
+        <div className="grid grid-cols-3 px-2.5 py-1.5 font-mono text-[13px]">
           <span>/llms</span>
           <span className="text-[var(--tone-success-ink)]">200</span>
           <span className="text-right">9ms</span>
@@ -958,12 +958,12 @@ export function Example() {
     ],
     renderDemo: (locale) => <DataTableDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-52 space-y-1.5 text-[13px]">
+      <div className="w-52 space-y-1.5 text-[14px]">
         <div className="flex items-center justify-between rounded border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-[var(--tone-ink-faint)]">
           <span>Filter...</span>
-          <span className="font-mono">5</span>
+          <span className="font-mono text-[13px]">5</span>
         </div>
-        <div className="divide-y divide-[var(--tone-border-subtle)] rounded border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] font-mono">
+        <div className="divide-y divide-[var(--tone-border-subtle)] rounded border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] font-mono text-[13px]">
           <div className="flex justify-between px-2.5 py-1">
             <span>@tone/button</span>
             <span className="text-[var(--tone-success-ink)]">2.0.4</span>
@@ -1026,7 +1026,7 @@ export function Example() {
     renderDemo: (locale) => (
       <React.Suspense
         fallback={
-          <div className="flex h-64 w-full items-center justify-center text-[13px] text-[var(--tone-ink-muted)]">
+          <div className="flex h-64 w-full items-center justify-center text-[14px] text-[var(--tone-ink-muted)]">
             {locale === "zh" ? "加载虚拟表格..." : "Loading virtual grid..."}
           </div>
         }
@@ -1110,12 +1110,12 @@ export function Example() {
     renderThumbnail: () => (
       <div className="grid w-48 grid-cols-2 gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
         <div>
-          <div className="text-[13px] text-[var(--tone-ink-faint)]">Version</div>
+          <div className="text-[14px] text-[var(--tone-ink-faint)]">Version</div>
           <div className="font-mono text-[13px] font-semibold text-[var(--tone-ink)]">2.0.4</div>
         </div>
         <div>
-          <div className="text-[13px] text-[var(--tone-ink-faint)]">License</div>
-          <div className="text-[13px] font-semibold text-[var(--tone-ink)]">MIT</div>
+          <div className="text-[14px] text-[var(--tone-ink-faint)]">License</div>
+          <div className="text-[14px] font-semibold text-[var(--tone-ink)]">MIT</div>
         </div>
       </div>
     ),
@@ -1219,9 +1219,9 @@ export function Example() {
     renderDemo: (locale) => <RollingNumberDemo locale={locale} />,
     renderThumbnail: (locale) => (
       <div className="w-48 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5 text-left">
-        <div className="flex items-center justify-between text-[13px] text-[var(--tone-ink-muted)]">
+        <div className="flex items-center justify-between text-[14px] text-[var(--tone-ink-muted)]">
           <span>MRR</span>
-          <span className="font-mono text-[var(--tone-success-ink)]">+12.4%</span>
+          <span className="font-mono text-[13px] text-[var(--tone-success-ink)]">+12.4%</span>
         </div>
         <div className="tone-tabular mt-0.5 font-mono text-lg font-semibold tracking-tight text-[var(--tone-ink)]">
           <ToneRollingNumber locale={locale} value={12480} prefix="$" />
@@ -1292,7 +1292,7 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="w-48 space-y-2 border-l border-[var(--tone-border-strong)] pl-3 text-left text-[13px]">
+      <div className="w-48 space-y-2 border-l border-[var(--tone-border-strong)] pl-3 text-left text-[14px]">
         <div className="relative">
           <span className="absolute top-1.5 -left-[16.5px] h-2 w-2 rounded-full bg-[var(--tone-success)]" />
           <div className="font-medium text-[var(--tone-ink)]">Deployed v2.0.4</div>
@@ -1381,8 +1381,8 @@ export function Example() {
 export function Example() {
   return (
     <ToneProse>
-      <h3>Typography Scale</h3>
-      <p>Balanced CJK and Latin rhythm with optical line height.</p>
+      <h3>Migration Notes</h3>
+      <p>Read replicas drain cleanly within thirty seconds of regional cutover.</p>
     </ToneProse>
   );
 }`,
@@ -1407,29 +1407,31 @@ export function Example() {
       return (
         <div className="w-full max-w-lg rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5">
           <ToneProse size="sm" className="w-full">
-            <h3>{isZh ? "让界面文字好读、耐看" : "Readable typography out of the box"}</h3>
+            <h3>{isZh ? "主从库零停机切换复盘" : "Zero-downtime primary cutover"}</h3>
             <p>
               {isZh
-                ? "正文默认采用 14px 字号与 1.65 行高，在中英文混排和长段落阅读中都能保持清晰舒适；数字默认等宽对齐，方便浏览列表与数据。"
-                : "Body copy defaults to 14px with a 1.65 line height for effortless reading, paired with tabular numbers so lists and metrics line up cleanly."}
+                ? "周一凌晨完成东京区域主库迁移，读写流量在 18 秒内平滑切换至新集群，核心接口 P99 延迟保持在 32ms 以内。"
+                : "Completed the Tokyo primary migration early Monday. Read and write traffic drained cleanly to the standby cluster in 18 seconds while P99 latency held under 32ms."}
             </p>
             <ul>
               <li>
-                {isZh ? "中英文混排字重自然均衡，不突兀" : "Balanced weight across bilingual copy"}
+                {isZh
+                  ? "切换前先预热只读副本连接池，避开冷启动抖动"
+                  : "Pre-warmed connection pools on read replicas prior to promotion"}
               </li>
               <li>
                 {isZh
-                  ? "行内代码与代码块保持统一等宽节奏"
-                  : "Inline code and blocks share a crisp monospace rhythm"}
+                  ? "旧主节点保留 30 分钟只读窗口，方便核对校验位"
+                  : "Kept the previous primary in read-only mode for 30 minutes to verify checksums"}
               </li>
             </ul>
             <blockquote>
               {isZh
-                ? "好的界面排版应当隐身于信息之后，只在层次转折处提供清晰秩序。"
-                : "Calm typography recedes behind meaning, surfacing structure only where hierarchy turns."}
+                ? "先测清回滚路径的耗时上限，再决定是否收紧维护窗口。"
+                : "Measure the rollback path ceiling first; only then tighten the maintenance window."}
             </blockquote>
             <pre>
-              <code>{`--tone-font-sans: "Geist Variable", system-ui;\n--tone-font-mono: "JetBrains Mono", monospace;`}</code>
+              <code>{`target_region = "ap-northeast-1"\nmax_drain_seconds = 30`}</code>
             </pre>
           </ToneProse>
         </div>
@@ -1437,9 +1439,9 @@ export function Example() {
     },
     renderThumbnail: () => (
       <div className="w-52 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 text-left">
-        <div className="text-[13px] font-semibold text-[var(--tone-ink)]">Aa Typography</div>
-        <div className="text-[13px] leading-snug text-[var(--tone-ink-muted)]">
-          Geist + CJK · 1.65 rhythm
+        <div className="text-[14px] font-semibold text-[var(--tone-ink)]">Aa Incident Note</div>
+        <div className="text-[14px] leading-snug text-[var(--tone-ink-muted)]">
+          Clean section hierarchy
         </div>
       </div>
     ),

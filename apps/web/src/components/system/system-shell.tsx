@@ -356,13 +356,13 @@ function SidebarTree({
           </div>
         ) : (
           <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] px-3 py-5 text-center">
-            <p className="text-[13.5px] text-[var(--tone-ink-muted)]">
+            <p className="text-[14px] text-[var(--tone-ink-muted)]">
               {isZh ? "没有找到相关内容" : "Nothing matched"}
             </p>
             <button
               type="button"
               onClick={() => onFilterChange("")}
-              className="tone-focus mt-2 cursor-pointer rounded-[var(--tone-radius-sm)] text-[13px] font-medium text-[var(--tone-accent-ink)] hover:underline"
+              className="tone-focus mt-2 cursor-pointer rounded-[var(--tone-radius-sm)] text-[14px] font-medium text-[var(--tone-accent-ink)] hover:underline"
             >
               {isZh ? "清除搜索" : "Clear search"}
             </button>
@@ -556,7 +556,7 @@ export function SystemShell({
                     params={{ topic: sibling.slug }}
                     aria-current={isCurrent ? "page" : undefined}
                     className={[
-                      "tone-focus tone-touch-target inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 text-[13px] whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                      "tone-focus tone-touch-target inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 text-[13.5px] whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
                       isCurrent
                         ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-stage)] font-medium text-[var(--tone-ink)]"
                         : "border-transparent text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -577,7 +577,7 @@ export function SystemShell({
               <>
                 <Link
                   to={getLocalizedSystemRoute(locale)}
-                  className="tone-focus tone-touch-target inline-flex h-8 shrink-0 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-stage)] px-2.5 text-[13px] font-medium whitespace-nowrap text-[var(--tone-ink)]"
+                  className="tone-focus tone-touch-target inline-flex h-8 shrink-0 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-stage)] px-2.5 text-[13.5px] font-medium whitespace-nowrap text-[var(--tone-ink)]"
                 >
                   {isZh ? "总览" : "Overview"}
                 </Link>
@@ -585,7 +585,7 @@ export function SystemShell({
                   <a
                     key={group.id}
                     href={`#group-${group.id}`}
-                    className="tone-focus tone-touch-target inline-flex h-8 shrink-0 items-center rounded-[var(--tone-radius-md)] px-2.5 text-[13px] whitespace-nowrap text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                    className="tone-focus tone-touch-target inline-flex h-8 shrink-0 items-center rounded-[var(--tone-radius-md)] px-2.5 text-[13.5px] whitespace-nowrap text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
                   >
                     {isZh ? group.shortZh : group.shortEn}
                   </a>
@@ -681,7 +681,7 @@ export function SystemShell({
                       absoluteStrokeWidth
                     />
                     <span className="min-w-0">
-                      <span className="block text-[13px] text-[var(--tone-ink-faint)]">
+                      <span className="block text-[13.5px] text-[var(--tone-ink-faint)]">
                         {isZh ? "上一篇" : "Previous"}
                       </span>
                       <span className="block truncate text-[14.5px] font-medium text-[var(--tone-ink-muted)] transition-colors group-hover:text-[var(--tone-ink)]">
@@ -701,7 +701,7 @@ export function SystemShell({
                       absoluteStrokeWidth
                     />
                     <span className="min-w-0">
-                      <span className="block text-[13px] text-[var(--tone-ink-faint)]">
+                      <span className="block text-[13.5px] text-[var(--tone-ink-faint)]">
                         {isZh ? "返回" : "Back"}
                       </span>
                       <span className="block truncate text-[14.5px] font-medium text-[var(--tone-ink-muted)] transition-colors group-hover:text-[var(--tone-ink)]">
@@ -719,7 +719,7 @@ export function SystemShell({
                     className="tone-focus group flex min-w-0 items-center justify-end gap-2.5 rounded-[var(--tone-radius-md)] py-1.5 pl-3 text-right transition-colors"
                   >
                     <span className="min-w-0">
-                      <span className="block text-[13px] text-[var(--tone-ink-faint)]">
+                      <span className="block text-[13.5px] text-[var(--tone-ink-faint)]">
                         {isZh ? "下一篇" : "Next"}
                       </span>
                       <span className="block truncate text-[14.5px] font-medium text-[var(--tone-ink-muted)] transition-colors group-hover:text-[var(--tone-ink)]">
@@ -739,7 +739,7 @@ export function SystemShell({
                     className="tone-focus group flex min-w-0 items-center justify-end gap-2.5 rounded-[var(--tone-radius-md)] py-1.5 pl-3 text-right transition-colors"
                   >
                     <span className="min-w-0">
-                      <span className="block text-[13px] text-[var(--tone-ink-faint)]">
+                      <span className="block text-[13.5px] text-[var(--tone-ink-faint)]">
                         {isZh ? "完成" : "Done"}
                       </span>
                       <span className="block truncate text-[14.5px] font-medium text-[var(--tone-ink-muted)] transition-colors group-hover:text-[var(--tone-ink)]">

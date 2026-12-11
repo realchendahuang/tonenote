@@ -320,7 +320,7 @@ function MasterDetailDemo({ locale }: { locale: Locale }) {
                     {active.status}
                   </ToneBadge>
                 </div>
-                <span className="text-[13px] text-[var(--tone-ink-muted)]">{active.owner}</span>
+                <span className="text-[14px] text-[var(--tone-ink-muted)]">{active.owner}</span>
               </div>
               <h4 className="text-[15px] font-semibold text-[var(--tone-ink)]">
                 {isZh ? active.titleZh : active.titleEn}
@@ -347,8 +347,8 @@ function createInitialNotifications(isZh: boolean): ToneNotificationItem[] {
       actor: "Lin Wei",
       title: isZh ? "请求审批生产发布 v2.4.1" : "Requested approval for v2.4.1 deploy",
       body: isZh
-        ? "包含 21 个 L3 套件文档条目与样式同步。"
-        : "Includes 21 L3 catalog entries and token updates.",
+        ? "包含多区域限流策略与会话审计导出支持。"
+        : "Includes multi-region rate limits and audit log exports.",
       timestamp: isZh ? "3 分钟前" : "3m ago",
       read: false,
       actionLabel: isZh ? "批准发布" : "Approve",
@@ -367,8 +367,8 @@ function createInitialNotifications(isZh: boolean): ToneNotificationItem[] {
     {
       id: "n3",
       category: "system",
-      title: isZh ? "注册表校验全部通过" : "Registry validation passed",
-      body: "114 items · 0 Radix imports · 0 type errors",
+      title: isZh ? "发布检查全部通过" : "Release checks passed",
+      body: "184 checks · 0 regressions · 42s deploy",
       timestamp: isZh ? "1 小时前" : "1h ago",
       read: true,
     },
@@ -509,7 +509,7 @@ function createInitialKanbanCards(isZh: boolean): ToneKanbanCard[] {
       id: "k2",
       columnId: "doing",
       code: "TN-432",
-      title: isZh ? "补齐官网 L3 套件文档条目" : "Publish L3 suite catalog entries",
+      title: isZh ? "完成支付回调幂等校验" : "Add webhook idempotency check",
       priority: "high",
       assignee: "Lin Wei",
       tags: ["docs", "l3"],
@@ -803,9 +803,9 @@ function PricingTableDemo({ locale }: { locale: Locale }) {
               ? "升级 Pro"
               : "Upgrade to Pro",
         features: isZh
-          ? ["含 AI / 图表 / SaaS 全部 L3 套件", "私有 Registry 与多品牌主题", "远程 MCP 文档索引"]
+          ? ["含 AI / 图表 / SaaS 全部专业套件", "私有组件库与多品牌主题", "远程 MCP 文档索引"]
           : [
-              "Full AI, Charts & SaaS L3 suites",
+              "Full AI, Charts & SaaS suites",
               "Private registry & brand themes",
               "Remote MCP docs index",
             ],
@@ -839,7 +839,7 @@ function PricingTableDemo({ locale }: { locale: Locale }) {
     () => [
       {
         id: "r1",
-        label: isZh ? "L3 垂直业务套件" : "L3 vertical suites",
+        label: isZh ? "垂直业务套件" : "Vertical suites",
         values: { starter: false, pro: true, enterprise: true },
       },
       {
@@ -921,7 +921,7 @@ export function Example() {
     renderDemo: (locale) => <ShortcutRecorderDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="flex w-48 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
-        <span className="text-[13px] text-[var(--tone-ink-muted)]">Palette</span>
+        <span className="text-[14px] text-[var(--tone-ink-muted)]">Palette</span>
         <span className="inline-flex items-center gap-1 font-mono text-[13px]">
           <kbd className="rounded border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink)]">
             ⌘
@@ -1001,8 +1001,10 @@ export function Example() {
     ],
     renderDemo: (locale) => <PropertyInspectorDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-48 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[13px]">
-        <div className="text-[13px] font-semibold text-[var(--tone-ink)]">edge-gateway</div>
+      <div className="w-48 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[14px]">
+        <div className="font-mono text-[13px] font-semibold text-[var(--tone-ink)]">
+          edge-gateway
+        </div>
         <div className="flex justify-between">
           <span className="text-[var(--tone-ink-faint)]">Status</span>
           <span className="text-[var(--tone-success-ink)]">● Healthy</span>
@@ -1074,8 +1076,8 @@ export function Example() {
     ],
     renderDemo: (locale) => <MasterDetailDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="grid min-h-[64px] w-56 grid-cols-5 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[13px]">
-        <div className="col-span-2 space-y-1 border-r border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-1.5">
+      <div className="grid min-h-[64px] w-56 grid-cols-5 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[14px]">
+        <div className="col-span-2 space-y-1 border-r border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-1.5 text-[13px]">
           <div className="rounded bg-[var(--tone-bg-selected)] px-1.5 py-0.5 font-mono text-[var(--tone-ink)]">
             TN-412
           </div>
@@ -1143,7 +1145,7 @@ export function Example() {
     renderDemo: (locale) => <NotificationCenterDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="flex w-48 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
-        <span className="text-[13px] font-medium text-[var(--tone-ink)]">Notifications</span>
+        <span className="text-[14px] font-medium text-[var(--tone-ink)]">Notifications</span>
         <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--tone-accent)] px-1.5 font-mono text-[13px] font-semibold text-[var(--tone-ink-on-accent)]">
           2
         </span>
@@ -1201,10 +1203,10 @@ export function Example() {
     ],
     renderDemo: (locale) => <ActivityFeedDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-48 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[13px]">
+      <div className="w-48 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[14px]">
         <div className="flex justify-between text-[var(--tone-ink)]">
-          <span className="text-[13px] font-medium">Lin Wei</span>
-          <span className="font-mono text-[var(--tone-ink-faint)]">14:26</span>
+          <span className="text-[14px] font-medium">Lin Wei</span>
+          <span className="font-mono text-[13px] text-[var(--tone-ink-faint)]">14:26</span>
         </div>
         <div className="flex items-center gap-1.5 font-mono text-[13px]">
           <span className="rounded bg-[var(--tone-danger-soft)] px-1.5 text-[var(--tone-danger-ink)] line-through">
@@ -1233,7 +1235,7 @@ import * as React from "react";
 export function Example() {
   const [cards, setCards] = React.useState([
     { id: "1", columnId: "todo", code: "TN-430", title: "Audit heatmap keyboard focus", priority: "medium" as const },
-    { id: "2", columnId: "doing", code: "TN-432", title: "Ship L3 docs catalog", priority: "high" as const },
+    { id: "2", columnId: "doing", code: "TN-432", title: "Ship onboarding flow", priority: "high" as const },
   ]);
 
   return (
@@ -1437,7 +1439,7 @@ export function Example() {
     renderThumbnail: () => (
       <div className="w-52 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left font-mono text-[13px]">
         <div className="flex items-center justify-between">
-          <span className="font-sans text-[13px] font-medium text-[var(--tone-ink)]">Edge CI</span>
+          <span className="font-sans text-[14px] font-medium text-[var(--tone-ink)]">Edge CI</span>
           <span className="text-[var(--tone-success-ink)]">● active</span>
         </div>
         <div className="text-[var(--tone-ink-muted)]">tk_live_9f2a••••</div>
@@ -1471,7 +1473,7 @@ export function Example() {
       yearlySavingsLabel="Save 25%"
       tiers={[
         { id: "starter", name: "Starter", monthlyPrice: 0, yearlyPrice: 0, ctaLabel: "Start free", features: ["Core UI"] },
-        { id: "pro", name: "Pro", monthlyPrice: 39, yearlyPrice: 29, featured: true, badge: "Popular", ctaLabel: "Upgrade", features: ["All L3 Suites"] },
+        { id: "pro", name: "Pro", monthlyPrice: 39, yearlyPrice: 29, featured: true, badge: "Popular", ctaLabel: "Upgrade", features: ["All Pro Suites"] },
       ]}
     />
   );

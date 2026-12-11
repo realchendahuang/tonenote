@@ -75,7 +75,7 @@ export function DocsSidebar({ activeSlug }: { activeSlug?: string }) {
       >
         {/* Group 1: Get Started */}
         <div className="flex flex-col gap-0.5">
-          <p className="pb-2 pl-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
+          <p className="pb-2 pl-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)]">
             {isZh ? "起步" : "Get started"}
           </p>
           <Link to={getLocalizedComponentsRoute(locale)} className={SIDEBAR_ROW(onIndex)}>
@@ -89,13 +89,13 @@ export function DocsSidebar({ activeSlug }: { activeSlug?: string }) {
             onClick={() => openDeliveryFor("tone")}
             className={`${SIDEBAR_ROW(false)} cursor-pointer text-left`}
           >
-            <span className="truncate">{isZh ? "给 AI 助手用" : "For AI agents"}</span>
+            <span className="truncate">{isZh ? "给 AI 用" : "For AI"}</span>
           </button>
         </div>
 
         {/* Group 2: Core Interactive Components */}
         <div className="flex flex-col gap-0.5">
-          <p className="pb-2 pl-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
+          <p className="pb-2 pl-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)]">
             {isZh ? "核心组件" : "Components"}
           </p>
           {LIQUID_GLASS_SHOWCASE.map((item) => {
@@ -115,7 +115,7 @@ export function DocsSidebar({ activeSlug }: { activeSlug?: string }) {
 
         {/* Group 3: Full Tone System Catalog (Collapsible per category so sidebar stays calm) */}
         <div className="flex flex-col gap-1">
-          <p className="pb-1 pl-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
+          <p className="pb-1 pl-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)]">
             {isZh ? "完整组件体系" : "Full system"}
           </p>
           {systemGroups.map(({ cat, items }) => {
@@ -164,7 +164,7 @@ export function DocsSidebar({ activeSlug }: { activeSlug?: string }) {
 
         {/* Group 4: Resources */}
         <div className="flex flex-col gap-0.5">
-          <p className="pb-2 pl-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
+          <p className="pb-2 pl-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)]">
             {isZh ? "资源" : "Resources"}
           </p>
           <a href="/r/tone/llms.txt" className={SIDEBAR_ROW(false)}>
@@ -251,7 +251,7 @@ export function DocsToc({
 
   return (
     <aside className="tone-no-scrollbar tone-no-print sticky top-[calc(4rem+var(--tone-safe-top))] -mx-1 hidden h-fit max-h-[calc(100dvh-4rem-var(--tone-safe-top))] w-[208px] shrink-0 overflow-y-auto overscroll-contain px-1 py-10 md:py-14 xl:block">
-      <p className="pb-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
+      <p className="pb-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-faint)]">
         {locale === "zh" ? "本页导航" : "On this page"}
       </p>
       <ul
@@ -284,7 +284,7 @@ export function DocsToc({
       </ul>
       <a
         href="#content"
-        className="tone-focus mt-5 inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+        className="tone-focus mt-5 inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-caption)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
       >
         <ArrowUp aria-hidden="true" className="size-3" strokeWidth={1.5} absoluteStrokeWidth />
         <span>{locale === "zh" ? "返回顶部" : "Back to top"}</span>

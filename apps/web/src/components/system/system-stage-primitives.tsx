@@ -185,11 +185,11 @@ export function SystemTokenGrid({
                     />
                   ) : null}
                   <span className="min-w-0">
-                    <code className="block truncate font-mono text-[13.5px] font-medium text-[var(--tone-ink)]">
+                    <code className="block truncate font-mono text-[14px] font-medium text-[var(--tone-ink)]">
                       {item.token}
                     </code>
                     {item.note ? (
-                      <span className="block truncate text-[13px] text-[var(--tone-ink-muted)]">
+                      <span className="block truncate text-[14px] text-[var(--tone-ink-muted)]">
                         {item.note}
                       </span>
                     ) : null}

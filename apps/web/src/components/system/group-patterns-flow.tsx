@@ -135,13 +135,13 @@ function SettingsTopic({ locale }: { locale: Locale }) {
     {
       token: "--tone-success-ink",
       value: "Auto-Save Cue",
-      note: isZh ? "开关即改即存的轻量已保存回执" : "Instant-save confirmation indicator",
+      note: isZh ? "开关切换即刻自动保存" : "Instant-save switch confirmation",
       swatch: "var(--tone-success-ink)",
     },
     {
       token: "--tone-glass-floating-bg",
       value: "Dirty Floating Bar",
-      note: isZh ? "显式保存浮层条（放弃 / 保存变更）" : "Floating Glass unsaved-changes bar",
+      note: isZh ? "未保存变更悬浮操作条" : "Floating unsaved-changes action bar",
       swatch: "var(--tone-bg-surface)",
     },
     {
@@ -153,7 +153,7 @@ function SettingsTopic({ locale }: { locale: Locale }) {
     {
       token: "--tone-danger-soft",
       value: "Soft Danger Tint",
-      note: isZh ? "仅局部点缀，绝不铺满大红底" : "Subtle semantic tint, never neon red",
+      note: isZh ? "局部克制警示浅底" : "Restrained danger surface tint",
       swatch: "var(--tone-danger-soft)",
     },
   ];
@@ -191,12 +191,7 @@ function SettingsTopic({ locale }: { locale: Locale }) {
               <div className="flex items-center justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
                 <div className="min-w-0">
                   <div className="text-[14px] font-medium text-[var(--tone-ink)]">
-                    {isZh ? "桌面审批提醒" : "Desktop approval alerts"}
-                  </div>
-                  <div className="text-[13px] text-[var(--tone-ink-muted)]">
-                    {isZh
-                      ? "仅在被 @ 提及或需要人工审批时通知"
-                      : "Notify only on direct mentions or approval requests"}
+                    {isZh ? "被提及或需审批时桌面通知" : "Desktop alerts for mentions & approvals"}
                   </div>
                 </div>
                 <ToneSwitch
@@ -205,7 +200,9 @@ function SettingsTopic({ locale }: { locale: Locale }) {
                     setDesktopNotify(v);
                     emitInstantSaved();
                   }}
-                  ariaLabel={isZh ? "桌面审批提醒" : "Desktop approval alerts"}
+                  ariaLabel={
+                    isZh ? "被提及或需审批时桌面通知" : "Desktop alerts for mentions & approvals"
+                  }
                 />
               </div>
 
@@ -331,10 +328,8 @@ function SettingsTopic({ locale }: { locale: Locale }) {
                   <div className="text-[14px] font-medium text-[var(--tone-ink)]">
                     {isZh ? "转让工作区所有权" : "Transfer workspace ownership"}
                   </div>
-                  <div className="text-[13px] text-[var(--tone-ink-muted)]">
-                    {isZh
-                      ? "将管理员权限移交给另一位已验证成员"
-                      : "Hand off admin billing & control to another member"}
+                  <div className="text-[14px] text-[var(--tone-ink-muted)]">
+                    {isZh ? "移交管理与账单权限" : "Transfers admin & billing control"}
                   </div>
                 </div>
                 <ToneButton
@@ -343,8 +338,8 @@ function SettingsTopic({ locale }: { locale: Locale }) {
                   onClick={() =>
                     setDangerNotice(
                       isZh
-                        ? "转让所有权前会先验证身份，确认后才会打开成员选择。"
-                        : "We verify your identity before opening member selection."
+                        ? "已向 yan@tonenote.dev 发送身份验证邮件。"
+                        : "Verification email sent to yan@tonenote.dev."
                     )
                   }
                 >
@@ -357,10 +352,8 @@ function SettingsTopic({ locale }: { locale: Locale }) {
                   <div className="text-[14px] font-medium text-[var(--tone-ink)]">
                     {isZh ? "停用并归档工作区" : "Suspend workspace"}
                   </div>
-                  <div className="text-[13px] text-[var(--tone-ink-muted)]">
-                    {isZh
-                      ? "立即停止所有 Webhook 与公开文档访问"
-                      : "Immediately disables webhooks and public docs endpoints"}
+                  <div className="text-[14px] text-[var(--tone-ink-muted)]">
+                    {isZh ? "停止 Webhook 与公开页面" : "Disables webhooks & public docs"}
                   </div>
                 </div>
                 <ToneButton
@@ -369,8 +362,8 @@ function SettingsTopic({ locale }: { locale: Locale }) {
                   onClick={() =>
                     setDangerNotice(
                       isZh
-                        ? "停用前还要输入工作区名称或滑动确认。"
-                        : "Stopping a workspace needs a typed name match or a slide gesture."
+                        ? "已暂停 Tone Studio 的公开访问与 Webhook 投递。"
+                        : "Tone Studio public access and webhooks are paused."
                     )
                   }
                 >
@@ -380,7 +373,7 @@ function SettingsTopic({ locale }: { locale: Locale }) {
             </div>
 
             {dangerNotice && (
-              <div className="flex items-center justify-between gap-2 border-t border-[var(--tone-danger-border)] bg-[var(--tone-bg-subtle)] px-4 py-2.5 text-[13.5px] text-[var(--tone-ink-secondary)]">
+              <div className="flex items-center justify-between gap-2 border-t border-[var(--tone-danger-border)] bg-[var(--tone-bg-subtle)] px-4 py-2.5 text-[14px] text-[var(--tone-ink-secondary)]">
                 <span>{dangerNotice}</span>
                 <button
                   type="button"
@@ -465,30 +458,24 @@ function UndoDestructiveTopic({ locale }: { locale: Locale }) {
     {
       token: "Tier 1 · Reversible",
       value: "Instant + Undo Bar",
-      note: isZh
-        ? "归档 / 移除标签直接执行，不弹确认框"
-        : "Execute immediately with Undo, zero modal",
+      note: isZh ? "可撤销操作直接执行配 Undo" : "Immediate execution with Undo",
     },
     {
       token: "Tier 2 · Single Delete",
       value: "ToneConfirmDialog",
-      note: isZh
-        ? "默认焦点在「取消」，明确动词按钮"
-        : "Cancel focused first + concrete danger verb",
+      note: isZh ? "默认聚焦取消，明确危险动词" : "Cancel focused first, clear verb",
       swatch: "var(--tone-danger)",
     },
     {
       token: "Tier 3 · Global Destroy",
       value: "Exact Match / Slide",
-      note: isZh ? "输入精确名称或滑动意图解锁" : "Typed exact name or ToneSlideToConfirm",
+      note: isZh ? "输入精确名称或滑动解锁" : "Typed exact name or ToneSlideToConfirm",
       swatch: "var(--tone-danger-solid)",
     },
     {
       token: "role='alertdialog'",
       value: "ARIA Modal",
-      note: isZh
-        ? "高危确认严格声明 alertdialog 语义"
-        : "Semantic alertdialog for destructive prompts",
+      note: isZh ? "高危确认声明 alertdialog 语义" : "Semantic alertdialog for danger prompts",
     },
   ];
 
@@ -520,8 +507,8 @@ function UndoDestructiveTopic({ locale }: { locale: Locale }) {
                   <div className="truncate text-[14px] font-medium text-[var(--tone-ink)]">
                     {isZh ? "Q4 设计评审纪要" : "Q4 Design Review Notes"}
                   </div>
-                  <div className="text-[13px] text-[var(--tone-ink-muted)]">
-                    {isZh ? "可随时从归档箱还原" : "Restorable anytime from archive"}
+                  <div className="text-[14px] text-[var(--tone-ink-muted)]">
+                    {isZh ? "林溪 · 2 小时前更新" : "Lin Xi · Updated 2h ago"}
                   </div>
                 </div>
                 <ToneButton size="xs" variant="outline" onClick={handleArchiveNow}>
@@ -563,7 +550,7 @@ function UndoDestructiveTopic({ locale }: { locale: Locale }) {
           <div className="space-y-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
-                {isZh ? "删掉就找不回来的内容" : "Deleting something unrecoverable"}
+                {isZh ? "永久删除单项" : "Permanent single delete"}
               </span>
             </div>
 
@@ -573,8 +560,8 @@ function UndoDestructiveTopic({ locale }: { locale: Locale }) {
                   <div className="truncate text-[14px] font-medium text-[var(--tone-ink)]">
                     {isZh ? "旧版令牌迁移草稿" : "Legacy Token Migration Draft"}
                   </div>
-                  <div className="text-[13px] text-[var(--tone-ink-muted)]">
-                    {isZh ? "删除后无法恢复历史修订" : "Permanent single-item removal"}
+                  <div className="text-[14px] text-[var(--tone-ink-muted)]">
+                    {isZh ? "含 14 条评论 · 3 天前" : "14 comments · 3d ago"}
                   </div>
                 </div>
                 <ToneButton size="xs" variant="soft-danger" onClick={() => setConfirmOpen(true)}>
@@ -586,7 +573,7 @@ function UndoDestructiveTopic({ locale }: { locale: Locale }) {
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--tone-radius-md)] border border-dashed border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-[13.5px] text-[var(--tone-ink-muted)]">
                 <span>{isZh ? "草稿已永久删除" : "Draft permanently deleted"}</span>
                 <ToneButton size="xs" variant="ghost" onClick={() => setDraftDeleted(false)}>
-                  {isZh ? "恢复这条草稿" : "Restore this draft"}
+                  {isZh ? "重置" : "Reset"}
                 </ToneButton>
               </div>
             )}
@@ -596,7 +583,7 @@ function UndoDestructiveTopic({ locale }: { locale: Locale }) {
           <div className="space-y-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
-                {isZh ? "整个工作区都要清掉" : "Clearing the whole workspace"}
+                {isZh ? "销毁整个工作区" : "Destroy workspace"}
               </span>
               <ToneSegmentedControl
                 size="sm"
@@ -693,8 +680,8 @@ function UndoDestructiveTopic({ locale }: { locale: Locale }) {
         title={isZh ? "永久删除「旧版令牌迁移草稿」？" : 'Delete "Legacy Token Migration Draft"?'}
         message={
           isZh
-            ? "删除后该草稿及关联评论将不可恢复。取消按钮默认位于首位以防误触回车。"
-            : "This draft and its comments cannot be recovered. Cancel is positioned first to prevent accidental Enter."
+            ? "删除后该草稿及关联评论将无法恢复。"
+            : "This draft and its comments cannot be recovered."
         }
         cancelLabel={isZh ? "取消" : "Cancel"}
         confirmLabel={isZh ? "删除草稿" : "Delete draft"}
@@ -766,14 +753,12 @@ function OnboardingTopic({ locale }: { locale: Locale }) {
     {
       token: "Stage 2 · Disclosure",
       value: "ToneCallout (tip)",
-      note: isZh
-        ? "有首条数据后再披露高阶联动能力"
-        : "Reveal advanced integration only after 1st item",
+      note: isZh ? "有首条内容后再披露进阶指引" : "Reveal next steps after 1st item",
     },
     {
       token: "Stage 3 · Populated",
       value: "Dismissible Tip",
-      note: isZh ? "轻提示随时可关，绝不遮挡主列表" : "Non-blocking, dismissible shortcut hint",
+      note: isZh ? "轻提示随时可关，不遮挡列表" : "Non-blocking, dismissible shortcut hint",
     },
     {
       token: "--tone-bg-subtle",
@@ -906,7 +891,7 @@ function OnboardingTopic({ locale }: { locale: Locale }) {
                         </span>
                       </div>
                       <div className="flex items-center gap-2.5">
-                        <span className="tone-tabular text-[13px] text-[var(--tone-ink-faint)]">
+                        <span className="tone-tabular text-[14px] text-[var(--tone-ink-faint)]">
                           {isZh ? doc.updatedZh : doc.updatedEn}
                         </span>
                         <ToneBadge
@@ -935,8 +920,8 @@ function OnboardingTopic({ locale }: { locale: Locale }) {
                     }
                   >
                     {isZh
-                      ? "已经有第一份文档了，现在可以连接 Figma 同步变量。"
-                      : "The first doc exists, so Figma variable sync can show up now."}
+                      ? "将本地颜色与间距令牌直接推送到团队 Figma 变量库。"
+                      : "Push your color and spacing tokens directly to your team's Figma library."}
                   </ToneCallout>
                 )}
               </>
@@ -1058,7 +1043,7 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
     {
       token: "--tone-success (online)",
       value: "Active Presence",
-      note: isZh ? "在线绿点配文本文案保障色盲可读" : "Online dot paired with text label",
+      note: isZh ? "在线状态点配文字标签" : "Presence dot paired with label",
       swatch: "var(--tone-success)",
     },
     {
@@ -1070,16 +1055,12 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
     {
       token: "TonePopover (floating)",
       value: "Share Overlay",
-      note: isZh
-        ? "浮层玻璃分享面板与即时链接复制"
-        : "Floating Glass share popover + copy feedback",
+      note: isZh ? "浮层玻璃分享面板与链接复制" : "Floating share popover + copy action",
     },
     {
       token: "ToneProgress / Ring",
       value: "File Transfer",
-      note: isZh
-        ? "文件上传/导出展示百分比与下载就绪态"
-        : "Upload/export progress + ready-to-download card",
+      note: isZh ? "文件导出进度与完成状态卡" : "File export progress & ready card",
     },
   ];
 
@@ -1114,7 +1095,7 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
                   {isZh ? "实时同步" : "Live"}
                 </ToneBadge>
               </div>
-              <div className="tone-tabular mt-0.5 text-[13px] text-[var(--tone-ink-muted)]">
+              <div className="tone-tabular mt-0.5 text-[14px] text-[var(--tone-ink-muted)]">
                 {isZh
                   ? `${onlineCount} 人正在查看 · 1 人离开`
                   : `${onlineCount} editing now · 1 away`}
@@ -1294,7 +1275,7 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
                     <div className="truncate font-mono text-[13.5px] font-medium text-[var(--tone-ink)]">
                       tone-brand-kit-v12.zip
                     </div>
-                    <div className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
+                    <div className="tone-tabular text-[14px] text-[var(--tone-ink-muted)]">
                       {fileState === "exporting"
                         ? isZh
                           ? `正在导出 ${filePct}% · 预计剩余 2s`
@@ -1309,7 +1290,7 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
                 {fileState === "exporting" ? (
                   <ToneProgress value={filePct} tone="accent" size="sm" />
                 ) : (
-                  <div className="flex items-center gap-1.5 text-[13px] text-[var(--tone-success-ink)]">
+                  <div className="flex items-center gap-1.5 text-[14px] text-[var(--tone-success-ink)]">
                     <CheckCircle2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     <span>
                       {downloadCount > 0
@@ -1459,24 +1440,24 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
     {
       token: "--tone-ai",
       value: "#5e409d / #8b7ec8",
-      note: isZh ? "专属克制紫靛语义，禁用霓虹渐变" : "Calm semantic indigo, zero neon gradients",
+      note: isZh ? "克制紫靛 AI 语义色" : "Calm semantic indigo for AI",
       swatch: "var(--tone-ai)",
     },
     {
       token: "--tone-ai-soft / border",
       value: "Tinted Surface",
-      note: isZh ? "AI 徽标、推理块与上下文提示底" : "Subtle AI badges & reasoning chrome",
+      note: isZh ? "AI 徽标与推理块底色" : "Subtle AI badges & reasoning chrome",
       swatch: "var(--tone-ai-soft)",
     },
     {
       token: "ToneReasoningPanel",
       value: "Collapsible + Shimmer",
-      note: isZh ? "思考过程默认可折叠并保留耗时摘要" : "Collapsible thinking trace with duration",
+      note: isZh ? "可折叠推理轨迹与耗时" : "Collapsible thinking trace with duration",
     },
     {
       token: "ToneApprovalCard",
       value: "Human-in-the-Loop",
-      note: isZh ? "高风险写入前强制结构化 Diff 审批" : "Mandatory structured Diff approval gate",
+      note: isZh ? "高风险变更前结构化 Diff 审批" : "Structured Diff approval gate",
     },
   ];
 
@@ -1511,7 +1492,7 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
                 />
               )}
             </div>
-            <span className="tone-tabular text-[13px] text-[var(--tone-ink-faint)]">
+            <span className="tone-tabular text-[14px] text-[var(--tone-ink-faint)]">
               {isZh ? "深色模式 · WCAG AA" : "Dark mode · WCAG AA"}
             </span>
           </div>
