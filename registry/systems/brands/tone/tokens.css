@@ -2153,7 +2153,7 @@ html::-webkit-scrollbar-thumb:hover {
   transform: translate3d(18px, 0, 0) scale(1.26, 1.15);
 }
 
-/* 3. Slider Tactile White Orb + Liquid-Glass Magnifying Capsule on Drag */
+/* 3. Slider Tactile White Orb + Refined Glass Magnifying Capsule on Drag */
 .tone-slider-thumb {
   background-color: var(--tone-neutral-0);
   border: 1px solid rgba(26, 26, 23, 0.14);
@@ -2486,7 +2486,7 @@ html::-webkit-scrollbar-thumb:hover {
   }
 }
 
-/* Scroll-Aware Header: Flush & Invisible at Rest, Floats into Radical Liquid Glass on Scroll */
+/* Scroll-Aware Header: Flush & Invisible at Rest, Floats into Pure CSS Refined Glass on Scroll */
 .tone-scroll-header {
   background-color: transparent;
   background-image: none;
@@ -2534,7 +2534,7 @@ html::-webkit-scrollbar-thumb:hover {
   );
 }
 
-/* Progressive 4-Tier Radical Liquid Glass Optical Layer (requires backdrop-filter support) */
+/* Progressive 4-Tier Pure CSS Refined Glass Optical Layer (requires backdrop-filter support) */
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   /* Tier 1 — Substrate: Thick frosted structural architectural glass */
   .tone-glass-substrate {

@@ -626,7 +626,7 @@ ${darkClassLines.join("\n")}
   transform: translate(-50%, -50%);
 }
 
-/* Scroll-Aware Header: Flush at Rest, Floats into Liquid Glass on Scroll */
+/* Scroll-Aware Header: Flush at Rest, Floats into Refined Overlay Glass on Scroll */
 .tone-scroll-header {
   background-color: transparent;
   background-image: none;
@@ -646,7 +646,7 @@ ${darkClassLines.join("\n")}
   box-shadow: none;
 }
 
-/* Full-System 4-Tier Liquid Glass Utilities (Substrate / Vessel / Lens / Floating + Graceful Opaque Fallback) */
+/* Full-System 4-Tier Overlay Glass Utilities (Substrate / Vessel / Lens / Floating + Graceful Opaque Fallback) */
 .tone-glass,
 .tone-glass-clear,
 .tone-glass-elevated,

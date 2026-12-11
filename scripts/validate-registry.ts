@@ -835,7 +835,7 @@ function main() {
         if (manifest.slug === "tone") {
           if (!/@supports\s*\([^)]*backdrop-filter\s*:/i.test(css)) {
             fail(
-              `System "${label}/tokens.css": must include @supports backdrop-filter fallback for Liquid Glass utilities`
+              `System "${label}/tokens.css": must include @supports backdrop-filter fallback for overlay glass utilities`
             );
           }
           const missingSelfVars = new Set<string>();

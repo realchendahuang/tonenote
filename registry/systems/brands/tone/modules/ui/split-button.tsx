@@ -475,7 +475,7 @@ function renderSplitButtonSheetItems(
 }
 
 /**
- * Dual-segment split button combining a primary action and a hairline-separated Liquid Glass
+ * Dual-segment split button combining a primary action and a hairline-separated overlay glass
  * secondary menu (automatically adapting to a touch-friendly bottom sheet on mobile viewports).
  */
 export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonProps>(

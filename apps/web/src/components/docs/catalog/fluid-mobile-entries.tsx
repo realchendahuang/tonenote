@@ -242,7 +242,7 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
             className="flex items-center gap-2.5 px-5 py-2.5 select-none"
           >
             <span className="h-2 w-2 rounded-full bg-[var(--tone-accent)]" />
-            <span className="text-[14px] font-semibold">{isZh ? "液态玻璃" : "Liquid Glass"}</span>
+            <span className="text-[14px] font-semibold">{isZh ? "浮层玻璃" : "Overlay Glass"}</span>
             <span className="tone-tabular font-mono text-[13px] opacity-80">{frost}%</span>
           </ToneGlass>
         </motion.div>
@@ -2012,19 +2012,28 @@ export const FLUID_MOBILE_ENTRIES: readonly ComponentDocEntry[] = [
   // ── Fluid & Glass (9) ──
   {
     slug: "glass",
-    name: "Liquid Glass",
-    nameZh: "液态玻璃",
+    name: "Overlay Glass",
+    nameZh: "浮层玻璃",
     exportName: "ToneGlass",
     category: "core",
     registryItem: "glass",
-    keywords: ["frost", "blur", "refraction", "specular", "surface", "毛玻璃", "液态玻璃"],
+    keywords: [
+      "frost",
+      "blur",
+      "refraction",
+      "specular",
+      "surface",
+      "overlay",
+      "毛玻璃",
+      "浮层玻璃",
+    ],
     wideStage: true,
     code: `import { ToneGlass } from "@/components/tone/glass";
 
 export function Example() {
   return (
     <ToneGlass frost={18} rounded="pill" interactive bezelWidth={22} className="px-5 py-2.5">
-      Liquid Glass
+      Overlay Glass
     </ToneGlass>
   );
 }`,
@@ -2068,7 +2077,7 @@ export function Example() {
           bezelWidth={14}
           className="relative z-10 px-3.5 py-1.5 text-[13px] font-semibold"
         >
-          Liquid Glass
+          Overlay Glass
         </ToneGlass>
       </div>
     ),
@@ -2817,8 +2826,8 @@ export function Example() {
         name: "variant",
         type: '"bar" | "pills"',
         defaultValue: '"bar"',
-        descriptionZh: "通栏顶栏或分离式浮空液态玻璃胶囊顶栏。",
-        descriptionEn: "Full-width bar or detached floating Liquid Glass pills.",
+        descriptionZh: "通栏顶栏或分离式浮层玻璃胶囊顶栏。",
+        descriptionEn: "Full-width bar or detached floating Overlay Glass pills.",
       },
       {
         name: "right",

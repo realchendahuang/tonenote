@@ -514,12 +514,12 @@ function CalloutDemo({ locale }: { locale: Locale }) {
     note: {
       body: isZh
         ? "所有 L1 原子组件均基于 @base-ui/react 无障碍原语构建，控件内置纯 CSS 精工浮层玻璃与无障碍降级。"
-        : "All L1 primitives build on @base-ui/react accessibility primitives and share the 4-tier Liquid Glass architecture.",
+        : "All L1 primitives build on @base-ui/react accessibility primitives and share the 4-tier pure CSS overlay glass architecture.",
     },
     tip: {
       body: isZh
         ? "按需安装独立切片（如 button、switch、slider）即可自动携带核心浮层玻璃样式。"
-        : "Install standalone slices (such as button, switch, or slider) with automatic core Liquid Glass dependencies.",
+        : "Install standalone slices (such as button, switch, or slider) with automatic core Overlay Glass dependencies.",
     },
     important: {
       body: isZh

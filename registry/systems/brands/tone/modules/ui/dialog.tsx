@@ -118,7 +118,7 @@ export interface ToneDialogProps {
   children?: React.ReactNode;
   footer?: React.ReactNode;
   maxWidth?: ToneDialogMaxWidth;
-  /** `"glass"` (default Liquid Glass elevated chrome) or `"solid"` (opaque paper surface for dense forms). */
+  /** `"glass"` (default overlay glass elevated chrome) or `"solid"` (opaque paper surface for dense forms). */
   surface?: ToneDialogSurface;
   /** Automatically morph into a bottom `ToneSheet` on mobile `< 768px` viewports. */
   mobileSheet?: boolean;

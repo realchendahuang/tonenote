@@ -3252,7 +3252,7 @@ export function ToneChatThread({
         </div>
       </div>
 
-      {/* Liquid Glass Floating "Jump to Latest" Pill */}
+      {/* Overlay Glass Floating "Jump to Latest" Pill */}
       <AnimatePresence>
         {!isPinned && (
           <motion.div

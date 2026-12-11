@@ -385,7 +385,7 @@ enum class ToneGlassStyle {
 }
 
 /**
- * Unified 4-tier full-system Liquid Glass hierarchy aligned 1:1 with Web \`.tone-glass-{substrate,vessel,lens,floating}\`.
+ * Unified 4-tier full-system overlay glass hierarchy aligned 1:1 with Web \`.tone-glass-{substrate,vessel,lens,floating}\`.
  */
 enum class ToneGlassTier(
     val blurRadius: Dp,
@@ -399,7 +399,7 @@ enum class ToneGlassTier(
 }
 
 /**
- * 4-tier Liquid Glass clarity stops aligned 1:1 with Web \`TONE_GLASS_CLARITY_STOPS\`.
+ * 4-tier glass clarity stops aligned 1:1 with Web \`TONE_GLASS_CLARITY_STOPS\`.
  */
 enum class ToneGlassClarity(
     val frost: Int,
@@ -415,7 +415,7 @@ enum class ToneGlassClarity(
 }
 
 /**
- * Calibrated physical Liquid Glass presets aligned 1:1 with Web \`ToneLiquidLayer preset="..."\`.
+ * Calibrated glass presets (Clear / Tinted / Card / Dialog / Pill) aligned with Tone UI overlay glass.
  */
 enum class ToneLiquidPreset(
     val blurRadius: Dp,
@@ -457,7 +457,7 @@ fun Modifier.toneStageSurface(
 }
 
 /**
- * Applies Tone UI full-system Liquid Glass on Jetpack Compose across all surface tiers.
+ * Applies Tone UI full-system overlay glass on Jetpack Compose across all surface tiers.
  *
  * - Honors [reduceTransparency] by degrading to opaque \`popover\` + \`borderStrong\` (matching Web
  *   \`prefers-reduced-transparency\` and SwiftUI \`accessibilityReduceTransparency\`).
@@ -494,7 +494,7 @@ fun Modifier.toneGlassSurface(
 }
 
 /**
- * Applies one of the 5 calibrated physical Liquid Glass presets (Clear / Tinted / Card / Dialog / Pill).
+ * Applies one of the 5 calibrated glass presets (Clear / Tinted / Card / Dialog / Pill).
  */
 fun Modifier.toneGlassSurface(
     preset: ToneLiquidPreset,
@@ -531,7 +531,7 @@ fun Modifier.toneGlassSurface(
 }
 
 /**
- * Applies one of the 4 semantic Tone UI Liquid Glass tiers (Substrate / Vessel / Lens / Floating).
+ * Applies one of the 4 semantic Tone UI overlay glass tiers (Substrate / Vessel / Lens / Floating).
  */
 fun Modifier.toneGlassSurface(
     tier: ToneGlassTier,

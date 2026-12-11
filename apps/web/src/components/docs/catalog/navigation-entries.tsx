@@ -156,9 +156,9 @@ function NavigationMenuDemo({ locale }: { locale: Locale }) {
               columns: 2,
               links: [
                 {
-                  title: "Liquid Glass",
+                  title: "Overlay Glass",
                   badge: "v12",
-                  onSelect: () => setActiveTarget("Liquid Glass"),
+                  onSelect: () => setActiveTarget("Overlay Glass"),
                 },
                 {
                   title: "Tokens",
@@ -594,8 +594,8 @@ function TocDemo({ locale }: { locale: Locale }) {
       title: isZh ? "浮层玻璃材质令牌" : "Overlay Glass Tokens",
       depth: 1,
       summary: isZh
-        ? "基底、容器、透镜、浮空四级液态玻璃与空间光场令牌在亮/暗双极自动协同。"
-        : "Substrate, vessel, lens, and floating Liquid Glass tokens adapt cleanly across light and dark modes.",
+        ? "基底、容器、透镜、浮空四级浮层玻璃与空间光场令牌在亮/暗双极自动协同。"
+        : "Substrate, vessel, lens, and floating Overlay Glass tokens adapt cleanly across light and dark modes.",
     },
     {
       id: "toc-demo-glass",
@@ -749,8 +749,8 @@ export function Example() {
         name: "surface",
         type: '"glass" | "solid"',
         defaultValue: '"glass"',
-        descriptionZh: "液态玻璃透镜（默认）或无障碍实色底盘。",
-        descriptionEn: "Liquid Glass optical lens (default) or accessible solid surface.",
+        descriptionZh: "浮层玻璃透镜（默认）或无障碍实色底盘。",
+        descriptionEn: "Overlay Glass optical lens (default) or accessible solid surface.",
       },
     ],
     renderDemo: (locale) => <SegmentedControlDemo locale={locale} />,
@@ -1500,7 +1500,7 @@ export function Example() {
       items={[
         { id: "overview", title: "Overview", depth: 0 },
         { id: "tokens", title: "Semantic Tokens", depth: 1 },
-        { id: "glass", title: "Liquid Glass", depth: 1, badge: "v12" },
+        { id: "glass", title: "Overlay Glass", depth: 1, badge: "v12" },
       ]}
     />
   );
@@ -1528,8 +1528,8 @@ export function Example() {
         name: "variant",
         type: '"rail" | "floating"',
         defaultValue: '"rail"',
-        descriptionZh: "视觉容器样式：侧边细轨（rail）或液态玻璃浮卡（floating）。",
-        descriptionEn: "Chrome style: side hairline rail or floating Liquid Glass card.",
+        descriptionZh: "视觉容器样式：侧边细轨（rail）或浮层玻璃浮卡（floating）。",
+        descriptionEn: "Chrome style: side hairline rail or floating Overlay Glass card.",
       },
       {
         name: "containerRef",
@@ -1550,7 +1550,7 @@ export function Example() {
         defaultValue: "true",
         descriptionZh: "移动端自动渲染吸顶玻璃大纲入口与底部抽屉。",
         descriptionEn:
-          "Show sticky Liquid Glass mobile trigger and bottom sheet on small viewports.",
+          "Show sticky Overlay Glass mobile trigger and bottom sheet on small viewports.",
       },
     ],
     renderDemo: (locale) => <TocDemo locale={locale} />,

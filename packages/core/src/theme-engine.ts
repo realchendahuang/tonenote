@@ -792,7 +792,7 @@ const RADIX_FULL_PRESETS: readonly ToneAccentPreset[] = RADIX_SPECTRAL_ORDER.map
   RADIX_BY_ID.get(id)
 ).filter((p): p is ToneAccentPreset => Boolean(p));
 
-/** Apple HIG 12 system colors calibrated for liquid glass & G² continuous corners. */
+/** Apple HIG 12 system colors calibrated for native glass & G² continuous corners. */
 const APPLE_HIG_PRESETS: readonly ToneAccentPreset[] = [
   createOpenSourcePreset({
     id: "apple-graphite",
@@ -1567,7 +1567,7 @@ export const TONE_PALETTE_FAMILIES: readonly TonePaletteFamily[] = [
     nameZh: "Apple HIG",
     nameEn: "Apple HIG",
     repo: "apple/hig-colors",
-    taglineZh: "iOS / macOS 液态玻璃原生系统色（12 色全量）",
+    taglineZh: "iOS / macOS 原生玻璃系统色（12 色全量）",
     taglineEn: "iOS & macOS native glass system colors (full 12 scales)",
     presets: APPLE_HIG_PRESETS,
   },

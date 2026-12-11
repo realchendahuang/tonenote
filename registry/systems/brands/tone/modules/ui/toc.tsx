@@ -29,7 +29,7 @@ export interface ToneTocProps extends Omit<React.HTMLAttributes<HTMLElement>, "t
   activeId?: string;
   onActiveChange?: (id: string) => void;
   onItemClick?: (item: ToneTocItem) => void;
-  /** Visual chrome style: `"rail"` (side paper rail) or `"floating"` (Liquid Glass card). */
+  /** Visual chrome style: `"rail"` (side paper rail) or `"floating"` (overlay glass card). */
   variant?: ToneTocVariant;
   /** Optional section header title (pass `null` to hide). */
   title?: string | null;
@@ -41,7 +41,7 @@ export interface ToneTocProps extends Omit<React.HTMLAttributes<HTMLElement>, "t
   scrollOffset?: number;
   /** IntersectionObserver rootMargin for ScrollSpy activation (default `"-12% 0px -70% 0px"`). */
   rootMargin?: string;
-  /** Render a sticky Liquid Glass mobile outline trigger + bottom `ToneSheet` on mobile (default `true`). */
+  /** Render a sticky overlay glass mobile outline trigger + bottom `ToneSheet` on mobile (default `true`). */
   mobileTrigger?: boolean;
   /** Force mobile sticky trigger layout regardless of viewport width. */
   forceMobileTrigger?: boolean;
@@ -110,8 +110,8 @@ function resolveTocItemDepth(item: ToneTocItem, minLevel: number): number {
 
 /**
  * ScrollSpy table of contents supporting `"rail"` (1px continuous neutral rail + spring active
- * indicator) and `"floating"` (Liquid Glass card), explicit `items` or automatic DOM heading
- * discovery, and a sticky Liquid Glass mobile trigger + bottom `ToneSheet`.
+ * indicator) and `"floating"` (overlay glass card), explicit `items` or automatic DOM heading
+ * discovery, and a sticky overlay glass mobile trigger + bottom `ToneSheet`.
  */
 export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function ToneToc(
   {

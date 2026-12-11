@@ -114,7 +114,7 @@ import { ToneTreeView, type ToneTreeNode } from "./ui/tree-view";
 
 /* ==========================================================================
  * Tone UI v12.0 — 10 Production Business Blocks (blocks.json)
- *   1. ToneAuthGlassBlock         (Email ↔ OTP ↔ Passkey Verified Liquid Glass Flow)
+ *   1. ToneAuthGlassBlock         (Email ↔ OTP ↔ Passkey Verified Overlay Glass Flow)
  *   2. ToneSettingsWorkspaceBlock (AppShell + Appearance / Security & Credentials)
  *   3. ToneAiWorkspaceBlock       (Multi-Thread Sessions + DynamicPill + Reasoning + Streamdown)
  *   4. ToneAnalyticsDashboardBlock(KPI Cards + Bar/Line Charts + FilterBar + VirtualDataGrid)
@@ -135,7 +135,7 @@ export interface ToneAuthGlassBlockProps {
   brand?: React.ReactNode;
   /** Initial email address */
   defaultEmail?: string;
-  /** Liquid Glass or solid neutral card surface (default `"glass"`) */
+  /** Pure CSS overlay glass or solid neutral card surface (default `"glass"`) */
   surface?: "glass" | "solid";
   /** Show hardware passkey sign-in option (default `true`) */
   allowPasskey?: boolean;
@@ -235,7 +235,7 @@ export function ToneAuthGlassBlock({
       )}
     >
       <div aria-hidden="true" className="tone-optical-grid pointer-events-none absolute inset-0" />
-      {/* Subtle architectural contrast backdrop behind Liquid Glass card */}
+      {/* Subtle architectural contrast backdrop behind overlay glass card */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-6 top-6 flex items-center justify-between opacity-50"

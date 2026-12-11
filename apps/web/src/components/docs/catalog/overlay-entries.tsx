@@ -739,9 +739,9 @@ function ImageCompareDemo({ locale }: { locale: Locale }) {
       <ToneImageCompare
         beforeSrc={COMPARE_LIGHT_SVG}
         afterSrc={COMPARE_DARK_SVG}
-        beforeAlt={isZh ? "亮色液态玻璃架构图" : "Light Liquid Glass architecture"}
+        beforeAlt={isZh ? "亮色浮层玻璃架构图" : "Light Overlay Glass architecture"}
         afterAlt={isZh ? "暗色黑曜石玻璃架构图" : "Dark Obsidian Glass architecture"}
-        beforeLabel={isZh ? "亮色液态玻璃" : "Light Glass"}
+        beforeLabel={isZh ? "亮色浮层玻璃" : "Light Glass"}
         afterLabel={isZh ? "暗色黑曜石玻璃" : "Dark Glass"}
         value={split}
         onValueChange={setSplit}

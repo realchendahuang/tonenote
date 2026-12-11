@@ -13,7 +13,7 @@ import { ToneSheet } from "./ui/sheet";
 import { ToneTooltip } from "./ui/tooltip";
 
 /* ==========================================================================
- * 5. Mobile, Desktop & Liquid Glass Shell Suite (v10.0)
+ * 5. Mobile, Desktop & Overlay Glass Shell Suite (v12.0)
  *    ToneMobileHeader, ToneBottomTabBar, ToneActionSheet,
  *    ToneSwipeRow, TonePullRefresh, ToneDesktopTitlebar, ToneFloatingDock
  * ========================================================================== */
@@ -1506,7 +1506,7 @@ export function ToneDesktopTitlebar({
   );
 }
 
-/* --- 5.7 ToneFloatingDock (iOS 26 / macOS Tahoe Liquid Glass Capsule Dock) --- */
+/* --- 5.7 ToneFloatingDock (Floating Overlay Glass Capsule Dock) --- */
 
 export interface ToneFloatingDockItem {
   id: string;

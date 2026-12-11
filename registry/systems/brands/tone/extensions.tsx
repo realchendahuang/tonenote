@@ -291,7 +291,7 @@ export interface ToneSplitPaneProps {
   collapsible?: boolean | "first" | "second" | "both";
   collapsed?: ToneSplitPaneCollapsed;
   onCollapsedChange?: (collapsed: ToneSplitPaneCollapsed) => void;
-  /** Labels shown on the floating Liquid Glass restore pill */
+  /** Labels shown on the floating overlay glass restore pill */
   firstLabel?: string;
   secondLabel?: string;
   thirdLabel?: string;
@@ -626,7 +626,7 @@ export function ToneSplitPane({
         )}
       </ResizableGroup>
 
-      {/* Floating Liquid Glass Edge Restore Pill */}
+      {/* Floating Overlay Glass Edge Restore Pill */}
       {collapsed !== null && (
         <div
           className={toneCn(
@@ -3314,7 +3314,7 @@ export function ToneMasterDetail({
   );
 }
 
-/* --- 3.3 ToneNotificationCenter (Liquid Glass Popover / Mobile Sheet Notification Hub) --- */
+/* --- 3.3 ToneNotificationCenter (Overlay Glass Popover / Mobile Sheet Notification Hub) --- */
 
 export type ToneNotificationCategory = "mention" | "system" | "approval" | "update";
 
@@ -4321,7 +4321,7 @@ export interface TonePermissionMatrixProps {
   /** Inherited locks: `roleId -> resourceId -> true` (cannot be toggled locally) */
   inherited?: TonePermissionMap;
   onChange?: (next: TonePermissionMap) => void;
-  /** When supplied, tracks dirty delta and reveals a Liquid Glass ToneFloatingBar */
+  /** When supplied, tracks dirty delta and reveals an overlay glass ToneFloatingBar */
   onSave?: (next: TonePermissionMap) => void;
   locale?: "zh" | "en";
   className?: string;
@@ -12189,7 +12189,7 @@ export function ToneChatThread({
         </div>
       </div>
 
-      {/* Liquid Glass Floating "Jump to Latest" Pill */}
+      {/* Overlay Glass Floating "Jump to Latest" Pill */}
       <AnimatePresence>
         {!isPinned && (
           <motion.div
@@ -14033,7 +14033,7 @@ export function ToneAgentGraph({
 }
 
 /* ==========================================================================
- * 5. Mobile, Desktop & Liquid Glass Shell Suite (v10.0)
+ * 5. Mobile, Desktop & Overlay Glass Shell Suite (v12.0)
  *    ToneMobileHeader, ToneBottomTabBar, ToneActionSheet,
  *    ToneSwipeRow, TonePullRefresh, ToneDesktopTitlebar, ToneFloatingDock
  * ========================================================================== */
@@ -15526,7 +15526,7 @@ export function ToneDesktopTitlebar({
   );
 }
 
-/* --- 5.7 ToneFloatingDock (iOS 26 / macOS Tahoe Liquid Glass Capsule Dock) --- */
+/* --- 5.7 ToneFloatingDock (Floating Overlay Glass Capsule Dock) --- */
 
 export interface ToneFloatingDockItem {
   id: string;
@@ -16496,9 +16496,9 @@ export interface ToneFluidTrayProps {
   onBack?: () => void;
   /** Accessible label for the back button */
   backLabel?: string;
-  /** Liquid Glass floating chrome or pure neutral solid card (default `"glass"`) */
+  /** Pure CSS overlay glass floating chrome or pure neutral solid card (default `"glass"`) */
   surface?: ToneFluidTraySurface;
-  /** Optional continuous Liquid Glass clarity/frost calibration (0 = clear .. 100 = tinted) */
+  /** Optional continuous overlay glass clarity/frost calibration (0 = clear .. 100 = tinted) */
   frost?: number;
   /** Optional adaptive glass polarity override (`"auto" | "light" | "dark"`) */
   glassTone?: "auto" | "light" | "dark";
@@ -16881,7 +16881,7 @@ export function ToneFluidTray({
   );
 }
 
-/* --- 2. ToneDynamicPill (Dynamic Island-style Morphing Liquid Glass Capsule) --- */
+/* --- 2. ToneDynamicPill (Dynamic Island-style Morphing Overlay Glass Capsule) --- */
 
 export type ToneDynamicPillStatus = "idle" | "loading" | "success" | "error";
 export type ToneDynamicPillPosition = "top" | "bottom" | "inline";
@@ -16929,7 +16929,7 @@ export interface ToneDynamicPillProps {
   action?: React.ReactNode;
   /** Anchoring mode: `"inline"` (default), viewport `"top"`, or viewport `"bottom"` */
   position?: ToneDynamicPillPosition;
-  /** Optional continuous Liquid Glass clarity/frost calibration (0 = clear .. 100 = tinted) */
+  /** Optional continuous overlay glass clarity/frost calibration (0 = clear .. 100 = tinted) */
   frost?: number;
   /** Optional adaptive glass polarity override (`"auto" | "light" | "dark"`) */
   glassTone?: "auto" | "light" | "dark";
@@ -17494,7 +17494,7 @@ export function ToneDynamicPill({
   );
 }
 
-/* --- 3. ToneSelectionToolbar (Viewport-Clamped Liquid Glass Text Selection Bar) --- */
+/* --- 3. ToneSelectionToolbar (Viewport-Clamped Overlay Glass Text Selection Bar) --- */
 
 export interface ToneSelectionInlineInput {
   placeholder?: string;
@@ -17518,7 +17518,7 @@ export interface ToneSelectionAction {
 export interface ToneSelectionToolbarProps {
   /** Optional external container ref to monitor; if omitted, wrap selectable content as `children` */
   containerRef?: React.RefObject<HTMLElement | null>;
-  /** Action buttons rendered inside the floating Liquid Glass capsule */
+  /** Action buttons rendered inside the floating overlay glass capsule */
   actions: ReadonlyArray<ToneSelectionAction>;
   /** Unified action callback receiving `(actionId, selectedText)` */
   onAction?: (actionId: string, selectedText: string) => void;
@@ -17530,7 +17530,7 @@ export interface ToneSelectionToolbarProps {
   disabled?: boolean;
   /** Clear DOM text selection after clicking an action (default `false`) */
   clearOnAction?: boolean;
-  /** Optional continuous Liquid Glass clarity/frost calibration (0 = clear .. 100 = tinted) */
+  /** Optional continuous overlay glass clarity/frost calibration (0 = clear .. 100 = tinted) */
   frost?: number;
   /** Optional adaptive glass polarity override (`"auto" | "light" | "dark"`) */
   glassTone?: "auto" | "light" | "dark";
@@ -19542,7 +19542,7 @@ export function ToneMarquee({
  *   ToneSlashMenu, ToneAnnotationThread, ToneDocumentHeader, ToneBookmarkCard
  * ========================================================================== */
 
-/* --- 10. ToneSlashMenu (Block-Level Liquid Glass Slash Command Palette) --- */
+/* --- 10. ToneSlashMenu (Block-Level Overlay Glass Slash Command Palette) --- */
 
 export interface ToneSlashCommandItem {
   id: string;
@@ -19565,7 +19565,7 @@ export interface ToneSlashMenuProps {
   query?: string;
   onQueryChange?: (query: string) => void;
   onSelect?: (item: ToneSlashCommandItem) => void;
-  /** Render inside elevated Liquid Glass chrome (default `"glass"`) or solid card */
+  /** Render inside elevated overlay glass chrome (default `"glass"`) or solid card */
   surface?: "glass" | "solid";
   /** Show built-in `/ ...` filter header (default `true`) */
   showSearch?: boolean;

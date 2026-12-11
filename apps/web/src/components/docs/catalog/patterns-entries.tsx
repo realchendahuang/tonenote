@@ -1356,8 +1356,8 @@ export function Example() {
       {
         name: "onSave",
         type: "(next: TonePermissionMap) => void",
-        descriptionZh: "传入后自动追踪草稿变更并在底部浮现液态玻璃保存条。",
-        descriptionEn: "Enables draft diff tracking with floating Liquid Glass save bar.",
+        descriptionZh: "传入后自动追踪草稿变更并在底部浮现浮层玻璃保存条。",
+        descriptionEn: "Enables draft diff tracking with floating Overlay Glass save bar.",
       },
     ],
     renderDemo: (locale) => <PermissionMatrixDemo locale={locale} />,

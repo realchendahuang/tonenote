@@ -55,7 +55,7 @@ export interface ToneCarouselProps extends React.HTMLAttributes<HTMLDivElement> 
   gap?: number;
   /** Snap alignment (`"start"` or `"center"`, default `"start"`). */
   align?: "start" | "center";
-  /** Show floating Liquid Glass prev/next arrows (default `true`). */
+  /** Show floating overlay glass prev/next arrows (default `true`). */
   showArrows?: boolean;
   /** Show bottom indicator dots (default `true`). */
   showIndicators?: boolean;
@@ -66,7 +66,7 @@ export interface ToneCarouselProps extends React.HTMLAttributes<HTMLDivElement> 
 }
 
 /**
- * Touch-physics carousel powered by `embla-carousel-react` with floating Liquid Glass
+ * Touch-physics carousel powered by `embla-carousel-react` with floating overlay glass
  * prev/next controls, expanding indicator dots, keyboard `ArrowLeft`/`ArrowRight` navigation,
  * and reduced-motion-safe autoplay.
  */

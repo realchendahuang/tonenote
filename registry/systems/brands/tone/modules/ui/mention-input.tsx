@@ -59,7 +59,7 @@ export interface ToneMentionInputProps {
   triggers?: ReadonlyArray<ToneMentionTrigger>;
   /** Custom formatter for inserted text (default `` `${trigger}${item.value ?? item.label} ` ``). */
   formatInsert?: (item: ToneMentionItem, trigger: string) => string;
-  /** Invoked whenever the user picks a mention item from the Liquid Glass popup. */
+  /** Invoked whenever the user picks a mention item from the overlay glass popup. */
   onSelectMention?: (selection: ToneMentionSelection) => void;
   /** Invoked on Enter (single-line) or Cmd/Ctrl+Enter (multiline) when popup is closed. */
   onSubmit?: (value: string) => void;
@@ -215,7 +215,7 @@ function renderMentionTriggerGlyph(trigger: string): React.ReactNode {
 
 /**
  * Caret-anchored autocomplete mention input supporting `@` / `#` / `/` (or custom triggers),
- * Liquid Glass floating menu, full CJK IME composition guards, keyboard navigation, and
+ * Overlay glass floating menu, full CJK IME composition guards, keyboard navigation, and
  * seamless single-line / multi-line switching.
  */
 export const ToneMentionInput = React.forwardRef<

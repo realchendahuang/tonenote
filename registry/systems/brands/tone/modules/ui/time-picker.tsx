@@ -566,7 +566,7 @@ function TimePickerPanelBody({
 }
 
 /**
- * Tabular-numeral time picker with Liquid Glass popover columns + quick time capsules on desktop
+ * Tabular-numeral time picker with overlay glass popover columns + quick time capsules on desktop
  * and tactile bottom `ToneSheet` fallback on mobile viewports.
  */
 export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePickerProps>(
@@ -803,7 +803,7 @@ ToneTimePicker.displayName = "ToneTimePicker";
 
 /**
  * Combined date + time picker composing `ToneCalendar` with tabular time scroll columns inside a
- * Liquid Glass popover on desktop and a bottom `ToneSheet` on mobile viewports.
+ * Overlay glass popover on desktop and a bottom `ToneSheet` on mobile viewports.
  */
 export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTimePickerProps>(
   function ToneDateTimePicker(

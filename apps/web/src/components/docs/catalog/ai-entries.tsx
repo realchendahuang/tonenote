@@ -1781,9 +1781,9 @@ export function Example() {
         name: "surface",
         type: '"glass" | "paper"',
         defaultValue: '"glass"',
-        descriptionZh: "外层容器材质（默认液态玻璃，可选无障碍实色回退）。",
+        descriptionZh: "外层容器材质（默认浮层玻璃，可选无障碍实色回退）。",
         descriptionEn:
-          "Container surface material (Liquid Glass by default, optional solid fallback).",
+          "Container surface material (Overlay Glass by default, optional solid fallback).",
       },
     ],
     renderDemo: (locale) => <ArtifactCanvasDemo locale={locale} />,

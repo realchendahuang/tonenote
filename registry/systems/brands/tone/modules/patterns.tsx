@@ -197,7 +197,7 @@ export interface ToneSplitPaneProps {
   collapsible?: boolean | "first" | "second" | "both";
   collapsed?: ToneSplitPaneCollapsed;
   onCollapsedChange?: (collapsed: ToneSplitPaneCollapsed) => void;
-  /** Labels shown on the floating Liquid Glass restore pill */
+  /** Labels shown on the floating overlay glass restore pill */
   firstLabel?: string;
   secondLabel?: string;
   thirdLabel?: string;
@@ -532,7 +532,7 @@ export function ToneSplitPane({
         )}
       </ResizableGroup>
 
-      {/* Floating Liquid Glass Edge Restore Pill */}
+      {/* Floating Overlay Glass Edge Restore Pill */}
       {collapsed !== null && (
         <div
           className={toneCn(
@@ -3220,7 +3220,7 @@ export function ToneMasterDetail({
   );
 }
 
-/* --- 3.3 ToneNotificationCenter (Liquid Glass Popover / Mobile Sheet Notification Hub) --- */
+/* --- 3.3 ToneNotificationCenter (Overlay Glass Popover / Mobile Sheet Notification Hub) --- */
 
 export type ToneNotificationCategory = "mention" | "system" | "approval" | "update";
 
@@ -4227,7 +4227,7 @@ export interface TonePermissionMatrixProps {
   /** Inherited locks: `roleId -> resourceId -> true` (cannot be toggled locally) */
   inherited?: TonePermissionMap;
   onChange?: (next: TonePermissionMap) => void;
-  /** When supplied, tracks dirty delta and reveals a Liquid Glass ToneFloatingBar */
+  /** When supplied, tracks dirty delta and reveals an overlay glass ToneFloatingBar */
   onSave?: (next: TonePermissionMap) => void;
   locale?: "zh" | "en";
   className?: string;

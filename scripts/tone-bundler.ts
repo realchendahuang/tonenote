@@ -1898,7 +1898,7 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   combobox: {
     title: "Tone UI Combobox",
     description:
-      "Searchable single and multi-select combobox (ToneCombobox / Combobox) with Liquid Glass popup, IME safety, and mobile sheet fallback.",
+      "Searchable single and multi-select combobox (ToneCombobox / Combobox) with pure CSS refined glass popup, IME safety, and mobile sheet fallback.",
   },
   "command-dialog": {
     title: "Tone UI Command Dialog",
@@ -1948,12 +1948,12 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   drawer: {
     title: "Tone UI Drawer",
     description:
-      "Swipe-to-dismiss mobile bottom drawer (ToneDrawer / Drawer) with drag handle and Liquid Glass surface.",
+      "Swipe-to-dismiss mobile bottom drawer (ToneDrawer / Drawer) with drag handle and pure CSS refined glass surface.",
   },
   "dropdown-menu": {
     title: "Tone UI Dropdown Menu",
     description:
-      "Accessible Base UI dropdown menu (ToneDropdownMenu / DropdownMenu) with nested submenus, shortcuts, and Liquid Glass surface.",
+      "Accessible Base UI dropdown menu (ToneDropdownMenu / DropdownMenu) with nested submenus, shortcuts, and pure CSS refined glass surface.",
   },
   field: {
     title: "Tone UI Field",
@@ -2067,7 +2067,7 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   "navigation-menu": {
     title: "Tone UI Navigation Menu",
     description:
-      "Rich desktop navigation menu (ToneNavigationMenu / NavigationMenu) backed by Base UI with Liquid Glass dropdown panels.",
+      "Rich desktop navigation menu (ToneNavigationMenu / NavigationMenu) backed by Base UI with pure CSS refined glass dropdown panels.",
   },
   "number-field": {
     title: "Tone UI Number Field",
@@ -2295,7 +2295,7 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   "tree-select": {
     title: "Tone UI Tree Select & Cascader",
     description:
-      "Hierarchical tree selector and Finder-style multi-column cascader (ToneTreeSelect / TreeSelect, ToneCascader / Cascader) with Liquid Glass popup and mobile sheet drilldown.",
+      "Hierarchical tree selector and Finder-style multi-column cascader (ToneTreeSelect / TreeSelect, ToneCascader / Cascader) with pure CSS refined glass popup and mobile sheet drilldown.",
   },
   "tree-view": {
     title: "Tone UI Tree View",

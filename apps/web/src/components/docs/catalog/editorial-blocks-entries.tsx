@@ -287,7 +287,7 @@ function DocumentHeaderDemo({ locale }: { locale: Locale }) {
         collaborators={[{ name: "Chen" }, { name: "Lin" }, { name: "Mina" }]}
         updatedAt={isZh ? "10 分钟前更新" : "Updated 10m ago"}
         readingMinutes={6}
-        tags={["L0–L4", "Liquid Glass", "CJK"]}
+        tags={["L0–L4", "Overlay Glass", "CJK"]}
         actions={
           <ToneButton variant="outline" size="sm">
             {isZh ? "导出 Markdown" : "Export MD"}
@@ -844,7 +844,7 @@ export function Example() {
         type: '"glass" | "solid"',
         defaultValue: '"glass"',
         descriptionZh: "默认纯 CSS 径向磨砂浮层玻璃，支持无障碍实色降级。",
-        descriptionEn: "T4 floating Liquid Glass by default, with accessible solid fallback.",
+        descriptionEn: "T4 floating Overlay Glass by default, with accessible solid fallback.",
       },
       {
         name: "showPreview",
@@ -954,7 +954,7 @@ export function Example() {
       title="Spatial Craft & Bilingual Type"
       status="verified"
       readingMinutes={6}
-      tags={["L0-L4", "Liquid Glass"]}
+      tags={["L0-L4", "Overlay Glass"]}
     />
   );
 }`,
@@ -1238,7 +1238,7 @@ export function Example() {
   {
     slug: "auth-glass-block",
     name: "Auth Glass Block",
-    nameZh: "液态玻璃认证区块",
+    nameZh: "浮层玻璃认证区块",
     exportName: "ToneAuthGlassBlock",
     category: "blocks",
     registryItem: "blocks",
@@ -1660,7 +1660,7 @@ export function Example() {
         type: '"glass" | "solid"',
         defaultValue: '"glass"',
         descriptionZh: "默认纯 CSS 径向磨砂浮层玻璃，支持无障碍实色降级。",
-        descriptionEn: "T4 floating Liquid Glass by default, with accessible solid fallback.",
+        descriptionEn: "T4 floating Overlay Glass by default, with accessible solid fallback.",
       },
       {
         name: "onComplete",

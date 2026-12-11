@@ -12,7 +12,7 @@ import { TonePortal, useReducedMotion, useToneLocale } from "../portal";
 import { ToneRollingNumber } from "./rolling-number";
 
 /**
- * Floating bottom selection/action dock (Raycast / Linear / Apple Liquid Glass style).
+ * Floating bottom selection/action dock (pure CSS refined overlay glass).
  */
 export function ToneFloatingBar({
   open,

@@ -13322,7 +13322,7 @@ export interface ToneDialogProps {
   children?: React.ReactNode;
   footer?: React.ReactNode;
   maxWidth?: ToneDialogMaxWidth;
-  /** `"glass"` (default Liquid Glass elevated chrome) or `"solid"` (opaque paper surface for dense forms). */
+  /** `"glass"` (default overlay glass elevated chrome) or `"solid"` (opaque paper surface for dense forms). */
   surface?: ToneDialogSurface;
   /** Automatically morph into a bottom `ToneSheet` on mobile `< 768px` viewports. */
   mobileSheet?: boolean;
@@ -16608,7 +16608,7 @@ export interface ToneNavigationMenuProps {
 }
 
 /**
- * Rich desktop navigation menu powered by `@base-ui/react/navigation-menu` with Liquid Glass dropdown panels.
+ * Rich desktop navigation menu powered by `@base-ui/react/navigation-menu` with overlay glass dropdown panels.
  */
 export const ToneNavigationMenu = React.forwardRef<HTMLDivElement, ToneNavigationMenuProps>(
   function ToneNavigationMenu(
@@ -20227,7 +20227,7 @@ function renderSplitButtonSheetItems(
 }
 
 /**
- * Dual-segment split button combining a primary action and a hairline-separated Liquid Glass
+ * Dual-segment split button combining a primary action and a hairline-separated overlay glass
  * secondary menu (automatically adapting to a touch-friendly bottom sheet on mobile viewports).
  */
 export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonProps>(
@@ -22647,7 +22647,7 @@ function TimePickerPanelBody({
 }
 
 /**
- * Tabular-numeral time picker with Liquid Glass popover columns + quick time capsules on desktop
+ * Tabular-numeral time picker with overlay glass popover columns + quick time capsules on desktop
  * and tactile bottom `ToneSheet` fallback on mobile viewports.
  */
 export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePickerProps>(
@@ -22884,7 +22884,7 @@ ToneTimePicker.displayName = "ToneTimePicker";
 
 /**
  * Combined date + time picker composing `ToneCalendar` with tabular time scroll columns inside a
- * Liquid Glass popover on desktop and a bottom `ToneSheet` on mobile viewports.
+ * Overlay glass popover on desktop and a bottom `ToneSheet` on mobile viewports.
  */
 export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTimePickerProps>(
   function ToneDateTimePicker(
@@ -25403,7 +25403,7 @@ function collectAllTreeSelectParents(nodes: ReadonlyArray<ToneTreeSelectNode>): 
 }
 
 /**
- * Paper-trigger hierarchical tree select with a Liquid Glass searchable dropdown on desktop
+ * Paper-trigger hierarchical tree select with an overlay glass searchable dropdown on desktop
  * and a touch-friendly bottom `ToneSheet` fallback on mobile viewports.
  */
 export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelectProps>(
@@ -26205,7 +26205,7 @@ function buildCascaderColumns(
 }
 
 /**
- * Finder-style multi-column hairline cascader with a Liquid Glass sliding column panel on desktop
+ * Finder-style multi-column hairline cascader with an overlay glass sliding column panel on desktop
  * and progressive drill-down navigation inside a bottom `ToneSheet` on mobile viewports.
  */
 export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProps>(
@@ -28202,7 +28202,7 @@ export const AspectRatio = ToneAspectRatio;
 export type AspectRatioProps = ToneAspectRatioProps;
 
 /* ==========================================================================
- * 1. ToneLightbox — Fullscreen Portal Image Lightbox with Liquid Glass Capsule
+ * 1. ToneLightbox — Fullscreen Portal Image Lightbox with Overlay Glass Capsule
  * ========================================================================== */
 
 export interface ToneLightboxItem {
@@ -28228,7 +28228,7 @@ export interface ToneLightboxProps {
   loop?: boolean;
   /** Show bottom thumbnail strip when `items.length > 1` (default `true`). */
   showThumbnails?: boolean;
-  /** Show download button in the floating Liquid Glass capsule (default `true`). */
+  /** Show download button in the floating overlay glass capsule (default `true`). */
   allowDownload?: boolean;
   onDownload?: (item: ToneLightboxItem, index: number) => void;
   closeOnBackdropClick?: boolean;
@@ -28243,7 +28243,7 @@ const LIGHTBOX_ZOOM_STEP = 0.25;
 /**
  * Fullscreen image viewer rendered through `TonePortal` with a deep soft-blur dark backdrop,
  * keyboard navigation (`←`/`→`/`Esc`/`+`/`-`/`0`/`R`), drag-to-pan zoom, and a floating
- * Liquid Glass control capsule + thumbnail rail.
+ * Overlay glass control capsule + thumbnail rail.
  */
 export function ToneLightbox({
   open,
@@ -28565,7 +28565,7 @@ export function ToneLightbox({
               )}
             </div>
 
-            {/* Bottom floating Liquid Glass control capsule + thumbnail strip */}
+            {/* Bottom floating overlay glass control capsule + thumbnail strip */}
             <div
               onClick={(e) => e.stopPropagation()}
               className="flex shrink-0 flex-col items-center gap-2.5 px-4 pt-2 pb-[max(16px,var(--tone-safe-bottom))]"
@@ -28735,7 +28735,7 @@ function clampImageComparePct(val: number): number {
 }
 
 /**
- * Precision Before/After image comparison slider with a 1px optical divider, Liquid Glass handle,
+ * Precision Before/After image comparison slider with a 1px optical divider, overlay glass handle,
  * pointer capture dragging, and full keyboard slider accessibility (`ArrowLeft`/`ArrowRight`/`Home`/`End`).
  */
 export const ToneImageCompare = React.forwardRef<HTMLDivElement, ToneImageCompareProps>(
@@ -29019,7 +29019,7 @@ export interface ToneMentionInputProps {
   triggers?: ReadonlyArray<ToneMentionTrigger>;
   /** Custom formatter for inserted text (default `` `${trigger}${item.value ?? item.label} ` ``). */
   formatInsert?: (item: ToneMentionItem, trigger: string) => string;
-  /** Invoked whenever the user picks a mention item from the Liquid Glass popup. */
+  /** Invoked whenever the user picks a mention item from the overlay glass popup. */
   onSelectMention?: (selection: ToneMentionSelection) => void;
   /** Invoked on Enter (single-line) or Cmd/Ctrl+Enter (multiline) when popup is closed. */
   onSubmit?: (value: string) => void;
@@ -29175,7 +29175,7 @@ function renderMentionTriggerGlyph(trigger: string): React.ReactNode {
 
 /**
  * Caret-anchored autocomplete mention input supporting `@` / `#` / `/` (or custom triggers),
- * Liquid Glass floating menu, full CJK IME composition guards, keyboard navigation, and
+ * Overlay glass floating menu, full CJK IME composition guards, keyboard navigation, and
  * seamless single-line / multi-line switching.
  */
 export const ToneMentionInput = React.forwardRef<
@@ -30265,7 +30265,7 @@ const DEFAULT_COLOR_PICKER_HSVA: ColorPickerHsva = { h: 211.7, s: 95.7, v: 100, 
 
 /**
  * Wide-gamut color picker with a paper checkerboard chip & monospace HEX/OKLCH readout,
- * Liquid Glass popover containing a 2D HSV canvas, hue & alpha rails, `HEX`/`RGB`/`OKLCH`
+ * Overlay glass popover containing a 2D HSV canvas, hue & alpha rails, `HEX`/`RGB`/`OKLCH`
  * mode switching, progressive native `EyeDropper` support, and preset swatches.
  */
 export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPickerProps>(
@@ -31025,7 +31025,7 @@ export interface ToneTocProps extends Omit<React.HTMLAttributes<HTMLElement>, "t
   activeId?: string;
   onActiveChange?: (id: string) => void;
   onItemClick?: (item: ToneTocItem) => void;
-  /** Visual chrome style: `"rail"` (side paper rail) or `"floating"` (Liquid Glass card). */
+  /** Visual chrome style: `"rail"` (side paper rail) or `"floating"` (overlay glass card). */
   variant?: ToneTocVariant;
   /** Optional section header title (pass `null` to hide). */
   title?: string | null;
@@ -31037,7 +31037,7 @@ export interface ToneTocProps extends Omit<React.HTMLAttributes<HTMLElement>, "t
   scrollOffset?: number;
   /** IntersectionObserver rootMargin for ScrollSpy activation (default `"-12% 0px -70% 0px"`). */
   rootMargin?: string;
-  /** Render a sticky Liquid Glass mobile outline trigger + bottom `ToneSheet` on mobile (default `true`). */
+  /** Render a sticky overlay glass mobile outline trigger + bottom `ToneSheet` on mobile (default `true`). */
   mobileTrigger?: boolean;
   /** Force mobile sticky trigger layout regardless of viewport width. */
   forceMobileTrigger?: boolean;
@@ -31106,8 +31106,8 @@ function resolveTocItemDepth(item: ToneTocItem, minLevel: number): number {
 
 /**
  * ScrollSpy table of contents supporting `"rail"` (1px continuous neutral rail + spring active
- * indicator) and `"floating"` (Liquid Glass card), explicit `items` or automatic DOM heading
- * discovery, and a sticky Liquid Glass mobile trigger + bottom `ToneSheet`.
+ * indicator) and `"floating"` (overlay glass card), explicit `items` or automatic DOM heading
+ * discovery, and a sticky overlay glass mobile trigger + bottom `ToneSheet`.
  */
 export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function ToneToc(
   {
@@ -31459,7 +31459,7 @@ export interface ToneCarouselProps extends React.HTMLAttributes<HTMLDivElement> 
   gap?: number;
   /** Snap alignment (`"start"` or `"center"`, default `"start"`). */
   align?: "start" | "center";
-  /** Show floating Liquid Glass prev/next arrows (default `true`). */
+  /** Show floating overlay glass prev/next arrows (default `true`). */
   showArrows?: boolean;
   /** Show bottom indicator dots (default `true`). */
   showIndicators?: boolean;
@@ -31470,7 +31470,7 @@ export interface ToneCarouselProps extends React.HTMLAttributes<HTMLDivElement> 
 }
 
 /**
- * Touch-physics carousel powered by `embla-carousel-react` with floating Liquid Glass
+ * Touch-physics carousel powered by `embla-carousel-react` with floating overlay glass
  * prev/next controls, expanding indicator dots, keyboard `ArrowLeft`/`ArrowRight` navigation,
  * and reduced-motion-safe autoplay.
  */
@@ -34333,7 +34333,7 @@ export function ToneChatMessage({
 }
 
 /**
- * Floating bottom selection/action dock (Raycast / Linear / Apple Liquid Glass style).
+ * Floating bottom selection/action dock (pure CSS refined overlay glass).
  */
 export function ToneFloatingBar({
   open,

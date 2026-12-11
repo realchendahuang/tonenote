@@ -39,7 +39,7 @@ export interface ToneNavigationMenuProps {
 }
 
 /**
- * Rich desktop navigation menu powered by `@base-ui/react/navigation-menu` with Liquid Glass dropdown panels.
+ * Rich desktop navigation menu powered by `@base-ui/react/navigation-menu` with overlay glass dropdown panels.
  */
 export const ToneNavigationMenu = React.forwardRef<HTMLDivElement, ToneNavigationMenuProps>(
   function ToneNavigationMenu(

@@ -135,7 +135,7 @@ function collectAllTreeSelectParents(nodes: ReadonlyArray<ToneTreeSelectNode>): 
 }
 
 /**
- * Paper-trigger hierarchical tree select with a Liquid Glass searchable dropdown on desktop
+ * Paper-trigger hierarchical tree select with an overlay glass searchable dropdown on desktop
  * and a touch-friendly bottom `ToneSheet` fallback on mobile viewports.
  */
 export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelectProps>(
@@ -937,7 +937,7 @@ function buildCascaderColumns(
 }
 
 /**
- * Finder-style multi-column hairline cascader with a Liquid Glass sliding column panel on desktop
+ * Finder-style multi-column hairline cascader with an overlay glass sliding column panel on desktop
  * and progressive drill-down navigation inside a bottom `ToneSheet` on mobile viewports.
  */
 export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProps>(

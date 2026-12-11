@@ -1606,7 +1606,7 @@ export function ToneMarquee({
  *   ToneSlashMenu, ToneAnnotationThread, ToneDocumentHeader, ToneBookmarkCard
  * ========================================================================== */
 
-/* --- 10. ToneSlashMenu (Block-Level Liquid Glass Slash Command Palette) --- */
+/* --- 10. ToneSlashMenu (Block-Level Overlay Glass Slash Command Palette) --- */
 
 export interface ToneSlashCommandItem {
   id: string;
@@ -1629,7 +1629,7 @@ export interface ToneSlashMenuProps {
   query?: string;
   onQueryChange?: (query: string) => void;
   onSelect?: (item: ToneSlashCommandItem) => void;
-  /** Render inside elevated Liquid Glass chrome (default `"glass"`) or solid card */
+  /** Render inside elevated overlay glass chrome (default `"glass"`) or solid card */
   surface?: "glass" | "solid";
   /** Show built-in `/ ...` filter header (default `true`) */
   showSearch?: boolean;

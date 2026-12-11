@@ -60,9 +60,9 @@ export interface ToneFluidTrayProps {
   onBack?: () => void;
   /** Accessible label for the back button */
   backLabel?: string;
-  /** Liquid Glass floating chrome or pure neutral solid card (default `"glass"`) */
+  /** Pure CSS overlay glass floating chrome or pure neutral solid card (default `"glass"`) */
   surface?: ToneFluidTraySurface;
-  /** Optional continuous Liquid Glass clarity/frost calibration (0 = clear .. 100 = tinted) */
+  /** Optional continuous overlay glass clarity/frost calibration (0 = clear .. 100 = tinted) */
   frost?: number;
   /** Optional adaptive glass polarity override (`"auto" | "light" | "dark"`) */
   glassTone?: "auto" | "light" | "dark";
@@ -445,7 +445,7 @@ export function ToneFluidTray({
   );
 }
 
-/* --- 2. ToneDynamicPill (Dynamic Island-style Morphing Liquid Glass Capsule) --- */
+/* --- 2. ToneDynamicPill (Dynamic Island-style Morphing Overlay Glass Capsule) --- */
 
 export type ToneDynamicPillStatus = "idle" | "loading" | "success" | "error";
 export type ToneDynamicPillPosition = "top" | "bottom" | "inline";
@@ -493,7 +493,7 @@ export interface ToneDynamicPillProps {
   action?: React.ReactNode;
   /** Anchoring mode: `"inline"` (default), viewport `"top"`, or viewport `"bottom"` */
   position?: ToneDynamicPillPosition;
-  /** Optional continuous Liquid Glass clarity/frost calibration (0 = clear .. 100 = tinted) */
+  /** Optional continuous overlay glass clarity/frost calibration (0 = clear .. 100 = tinted) */
   frost?: number;
   /** Optional adaptive glass polarity override (`"auto" | "light" | "dark"`) */
   glassTone?: "auto" | "light" | "dark";
@@ -1058,7 +1058,7 @@ export function ToneDynamicPill({
   );
 }
 
-/* --- 3. ToneSelectionToolbar (Viewport-Clamped Liquid Glass Text Selection Bar) --- */
+/* --- 3. ToneSelectionToolbar (Viewport-Clamped Overlay Glass Text Selection Bar) --- */
 
 export interface ToneSelectionInlineInput {
   placeholder?: string;
@@ -1082,7 +1082,7 @@ export interface ToneSelectionAction {
 export interface ToneSelectionToolbarProps {
   /** Optional external container ref to monitor; if omitted, wrap selectable content as `children` */
   containerRef?: React.RefObject<HTMLElement | null>;
-  /** Action buttons rendered inside the floating Liquid Glass capsule */
+  /** Action buttons rendered inside the floating overlay glass capsule */
   actions: ReadonlyArray<ToneSelectionAction>;
   /** Unified action callback receiving `(actionId, selectedText)` */
   onAction?: (actionId: string, selectedText: string) => void;
@@ -1094,7 +1094,7 @@ export interface ToneSelectionToolbarProps {
   disabled?: boolean;
   /** Clear DOM text selection after clicking an action (default `false`) */
   clearOnAction?: boolean;
-  /** Optional continuous Liquid Glass clarity/frost calibration (0 = clear .. 100 = tinted) */
+  /** Optional continuous overlay glass clarity/frost calibration (0 = clear .. 100 = tinted) */
   frost?: number;
   /** Optional adaptive glass polarity override (`"auto" | "light" | "dark"`) */
   glassTone?: "auto" | "light" | "dark";

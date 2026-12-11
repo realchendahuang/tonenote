@@ -227,7 +227,7 @@ const DEFAULT_COLOR_PICKER_HSVA: ColorPickerHsva = { h: 211.7, s: 95.7, v: 100, 
 
 /**
  * Wide-gamut color picker with a paper checkerboard chip & monospace HEX/OKLCH readout,
- * Liquid Glass popover containing a 2D HSV canvas, hue & alpha rails, `HEX`/`RGB`/`OKLCH`
+ * Overlay glass popover containing a 2D HSV canvas, hue & alpha rails, `HEX`/`RGB`/`OKLCH`
  * mode switching, progressive native `EyeDropper` support, and preset swatches.
  */
 export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPickerProps>(

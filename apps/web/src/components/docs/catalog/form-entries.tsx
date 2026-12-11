@@ -871,7 +871,7 @@ function TreeSelectDemo({ locale }: { locale: Locale }) {
       children: [
         { value: "tokens", label: isZh ? "语义令牌" : "Design Tokens", badge: "L0" },
         { value: "primitives", label: isZh ? "基础原子组件" : "Primitives", badge: "L1" },
-        { value: "glass", label: isZh ? "液态玻璃材质" : "Liquid Glass", badge: "L1" },
+        { value: "glass", label: isZh ? "浮层玻璃材质" : "Overlay Glass", badge: "L1" },
       ],
     },
     {
@@ -1076,7 +1076,7 @@ function MentionInputDemo({ locale }: { locale: Locale }) {
     },
     {
       id: "glass",
-      label: "liquid-glass",
+      label: "overlay-glass",
       trigger: "#",
       group: isZh ? "标签" : "Channels",
       meta: "v12",
@@ -2496,7 +2496,7 @@ export function Example() {
           <span>Primitives</span>
           <span className="font-mono text-[var(--tone-accent-ink)]">L1</span>
         </div>
-        <div className="pl-3 text-[var(--tone-ink-muted)]">Liquid Glass</div>
+        <div className="pl-3 text-[var(--tone-ink-muted)]">Overlay Glass</div>
       </div>
     ),
   },

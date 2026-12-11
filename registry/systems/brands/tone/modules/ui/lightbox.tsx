@@ -27,7 +27,7 @@ import {
 } from "../portal";
 
 /* ==========================================================================
- * 1. ToneLightbox — Fullscreen Portal Image Lightbox with Liquid Glass Capsule
+ * 1. ToneLightbox — Fullscreen Portal Image Lightbox with Overlay Glass Capsule
  * ========================================================================== */
 
 export interface ToneLightboxItem {
@@ -53,7 +53,7 @@ export interface ToneLightboxProps {
   loop?: boolean;
   /** Show bottom thumbnail strip when `items.length > 1` (default `true`). */
   showThumbnails?: boolean;
-  /** Show download button in the floating Liquid Glass capsule (default `true`). */
+  /** Show download button in the floating overlay glass capsule (default `true`). */
   allowDownload?: boolean;
   onDownload?: (item: ToneLightboxItem, index: number) => void;
   closeOnBackdropClick?: boolean;
@@ -68,7 +68,7 @@ const LIGHTBOX_ZOOM_STEP = 0.25;
 /**
  * Fullscreen image viewer rendered through `TonePortal` with a deep soft-blur dark backdrop,
  * keyboard navigation (`←`/`→`/`Esc`/`+`/`-`/`0`/`R`), drag-to-pan zoom, and a floating
- * Liquid Glass control capsule + thumbnail rail.
+ * Overlay glass control capsule + thumbnail rail.
  */
 export function ToneLightbox({
   open,
@@ -390,7 +390,7 @@ export function ToneLightbox({
               )}
             </div>
 
-            {/* Bottom floating Liquid Glass control capsule + thumbnail strip */}
+            {/* Bottom floating overlay glass control capsule + thumbnail strip */}
             <div
               onClick={(e) => e.stopPropagation()}
               className="flex shrink-0 flex-col items-center gap-2.5 px-4 pt-2 pb-[max(16px,var(--tone-safe-bottom))]"
@@ -560,7 +560,7 @@ function clampImageComparePct(val: number): number {
 }
 
 /**
- * Precision Before/After image comparison slider with a 1px optical divider, Liquid Glass handle,
+ * Precision Before/After image comparison slider with a 1px optical divider, overlay glass handle,
  * pointer capture dragging, and full keyboard slider accessibility (`ArrowLeft`/`ArrowRight`/`Home`/`End`).
  */
 export const ToneImageCompare = React.forwardRef<HTMLDivElement, ToneImageCompareProps>(

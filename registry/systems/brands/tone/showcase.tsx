@@ -936,7 +936,7 @@ function GlassBackdropArtwork({ scene }: { scene: GlassBackdropId }) {
   );
 }
 
-function LiquidGlassClarityStudio({
+function OverlayGlassClarityStudio({
   locale,
   frost,
   onFrostChange,
@@ -5788,7 +5788,7 @@ function ToneShowcaseInner({
           </Exhibit>
 
           <Exhibit title={isZh ? "浮层玻璃" : "Overlay Glass"}>
-            <LiquidGlassClarityStudio
+            <OverlayGlassClarityStudio
               locale={locale}
               frost={glassFrost}
               onFrostChange={setGlassFrost}
