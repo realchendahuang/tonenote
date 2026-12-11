@@ -437,6 +437,13 @@ describe("@tonenote/core system pack engine", () => {
     expect(violations.mustCount).toBe(6);
     expect(violations.shouldCount).toBe(1);
 
+    const fontBoldRes = auditBrandComplianceRules({
+      slug: "tone",
+      code: `<span className="font-bold">Bold</span>`,
+    });
+    expect(fontBoldRes.passed).toBe(false);
+    expect(fontBoldRes.violations.map((v) => v.ruleId)).toContain("TONE-003");
+
     // Advisory-only layout backdrop-blur should not fail MUST gate; legitimate ToneGlass overlay should not warn
     const overlayGlass = auditBrandComplianceRules({
       slug: "tone",
@@ -454,8 +461,10 @@ describe("@tonenote/core system pack engine", () => {
   });
 
   it("enforces TONE-009 hard 12px typography floor and bans AI-slop micro uppercase eyebrows", () => {
-    // Positive violations: sub-12px Tailwind arbitrary font sizes (1px–11.9px, including 8px/8.5px/9.5px/10.5px/11.5px)
+    // Positive violations: sub-12px Tailwind arbitrary font sizes (1px–11.9px, including 8px/8.5px/9.5px/10.5px/11.5px, .5rem, 0.0xrem, 0.5px)
     for (const badSize of [
+      "text-[0.5px]",
+      "text-[.5px]",
       "text-[8px]",
       "text-[8.5px]",
       "text-[9px]",
@@ -468,6 +477,8 @@ describe("@tonenote/core system pack engine", () => {
       "sm:text-[10px]",
       "text-[length:10.5px]",
       "text-[0.6875rem]",
+      "text-[.5rem]",
+      "text-[0.05rem]",
     ]) {
       const res = auditBrandComplianceRules({
         slug: "tone",
@@ -477,14 +488,17 @@ describe("@tonenote/core system pack engine", () => {
       expect(res.violations.map((v) => v.ruleId)).toContain("TONE-009");
     }
 
-    // Positive violations: sub-12px CSS font-size & inline React fontSize
+    // Positive violations: sub-12px CSS font-size & inline/numeric JS/JSX/SVG fontSize
     for (const badCss of [
+      `.chip { font-size: 0.5px; }`,
       `.chip { font-size: 8.5px; }`,
       `.chip { font-size: 9px; }`,
       `.chip { font-size: 10.5px; }`,
       `.chip { font-size: 11px; }`,
       `.chip { font-size: 11.9px; }`,
       `.chip { font-size: 0.625rem; }`,
+      `.chip { font-size: .5rem; }`,
+      `.chip { font-size: 0.05rem; }`,
       `.chip { font-size: var(--tone-text-2xs); }`,
     ]) {
       const res = auditBrandComplianceRules({ slug: "tone", css: badCss });
@@ -492,12 +506,20 @@ describe("@tonenote/core system pack engine", () => {
       expect(res.violations.map((v) => v.ruleId)).toContain("TONE-009");
     }
 
-    const inlineSub12 = auditBrandComplianceRules({
-      slug: "tone",
-      code: `<span style={{ fontSize: "10.5px" }}>Tiny</span>`,
-    });
-    expect(inlineSub12.passed).toBe(false);
-    expect(inlineSub12.violations.map((v) => v.ruleId)).toContain("TONE-009");
+    for (const badInlineSize of [
+      `<span style={{ fontSize: "10.5px" }}>Tiny</span>`,
+      `<span style={{ fontSize: 10 }}>Tiny</span>`,
+      `<XAxis tick={{ fontSize: 11 }} />`,
+      `<text fontSize={11}>Tiny</text>`,
+      `<text fontSize="10">Tiny</text>`,
+      `<text font-size="10">Tiny</text>`,
+      `<span style={{ fontSize: ".5rem" }}>Tiny</span>`,
+      `<span style={{ fontSize: "0.05rem" }}>Tiny</span>`,
+    ]) {
+      const res = auditBrandComplianceRules({ slug: "tone", code: badInlineSize });
+      expect(res.passed).toBe(false);
+      expect(res.violations.map((v) => v.ruleId)).toContain("TONE-009");
+    }
 
     // Positive violation: deprecated --tone-text-2xs usage in TSX
     const deprecated2xs = auditBrandComplianceRules({
@@ -507,27 +529,38 @@ describe("@tonenote/core system pack engine", () => {
     expect(deprecated2xs.passed).toBe(false);
     expect(deprecated2xs.violations.map((v) => v.ruleId)).toContain("TONE-009");
 
-    // Positive violations: micro ALL-CAPS tracked eyebrows (any class ordering)
+    // Positive violations: micro ALL-CAPS tracked eyebrows (single-line & multi-line, Tailwind & inline var(--tone-text-xs))
     for (const badEyebrow of [
       `<span className="text-xs uppercase tracking-wider">01 · OVERVIEW</span>`,
       `<span className="uppercase tracking-[0.08em] text-[12px] font-medium">SECTION</span>`,
       `<span className="text-[length:var(--tone-text-xs)] font-semibold tracking-widest uppercase">LABEL</span>`,
+      `<span className="text-[0.75rem] uppercase tracking-wider">SECTION</span>`,
+      `<span style={{ fontSize: "var(--tone-text-xs)" }} className="uppercase tracking-wider">SECTION</span>`,
+      `<span\n  style={{ fontSize: "var(--tone-text-xs)" }}\n  className="uppercase tracking-wider"\n>SECTION</span>`,
+      `<span\n  className={[\n    "text-[0.75rem]",\n    "uppercase",\n    "tracking-wider",\n  ].join(" ")}\n>SECTION</span>`,
+      `<span\n  className={\`\n    text-xs\n    uppercase\n    tracking-[0.08em]\n  \`}\n>SECTION</span>`,
     ]) {
       const res = auditBrandComplianceRules({ slug: "tone", code: badEyebrow });
       expect(res.passed).toBe(false);
       expect(res.violations.map((v) => v.ruleId)).toContain("TONE-009");
     }
 
-    // Negative cases: >= 12px sizes, normal-case text-sm/text-caption, compact kbd/badge without uppercase+tracking, comments, and CSS custom property declarations
+    // Negative cases: >= 12px sizes, normal-case text-sm/text-caption, compact kbd/badge without uppercase+tracking, nested JSX props, comments, and CSS custom property declarations
     const validSnippets = [
       `<p className="text-[15px] text-[var(--tone-ink)]">Primary body copy</p>`,
       `<span className="text-[14px] text-[var(--tone-ink-secondary)]">Secondary copy</span>`,
       `<span className="text-[13px] text-[var(--tone-ink-muted)]">Compact metadata</span>`,
+      `<span className="text-[1.15rem]">Wordmark</span>`,
+      `<span style={{ fontSize: 12 }}>Floor</span>`,
+      `<XAxis tick={{ fontSize: 12 }} />`,
+      `<text fontSize="12">Floor</text>`,
+      `<text font-size="12">Floor</text>`,
       `<kbd className="text-xs font-mono">⌘K</kbd>`,
       `<span className="text-[12px] font-medium">v12.0</span>`,
       `<span className="text-[12.5px] tracking-tight">Tag</span>`,
       `<span className="text-[100px] font-semibold">Hero</span>`,
       `<span className="text-[length:var(--tone-text-sm)] font-medium">Section</span>`,
+      `<ToneCard\n  header={<span className="text-xs">v12</span>}\n  badge={<span className="uppercase">HEX</span>}\n  className="tracking-tight"\n/>`,
       `/* text-[10px] font-size: 9px var(--tone-text-2xs) text-xs uppercase tracking-wider */`,
       `// text-[11px] --tone-text-2xs`,
     ];

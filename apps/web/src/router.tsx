@@ -70,7 +70,7 @@ function NotFoundPage() {
       <main
         className={`${column} tone-vt-main flex flex-1 flex-col items-center justify-center px-6 py-24 text-center sm:px-10`}
       >
-        <p className="font-mono text-[length:var(--tone-text-sm)] tracking-[0.08em] text-[var(--tone-ink-faint)]">
+        <p className="font-mono text-[length:var(--tone-text-caption)] tracking-[0.08em] text-[var(--tone-ink-faint)]">
           {copy.notFound.eyebrow}
         </p>
         <h1 className="tone-display-heading mt-3 text-[36px] leading-[1.08] tracking-[-0.01em] text-[var(--tone-ink)] sm:text-[44px]">

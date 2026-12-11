@@ -2086,7 +2086,7 @@ export function ToneAgentPlanCard({
                     </div>
                     {step.detail && (
                       <p
-                        style={{ fontSize: "var(--tone-text-sm)" }}
+                        style={{ fontSize: "var(--tone-text-caption)" }}
                         className="mt-0.5 text-[var(--tone-ink-muted)]"
                       >
                         {step.detail}
@@ -2431,7 +2431,7 @@ export function ToneArtifactCanvas({
           </div>
           {(subtitle || activeVersion?.summary) && (
             <p
-              style={{ fontSize: "var(--tone-text-sm)" }}
+              style={{ fontSize: "var(--tone-text-caption)" }}
               className="mt-0.5 truncate text-[var(--tone-ink-muted)]"
             >
               {activeVersion?.summary ?? subtitle}
@@ -4300,7 +4300,7 @@ export function ToneContextTray({
                       )}
                     </div>
                     {item.detail && (
-                      <p
+                      <div
                         style={{
                           fontFamily: "var(--tone-font-mono)",
                           fontSize: "var(--tone-text-sm)",
@@ -4308,7 +4308,7 @@ export function ToneContextTray({
                         className="mt-0.5 truncate text-[var(--tone-ink-faint)]"
                       >
                         {item.detail}
-                      </p>
+                      </div>
                     )}
                     <div className="mt-1.5 h-1 w-24 overflow-hidden rounded-full bg-[var(--tone-bg-muted)]">
                       <div

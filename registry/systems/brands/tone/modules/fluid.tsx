@@ -266,7 +266,7 @@ export function ToneFluidTray({
                       )}
                       {subtitle && (
                         <p
-                          style={{ fontSize: "var(--tone-text-sm)" }}
+                          style={{ fontSize: "var(--tone-text-caption)" }}
                           className="mt-0.5 truncate text-[var(--tone-ink-muted)]"
                         >
                           {subtitle}

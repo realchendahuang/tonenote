@@ -26,7 +26,7 @@ function walkSourceFiles(dir: string, acc: string[] = []): string[] {
 function stripComments(input: string): string {
   return input
     .replace(/\/\*[\s\S]*?\*\//g, (block) => block.replace(/[^\n]/g, " "))
-    .replace(/\/\/[^\n]*/g, " ");
+    .replace(/(?<![:\\])\/\/[^\n]*/g, " ");
 }
 
 function stripIgnoredComplianceBlocks(input: string): string {
@@ -123,6 +123,112 @@ function findClassNameExpressions(source: string): Array<{ expr: string; index: 
         }
         i++;
       }
+    }
+  }
+  return results;
+}
+
+/**
+ * Extracts top-level styling attributes (`className`, `class`, `style`, `fontSize`, `font-size`)
+ * per JSX/HTML opening tag, ignoring nested JSX elements passed via unrelated props.
+ */
+function extractJsxTagStylingBlocks(source: string): Array<{ text: string; index: number }> {
+  const results: Array<{ text: string; index: number }> = [];
+  const startRe = /<([A-Za-z][A-Za-z0-9.]*)(?=[\s/>])/g;
+  let m: RegExpExecArray | null;
+  while ((m = startRe.exec(source)) !== null) {
+    let i = m.index + m[0].length;
+    let braceDepth = 0;
+    let quote: '"' | "'" | "`" | null = null;
+    const parts: string[] = [];
+
+    while (i < source.length) {
+      const ch = source[i]!;
+      if (quote) {
+        if (ch === "\\") {
+          i += 2;
+          continue;
+        }
+        if (ch === quote) quote = null;
+        i++;
+        continue;
+      }
+      if (ch === '"' || ch === "'" || ch === "`") {
+        quote = ch;
+        i++;
+        continue;
+      }
+      if (ch === "{") {
+        braceDepth++;
+        i++;
+        continue;
+      }
+      if (ch === "}") {
+        if (braceDepth > 0) braceDepth--;
+        i++;
+        continue;
+      }
+      if (ch === ">" && braceDepth === 0) {
+        if (parts.length > 0) {
+          results.push({ text: parts.join(" "), index: m.index });
+        }
+        break;
+      }
+      if (braceDepth === 0) {
+        const prev = i > 0 ? source[i - 1]! : "";
+        if (/[\s/]/.test(prev)) {
+          const rest = source.slice(i);
+          const attrMatch = /^(?:className|class|style|fontSize|font-size)\s*=\s*/.exec(rest);
+          if (attrMatch) {
+            const attrStart = i;
+            let j = i + attrMatch[0].length;
+            const first = source[j];
+            if (first === '"' || first === "'") {
+              j++;
+              while (j < source.length) {
+                if (source[j] === "\\") {
+                  j += 2;
+                  continue;
+                }
+                if (source[j] === first) {
+                  j++;
+                  break;
+                }
+                j++;
+              }
+              parts.push(source.slice(attrStart, j));
+              i = j;
+              continue;
+            }
+            if (first === "{") {
+              j++;
+              let depth = 1;
+              let q: '"' | "'" | "`" | null = null;
+              while (j < source.length && depth > 0) {
+                const c = source[j]!;
+                if (q) {
+                  if (c === "\\") {
+                    j += 2;
+                    continue;
+                  }
+                  if (c === q) q = null;
+                } else if (c === '"' || c === "'" || c === "`") {
+                  q = c;
+                } else if (c === "{") {
+                  depth++;
+                } else if (c === "}") {
+                  depth--;
+                }
+                j++;
+              }
+              parts.push(source.slice(attrStart, j));
+              i = j;
+              continue;
+            }
+          }
+        }
+      }
+      i++;
     }
   }
   return results;
@@ -383,16 +489,16 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
 
   it("enforces the 12px typography floor and zero micro uppercase eyebrows across apps/web/src and Tone UI registry sources", () => {
     const sub12TwRe =
-      /(?:^|[^a-zA-Z0-9_-])text-\[\s*(?:length\s*:\s*)?(?:(?:1[01]|[1-9])(?:\.\d+)?px|0\.(?:[1-6]\d*|7[0-4]\d*)rem)\s*\]/i;
+      /(?:^|[^a-zA-Z0-9_-])text-\[\s*(?:length\s*:\s*)?(?:(?:(?:1[01]|[0-9])(?:\.\d+)?|\.\d+)px|0?\.(?:[0-6]\d*|7[0-4]\d*)rem)\s*\]/i;
     const sub12CssRe =
-      /(?:^|[^a-zA-Z0-9_-])font-size\s*:\s*(?:(?:1[01]|[1-9])(?:\.\d+)?px|0\.(?:[1-6]\d*|7[0-4]\d*)rem)\b/i;
+      /(?:^|[^a-zA-Z0-9_-])font-size\s*:\s*(?:(?:(?:1[01]|[0-9])(?:\.\d+)?|\.\d+)px|0?\.(?:[0-6]\d*|7[0-4]\d*)rem)\b/i;
     const sub12SvgAttrRe =
-      /\bfont-size\s*=\s*["']\s*(?:(?:1[01]|[1-9])(?:\.\d+)?(?:px)?|0\.(?:[1-6]\d*|7[0-4]\d*)rem)\s*["']/i;
+      /(?:^|[^a-zA-Z0-9_-])font-size\s*=\s*(?:\{\s*(?:(?:(?:1[01]|[0-9])(?:\.\d+)?|\.\d+)(?![0-9.%a-zA-Z])|["']\s*(?:(?:(?:1[01]|[0-9])(?:\.\d+)?|\.\d+)(?:px)?|0?\.(?:[0-6]\d*|7[0-4]\d*)rem)\s*["'])\s*\}|["']\s*(?:(?:(?:1[01]|[0-9])(?:\.\d+)?|\.\d+)(?:px)?|0?\.(?:[0-6]\d*|7[0-4]\d*)rem)\s*["'])/i;
     const sub12JsRe =
-      /\bfontSize\s*(?::|=)\s*(?:\{\s*(?:1[01]|[1-9])(?:\.\d+)?\s*\}|["']\s*(?:(?:1[01]|[1-9])(?:\.\d+)?(?:px)?|0\.(?:[1-6]\d*|7[0-4]\d*)rem)\s*["']|(?:1[01]|[1-9])(?:\.\d+)?(?![0-9.%a-zA-Z]))/;
+      /(?:^|[^a-zA-Z0-9_-])fontSize\s*(?::|=)\s*(?:\{\s*(?:(?:(?:1[01]|[0-9])(?:\.\d+)?|\.\d+)(?![0-9.%a-zA-Z])|["']\s*(?:(?:(?:1[01]|[0-9])(?:\.\d+)?|\.\d+)(?:px)?|0?\.(?:[0-6]\d*|7[0-4]\d*)rem)\s*["'])\s*\}|["']\s*(?:(?:(?:1[01]|[0-9])(?:\.\d+)?|\.\d+)(?:px)?|0?\.(?:[0-6]\d*|7[0-4]\d*)rem)\s*["']|(?:(?:1[01]|[0-9])(?:\.\d+)?|\.\d+)(?![0-9.%a-zA-Z]))/;
     const deprecated2xsRe = /--tone-text-2xs(?![a-zA-Z0-9_-])(?!\s*:)/;
     const tinyEyebrowSizeRe =
-      /(?:^|[^a-zA-Z0-9_-])(?:text-xs(?![a-zA-Z0-9_-])|text-\[\s*(?:length\s*:\s*)?(?:12(?:\.0+)?px|var\(\s*--tone-text-xs\s*\))\s*\])/;
+      /(?:^|[^a-zA-Z0-9_-])(?:text-xs(?![a-zA-Z0-9_-])|text-\[\s*(?:length\s*:\s*)?(?:12(?:\.0+)?px|0?\.750*rem|var\(\s*--tone-text-xs\s*\))\s*\]|fontSize\s*(?::|=)\s*(?:\{\s*(?:12(?:\.0+)?(?![0-9.%a-zA-Z])|["']\s*(?:12(?:\.0+)?(?:px)?|0?\.750*rem|var\(\s*--tone-text-xs\s*\))\s*["'])\s*\}|["']\s*(?:12(?:\.0+)?(?:px)?|0?\.750*rem|var\(\s*--tone-text-xs\s*\))\s*["']|12(?:\.0+)?(?![0-9.%a-zA-Z]))|font-size\s*:\s*(?:12(?:\.0+)?px|0?\.750*rem|var\(\s*--tone-text-xs\s*\))\b)/;
     const uppercaseRe = /(?:^|[^a-zA-Z0-9_-])uppercase(?![a-zA-Z0-9_-])/;
     const trackingRe = /(?:^|[^a-zA-Z0-9_-])tracking-/;
 
@@ -431,6 +537,15 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
             hits.push(`${rel}:${lineNum} (multi-line micro uppercase tracked eyebrow)`);
           }
         }
+
+        if (!file.endsWith(".css")) {
+          for (const { text, index } of extractJsxTagStylingBlocks(cleaned)) {
+            if (tinyEyebrowSizeRe.test(text) && uppercaseRe.test(text) && trackingRe.test(text)) {
+              const lineNum = cleaned.slice(0, index).split("\n").length;
+              hits.push(`${rel}:${lineNum} (multi-line JSX tag micro uppercase tracked eyebrow)`);
+            }
+          }
+        }
       }
 
       return hits;
@@ -438,6 +553,35 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
 
     expect(collectViolations(sourceFiles)).toEqual([]);
     expect(collectViolations(toneSourceFiles)).toEqual([]);
+
+    // Enforce >= 14px readability floor on <p> and <label> elements across apps/web/src/**
+    const sub14ParagraphOrLabelRe =
+      /--tone-text-(?:xs|sm)(?![a-zA-Z0-9_-])|(?:^|[^a-zA-Z0-9_-])text-xs(?![a-zA-Z0-9_-])|text-\[\s*(?:length\s*:\s*)?(?:12(?:\.\d+)?|13(?:\.\d+)?)px\s*\]|fontSize\s*(?::|=)\s*(?:\{\s*(?:12(?:\.\d+)?|13(?:\.\d+)?)(?![0-9.%a-zA-Z])|["']\s*(?:12(?:\.\d+)?|13(?:\.\d+)?)(?:px)?\s*["']\s*\}|["']\s*(?:12(?:\.\d+)?|13(?:\.\d+)?)(?:px)?\s*["']|(?:12(?:\.\d+)?|13(?:\.\d+)?)(?![0-9.%a-zA-Z]))/;
+    const paragraphOrLabelViolations: string[] = [];
+
+    for (const file of sourceFiles) {
+      if (!file.endsWith(".tsx")) continue;
+      const rel = relative(repoRoot, file);
+      const rawWithoutBlocks = stripIgnoredComplianceBlocks(readFileSync(file, "utf-8"));
+      const rawLines = rawWithoutBlocks.split("\n");
+      const cleaned = stripComments(rawWithoutBlocks);
+
+      for (const { tag, index } of findJsxOpeningTags(cleaned, ["p", "label"])) {
+        if (/\brole\s*=\s*["']alert["']/.test(tag)) continue;
+        const startLine = cleaned.slice(0, index).split("\n").length;
+        const endLine = startLine + tag.split("\n").length - 1;
+        const rawContext = rawLines.slice(Math.max(0, startLine - 2), endLine).join("\n");
+        if (/compliance-ignore/.test(rawContext)) continue;
+
+        if (sub14ParagraphOrLabelRe.test(tag)) {
+          paragraphOrLabelViolations.push(
+            `${rel}:${startLine} (<p>/<label> below 14px floor): ${tag.replace(/\s+/g, " ").trim()}`
+          );
+        }
+      }
+    }
+
+    expect(paragraphOrLabelViolations).toEqual([]);
 
     // Also verify tokens.css itself holds the 12px physical floor and zero sub-12px declarations.
     const tokensCleaned = stripComments(tokensCss);

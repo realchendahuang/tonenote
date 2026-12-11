@@ -697,9 +697,208 @@ async function collectAuditFiles(targets) {
   return [...new Set(files)].sort();
 }
 
+function stripFallbackComments(input) {
+  let out = "";
+  let i = 0;
+  const len = input.length;
+  while (i < len) {
+    const ch = input[i];
+    const next = i + 1 < len ? input[i + 1] : "";
+    if (ch === '"' || ch === "'" || ch === "\`") {
+      const quote = ch;
+      out += ch;
+      i++;
+      while (i < len) {
+        const c = input[i];
+        out += c;
+        if (c === "\\\\" && i + 1 < len) {
+          i++;
+          out += input[i];
+          i++;
+          continue;
+        }
+        i++;
+        if (c === quote) break;
+      }
+      continue;
+    }
+    if (ch === "/" && next === "*") {
+      i += 2;
+      out += " ";
+      while (i < len) {
+        if (input[i] === "*" && input[i + 1] === "/") {
+          i += 2;
+          break;
+        }
+        if (input[i] === "\\n") out += "\\n";
+        i++;
+      }
+      continue;
+    }
+    if (ch === "/" && next === "/" && (i === 0 || input[i - 1] !== ":")) {
+      out += " ";
+      i += 2;
+      while (i < len && input[i] !== "\\n") i++;
+      continue;
+    }
+    out += ch;
+    i++;
+  }
+  return out;
+}
+
+function findFallbackClassNameExpressions(source) {
+  const results = [];
+  const attrRe = /\\bclassName\\s*=\\s*/g;
+  let m;
+  while ((m = attrRe.exec(source)) !== null) {
+    const valStart = m.index + m[0].length;
+    const first = source[valStart];
+    if (first === '"' || first === "'") {
+      let i = valStart + 1;
+      while (i < source.length) {
+        if (source[i] === "\\\\") {
+          i += 2;
+          continue;
+        }
+        if (source[i] === first) {
+          results.push(source.slice(valStart, i + 1));
+          break;
+        }
+        i++;
+      }
+    } else if (first === "{") {
+      let i = valStart + 1;
+      let depth = 1;
+      let quote = null;
+      while (i < source.length && depth > 0) {
+        const ch = source[i];
+        if (quote) {
+          if (ch === "\\\\") {
+            i += 2;
+            continue;
+          }
+          if (ch === quote) quote = null;
+        } else if (ch === '"' || ch === "'" || ch === "\`") {
+          quote = ch;
+        } else if (ch === "{") {
+          depth++;
+        } else if (ch === "}") {
+          depth--;
+          if (depth === 0) {
+            results.push(source.slice(valStart, i + 1));
+            break;
+          }
+        }
+        i++;
+      }
+    }
+  }
+  return results;
+}
+
+function extractFallbackJsxTagStylingBlocks(source) {
+  const results = [];
+  const startRe = /<([A-Za-z][A-Za-z0-9.]*)(?=[\\s\\/>])/g;
+  let m;
+  while ((m = startRe.exec(source)) !== null) {
+    let i = m.index + m[0].length;
+    let braceDepth = 0;
+    let quote = null;
+    const parts = [];
+    while (i < source.length) {
+      const ch = source[i];
+      if (quote) {
+        if (ch === "\\\\") {
+          i += 2;
+          continue;
+        }
+        if (ch === quote) quote = null;
+        i++;
+        continue;
+      }
+      if (ch === '"' || ch === "'" || ch === "\`") {
+        quote = ch;
+        i++;
+        continue;
+      }
+      if (ch === "{") {
+        braceDepth++;
+        i++;
+        continue;
+      }
+      if (ch === "}") {
+        if (braceDepth > 0) braceDepth--;
+        i++;
+        continue;
+      }
+      if (ch === ">" && braceDepth === 0) {
+        if (parts.length > 0) results.push(parts.join(" "));
+        break;
+      }
+      if (braceDepth === 0) {
+        const prev = i > 0 ? source[i - 1] : "";
+        if (/[\\s\\/]/.test(prev)) {
+          const rest = source.slice(i);
+          const attrMatch = /^(?:className|class|style|fontSize|font-size)\\s*=\\s*/.exec(rest);
+          if (attrMatch) {
+            const attrStart = i;
+            let j = i + attrMatch[0].length;
+            const first = source[j];
+            if (first === '"' || first === "'") {
+              j++;
+              while (j < source.length) {
+                if (source[j] === "\\\\") {
+                  j += 2;
+                  continue;
+                }
+                if (source[j] === first) {
+                  j++;
+                  break;
+                }
+                j++;
+              }
+              parts.push(source.slice(attrStart, j));
+              i = j;
+              continue;
+            }
+            if (first === "{") {
+              j++;
+              let depth = 1;
+              let q = null;
+              while (j < source.length && depth > 0) {
+                const c = source[j];
+                if (q) {
+                  if (c === "\\\\") {
+                    j += 2;
+                    continue;
+                  }
+                  if (c === q) q = null;
+                } else if (c === '"' || c === "'" || c === "\`") {
+                  q = c;
+                } else if (c === "{") {
+                  depth++;
+                } else if (c === "}") {
+                  depth--;
+                }
+                j++;
+              }
+              parts.push(source.slice(attrStart, j));
+              i = j;
+              continue;
+            }
+          }
+        }
+      }
+      i++;
+    }
+  }
+  return results;
+}
+
 function localFallbackAudit(filePath, content) {
   const isCss = filePath.toLowerCase().endsWith(".css");
-  const clean = content.replace(/\\/\\*[\\s\\S]*?\\*\\//g, " ").replace(/\\/\\/[^\\n]*/g, " ");
+  const clean = stripFallbackComments(content);
   const violations = [];
   if (/\\btransition-all\\b|\\btransition\\s*:\\s*all\\b/i.test(clean)) {
     violations.push({ ruleId: "TONE-001", level: "MUST", pattern: "transition-all", message: "MUST NOT use transition-all." });
@@ -707,7 +906,7 @@ function localFallbackAudit(filePath, content) {
   if (/\\bfont-serif\\b|\\bCal\\s+Sans\\b|\\bSongti\\b|\\bSTSong\\b|\\bSimSun\\b|\\bNoto\\s+Serif\\b/i.test(clean)) {
     violations.push({ ruleId: "TONE-002", level: "MUST", pattern: "banned-font-family", message: "MUST NOT use serif/Songti or Cal Sans." });
   }
-  if (/\\bfont-(?:extrabold|black)\\b|\\bfont-weight\\s*:\\s*(?:800|900)\\b/i.test(clean)) {
+  if (/\\bfont-(?:bold|extrabold|black)\\b|\\bfont-weight\\s*:\\s*(?:800|900)\\b/i.test(clean)) {
     violations.push({ ruleId: "TONE-003", level: "MUST", pattern: "heavy-font-weight", message: "MUST keep weights at 400/500/600." });
   }
   if (
@@ -732,15 +931,24 @@ function localFallbackAudit(filePath, content) {
   if (/\\b(?:ToneLiquidLayer|ToneLiquidPopup|ToneLiquidSurface|ToneLiquidLens|ToneLiquidCheckbox|ToneLiquidSlider|ToneLiquidSwitch|toneSweepPage|toneGatherPage|toneLeanPage|tonePullPage|getToneLiquidEngine)\\b|\\bdata-tone-glass-(?:skip|pick|item|preset|shadow)\\b/.test(clean)) {
     violations.push({ ruleId: "TONE-008", level: "MUST", pattern: "deprecated-webgl2-glass", message: "MUST NOT use removed WebGL2 liquid-glass APIs." });
   }
+  const sub12TwRe = /(?:^|[^a-zA-Z0-9_-])text-\\[\\s*(?:length\\s*:\\s*)?(?:(?:(?:1[01]|[0-9])(?:\\.\\d+)?|\\.\\d+)px|0?\\.(?:[0-6]\\d*|7[0-4]\\d*)rem)\\s*\\]/i;
+  const sub12CssRe = /(?:^|[^a-zA-Z0-9_-])font-size\\s*:\\s*(?:(?:(?:1[01]|[0-9])(?:\\.\\d+)?|\\.\\d+)px|0?\\.(?:[0-6]\\d*|7[0-4]\\d*)rem)\\b/i;
+  const sub12SvgAttrRe = /(?:^|[^a-zA-Z0-9_-])font-size\\s*=\\s*(?:\\{\\s*(?:(?:(?:1[01]|[0-9])(?:\\.\\d+)?|\\.\\d+)(?![0-9.%a-zA-Z])|["']\\s*(?:(?:(?:1[01]|[0-9])(?:\\.\\d+)?|\\.\\d+)(?:px)?|0?\\.(?:[0-6]\\d*|7[0-4]\\d*)rem)\\s*["'])\\s*\\}|["']\\s*(?:(?:(?:1[01]|[0-9])(?:\\.\\d+)?|\\.\\d+)(?:px)?|0?\\.(?:[0-6]\\d*|7[0-4]\\d*)rem)\\s*["'])/i;
+  const sub12JsRe = /(?:^|[^a-zA-Z0-9_-])fontSize\\s*(?::|=)\\s*(?:\\{\\s*(?:(?:(?:1[01]|[0-9])(?:\\.\\d+)?|\\.\\d+)(?![0-9.%a-zA-Z])|["']\\s*(?:(?:(?:1[01]|[0-9])(?:\\.\\d+)?|\\.\\d+)(?:px)?|0?\\.(?:[0-6]\\d*|7[0-4]\\d*)rem)\\s*["'])\\s*\\}|["']\\s*(?:(?:(?:1[01]|[0-9])(?:\\.\\d+)?|\\.\\d+)(?:px)?|0?\\.(?:[0-6]\\d*|7[0-4]\\d*)rem)\\s*["']|(?:(?:1[01]|[0-9])(?:\\.\\d+)?|\\.\\d+)(?![0-9.%a-zA-Z]))/;
   const hasSub12PxFontSize =
-    /(?:^|[^a-zA-Z0-9_-])text-\\[\\s*(?:length\\s*:\\s*)?(?:(?:1[01]|[1-9])(?:\\.\\d+)?px|0\\.(?:[1-6]\\d*|7[0-4]\\d*)rem)\\s*\\]/i.test(clean) ||
-    /(?:^|[^a-zA-Z0-9_-])font-size\\s*:\\s*(?:(?:1[01]|[1-9])(?:\\.\\d+)?px|0\\.(?:[1-6]\\d*|7[0-4]\\d*)rem)\\b/i.test(clean) ||
-    (!isCss && /(?:^|[^a-zA-Z0-9_-])fontSize\\s*:\\s*["']\\s*(?:(?:1[01]|[1-9])(?:\\.\\d+)?px|0\\.(?:[1-6]\\d*|7[0-4]\\d*)rem)\\s*["']/i.test(clean));
+    sub12TwRe.test(clean) ||
+    sub12CssRe.test(clean) ||
+    sub12SvgAttrRe.test(clean) ||
+    (!isCss && sub12JsRe.test(clean));
   const hasDeprecated2xsUsage = /--tone-text-2xs(?![a-zA-Z0-9_-])(?!\\s*:)/.test(clean);
-  const tinyEyebrowSizeRe = /(?:^|[^a-zA-Z0-9_-])(?:text-xs(?![a-zA-Z0-9_-])|text-\\[\\s*(?:length\\s*:\\s*)?(?:12(?:\\.0+)?px|var\\(\\s*--tone-text-xs\\s*\\))\\s*\\])/;
+  const tinyEyebrowSizeRe = /(?:^|[^a-zA-Z0-9_-])(?:text-xs(?![a-zA-Z0-9_-])|text-\\[\\s*(?:length\\s*:\\s*)?(?:12(?:\\.0+)?px|0?\\.750*rem|var\\(\\s*--tone-text-xs\\s*\\))\\s*\\]|fontSize\\s*(?::|=)\\s*(?:\\{\\s*(?:12(?:\\.0+)?(?![0-9.%a-zA-Z])|["']\\s*(?:12(?:\\.0+)?(?:px)?|0?\\.750*rem|var\\(\\s*--tone-text-xs\\s*\\))\\s*["'])\\s*\\}|["']\\s*(?:12(?:\\.0+)?(?:px)?|0?\\.750*rem|var\\(\\s*--tone-text-xs\\s*\\))\\s*["']|12(?:\\.0+)?(?![0-9.%a-zA-Z]))|font-size\\s*:\\s*(?:12(?:\\.0+)?px|0?\\.750*rem|var\\(\\s*--tone-text-xs\\s*\\))\\b)/;
   const uppercaseRe = /(?:^|[^a-zA-Z0-9_-])uppercase(?![a-zA-Z0-9_-])/;
   const trackingRe = /(?:^|[^a-zA-Z0-9_-])tracking-/;
-  const hasMicroUppercaseEyebrow = clean.split(/\\r?\\n/).some((line) => tinyEyebrowSizeRe.test(line) && uppercaseRe.test(line) && trackingRe.test(line));
+  const isMicroEyebrow = (chunk) => tinyEyebrowSizeRe.test(chunk) && uppercaseRe.test(chunk) && trackingRe.test(chunk);
+  const hasMicroUppercaseEyebrow =
+    clean.split(/\\r?\\n/).some(isMicroEyebrow) ||
+    (!isCss && findFallbackClassNameExpressions(clean).some(isMicroEyebrow)) ||
+    (!isCss && extractFallbackJsxTagStylingBlocks(clean).some(isMicroEyebrow));
   if (hasSub12PxFontSize || hasDeprecated2xsUsage || hasMicroUppercaseEyebrow) {
     violations.push({ ruleId: "TONE-009", level: "MUST", pattern: "micro-typography-floor", message: "MUST enforce 12px typography floor (no <12px / --tone-text-2xs) and ban text-xs/12px uppercase tracking-* eyebrows." });
   }
