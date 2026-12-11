@@ -19,8 +19,9 @@ import {
   type TonePricingComparisonRow,
   type TonePricingTier,
   type TonePropertySection,
-} from "@registry/systems/brands/tone/extensions";
-import { ToneBadge, ToneButton } from "@registry/systems/brands/tone/primitives";
+} from "@registry/systems/brands/tone/modules/patterns";
+import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
+import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import type { Locale } from "@tonenote/core";
 import * as React from "react";
 import type { ComponentDocEntry } from "./types";
@@ -33,7 +34,7 @@ function ShortcutRecorderDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-md space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="text-xs font-medium text-[var(--tone-ink)]">
+        <div className="text-[14px] font-medium text-[var(--tone-ink)]">
           {isZh ? "打开命令面板" : "Open command palette"}
         </div>
         <ToneShortcutRecorder
@@ -46,7 +47,7 @@ function ShortcutRecorderDemo({ locale }: { locale: Locale }) {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] pt-3">
-        <div className="text-xs font-medium text-[var(--tone-ink)]">
+        <div className="text-[14px] font-medium text-[var(--tone-ink)]">
           {isZh ? "切换属性检查器" : "Toggle property inspector"}
         </div>
         <ToneShortcutRecorder
@@ -183,7 +184,6 @@ function PropertyInspectorDemo({ locale }: { locale: Locale }) {
     <div className="w-full max-w-sm">
       <TonePropertyInspector
         title="edge-gateway"
-        subtitle="rev-2026.12.06"
         headerAction={
           <ToneBadge tone="success" dot>
             v2.4
@@ -284,14 +284,14 @@ function MasterDetailDemo({ locale }: { locale: Locale }) {
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] text-[var(--tone-ink-faint)]">
+                    <span className="font-mono text-[13px] text-[var(--tone-ink-faint)]">
                       {ticket.code}
                     </span>
-                    <span className="font-mono text-[10px] text-[var(--tone-ink-faint)]">
+                    <span className="font-mono text-[13px] text-[var(--tone-ink-faint)]">
                       {ticket.updated}
                     </span>
                   </div>
-                  <div className="line-clamp-1 text-xs font-medium text-[var(--tone-ink)]">
+                  <div className="line-clamp-1 text-[14px] font-medium text-[var(--tone-ink)]">
                     {isZh ? ticket.titleZh : ticket.titleEn}
                   </div>
                 </button>
@@ -304,7 +304,7 @@ function MasterDetailDemo({ locale }: { locale: Locale }) {
             <div className="space-y-4 p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs text-[var(--tone-ink-muted)]">
+                  <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">
                     {active.code}
                   </span>
                   <ToneBadge
@@ -320,15 +320,15 @@ function MasterDetailDemo({ locale }: { locale: Locale }) {
                     {active.status}
                   </ToneBadge>
                 </div>
-                <span className="text-xs text-[var(--tone-ink-muted)]">{active.owner}</span>
+                <span className="text-[13px] text-[var(--tone-ink-muted)]">{active.owner}</span>
               </div>
-              <h4 className="text-sm font-semibold text-[var(--tone-ink)]">
+              <h4 className="text-[15px] font-semibold text-[var(--tone-ink)]">
                 {isZh ? active.titleZh : active.titleEn}
               </h4>
-              <p className="text-xs leading-relaxed text-[var(--tone-ink-secondary)]">
+              <p className="text-[14px] leading-relaxed text-[var(--tone-ink-secondary)]">
                 {isZh ? active.summaryZh : active.summaryEn}
               </p>
-              <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-2 font-mono text-[11px] text-[var(--tone-ink-muted)]">
+              <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-2 font-mono text-[13px] text-[var(--tone-ink-muted)]">
                 scope: {active.scope}
               </div>
             </div>
@@ -388,7 +388,6 @@ function NotificationCenterDemo({ locale }: { locale: Locale }) {
     createInitialNotifications(isZh)
   );
   const [quietHours, setQuietHours] = React.useState(false);
-  const [lastAction, setLastAction] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     setItems(createInitialNotifications(isZh));
@@ -404,7 +403,6 @@ function NotificationCenterDemo({ locale }: { locale: Locale }) {
                 it.id === "n1" ? { ...it, read: true, actionLabel: undefined } : it
               )
             );
-            setLastAction(isZh ? "已批准 v2.4.1 发布请求" : "Approved v2.4.1 release");
           },
         }
       : item
@@ -413,9 +411,9 @@ function NotificationCenterDemo({ locale }: { locale: Locale }) {
   const unread = items.filter((i) => !i.read).length;
 
   return (
-    <div className="w-full max-w-md space-y-2.5">
+    <div className="w-full max-w-md">
       <div className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-3">
-        <div className="text-xs font-semibold text-[var(--tone-ink)]">
+        <div className="text-[14px] font-semibold text-[var(--tone-ink)]">
           {isZh ? "Tone 工作台" : "Tone Workspace"}
         </div>
         <div className="flex items-center gap-2">
@@ -423,10 +421,7 @@ function NotificationCenterDemo({ locale }: { locale: Locale }) {
             <ToneButton
               size="sm"
               variant="ghost"
-              onClick={() => {
-                setItems(createInitialNotifications(isZh));
-                setLastAction(null);
-              }}
+              onClick={() => setItems(createInitialNotifications(isZh))}
             >
               {isZh ? "重置" : "Reset"}
             </ToneButton>
@@ -443,11 +438,6 @@ function NotificationCenterDemo({ locale }: { locale: Locale }) {
           />
         </div>
       </div>
-      {lastAction ? (
-        <div className="text-right font-mono text-[11px] text-[var(--tone-success-ink)]">
-          {lastAction}
-        </div>
-      ) : null}
     </div>
   );
 }
@@ -596,9 +586,9 @@ function KanbanBoardDemo({ locale }: { locale: Locale }) {
 }
 
 const PERMISSION_ROLES: readonly TonePermissionRole[] = [
-  { id: "owner", label: "Owner", description: "Org root" },
-  { id: "maintainer", label: "Maintainer", description: "Core team" },
-  { id: "viewer", label: "Viewer", description: "Read only" },
+  { id: "owner", label: "Owner" },
+  { id: "maintainer", label: "Maintainer" },
+  { id: "viewer", label: "Viewer" },
 ];
 
 const INITIAL_PERMISSIONS: TonePermissionMap = {
@@ -637,7 +627,6 @@ const INHERITED_PERMISSIONS: TonePermissionMap = {
 function PermissionMatrixDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const [matrix, setMatrix] = React.useState<TonePermissionMap>(INITIAL_PERMISSIONS);
-  const [savedNotice, setSavedNotice] = React.useState(false);
 
   const resources = React.useMemo<TonePermissionResource[]>(
     () => [
@@ -645,13 +634,11 @@ function PermissionMatrixDemo({ locale }: { locale: Locale }) {
         id: "reg:read",
         group: "Registry",
         label: isZh ? "拉取组件清单" : "Read registry",
-        description: "GET /r/tone/*",
       },
       {
         id: "reg:publish",
         group: "Registry",
         label: isZh ? "发布组件版本" : "Publish package",
-        description: "build & sign artifacts",
       },
       {
         id: "deploy:preview",
@@ -673,24 +660,15 @@ function PermissionMatrixDemo({ locale }: { locale: Locale }) {
   );
 
   return (
-    <div className="w-full space-y-2">
+    <div className="w-full">
       <TonePermissionMatrix
         roles={PERMISSION_ROLES}
         resources={resources}
         value={matrix}
         inherited={INHERITED_PERMISSIONS}
         locale={locale}
-        onSave={(next) => {
-          setMatrix(next);
-          setSavedNotice(true);
-          window.setTimeout(() => setSavedNotice(false), 1800);
-        }}
+        onSave={setMatrix}
       />
-      {savedNotice ? (
-        <div className="text-right font-mono text-[11px] text-[var(--tone-success-ink)]">
-          {isZh ? "权限策略已保存生效" : "Permission policy saved"}
-        </div>
-      ) : null}
     </div>
   );
 }
@@ -786,18 +764,24 @@ function ApiKeyListDemo({ locale }: { locale: Locale }) {
 
 function PricingTableDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
-  const [selectedPlan, setSelectedPlan] = React.useState<string | null>(null);
+  const [activeTierId, setActiveTierId] = React.useState<string | null>(null);
 
   const tiers = React.useMemo<TonePricingTier[]>(
     () => [
       {
         id: "starter",
         name: "Starter",
-        description: isZh ? "个人开发者与独立原型项目" : "Solo builders and side projects",
         monthlyPrice: 0,
         yearlyPrice: 0,
         unit: isZh ? "/月" : "/mo",
-        ctaLabel: isZh ? "免费开始" : "Start free",
+        ctaLabel:
+          activeTierId === "starter"
+            ? isZh
+              ? "当前方案"
+              : "Selected"
+            : isZh
+              ? "免费开始"
+              : "Start free",
         features: isZh
           ? ["全部开源基础组件", "CLI 本地源码安装", "社区讨论支持"]
           : ["All open-source UI primitives", "CLI source install", "Community support"],
@@ -805,15 +789,19 @@ function PricingTableDemo({ locale }: { locale: Locale }) {
       {
         id: "pro",
         name: "Pro",
-        description: isZh
-          ? "产品研发团队与 AI 应用生产线"
-          : "Product teams shipping AI & SaaS apps",
         monthlyPrice: 39,
         yearlyPrice: 29,
         unit: isZh ? "/席位/月" : "/seat/mo",
         badge: isZh ? "推荐" : "Popular",
         featured: true,
-        ctaLabel: isZh ? "升级 Pro" : "Upgrade to Pro",
+        ctaLabel:
+          activeTierId === "pro"
+            ? isZh
+              ? "已选择 Pro"
+              : "Selected"
+            : isZh
+              ? "升级 Pro"
+              : "Upgrade to Pro",
         features: isZh
           ? ["含 AI / 图表 / SaaS 全部 L3 套件", "私有 Registry 与多品牌主题", "远程 MCP 文档索引"]
           : [
@@ -825,12 +813,16 @@ function PricingTableDemo({ locale }: { locale: Locale }) {
       {
         id: "enterprise",
         name: "Enterprise",
-        description: isZh
-          ? "多团队设计系统治理与专属 SLA"
-          : "Multi-team governance & dedicated SLA",
         monthlyPrice: isZh ? "定制" : "Custom",
         yearlyPrice: isZh ? "定制" : "Custom",
-        ctaLabel: isZh ? "联系架构团队" : "Contact sales",
+        ctaLabel:
+          activeTierId === "enterprise"
+            ? isZh
+              ? "已选择"
+              : "Selected"
+            : isZh
+              ? "联系架构团队"
+              : "Contact sales",
         features: isZh
           ? ["SSO / SCIM 权限矩阵同步", "私有化镜像与审计日志", "专属设计工程顾问"]
           : [
@@ -840,7 +832,7 @@ function PricingTableDemo({ locale }: { locale: Locale }) {
             ],
       },
     ],
-    [isZh]
+    [activeTierId, isZh]
   );
 
   const comparisonRows = React.useMemo<TonePricingComparisonRow[]>(
@@ -865,26 +857,15 @@ function PricingTableDemo({ locale }: { locale: Locale }) {
   );
 
   return (
-    <div className="w-full space-y-2.5">
+    <div className="w-full">
       <TonePricingTable
         tiers={tiers}
         comparisonRows={comparisonRows}
         defaultBilling="yearly"
         yearlySavingsLabel={isZh ? "年付省 25%" : "Save 25%"}
         locale={locale}
-        onSelectTier={(tier, billing) =>
-          setSelectedPlan(
-            isZh
-              ? `已选择 ${tier.name}（${billing === "yearly" ? "按年" : "按月"}）`
-              : `Selected ${tier.name} (${billing})`
-          )
-        }
+        onSelectTier={(tier) => setActiveTierId(tier.id)}
       />
-      {selectedPlan ? (
-        <div className="text-center font-mono text-xs text-[var(--tone-accent-ink)]">
-          {selectedPlan}
-        </div>
-      ) : null}
     </div>
   );
 }
@@ -939,13 +920,13 @@ export function Example() {
     ],
     renderDemo: (locale) => <ShortcutRecorderDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex w-44 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2">
-        <span className="text-[10px] text-[var(--tone-ink-muted)]">Palette</span>
-        <span className="inline-flex items-center gap-1 font-mono text-[10px]">
-          <kbd className="rounded border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1 py-0.5 text-[var(--tone-ink)]">
+      <div className="flex w-48 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
+        <span className="text-[13px] text-[var(--tone-ink-muted)]">Palette</span>
+        <span className="inline-flex items-center gap-1 font-mono text-[13px]">
+          <kbd className="rounded border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink)]">
             ⌘
           </kbd>
-          <kbd className="rounded border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1 py-0.5 text-[var(--tone-ink)]">
+          <kbd className="rounded border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink)]">
             K
           </kbd>
         </span>
@@ -1020,8 +1001,8 @@ export function Example() {
     ],
     renderDemo: (locale) => <PropertyInspectorDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[10px]">
-        <div className="font-semibold text-[var(--tone-ink)]">edge-gateway</div>
+      <div className="w-48 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[13px]">
+        <div className="text-[13px] font-semibold text-[var(--tone-ink)]">edge-gateway</div>
         <div className="flex justify-between">
           <span className="text-[var(--tone-ink-faint)]">Status</span>
           <span className="text-[var(--tone-success-ink)]">● Healthy</span>
@@ -1093,16 +1074,16 @@ export function Example() {
     ],
     renderDemo: (locale) => <MasterDetailDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="grid min-h-[60px] w-48 grid-cols-5 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[10px]">
+      <div className="grid min-h-[64px] w-56 grid-cols-5 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[13px]">
         <div className="col-span-2 space-y-1 border-r border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-1.5">
-          <div className="rounded bg-[var(--tone-bg-selected)] px-1 py-0.5 font-mono text-[var(--tone-ink)]">
+          <div className="rounded bg-[var(--tone-bg-selected)] px-1.5 py-0.5 font-mono text-[var(--tone-ink)]">
             TN-412
           </div>
-          <div className="px-1 font-mono text-[var(--tone-ink-faint)]">TN-418</div>
+          <div className="px-1.5 font-mono text-[var(--tone-ink-faint)]">TN-418</div>
         </div>
-        <div className="col-span-3 p-1.5 text-left">
-          <div className="font-medium text-[var(--tone-ink)]">Crosshair sync</div>
-          <div className="mt-0.5 text-[var(--tone-ink-faint)]">J / K nav</div>
+        <div className="col-span-3 space-y-1.5 p-2 text-left">
+          <div className="truncate font-medium text-[var(--tone-ink)]">Crosshair sync</div>
+          <div className="h-1.5 w-16 rounded-full bg-[var(--tone-border)]" />
         </div>
       </div>
     ),
@@ -1161,12 +1142,9 @@ export function Example() {
     ],
     renderDemo: (locale) => <NotificationCenterDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex w-44 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2">
-        <div className="text-left">
-          <div className="text-[10px] font-medium text-[var(--tone-ink)]">Notifications</div>
-          <div className="text-[10px] text-[var(--tone-ink-faint)]">All · Unread · Mentions</div>
-        </div>
-        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--tone-accent)] px-1 font-mono text-[10px] font-semibold text-[var(--tone-ink-on-accent)]">
+      <div className="flex w-48 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
+        <span className="text-[13px] font-medium text-[var(--tone-ink)]">Notifications</span>
+        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--tone-accent)] px-1.5 font-mono text-[13px] font-semibold text-[var(--tone-ink-on-accent)]">
           2
         </span>
       </div>
@@ -1223,17 +1201,17 @@ export function Example() {
     ],
     renderDemo: (locale) => <ActivityFeedDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[10px]">
+      <div className="w-48 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[13px]">
         <div className="flex justify-between text-[var(--tone-ink)]">
-          <span className="font-medium">Lin Wei</span>
+          <span className="text-[13px] font-medium">Lin Wei</span>
           <span className="font-mono text-[var(--tone-ink-faint)]">14:26</span>
         </div>
-        <div className="flex items-center gap-1 font-mono text-[10px]">
-          <span className="rounded bg-[var(--tone-danger-soft)] px-1 text-[var(--tone-danger-ink)] line-through">
+        <div className="flex items-center gap-1.5 font-mono text-[13px]">
+          <span className="rounded bg-[var(--tone-danger-soft)] px-1.5 text-[var(--tone-danger-ink)] line-through">
             1200
           </span>
           <span>→</span>
-          <span className="rounded bg-[var(--tone-success-soft)] px-1 text-[var(--tone-success-ink)]">
+          <span className="rounded bg-[var(--tone-success-soft)] px-1.5 text-[var(--tone-success-ink)]">
             2400
           </span>
         </div>
@@ -1384,16 +1362,14 @@ export function Example() {
     ],
     renderDemo: (locale) => <PermissionMatrixDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 font-mono text-[10px]">
-        <div className="grid grid-cols-4 pb-1 text-[var(--tone-ink-faint)]">
+      <div className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 font-mono text-[13px]">
+        <div className="grid grid-cols-3 pb-1 text-[var(--tone-ink-faint)]">
           <span>Scope</span>
-          <span className="text-center">Own</span>
-          <span className="text-center">Mnt</span>
-          <span className="text-center">Vwr</span>
+          <span className="text-center">Admin</span>
+          <span className="text-center">User</span>
         </div>
-        <div className="grid grid-cols-4 border-t border-[var(--tone-border-subtle)] py-1">
+        <div className="grid grid-cols-3 border-t border-[var(--tone-border-subtle)] py-1">
           <span className="text-[var(--tone-ink)]">Deploy</span>
-          <span className="text-center text-[var(--tone-ink-muted)]">🔒</span>
           <span className="text-center text-[var(--tone-success-ink)]">✓</span>
           <span className="text-center text-[var(--tone-ink-faint)]">–</span>
         </div>
@@ -1459,15 +1435,12 @@ export function Example() {
     ],
     renderDemo: (locale) => <ApiKeyListDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left font-mono text-[10px]">
+      <div className="w-52 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left font-mono text-[13px]">
         <div className="flex items-center justify-between">
-          <span className="font-medium text-[var(--tone-ink)]">Edge CI</span>
+          <span className="font-sans text-[13px] font-medium text-[var(--tone-ink)]">Edge CI</span>
           <span className="text-[var(--tone-success-ink)]">● active</span>
         </div>
-        <div className="flex items-center justify-between text-[var(--tone-ink-muted)]">
-          <span>tk_live_••••</span>
-          <span>read-write</span>
-        </div>
+        <div className="text-[var(--tone-ink-muted)]">tk_live_9f2a••••</div>
       </div>
     ),
   },
@@ -1532,7 +1505,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <PricingTableDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="grid w-48 grid-cols-3 gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1.5 text-center font-mono text-[10px]">
+      <div className="grid w-52 grid-cols-3 gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-center font-mono text-[13px]">
         <div className="rounded border border-[var(--tone-border-subtle)] py-1.5 text-[var(--tone-ink-muted)]">
           $0
         </div>
@@ -1540,7 +1513,7 @@ export function Example() {
           $29
         </div>
         <div className="rounded border border-[var(--tone-border-subtle)] py-1.5 text-[var(--tone-ink-muted)]">
-          Custom
+          $99
         </div>
       </div>
     ),

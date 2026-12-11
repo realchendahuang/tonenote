@@ -1,12 +1,11 @@
 /* ==========================================================================
- * Tone UI — Radix Sand 12-Step Neutrals · Modern Bilingual Sans · 90/9/1 Restraint
- * - Continuous 1320px architectural frame with 1px rails & corner rivets
- * - Geist Variable + SF Pro + Tone CJK Sans (400/500/600 weights, zero Cal Sans)
- * - Radix Sand ground with 1% OKLCH single-project accent touchpoint
+ * Tone UI Official Site — Pure Tone UI Token Single-Source Stylesheet
+ * - Zero parallel --site-* tokens; consumes --tone-* semantic tokens exclusively
+ * - Geist Variable + Geist Mono + Tone CJK Sans (400/500/600 weights)
+ * - Continuous 1320px architectural frame with --tone-rail hairlines & --tone-rivet nodes
  * ========================================================================== */
 
 @import "tailwindcss" source("../");
-@import "@xyflow/react/dist/base.css";
 @source not "../__tests__";
 @source "../../../../registry/systems/brands/tone";
 
@@ -14,6 +13,7 @@
 
 /* ==========================================================================
  * Self-Hosted Fonts (Geist Variable + Geist Mono Variable)
+ * unicode-range excludes U+3000-303F so Geist's narrow 《》「」【】 never hijack CJK punctuation
  * ========================================================================== */
 
 @font-face {
@@ -21,6 +21,7 @@
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
+  unicode-range: U+0000-27FF, U+A700-A7FF, U+F8FF, U+FB00-FB06;
   src: url("/fonts/geist-variable.woff2") format("woff2");
 }
 
@@ -29,6 +30,7 @@
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
+  unicode-range: U+0000-27FF, U+A700-A7FF, U+F8FF, U+FB00-FB06;
   src: url("/fonts/geist-variable.woff2") format("woff2");
 }
 
@@ -37,6 +39,7 @@
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
+  unicode-range: U+0000-27FF, U+A700-A7FF, U+F8FF, U+FB00-FB06;
   src: url("/fonts/geist-mono-variable.woff2") format("woff2");
 }
 
@@ -45,6 +48,7 @@
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
+  unicode-range: U+0000-27FF, U+A700-A7FF, U+F8FF, U+FB00-FB06;
   src: url("/fonts/geist-mono-variable.woff2") format("woff2");
 }
 
@@ -55,39 +59,6 @@
 @import "../../../../registry/systems/brands/tone/tokens.css" layer(components);
 
 @theme {
-  /* Keep "Tone CJK Sans" ahead of -apple-system so metric-calibrated CJK (95.5%) never gets bypassed on macOS/iOS */
-  --font-sans:
-    "Geist Variable", "Geist", "Tone CJK Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont,
-    "SF Pro Text", "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB",
-    "Microsoft YaHei UI", sans-serif;
-  --font-display:
-    "Geist Variable", "Geist", "Tone CJK Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont,
-    "SF Pro Display", "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB",
-    "Microsoft YaHei UI", sans-serif;
-  --font-mono:
-    "Geist Mono Variable", "Geist Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
-
-  /* Site type scale (generous CJK readability, 15px body floor) */
-  --text-micro: 0.75rem; /* 12px: compact tags */
-  --text-micro--line-height: 1.5;
-  --text-caption: 0.8125rem; /* 13px: captions, meta */
-  --text-caption--line-height: 1.5;
-  --text-ui: 0.875rem; /* 14px: controls, navigation, tables */
-  --text-ui--line-height: 1.55;
-  --text-body-sm: 0.90625rem; /* 14.5px: secondary text */
-  --text-body-sm--line-height: 1.65;
-  --text-body: 0.9375rem; /* 15px: running text */
-  --text-body--line-height: 1.72;
-  --text-lead: 1.0625rem; /* 17px: lead copy */
-  --text-lead--line-height: 1.65;
-  --text-title: 1.375rem; /* 22px: section headings */
-  --text-title--line-height: 1.28;
-
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-  --ease-css: cubic-bezier(0.25, 0.1, 0.25, 1);
-
   /* Canonical breakpoints synced 1:1 with tokens.css (--tone-bp-*) & JS TONE_BREAKPOINTS */
   --breakpoint-sm: 40rem; /* 640px */
   --breakpoint-md: 48rem; /* 768px */
@@ -96,119 +67,28 @@
   --breakpoint-2xl: 96rem; /* 1536px */
 }
 
-:root {
-  --site-bg: #fdfdfc;
-  --site-fg: #1a1a17;
-  --site-muted: #f3f3f2;
-  --site-muted-fg: #65645f;
-  --site-faint: #7c7b75;
-  --site-border: #e3e3e0;
-  --site-border-strong: #d8d8d3;
-  --site-stage: #f3f3f2;
-  --site-code: #f9f9f8;
-  --site-surface: #ffffff;
-  --site-rail: rgba(26, 26, 23, 0.085);
-  --site-node: rgba(26, 26, 23, 0.22);
-  --site-brand: #e54d2e;
-  --site-ring: #e54d2e;
-
-  --kind-new: #29a383;
-  --kind-improved: #0090ff;
-  --kind-fixed: #ab6400;
-  --kind-removed: #e5484d;
-
-  --tok-keyword: #5753c6;
-  --tok-string: #208368;
-  --tok-tag: #0d74ce;
-  --tok-attr: #d13415;
-  --tok-comment: #7c7b75;
-
-  /* What controls/glass/runtime.ts refracts where nothing is drawn: the stage they sit on. */
-  --glass-surface: var(--site-stage);
-
-  interpolate-size: allow-keywords;
-}
-
-.dark,
-[data-theme="dark"],
-[data-tone-mode="dark"] {
-  --site-bg: #111110;
-  --site-fg: #f0f0ec;
-  --site-muted: #222220;
-  --site-muted-fg: #a8a69e;
-  --site-faint: #84827a;
-  --site-border: #2e2d2a;
-  --site-border-strong: #3e3d39;
-  --site-stage: #222220;
-  --site-code: #181817;
-  --site-surface: #151514;
-  --site-rail: rgba(240, 240, 236, 0.09);
-  --site-node: rgba(240, 240, 236, 0.24);
-  --site-brand: #e54d2e;
-  --site-ring: #e54d2e;
-
-  --kind-new: #29a383;
-  --kind-improved: #0090ff;
-  --kind-fixed: #ffc53d;
-  --kind-removed: #e5484d;
-
-  --tok-keyword: #b1a9ff;
-  --tok-string: #1fd8a4;
-  --tok-tag: #70b8ff;
-  --tok-attr: #ff977d;
-  --tok-comment: #84827a;
-
-  --glass-surface: var(--site-stage);
-}
-
+/* Bridge Tailwind font utilities directly to tokens.css so :lang(zh) punctuation & CJK mono fallbacks stay single-source */
 @theme inline {
-  --color-site-bg: var(--site-bg);
-  --color-site-fg: var(--site-fg);
-  --color-site-muted: var(--site-muted);
-  --color-site-muted-fg: var(--site-muted-fg);
-  --color-site-faint: var(--site-faint);
-  --color-site-border: var(--site-border);
-  --color-site-border-strong: var(--site-border-strong);
-  --color-site-stage: var(--site-stage);
-  --color-site-code: var(--site-code);
-  --color-site-surface: var(--site-surface);
-  --color-site-rail: var(--site-rail);
-  --color-site-brand: var(--site-brand);
-  --color-site-ring: var(--site-ring);
-  --color-kind-new: var(--kind-new);
-  --color-kind-improved: var(--kind-improved);
-  --color-kind-fixed: var(--kind-fixed);
-  --color-kind-removed: var(--kind-removed);
+  --font-sans: var(--tone-font-sans);
+  --font-display: var(--tone-font-display);
+  --font-mono: var(--tone-font-mono);
 }
 
-@keyframes tone-pill-marquee-left {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-@keyframes tone-pill-marquee-right {
-  0% {
-    transform: translate3d(-50%, 0, 0);
-  }
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
+:root {
+  interpolate-size: allow-keywords;
 }
 
 @layer base {
   html {
     scroll-padding-top: 5rem;
     margin: 0;
-    background-color: var(--site-bg);
-    color: var(--site-fg);
-    font-family: var(--font-sans);
+    background-color: var(--tone-bg);
+    color: var(--tone-ink);
+    font-family: var(--tone-font-sans);
     font-optical-sizing: auto;
     font-kerning: normal;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss03";
+    font-feature-settings: "ss03" 1;
+    font-synthesis-weight: none;
     text-autospace: normal;
     text-spacing-trim: trim-start;
     -webkit-font-smoothing: antialiased;
@@ -218,9 +98,9 @@
 
   body {
     margin: 0;
-    background-color: var(--site-bg);
-    color: var(--site-fg);
-    font-family: var(--font-sans);
+    background-color: var(--tone-bg);
+    color: var(--tone-ink);
+    font-family: var(--tone-font-sans);
     font-size: var(--tone-text-base);
     line-height: 1.62;
     letter-spacing: -0.006em;
@@ -231,6 +111,10 @@
     line-height: 1.76;
     letter-spacing: 0.012em;
     line-break: strict;
+  }
+
+  html:lang(zh) [lang^="en"] {
+    letter-spacing: -0.006em;
   }
 
   html:lang(zh) header :is(a, button) {
@@ -244,6 +128,9 @@
   code,
   pre,
   kbd {
+    letter-spacing: 0;
+    text-autospace: no-autospace;
+    text-spacing-trim: space-all;
     font-feature-settings:
       "ss09" 1,
       "zero" 1;
@@ -251,12 +138,20 @@
   }
 
   ::selection {
-    background: color-mix(in srgb, var(--site-brand) 25%, transparent);
+    background: var(--tone-selection-bg);
+    color: var(--tone-selection-ink);
   }
 
-  :focus-visible {
-    outline: 2px solid var(--site-ring);
+  :focus-visible:not(.tone-input-focus):not([role="dialog"]):not([role="alertdialog"]) {
+    outline: 2px solid var(--tone-accent);
     outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    :focus-visible:not(.tone-input-focus):not([role="dialog"]):not([role="alertdialog"]) {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
   }
 
   button,
@@ -270,37 +165,25 @@
   }
 }
 
-/* Press: 0.96 over 150ms, never when disabled. */
-@utility press {
-  transition-property: color, background-color, border-color, box-shadow, opacity, scale;
-  transition-duration: 150ms;
-  transition-timing-function: var(--ease-out);
-  &:not(:disabled):active {
-    scale: 0.96;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    &:not(:disabled):active {
-      scale: 1;
-    }
-  }
-}
-
-/* Syntax tokens */
+/* Syntax tokens mapped strictly to Tone UI semantic ink roles */
 .tok-keyword {
-  color: var(--tok-keyword);
+  color: var(--tone-ai-ink);
 }
 .tok-string {
-  color: var(--tok-string);
+  color: var(--tone-success-ink);
 }
 .tok-tag {
-  color: var(--tok-tag);
+  color: var(--tone-info-ink);
 }
 .tok-attr {
-  color: var(--tok-attr);
+  color: var(--tone-accent-ink);
 }
 .tok-comment {
-  color: var(--tok-comment);
+  color: var(--tone-ink-faint);
   font-style: italic;
+}
+html:lang(zh) .tok-comment {
+  font-style: normal;
 }
 
 /* The architectural frame rivet: 7x7px node where a rail meets a full-bleed divider. */
@@ -310,74 +193,14 @@
   width: 7px;
   height: 7px;
   border-radius: 2px;
-  background: var(--site-bg);
-  box-shadow: 0 0 0 1px var(--site-node);
+  background: var(--tone-bg);
+  box-shadow: 0 0 0 1px var(--tone-rivet);
   pointer-events: none;
 }
 
-/* Display heading helper: crisp semibold modern sans with language-calibrated optical tracking. */
-.site-display {
-  font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.032em;
-  line-height: 1.1;
-  text-wrap: balance;
-}
-
-:lang(zh) .site-display,
-.site-display:lang(zh) {
-  letter-spacing: -0.008em;
-  line-height: 1.24;
-}
-
-/* Pure CSS once-per-session landing entrance (turned off once <html data-entered> is set). */
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    filter: blur(10px);
-    transform: translateY(var(--rise, 20%));
-  }
-}
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes fade-out {
-  to {
-    opacity: 0;
-  }
-}
-@keyframes drop-in {
-  from {
-    opacity: 0;
-    translate: 0 -10px;
-    filter: blur(4px);
-  }
-}
-@keyframes slide-from-start {
-  from {
-    opacity: 0;
-    translate: -12px 0;
-    filter: blur(2px);
-  }
-}
-@keyframes slide-from-end {
-  from {
-    opacity: 0;
-    translate: 12px 0;
-    filter: blur(2px);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  html:not([data-entered]) .enter {
-    animation: rise-in 1s var(--ease-css) both;
-    animation-delay: var(--d, 0s);
-  }
-  html:not([data-entered]) .enter-fade {
-    animation: fade-in 1.2s var(--ease-css) both;
-    animation-delay: var(--d, 0s);
+@media print {
+  .rivet {
+    display: none !important;
   }
 }
 
@@ -388,9 +211,9 @@
 .icon-swap > * {
   grid-area: 1 / 1;
   transition:
-    opacity 200ms var(--ease-out),
-    scale 200ms var(--ease-out),
-    filter 200ms var(--ease-out);
+    opacity var(--tone-dur-control) var(--tone-ease-out),
+    scale var(--tone-dur-control) var(--tone-ease-out),
+    filter var(--tone-dur-control) var(--tone-ease-out);
 }
 .icon-swap > [data-shown="false"] {
   opacity: 0;
@@ -399,94 +222,46 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .icon-swap > * {
-    transition: opacity 150ms ease-out;
+    transition: opacity var(--tone-dur-micro) var(--tone-ease-out);
   }
   .icon-swap > [data-shown="false"] {
     scale: 1;
     filter: none;
   }
 }
-
-/* Smooth <details> disclosure */
-details.disclose::details-content {
-  height: 0;
-  overflow: clip;
-  opacity: 0;
-  filter: blur(2px);
-  transition:
-    height 0.3s var(--ease-out),
-    opacity 0.3s var(--ease-out),
-    filter 0.3s var(--ease-out),
-    content-visibility 0.3s allow-discrete;
+[data-tone-motion="instant"] .icon-swap > * {
+  transition-duration: 0ms;
 }
-details.disclose[open]::details-content {
-  height: auto;
-  opacity: 1;
+[data-tone-motion="instant"] .icon-swap > [data-shown="false"] {
+  scale: 1;
   filter: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  details.disclose::details-content {
-    filter: none;
-    transition:
-      opacity 0.15s ease,
-      content-visibility 0.15s allow-discrete;
-  }
-}
-details > summary::-webkit-details-marker {
-  display: none;
 }
 
 @layer components {
   /* Smooth atomic View Transition cross-fade for Light/Dark switching (zero element color-tearing) */
   ::view-transition-old(root),
   ::view-transition-new(root) {
-    animation-duration: 180ms;
-    animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
-  }
-
-  .tone-sleeve-card {
-    transition:
-      border-color var(--tone-dur-control) var(--tone-ease-out),
-      box-shadow var(--tone-dur-control) var(--tone-ease-out),
-      transform var(--tone-dur-control) var(--tone-ease-out);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .group:hover .tone-sleeve-card {
-      border-color: var(--tone-border-hover);
-      box-shadow: 0 12px 30px -16px rgba(9, 9, 11, 0.14);
-    }
+    animation-duration: var(--tone-dur-page-enter);
+    animation-timing-function: var(--tone-ease-out);
   }
 
   .tone-stage-canvas {
     position: relative;
-    background-color: var(--site-stage);
+    background-color: var(--tone-bg-stage);
     background-image: none;
   }
 
-  .tone-pill-track-left {
-    animation: tone-pill-marquee-left 40s linear infinite;
-    will-change: transform;
-  }
-
-  .tone-pill-track-right {
-    animation: tone-pill-marquee-right 48s linear infinite;
-    will-change: transform;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .tone-pill-track-left,
-    .tone-pill-track-right {
-      animation: none;
+  /* Header glass backdrop lives behind <header>'s own architectural bottom rail; never double borders or shadows under a11y fallbacks */
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .site-header-backdrop.tone-glass-bar {
+      border: 0 !important;
+      box-shadow: none !important;
     }
   }
 
-  .no-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
+  @media (forced-colors: active) {
+    .site-header-backdrop.tone-glass-bar {
+      border: 0 !important;
+    }
   }
 }

@@ -35,7 +35,7 @@ export const ToneLabel = React.forwardRef<HTMLLabelElement, ToneLabelProps>(func
         </span>
       )}
       {!required && optionalLabel && (
-        <span className="text-[length:var(--tone-text-xs)] font-normal text-[var(--tone-ink-faint)]">
+        <span className="text-[length:var(--tone-text-sm)] font-normal text-[var(--tone-ink-faint)]">
           {optionalLabel}
         </span>
       )}

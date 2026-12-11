@@ -57,32 +57,28 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
+import { toneCn } from "./cn";
+import { triggerToneSound } from "./format";
+import { ToneGlass } from "./glass";
+import { TONE_ICON_STROKE } from "./icons";
 import {
   TONE_EASE_OUT,
-  TONE_ICON_STROKE,
   TONE_SPRING_FLUID,
   TONE_SPRING_GENTLE,
   TONE_SPRING_SNAPPY,
   TONE_SPRING_TACTILE,
-  ToneBadge,
-  ToneButton,
-  ToneCodeBlock,
-  ToneCopyButton,
-  ToneGlass,
-  ToneHoverCard,
-  ToneInput,
-  TonePopover,
-  ToneSegmentedControl,
-  ToneSelect,
-  ToneTooltip,
-  type ToneCodeLanguage,
-  isImeComposing,
-  toneCn,
-  triggerToneHaptic,
-  triggerToneSound,
-  useReducedMotion,
-  useToneLocale,
-} from "../primitives";
+} from "./motion-tokens";
+import { isImeComposing, triggerToneHaptic, useReducedMotion, useToneLocale } from "./portal";
+import { ToneBadge } from "./ui/badge";
+import { ToneButton } from "./ui/button";
+import { ToneCodeBlock, type ToneCodeLanguage } from "./ui/code-block";
+import { ToneCopyButton } from "./ui/copy-button";
+import { ToneHoverCard } from "./ui/hover-card";
+import { ToneInput } from "./ui/input";
+import { TonePopover } from "./ui/popover";
+import { ToneSegmentedControl } from "./ui/segmented-control";
+import { ToneSelect } from "./ui/select";
+import { ToneTooltip } from "./ui/tooltip";
 
 function normalizePct(value: number): number {
   if (!Number.isFinite(value)) return 0;
@@ -263,7 +259,7 @@ export function ToneReasoningPanel({
             />
           )}
           <span
-            style={{ fontSize: "var(--tone-text-sm)" }}
+            style={{ fontSize: "var(--tone-text-caption)" }}
             className={`tone-tabular truncate font-medium ${
               status === "thinking" ? "tone-shimmer-text" : "text-[var(--tone-ink-secondary)]"
             }`}
@@ -297,7 +293,7 @@ export function ToneReasoningPanel({
                     {steps.map((step, idx) => (
                       <li
                         key={idx}
-                        style={{ fontSize: "var(--tone-text-xs)" }}
+                        style={{ fontSize: "var(--tone-text-caption)" }}
                         className="leading-relaxed text-[var(--tone-ink-muted)]"
                       >
                         <span className="tone-tabular mr-1.5 text-[var(--tone-ink-faint)]">
@@ -310,7 +306,7 @@ export function ToneReasoningPanel({
                 )}
                 {content && (
                   <div
-                    style={{ fontSize: "var(--tone-text-xs)" }}
+                    style={{ fontSize: "var(--tone-text-caption)" }}
                     className="leading-relaxed text-[var(--tone-ink-muted)]"
                   >
                     {content}
@@ -364,8 +360,8 @@ export function ToneCitationChip({
         <button
           type="button"
           onClick={() => onSelect?.(source)}
-          style={{ fontSize: "var(--tone-text-2xs)" }}
-          className={`tone-focus tone-tabular mx-0.5 inline-flex h-[18px] cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 align-baseline font-semibold text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)] ${className}`}
+          style={{ fontSize: "var(--tone-text-xs)" }}
+          className={`tone-focus tone-tabular mx-0.5 inline-flex h-[20px] cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 align-baseline font-semibold text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)] ${className}`}
         >
           <span>[{source.index}]</span>
           {showDomain && <span className="max-w-[90px] truncate font-normal">{source.domain}</span>}
@@ -376,13 +372,13 @@ export function ToneCitationChip({
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <div
-              style={{ fontSize: "var(--tone-text-xs)" }}
+              style={{ fontSize: "var(--tone-text-caption)" }}
               className="line-clamp-2 font-semibold text-[var(--tone-ink)]"
             >
               {source.title}
             </div>
             <div
-              style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
+              style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
               className="mt-0.5 truncate text-[var(--tone-ink-faint)]"
             >
               {source.domain}
@@ -402,14 +398,14 @@ export function ToneCitationChip({
           )}
         </div>
         <p
-          style={{ fontSize: "var(--tone-text-xs)" }}
+          style={{ fontSize: "var(--tone-text-sm)" }}
           className="line-clamp-3 border-l-2 border-[var(--tone-border)] pl-2.5 leading-relaxed text-[var(--tone-ink-secondary)]"
         >
           {source.excerpt}
         </p>
         {source.confidence !== undefined && (
           <div
-            style={{ fontSize: "var(--tone-text-2xs)" }}
+            style={{ fontSize: "var(--tone-text-sm)" }}
             className="tone-tabular flex items-center justify-between text-[var(--tone-ink-faint)]"
           >
             <span>{isZh ? `来源 #${source.index}` : `Source #${source.index}`}</span>
@@ -463,7 +459,7 @@ export function ToneSourcesBar({
             className="shrink-0 text-[var(--tone-ink-muted)]"
           />
           <span
-            style={{ fontSize: "var(--tone-text-xs)" }}
+            style={{ fontSize: "var(--tone-text-caption)" }}
             className="tone-tabular font-semibold text-[var(--tone-ink)]"
           >
             {isZh ? `来源 (${sources.length})` : `Sources (${sources.length})`}
@@ -472,7 +468,7 @@ export function ToneSourcesBar({
             {sources.slice(0, 3).map((s) => (
               <span
                 key={s.id}
-                style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
+                style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
                 className="inline-block truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
               >
                 {s.domain}
@@ -509,7 +505,7 @@ export function ToneSourcesBar({
                 >
                   <div className="flex w-full items-center justify-between gap-2">
                     <span
-                      style={{ fontSize: "var(--tone-text-xs)" }}
+                      style={{ fontSize: "var(--tone-text-caption)" }}
                       className="tone-tabular truncate font-semibold text-[var(--tone-ink)]"
                     >
                       [{src.index}] {src.title}
@@ -524,14 +520,14 @@ export function ToneSourcesBar({
                   <span
                     style={{
                       fontFamily: "var(--tone-font-mono)",
-                      fontSize: "var(--tone-text-2xs)",
+                      fontSize: "var(--tone-text-sm)",
                     }}
                     className="text-[var(--tone-ink-faint)]"
                   >
                     {src.domain}
                   </span>
                   <p
-                    style={{ fontSize: "var(--tone-text-xs)" }}
+                    style={{ fontSize: "var(--tone-text-sm)" }}
                     className="line-clamp-2 leading-relaxed text-[var(--tone-ink-muted)]"
                   >
                     {src.excerpt}
@@ -979,7 +975,7 @@ export function ToneDiffViewer({
                 aria-selected={isActive}
                 title={file.filename}
                 onClick={() => selectFile(file.id)}
-                style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-xs)" }}
+                style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
                 className={toneCn(
                   "tone-focus inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 py-1 transition-colors duration-[var(--tone-dur-micro)]",
                   isActive
@@ -995,7 +991,7 @@ export function ToneDiffViewer({
                 />
                 <span className="max-w-[160px] truncate">{shortName}</span>
                 <span
-                  style={{ fontSize: "var(--tone-text-2xs)" }}
+                  style={{ fontSize: "var(--tone-text-sm)" }}
                   className="tone-tabular inline-flex items-center gap-1"
                 >
                   <span style={{ color: "var(--tone-success-ink)" }}>+{fileStats.adds}</span>
@@ -1017,14 +1013,14 @@ export function ToneDiffViewer({
             className="h-3.5 w-3.5 shrink-0"
           />
           <code
-            style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-xs)" }}
+            style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
             className="truncate font-semibold text-[var(--tone-ink)]"
           >
             {activeFile.filename}
           </code>
           {activeFile.language && <ToneBadge tone="outline">{activeFile.language}</ToneBadge>}
           <span
-            style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-xs)" }}
+            style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
             className="tone-tabular inline-flex shrink-0 items-center gap-1.5"
           >
             <span style={{ color: "var(--tone-success-ink)" }}>+{stats.adds}</span>
@@ -1081,7 +1077,7 @@ export function ToneDiffViewer({
               {/* Hunk Toolbar */}
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-recessed)] px-3.5 py-1.5">
                 <code
-                  style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
+                  style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
                   className="truncate text-[var(--tone-ink-muted)]"
                 >
                   {hunk.header}
@@ -1139,7 +1135,7 @@ export function ToneDiffViewer({
               <div
                 style={{
                   fontFamily: "var(--tone-font-mono)",
-                  fontSize: "var(--tone-text-xs)",
+                  fontSize: "var(--tone-text-sm)",
                   opacity: decision === "rejected" ? 0.52 : 1,
                 }}
                 className="tone-scrollbar overflow-x-auto transition-opacity"
@@ -1153,7 +1149,7 @@ export function ToneDiffViewer({
                             key={entry.collapseKey}
                             type="button"
                             onClick={() => expandContextBlock(entry.collapseKey)}
-                            style={{ fontSize: "var(--tone-text-2xs)" }}
+                            style={{ fontSize: "var(--tone-text-sm)" }}
                             className="tone-focus flex w-full cursor-pointer items-center justify-center gap-1.5 border-y border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 py-1 font-sans text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                           >
                             <UnfoldVertical
@@ -1224,7 +1220,7 @@ export function ToneDiffViewer({
                             key={row.collapseKey}
                             type="button"
                             onClick={() => expandContextBlock(row.collapseKey)}
-                            style={{ fontSize: "var(--tone-text-2xs)" }}
+                            style={{ fontSize: "var(--tone-text-sm)" }}
                             className="tone-focus flex w-full cursor-pointer items-center justify-center gap-1.5 border-y border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 py-1 font-sans text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                           >
                             <UnfoldVertical
@@ -1464,14 +1460,14 @@ export function ToneAgentTree({
                 style={{ backgroundColor: statusDotColor[node.status] }}
               />
               <span
-                style={{ fontSize: "var(--tone-text-sm)" }}
+                style={{ fontSize: "var(--tone-text-caption)" }}
                 className="truncate font-medium text-[var(--tone-ink)]"
               >
                 {node.name}
               </span>
               {node.role && (
                 <span
-                  style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
+                  style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-xs)" }}
                   className="hidden shrink-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)] sm:inline-block"
                 >
                   {node.role}
@@ -1479,7 +1475,7 @@ export function ToneAgentTree({
               )}
               {node.tokens !== undefined && (
                 <span
-                  style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
+                  style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
                   className="tone-tabular hidden shrink-0 text-[var(--tone-ink-faint)] md:inline"
                 >
                   {node.tokens.toLocaleString()} tok
@@ -1516,7 +1512,7 @@ export function ToneAgentTree({
               />
             </div>
             <span
-              style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
+              style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
               className="tone-tabular w-12 shrink-0 text-right text-[var(--tone-ink-muted)]"
             >
               {node.durationMs >= 1000
@@ -1541,8 +1537,8 @@ export function ToneAgentTree({
               <div className="my-1 space-y-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3">
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    style={{ fontSize: "var(--tone-text-2xs)" }}
-                    className="font-semibold tracking-[0.04em] text-[var(--tone-ink-muted)] uppercase"
+                    style={{ fontSize: "var(--tone-text-sm)" }}
+                    className="font-semibold text-[var(--tone-ink-muted)]"
                   >
                     {isZh ? "输入 / 输出检查器" : "Input / Output Inspector"}
                   </span>
@@ -1561,7 +1557,7 @@ export function ToneAgentTree({
                   {node.input !== undefined && (
                     <div className="space-y-1">
                       <div
-                        style={{ fontSize: "var(--tone-text-2xs)" }}
+                        style={{ fontSize: "var(--tone-text-sm)" }}
                         className="font-medium text-[var(--tone-ink-faint)]"
                       >
                         {isZh ? "输入" : "Input"}
@@ -1569,7 +1565,7 @@ export function ToneAgentTree({
                       <pre
                         style={{
                           fontFamily: "var(--tone-font-mono)",
-                          fontSize: "var(--tone-text-2xs)",
+                          fontSize: "var(--tone-text-sm)",
                         }}
                         className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
                       >
@@ -1580,7 +1576,7 @@ export function ToneAgentTree({
                   {node.output !== undefined && (
                     <div className="space-y-1">
                       <div
-                        style={{ fontSize: "var(--tone-text-2xs)" }}
+                        style={{ fontSize: "var(--tone-text-sm)" }}
                         className="font-medium text-[var(--tone-ink-faint)]"
                       >
                         {isZh ? "输出" : "Output"}
@@ -1588,7 +1584,7 @@ export function ToneAgentTree({
                       <pre
                         style={{
                           fontFamily: "var(--tone-font-mono)",
-                          fontSize: "var(--tone-text-2xs)",
+                          fontSize: "var(--tone-text-sm)",
                         }}
                         className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
                       >
@@ -1601,7 +1597,7 @@ export function ToneAgentTree({
                   <div
                     style={{
                       fontFamily: "var(--tone-font-mono)",
-                      fontSize: "var(--tone-text-2xs)",
+                      fontSize: "var(--tone-text-sm)",
                       color: "var(--tone-danger-ink)",
                       backgroundColor: "var(--tone-danger-soft)",
                     }}
@@ -1631,13 +1627,13 @@ export function ToneAgentTree({
     >
       <div className="mb-2 flex items-center justify-between border-b border-[var(--tone-border-subtle)] px-2.5 pb-2">
         <span
-          style={{ fontSize: "var(--tone-text-xs)" }}
+          style={{ fontSize: "var(--tone-text-caption)" }}
           className="font-semibold text-[var(--tone-ink)]"
         >
           {isZh ? "Multi-Agent 执行树" : "Multi-Agent Execution Tree"}
         </span>
         <span
-          style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
+          style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
           className="tone-tabular text-[var(--tone-ink-faint)]"
         >
           {isZh ? "总耗时" : "Total"} {(totalMs / 1000).toFixed(2)}s
@@ -1742,7 +1738,7 @@ export function ToneTokenMeter({
         <button
           type="button"
           className={`tone-focus tone-pressable tone-tabular inline-flex cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-[var(--tone-ink)] transition-colors hover:border-[var(--tone-border-hover)] ${className}`}
-          style={{ fontSize: "var(--tone-text-xs)" }}
+          style={{ fontSize: "var(--tone-text-sm)" }}
         >
           <svg
             width={16}
@@ -1786,14 +1782,14 @@ export function ToneTokenMeter({
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <span
-            style={{ fontSize: "var(--tone-text-sm)" }}
+            style={{ fontSize: "var(--tone-text-caption)" }}
             className="font-semibold text-[var(--tone-ink)]"
           >
             {isZh ? "上下文用量" : "Context Usage"}
           </span>
           {model && (
             <span
-              style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
+              style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-xs)" }}
               className="inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[var(--tone-ink-secondary)]"
             >
               {model}
@@ -1820,7 +1816,7 @@ export function ToneTokenMeter({
           {segs.map((s) => (
             <div
               key={s.id}
-              style={{ fontSize: "var(--tone-text-xs)" }}
+              style={{ fontSize: "var(--tone-text-sm)" }}
               className="tone-tabular flex items-center justify-between text-[var(--tone-ink-secondary)]"
             >
               <span className="inline-flex items-center gap-2">
@@ -1842,13 +1838,13 @@ export function ToneTokenMeter({
             {cacheHitRate !== undefined && (
               <div>
                 <div
-                  style={{ fontSize: "var(--tone-text-2xs)" }}
+                  style={{ fontSize: "var(--tone-text-sm)" }}
                   className="text-[var(--tone-ink-faint)]"
                 >
                   {isZh ? "缓存命中" : "Cache"}
                 </div>
                 <div
-                  style={{ fontSize: "var(--tone-text-xs)" }}
+                  style={{ fontSize: "var(--tone-text-caption)" }}
                   className="tone-tabular font-semibold text-[var(--tone-ink)]"
                 >
                   {normalizePct(cacheHitRate)}%
@@ -1858,13 +1854,13 @@ export function ToneTokenMeter({
             {estimatedCostUsd !== undefined && (
               <div>
                 <div
-                  style={{ fontSize: "var(--tone-text-2xs)" }}
+                  style={{ fontSize: "var(--tone-text-sm)" }}
                   className="text-[var(--tone-ink-faint)]"
                 >
                   {isZh ? "预估费用" : "Cost"}
                 </div>
                 <div
-                  style={{ fontSize: "var(--tone-text-xs)" }}
+                  style={{ fontSize: "var(--tone-text-caption)" }}
                   className="tone-tabular font-semibold text-[var(--tone-ink)]"
                 >
                   ${estimatedCostUsd.toFixed(3)}
@@ -1874,13 +1870,13 @@ export function ToneTokenMeter({
             {tokensPerSec !== undefined && (
               <div>
                 <div
-                  style={{ fontSize: "var(--tone-text-2xs)" }}
+                  style={{ fontSize: "var(--tone-text-sm)" }}
                   className="text-[var(--tone-ink-faint)]"
                 >
                   {isZh ? "吞吐" : "Speed"}
                 </div>
                 <div
-                  style={{ fontSize: "var(--tone-text-xs)" }}
+                  style={{ fontSize: "var(--tone-text-caption)" }}
                   className="tone-tabular font-semibold text-[var(--tone-ink)]"
                 >
                   {tokensPerSec} t/s
@@ -1973,14 +1969,14 @@ export function ToneAgentPlanCard({
               className="shrink-0 text-[var(--tone-ink-muted)]"
             />
             <span
-              style={{ fontSize: "var(--tone-text-sm)" }}
+              style={{ fontSize: "var(--tone-text-caption)" }}
               className="truncate font-semibold text-[var(--tone-ink)]"
             >
               {title ?? (isZh ? "执行计划" : "Execution Plan")}
             </span>
           </div>
           <span
-            style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-xs)" }}
+            style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
             className="tone-tabular shrink-0 text-[var(--tone-ink-muted)]"
           >
             {doneCount} / {steps.length}
@@ -2069,7 +2065,7 @@ export function ToneAgentPlanCard({
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
-                        style={{ fontSize: "var(--tone-text-sm)" }}
+                        style={{ fontSize: "var(--tone-text-caption)" }}
                         className={[
                           "font-medium transition-colors",
                           isDone || isSkipped
@@ -2081,7 +2077,7 @@ export function ToneAgentPlanCard({
                       </span>
                       {isRunning && (
                         <span
-                          style={{ fontSize: "var(--tone-text-2xs)" }}
+                          style={{ fontSize: "var(--tone-text-sm)" }}
                           className="tone-shimmer-text font-medium"
                         >
                           {isZh ? "执行中" : "Running"}
@@ -2090,7 +2086,7 @@ export function ToneAgentPlanCard({
                     </div>
                     {step.detail && (
                       <p
-                        style={{ fontSize: "var(--tone-text-xs)" }}
+                        style={{ fontSize: "var(--tone-text-sm)" }}
                         className="mt-0.5 text-[var(--tone-ink-muted)]"
                       >
                         {step.detail}
@@ -2408,7 +2404,7 @@ export function ToneArtifactCanvas({
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <h3
-              style={{ fontSize: "var(--tone-text-sm)" }}
+              style={{ fontSize: "var(--tone-text-caption)" }}
               className="truncate font-semibold tracking-[-0.015em] text-[var(--tone-ink)]"
             >
               {title}
@@ -2420,7 +2416,7 @@ export function ToneArtifactCanvas({
             )}
             {streaming && (
               <span
-                style={{ fontSize: "var(--tone-text-2xs)" }}
+                style={{ fontSize: "var(--tone-text-xs)" }}
                 className="inline-flex shrink-0 items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] px-2 py-0.5 font-medium text-[var(--tone-accent-ink)]"
               >
                 <span
@@ -2435,7 +2431,7 @@ export function ToneArtifactCanvas({
           </div>
           {(subtitle || activeVersion?.summary) && (
             <p
-              style={{ fontSize: "var(--tone-text-xs)" }}
+              style={{ fontSize: "var(--tone-text-sm)" }}
               className="mt-0.5 truncate text-[var(--tone-ink-muted)]"
             >
               {activeVersion?.summary ?? subtitle}
@@ -2657,7 +2653,7 @@ export function ToneArtifactCanvas({
                       <span
                         style={{
                           fontFamily: "var(--tone-font-mono)",
-                          fontSize: "var(--tone-text-2xs)",
+                          fontSize: "var(--tone-text-sm)",
                         }}
                         className="tone-tabular text-[var(--tone-ink-faint)]"
                       >
@@ -2670,7 +2666,7 @@ export function ToneArtifactCanvas({
                       <span
                         style={{
                           fontFamily: "var(--tone-font-mono)",
-                          fontSize: "var(--tone-text-2xs)",
+                          fontSize: "var(--tone-text-sm)",
                         }}
                         className="text-[var(--tone-ink-faint)]"
                       >
@@ -2680,7 +2676,7 @@ export function ToneArtifactCanvas({
                     <div className="p-4">
                       {effectivePreview ?? (
                         <p
-                          style={{ fontSize: "var(--tone-text-sm)" }}
+                          style={{ fontSize: "var(--tone-text-caption)" }}
                           className="py-8 text-center text-[var(--tone-ink-muted)]"
                         >
                           {isZh ? "暂无可预览内容" : "No preview content available"}
@@ -2692,7 +2688,7 @@ export function ToneArtifactCanvas({
                   <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
                     {effectivePreview ?? (
                       <p
-                        style={{ fontSize: "var(--tone-text-sm)" }}
+                        style={{ fontSize: "var(--tone-text-caption)" }}
                         className="py-8 text-center text-[var(--tone-ink-muted)]"
                       >
                         {isZh ? "暂无可预览内容" : "No preview content available"}
@@ -2740,7 +2736,7 @@ export function ToneArtifactCanvas({
                           className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-left transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
                         >
                           <span
-                            style={{ fontSize: "var(--tone-text-sm)" }}
+                            style={{ fontSize: "var(--tone-text-caption)" }}
                             className={toneCn(
                               "truncate",
                               (item.level ?? 1) === 1
@@ -2754,7 +2750,7 @@ export function ToneArtifactCanvas({
                             <span
                               style={{
                                 fontFamily: "var(--tone-font-mono)",
-                                fontSize: "var(--tone-text-2xs)",
+                                fontSize: "var(--tone-text-sm)",
                               }}
                               className="tone-tabular shrink-0 text-[var(--tone-ink-faint)]"
                             >
@@ -2986,7 +2982,7 @@ export function ToneChatThread({
             ? (emptyState ?? (
                 <div className="py-12 text-center">
                   <p
-                    style={{ fontSize: "var(--tone-text-sm)" }}
+                    style={{ fontSize: "var(--tone-text-caption)" }}
                     className="text-[var(--tone-ink-muted)]"
                   >
                     {isZh ? "开始一段新对话" : "Start a new conversation"}
@@ -3011,7 +3007,7 @@ export function ToneChatThread({
                   return (
                     <div key={msg.id} className="flex justify-center">
                       <div
-                        style={{ fontSize: "var(--tone-text-xs)" }}
+                        style={{ fontSize: "var(--tone-text-sm)" }}
                         className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 py-1 text-[var(--tone-ink-muted)]"
                       >
                         {msg.content}
@@ -3031,7 +3027,7 @@ export function ToneChatThread({
                   >
                     {(msg.author || msg.timestamp) && (
                       <div
-                        style={{ fontSize: "var(--tone-text-2xs)" }}
+                        style={{ fontSize: "var(--tone-text-sm)" }}
                         className="flex items-center gap-2 px-1 text-[var(--tone-ink-faint)]"
                       >
                         {msg.author && (
@@ -3051,12 +3047,12 @@ export function ToneChatThread({
                           ? "max-w-[85%] rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-bubble)] px-4 py-2.5 text-[var(--tone-ink)]"
                           : "w-full text-[var(--tone-ink)]"
                       )}
-                      style={{ fontSize: "var(--tone-text-sm)" }}
+                      style={{ fontSize: "var(--tone-text-base)" }}
                     >
                       {msg.content}
                       {msg.status === "aborted" && !isMsgStreaming && (
                         <div
-                          style={{ fontSize: "var(--tone-text-xs)" }}
+                          style={{ fontSize: "var(--tone-text-sm)" }}
                           className="mt-2 inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 text-[var(--tone-ink-muted)]"
                         >
                           <span>{isZh ? "已中止生成" : "Generation stopped"}</span>
@@ -3065,7 +3061,7 @@ export function ToneChatThread({
                       {(msg.status === "error" || msg.error) && !isMsgStreaming && (
                         <div
                           role="alert"
-                          style={{ fontSize: "var(--tone-text-xs)" }}
+                          style={{ fontSize: "var(--tone-text-sm)" }}
                           className="mt-2 flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)] px-3 py-2 text-[var(--tone-danger-ink)]"
                         >
                           <AlertCircle
@@ -3082,7 +3078,7 @@ export function ToneChatThread({
                       )}
                       {isMsgStreaming && (
                         <div
-                          style={{ fontSize: "var(--tone-text-2xs)" }}
+                          style={{ fontSize: "var(--tone-text-sm)" }}
                           className="mt-2 flex flex-wrap items-center gap-2 text-[var(--tone-accent-ink)]"
                         >
                           <span className="inline-flex items-center gap-1.5">
@@ -3104,8 +3100,8 @@ export function ToneChatThread({
                                 triggerToneSound("tick");
                                 onStop();
                               }}
-                              style={{ fontSize: "var(--tone-text-2xs)" }}
-                              className="tone-focus tone-pressable inline-flex h-6 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+                              style={{ fontSize: "var(--tone-text-sm)" }}
+                              className="tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
                             >
                               <Square size={9} fill="currentColor" strokeWidth={0} />
                               <span>{resolvedStopLabel}</span>
@@ -3146,7 +3142,7 @@ export function ToneChatThread({
                             <span
                               style={{
                                 fontFamily: "var(--tone-font-mono)",
-                                fontSize: "var(--tone-text-2xs)",
+                                fontSize: "var(--tone-text-sm)",
                               }}
                               className="tone-tabular px-1 font-medium text-[var(--tone-ink-secondary)]"
                             >
@@ -3233,7 +3229,7 @@ export function ToneChatThread({
                                   msg.onRegenerate?.();
                                   onRegenerate?.(msg.id);
                                 }}
-                                style={{ fontSize: "var(--tone-text-xs)" }}
+                                style={{ fontSize: "var(--tone-text-sm)" }}
                                 className="tone-focus inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-2 text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                               >
                                 <RotateCcw
@@ -3289,7 +3285,7 @@ export function ToneChatThread({
                   triggerToneSound("pop");
                   scrollToBottom(true);
                 }}
-                style={{ fontSize: "var(--tone-text-xs)" }}
+                style={{ fontSize: "var(--tone-text-sm)" }}
                 className="tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-3.5 py-1.5 font-medium text-[var(--tone-ink)]"
               >
                 {streaming && (
@@ -3502,14 +3498,14 @@ export function ToneToolCallCard({
           />
           <span className="shrink-0 text-[var(--tone-ink-muted)]">{kindIcon}</span>
           <span
-            style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-xs)" }}
+            style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-caption)" }}
             className="truncate font-semibold text-[var(--tone-ink)]"
           >
             {toolName}
           </span>
           {title && (
             <span
-              style={{ fontSize: "var(--tone-text-xs)" }}
+              style={{ fontSize: "var(--tone-text-sm)" }}
               className="hidden truncate text-[var(--tone-ink-muted)] sm:inline"
             >
               {title}
@@ -3536,7 +3532,7 @@ export function ToneToolCallCard({
           </ToneBadge>
           {formattedDuration && (
             <span
-              style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
+              style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
               className="tone-tabular text-[var(--tone-ink-faint)]"
             >
               {formattedDuration}
@@ -3574,7 +3570,7 @@ export function ToneToolCallCard({
                     <code
                       style={{
                         fontFamily: "var(--tone-font-mono)",
-                        fontSize: "var(--tone-text-xs)",
+                        fontSize: "var(--tone-text-sm)",
                       }}
                       className="truncate text-[var(--tone-ink)]"
                     >
@@ -3606,7 +3602,7 @@ export function ToneToolCallCard({
                     <pre
                       style={{
                         fontFamily: "var(--tone-font-mono)",
-                        fontSize: "var(--tone-text-2xs)",
+                        fontSize: "var(--tone-text-sm)",
                       }}
                       className="tone-scrollbar max-h-52 overflow-auto px-3 py-2.5 leading-5 whitespace-pre text-[var(--tone-ink-secondary)]"
                     >
@@ -3625,9 +3621,9 @@ export function ToneToolCallCard({
                         <span
                           style={{
                             fontFamily: "var(--tone-font-mono)",
-                            fontSize: "var(--tone-text-2xs)",
+                            fontSize: "var(--tone-text-sm)",
                           }}
-                          className="font-semibold text-[var(--tone-ink-faint)] uppercase"
+                          className="font-semibold text-[var(--tone-ink-faint)]"
                         >
                           SQL
                         </span>
@@ -3642,7 +3638,7 @@ export function ToneToolCallCard({
                       <pre
                         style={{
                           fontFamily: "var(--tone-font-mono)",
-                          fontSize: "var(--tone-text-xs)",
+                          fontSize: "var(--tone-text-sm)",
                         }}
                         className="tone-scrollbar max-h-36 overflow-auto px-3 py-2 text-[var(--tone-ink)]"
                       >
@@ -3662,7 +3658,7 @@ export function ToneToolCallCard({
                                   key={idx}
                                   style={{
                                     fontFamily: "var(--tone-font-mono)",
-                                    fontSize: "var(--tone-text-2xs)",
+                                    fontSize: "var(--tone-text-sm)",
                                   }}
                                   className="px-3 py-1.5 font-semibold whitespace-nowrap text-[var(--tone-ink-secondary)]"
                                 >
@@ -3679,7 +3675,7 @@ export function ToneToolCallCard({
                                     key={cIdx}
                                     style={{
                                       fontFamily: "var(--tone-font-mono)",
-                                      fontSize: "var(--tone-text-2xs)",
+                                      fontSize: "var(--tone-text-sm)",
                                     }}
                                     className="tone-tabular px-3 py-1.5 whitespace-nowrap text-[var(--tone-ink)]"
                                   >
@@ -3696,7 +3692,7 @@ export function ToneToolCallCard({
                         </table>
                       </div>
                       <div
-                        style={{ fontSize: "var(--tone-text-2xs)" }}
+                        style={{ fontSize: "var(--tone-text-sm)" }}
                         className="tone-tabular flex items-center justify-between border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 py-1 text-[var(--tone-ink-faint)]"
                       >
                         <span>
@@ -3717,7 +3713,7 @@ export function ToneToolCallCard({
                   {searchQuery && (
                     <div className="flex items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5">
                       <span
-                        style={{ fontSize: "var(--tone-text-xs)" }}
+                        style={{ fontSize: "var(--tone-text-caption)" }}
                         className="truncate font-medium text-[var(--tone-ink)]"
                       >
                         “{searchQuery}”
@@ -3726,7 +3722,7 @@ export function ToneToolCallCard({
                         <span
                           style={{
                             fontFamily: "var(--tone-font-mono)",
-                            fontSize: "var(--tone-text-2xs)",
+                            fontSize: "var(--tone-text-sm)",
                           }}
                           className="tone-tabular shrink-0 text-[var(--tone-ink-faint)]"
                         >
@@ -3750,14 +3746,14 @@ export function ToneToolCallCard({
                                   href={safeResUrl}
                                   target="_blank"
                                   rel="noreferrer noopener"
-                                  style={{ fontSize: "var(--tone-text-xs)" }}
+                                  style={{ fontSize: "var(--tone-text-caption)" }}
                                   className="tone-focus truncate font-semibold text-[var(--tone-accent-ink)] hover:underline"
                                 >
                                   {res.title}
                                 </a>
                               ) : (
                                 <span
-                                  style={{ fontSize: "var(--tone-text-xs)" }}
+                                  style={{ fontSize: "var(--tone-text-caption)" }}
                                   className="truncate font-semibold text-[var(--tone-ink)]"
                                 >
                                   {res.title}
@@ -3776,7 +3772,7 @@ export function ToneToolCallCard({
                               <div
                                 style={{
                                   fontFamily: "var(--tone-font-mono)",
-                                  fontSize: "var(--tone-text-2xs)",
+                                  fontSize: "var(--tone-text-sm)",
                                 }}
                                 className="truncate text-[var(--tone-ink-faint)]"
                               >
@@ -3785,7 +3781,7 @@ export function ToneToolCallCard({
                             )}
                             {res.snippet && (
                               <p
-                                style={{ fontSize: "var(--tone-text-xs)" }}
+                                style={{ fontSize: "var(--tone-text-sm)" }}
                                 className="line-clamp-2 text-[var(--tone-ink-muted)]"
                               >
                                 {res.snippet}
@@ -3812,7 +3808,7 @@ export function ToneToolCallCard({
                       <code
                         style={{
                           fontFamily: "var(--tone-font-mono)",
-                          fontSize: "var(--tone-text-2xs)",
+                          fontSize: "var(--tone-text-sm)",
                         }}
                         className="truncate text-[var(--tone-ink-secondary)]"
                       >
@@ -3824,7 +3820,7 @@ export function ToneToolCallCard({
                         <span
                           style={{
                             fontFamily: "var(--tone-font-mono)",
-                            fontSize: "var(--tone-text-2xs)",
+                            fontSize: "var(--tone-text-sm)",
                           }}
                           className="tone-tabular text-[var(--tone-ink-faint)]"
                         >
@@ -3856,7 +3852,7 @@ export function ToneToolCallCard({
                     />
                   ) : (
                     <div
-                      style={{ fontSize: "var(--tone-text-xs)" }}
+                      style={{ fontSize: "var(--tone-text-sm)" }}
                       className="flex h-32 items-center justify-center text-[var(--tone-ink-faint)]"
                     >
                       {isZh ? "等待浏览器截图帧…" : "Waiting for browser frame…"}
@@ -3869,7 +3865,7 @@ export function ToneToolCallCard({
               {status === "awaiting_approval" && (onApprove || onReject || approvalReason) && (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-warning-border)] bg-[var(--tone-warning-soft)] px-3 py-2">
                   <span
-                    style={{ fontSize: "var(--tone-text-xs)" }}
+                    style={{ fontSize: "var(--tone-text-sm)" }}
                     className="min-w-0 flex-1 text-[var(--tone-warning-ink)]"
                   >
                     {approvalReason ??
@@ -3915,7 +3911,7 @@ export function ToneToolCallCard({
                 <div
                   style={{
                     fontFamily: "var(--tone-font-mono)",
-                    fontSize: "var(--tone-text-xs)",
+                    fontSize: "var(--tone-text-sm)",
                     backgroundColor: "var(--tone-danger-soft)",
                     color: "var(--tone-danger-ink)",
                   }}
@@ -3939,8 +3935,8 @@ export function ToneToolCallCard({
                       type="button"
                       aria-expanded={ioOpen}
                       onClick={() => setIoOpen((v) => !v)}
-                      style={{ fontSize: "var(--tone-text-2xs)" }}
-                      className="tone-focus flex cursor-pointer items-center gap-1.5 font-semibold tracking-[0.03em] text-[var(--tone-ink-muted)] uppercase hover:text-[var(--tone-ink)]"
+                      style={{ fontSize: "var(--tone-text-sm)" }}
+                      className="tone-focus flex cursor-pointer items-center gap-1.5 font-semibold text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
                     >
                       <ChevronRight
                         size={12}
@@ -3968,7 +3964,7 @@ export function ToneToolCallCard({
                       {serializedIO.inputStr !== null && (
                         <div className="space-y-1">
                           <div
-                            style={{ fontSize: "var(--tone-text-2xs)" }}
+                            style={{ fontSize: "var(--tone-text-sm)" }}
                             className="font-medium text-[var(--tone-ink-faint)]"
                           >
                             {isZh ? "输入" : "Input"}
@@ -3976,7 +3972,7 @@ export function ToneToolCallCard({
                           <pre
                             style={{
                               fontFamily: "var(--tone-font-mono)",
-                              fontSize: "var(--tone-text-2xs)",
+                              fontSize: "var(--tone-text-sm)",
                             }}
                             className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
                           >
@@ -3987,7 +3983,7 @@ export function ToneToolCallCard({
                       {serializedIO.outputStr !== null && (
                         <div className="space-y-1">
                           <div
-                            style={{ fontSize: "var(--tone-text-2xs)" }}
+                            style={{ fontSize: "var(--tone-text-sm)" }}
                             className="font-medium text-[var(--tone-ink-faint)]"
                           >
                             {isZh ? "输出" : "Output"}
@@ -3995,7 +3991,7 @@ export function ToneToolCallCard({
                           <pre
                             style={{
                               fontFamily: "var(--tone-font-mono)",
-                              fontSize: "var(--tone-text-2xs)",
+                              fontSize: "var(--tone-text-sm)",
                             }}
                             className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
                           >
@@ -4120,7 +4116,7 @@ export function ToneContextTray({
               className="shrink-0 text-[var(--tone-ink-muted)]"
             />
             <h3
-              style={{ fontSize: "var(--tone-text-sm)" }}
+              style={{ fontSize: "var(--tone-text-caption)" }}
               className="font-semibold text-[var(--tone-ink)]"
             >
               {title ?? (isZh ? "上下文预算与来源" : "Context Budget & Sources")}
@@ -4129,7 +4125,7 @@ export function ToneContextTray({
           <span
             style={{
               fontFamily: "var(--tone-font-mono)",
-              fontSize: "var(--tone-text-xs)",
+              fontSize: "var(--tone-text-sm)",
               color:
                 summary.pct >= 85
                   ? "var(--tone-danger-ink)"
@@ -4163,7 +4159,7 @@ export function ToneContextTray({
           <button
             type="button"
             onClick={() => setFilter("all")}
-            style={{ fontSize: "var(--tone-text-2xs)" }}
+            style={{ fontSize: "var(--tone-text-sm)" }}
             className={toneCn(
               "tone-focus tone-tabular inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 font-medium transition-colors duration-[var(--tone-dur-micro)]",
               filter === "all"
@@ -4183,7 +4179,7 @@ export function ToneContextTray({
                 key={cat}
                 type="button"
                 onClick={() => setFilter(cat)}
-                style={{ fontSize: "var(--tone-text-2xs)" }}
+                style={{ fontSize: "var(--tone-text-sm)" }}
                 className={toneCn(
                   "tone-focus tone-tabular inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 font-medium transition-colors duration-[var(--tone-dur-micro)]",
                   active
@@ -4209,7 +4205,7 @@ export function ToneContextTray({
       <div className="tone-scrollbar max-h-72 divide-y divide-[var(--tone-border-subtle)] overflow-y-auto px-2 py-1">
         {visibleItems.length === 0 ? (
           <div
-            style={{ fontSize: "var(--tone-text-xs)" }}
+            style={{ fontSize: "var(--tone-text-sm)" }}
             className="py-8 text-center text-[var(--tone-ink-faint)]"
           >
             {isZh ? "当前分类暂无上下文条目" : "No context items in this category"}
@@ -4281,7 +4277,7 @@ export function ToneContextTray({
                         style={{ backgroundColor: CONTEXT_CATEGORY_COLORS[item.category] }}
                       />
                       <span
-                        style={{ fontSize: "var(--tone-text-xs)" }}
+                        style={{ fontSize: "var(--tone-text-caption)" }}
                         className={toneCn(
                           "truncate font-medium text-[var(--tone-ink)]",
                           !isEnabled && "line-through"
@@ -4307,7 +4303,7 @@ export function ToneContextTray({
                       <p
                         style={{
                           fontFamily: "var(--tone-font-mono)",
-                          fontSize: "var(--tone-text-2xs)",
+                          fontSize: "var(--tone-text-sm)",
                         }}
                         className="mt-0.5 truncate text-[var(--tone-ink-faint)]"
                       >
@@ -4330,7 +4326,7 @@ export function ToneContextTray({
                   <span
                     style={{
                       fontFamily: "var(--tone-font-mono)",
-                      fontSize: "var(--tone-text-2xs)",
+                      fontSize: "var(--tone-text-sm)",
                     }}
                     className="tone-tabular font-medium text-[var(--tone-ink-secondary)]"
                   >
@@ -4655,7 +4651,7 @@ function ToneAgentFlowNodeCard({ data }: FlowNodeProps<ToneAgentFlowNodeType>) {
               style={{ backgroundColor: AGENT_GRAPH_STATUS_DOT_COLOR[agentNode.status] }}
             />
             <span
-              style={{ fontSize: "var(--tone-text-xs)" }}
+              style={{ fontSize: "var(--tone-text-caption)" }}
               className="truncate font-semibold text-[var(--tone-ink)]"
             >
               {agentNode.name}
@@ -4665,7 +4661,7 @@ function ToneAgentFlowNodeCard({ data }: FlowNodeProps<ToneAgentFlowNodeType>) {
             <span
               style={{
                 fontFamily: "var(--tone-font-mono)",
-                fontSize: "var(--tone-text-2xs)",
+                fontSize: "var(--tone-text-xs)",
               }}
               className="inline-block max-w-[68px] shrink-0 truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
             >
@@ -4677,7 +4673,7 @@ function ToneAgentFlowNodeCard({ data }: FlowNodeProps<ToneAgentFlowNodeType>) {
         <div
           style={{
             fontFamily: "var(--tone-font-mono)",
-            fontSize: "var(--tone-text-2xs)",
+            fontSize: "var(--tone-text-sm)",
           }}
           className="tone-tabular flex items-center justify-between gap-2 text-[var(--tone-ink-faint)]"
         >
@@ -4801,7 +4797,7 @@ export function ToneAgentGraph({
         label: edge.label,
         labelStyle: {
           fill: "var(--tone-ink-muted)",
-          fontSize: 10,
+          fontSize: 13,
           fontFamily: "var(--tone-font-mono)",
         },
         labelBgStyle: {
@@ -4879,13 +4875,13 @@ export function ToneAgentGraph({
             className="shrink-0 text-[var(--tone-ink-muted)]"
           />
           <span
-            style={{ fontSize: "var(--tone-text-xs)" }}
+            style={{ fontSize: "var(--tone-text-caption)" }}
             className="font-semibold text-[var(--tone-ink)]"
           >
             {title ?? (isZh ? "Multi-Agent DAG 执行拓扑" : "Multi-Agent Execution DAG")}
           </span>
           <span
-            style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
+            style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-xs)" }}
             className="tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
           >
             {nodes.length} {isZh ? "节点" : "nodes"}
@@ -4909,7 +4905,7 @@ export function ToneAgentGraph({
           <button
             type="button"
             onClick={resetZoom}
-            style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
+            style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
             className="tone-focus tone-tabular h-6 min-w-[44px] cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
           >
             {Math.round(zoom * 100)}%
@@ -4995,7 +4991,7 @@ export function ToneAgentGraph({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2">
                   <span
-                    style={{ fontSize: "var(--tone-text-sm)" }}
+                    style={{ fontSize: "var(--tone-text-caption)" }}
                     className="truncate font-semibold text-[var(--tone-ink)]"
                   >
                     {selectedNode.name}
@@ -5040,7 +5036,7 @@ export function ToneAgentGraph({
                   {selectedNode.input !== undefined && (
                     <div className="space-y-1">
                       <div
-                        style={{ fontSize: "var(--tone-text-2xs)" }}
+                        style={{ fontSize: "var(--tone-text-sm)" }}
                         className="font-medium text-[var(--tone-ink-faint)]"
                       >
                         {isZh ? "输入" : "Input"}
@@ -5048,7 +5044,7 @@ export function ToneAgentGraph({
                       <pre
                         style={{
                           fontFamily: "var(--tone-font-mono)",
-                          fontSize: "var(--tone-text-2xs)",
+                          fontSize: "var(--tone-text-sm)",
                         }}
                         className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
                       >
@@ -5059,7 +5055,7 @@ export function ToneAgentGraph({
                   {selectedNode.output !== undefined && (
                     <div className="space-y-1">
                       <div
-                        style={{ fontSize: "var(--tone-text-2xs)" }}
+                        style={{ fontSize: "var(--tone-text-sm)" }}
                         className="font-medium text-[var(--tone-ink-faint)]"
                       >
                         {isZh ? "输出" : "Output"}
@@ -5067,7 +5063,7 @@ export function ToneAgentGraph({
                       <pre
                         style={{
                           fontFamily: "var(--tone-font-mono)",
-                          fontSize: "var(--tone-text-2xs)",
+                          fontSize: "var(--tone-text-sm)",
                         }}
                         className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
                       >
@@ -5082,7 +5078,7 @@ export function ToneAgentGraph({
                 <div
                   style={{
                     fontFamily: "var(--tone-font-mono)",
-                    fontSize: "var(--tone-text-2xs)",
+                    fontSize: "var(--tone-text-sm)",
                     color: "var(--tone-danger-ink)",
                     backgroundColor: "var(--tone-danger-soft)",
                   }}

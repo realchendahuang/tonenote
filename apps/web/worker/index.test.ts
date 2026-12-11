@@ -753,7 +753,7 @@ describe("Tone UI Hono Edge Worker", () => {
     expect(enThemeRedirect.headers.get("location")).toBe("/en/system");
   });
 
-  it("publishes 180 /zh/components/ and 180 /en/components/ URLs in /sitemap.xml and serves all 9 atomic component docs without WebGL2", async () => {
+  it("publishes 189 /zh/components/ and 189 /en/components/ URLs in /sitemap.xml and serves all atomic component docs without WebGL2", async () => {
     const sitemapRes = await app.request("https://tonenote.chendahuang.com/sitemap.xml");
     expect(sitemapRes.status).toBe(200);
     const sitemapXml = await sitemapRes.text();
@@ -769,10 +769,14 @@ describe("Tone UI Hono Edge Worker", () => {
       ),
     ].map((m) => m[1]);
 
-    expect(zhComponentLocs).toHaveLength(180);
-    expect(enComponentLocs).toHaveLength(180);
-    expect(new Set(zhComponentLocs).size).toBe(180);
-    expect(new Set(enComponentLocs).size).toBe(180);
+    expect(zhComponentLocs).toHaveLength(189);
+    expect(enComponentLocs).toHaveLength(189);
+    expect(new Set(zhComponentLocs).size).toBe(189);
+    expect(new Set(enComponentLocs).size).toBe(189);
+    expect(enComponentLocs).toContain("rich-text-editor");
+    expect(enComponentLocs).toContain("wheel-picker");
+    expect(enComponentLocs).toContain("mobile-nav-stack");
+    expect(enComponentLocs).toContain("sticky-action-bar");
 
     const previously404Docs = [
       "prompt-composer.md",
@@ -784,6 +788,14 @@ describe("Tone UI Hono Edge Worker", () => {
       "data-table.md",
       "prose.md",
       "sidebar-nav.md",
+      "wheel-picker.md",
+      "mobile-nav-stack.md",
+      "mobile-search-bar.md",
+      "index-bar.md",
+      "infinite-scroll.md",
+      "number-keyboard.md",
+      "list-cell.md",
+      "sticky-action-bar.md",
     ] as const;
 
     for (const file of previously404Docs) {
@@ -834,6 +846,7 @@ describe("Tone UI Hono Edge Worker", () => {
     expect(skillMd).toContain('ssot: "https://tonenote.chendahuang.com"');
     expect(skillMd).toContain("scripts/tone.mjs sync");
     expect(skillMd).toContain("scripts/tone.mjs audit");
+    expect(skillMd).toContain("TONE-009");
 
     // scripts/tone.mjs & /skill/install.sh pass strict runtime syntax checks
     const scriptRes = await app.request(
@@ -844,6 +857,7 @@ describe("Tone UI Hono Edge Worker", () => {
     const scriptBody = await scriptRes.text();
     expect(scriptBody).toContain("#!/usr/bin/env node");
     expect(scriptBody).toContain("If-None-Match");
+    expect(scriptBody).toContain("TONE-009");
 
     const installRes = await app.request("https://tonenote.chendahuang.com/skill/install.sh");
     expect(installRes.status).toBe(200);
@@ -871,21 +885,23 @@ describe("Tone UI Hono Edge Worker", () => {
     expect(missingSkill.status).toBe(404);
   });
 
-  it("exposes POST /api/audit & GET /api/audit/rules enforcing RFC 2119 rules (including TONE-008) with 256KB body limit", async () => {
+  it("exposes POST /api/audit & GET /api/audit/rules enforcing RFC 2119 rules (including TONE-008 & TONE-009) with 256KB body limit", async () => {
     const rulesRes = await app.request("https://tonenote.chendahuang.com/api/audit/rules");
     expect(rulesRes.status).toBe(200);
     const rulesJson = (await rulesRes.json()) as {
       rules: Array<{ id: string; level: string }>;
     };
-    expect(rulesJson.rules.map((r) => r.id)).toContain("TONE-008");
+    expect(rulesJson.rules.map((r) => r.id)).toEqual(
+      expect.arrayContaining(["TONE-008", "TONE-009"])
+    );
 
-    // Single snippet failing TONE-001 & TONE-008 (deprecated WebGL2)
+    // Single snippet failing TONE-001, TONE-008 (deprecated WebGL2), and TONE-009 (micro typography / AI eyebrow)
     const badRes = await app.request("https://tonenote.chendahuang.com/api/audit", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         slug: "tone",
-        code: `<ToneLiquidLayer data-tone-glass-skip="" className="transition-all" />`,
+        code: `<ToneLiquidLayer data-tone-glass-skip="" className="transition-all text-[10.5px]" />`,
       }),
     });
     expect(badRes.status).toBe(200);
@@ -897,8 +913,25 @@ describe("Tone UI Hono Edge Worker", () => {
     };
     expect(badJson.passed).toBe(false);
     expect(badJson.violations.map((v) => v.ruleId)).toEqual(
-      expect.arrayContaining(["TONE-001", "TONE-008"])
+      expect.arrayContaining(["TONE-001", "TONE-008", "TONE-009"])
     );
+
+    // Single snippet failing TONE-009 on micro uppercase tracked eyebrow
+    const eyebrowRes = await app.request("https://tonenote.chendahuang.com/api/audit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        slug: "tone",
+        code: `<span className="text-xs uppercase tracking-wider">01 · OVERVIEW</span>`,
+      }),
+    });
+    expect(eyebrowRes.status).toBe(200);
+    const eyebrowJson = (await eyebrowRes.json()) as {
+      passed: boolean;
+      violations: Array<{ ruleId: string }>;
+    };
+    expect(eyebrowJson.passed).toBe(false);
+    expect(eyebrowJson.violations.map((v) => v.ruleId)).toContain("TONE-009");
 
     // Batch audit across clean + dirty files
     const batchRes = await app.request("https://tonenote.chendahuang.com/api/audit", {
@@ -935,5 +968,26 @@ describe("Tone UI Hono Edge Worker", () => {
     });
     expect(hugeRes.status).toBe(413);
     expect(hugeRes.headers.get("cache-control")).toBe("no-store");
+
+    // Invalid payload types rejected with 400 (strict Zod validation)
+    const badTypeRes = await app.request("https://tonenote.chendahuang.com/api/audit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug: "tone", code: 12345 }),
+    });
+    expect(badTypeRes.status).toBe(400);
+
+    // Direct access to internal static backing folders redirects to canonical Worker routes
+    const internalR = await app.request(
+      "https://tonenote.chendahuang.com/_r/tone/manifest.json?v=1"
+    );
+    expect(internalR.status).toBe(301);
+    expect(internalR.headers.get("location")).toBe("/r/tone/manifest.json?v=1");
+
+    const internalPacks = await app.request(
+      "https://tonenote.chendahuang.com/_packs/tone/SKILL.md"
+    );
+    expect(internalPacks.status).toBe(301);
+    expect(internalPacks.headers.get("location")).toBe("/packs/tone/SKILL.md");
   });
 });

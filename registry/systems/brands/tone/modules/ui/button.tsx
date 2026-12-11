@@ -108,7 +108,7 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
 
   const sizeClass: Record<ToneButtonSize, string> = inAttachedGroup
     ? {
-        xs: "h-[calc(var(--tone-control-h-sm)-6px)] px-2.5 text-[length:var(--tone-text-xs)] gap-1 rounded-[var(--tone-radius-sm)] [&_svg]:size-3",
+        xs: "h-[calc(var(--tone-control-h-sm)-6px)] px-2.5 text-[length:var(--tone-text-sm)] gap-1 rounded-[var(--tone-radius-sm)] [&_svg]:size-3",
         sm: "h-[calc(var(--tone-control-h-sm)-4px)] px-3 text-[length:var(--tone-text-sm)] gap-1.5 rounded-[var(--tone-radius-sm)] [&_svg]:size-3.5",
         md: "h-[calc(var(--tone-control-h-md)-4px)] px-3.5 text-[length:var(--tone-text-caption)] gap-1.5 rounded-[var(--tone-radius-sm)] [&_svg]:size-[15px]",
         lg: "h-[calc(var(--tone-control-h-lg)-4px)] px-4.5 text-[length:var(--tone-text-base)] gap-2 rounded-[var(--tone-radius-md)] [&_svg]:size-[18px]",
@@ -119,7 +119,7 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
           "h-[calc(var(--tone-control-h-lg)-4px)] w-[calc(var(--tone-control-h-lg)-4px)] p-0 rounded-[var(--tone-radius-md)] [&_svg]:size-[18px]",
       }
     : {
-        xs: "h-[calc(var(--tone-control-h-sm)-4px)] px-2.5 text-[length:var(--tone-text-xs)] gap-1 rounded-[var(--tone-radius-sm)] [&_svg]:size-3",
+        xs: "h-[calc(var(--tone-control-h-sm)-4px)] px-2.5 text-[length:var(--tone-text-sm)] gap-1 rounded-[var(--tone-radius-sm)] [&_svg]:size-3",
         sm: "h-[var(--tone-control-h-sm)] px-3 text-[length:var(--tone-text-sm)] gap-1.5 rounded-[var(--tone-radius-md)] [&_svg]:size-3.5",
         md: "h-[var(--tone-control-h-md)] px-4 text-[length:var(--tone-text-caption)] gap-1.5 rounded-[var(--tone-radius-md)] [&_svg]:size-[15px]",
         lg: "h-[var(--tone-control-h-lg)] px-5 text-[length:var(--tone-text-base)] gap-2 rounded-[var(--tone-radius-md)] [&_svg]:size-[18px]",

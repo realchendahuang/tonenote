@@ -142,7 +142,7 @@ function renderSplitButtonMenuItems(
       return (
         <div
           key={item.id ?? `sb-lbl-${idx}`}
-          className="px-2.5 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]"
+          className="px-2.5 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]"
         >
           {item.label}
         </div>
@@ -183,7 +183,7 @@ function renderSplitButtonMenuItems(
       return (
         <Menu.Group key={item.id ?? `sb-rg-${idx}`}>
           {item.label && (
-            <Menu.GroupLabel className="px-2.5 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]">
+            <Menu.GroupLabel className="px-2.5 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
               {item.label}
             </Menu.GroupLabel>
           )}
@@ -303,7 +303,7 @@ function renderSplitButtonMenuItems(
           <span className="min-w-0">
             <span className="block truncate">{item.label}</span>
             {item.description && (
-              <span className="block truncate text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+              <span className="block truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                 {item.description}
               </span>
             )}
@@ -334,7 +334,7 @@ function renderSplitButtonSheetItems(
       return (
         <div
           key={item.id ?? `sbs-lbl-${depth}-${idx}`}
-          className="px-3 pt-2 pb-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]"
+          className="px-3 pt-2 pb-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]"
         >
           {item.label}
         </div>
@@ -383,7 +383,7 @@ function renderSplitButtonSheetItems(
       return (
         <div key={item.id ?? `sbs-rg-${depth}-${idx}`} className="space-y-0.5 py-0.5">
           {item.label && (
-            <div className="px-3 pt-1.5 pb-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]">
+            <div className="px-3 pt-1.5 pb-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
               {item.label}
             </div>
           )}
@@ -427,7 +427,7 @@ function renderSplitButtonSheetItems(
       return (
         <div key={item.id ?? `sbs-sub-${depth}-${idx}`} className="space-y-0.5 pt-1">
           {item.label && (
-            <div className="px-3 pt-1.5 pb-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]">
+            <div className="px-3 pt-1.5 pb-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
               {item.label}
             </div>
           )}
@@ -463,7 +463,7 @@ function renderSplitButtonSheetItems(
           <span className="min-w-0">
             <span className="block truncate">{item.label}</span>
             {item.description && (
-              <span className="block truncate text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+              <span className="block truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                 {item.description}
               </span>
             )}

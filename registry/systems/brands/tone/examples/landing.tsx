@@ -343,7 +343,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
       }}
       className="@container flex min-h-full w-full flex-col overflow-x-clip antialiased"
     >
-      {/* Minimal Sticky Liquid Glass Top Navbar */}
+      {/* Minimal Sticky Overlay Glass Top Navbar */}
       <ToneScrollHeader className="z-[var(--tone-z-header)]">
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-5 @3xl:px-8">
           <div className="flex min-w-0 items-center gap-6">
@@ -411,13 +411,6 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
           <div className="relative mx-auto max-w-6xl space-y-8 @3xl:space-y-10">
             {/* Compact Centered Flagship Headline */}
             <div className="mx-auto max-w-2xl space-y-5 text-center">
-              <div className="inline-flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-1 text-xs font-medium text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--tone-accent)]" />
-                <span className="font-mono text-[11px] text-[var(--tone-ink-muted)]">tone@4.0</span>
-                <span className="text-[var(--tone-border-strong)]">/</span>
-                <span>{isZh ? "Radix Sand · Apple G²" : "Radix Sand · Apple G²"}</span>
-              </div>
-
               <h1 className="tone-display-heading text-3xl font-semibold tracking-[-0.03em] text-balance text-[var(--tone-ink)] @2xl:text-[44px] @2xl:leading-[1.12]">
                 {isZh
                   ? "统一多产品的设计与交付工作台"
@@ -456,7 +449,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 py-2.5">
                   <div className="flex min-w-0 items-center gap-2.5">
                     <ToneMark className="h-4 w-4 shrink-0" />
-                    <span className="truncate font-mono text-xs font-medium text-[var(--tone-ink)]">
+                    <span className="truncate font-mono text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]">
                       tone-design / main
                     </span>
                     <ToneBadge variant="plain" dot tone={canaryLive ? "success" : "neutral"}>
@@ -556,7 +549,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                     },
                   ].map((stat) => (
                     <div key={stat.label} className="px-4 py-3.5">
-                      <div className="text-[11px] font-medium text-[var(--tone-ink-muted)]">
+                      <div className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
                         {stat.label}
                       </div>
                       <div className="mt-1.5 flex items-baseline justify-between gap-2">
@@ -565,7 +558,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                         </span>
                         <span
                           className={[
-                            "tone-tabular font-mono text-[11px]",
+                            "tone-tabular font-mono text-[length:var(--tone-text-sm)]",
                             stat.accent
                               ? "text-[var(--tone-accent-ink)]"
                               : "text-[var(--tone-ink-faint)]",
@@ -619,10 +612,10 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                           className="flex items-center justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-3"
                         >
                           <div>
-                            <div className="font-mono text-xs font-semibold text-[var(--tone-ink)]">
+                            <div className="font-mono text-[length:var(--tone-text-caption)] font-semibold text-[var(--tone-ink)]">
                               {r.code}
                             </div>
-                            <div className="tone-tabular text-[11px] text-[var(--tone-ink-faint)]">
+                            <div className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                               {r.rps}
                             </div>
                           </div>
@@ -658,12 +651,12 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                       ].map((d) => (
                         <div
                           key={d.id}
-                          className="flex items-center justify-between gap-3 px-4 py-3 text-xs"
+                          className="flex items-center justify-between gap-3 px-4 py-3 text-[length:var(--tone-text-caption)]"
                         >
                           <div className="flex items-center gap-2.5">
                             <Server size={13} className="text-[var(--tone-ink-faint)]" />
                             <span className="font-medium text-[var(--tone-ink)]">{d.svc}</span>
-                            <span className="font-mono text-[11px] text-[var(--tone-ink-faint)]">
+                            <span className="font-mono text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                               {d.ver}
                             </span>
                           </div>
@@ -716,7 +709,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                   <span className="tone-tabular text-lg font-semibold tracking-[-0.02em] text-[var(--tone-ink)]">
                     <ToneRollingNumber value={periodData.total} />
                   </span>
-                  <span className="tone-tabular text-xs font-medium text-[var(--tone-success-ink)]">
+                  <span className="tone-tabular text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-success-ink)]">
                     {periodData.delta}
                   </span>
                 </div>
@@ -972,12 +965,12 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                       <span className="tone-tabular text-4xl font-semibold tracking-[-0.03em]">
                         <ToneRollingNumber value={tier.price} prefix="$" />
                       </span>
-                      <span className="text-xs text-[var(--tone-ink-faint)]">
+                      <span className="text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                         /{isZh ? "席位·月" : "seat/mo"}
                       </span>
                     </div>
 
-                    <ul className="space-y-2.5 border-t border-[var(--tone-border-subtle)] pt-4 text-xs">
+                    <ul className="space-y-2.5 border-t border-[var(--tone-border-subtle)] pt-4 text-[length:var(--tone-text-caption)]">
                       {tier.features.map((feat) => (
                         <li key={feat} className="flex items-center gap-2">
                           <Check
@@ -1026,7 +1019,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
               <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <code
                   style={{ fontFamily: "var(--tone-font-mono)" }}
-                  className="tone-no-scrollbar flex h-9 min-w-0 flex-1 items-center overflow-x-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 text-xs whitespace-nowrap text-[var(--tone-ink)] @3xl:max-w-[520px] @3xl:flex-none"
+                  className="tone-no-scrollbar flex h-9 min-w-0 flex-1 items-center overflow-x-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 text-[length:var(--tone-text-sm)] whitespace-nowrap text-[var(--tone-ink)] @3xl:max-w-[520px] @3xl:flex-none"
                 >
                   {CLI_INSTALL_CMD}
                 </code>
@@ -1073,8 +1066,10 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
             },
           ].map((col) => (
             <div key={col.title} className="space-y-2.5">
-              <div className="text-xs font-semibold text-[var(--tone-ink)]">{col.title}</div>
-              <ul className="space-y-1.5 text-xs text-[var(--tone-ink-muted)]">
+              <div className="text-[length:var(--tone-text-sm)] font-semibold text-[var(--tone-ink)]">
+                {col.title}
+              </div>
+              <ul className="space-y-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                 {col.links.map((label) => (
                   <li key={label}>{label}</li>
                 ))}

@@ -57,7 +57,7 @@ export function ToneChatMessage({
           {copyText && <ToneCopyButton value={copyText} variant="ghost" size="sm" />}
           {actions}
           {timestamp && (
-            <span className="tone-tabular ml-auto text-[length:var(--tone-text-xs)]">
+            <span className="tone-tabular ml-auto text-[length:var(--tone-text-sm)]">
               {timestamp}
             </span>
           )}

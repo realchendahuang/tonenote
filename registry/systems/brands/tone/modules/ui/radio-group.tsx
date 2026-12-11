@@ -168,7 +168,7 @@ function ToneRadioGroupInner<T extends string = string>(
                       {opt.label}
                     </span>
                     {opt.description && (
-                      <span className="block text-[length:var(--tone-text-xs)] leading-relaxed text-[var(--tone-ink-muted)]">
+                      <span className="block text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]">
                         {opt.description}
                       </span>
                     )}
@@ -252,7 +252,7 @@ function ToneRadioGroupInner<T extends string = string>(
                   <span>{opt.label}</span>
                 </span>
                 {opt.description && (
-                  <span className="block text-[length:var(--tone-text-xs)] font-normal text-[var(--tone-ink-muted)]">
+                  <span className="block text-[length:var(--tone-text-sm)] font-normal text-[var(--tone-ink-muted)]">
                     {opt.description}
                   </span>
                 )}

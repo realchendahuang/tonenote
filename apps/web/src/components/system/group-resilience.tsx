@@ -1,15 +1,13 @@
-import {
-  TONE_ICON_STROKE,
-  ToneAlert,
-  ToneBadge,
-  ToneBanner,
-  ToneButton,
-  ToneGlass,
-  ToneInput,
-  ToneSegmentedControl,
-  ToneSwitch,
-  formatToneNumber,
-} from "@registry/systems/brands/tone/primitives";
+import { formatToneNumber } from "@registry/systems/brands/tone/modules/format";
+import { ToneGlass } from "@registry/systems/brands/tone/modules/glass";
+import { TONE_ICON_STROKE } from "@registry/systems/brands/tone/modules/icons";
+import { ToneAlert } from "@registry/systems/brands/tone/modules/ui/alert";
+import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
+import { ToneBanner } from "@registry/systems/brands/tone/modules/ui/banner";
+import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
+import { ToneInput } from "@registry/systems/brands/tone/modules/ui/input";
+import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
+import { ToneSwitch } from "@registry/systems/brands/tone/modules/ui/switch";
 import type { Locale } from "@tonenote/core";
 import {
   ArrowLeft,
@@ -273,7 +271,7 @@ function AccessibilityTopic({ locale }: { locale: Locale }) {
                   <ShieldCheck size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </span>
                 <div className="min-w-0">
-                  <div className="truncate text-sm font-semibold text-[var(--tone-ink)]">
+                  <div className="truncate text-[15px] font-semibold text-[var(--tone-ink)]">
                     {isZh ? "生产环境发布" : "Production release"}
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
@@ -320,7 +318,7 @@ function AccessibilityTopic({ locale }: { locale: Locale }) {
                 <div className="min-w-0 space-y-1.5 sm:col-span-8">
                   <label
                     htmlFor="a11y-webhook-input"
-                    className="block text-xs font-medium text-[var(--tone-ink)]"
+                    className="block text-[13.5px] font-medium text-[var(--tone-ink)]"
                   >
                     {isZh ? "通知地址" : "Notification URL"}
                   </label>
@@ -559,7 +557,7 @@ function RtlI18nTopic({ locale }: { locale: Locale }) {
         >
           {/* 1. Navigation Header */}
           <div className="flex min-w-0 items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] pb-3">
-            <div className="flex min-w-0 flex-1 items-center gap-1.5 text-xs">
+            <div className="flex min-w-0 flex-1 items-center gap-1.5 text-[13.5px]">
               <ToneButton variant="ghost" size="xs" className="shrink-0">
                 <ArrowLeft
                   size={13}
@@ -603,28 +601,28 @@ function RtlI18nTopic({ locale }: { locale: Locale }) {
                 </span>
                 <div className="min-w-0 flex-1 space-y-1">
                   <div
-                    className="truncate text-sm font-semibold text-[var(--tone-ink)]"
+                    className="truncate text-[15px] font-semibold text-[var(--tone-ink)]"
                     title={copy.cardTitle}
                   >
                     {copy.cardTitle}
                   </div>
-                  <p className="line-clamp-2 text-xs leading-relaxed text-[var(--tone-ink-secondary)]">
+                  <p className="line-clamp-2 text-[14px] leading-relaxed text-[var(--tone-ink-secondary)]">
                     {copy.cardBody}
                   </p>
                 </div>
               </div>
-              <span className="tone-tabular inline-flex shrink-0 items-center gap-1 font-mono text-[11px] text-[var(--tone-ink-faint)]">
+              <span className="tone-tabular inline-flex shrink-0 items-center gap-1 font-mono text-[13px] text-[var(--tone-ink-faint)]">
                 <Clock size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 <span>{copy.time}</span>
               </span>
             </div>
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] pt-2.5">
-              <span className="inline-flex items-center gap-1.5 text-xs text-[var(--tone-success-ink)]">
+              <span className="inline-flex items-center gap-1.5 text-[13.5px] text-[var(--tone-success-ink)]">
                 <Check size={13} strokeWidth={2} absoluteStrokeWidth />
                 <span>{copy.verified}</span>
               </span>
-              <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--tone-accent-ink)]">
+              <span className="inline-flex items-center gap-1 text-[13.5px] font-medium text-[var(--tone-accent-ink)]">
                 <span>{copy.nextLink}</span>
                 <ArrowRight
                   size={13}
@@ -868,7 +866,7 @@ function PrintingOfflineTopic({ locale }: { locale: Locale }) {
 
           {/* Print Metadata Strip (Only in print mode) */}
           {isPrint && (
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#d4d4d8] pb-2 font-mono text-[11px] text-[#3f3f46]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#d4d4d8] pb-2 font-mono text-[13px] text-[#3f3f46]">
               <span>
                 {isZh ? "Tone UI 质量月报 · 2026 年 11 月" : "Tone UI Quality Report · Nov 2026"}
               </span>
@@ -890,7 +888,7 @@ function PrintingOfflineTopic({ locale }: { locale: Locale }) {
               <div className="min-w-0">
                 <div
                   className={[
-                    "text-sm font-semibold",
+                    "text-[15px] font-semibold",
                     isPrint ? "text-[#000000]" : "text-[var(--tone-ink)]",
                   ].join(" ")}
                 >
@@ -898,7 +896,7 @@ function PrintingOfflineTopic({ locale }: { locale: Locale }) {
                 </div>
                 <div
                   className={[
-                    "font-mono text-[11px]",
+                    "font-mono text-[13px]",
                     isPrint ? "text-[#52525b]" : "text-[var(--tone-ink-faint)]",
                   ].join(" ")}
                 >
@@ -907,7 +905,7 @@ function PrintingOfflineTopic({ locale }: { locale: Locale }) {
               </div>
               <span
                 className={[
-                  "font-mono text-xs font-medium",
+                  "font-mono text-[13.5px] font-medium",
                   isPrint ? "text-[#000000]" : "text-[var(--tone-ink-secondary)]",
                 ].join(" ")}
               >
@@ -925,8 +923,8 @@ function PrintingOfflineTopic({ locale }: { locale: Locale }) {
               </span>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[300px] border-collapse text-xs">
+            <div className="tone-scrollbar overflow-x-auto">
+              <table className="w-full min-w-[320px] border-collapse text-[13.5px]">
                 <thead>
                   <tr
                     className={[
@@ -1096,7 +1094,7 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
             </ToneButton>
           )}
         </div>
-        <span className="text-[11px] text-[var(--tone-ink-faint)]">
+        <span className="text-[13px] text-[var(--tone-ink-faint)]">
           {[crashDiag, aiContext, webhookSync].filter(Boolean).length} / 3{" "}
           {isZh ? "项已开启" : "enabled"}
         </span>
@@ -1107,7 +1105,7 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
           {/* 1. Masked API Key & Phone Card */}
           <div className="min-w-0 space-y-3 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[var(--tone-ink)]">
+              <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--tone-ink)]">
                 <KeyRound size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 <span>{isZh ? "密钥与手机号默认隐藏" : "Keys stay hidden by default"}</span>
               </div>
@@ -1126,12 +1124,12 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
 
             {/* API Key Row */}
             <div className="space-y-1.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3">
-              <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--tone-ink-muted)]">
+              <div className="flex items-center justify-between gap-2 text-[13px] text-[var(--tone-ink-muted)]">
                 <span>{isZh ? "正式环境密钥" : "Production key"}</span>
                 <span className="font-mono">{isZh ? "只读" : "read-only"}</span>
               </div>
               <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-                <code className="min-w-0 flex-1 truncate font-mono text-xs text-[var(--tone-ink)]">
+                <code className="min-w-0 flex-1 truncate font-mono text-[13.5px] text-[var(--tone-ink)]">
                   {keyRevealed ? DEMO_API_KEY : MASKED_API_KEY}
                 </code>
                 <div className="flex shrink-0 items-center gap-1.5">
@@ -1188,10 +1186,10 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
             {/* Phone Row with Hold-to-Reveal */}
             <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3 py-2.5">
               <div className="min-w-0">
-                <div className="text-[11px] text-[var(--tone-ink-muted)]">
+                <div className="text-[13px] text-[var(--tone-ink-muted)]">
                   {isZh ? "找回手机号" : "Recovery phone"}
                 </div>
-                <div className="tone-tabular font-mono text-xs font-medium text-[var(--tone-ink)]">
+                <div className="tone-tabular font-mono text-[13.5px] font-medium text-[var(--tone-ink)]">
                   {phoneHolding ? DEMO_PHONE : MASKED_PHONE}
                 </div>
               </div>
@@ -1217,7 +1215,7 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
           <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] lg:col-span-5">
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--tone-ink)]">
+                <span className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--tone-ink)]">
                   <Shield size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   <span>{isZh ? "粘贴时读取剪贴板" : "Clipboard on paste"}</span>
                 </span>
@@ -1245,7 +1243,7 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
                 </ToneBadge>
               </div>
 
-              <p className="text-xs leading-relaxed text-[var(--tone-ink-secondary)]">
+              <p className="text-[14px] leading-relaxed text-[var(--tone-ink-secondary)]">
                 {permState === "granted"
                   ? isZh
                     ? "允许后，你粘贴色值时会自动识别。识别只在本地进行，随时可以关掉。"
@@ -1315,8 +1313,8 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
                 className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
               >
                 <div className="min-w-0">
-                  <div className="text-xs font-medium text-[var(--tone-ink)]">{item.title}</div>
-                  <div className="text-[11px] text-[var(--tone-ink-muted)]">
+                  <div className="text-[14px] font-medium text-[var(--tone-ink)]">{item.title}</div>
+                  <div className="text-[13px] text-[var(--tone-ink-muted)]">
                     {item.checked ? item.statusOn : item.statusOff}
                   </div>
                 </div>
@@ -1617,7 +1615,7 @@ function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
                 aria-selected={active}
                 onClick={() => setActiveId(spec.id)}
                 className={[
-                  "tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 py-1.5 text-xs font-medium transition-colors",
+                  "tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-3 py-1.5 text-[13.5px] font-medium transition-colors",
                   active
                     ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
                     : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
@@ -1637,15 +1635,15 @@ function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
             {/* Left: Platform Native Adaptation Rules + Direct Endpoint Links */}
             <div className="flex min-w-0 flex-col justify-between gap-4 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] lg:col-span-5">
               <div className="space-y-2.5">
-                <div className="text-xs font-semibold text-[var(--tone-ink)]">
+                <div className="text-[14px] font-semibold text-[var(--tone-ink)]">
                   {isZh ? "接入时要注意的地方" : "Things to get right"}
                 </div>
-                <ul className="space-y-2 text-xs leading-relaxed text-[var(--tone-ink-secondary)]">
+                <ul className="space-y-2 text-[14px] leading-relaxed text-[var(--tone-ink-secondary)]">
                   {(isZh ? current.rulesZh : current.rulesEn).map((rule) => (
                     <li key={rule} className="flex items-start gap-2">
                       <span
                         aria-hidden="true"
-                        className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--tone-accent)]"
+                        className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--tone-accent)]"
                       />
                       <span className="min-w-0">{rule}</span>
                     </li>
@@ -1654,7 +1652,7 @@ function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
               </div>
 
               <div className="space-y-2 border-t border-[var(--tone-border-subtle)] pt-3">
-                <div className="text-[11px] font-medium text-[var(--tone-ink-muted)]">
+                <div className="text-[13px] font-medium text-[var(--tone-ink-muted)]">
                   {isZh ? "当前平台直链端点" : "Direct Platform Endpoints"}
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -1664,11 +1662,11 @@ function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
                       href={ep.href}
                       target="_blank"
                       rel="noreferrer"
-                      className="tone-focus inline-flex max-w-full items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-1 font-mono text-[11px] text-[var(--tone-ink)] transition-colors hover:border-[var(--tone-accent-border)] hover:bg-[var(--tone-accent-soft)] hover:text-[var(--tone-accent-ink)]"
+                      className="tone-focus inline-flex max-w-full items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 font-mono text-[13px] text-[var(--tone-ink)] transition-colors hover:border-[var(--tone-accent-border)] hover:bg-[var(--tone-accent-soft)] hover:text-[var(--tone-accent-ink)]"
                     >
                       <span className="truncate">{ep.label}</span>
                       <ExternalLink
-                        size={11}
+                        size={12}
                         strokeWidth={TONE_ICON_STROKE}
                         absoluteStrokeWidth
                         className="shrink-0"
@@ -1682,7 +1680,7 @@ function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
             {/* Right: Real Tone Token Output Snippet */}
             <div className="flex min-w-0 flex-col overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] lg:col-span-7">
               <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3.5 py-2">
-                <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-[11px] font-medium text-[var(--tone-ink)]">
+                <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-[13px] font-medium text-[var(--tone-ink)]">
                   <Terminal
                     size={13}
                     strokeWidth={TONE_ICON_STROKE}
@@ -1717,15 +1715,15 @@ function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
                   </span>
                 </ToneButton>
               </div>
-              <pre className="min-w-0 flex-1 overflow-x-auto p-3.5 font-mono text-[11.5px] leading-relaxed text-[var(--tone-ink-secondary)]">
+              <pre className="tone-scrollbar min-w-0 flex-1 overflow-x-auto p-3.5 font-mono text-[13px] leading-relaxed text-[var(--tone-ink-secondary)]">
                 <code>{current.snippet}</code>
               </pre>
             </div>
           </div>
 
           {/* All Canonical Delivery Endpoints Quick Strip */}
-          <div className="flex flex-wrap items-center gap-1.5 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] px-3 py-2.5">
-            <span className="me-1 text-[11px] font-medium text-[var(--tone-ink-muted)]">
+          <div className="flex flex-wrap items-center gap-2 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] px-3.5 py-3">
+            <span className="me-1 text-[13px] font-medium text-[var(--tone-ink-muted)]">
               {isZh ? "全部下载地址：" : "All downloads:"}
             </span>
             {ALL_DELIVERY_ENDPOINTS.map((ep) => (
@@ -1734,10 +1732,10 @@ function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
                 href={ep.href}
                 target="_blank"
                 rel="noreferrer"
-                className="tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 font-mono text-[11px] text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-accent-ink)]"
+                className="tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 font-mono text-[13px] text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-accent-ink)]"
               >
                 <span>{ep.label}</span>
-                <ExternalLink size={10} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                <ExternalLink size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </a>
             ))}
           </div>

@@ -19,10 +19,10 @@ import { useGallery } from "@/state/gallery-store";
  * ========================================================================== */
 
 const SIDEBAR_ROW = (active: boolean) =>
-  `relative flex h-8 items-center gap-2 rounded-lg pr-2 pl-3 transition-colors duration-150 focus-visible:outline-offset-[-2px] ${
+  `tone-focus relative flex h-8 items-center gap-2 rounded-[var(--tone-radius-md)] pr-2 pl-3 transition-colors duration-[var(--tone-dur-micro)] ${
     active
-      ? "bg-[var(--site-muted)] font-medium text-[var(--site-fg)]"
-      : "text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)]/60 hover:text-[var(--site-fg)]"
+      ? "bg-[var(--tone-bg-stage)] font-medium text-[var(--tone-ink)]"
+      : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
   }`;
 
 const FLAGSHIP_SLUGS = new Set(LIQUID_GLASS_SHOWCASE.map((item) => item.slug));
@@ -68,14 +68,14 @@ export function DocsSidebar({ activeSlug }: { activeSlug?: string }) {
   }, []);
 
   return (
-    <aside className="tone-vt-persist-sidebar sticky top-16 hidden h-[calc(100dvh-4rem)] w-[248px] shrink-0 flex-col py-8 pr-4 pl-4 lg:flex">
+    <aside className="tone-vt-persist-sidebar tone-no-print sticky top-[calc(4rem+var(--tone-safe-top))] hidden h-[calc(100dvh-4rem-var(--tone-safe-top))] w-[248px] shrink-0 flex-col py-8 pr-4 pl-4 lg:flex">
       <nav
         aria-label={isZh ? "文档目录" : "Documentation"}
-        className="flex min-h-0 flex-1 [scrollbar-width:thin] flex-col gap-7 overflow-y-auto overscroll-contain text-[length:var(--text-ui)]"
+        className="tone-no-scrollbar flex min-h-0 flex-1 flex-col gap-7 overflow-y-auto overscroll-contain px-1 py-1 text-[length:var(--tone-text-caption)]"
       >
         {/* Group 1: Get Started */}
         <div className="flex flex-col gap-0.5">
-          <p className="pb-2 pl-3 text-[length:var(--text-caption)] font-medium text-[var(--site-muted-fg)]">
+          <p className="pb-2 pl-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
             {isZh ? "起步" : "Get started"}
           </p>
           <Link to={getLocalizedComponentsRoute(locale)} className={SIDEBAR_ROW(onIndex)}>
@@ -95,7 +95,7 @@ export function DocsSidebar({ activeSlug }: { activeSlug?: string }) {
 
         {/* Group 2: Core Interactive Components */}
         <div className="flex flex-col gap-0.5">
-          <p className="pb-2 pl-3 text-[length:var(--text-caption)] font-medium text-[var(--site-muted-fg)]">
+          <p className="pb-2 pl-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
             {isZh ? "核心组件" : "Components"}
           </p>
           {LIQUID_GLASS_SHOWCASE.map((item) => {
@@ -115,7 +115,7 @@ export function DocsSidebar({ activeSlug }: { activeSlug?: string }) {
 
         {/* Group 3: Full Tone System Catalog (Collapsible per category so sidebar stays calm) */}
         <div className="flex flex-col gap-1">
-          <p className="pb-1 pl-3 text-[length:var(--text-caption)] font-medium text-[var(--site-muted-fg)]">
+          <p className="pb-1 pl-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
             {isZh ? "完整组件体系" : "Full system"}
           </p>
           {systemGroups.map(({ cat, items }) => {
@@ -128,21 +128,22 @@ export function DocsSidebar({ activeSlug }: { activeSlug?: string }) {
                   aria-expanded={isOpen}
                   aria-controls={panelId}
                   onClick={() => toggleCategory(cat.id)}
-                  className="tone-focus flex h-8 w-full cursor-pointer items-center justify-between rounded-lg pr-2 pl-3 text-left text-[length:var(--text-ui)] text-[var(--site-muted-fg)] transition-colors hover:bg-[var(--site-muted)]/60 hover:text-[var(--site-fg)]"
+                  className="tone-focus flex h-8 w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-md)] pr-2 pl-3 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                 >
                   <span className="truncate">{isZh ? cat.labelZh : cat.labelEn}</span>
                   <ChevronRight
                     aria-hidden="true"
-                    className={`size-3 shrink-0 text-[var(--site-faint)] transition-transform duration-150 ${
+                    className={`size-3 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] ${
                       isOpen ? "rotate-90" : ""
                     }`}
-                    strokeWidth={1.75}
+                    strokeWidth={1.5}
+                    absoluteStrokeWidth
                   />
                 </button>
                 {isOpen ? (
                   <div
                     id={panelId}
-                    className="mt-0.5 ml-3 flex flex-col gap-0.5 border-l border-[var(--site-border)] pl-2"
+                    className="mt-0.5 ml-3 flex flex-col gap-0.5 border-l border-[var(--tone-border)] pl-2"
                   >
                     {items.map((entry) => (
                       <Link
@@ -163,14 +164,14 @@ export function DocsSidebar({ activeSlug }: { activeSlug?: string }) {
 
         {/* Group 4: Resources */}
         <div className="flex flex-col gap-0.5">
-          <p className="pb-2 pl-3 text-[length:var(--text-caption)] font-medium text-[var(--site-muted-fg)]">
+          <p className="pb-2 pl-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
             {isZh ? "资源" : "Resources"}
           </p>
           <a href="/r/tone/llms.txt" className={SIDEBAR_ROW(false)}>
-            <span className="font-mono text-[length:var(--text-caption)]">llms.txt</span>
+            <span className="font-mono text-[length:var(--tone-text-sm)]">llms.txt</span>
           </a>
           <a href="/r/tone/registry.json" className={SIDEBAR_ROW(false)}>
-            <span className="font-mono text-[length:var(--text-caption)]">registry.json</span>
+            <span className="font-mono text-[length:var(--tone-text-sm)]">registry.json</span>
           </a>
         </div>
       </nav>
@@ -249,18 +250,18 @@ export function DocsToc({
   if (items.length < 2) return null;
 
   return (
-    <aside className="sticky top-16 -mx-1 hidden h-fit max-h-[calc(100dvh-4rem)] w-[208px] shrink-0 overflow-y-auto overscroll-contain px-1 py-10 md:py-14 xl:block">
-      <p className="pb-3 text-[length:var(--text-caption)] font-medium text-[var(--site-faint)]">
+    <aside className="tone-no-scrollbar tone-no-print sticky top-[calc(4rem+var(--tone-safe-top))] -mx-1 hidden h-fit max-h-[calc(100dvh-4rem-var(--tone-safe-top))] w-[208px] shrink-0 overflow-y-auto overscroll-contain px-1 py-10 md:py-14 xl:block">
+      <p className="pb-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
         {locale === "zh" ? "本页导航" : "On this page"}
       </p>
       <ul
         ref={listRef}
-        className="relative flex flex-col border-l border-[var(--site-border)] text-[length:var(--text-ui)]"
+        className="relative flex flex-col border-l border-[var(--tone-border)] text-[length:var(--tone-text-caption)]"
       >
         {mark && (
           <span
             aria-hidden="true"
-            className="absolute top-0 -left-px w-px bg-[var(--site-fg)] transition-[translate,height] duration-200 ease-[var(--ease-out)] motion-reduce:transition-none"
+            className="absolute top-0 -left-px w-[1.5px] rounded-full bg-[var(--tone-accent)] transition-[translate,height] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] motion-reduce:transition-none"
             style={{ translate: `0 ${mark.y}px`, height: mark.h }}
           />
         )}
@@ -270,10 +271,10 @@ export function DocsToc({
               href={`#${item.id}`}
               data-toc={item.id}
               aria-current={active === item.id ? "location" : undefined}
-              className={`block py-1 pl-3 transition-colors duration-150 ${
+              className={`tone-focus block rounded-r-[var(--tone-radius-sm)] py-1 pl-3 transition-colors duration-[var(--tone-dur-micro)] ${
                 active === item.id
-                  ? "text-[var(--site-fg)]"
-                  : "text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
+                  ? "font-medium text-[var(--tone-ink)]"
+                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
               }`}
             >
               {item.label}
@@ -283,9 +284,9 @@ export function DocsToc({
       </ul>
       <a
         href="#content"
-        className="mt-5 inline-flex items-center gap-1.5 text-[length:var(--text-caption)] text-[var(--site-faint)] transition-colors hover:text-[var(--site-fg)]"
+        className="tone-focus mt-5 inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
       >
-        <ArrowUp aria-hidden="true" className="size-3" strokeWidth={1.75} />
+        <ArrowUp aria-hidden="true" className="size-3" strokeWidth={1.5} absoluteStrokeWidth />
         <span>{locale === "zh" ? "返回顶部" : "Back to top"}</span>
       </a>
       {after}
@@ -309,8 +310,8 @@ export function DocPreviewFrame({
   const isZh = locale === "zh";
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[var(--site-border)] bg-[var(--site-bg)]">
-      <div className="flex h-11 items-center gap-1 border-b border-[var(--site-border)] px-2">
+    <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
+      <div className="flex h-11 items-center gap-1 border-b border-[var(--tone-border)] px-2">
         <div role="tablist" aria-label={filename} className="inline-flex items-center gap-0.5">
           {(
             [
@@ -326,10 +327,10 @@ export function DocPreviewFrame({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setTab(item.id)}
-                className={`h-7 press cursor-pointer rounded-md px-2.5 text-[length:var(--text-ui)] font-medium ${
+                className={`tone-focus tone-pressable h-7 cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 text-[length:var(--tone-text-caption)] font-medium ${
                   active
-                    ? "bg-[var(--site-muted)] text-[var(--site-fg)]"
-                    : "text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
+                    ? "bg-[var(--tone-bg-stage)] text-[var(--tone-ink)]"
+                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
                 }`}
               >
                 {item.label}

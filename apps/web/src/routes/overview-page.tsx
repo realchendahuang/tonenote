@@ -1,4 +1,9 @@
+import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
+import { ToneCheckbox } from "@registry/systems/brands/tone/modules/ui/checkbox";
+import { ToneInput } from "@registry/systems/brands/tone/modules/ui/input";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
+import { ToneSlider } from "@registry/systems/brands/tone/modules/ui/slider";
+import { ToneSwitch } from "@registry/systems/brands/tone/modules/ui/switch";
 import { Link } from "@tanstack/react-router";
 import {
   TONE_ACCENT_PRESETS,
@@ -6,70 +11,54 @@ import {
   TONE_CANVAS_PRESETS,
   type Locale,
 } from "@tonenote/core";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
 import * as React from "react";
-import {
-  formatShadcnAddCommand,
-  SiteCopyButton,
-  SiteInstallCommand,
-  usePackageManagerPreference,
-} from "@/components/site/code";
-import { FrameRivets, FrameSection, column } from "@/components/site/frame";
-import type { HomeCanvasDensity, HomeCanvasSceneId } from "@/components/site/home-product-canvas";
-import { getLocalizedAiRoute, getLocalizedComponentDetailRoute } from "@/lib/locale-url";
+import { SiteCopyButton, SiteInstallCommand } from "@/components/site/code";
+import { FrameSection, column } from "@/components/site/frame";
+import { getLocalizedAiRoute } from "@/lib/locale-url";
 import { useGallery } from "@/state/gallery-store";
-
-const HomeProductCanvas = React.lazy(() =>
-  import("@/components/site/home-product-canvas").then((m) => ({
-    default: m.HomeProductCanvas,
-  }))
-);
 
 const SITE_ORIGIN = TONE_BRAND_HOUSE.siteUrl;
 const BASE_REGISTRY_URL = `${SITE_ORIGIN}/r/tone/base.json`;
+const SKILL_INSTALL_CMD = `curl -fsSL ${SITE_ORIGIN}/skill/install.sh | sh`;
 
-interface HomeSceneMeta {
-  readonly id: HomeCanvasSceneId;
-  readonly slug: string;
-  readonly labelEn: string;
-  readonly labelZh: string;
+type ShowcaseDensity = "compact" | "default" | "spacious";
+type AiSkillMethod = "curl" | "skills" | "cli";
+type ApprovalState = "pending" | "approved" | "declined";
+
+interface ChecklistItem {
+  readonly id: string;
+  readonly en: string;
+  readonly zh: string;
+  readonly initialChecked: boolean;
 }
 
-const HOME_SCENES: readonly HomeSceneMeta[] = [
+const RELEASE_CHECKLIST: readonly ChecklistItem[] = [
   {
-    id: "agent-studio",
-    slug: "agent-studio-block",
-    labelEn: "Agent Studio",
-    labelZh: "AI 工作室",
+    id: "contrast",
+    en: "Verify dark ink AA contrast",
+    zh: "核验深色模式对比度",
+    initialChecked: true,
   },
   {
-    id: "issues",
-    slug: "issue-workspace-block",
-    labelEn: "Issues",
-    labelZh: "研发工单",
+    id: "pin-col",
+    en: "Pin virtualized table ID column",
+    zh: "固定数据表首列",
+    initialChecked: true,
   },
   {
-    id: "analytics",
-    slug: "analytics-dashboard-block",
-    labelEn: "Analytics",
-    labelZh: "实时遥测",
+    id: "canary",
+    en: "Publish hkg-01 canary build",
+    zh: "发布 hkg-01 灰度构建",
+    initialChecked: false,
   },
   {
-    id: "docs",
-    slug: "knowledge-docs-block",
-    labelEn: "Docs",
-    labelZh: "知识库",
+    id: "skill",
+    en: "Sync Agent Skill manifest",
+    zh: "同步 Agent Skill 清单",
+    initialChecked: false,
   },
 ] as const;
-
-const DENSITY_CONTROL_HEIGHT: Record<HomeCanvasDensity, string> = {
-  compact: "30px",
-  default: "36px",
-  spacious: "44px",
-};
-
-type HeroInstallTab = "skill" | "cli";
-type AiSkillMethod = "curl" | "skills" | "cli";
 
 const AI_ENDPOINTS = [
   { label: "Agent Skill", path: "/packs/tone/SKILL.md" },
@@ -77,38 +66,53 @@ const AI_ENDPOINTS = [
   { label: "Design Spec", path: "/packs/tone/DESIGN.md" },
 ] as const;
 
-function ProductCanvasSkeleton() {
+const LATENCY_POINTS = [84, 79, 72, 66, 58, 52, 47, 43, 41, 39] as const;
+
+function MinimalLatencySparkline() {
+  const width = 352;
+  const height = 56;
+  const padX = 4;
+  const padY = 6;
+  const min = 32;
+  const max = 90;
+  const stepX = (width - padX * 2) / (LATENCY_POINTS.length - 1);
+
+  const coords = LATENCY_POINTS.map((v, i) => {
+    const x = padX + i * stepX;
+    const y = padY + ((max - v) / (max - min)) * (height - padY * 2);
+    return { x, y };
+  });
+
+  const linePath = coords
+    .map((pt, i) => `${i === 0 ? "M" : "L"}${pt.x.toFixed(1)},${pt.y.toFixed(1)}`)
+    .join(" ");
+  const first = coords[0]!;
+  const last = coords[coords.length - 1]!;
+  const areaPath = `${linePath} L${last.x.toFixed(1)},${height} L${first.x.toFixed(1)},${height} Z`;
+
   return (
-    <div
-      role="status"
-      aria-label="Loading workspace preview"
-      className="flex h-[640px] w-full flex-col overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]"
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      fill="none"
+      aria-hidden="true"
+      className="h-14 w-full overflow-visible"
     >
-      <div className="flex h-12 items-center justify-between border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4">
-        <div className="flex items-center gap-2.5">
-          <span className="h-3.5 w-28 animate-pulse rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-stage)]" />
-          <span className="h-5 w-32 animate-pulse rounded-full bg-[var(--tone-bg-stage)]" />
-        </div>
-        <div className="hidden items-center gap-2 sm:flex">
-          <span className="h-6 w-24 animate-pulse rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-stage)]" />
-          <span className="h-6 w-28 animate-pulse rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-stage)]" />
-        </div>
-      </div>
-      <div className="grid min-h-0 flex-1 grid-cols-1 divide-y divide-[var(--tone-border)] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
-        <div className="flex flex-col justify-between p-5">
-          <div className="space-y-3">
-            <div className="h-4 w-3/4 animate-pulse rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)]" />
-            <div className="h-24 w-full animate-pulse rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)]" />
-            <div className="h-20 w-5/6 animate-pulse rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)]" />
-          </div>
-          <div className="h-12 w-full animate-pulse rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)]" />
-        </div>
-        <div className="hidden flex-col gap-3 p-5 lg:flex">
-          <div className="h-8 w-44 animate-pulse rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)]" />
-          <div className="min-h-0 flex-1 animate-pulse rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)]" />
-        </div>
-      </div>
-    </div>
+      <defs>
+        <linearGradient id="tone-home-spark" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="var(--tone-accent)" stopOpacity="0.14" />
+          <stop offset="100%" stopColor="var(--tone-accent)" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d={areaPath} fill="url(#tone-home-spark)" />
+      <path
+        d={linePath}
+        stroke="var(--tone-accent)"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx={last.x} cy={last.y} r="3.5" fill="var(--tone-accent)" />
+    </svg>
   );
 }
 
@@ -116,7 +120,7 @@ function AiSkillCommandCard({ locale }: { locale: Locale }) {
   const [method, setMethod] = React.useState<AiSkillMethod>("curl");
 
   const commands: Record<AiSkillMethod, string> = {
-    curl: `curl -fsSL ${SITE_ORIGIN}/skill/install.sh | sh`,
+    curl: SKILL_INSTALL_CMD,
     skills: `npx skills add ${SITE_ORIGIN}`,
     cli: "npx @tonenote/cli skill install --global",
   };
@@ -129,8 +133,8 @@ function AiSkillCommandCard({ locale }: { locale: Locale }) {
   ];
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-xl border border-[var(--site-border)] bg-[var(--site-code)]">
-      <div className="flex h-10 items-center gap-1 border-b border-[var(--site-border)] pr-1.5 pl-2">
+    <div className="min-w-0 overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
+      <div className="flex h-10 items-center gap-1 border-b border-[var(--tone-border)] pr-1.5 pl-2">
         <div
           role="tablist"
           aria-label={locale === "zh" ? "AI Skill 安装方式" : "AI skill install method"}
@@ -145,10 +149,10 @@ function AiSkillCommandCard({ locale }: { locale: Locale }) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setMethod(tab.id)}
-                className={`h-7 press cursor-pointer rounded-md px-2 font-mono text-[length:var(--text-caption)] ${
+                className={`tone-focus tone-pressable h-7 cursor-pointer rounded-[var(--tone-radius-sm)] px-2 font-mono text-[length:var(--tone-text-sm)] ${
                   active
-                    ? "bg-[var(--site-muted)] text-[var(--site-fg)]"
-                    : "text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
+                    ? "bg-[var(--tone-bg-stage)] text-[var(--tone-ink)]"
+                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
                 }`}
               >
                 {tab.label}
@@ -161,11 +165,11 @@ function AiSkillCommandCard({ locale }: { locale: Locale }) {
       <div className="flex min-w-0 items-baseline gap-3 px-4 py-3">
         <span
           aria-hidden="true"
-          className="font-mono text-[length:var(--text-ui)] text-[var(--site-muted-fg)] select-none"
+          className="font-mono text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)] select-none"
         >
           $
         </span>
-        <code className="min-w-0 flex-1 font-mono text-[length:var(--text-ui)] [overflow-wrap:anywhere] whitespace-pre-wrap text-[var(--site-fg)]">
+        <code className="min-w-0 flex-1 font-mono text-[length:var(--tone-text-caption)] [overflow-wrap:anywhere] whitespace-pre-wrap text-[var(--tone-ink)]">
           {activeCmd}
         </code>
       </div>
@@ -179,11 +183,19 @@ export function OverviewPage() {
   const isZh = locale === "zh";
   const isDark = mode === "dark";
 
-  const [heroTab, setHeroTab] = React.useState<HeroInstallTab>("skill");
-  const [scene, setScene] = React.useState<HomeCanvasSceneId>("agent-studio");
-  const [density, setDensity] = React.useState<HomeCanvasDensity>("default");
-  const [pm] = usePackageManagerPreference("pnpm");
+  const [density, setDensity] = React.useState<ShowcaseDensity>("default");
+  const [projectName, setProjectName] = React.useState("Tone Studio");
+  const [rollout, setRollout] = React.useState(65);
+  const [strictContrast, setStrictContrast] = React.useState(true);
+  const [quietAlerts, setQuietAlerts] = React.useState(false);
+  const [saved, setSaved] = React.useState(false);
+  const [approval, setApproval] = React.useState<ApprovalState>("pending");
+  const [checkedMap, setCheckedMap] = React.useState<Record<string, boolean>>(() =>
+    Object.fromEntries(RELEASE_CHECKLIST.map((item) => [item.id, item.initialChecked]))
+  );
+
   const previewTimerRef = React.useRef<number | null>(null);
+  const saveTimerRef = React.useRef<number | null>(null);
 
   React.useEffect(() => {
     document.title = isZh ? "Tone UI — 简约不简单，克制不放肆" : "Tone UI — Simple, Not Simplistic";
@@ -191,18 +203,15 @@ export function OverviewPage() {
 
   React.useEffect(() => {
     return () => {
-      if (previewTimerRef.current !== null) {
-        window.clearTimeout(previewTimerRef.current);
-      }
+      if (previewTimerRef.current !== null) window.clearTimeout(previewTimerRef.current);
+      if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
       previewThemeConfig(null);
     };
   }, [previewThemeConfig]);
 
   const scheduleAccentPreview = React.useCallback(
     (accentId: string) => {
-      if (previewTimerRef.current !== null) {
-        window.clearTimeout(previewTimerRef.current);
-      }
+      if (previewTimerRef.current !== null) window.clearTimeout(previewTimerRef.current);
       previewTimerRef.current = window.setTimeout(() => {
         previewThemeConfig({ accent: accentId });
         previewTimerRef.current = null;
@@ -219,6 +228,16 @@ export function OverviewPage() {
     previewThemeConfig(null);
   }, [previewThemeConfig]);
 
+  const handleSave = () => {
+    setSaved(true);
+    if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = window.setTimeout(() => setSaved(false), 1800);
+  };
+
+  const toggleChecklist = (id: string, next: boolean) => {
+    setCheckedMap((prev) => ({ ...prev, [id]: next }));
+  };
+
   const themeRegistryUrl = React.useMemo(() => {
     const params = new URLSearchParams();
     if (themeConfig.accent !== TONE_BRAND_HOUSE.defaultAccent) {
@@ -231,92 +250,140 @@ export function OverviewPage() {
     return qs ? `${SITE_ORIGIN}/r/tone/theme.json?${qs}` : `${SITE_ORIGIN}/r/tone/theme.json`;
   }, [themeConfig.accent, themeConfig.canvas]);
 
-  const heroCommand =
-    heroTab === "skill"
-      ? `curl -fsSL ${SITE_ORIGIN}/skill/install.sh | sh`
-      : formatShadcnAddCommand(BASE_REGISTRY_URL, pm);
-
-  const activeSceneMeta = HOME_SCENES.find((s) => s.id === scene) ?? HOME_SCENES[0];
   const activeCanvasPreset =
     TONE_CANVAS_PRESETS.find((c) => c.id === themeConfig.canvas) ?? TONE_CANVAS_PRESETS[0];
   const activeAccentPreset = TONE_ACCENT_PRESETS.find((p) => p.id === derivedTheme.presetId);
   const activeContrast = isDark ? derivedTheme.wcag.darkInk : derivedTheme.wcag.lightInk;
   const activeContrastLevel = activeContrast.passesAAA ? "AAA" : "AA";
+  const completedCount = RELEASE_CHECKLIST.filter((item) => checkedMap[item.id]).length;
 
   return (
     <main className="tone-vt-main">
-      {/* ── Section 1: Compact Hero + Live Interactive Product Canvas ── */}
+      {/* ── Section 1: Calm Hero + Serene 3-Column Interactive Showcase ── */}
       <section className="relative w-full">
-        <div className={`${column} bg-[var(--site-bg)]`}>
-          {/* Hero Row: Identity + Direct Copyable Action (Zero Duplicate Nav Buttons) */}
-          <div className="flex flex-col gap-5 px-6 pt-9 pb-7 sm:px-10 sm:pt-11 sm:pb-8 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
-            <h1 className="site-display shrink-0 text-[28px] leading-[1.12] tracking-[-0.028em] text-[var(--site-fg)] sm:text-[32px] lg:text-[34px]">
-              {isZh ? "面向应用与 AI 的克制设计系统" : "Restrained UI for apps and agents."}
+        <div
+          className={`${column} bg-[var(--tone-bg)] px-6 pt-14 pb-16 sm:px-10 sm:pt-18 sm:pb-20`}
+        >
+          {/* Centered Restrained Headline + Single Copyable Install Pill */}
+          <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
+            <h1 className="tone-display-heading text-[32px] leading-[1.08] tracking-[-0.032em] text-[var(--tone-ink)] sm:text-[44px]">
+              {isZh ? "简约不简单" : "Simple, not simplistic."}
             </h1>
 
-            <div className="flex w-full min-w-0 items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--site-code)] p-1 pl-1.5 lg:w-auto lg:max-w-[650px]">
-              <div
-                role="tablist"
-                aria-label={isZh ? "快捷安装命令" : "Quick install command"}
-                className="inline-flex shrink-0 items-center gap-0.5 rounded-[var(--tone-radius-sm)] bg-[var(--site-muted)] p-0.5"
+            <div className="mt-6 flex max-w-full items-center gap-2.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] py-1.5 pr-1.5 pl-4">
+              <span
+                aria-hidden="true"
+                className="font-mono text-[13.5px] text-[var(--tone-ink-muted)] select-none"
               >
-                {(
-                  [
-                    { id: "skill", label: "Skill" },
-                    { id: "cli", label: "CLI" },
-                  ] as const
-                ).map((tab) => {
-                  const active = heroTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => setHeroTab(tab.id)}
-                      className={`tone-focus h-6 cursor-pointer rounded-[4px] px-2 font-mono text-[11.5px] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
-                        active
-                          ? "bg-[var(--site-surface)] text-[var(--site-fg)] shadow-[var(--tone-shadow-xs)]"
-                          : "text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <code className="tone-scrollbar min-w-0 flex-1 overflow-x-auto font-mono text-[12px] whitespace-nowrap text-[var(--site-fg)]">
-                {heroCommand}
+                $
+              </span>
+              <code className="tone-no-scrollbar min-w-0 overflow-x-auto font-mono text-[13.5px] whitespace-nowrap text-[var(--tone-ink)]">
+                {SKILL_INSTALL_CMD}
               </code>
-
-              <SiteCopyButton text={heroCommand} locale={locale} className="shrink-0" />
+              <SiteCopyButton text={SKILL_INSTALL_CMD} locale={locale} className="shrink-0" />
             </div>
           </div>
 
-          {/* Live Product Canvas Stage */}
-          <div className="relative border-t border-[var(--site-rail)] bg-[var(--tone-bg-subtle)]/65 px-6 pt-5 pb-7 sm:px-10 sm:pt-6 sm:pb-9">
-            <FrameRivets at={["tl", "tr"]} />
+          {/* 3-Column Serene Product Grid (1 Border Depth · Zero Nested Toolbars · Zero Scrollbars) */}
+          <div
+            data-tone-density={density}
+            className="mt-12 grid grid-cols-1 gap-5 sm:mt-14 lg:grid-cols-3 lg:items-stretch"
+          >
+            {/* Column 1: Workspace Controls (Live Density + Tactile Inputs) */}
+            <div className="flex flex-col justify-between gap-6 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-6 shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
+              <div className="space-y-5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
+                    {isZh ? "工作区" : "Workspace"}
+                  </span>
+                  <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                    {density === "compact" ? "30px" : density === "spacious" ? "44px" : "36px"}
+                  </span>
+                </div>
 
-            {/* Borderless Canvas Controls: Scene Switcher + Live 6 Accent Dots + 3-Tier Density */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <ToneSegmentedControl<HomeCanvasSceneId>
-                ariaLabel={isZh ? "产品场景" : "Product workspace"}
-                size="sm"
-                value={scene}
-                onChange={setScene}
-                options={HOME_SCENES.map((item) => ({
-                  value: item.id,
-                  label: isZh ? item.labelZh : item.labelEn,
-                }))}
-              />
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="home-project-name"
+                    className="block text-[14px] font-medium text-[var(--tone-ink-secondary)]"
+                  >
+                    {isZh ? "项目名称" : "Project"}
+                  </label>
+                  <ToneInput
+                    id="home-project-name"
+                    value={projectName}
+                    onChange={(e) => setProjectName(e.target.value)}
+                  />
+                </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                {/* 6 Authoritative Accent Swatches */}
+                <div className="space-y-1.5">
+                  <span className="block text-[14px] font-medium text-[var(--tone-ink-secondary)]">
+                    {isZh ? "信息密度" : "Density"}
+                  </span>
+                  <ToneSegmentedControl<ShowcaseDensity>
+                    ariaLabel={isZh ? "信息密度" : "Information density"}
+                    size="sm"
+                    fullWidth
+                    value={density}
+                    onChange={setDensity}
+                    options={[
+                      { value: "compact", label: isZh ? "紧凑" : "Compact" },
+                      { value: "default", label: isZh ? "标准" : "Default" },
+                      { value: "spacious", label: isZh ? "舒展" : "Spacious" },
+                    ]}
+                  />
+                </div>
+
+                <ToneSlider
+                  label={isZh ? "灰度比例" : "Canary"}
+                  value={rollout}
+                  onValueChange={setRollout}
+                  formatValue={(v) => `${v}%`}
+                />
+
+                <div className="flex flex-col gap-3 border-t border-[var(--tone-border-subtle)] pt-4">
+                  <ToneSwitch
+                    checked={strictContrast}
+                    onCheckedChange={setStrictContrast}
+                    label={isZh ? "强制 WCAG AA 校验" : "Enforce WCAG AA"}
+                  />
+                  <ToneSwitch
+                    checked={quietAlerts}
+                    onCheckedChange={setQuietAlerts}
+                    label={isZh ? "静默非关键通知" : "Quiet non-critical alerts"}
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] pt-4">
+                <span className="text-[13.5px] text-[var(--tone-ink-muted)]">
+                  {saved ? (isZh ? "已保存" : "Saved") : ""}
+                </span>
+                <ToneButton variant="primary" size="sm" onClick={handleSave}>
+                  {saved ? (
+                    <Check className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+                  ) : null}
+                  <span>{saved ? (isZh ? "已保存" : "Saved") : isZh ? "保存变更" : "Save"}</span>
+                </ToneButton>
+              </div>
+            </div>
+
+            {/* Column 2: Live 90/9/1 Accent Palette + Restrained AI Approval */}
+            <div className="flex flex-col gap-5">
+              {/* Brand Accent Card */}
+              <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-6 shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
+                    {isZh ? "品牌强调色" : "Accent"}
+                  </span>
+                  <span className="tone-tabular rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent-soft)] px-2.5 py-0.5 font-mono text-[13px] font-medium text-[var(--tone-accent-ink)]">
+                    {activeContrastLevel} {activeContrast.formatted}
+                  </span>
+                </div>
+
                 <div
                   role="group"
                   aria-label={isZh ? "品牌强调色" : "Brand accent presets"}
-                  className="inline-flex items-center gap-1"
+                  className="mt-5 flex items-center justify-between gap-2"
                   onPointerLeave={clearAccentPreview}
                 >
                   {TONE_ACCENT_PRESETS.map((preset) => {
@@ -341,13 +408,13 @@ export function OverviewPage() {
                           clearAccentPreview();
                           updateThemeConfig({ accent: preset.id });
                         }}
-                        className="tone-focus inline-flex size-6 cursor-pointer items-center justify-center rounded-full transition-transform duration-[var(--tone-dur-micro)] hover:scale-110 active:scale-95"
+                        className="tone-touch-target tone-focus inline-flex size-9 cursor-pointer items-center justify-center rounded-full transition-transform duration-[var(--tone-dur-micro)] hover:scale-105 active:scale-95"
                       >
                         <span
-                          className={`size-3.5 rounded-full transition-shadow duration-[var(--tone-dur-micro)] ${
+                          className={`size-6 rounded-full transition-shadow duration-[var(--tone-dur-micro)] ${
                             active
-                              ? "ring-[1.5px] ring-[var(--tone-ink)] ring-offset-2 ring-offset-[var(--tone-bg-subtle)]"
-                              : "ring-1 ring-black/10 dark:ring-white/15"
+                              ? "ring-2 ring-[var(--tone-ink)] ring-offset-2 ring-offset-[var(--tone-bg-surface)]"
+                              : "ring-1 ring-[var(--tone-border-strong)]"
                           }`}
                           style={{ backgroundColor: swatchColor }}
                         />
@@ -356,45 +423,9 @@ export function OverviewPage() {
                   })}
                 </div>
 
-                <span
-                  aria-hidden="true"
-                  className="hidden h-4 w-px bg-[var(--site-border)] sm:block"
-                />
-
-                {/* 3-Tier Information Density */}
-                <ToneSegmentedControl<HomeCanvasDensity>
-                  ariaLabel={isZh ? "信息密度" : "Information density"}
-                  size="sm"
-                  value={density}
-                  onChange={setDensity}
-                  options={[
-                    { value: "compact", label: isZh ? "紧凑" : "Compact" },
-                    { value: "default", label: isZh ? "标准" : "Default" },
-                    { value: "spacious", label: isZh ? "舒展" : "Spacious" },
-                  ]}
-                />
-              </div>
-            </div>
-
-            {/* Active Production Workspace (Zero Nested Outer Frame) */}
-            <div className="mt-4 min-w-0">
-              <React.Suspense fallback={<ProductCanvasSkeleton />}>
-                <HomeProductCanvas scene={scene} density={density} locale={locale} />
-              </React.Suspense>
-            </div>
-
-            {/* Quiet Live Token Telemetry + Direct Source Inspection */}
-            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 px-0.5">
-              <div className="tone-tabular flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[12px] text-[var(--tone-ink-faint)]">
-                <span>{isZh ? activeCanvasPreset.labelZh : activeCanvasPreset.labelEn}</span>
-                <span aria-hidden="true">·</span>
-                <span className="inline-flex items-center gap-1.5 text-[var(--tone-ink-muted)]">
-                  <span
-                    aria-hidden="true"
-                    className="size-1.5 rounded-full"
-                    style={{ backgroundColor: "var(--tone-accent)" }}
-                  />
+                <div className="tone-tabular mt-5 flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-3.5 font-mono text-[13px] text-[var(--tone-ink-muted)]">
                   <span>
+                    {isZh ? activeCanvasPreset.labelZh : activeCanvasPreset.labelEn} ·{" "}
                     {activeAccentPreset
                       ? isZh
                         ? activeAccentPreset.labelZh
@@ -402,25 +433,139 @@ export function OverviewPage() {
                       : "OKLCH"}
                   </span>
                   <span>{derivedTheme.accentHex.toUpperCase()}</span>
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>
-                  {activeContrastLevel} {activeContrast.formatted}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>{DENSITY_CONTROL_HEIGHT[density]}</span>
+                </div>
               </div>
 
-              <Link
-                to={getLocalizedComponentDetailRoute(locale)}
-                params={{ name: activeSceneMeta.slug }}
-                className="tone-focus group inline-flex items-center gap-1 text-[13px] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
-              >
-                <span>
-                  {isZh ? `查看 ${activeSceneMeta.labelZh}` : `Inspect ${activeSceneMeta.labelEn}`}
-                </span>
-                <ArrowUpRight className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </Link>
+              {/* AI Action Approval Card */}
+              <div className="flex flex-1 flex-col justify-between gap-5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-6 shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2 text-[15px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
+                      <span
+                        aria-hidden="true"
+                        className="size-2 rounded-full"
+                        style={{
+                          backgroundColor:
+                            approval === "approved"
+                              ? "var(--tone-success)"
+                              : approval === "declined"
+                                ? "var(--tone-ink-faint)"
+                                : "var(--tone-accent)",
+                        }}
+                      />
+                      <span>{isZh ? "边缘灰度审批" : "Canary Approval"}</span>
+                    </span>
+                    <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                      v2.4
+                    </span>
+                  </div>
+
+                  <p className="text-[14px] leading-[1.6] text-[var(--tone-ink-secondary)]">
+                    {isZh
+                      ? "应用 sqlite-wal 读写分离补丁至 hkg-01 边缘节点。"
+                      : "Apply isolated WAL read-pool patch to hkg-01 edge node."}
+                  </p>
+
+                  <dl className="divide-y divide-[var(--tone-border-subtle)] border-t border-[var(--tone-border-subtle)] text-[14px]">
+                    <div className="flex items-center justify-between py-2.5">
+                      <dt className="text-[var(--tone-ink-muted)]">
+                        {isZh ? "目标流量" : "Traffic"}
+                      </dt>
+                      <dd className="tone-tabular font-mono text-[13px] font-medium text-[var(--tone-ink)]">
+                        {rollout}% · hkg-01
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between py-2.5">
+                      <dt className="text-[var(--tone-ink-muted)]">
+                        {isZh ? "回归测试" : "Checks"}
+                      </dt>
+                      <dd className="tone-tabular font-mono text-[13px] font-medium text-[var(--tone-ink)]">
+                        26 / 26
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+
+                {approval === "pending" ? (
+                  <div className="flex items-center gap-2.5">
+                    <ToneButton variant="primary" size="sm" onClick={() => setApproval("approved")}>
+                      {isZh ? "允许执行" : "Approve"}
+                    </ToneButton>
+                    <ToneButton variant="outline" size="sm" onClick={() => setApproval("declined")}>
+                      {isZh ? "暂缓" : "Decline"}
+                    </ToneButton>
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-between gap-3 pt-1 text-[14px]">
+                    <span className="font-medium text-[var(--tone-ink)]">
+                      {approval === "approved"
+                        ? isZh
+                          ? "已批准执行"
+                          : "Approved"
+                        : isZh
+                          ? "已暂缓变更"
+                          : "Declined"}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setApproval("pending")}
+                      className="tone-touch-target tone-focus tone-pressable cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                    >
+                      {isZh ? "撤销" : "Undo"}
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Column 3: Latency Metric Sparkline + Release Checklist */}
+            <div className="flex flex-col gap-5">
+              {/* Minimal KPI Card */}
+              <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-6 shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-[14px] font-medium text-[var(--tone-ink-muted)]">
+                    {isZh ? "边缘 P95 延迟" : "Edge P95 Latency"}
+                  </span>
+                  <span className="tone-tabular font-mono text-[13px] font-medium text-[var(--tone-success)]">
+                    −53%
+                  </span>
+                </div>
+                <div className="tone-tabular mt-1.5 text-[30px] leading-none font-semibold tracking-[-0.03em] text-[var(--tone-ink)]">
+                  39 ms
+                </div>
+                <div className="mt-4">
+                  <MinimalLatencySparkline />
+                </div>
+              </div>
+
+              {/* Release Checklist Card */}
+              <div className="flex flex-1 flex-col justify-between rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-6 shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
+                      {isZh ? "发布清单" : "Release"}
+                    </span>
+                    <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                      {completedCount} / {RELEASE_CHECKLIST.length}
+                    </span>
+                  </div>
+
+                  <ul className="mt-4 divide-y divide-[var(--tone-border-subtle)]">
+                    {RELEASE_CHECKLIST.map((item) => {
+                      const checked = checkedMap[item.id] ?? false;
+                      return (
+                        <li key={item.id} className="py-[var(--tone-row-py)] first:pt-1 last:pb-0">
+                          <ToneCheckbox
+                            checked={checked}
+                            onCheckedChange={(v) => toggleChecklist(item.id, v)}
+                            label={isZh ? item.zh : item.en}
+                          />
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -429,15 +574,19 @@ export function OverviewPage() {
       {/* ── Section 2: Dual-Track Start (Code Registry + AI Agents) ── */}
       <FrameSection id="start" className="scroll-mt-14" inner="px-6 py-14 sm:px-10 md:py-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="site-display text-[24px] leading-[1.15] tracking-[-0.022em] text-[var(--site-fg)] sm:text-[28px]">
+          <h2 className="tone-display-heading text-[24px] leading-[1.15] tracking-[-0.022em] text-[var(--tone-ink)] sm:text-[28px]">
             {isZh ? "开始接入" : "Start"}
           </h2>
           <Link
             to={getLocalizedAiRoute(locale)}
-            className="tone-focus group inline-flex items-center gap-1 text-[13.5px] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+            className="tone-focus group inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] text-[14px] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
           >
             <span>{isZh ? "MCP 与合规审计" : "MCP & compliance audit"}</span>
-            <ArrowUpRight className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <ArrowUpRight
+              className="size-3.5 transition-transform duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              strokeWidth={1.5}
+              absoluteStrokeWidth
+            />
           </Link>
         </div>
 
@@ -445,14 +594,14 @@ export function OverviewPage() {
           {/* Left Track: Code via shadcn v3 Registry */}
           <div className="flex min-w-0 flex-col gap-5">
             <div className="space-y-2">
-              <span className="block text-[13px] font-medium text-[var(--tone-ink-secondary)]">
+              <span className="block text-[14px] font-medium text-[var(--tone-ink-secondary)]">
                 {isZh ? "基础令牌" : "Base tokens"}
               </span>
               <SiteInstallCommand registryUrl={BASE_REGISTRY_URL} locale={locale} />
             </div>
 
             <div className="space-y-2">
-              <span className="inline-flex items-center gap-2 text-[13px] font-medium text-[var(--tone-ink-secondary)]">
+              <span className="inline-flex items-center gap-2 text-[14px] font-medium text-[var(--tone-ink-secondary)]">
                 <span
                   aria-hidden="true"
                   className="size-2 rounded-full"
@@ -467,31 +616,35 @@ export function OverviewPage() {
           {/* Right Track: AI Agents via Live-Sync Skill + Machine Endpoints */}
           <div className="flex min-w-0 flex-col gap-5">
             <div className="space-y-2">
-              <span className="block text-[13px] font-medium text-[var(--tone-ink-secondary)]">
+              <span className="block text-[14px] font-medium text-[var(--tone-ink-secondary)]">
                 {isZh ? "AI Agent Skill" : "Agent Skill"}
               </span>
               <AiSkillCommandCard locale={locale} />
             </div>
 
             <div className="space-y-2">
-              <span className="block text-[13px] font-medium text-[var(--tone-ink-secondary)]">
+              <span className="block text-[14px] font-medium text-[var(--tone-ink-secondary)]">
                 {isZh ? "规范与索引" : "Spec & index"}
               </span>
-              <div className="divide-y divide-[var(--site-border)] overflow-hidden rounded-xl border border-[var(--site-border)] bg-[var(--tone-bg-surface)]">
+              <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
                 {AI_ENDPOINTS.map((ep) => (
                   <a
                     key={ep.path}
                     href={ep.path}
                     target="_blank"
                     rel="noreferrer"
-                    className="tone-focus group flex items-center justify-between gap-3 px-4 py-2.5 transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
+                    className="tone-focus group flex items-center justify-between gap-3 px-4 py-3 transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
                   >
-                    <span className="text-[13.5px] font-medium text-[var(--tone-ink)]">
+                    <span className="text-[14px] font-medium text-[var(--tone-ink)]">
                       {ep.label}
                     </span>
-                    <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-[12px] text-[var(--tone-ink-muted)]">
+                    <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-[13px] text-[var(--tone-ink-muted)]">
                       <span className="truncate">{ep.path}</span>
-                      <ArrowUpRight className="size-3.5 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--tone-ink)]" />
+                      <ArrowUpRight
+                        className="size-3.5 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--tone-ink)]"
+                        strokeWidth={1.5}
+                        absoluteStrokeWidth
+                      />
                     </span>
                   </a>
                 ))}

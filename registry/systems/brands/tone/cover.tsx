@@ -11,7 +11,7 @@ export default function Cover({
 }) {
   const isDark = mode === "dark";
 
-  // Self-contained Radix Sand monochrome architectural palette + physical crystal Liquid Glass
+  // Self-contained Radix Sand monochrome architectural palette + pure CSS refined overlay glass
   // (covers render outside `[data-tn-brand="tone"]` scope, so styles are pure v12 literals — no CSS custom properties)
   const groundBg = isDark ? "#111110" : "#fdfdfc";
   const stageBg = isDark ? "#1c1c1a" : "#f3f3f2";
@@ -66,8 +66,8 @@ export default function Cover({
       className={`${shellClass} antialiased`}
     >
       {/* Top Architectural Rail Header */}
-      <div className="relative z-10 flex items-center justify-between font-mono text-[10px]">
-        <span style={{ color: muted }} className="font-medium tracking-[0.14em]">
+      <div className="relative z-10 flex items-center justify-between font-mono text-[13px]">
+        <span style={{ color: muted }} className="font-medium">
           {catalogNo}
         </span>
         <span
@@ -79,7 +79,7 @@ export default function Cover({
         />
       </div>
 
-      {/* Monochrome Studio Stage + Physical Crystal Liquid Glass Preview */}
+      {/* Monochrome Studio Stage + Pure CSS Refined Glass Preview */}
       <div className="relative z-10 my-auto space-y-2.5 py-1">
         {/* Clean Geometric T. Mark */}
         <div className="flex items-center gap-2">
@@ -91,7 +91,7 @@ export default function Cover({
           </svg>
           <div
             style={{ color: ink }}
-            className="text-[18.5px] leading-[1.08] font-semibold tracking-[-0.03em]"
+            className="text-[19px] leading-[1.08] font-semibold tracking-[-0.03em]"
           >
             Tone UI
           </div>
@@ -100,12 +100,12 @@ export default function Cover({
         {/* Quiet Neutral Architectural Stage with Crisp Hairline Grid */}
         <div
           style={opticalGridStyle}
-          className="relative space-y-2 overflow-hidden rounded-[14px] border p-2"
+          className="relative space-y-2 overflow-hidden rounded-[14px] border p-2.5"
         >
-          {/* Crisp Solid Color Subject Pills Behind Frosted Radial Cards (Zero Pastel Fog) */}
+          {/* Crisp Solid Color Subject Pills Behind Frosted Cards */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-2 top-3.5 flex items-center justify-between gap-1.5 opacity-95"
+            className="pointer-events-none absolute inset-x-2.5 top-3.5 flex items-center justify-between gap-1.5 opacity-95"
           >
             <span style={{ backgroundColor: "#0090ff" }} className="h-3.5 w-11 rounded-full" />
             <span style={{ backgroundColor: "#e54d2e" }} className="h-3.5 w-9 rounded-full" />
@@ -113,53 +113,45 @@ export default function Cover({
             <span style={{ backgroundColor: "#5b5bd6" }} className="h-3.5 w-8 rounded-full" />
           </div>
 
-          {/* Two Sculptural Color-Refracting Mini Frosted Glass Cards */}
-          <div className="relative z-10 grid grid-cols-12 gap-1.5 pt-1">
+          {/* Two Sculptural Mini Frosted Glass Cards */}
+          <div className="relative z-10 grid grid-cols-12 gap-2 pt-1">
             <div
               style={frostedCardStyle}
-              className="col-span-7 flex flex-col justify-between rounded-[12px] border p-2"
+              className="col-span-6 flex flex-col justify-between rounded-[12px] border p-2.5"
             >
-              <div className="flex items-center justify-between text-[7px]">
-                <span style={{ color: muted }} className="font-medium">
-                  Istanbul
-                </span>
-                <span style={{ color: accent }} className="font-mono font-semibold">
-                  WebGL2
-                </span>
-              </div>
+              <span style={{ color: muted }} className="text-[13px] leading-none font-medium">
+                Istanbul
+              </span>
               <div
                 style={{ color: ink }}
-                className="mt-1 text-[14px] leading-none font-semibold tracking-[-0.03em] [font-variant-numeric:tabular-nums]"
+                className="mt-2 text-[16px] leading-none font-semibold tracking-[-0.03em] [font-variant-numeric:tabular-nums]"
               >
                 16°
-              </div>
-              <div style={{ color: faint }} className="mt-1 text-[6.5px]">
-                Radial bevel · 3px
               </div>
             </div>
 
             <div
               style={frostedCardStyle}
-              className="col-span-5 flex flex-col justify-between rounded-[12px] border p-2"
+              className="col-span-6 flex flex-col justify-between rounded-[12px] border p-2.5"
             >
               <div className="flex items-center justify-between">
-                <span style={{ color: muted }} className="text-[6.5px] font-medium">
-                  Lens
+                <span style={{ color: muted }} className="text-[13px] leading-none font-medium">
+                  Glass
                 </span>
                 <span
                   style={{ backgroundColor: accent }}
-                  className="inline-flex h-3 w-5.5 items-center justify-end rounded-full p-0.5"
+                  className="inline-flex h-3.5 w-6 items-center justify-end rounded-full p-0.5"
                 >
                   <span
                     style={{
                       backgroundColor: "#ffffff",
                       boxShadow: "0 1px 2px rgba(0, 0, 0, 0.22)",
                     }}
-                    className="h-2 w-2 rounded-full"
+                    className="h-2.5 w-2.5 rounded-full"
                   />
                 </span>
               </div>
-              <div className="mt-2 space-y-1">
+              <div className="mt-3">
                 <div
                   style={{ backgroundColor: trackBg }}
                   className="relative h-1.5 w-full overflow-hidden rounded-full"
@@ -169,18 +161,11 @@ export default function Cover({
                     className="block h-full w-[66%] rounded-full"
                   />
                 </div>
-                <div
-                  style={{ color: faint }}
-                  className="flex items-center justify-between font-mono text-[6px]"
-                >
-                  <span>0-rAF</span>
-                  <span>1.55×</span>
-                </div>
               </div>
             </div>
           </div>
 
-          {/* Jewel-Like 0-Blur Clear Crystal Glass Pill Over Hairline Grid */}
+          {/* Pure CSS Clear Glass Pill Over Hairline Grid */}
           <div className="relative z-10 flex items-center justify-center pt-0.5">
             <div
               style={clearCrystalPillStyle}
@@ -192,14 +177,8 @@ export default function Cover({
                 }}
                 className="h-1.5 w-1.5 rounded-full"
               />
-              <span
-                style={{ color: ink }}
-                className="text-[7.5px] font-semibold tracking-[-0.01em]"
-              >
-                Clear Glass
-              </span>
-              <span style={{ color: muted }} className="font-mono text-[6.5px] tracking-[0.06em]">
-                0px
+              <span style={{ color: ink }} className="text-[13px] leading-none font-medium">
+                Refined Glass
               </span>
             </div>
           </div>
@@ -209,10 +188,10 @@ export default function Cover({
       {/* Bottom 1px Architectural Hairline Footer */}
       <div
         style={{ borderColor: railColor, color: muted }}
-        className="relative z-10 flex items-center justify-between border-t pt-2.5 font-mono text-[8.5px] tracking-[0.09em]"
+        className="relative z-10 flex items-center justify-between border-t pt-2.5 font-mono text-[13px]"
       >
-        <span>TONE UI · WEBGL2 GLASS</span>
-        <span style={{ color: faint }}>0-rAF</span>
+        <span>Tone UI</span>
+        <span style={{ color: faint }}>v12.0</span>
       </div>
     </div>
   );

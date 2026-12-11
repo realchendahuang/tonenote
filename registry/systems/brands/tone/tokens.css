@@ -18,10 +18,12 @@
     U+2E80-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF, U+20000-2A6DF;
   src:
     local("PingFangSC-Regular"), local("PingFang SC Regular"), local("PingFang SC"),
-    local("HarmonyOS Sans SC Regular"), local("HarmonyOS Sans SC"), local("MiSans Regular"),
-    local("MiSans"), local("Source Han Sans SC Regular"), local("Noto Sans CJK SC Regular"),
-    local("Noto Sans SC Regular"), local("Noto Sans SC"), local("Hiragino Sans GB W3"),
-    local("Hiragino Sans GB");
+    local("HarmonyOS_Sans_SC_Regular"), local("HarmonyOS Sans SC Regular"),
+    local("HarmonyOS Sans SC"), local("MiSans-Regular"), local("MiSans Regular"), local("MiSans"),
+    local("SourceHanSansSC-Regular"), local("Source Han Sans SC Regular"),
+    local("NotoSansCJKsc-Regular"), local("Noto Sans CJK SC Regular"), local("NotoSansSC-Regular"),
+    local("Noto Sans SC Regular"), local("Noto Sans SC"), local("HiraginoSansGB-W3"),
+    local("Hiragino Sans GB W3"), local("Hiragino Sans GB");
 }
 
 @font-face {
@@ -35,9 +37,11 @@
   unicode-range:
     U+2E80-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF, U+20000-2A6DF;
   src:
-    local("PingFangSC-Medium"), local("PingFang SC Medium"), local("HarmonyOS Sans SC Medium"),
-    local("MiSans Medium"), local("Source Han Sans SC Medium"), local("Noto Sans CJK SC Medium"),
-    local("Noto Sans SC Medium"), local("Hiragino Sans GB W3");
+    local("PingFangSC-Medium"), local("PingFang SC Medium"), local("HarmonyOS_Sans_SC_Medium"),
+    local("HarmonyOS Sans SC Medium"), local("MiSans-Medium"), local("MiSans Medium"),
+    local("SourceHanSansSC-Medium"), local("Source Han Sans SC Medium"),
+    local("NotoSansCJKsc-Medium"), local("Noto Sans CJK SC Medium"), local("NotoSansSC-Medium"),
+    local("Noto Sans SC Medium"), local("HiraginoSansGB-W3"), local("Hiragino Sans GB W3");
 }
 
 @font-face {
@@ -51,9 +55,14 @@
   unicode-range:
     U+2E80-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF, U+20000-2A6DF;
   src:
-    local("PingFangSC-Semibold"), local("PingFang SC Semibold"), local("HarmonyOS Sans SC Medium"),
-    local("MiSans Demibold"), local("Source Han Sans SC Medium"), local("Noto Sans CJK SC Medium"),
-    local("Noto Sans SC SemiBold"), local("Hiragino Sans GB W6");
+    local("PingFangSC-Semibold"), local("PingFang SC Semibold"),
+    local("HarmonyOS_Sans_SC_SemiBold"), local("HarmonyOS Sans SC SemiBold"),
+    local("HarmonyOS_Sans_SC_Bold"), local("HarmonyOS Sans SC Bold"), local("MiSans-Demibold"),
+    local("MiSans Demibold"), local("MiSans-Semibold"), local("MiSans Semibold"),
+    local("NotoSansSC-SemiBold"), local("Noto Sans SC SemiBold"), local("SourceHanSansSC-Bold"),
+    local("Source Han Sans SC Bold"), local("NotoSansCJKsc-Bold"), local("Noto Sans CJK SC Bold"),
+    local("NotoSansSC-Bold"), local("Noto Sans SC Bold"), local("HiraginoSansGB-W6"),
+    local("Hiragino Sans GB W6");
 }
 
 @font-face {
@@ -67,9 +76,118 @@
   unicode-range:
     U+2E80-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF, U+20000-2A6DF;
   src:
-    local("PingFangSC-Semibold"), local("PingFang SC Semibold"), local("HarmonyOS Sans SC Bold"),
-    local("MiSans Bold"), local("Source Han Sans SC Bold"), local("Noto Sans CJK SC Bold"),
-    local("Noto Sans SC Bold"), local("Hiragino Sans GB W6");
+    local("PingFangSC-Semibold"), local("PingFang SC Semibold"), local("HarmonyOS_Sans_SC_Bold"),
+    local("HarmonyOS Sans SC Bold"), local("MiSans-Bold"), local("MiSans Bold"),
+    local("SourceHanSansSC-Bold"), local("Source Han Sans SC Bold"), local("NotoSansCJKsc-Bold"),
+    local("Noto Sans CJK SC Bold"), local("NotoSansSC-Bold"), local("Noto Sans SC Bold"),
+    local("HiraginoSansGB-W6"), local("Hiragino Sans GB W6");
+}
+
+/* Metric-Calibrated Windows Fallback (placed after webfont Noto Sans SC so Windows gets true 400/500/600 when online and calibrated YaHei UI when offline) */
+@font-face {
+  font-family: "Tone CJK Fallback";
+  font-style: normal;
+  font-weight: 100 500;
+  size-adjust: 95.5%;
+  ascent-override: 93%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+2E80-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF, U+20000-2A6DF;
+  src:
+    local("Microsoft YaHei UI"), local("MicrosoftYaHeiUI"), local("Microsoft YaHei"),
+    local("MicrosoftYaHei");
+}
+
+@font-face {
+  font-family: "Tone CJK Fallback";
+  font-style: normal;
+  font-weight: 600 900;
+  size-adjust: 95.5%;
+  ascent-override: 93%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+2E80-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF, U+20000-2A6DF;
+  src:
+    local("Microsoft YaHei UI Bold"), local("MicrosoftYaHeiUI-Bold"), local("Microsoft YaHei Bold"),
+    local("MicrosoftYaHei-Bold");
+}
+
+/* Locale-Scoped CJK Shared Punctuation (— ‘ ’ “ ” …) — prepended only under :lang(zh) so English keeps Latin Geist punctuation while Chinese gets unbroken ——, centered ……, and CJK quotes */
+@font-face {
+  font-family: "Tone CJK Punct";
+  font-style: normal;
+  font-weight: 100 400;
+  size-adjust: 95.5%;
+  ascent-override: 93%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+  unicode-range: U+2014, U+2018-2019, U+201C-201D, U+2026;
+  src:
+    local("PingFangSC-Regular"), local("PingFang SC Regular"), local("PingFang SC"),
+    local("HarmonyOS_Sans_SC_Regular"), local("HarmonyOS Sans SC Regular"),
+    local("HarmonyOS Sans SC"), local("MiSans-Regular"), local("MiSans Regular"), local("MiSans"),
+    local("SourceHanSansSC-Regular"), local("Source Han Sans SC Regular"),
+    local("NotoSansCJKsc-Regular"), local("Noto Sans CJK SC Regular"), local("NotoSansSC-Regular"),
+    local("Noto Sans SC Regular"), local("Noto Sans SC"), local("HiraginoSansGB-W3"),
+    local("Hiragino Sans GB W3"), local("Microsoft YaHei UI"), local("Microsoft YaHei");
+}
+
+@font-face {
+  font-family: "Tone CJK Punct";
+  font-style: normal;
+  font-weight: 500;
+  size-adjust: 95.5%;
+  ascent-override: 93%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+  unicode-range: U+2014, U+2018-2019, U+201C-201D, U+2026;
+  src:
+    local("PingFangSC-Medium"), local("PingFang SC Medium"), local("HarmonyOS_Sans_SC_Medium"),
+    local("HarmonyOS Sans SC Medium"), local("MiSans-Medium"), local("MiSans Medium"),
+    local("SourceHanSansSC-Medium"), local("Source Han Sans SC Medium"),
+    local("NotoSansCJKsc-Medium"), local("Noto Sans CJK SC Medium"), local("NotoSansSC-Medium"),
+    local("Noto Sans SC Medium"), local("HiraginoSansGB-W3"), local("Hiragino Sans GB W3"),
+    local("Microsoft YaHei UI"), local("Microsoft YaHei");
+}
+
+@font-face {
+  font-family: "Tone CJK Punct";
+  font-style: normal;
+  font-weight: 600;
+  size-adjust: 95.5%;
+  ascent-override: 93%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+  unicode-range: U+2014, U+2018-2019, U+201C-201D, U+2026;
+  src:
+    local("PingFangSC-Semibold"), local("PingFang SC Semibold"),
+    local("HarmonyOS_Sans_SC_SemiBold"), local("HarmonyOS Sans SC SemiBold"),
+    local("HarmonyOS_Sans_SC_Bold"), local("HarmonyOS Sans SC Bold"), local("MiSans-Demibold"),
+    local("MiSans Demibold"), local("MiSans-Semibold"), local("MiSans Semibold"),
+    local("NotoSansSC-SemiBold"), local("Noto Sans SC SemiBold"), local("SourceHanSansSC-Bold"),
+    local("Source Han Sans SC Bold"), local("NotoSansCJKsc-Bold"), local("Noto Sans CJK SC Bold"),
+    local("NotoSansSC-Bold"), local("Noto Sans SC Bold"), local("HiraginoSansGB-W6"),
+    local("Hiragino Sans GB W6"), local("Microsoft YaHei UI Bold"), local("Microsoft YaHei Bold");
+}
+
+@font-face {
+  font-family: "Tone CJK Punct";
+  font-style: normal;
+  font-weight: 700 900;
+  size-adjust: 95.5%;
+  ascent-override: 93%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+  unicode-range: U+2014, U+2018-2019, U+201C-201D, U+2026;
+  src:
+    local("PingFangSC-Semibold"), local("PingFang SC Semibold"), local("HarmonyOS_Sans_SC_Bold"),
+    local("HarmonyOS Sans SC Bold"), local("MiSans-Bold"), local("MiSans Bold"),
+    local("SourceHanSansSC-Bold"), local("Source Han Sans SC Bold"), local("NotoSansCJKsc-Bold"),
+    local("Noto Sans CJK SC Bold"), local("NotoSansSC-Bold"), local("Noto Sans SC Bold"),
+    local("HiraginoSansGB-W6"), local("Hiragino Sans GB W6"), local("Microsoft YaHei UI Bold"),
+    local("Microsoft YaHei Bold");
 }
 
 :root {
@@ -78,7 +196,8 @@
   -moz-osx-font-smoothing: grayscale;
   font-optical-sizing: auto;
   font-kerning: normal;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss03";
+  font-feature-settings: "ss03" 1;
+  font-synthesis-weight: none;
   text-autospace: normal;
   text-spacing-trim: trim-start;
   caret-color: var(--tone-accent);
@@ -234,15 +353,15 @@
   --tone-chart-div-mid: #e3e3e0;
   --tone-chart-div-pos: #29a383;
 
-  /* 9. Typography Stacks (Geist Variable + 95.5% Metric-Calibrated CJK Sans + 2ch-Aligned Geist Mono + Kbd) */
+  /* 9. Typography Stacks (95.5% Metric-Calibrated CJK Sans ahead of Geist so CJK 《》「」【】 never get hijacked + 2ch-Aligned Geist Mono + Kbd) */
   --tone-font-sans:
-    "Geist Variable", "Geist", "Tone CJK Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont,
-    "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI",
-    sans-serif;
+    "Tone CJK Sans", "Geist Variable", "Geist", "Noto Sans SC", "Tone CJK Fallback", -apple-system,
+    BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB",
+    "Microsoft YaHei UI", sans-serif;
   --tone-font-display:
-    "Geist Variable", "Geist", "Tone CJK Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont,
-    "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI",
-    sans-serif;
+    "Tone CJK Sans", "Geist Variable", "Geist", "Noto Sans SC", "Tone CJK Fallback", -apple-system,
+    BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB",
+    "Microsoft YaHei UI", sans-serif;
   --tone-font-mono:
     "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Noto Sans SC", monospace;
@@ -268,12 +387,13 @@
   --tone-weight-semibold: 600;
   --tone-weight-bold: 700;
 
-  /* Relative UI Font-Size Ladder (15px Default for Crisp CJK & Latin Readability) */
+  /* Relative UI Font-Size Ladder (15px Default for Crisp CJK & Latin Readability; Hard 12px Floor) */
   --tone-ui-font-size: 15px;
-  --tone-text-2xs: max(calc(var(--tone-ui-font-size) - 4px), 10px);
-  --tone-text-xs: calc(var(--tone-ui-font-size) - 3px);
-  --tone-text-sm: calc(var(--tone-ui-font-size) - 2px);
-  --tone-text-caption: calc(var(--tone-ui-font-size) - 1px);
+  /* @deprecated Alias locked to the 12px physical floor — MUST NOT use in product UI */
+  --tone-text-2xs: max(calc(var(--tone-ui-font-size) - 3px), 12px);
+  --tone-text-xs: max(calc(var(--tone-ui-font-size) - 3px), 12px);
+  --tone-text-sm: max(calc(var(--tone-ui-font-size) - 2px), 13px);
+  --tone-text-caption: max(calc(var(--tone-ui-font-size) - 1px), 14px);
   --tone-text-base: var(--tone-ui-font-size);
   --tone-text-lg: calc(var(--tone-ui-font-size) + 2px);
   --tone-text-xl: calc(var(--tone-ui-font-size) + 4px);
@@ -1073,10 +1193,11 @@
 }
 
 [data-tone-font-size] {
-  --tone-text-2xs: max(calc(var(--tone-ui-font-size) - 4px), 10px);
-  --tone-text-xs: calc(var(--tone-ui-font-size) - 3px);
-  --tone-text-sm: calc(var(--tone-ui-font-size) - 2px);
-  --tone-text-caption: calc(var(--tone-ui-font-size) - 1px);
+  /* @deprecated Alias locked to the 12px physical floor — MUST NOT use in product UI */
+  --tone-text-2xs: max(calc(var(--tone-ui-font-size) - 3px), 12px);
+  --tone-text-xs: max(calc(var(--tone-ui-font-size) - 3px), 12px);
+  --tone-text-sm: max(calc(var(--tone-ui-font-size) - 2px), 13px);
+  --tone-text-caption: max(calc(var(--tone-ui-font-size) - 1px), 14px);
   --tone-text-base: var(--tone-ui-font-size);
   --tone-text-lg: calc(var(--tone-ui-font-size) + 2px);
   --tone-text-xl: calc(var(--tone-ui-font-size) + 4px);
@@ -1105,13 +1226,37 @@ textarea,
   caret-color: var(--tone-accent);
 }
 
+/* Language-Aware Shared Punctuation Routing (Chinese gets unbroken ——, centered ……, and CJK quotes; nested English subtrees restore Latin punctuation) */
+:root:lang(zh),
+[lang^="zh"] {
+  --tone-font-sans:
+    "Tone CJK Punct", "Tone CJK Sans", "Geist Variable", "Geist", "Noto Sans SC",
+    "Tone CJK Fallback", -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC",
+    "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+  --tone-font-display:
+    "Tone CJK Punct", "Tone CJK Sans", "Geist Variable", "Geist", "Noto Sans SC",
+    "Tone CJK Fallback", -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC",
+    "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+}
+
+[lang^="en"] {
+  --tone-font-sans:
+    "Tone CJK Sans", "Geist Variable", "Geist", "Noto Sans SC", "Tone CJK Fallback", -apple-system,
+    BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB",
+    "Microsoft YaHei UI", sans-serif;
+  --tone-font-display:
+    "Tone CJK Sans", "Geist Variable", "Geist", "Noto Sans SC", "Tone CJK Fallback", -apple-system,
+    BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB",
+    "Microsoft YaHei UI", sans-serif;
+}
+
 /* Razor-Clean Architectural Studio Canvas (Pure Neutral — Zero Pastel Orbs or Gradient Fog) */
 .tone-liquid-canvas,
 .tone-liquid-canvas-local {
   background-color: var(--tone-bg);
   background-image: none;
   color: var(--tone-ink);
-  font-feature-settings: "ss03", "ss05";
+  font-feature-settings: "ss03" 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -1122,7 +1267,7 @@ textarea,
   background-color: var(--tone-bg-stage);
   color: var(--tone-ink);
   border-radius: var(--tone-radius-xl);
-  font-feature-settings: "ss03", "ss05";
+  font-feature-settings: "ss03" 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -1171,7 +1316,7 @@ textarea,
   background-color: var(--tone-bg-surface);
   color: var(--tone-ink);
   border: 1px solid var(--tone-border);
-  font-feature-settings: "ss03", "ss05";
+  font-feature-settings: "ss03" 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -1192,7 +1337,12 @@ textarea,
 .tone-kbd {
   position: relative;
   top: -0.5px;
-  font-feature-settings: "zero" 1;
+  letter-spacing: 0;
+  text-autospace: no-autospace;
+  text-spacing-trim: space-all;
+  font-feature-settings:
+    "ss09" 1,
+    "zero" 1;
   font-variant-numeric: slashed-zero tabular-nums;
   background-image: linear-gradient(180deg, var(--tone-bg-surface) 0%, var(--tone-bg-subtle) 100%);
   box-shadow:
@@ -1247,7 +1397,7 @@ textarea,
   border: 1px solid var(--tone-border);
   border-radius: var(--tone-radius-xl);
   box-shadow: var(--tone-specular-top), var(--tone-shadow-xs);
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss03";
+  font-feature-settings: "ss03" 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -1275,7 +1425,7 @@ textarea,
   letter-spacing: -0.025em;
   line-height: 1.15;
   text-wrap: balance;
-  font-feature-settings: "ss03", "ss05";
+  font-feature-settings: "ss03" 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -1294,7 +1444,7 @@ textarea,
   line-height: 1.06;
   color: var(--tone-ink);
   text-wrap: balance;
-  font-feature-settings: "ss03", "ss05";
+  font-feature-settings: "ss03" 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -1306,27 +1456,27 @@ textarea,
 
 .tone-eyebrow {
   font-family: var(--tone-font-sans);
-  font-size: var(--tone-text-xs);
+  font-size: var(--tone-text-sm);
   font-weight: var(--tone-weight-medium);
-  line-height: var(--tone-leading-none);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--tone-ink-faint);
+  line-height: var(--tone-leading-snug);
+  letter-spacing: var(--tone-tracking-normal);
+  text-transform: none;
+  color: var(--tone-ink-muted);
 }
 
 .tone-eyebrow:lang(zh) {
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
   text-transform: none;
 }
 
 .tone-index-no {
   font-family: var(--tone-font-sans);
-  font-size: var(--tone-text-xs);
+  font-size: var(--tone-text-sm);
   font-weight: var(--tone-weight-medium);
-  line-height: var(--tone-leading-none);
-  letter-spacing: 0.04em;
+  line-height: var(--tone-leading-snug);
+  letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
-  color: var(--tone-ink-faint);
+  color: var(--tone-ink-muted);
 }
 
 .tone-editorial-row {
@@ -1494,7 +1644,7 @@ html::-webkit-scrollbar-thumb:hover {
   font-family: var(--tone-font-sans);
   font-size: var(--tone-text-base);
   line-height: var(--tone-prose-leading);
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss03";
+  font-feature-settings: "ss03" 1;
   text-autospace: normal;
   text-spacing-trim: trim-start;
   overflow-wrap: break-word;
@@ -1511,6 +1661,10 @@ html::-webkit-scrollbar-thumb:hover {
   letter-spacing: 0.012em;
   line-break: strict;
   max-width: 40ic;
+}
+
+.tone-callout-quote:lang(zh) {
+  font-style: normal;
 }
 
 .tone-prose > :first-child {
@@ -1574,8 +1728,8 @@ html::-webkit-scrollbar-thumb:hover {
 .tone-prose h6 {
   font-size: var(--tone-text-sm);
   line-height: var(--tone-leading-snug);
-  letter-spacing: var(--tone-tracking-wide);
-  text-transform: uppercase;
+  letter-spacing: var(--tone-tracking-normal);
+  text-transform: none;
   color: var(--tone-ink-muted);
   margin-top: var(--tone-space-3);
   margin-bottom: var(--tone-space-1);
@@ -1583,7 +1737,7 @@ html::-webkit-scrollbar-thumb:hover {
 
 .tone-prose h6:lang(zh) {
   text-transform: none;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
 }
 
 .tone-prose :is(h1, h2, h3, h4, h5, h6):lang(zh) {
@@ -1667,8 +1821,13 @@ html::-webkit-scrollbar-thumb:hover {
 
 .tone-prose :not(pre) > code {
   font-family: var(--tone-font-mono);
-  font-size: 0.875em;
-  font-feature-settings: "ss09" 1;
+  font-size: max(0.875em, var(--tone-text-sm));
+  letter-spacing: 0;
+  text-autospace: no-autospace;
+  text-spacing-trim: space-all;
+  font-feature-settings:
+    "ss09" 1,
+    "zero" 1;
   font-variant-numeric: slashed-zero;
   font-variant-ligatures: none;
   background-color: var(--tone-bg-muted);
@@ -1688,8 +1847,14 @@ html::-webkit-scrollbar-thumb:hover {
   font-family: var(--tone-font-mono);
   font-size: var(--tone-text-sm);
   line-height: var(--tone-leading-normal);
-  font-feature-settings: "ss09" 1;
+  letter-spacing: 0;
+  text-autospace: no-autospace;
+  text-spacing-trim: space-all;
+  font-feature-settings:
+    "ss09" 1,
+    "zero" 1;
   font-variant-numeric: slashed-zero;
+  font-variant-ligatures: none;
   overflow-x: auto;
 }
 
@@ -1703,8 +1868,11 @@ html::-webkit-scrollbar-thumb:hover {
 
 .tone-prose kbd {
   font-family: var(--tone-font-kbd);
-  font-size: 0.82em;
+  font-size: max(0.82em, var(--tone-text-xs));
   line-height: 1;
+  letter-spacing: 0;
+  text-autospace: no-autospace;
+  text-spacing-trim: space-all;
   padding: 0.15em 0.4em;
   border-radius: var(--tone-radius-sm);
   border: 1px solid var(--tone-border-control);
@@ -1741,7 +1909,7 @@ html::-webkit-scrollbar-thumb:hover {
 
 .tone-prose figcaption {
   margin-top: var(--tone-space-2);
-  font-size: var(--tone-text-xs);
+  font-size: var(--tone-text-sm);
   line-height: var(--tone-leading-normal);
   color: var(--tone-ink-muted);
   text-align: center;
@@ -3744,13 +3912,23 @@ html::-webkit-scrollbar-thumb:hover {
   border: 1px solid var(--tone-border);
   border-radius: var(--tone-radius-xl);
   font-family: var(--tone-font-mono);
-  font-feature-settings: "ss09" 1;
+  letter-spacing: 0;
+  text-autospace: no-autospace;
+  text-spacing-trim: space-all;
+  font-feature-settings:
+    "ss09" 1,
+    "zero" 1;
   font-variant-numeric: slashed-zero;
 }
 
 .tone-code-literal {
   font-family: var(--tone-font-mono);
-  font-feature-settings: "ss09" 1;
+  letter-spacing: 0;
+  text-autospace: no-autospace;
+  text-spacing-trim: space-all;
+  font-feature-settings:
+    "ss09" 1,
+    "zero" 1;
   font-variant-numeric: slashed-zero;
   font-variant-ligatures: none;
 }

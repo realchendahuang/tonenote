@@ -13,24 +13,24 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
+import { toneCn } from "./cn";
+import { triggerToneSound } from "./format";
 import {
-  TONE_EASE_OUT,
-  TONE_ICON_STROKE,
-  TONE_SPRING_FLUID,
-  TONE_SPRING_SNAPPY,
   ToneGlass,
   ToneGlassSurfaceContext,
   ToneGlassTierContext,
-  TonePortal,
+  useToneGlassContext,
+} from "./glass";
+import { TONE_ICON_STROKE } from "./icons";
+import { TONE_EASE_OUT, TONE_SPRING_FLUID, TONE_SPRING_SNAPPY } from "./motion-tokens";
+import {
   isImeComposing,
-  toneCn,
+  TonePortal,
   triggerToneHaptic,
-  triggerToneSound,
   useDialogA11y,
   useReducedMotion,
-  useToneGlassContext,
   useToneLocale,
-} from "../primitives";
+} from "./portal";
 
 /* ==========================================================================
  * Tone UI v12.0 — Fluid Single-Surface Interactions
@@ -266,7 +266,7 @@ export function ToneFluidTray({
                       )}
                       {subtitle && (
                         <p
-                          style={{ fontSize: "var(--tone-text-xs)" }}
+                          style={{ fontSize: "var(--tone-text-sm)" }}
                           className="mt-0.5 truncate text-[var(--tone-ink-muted)]"
                         >
                           {subtitle}
@@ -801,7 +801,7 @@ export function ToneDynamicPill({
                   </span>
                   {effectiveDetail && !isExpanded && (
                     <span
-                      style={{ fontSize: "var(--tone-text-xs)" }}
+                      style={{ fontSize: "var(--tone-text-sm)" }}
                       className="tone-tabular hidden truncate text-[var(--tone-ink-muted)] sm:inline"
                     >
                       {effectiveDetail}
@@ -811,7 +811,7 @@ export function ToneDynamicPill({
                     <span
                       style={{
                         fontFamily: "var(--tone-font-mono)",
-                        fontSize: "var(--tone-text-2xs)",
+                        fontSize: "var(--tone-text-sm)",
                       }}
                       className="tone-tabular shrink-0 text-[var(--tone-ink-muted)]"
                     >
@@ -839,7 +839,7 @@ export function ToneDynamicPill({
                     <span
                       style={{
                         fontFamily: "var(--tone-font-mono)",
-                        fontSize: "var(--tone-text-2xs)",
+                        fontSize: "var(--tone-text-xs)",
                       }}
                       className="tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 font-medium text-[var(--tone-ink-secondary)]"
                     >
@@ -913,7 +913,7 @@ export function ToneDynamicPill({
                           <div className="flex items-center justify-between gap-2">
                             {effectiveDetail && (
                               <div
-                                style={{ fontSize: "var(--tone-text-xs)" }}
+                                style={{ fontSize: "var(--tone-text-sm)" }}
                                 className="tone-tabular truncate text-[var(--tone-ink-muted)]"
                               >
                                 {effectiveDetail}
@@ -923,7 +923,7 @@ export function ToneDynamicPill({
                               <span
                                 style={{
                                   fontFamily: "var(--tone-font-mono)",
-                                  fontSize: "var(--tone-text-2xs)",
+                                  fontSize: "var(--tone-text-sm)",
                                 }}
                                 className="tone-tabular ml-auto shrink-0 font-medium text-[var(--tone-ink-secondary)]"
                               >
@@ -967,8 +967,8 @@ export function ToneDynamicPill({
                       {hasQueue && queue && queue.length > 1 && (
                         <div className="space-y-1 border-t border-[var(--tone-border-subtle)] pt-2.5">
                           <div
-                            style={{ fontSize: "var(--tone-text-2xs)" }}
-                            className="font-semibold tracking-[0.04em] text-[var(--tone-ink-faint)] uppercase"
+                            style={{ fontSize: "var(--tone-text-sm)" }}
+                            className="font-medium text-[var(--tone-ink-faint)]"
                           >
                             {isZh ? `任务队列 (${queue.length})` : `Task Queue (${queue.length})`}
                           </div>
@@ -996,14 +996,14 @@ export function ToneDynamicPill({
                                   </span>
                                   <span className="min-w-0 flex-1">
                                     <span
-                                      style={{ fontSize: "var(--tone-text-xs)" }}
+                                      style={{ fontSize: "var(--tone-text-sm)" }}
                                       className="block truncate font-medium text-[var(--tone-ink)]"
                                     >
                                       {item.label}
                                     </span>
                                     {item.detail && (
                                       <span
-                                        style={{ fontSize: "var(--tone-text-2xs)" }}
+                                        style={{ fontSize: "var(--tone-text-sm)" }}
                                         className="tone-tabular block truncate text-[var(--tone-ink-muted)]"
                                       >
                                         {item.detail}
@@ -1014,7 +1014,7 @@ export function ToneDynamicPill({
                                     <span
                                       style={{
                                         fontFamily: "var(--tone-font-mono)",
-                                        fontSize: "var(--tone-text-2xs)",
+                                        fontSize: "var(--tone-text-sm)",
                                       }}
                                       className="tone-tabular shrink-0 text-[var(--tone-ink-faint)]"
                                     >
@@ -1425,14 +1425,14 @@ export function ToneSelectionToolbar({
                             ? `输入${activeInputAction.label}指令...`
                             : `${activeInputAction.label}...`)
                         }
-                        className="h-7 w-[min(200px,calc(100vw-130px))] bg-transparent px-1 text-[16px] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-faint)] focus:outline-none sm:w-[240px] sm:text-[length:var(--tone-text-xs)]"
+                        className="h-7 w-[min(200px,calc(100vw-130px))] bg-transparent px-1 text-[16px] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-faint)] focus:outline-none sm:w-[240px] sm:text-[length:var(--tone-text-sm)]"
                       />
 
                       <button
                         type="button"
                         disabled={!inputValue.trim()}
                         onClick={handleSubmitInlineInput}
-                        style={{ fontSize: "var(--tone-text-xs)" }}
+                        style={{ fontSize: "var(--tone-text-sm)" }}
                         className={toneCn(
                           "tone-focus inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-2.5 font-medium whitespace-nowrap text-[var(--tone-ink-on-primary)] transition-opacity duration-[var(--tone-dur-micro)]",
                           !inputValue.trim() && "cursor-not-allowed opacity-40"
@@ -1488,7 +1488,7 @@ export function ToneSelectionToolbar({
                                 setCoords(null);
                               }
                             }}
-                            style={{ fontSize: "var(--tone-text-xs)" }}
+                            style={{ fontSize: "var(--tone-text-sm)" }}
                             className={toneCn(
                               "tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2.5 font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
                               action.destructive
@@ -1500,7 +1500,7 @@ export function ToneSelectionToolbar({
                             {action.icon && <span className="shrink-0">{action.icon}</span>}
                             <span>{action.label}</span>
                             {action.shortcut && (
-                              <span className="ml-0.5 font-mono text-[length:var(--tone-text-2xs)] text-[var(--tone-ink-faint)]">
+                              <span className="ml-0.5 font-mono text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                                 {action.shortcut}
                               </span>
                             )}

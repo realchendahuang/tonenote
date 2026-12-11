@@ -150,13 +150,13 @@ export const ToneNavigationMenu = React.forwardRef<HTMLDivElement, ToneNavigatio
                                   <span className="flex items-center gap-1.5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
                                     <span className="truncate">{link.title}</span>
                                     {link.badge && (
-                                      <span className="inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
+                                      <span className="inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
                                         {link.badge}
                                       </span>
                                     )}
                                   </span>
                                   {link.description && (
-                                    <span className="block text-[length:var(--tone-text-xs)] leading-relaxed text-[var(--tone-ink-muted)]">
+                                    <span className="block text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]">
                                       {link.description}
                                     </span>
                                   )}

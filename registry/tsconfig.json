@@ -6,6 +6,9 @@
       "react/*": ["../apps/web/node_modules/@types/react/*"],
       "react-dom": ["../apps/web/node_modules/@types/react-dom"],
       "react-dom/*": ["../apps/web/node_modules/@types/react-dom/*"],
+      "clsx": ["../apps/web/node_modules/clsx"],
+      "tailwind-merge": ["../apps/web/node_modules/tailwind-merge"],
+      "@floating-ui/react": ["../apps/web/node_modules/@floating-ui/react"],
       "@react-symbols/icons": ["../apps/web/node_modules/@react-symbols/icons/build/index.d.mts"],
       "@react-symbols/icons/utils": [
         "../apps/web/node_modules/@react-symbols/icons/build/utils/index.d.mts"
@@ -23,7 +26,36 @@
         "../apps/web/node_modules/@tanstack/react-table/dist/flex-render.d.ts"
       ],
       "@tanstack/react-virtual": ["../apps/web/node_modules/@tanstack/react-virtual"],
-      "streamdown": ["../apps/web/node_modules/streamdown"]
+      "@tanstack/react-form": ["../apps/web/node_modules/@tanstack/react-form"],
+      "streamdown": ["../apps/web/node_modules/streamdown"],
+      "shiki": ["../apps/web/node_modules/shiki"],
+      "shiki/core": ["../apps/web/node_modules/shiki/dist/core.d.mts"],
+      "shiki/engine/javascript": ["../apps/web/node_modules/shiki/dist/engine-javascript.d.mts"],
+      "@shikijs/langs/*": ["../apps/web/node_modules/@shikijs/langs/dist/*.d.mts"],
+      "diff": ["../apps/web/node_modules/diff"],
+      "d3-scale": ["../apps/web/node_modules/@types/d3-scale"],
+      "d3-shape": ["../apps/web/node_modules/@types/d3-shape"],
+      "d3-array": ["../apps/web/node_modules/@types/d3-array"],
+      "d3-delaunay": ["../apps/web/node_modules/@types/d3-delaunay"],
+      "date-fns": ["../apps/web/node_modules/date-fns"],
+      "date-fns/*": ["../apps/web/node_modules/date-fns/*"],
+      "react-resizable-panels": ["../apps/web/node_modules/react-resizable-panels"],
+      "@dnd-kit/react": ["../apps/web/node_modules/@dnd-kit/react"],
+      "@dnd-kit/react/*": ["../apps/web/node_modules/@dnd-kit/react/*"],
+      "embla-carousel-react": ["../apps/web/node_modules/embla-carousel-react"],
+      "@number-flow/react": ["../apps/web/node_modules/@number-flow/react"],
+      "culori": ["../apps/web/node_modules/@types/culori"],
+      "@leeoniya/ufuzzy": ["../apps/web/node_modules/@leeoniya/ufuzzy"],
+      "@xyflow/react": ["../apps/web/node_modules/@xyflow/react"],
+      "@use-gesture/react": ["../apps/web/node_modules/@use-gesture/react"],
+      "@internationalized/date": ["../apps/web/node_modules/@internationalized/date"],
+      "tinykeys": ["../apps/web/node_modules/tinykeys"],
+      "react-dropzone": ["../apps/web/node_modules/react-dropzone"],
+      "@tiptap/react": ["../apps/web/node_modules/@tiptap/react"],
+      "@tiptap/starter-kit": ["../apps/web/node_modules/@tiptap/starter-kit"],
+      "@tiptap/extension-placeholder": ["../apps/web/node_modules/@tiptap/extension-placeholder"],
+      "@ai-sdk/react": ["../apps/web/node_modules/@ai-sdk/react"],
+      "ai": ["../apps/web/node_modules/ai"]
     }
   },
   "include": ["systems/**/*"]

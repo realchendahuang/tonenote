@@ -1,20 +1,19 @@
+import { ToneEmptyState } from "@registry/systems/brands/tone/modules/empty-state";
+import { ToneAlert } from "@registry/systems/brands/tone/modules/ui/alert";
+import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
+import { ToneBanner } from "@registry/systems/brands/tone/modules/ui/banner";
+import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import {
-  ToneAlert,
-  ToneBadge,
-  ToneBanner,
-  ToneButton,
   ToneCallout,
-  ToneEmptyState,
-  ToneMeter,
-  ToneProgress,
-  ToneProgressRing,
-  ToneSkeleton,
-  ToneSpinner,
-  ToneStatusView,
-  ToneToaster,
-  toneToast,
   type ToneCalloutVariant,
-} from "@registry/systems/brands/tone/primitives";
+} from "@registry/systems/brands/tone/modules/ui/callout";
+import { ToneMeter } from "@registry/systems/brands/tone/modules/ui/meter";
+import { ToneProgress } from "@registry/systems/brands/tone/modules/ui/progress";
+import { ToneProgressRing } from "@registry/systems/brands/tone/modules/ui/progress-ring";
+import { ToneSkeleton } from "@registry/systems/brands/tone/modules/ui/skeleton";
+import { ToneSpinner } from "@registry/systems/brands/tone/modules/ui/spinner";
+import { ToneStatusView } from "@registry/systems/brands/tone/modules/ui/status-view";
+import { toneToast, ToneToaster } from "@registry/systems/brands/tone/modules/ui/toaster";
 import type { Locale } from "@tonenote/core";
 import { Inbox } from "lucide-react";
 import * as React from "react";
@@ -29,10 +28,10 @@ function ProgressDemo({ locale }: { locale: Locale }) {
     <div className="w-full max-w-md rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
         <div>
-          <div className="text-xs font-semibold text-[var(--tone-ink)]">
+          <div className="text-[14px] font-semibold text-[var(--tone-ink)]">
             {isZh ? "构建并同步注册表产物" : "Build & sync registry bundle"}
           </div>
-          <div className="font-mono text-[11px] text-[var(--tone-ink-muted)]">
+          <div className="mt-0.5 font-mono text-[13px] text-[var(--tone-ink-muted)]">
             edge-prod · 87 items
           </div>
         </div>
@@ -56,28 +55,28 @@ function ProgressDemo({ locale }: { locale: Locale }) {
         />
       </div>
       <div className="mt-4 flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-3">
-        <span className="font-mono text-[11px] text-[var(--tone-ink-muted)]">
+        <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">
           {value === 100 ? "87 / 87" : `${Math.round((value / 100) * 87)} / 87`}
         </span>
         <div className="inline-flex items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
           <button
             type="button"
             onClick={() => setValue((v) => Math.max(0, v - 15))}
-            className="rounded-[var(--tone-radius-sm)] px-2.5 py-1 font-mono text-xs text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-surface)] hover:text-[var(--tone-ink)]"
+            className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 font-mono text-[13px] text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-surface)] hover:text-[var(--tone-ink)]"
           >
             -15%
           </button>
           <button
             type="button"
             onClick={() => setValue((v) => Math.min(100, v + 15))}
-            className="rounded-[var(--tone-radius-sm)] px-2.5 py-1 font-mono text-xs text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-surface)] hover:text-[var(--tone-ink)]"
+            className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 font-mono text-[13px] text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-surface)] hover:text-[var(--tone-ink)]"
           >
             +15%
           </button>
           <button
             type="button"
             onClick={() => setValue(done ? 42 : 100)}
-            className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-xs font-medium text-[var(--tone-ink)]"
+            className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-[13px] font-medium text-[var(--tone-ink)]"
           >
             {done ? (isZh ? "重置" : "Reset") : "100%"}
           </button>
@@ -99,17 +98,17 @@ function MeterDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-md rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold text-[var(--tone-ink)]">
+        <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
           {isZh ? "节点资源配额" : "Node Resource Quota"}
         </span>
-        <span className="font-mono text-[11px] text-[var(--tone-ink-muted)]">{usage} / 100 GB</span>
+        <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">{usage} / 100 GB</span>
       </div>
       <div className="space-y-3">
         <ToneMeter
           value={usage}
           max={100}
           tone="auto"
-          label={isZh ? "持久化存储（阈值自动变色）" : "Persistent volume (auto tone)"}
+          label={isZh ? "持久化存储" : "Persistent volume"}
           showValue
         />
         <ToneMeter
@@ -130,7 +129,7 @@ function MeterDemo({ locale }: { locale: Locale }) {
                 key={preset.value}
                 type="button"
                 onClick={() => setUsage(preset.value)}
-                className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-xs transition-colors ${
+                className={`tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[13px] transition-colors ${
                   active
                     ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                     : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -156,7 +155,7 @@ function SpinnerDemo({ locale }: { locale: Locale }) {
         <div className="flex items-center gap-2.5">
           <ToneSpinner size="sm" locale={locale} />
           <div>
-            <div className="text-xs font-medium text-[var(--tone-ink)]">
+            <div className="text-[14px] font-medium text-[var(--tone-ink)]">
               {busy
                 ? isZh
                   ? "正在校验 87 项注册表产物…"
@@ -165,7 +164,7 @@ function SpinnerDemo({ locale }: { locale: Locale }) {
                   ? "队列空闲 · 等待触发"
                   : "Queue idle · Ready"}
             </div>
-            <div className="font-mono text-[11px] text-[var(--tone-ink-muted)]">
+            <div className="mt-0.5 font-mono text-[13px] text-[var(--tone-ink-muted)]">
               cloudflare-edge · sha256
             </div>
           </div>
@@ -190,7 +189,7 @@ function SpinnerDemo({ locale }: { locale: Locale }) {
             className="flex flex-col items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] py-2.5"
           >
             <ToneSpinner size={sz} locale={locale} />
-            <span className="font-mono text-[10px] text-[var(--tone-ink-muted)]">{sz}</span>
+            <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">{sz}</span>
           </div>
         ))}
       </div>
@@ -209,7 +208,7 @@ function SkeletonDemo({ locale }: { locale: Locale }) {
           <button
             type="button"
             onClick={() => setLoading(true)}
-            className={`rounded-[var(--tone-radius-sm)] px-3 py-1 text-xs transition-colors ${
+            className={`tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-3 py-1 text-[13px] transition-colors ${
               loading
                 ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                 : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -220,7 +219,7 @@ function SkeletonDemo({ locale }: { locale: Locale }) {
           <button
             type="button"
             onClick={() => setLoading(false)}
-            className={`rounded-[var(--tone-radius-sm)] px-3 py-1 text-xs transition-colors ${
+            className={`tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-3 py-1 text-[13px] transition-colors ${
               !loading
                 ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                 : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -248,12 +247,12 @@ function SkeletonDemo({ locale }: { locale: Locale }) {
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] font-mono text-xs font-semibold text-[var(--tone-ink)]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] font-mono text-[13px] font-semibold text-[var(--tone-ink)]">
                   LW
                 </span>
                 <div>
-                  <div className="text-xs font-semibold text-[var(--tone-ink)]">Lin Wei</div>
-                  <div className="font-mono text-[11px] text-[var(--tone-ink-muted)]">
+                  <div className="text-[14px] font-semibold text-[var(--tone-ink)]">Lin Wei</div>
+                  <div className="mt-0.5 font-mono text-[13px] text-[var(--tone-ink-muted)]">
                     v2.0.4 · 2m ago
                   </div>
                 </div>
@@ -262,7 +261,7 @@ function SkeletonDemo({ locale }: { locale: Locale }) {
                 {isZh ? "已通过" : "Ready"}
               </ToneBadge>
             </div>
-            <p className="text-xs leading-relaxed text-[var(--tone-ink-secondary)]">
+            <p className="text-[14px] leading-relaxed text-[var(--tone-ink-secondary)]">
               {isZh
                 ? "最新版本的页面样式与交互检查已全部完成，可以随时发布。"
                 : "Latest layout and interaction checks passed and are ready to ship."}
@@ -385,7 +384,7 @@ function StatusViewDemo({ locale }: { locale: Locale }) {
                   setStatus(kind);
                   setRetries(0);
                 }}
-                className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 font-mono text-xs transition-colors ${
+                className={`tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 font-mono text-[13px] transition-colors ${
                   active
                     ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                     : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -428,10 +427,10 @@ function ProgressRingDemo({ locale }: { locale: Locale }) {
             locale={locale}
           />
           <div>
-            <div className="text-xs font-semibold text-[var(--tone-ink)]">
-              {isZh ? "节点健康评分（auto 阈值）" : "Node health score (auto tone)"}
+            <div className="text-[14px] font-semibold text-[var(--tone-ink)]">
+              {isZh ? "节点健康评分" : "Node health score"}
             </div>
-            <div className="mt-0.5 font-mono text-[11px] text-[var(--tone-ink-muted)]">
+            <div className="mt-0.5 font-mono text-[13px] text-[var(--tone-ink-muted)]">
               {indeterminate
                 ? isZh
                   ? "轮询采样中..."
@@ -468,7 +467,7 @@ function ProgressRingDemo({ locale }: { locale: Locale }) {
                 setValue(pct);
               }}
               className={[
-                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-0.5 font-mono text-xs transition-colors",
+                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 font-mono text-[13px] transition-colors",
                 !indeterminate && value === pct
                   ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                   : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -555,7 +554,7 @@ function CalloutDemo({ locale }: { locale: Locale }) {
               type="button"
               onClick={() => setVariant(v)}
               className={[
-                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 font-mono text-[11px] transition-colors",
+                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 font-mono text-[13px] transition-colors",
                 variant === v
                   ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                   : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -570,7 +569,7 @@ function CalloutDemo({ locale }: { locale: Locale }) {
           type="button"
           onClick={() => setCollapsible((c) => !c)}
           className={[
-            "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border px-2.5 py-1 text-xs transition-colors",
+            "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border px-2.5 py-1 text-[13px] transition-colors",
             collapsible
               ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
               : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -633,7 +632,7 @@ export function Example() {
       </div>
     ),
     renderThumbnail: (locale) => (
-      <div className="w-44 scale-90">
+      <div className="w-48">
         <ToneAlert locale={locale} tone="info" title="Synced">
           Tokens active.
         </ToneAlert>
@@ -675,7 +674,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <BannerDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex w-44 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-warning)]/35 bg-[var(--tone-warning-soft)] px-2.5 py-1.5 text-[10px] text-[var(--tone-warning-ink)]">
+      <div className="flex w-48 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-warning)]/35 bg-[var(--tone-warning-soft)] px-3 py-2 text-[13px] text-[var(--tone-warning-ink)]">
         <span className="font-medium">Quota at 85%</span>
         <span>×</span>
       </div>
@@ -716,7 +715,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <ToasterDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex w-44 items-center justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[10px]">
+      <div className="flex w-48 items-center justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[13px]">
         <span className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-[var(--tone-success)]" />
           <span className="font-medium text-[var(--tone-ink)]">Settings saved</span>
@@ -838,12 +837,12 @@ export function Example() {
     ],
     renderDemo: (locale) => <SpinnerDemo locale={locale} />,
     renderThumbnail: (locale) => (
-      <div className="flex w-44 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
+      <div className="flex w-48 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
         <div className="flex items-center gap-2">
           <ToneSpinner locale={locale} size="sm" />
-          <span className="text-[11px] font-medium text-[var(--tone-ink)]">Syncing…</span>
+          <span className="text-[13px] font-medium text-[var(--tone-ink)]">Syncing…</span>
         </div>
-        <span className="font-mono text-[10px] text-[var(--tone-ink-faint)]">87</span>
+        <span className="font-mono text-[13px] text-[var(--tone-ink-faint)]">87</span>
       </div>
     ),
   },
@@ -931,12 +930,12 @@ export function Example() {
     ],
     renderDemo: (locale) => <EmptyStateDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex w-44 flex-col items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5 text-center">
-        <span className="flex h-6 w-6 items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]">
-          <Inbox className="h-3.5 w-3.5" />
+      <div className="flex w-48 flex-col items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-3 text-center">
+        <span className="flex h-7 w-7 items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]">
+          <Inbox className="h-4 w-4" />
         </span>
-        <span className="text-[10px] font-medium text-[var(--tone-ink)]">No matching records</span>
-        <span className="rounded border border-[var(--tone-border)] px-2 py-0.5 text-[10px] text-[var(--tone-ink-secondary)]">
+        <span className="text-[13px] font-medium text-[var(--tone-ink)]">No records</span>
+        <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] px-2.5 py-0.5 text-[13px] text-[var(--tone-ink-secondary)]">
           Reset
         </span>
       </div>
@@ -977,12 +976,12 @@ export function Example() {
     ],
     renderDemo: (locale) => <StatusViewDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex w-44 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
+      <div className="flex w-52 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 py-2.5">
         <div className="text-left">
-          <div className="font-mono text-sm font-semibold text-[var(--tone-ink)]">404</div>
-          <div className="font-mono text-[10px] text-[var(--tone-ink-faint)]">req_94f2a8c</div>
+          <div className="font-mono text-[15px] font-semibold text-[var(--tone-ink)]">404</div>
+          <div className="font-mono text-[13px] text-[var(--tone-ink-faint)]">req_94f2a8c</div>
         </div>
-        <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-1 text-[10px] font-medium text-[var(--tone-ink)]">
+        <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 text-[13px] font-medium text-[var(--tone-ink)]">
           Retry
         </span>
       </div>
@@ -1052,12 +1051,9 @@ export function Example() {
     ],
     renderDemo: (locale) => <ProgressRingDemo locale={locale} />,
     renderThumbnail: (locale) => (
-      <div className="flex items-center gap-3 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 py-2">
+      <div className="flex items-center gap-3 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-2.5">
         <ToneProgressRing locale={locale} value={78} size="md" tone="auto" showValue />
-        <div className="text-left">
-          <div className="text-[10px] font-semibold text-[var(--tone-ink)]">Health</div>
-          <div className="font-mono text-[10px] text-[var(--tone-ink-faint)]">auto tone</div>
-        </div>
+        <div className="text-left text-[13px] font-semibold text-[var(--tone-ink)]">Health</div>
       </div>
     ),
   },
@@ -1120,11 +1116,9 @@ export function Example() {
     ],
     renderDemo: (locale) => <CalloutDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 rounded-[var(--tone-radius-md)] border border-l-2 border-[var(--tone-info-border)] border-l-[var(--tone-info)] bg-[var(--tone-info-soft)] px-2.5 py-2 text-left">
-        <div className="text-[10px] font-semibold text-[var(--tone-info-ink)]">Note</div>
-        <div className="mt-0.5 text-[10px] text-[var(--tone-ink-secondary)]">
-          Liquid Glass tokens active.
-        </div>
+      <div className="w-52 rounded-[var(--tone-radius-md)] border border-l-2 border-[var(--tone-info-border)] border-l-[var(--tone-info)] bg-[var(--tone-info-soft)] px-3 py-2.5 text-left">
+        <div className="text-[13px] font-semibold text-[var(--tone-info-ink)]">Note</div>
+        <div className="mt-0.5 text-[13px] text-[var(--tone-ink-secondary)]">Tokens active.</div>
       </div>
     ),
   },

@@ -48,10 +48,13 @@ function RouteLoadingFallback() {
       role="status"
       aria-label="Loading"
       style={{ fontFamily: "var(--tone-font-mono)" }}
-      className="tone-vt-main flex min-h-[45vh] w-full items-center justify-center text-xs text-[var(--tone-ink-muted)]"
+      className="tone-vt-main flex min-h-[45vh] w-full items-center justify-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]"
     >
       <span className="inline-flex items-center gap-2">
-        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--tone-accent)]" />
+        <span
+          aria-hidden="true"
+          className="tone-spinner size-3 rounded-full border-[1.5px] border-[var(--tone-border-strong)] border-t-[var(--tone-accent)]"
+        />
         <span>Tone UI</span>
       </span>
     </div>
@@ -67,28 +70,28 @@ function NotFoundPage() {
       <main
         className={`${column} tone-vt-main flex flex-1 flex-col items-center justify-center px-6 py-24 text-center sm:px-10`}
       >
-        <p className="font-mono text-[length:var(--text-caption)] tracking-[0.08em] text-[var(--site-faint)]">
+        <p className="font-mono text-[length:var(--tone-text-sm)] tracking-[0.08em] text-[var(--tone-ink-faint)]">
           {copy.notFound.eyebrow}
         </p>
-        <h1 className="site-display mt-3 text-[36px] leading-[1.08] tracking-[-0.01em] text-[var(--site-fg)] sm:text-[44px]">
+        <h1 className="tone-display-heading mt-3 text-[36px] leading-[1.08] tracking-[-0.01em] text-[var(--tone-ink)] sm:text-[44px]">
           {copy.notFound.title}
         </h1>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5">
           <Link
             to={getLocalizedHomeRoute(locale)}
-            className="inline-flex h-9 press items-center rounded-[var(--tone-radius-md)] bg-[var(--site-fg)] px-5 text-[length:var(--text-ui)] font-medium text-[var(--site-bg)] hover:opacity-90"
+            className="tone-focus tone-pressable inline-flex h-9 items-center rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)]"
           >
             {copy.notFound.cta}
           </Link>
           <Link
             to={getLocalizedComponentsRoute(locale)}
-            className="inline-flex h-9 press items-center rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--site-surface)] px-5 text-[length:var(--text-ui)] font-medium text-[var(--site-fg)] hover:bg-[var(--site-muted)]"
+            className="tone-focus tone-pressable inline-flex h-9 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
           >
             {copy.notFound.ctaThemes}
           </Link>
           <Link
             to={getLocalizedSystemRoute(locale)}
-            className="inline-flex h-9 press items-center rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--site-surface)] px-5 text-[length:var(--text-ui)] font-medium text-[var(--site-fg)] hover:bg-[var(--site-muted)]"
+            className="tone-focus tone-pressable inline-flex h-9 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
           >
             {isZh ? "设计系统" : "Design System"}
           </Link>

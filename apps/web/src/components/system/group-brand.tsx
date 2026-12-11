@@ -1,16 +1,16 @@
 import {
-  TONE_ICON_STROKE,
-  ToneBadge,
-  ToneButton,
   ToneEmptyIllustration,
   ToneEmptyState,
-  ToneGlass,
-  ToneMark,
-  ToneSegmentedControl,
-  ToneSwitch,
-  formatToneNumber,
   type ToneEmptyIllustrationVariant,
-} from "@registry/systems/brands/tone/primitives";
+} from "@registry/systems/brands/tone/modules/empty-state";
+import { formatToneNumber } from "@registry/systems/brands/tone/modules/format";
+import { ToneGlass } from "@registry/systems/brands/tone/modules/glass";
+import { TONE_ICON_STROKE } from "@registry/systems/brands/tone/modules/icons";
+import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
+import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
+import { ToneMark } from "@registry/systems/brands/tone/modules/ui/mark";
+import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
+import { ToneSwitch } from "@registry/systems/brands/tone/modules/ui/switch";
 import { TONE_BRAND_HOUSE, type Locale } from "@tonenote/core";
 import { ArrowUpRight, Check, Copy, Download, Play, Plus, Sparkles, X } from "lucide-react";
 import * as React from "react";
@@ -69,17 +69,17 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
         data-system-toc={isZh ? "把画面还给内容" : "Let content lead"}
         className="scroll-mt-24 space-y-5"
       >
-        <h2 className="site-display text-[22px] leading-[1.2] tracking-[-0.022em] text-[var(--tone-ink)] sm:text-[26px]">
+        <h2 className="tone-display-heading text-[22px] leading-[1.2] tracking-[-0.022em] text-[var(--tone-ink)] sm:text-[26px]">
           {isZh ? "把画面还给内容" : "Let content lead"}
         </h2>
 
         <div className="overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)]/75 p-6 sm:p-10">
           <div className="mx-auto max-w-[560px] rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-7 shadow-[var(--tone-shadow-xs)] sm:p-9">
             <div className="flex items-center justify-between gap-4">
-              <span className="text-[12px] text-[var(--tone-ink-faint)]">
+              <span className="text-[13px] text-[var(--tone-ink-faint)]">
                 {isZh ? "设计周记 · 04" : "Journal · 04"}
               </span>
-              <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--tone-accent)]">
+              <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--tone-accent)]">
                 <span
                   aria-hidden="true"
                   className="size-1.5 rounded-full bg-[var(--tone-accent)]"
@@ -92,7 +92,7 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
               <div className="text-[20px] font-semibold tracking-[-0.02em] text-[var(--tone-ink)]">
                 {isZh ? "安静的界面更容易被记住" : "Quiet interfaces last longer"}
               </div>
-              <p className="text-[14px] leading-[1.75] text-[var(--tone-ink-secondary)]">
+              <p className="text-[15px] leading-[1.75] text-[var(--tone-ink-secondary)]">
                 {isZh
                   ? "大面积留白让视线自然停在文字上，只有一处颜色轻轻亮起。"
                   : "Generous neutral space lets the eye rest on the words, with a single point of color."}
@@ -100,7 +100,7 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
             </div>
 
             <div className="mt-7 flex items-center justify-between gap-3 pt-1">
-              <span className="text-[12px] text-[var(--tone-ink-faint)]">
+              <span className="text-[13px] text-[var(--tone-ink-faint)]">
                 {isZh ? "3 分钟阅读" : "3 min read"}
               </span>
               <ToneButton variant="primary" size="xs">
@@ -117,7 +117,7 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
         data-system-toc={isZh ? "留白代替边框" : "Space over borders"}
         className="scroll-mt-24 space-y-5"
       >
-        <h2 className="site-display text-[22px] leading-[1.2] tracking-[-0.022em] text-[var(--tone-ink)] sm:text-[26px]">
+        <h2 className="tone-display-heading text-[22px] leading-[1.2] tracking-[-0.022em] text-[var(--tone-ink)] sm:text-[26px]">
           {isZh ? "留白代替边框" : "Space over borders"}
         </h2>
 
@@ -132,7 +132,7 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
                 <div
                   key={item.label}
                   className={[
-                    "rounded-[var(--tone-radius-md)] px-3 py-2 text-[13.5px]",
+                    "rounded-[var(--tone-radius-md)] px-3 py-2 text-[14px]",
                     item.active
                       ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                       : "text-[var(--tone-ink-muted)]",
@@ -175,7 +175,7 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
                         {row.title}
                       </span>
                     </div>
-                    <span className="shrink-0 text-[12px] text-[var(--tone-ink-faint)]">
+                    <span className="shrink-0 text-[13px] text-[var(--tone-ink-faint)]">
                       {row.time}
                     </span>
                   </div>
@@ -192,7 +192,7 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
         data-system-toc={isZh ? "展示与工作分开" : "Showcase, and work"}
         className="scroll-mt-24 space-y-5"
       >
-        <h2 className="site-display text-[22px] leading-[1.2] tracking-[-0.022em] text-[var(--tone-ink)] sm:text-[26px]">
+        <h2 className="tone-display-heading text-[22px] leading-[1.2] tracking-[-0.022em] text-[var(--tone-ink)] sm:text-[26px]">
           {isZh ? "展示与工作分开" : "Showcase, and work"}
         </h2>
 
@@ -203,7 +203,7 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
               <div aria-hidden="true" className="tone-optical-grid absolute inset-0 opacity-60" />
               <div
                 style={{ fontSize: "var(--tone-text-display-sm)" }}
-                className="site-display relative z-10 pt-2 leading-[1.14] text-balance text-[var(--tone-ink)]"
+                className="tone-display-heading relative z-10 pt-2 leading-[1.14] text-balance text-[var(--tone-ink)]"
               >
                 {isZh ? "简约不简单，克制不放肆" : "Simple, calm, and deliberate."}
               </div>
@@ -216,7 +216,7 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
               >
                 <div className="flex min-w-0 items-center gap-2.5">
                   <ToneMark className="h-7 w-7" variant="surface" />
-                  <span className="truncate text-[13.5px] font-semibold text-[var(--tone-ink)]">
+                  <span className="truncate text-[14px] font-semibold text-[var(--tone-ink)]">
                     {TONE_BRAND_HOUSE.systemName}
                   </span>
                 </div>
@@ -226,7 +226,7 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
                 </ToneButton>
               </ToneGlass>
             </div>
-            <div className="px-1 text-[13px] font-medium text-[var(--tone-ink-muted)]">
+            <div className="px-1 text-[14px] font-medium text-[var(--tone-ink-muted)]">
               {isZh ? "官网与展示" : "Showcase"}
             </div>
           </div>
@@ -265,7 +265,7 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
                   ].map((row) => (
                     <div
                       key={row.title}
-                      className="flex items-center justify-between gap-3 text-[13px]"
+                      className="flex items-center justify-between gap-3 text-[14px]"
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
                         <span
@@ -281,7 +281,7 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
                           {row.title}
                         </span>
                       </div>
-                      <span className="shrink-0 text-[12px] text-[var(--tone-ink-faint)]">
+                      <span className="shrink-0 text-[13px] text-[var(--tone-ink-faint)]">
                         {row.meta}
                       </span>
                     </div>
@@ -289,7 +289,7 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
                 </div>
               </div>
             </div>
-            <div className="px-1 text-[13px] font-medium text-[var(--tone-ink-muted)]">
+            <div className="px-1 text-[14px] font-medium text-[var(--tone-ink-muted)]">
               {isZh ? "日常工作台" : "Workspace"}
             </div>
           </div>
@@ -431,10 +431,10 @@ function IdentityTopic({ locale }: { locale: Locale }) {
     <div className="min-w-0 space-y-5">
       <SystemControlBar>
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-[var(--tone-ink-secondary)]">
+          <span className="text-[13.5px] font-medium text-[var(--tone-ink-secondary)]">
             {isZh ? "背景" : "Ground"}
           </span>
-          <div className="no-scrollbar max-w-full overflow-x-auto">
+          <div className="tone-no-scrollbar max-w-full overflow-x-auto">
             <ToneSegmentedControl
               ariaLabel={isZh ? "切换背景对比" : "Switch contrast ground"}
               size="sm"
@@ -464,7 +464,7 @@ function IdentityTopic({ locale }: { locale: Locale }) {
           <button
             type="button"
             onClick={() => copy("brand-house", "TONE_BRAND_HOUSE")}
-            className="tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-1 font-mono text-[11px] text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
+            className="tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 font-mono text-[13px] text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
           >
             {copiedKey === "brand-house" ? (
               <Check size={12} strokeWidth={2} absoluteStrokeWidth />
@@ -483,7 +483,7 @@ function IdentityTopic({ locale }: { locale: Locale }) {
               color: surface.fg,
               borderColor: surface.border,
             }}
-            className="rounded-[var(--tone-radius-xl)] border p-4 transition-colors duration-150 sm:p-5"
+            className="rounded-[var(--tone-radius-xl)] border p-4 transition-colors duration-[var(--tone-dur-control)] sm:p-5"
           >
             <div
               style={{ borderColor: surface.border }}
@@ -497,7 +497,7 @@ function IdentityTopic({ locale }: { locale: Locale }) {
                   ].join(" ")}
                 >
                   {showGuides ? (
-                    <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded bg-[var(--tone-accent)] px-1 font-mono text-[9px] text-[var(--tone-ink-on-accent)]">
+                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded bg-[var(--tone-accent)] px-1.5 font-mono text-[13px] leading-tight text-[var(--tone-ink-on-accent)]">
                       0.25×
                     </span>
                   ) : null}
@@ -512,7 +512,7 @@ function IdentityTopic({ locale }: { locale: Locale }) {
                 <span
                   aria-hidden="true"
                   className={[
-                    "inline-flex h-6 items-center justify-center font-mono text-[9px]",
+                    "inline-flex h-6 items-center justify-center font-mono text-[13px]",
                     showGuides
                       ? "w-3 bg-[var(--tone-accent-soft)] text-[var(--tone-accent)]"
                       : "w-[10.5px] bg-transparent text-transparent",
@@ -529,7 +529,7 @@ function IdentityTopic({ locale }: { locale: Locale }) {
 
               <div
                 style={{ color: surface.muted }}
-                className="flex items-center gap-4 text-xs font-medium"
+                className="flex items-center gap-4 text-[13.5px] font-medium"
               >
                 <span>{isZh ? "组件" : "Components"}</span>
                 <span style={{ color: surface.fg }}>{isZh ? "系统" : "System"}</span>
@@ -583,15 +583,17 @@ function IdentityTopic({ locale }: { locale: Locale }) {
                       ].join(" ")}
                     >
                       {showGuides ? (
-                        <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded bg-[var(--tone-accent)] px-1 font-mono text-[8.5px] leading-tight text-[var(--tone-ink-on-accent)]">
+                        <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded bg-[var(--tone-accent)] px-1.5 font-mono text-[13px] leading-tight text-[var(--tone-ink-on-accent)]">
                           0.25×
                         </span>
                       ) : null}
                       <img src={v.file} alt={v.labelEn} className="h-10 w-10 sm:h-12 sm:w-12" />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-xs font-medium">{isZh ? v.labelZh : v.labelEn}</div>
-                      <div className="truncate font-mono text-[10px] opacity-65">{v.file}</div>
+                      <div className="text-[13.5px] font-medium">
+                        {isZh ? v.labelZh : v.labelEn}
+                      </div>
+                      <div className="truncate font-mono text-[13px] opacity-70">{v.file}</div>
                     </div>
                   </div>
                 ))}
@@ -614,10 +616,10 @@ function IdentityTopic({ locale }: { locale: Locale }) {
                         <ToneMark className="h-full w-full" variant={item.variant} />
                       </div>
                       <div className="text-center">
-                        <div className="tone-tabular font-mono text-[11px] font-semibold text-[var(--tone-ink)]">
+                        <div className="tone-tabular font-mono text-[13.5px] font-semibold text-[var(--tone-ink)]">
                           {item.px}px
                         </div>
-                        <div className="text-[10px] text-[var(--tone-ink-muted)]">
+                        <div className="text-[13px] text-[var(--tone-ink-muted)]">
                           {isZh ? item.tagZh : item.tagEn}
                         </div>
                       </div>
@@ -630,7 +632,7 @@ function IdentityTopic({ locale }: { locale: Locale }) {
             {/* Real Downloadable Brand Kit */}
             <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] lg:col-span-5">
               <div>
-                <span className="text-xs font-medium text-[var(--tone-ink-secondary)]">
+                <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
                   {isZh ? "下载标志文件" : "Download logo files"}
                 </span>
               </div>
@@ -650,10 +652,10 @@ function IdentityTopic({ locale }: { locale: Locale }) {
                         <img src={asset.file} alt="" className="size-5 object-contain" />
                       </span>
                       <span className="min-w-0">
-                        <span className="block truncate text-xs font-medium text-[var(--tone-ink)]">
+                        <span className="block truncate text-[13.5px] font-medium text-[var(--tone-ink)]">
                           {isZh ? asset.labelZh : asset.labelEn}
                         </span>
-                        <span className="block truncate font-mono text-[10px] text-[var(--tone-ink-faint)]">
+                        <span className="block truncate font-mono text-[13px] text-[var(--tone-ink-faint)]">
                           {asset.file} · {asset.format}
                         </span>
                       </span>
@@ -733,7 +735,7 @@ function GraphicsTopic({ locale }: { locale: Locale }) {
   return (
     <div className="min-w-0 space-y-5">
       <SystemControlBar>
-        <div className="no-scrollbar max-w-full overflow-x-auto">
+        <div className="tone-no-scrollbar max-w-full overflow-x-auto">
           <ToneSegmentedControl
             ariaLabel={isZh ? "选择背景网格" : "Select backdrop grid"}
             size="sm"
@@ -794,7 +796,7 @@ function GraphicsTopic({ locale }: { locale: Locale }) {
                   : "none",
                 filter: dimImage ? "brightness(0.94)" : "none",
               }}
-              className="relative z-10 overflow-hidden rounded-[var(--tone-radius-lg)] bg-[#ffffff] text-[#1a1a17] transition-[box-shadow,filter] duration-200"
+              className="relative z-10 overflow-hidden rounded-[var(--tone-radius-lg)] bg-[#ffffff] text-[#1a1a17] transition-[box-shadow,filter] duration-[var(--tone-dur-surface)]"
             >
               {/* Mock Window Header */}
               <div className="flex items-center justify-between border-b border-[#e3e3e0] bg-[#f9f9f8] px-3.5 py-2">
@@ -803,7 +805,7 @@ function GraphicsTopic({ locale }: { locale: Locale }) {
                   <span className="size-2 rounded-full bg-[#d8d8d3]" />
                   <span className="size-2 rounded-full bg-[#d8d8d3]" />
                 </div>
-                <span className="font-mono text-[10px] text-[#7c7b75]">tonenote.app/workspace</span>
+                <span className="font-mono text-[13px] text-[#7c7b75]">tonenote.app/workspace</span>
                 <span className="size-2 rounded-full bg-[#bc5215]" />
               </div>
 
@@ -822,20 +824,22 @@ function GraphicsTopic({ locale }: { locale: Locale }) {
                   </div>
                   <div className="grid grid-cols-3 gap-2">
                     <div className="rounded-[6px] border border-[#e3e3e0] p-2">
-                      <div className="text-[9px] text-[#7c7b75]">{isZh ? "文档" : "Docs"}</div>
-                      <div className="tone-tabular font-mono text-xs font-semibold text-[#1a1a17]">
+                      <div className="text-[13px] text-[#7c7b75]">{isZh ? "文档" : "Docs"}</div>
+                      <div className="tone-tabular font-mono text-[14px] font-semibold text-[#1a1a17]">
                         12
                       </div>
                     </div>
                     <div className="rounded-[6px] border border-[#e3e3e0] p-2">
-                      <div className="text-[9px] text-[#7c7b75]">{isZh ? "已完成" : "Done"}</div>
-                      <div className="tone-tabular font-mono text-xs font-semibold text-[#24837b]">
+                      <div className="text-[13px] text-[#7c7b75]">{isZh ? "已完成" : "Done"}</div>
+                      <div className="tone-tabular font-mono text-[14px] font-semibold text-[#24837b]">
                         86%
                       </div>
                     </div>
                     <div className="rounded-[6px] border border-[#e3e3e0] p-2">
-                      <div className="text-[9px] text-[#7c7b75]">{isZh ? "本周" : "This week"}</div>
-                      <div className="tone-tabular font-mono text-xs font-semibold text-[#1a1a17]">
+                      <div className="text-[13px] text-[#7c7b75]">
+                        {isZh ? "本周" : "This week"}
+                      </div>
+                      <div className="tone-tabular font-mono text-[14px] font-semibold text-[#1a1a17]">
                         +3
                       </div>
                     </div>
@@ -883,7 +887,7 @@ function GraphicsTopic({ locale }: { locale: Locale }) {
                     type="button"
                     onClick={() => setEmptyVariant(option.value)}
                     className={[
-                      "tone-focus flex cursor-pointer flex-col items-center gap-1 rounded-[var(--tone-radius-md)] border px-1.5 py-1.5 text-[10px] font-medium transition-colors",
+                      "tone-focus flex cursor-pointer flex-col items-center gap-1 rounded-[var(--tone-radius-md)] border px-2 py-2 text-[13px] font-medium transition-colors",
                       active
                         ? "border-[var(--tone-accent)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]"
                         : "border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -924,7 +928,6 @@ interface RedlineCardProps {
 }
 
 function RedlinePairCard({
-  index,
   titleZh,
   titleEn,
   doLabel = "DO",
@@ -938,29 +941,24 @@ function RedlinePairCard({
   return (
     <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="tone-tabular shrink-0 font-mono text-[10.5px] text-[var(--tone-ink-faint)]">
-            {String(index).padStart(2, "0")}
-          </span>
-          <span className="truncate text-xs font-semibold text-[var(--tone-ink)]">
-            {isZh ? titleZh : titleEn}
-          </span>
-        </div>
+        <span className="min-w-0 truncate text-[14.5px] font-semibold text-[var(--tone-ink)]">
+          {isZh ? titleZh : titleEn}
+        </span>
         {action}
       </div>
 
       <div className="grid min-w-0 grid-cols-2 gap-2.5">
-        <div className="flex min-w-0 flex-col justify-between gap-2 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-2.5">
-          <div className="flex items-center gap-1 font-mono text-[10px] font-semibold text-[var(--tone-success-ink)]">
-            <Check size={11} strokeWidth={2.2} absoluteStrokeWidth />
+        <div className="flex min-w-0 flex-col justify-between gap-2 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-3">
+          <div className="flex items-center gap-1 font-mono text-[13px] font-semibold text-[var(--tone-success-ink)]">
+            <Check size={13} strokeWidth={2.2} absoluteStrokeWidth />
             <span className="truncate">{doLabel}</span>
           </div>
           <div className="min-w-0">{doNode}</div>
         </div>
 
-        <div className="flex min-w-0 flex-col justify-between gap-2 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-2.5">
-          <div className="flex items-center gap-1 font-mono text-[10px] font-semibold text-[var(--tone-danger-ink)]">
-            <X size={11} strokeWidth={2.2} absoluteStrokeWidth />
+        <div className="flex min-w-0 flex-col justify-between gap-2 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-3">
+          <div className="flex items-center gap-1 font-mono text-[13px] font-semibold text-[var(--tone-danger-ink)]">
+            <X size={13} strokeWidth={2.2} absoluteStrokeWidth />
             <span className="truncate">{dontLabel}</span>
           </div>
           <div className="min-w-0">{dontNode}</div>
@@ -1002,25 +1000,27 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
           <ToneButton variant="primary" size="xs">
             {isZh ? "发布" : "Ship"}
           </ToneButton>
-          <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[var(--tone-ink-muted)]">
+          <span className="inline-flex items-center gap-1 font-mono text-[13px] text-[var(--tone-ink-muted)]">
             <span className="size-2 rounded-full bg-[var(--tone-accent)]" />
             1%
           </span>
         </div>
       ),
       dontNode: (
+        /* tone-compliance-ignore:start */
         <div className="flex flex-wrap items-center gap-1">
           <span
             style={{
               background: "linear-gradient(90deg, #ec4899, #8b5cf6, #06b6d4)",
             }}
-            className="inline-flex h-6 items-center rounded-full px-2 text-[10px] font-semibold text-white"
+            className="inline-flex h-7 items-center rounded-full px-2.5 text-[13px] font-semibold text-white"
           >
             {isZh ? "炫彩霓虹" : "Neon CTA"}
           </span>
           <span className="size-2.5 rounded-full bg-[#22c55e]" />
           <span className="size-2.5 rounded-full bg-[#eab308]" />
         </div>
+        /* tone-compliance-ignore:end */
       ),
     },
 
@@ -1053,7 +1053,7 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
       titleEn: "Frosted glass only on floating layers",
       locale,
       doNode: (
-        <div className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2 text-[11px] font-medium text-[var(--tone-ink)]">
+        <div className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2 text-[13.5px] font-medium text-[var(--tone-ink)]">
           {isZh ? "纯实色布局面板" : "Opaque layout card"}
         </div>
       ),
@@ -1062,7 +1062,7 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
           tier="floating"
           rounded="md"
           frost={42}
-          className="px-2.5 py-2 text-[11px] text-[var(--tone-ink-muted)]"
+          className="px-2.5 py-2 text-[13.5px] text-[var(--tone-ink-muted)]"
         >
           {isZh ? "常规表单滥用毛玻璃" : "Blur abused on body"}
         </ToneGlass>
@@ -1080,23 +1080,25 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
       locale,
       doNode: (
         <div className="space-y-0.5">
-          <div className="text-xs font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
+          <div className="text-[14px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
             {isZh ? "系统设置" : "Preferences"}
           </div>
-          <div className="text-[11px] font-normal text-[var(--tone-ink-muted)]">
+          <div className="text-[13px] font-normal text-[var(--tone-ink-muted)]">
             {isZh ? "清晰轻盈可读" : "Crisp optical weight"}
           </div>
         </div>
       ),
       dontNode: (
+        /* tone-compliance-ignore:start */
         <div style={{ fontFamily: "Georgia, 'Songti SC', serif" }} className="space-y-0.5">
-          <div className="text-xs font-black text-[var(--tone-ink)]">
+          <div className="text-[14px] font-black text-[var(--tone-ink)]">
             {isZh ? "系统设置" : "Preferences"}
           </div>
-          <div className="text-[11px] font-bold text-[var(--tone-ink-muted)]">
+          <div className="text-[13px] font-bold text-[var(--tone-ink-muted)]">
             {isZh ? "粗黑衬线臃肿" : "Heavy serif mix"}
           </div>
         </div>
+        /* tone-compliance-ignore:end */
       ),
     },
 
@@ -1110,7 +1112,7 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
       dontLabel: isZh ? "比例" : "Proportional",
       locale,
       doNode: (
-        <div className="tone-tabular text-right font-mono text-[11px] text-[var(--tone-ink)]">
+        <div className="tone-tabular text-right font-mono text-[13.5px] text-[var(--tone-ink)]">
           <div>{formatToneNumber(-1180.5, { locale, currency: "USD" })}</div>
           <div>{formatToneNumber(8880.0, { locale, currency: "USD" })}</div>
         </div>
@@ -1118,7 +1120,7 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
       dontNode: (
         <div
           style={{ fontVariantNumeric: "proportional-nums" }}
-          className="text-left text-[11px] text-[var(--tone-ink-muted)]"
+          className="text-left text-[13.5px] text-[var(--tone-ink-muted)]"
         >
           <div>-$1180.5</div>
           <div>$8880</div>
@@ -1156,7 +1158,7 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
           <button
             type="button"
             onClick={triggerLoading}
-            className="inline-flex h-[28px] cursor-pointer items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-2.5 text-[11px] font-medium text-[var(--tone-ink-on-primary)]"
+            className="inline-flex h-[30px] cursor-pointer items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-2.5 text-[13px] font-medium text-[var(--tone-ink-on-primary)]"
           >
             {loadingDemo ? "..." : isZh ? "保存变更" : "Save"}
           </button>
@@ -1174,7 +1176,7 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
       locale,
       doNode: (
         <div className="space-y-1.5">
-          <div className="text-xs font-semibold text-[var(--tone-ink)]">
+          <div className="text-[14px] font-semibold text-[var(--tone-ink)]">
             {isZh ? "访问密钥" : "API Keys"}
           </div>
           <ToneBadge tone="danger" variant="soft">
@@ -1184,10 +1186,10 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
       ),
       dontNode: (
         <div className="space-y-1">
-          <div className="text-xs font-semibold text-[var(--tone-ink)]">
+          <div className="text-[14px] font-semibold text-[var(--tone-ink)]">
             {isZh ? "访问密钥" : "API Keys"}
           </div>
-          <div className="truncate text-[10px] text-[var(--tone-ink-faint)] line-through">
+          <div className="truncate text-[13px] text-[var(--tone-ink-faint)] line-through">
             {isZh ? "在这里管理您的强大密钥" : "Manage your keys here"}
           </div>
           <ToneBadge tone="neutral" variant="outline">
@@ -1208,18 +1210,20 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
         <button
           type="button"
           style={{ boxShadow: "var(--tone-shadow-focus)" }}
-          className="inline-flex h-7 cursor-pointer items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2.5 text-[11px] font-medium text-[var(--tone-ink)]"
+          className="inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2.5 text-[13px] font-medium text-[var(--tone-ink)]"
         >
           {isZh ? "键盘焦点清晰" : "Clear focus ring"}
         </button>
       ),
       dontNode: (
+        /* tone-compliance-ignore:start */
         <button
           type="button"
-          className="inline-flex h-7 cursor-pointer items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[11px] text-[var(--tone-ink-muted)] outline-none"
+          className="inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[13px] text-[var(--tone-ink-muted)] outline-none"
         >
           {isZh ? "outline: none 失明" : "outline: none"}
         </button>
+        /* tone-compliance-ignore:end */
       ),
     },
 
@@ -1281,7 +1285,7 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
             style={{
               boxShadow: "inset 0 1px 0 0 rgba(255,255,255,0.08)",
             }}
-            className="rounded-[6px] border border-[#2e2d2a] bg-[#151514] px-2 py-1.5 text-[10.5px] text-[#f0f0ec]"
+            className="rounded-[6px] border border-[#2e2d2a] bg-[#151514] px-2.5 py-2 text-[13px] text-[#f0f0ec]"
           >
             {isZh ? "暖黑层级清晰" : "Warm sand dark"}
           </div>
@@ -1289,7 +1293,7 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
       ),
       dontNode: (
         <div className="rounded-[var(--tone-radius-sm)] bg-[#000000] p-2">
-          <div className="rounded-[6px] border border-[#ffffff] bg-[#000000] px-2 py-1.5 text-[10.5px] text-[#ffffff]">
+          <div className="rounded-[6px] border border-[#ffffff] bg-[#000000] px-2.5 py-2 text-[13px] text-[#ffffff]">
             {isZh ? "死黑配刺眼白框" : "Pure black harsh rim"}
           </div>
         </div>
@@ -1326,7 +1330,7 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
   return (
     <div className="min-w-0 space-y-5">
       <SystemControlBar>
-        <div className="no-scrollbar max-w-full overflow-x-auto">
+        <div className="tone-no-scrollbar max-w-full overflow-x-auto">
           <ToneSegmentedControl
             ariaLabel={isZh ? "筛选分类" : "Filter by category"}
             size="sm"

@@ -452,4 +452,134 @@ describe("@tonenote/core system pack engine", () => {
     });
     expect(focusSafe.passed).toBe(true);
   });
+
+  it("enforces TONE-009 hard 12px typography floor and bans AI-slop micro uppercase eyebrows", () => {
+    // Positive violations: sub-12px Tailwind arbitrary font sizes (1px–11.9px, including 8px/8.5px/9.5px/10.5px/11.5px)
+    for (const badSize of [
+      "text-[8px]",
+      "text-[8.5px]",
+      "text-[9px]",
+      "text-[9.5px]",
+      "text-[10px]",
+      "text-[10.5px]",
+      "text-[11px]",
+      "text-[11.5px]",
+      "text-[11.9px]",
+      "sm:text-[10px]",
+      "text-[length:10.5px]",
+      "text-[0.6875rem]",
+    ]) {
+      const res = auditBrandComplianceRules({
+        slug: "tone",
+        code: `<span className="${badSize}">Tiny</span>`,
+      });
+      expect(res.passed).toBe(false);
+      expect(res.violations.map((v) => v.ruleId)).toContain("TONE-009");
+    }
+
+    // Positive violations: sub-12px CSS font-size & inline React fontSize
+    for (const badCss of [
+      `.chip { font-size: 8.5px; }`,
+      `.chip { font-size: 9px; }`,
+      `.chip { font-size: 10.5px; }`,
+      `.chip { font-size: 11px; }`,
+      `.chip { font-size: 11.9px; }`,
+      `.chip { font-size: 0.625rem; }`,
+      `.chip { font-size: var(--tone-text-2xs); }`,
+    ]) {
+      const res = auditBrandComplianceRules({ slug: "tone", css: badCss });
+      expect(res.passed).toBe(false);
+      expect(res.violations.map((v) => v.ruleId)).toContain("TONE-009");
+    }
+
+    const inlineSub12 = auditBrandComplianceRules({
+      slug: "tone",
+      code: `<span style={{ fontSize: "10.5px" }}>Tiny</span>`,
+    });
+    expect(inlineSub12.passed).toBe(false);
+    expect(inlineSub12.violations.map((v) => v.ruleId)).toContain("TONE-009");
+
+    // Positive violation: deprecated --tone-text-2xs usage in TSX
+    const deprecated2xs = auditBrandComplianceRules({
+      slug: "tone",
+      code: `<span className="text-[length:var(--tone-text-2xs)]">Micro</span>`,
+    });
+    expect(deprecated2xs.passed).toBe(false);
+    expect(deprecated2xs.violations.map((v) => v.ruleId)).toContain("TONE-009");
+
+    // Positive violations: micro ALL-CAPS tracked eyebrows (any class ordering)
+    for (const badEyebrow of [
+      `<span className="text-xs uppercase tracking-wider">01 · OVERVIEW</span>`,
+      `<span className="uppercase tracking-[0.08em] text-[12px] font-medium">SECTION</span>`,
+      `<span className="text-[length:var(--tone-text-xs)] font-semibold tracking-widest uppercase">LABEL</span>`,
+    ]) {
+      const res = auditBrandComplianceRules({ slug: "tone", code: badEyebrow });
+      expect(res.passed).toBe(false);
+      expect(res.violations.map((v) => v.ruleId)).toContain("TONE-009");
+    }
+
+    // Negative cases: >= 12px sizes, normal-case text-sm/text-caption, compact kbd/badge without uppercase+tracking, comments, and CSS custom property declarations
+    const validSnippets = [
+      `<p className="text-[15px] text-[var(--tone-ink)]">Primary body copy</p>`,
+      `<span className="text-[14px] text-[var(--tone-ink-secondary)]">Secondary copy</span>`,
+      `<span className="text-[13px] text-[var(--tone-ink-muted)]">Compact metadata</span>`,
+      `<kbd className="text-xs font-mono">⌘K</kbd>`,
+      `<span className="text-[12px] font-medium">v12.0</span>`,
+      `<span className="text-[12.5px] tracking-tight">Tag</span>`,
+      `<span className="text-[100px] font-semibold">Hero</span>`,
+      `<span className="text-[length:var(--tone-text-sm)] font-medium">Section</span>`,
+      `/* text-[10px] font-size: 9px var(--tone-text-2xs) text-xs uppercase tracking-wider */`,
+      `// text-[11px] --tone-text-2xs`,
+    ];
+    for (const okCode of validSnippets) {
+      const res = auditBrandComplianceRules({ slug: "tone", code: okCode });
+      expect(res.violations.filter((v) => v.ruleId === "TONE-009")).toHaveLength(0);
+    }
+
+    // Verify URLs (quoted or unquoted CSS url(https://...)) on the same line never mask violations
+    const urlSameLine = auditBrandComplianceRules({
+      slug: "tone",
+      code: `<a href="https://tonenote.chendahuang.com" className="transition-all font-extrabold z-[9999] text-[10px]">Link</a>`,
+    });
+    expect(urlSameLine.passed).toBe(false);
+    expect(urlSameLine.violations.map((v) => v.ruleId)).toEqual(
+      expect.arrayContaining(["TONE-001", "TONE-003", "TONE-005", "TONE-009"])
+    );
+
+    const cssUnquotedUrl = auditBrandComplianceRules({
+      slug: "tone",
+      css: `.hero { background: url(https://tonenote.chendahuang.com/og-image.png); transition: all 200ms; font-size: 10px; }`,
+    });
+    expect(cssUnquotedUrl.passed).toBe(false);
+    expect(cssUnquotedUrl.violations.map((v) => v.ruleId)).toEqual(
+      expect.arrayContaining(["TONE-001", "TONE-009"])
+    );
+
+    // Negative case: CSS custom property declaration (`--tone-text-2xs: ...`) and full `tokens.css` must not false-positive
+    const tokenDecl = auditBrandComplianceRules({
+      slug: "tone",
+      css: `:root { --tone-ui-font-size: 15px; /* @deprecated */ --tone-text-2xs: max(calc(var(--tone-ui-font-size) - 3px), 12px); --tone-text-xs: max(calc(var(--tone-ui-font-size) - 3px), 12px); font-size: 12px; }`,
+    });
+    expect(tokenDecl.violations.filter((v) => v.ruleId === "TONE-009")).toHaveLength(0);
+
+    const fullTokensAudit = auditBrandComplianceRules({
+      slug: "tone",
+      css: tonePack.tokensCss,
+    });
+    expect(fullTokensAudit.violations.filter((v) => v.ruleId === "TONE-009")).toHaveLength(0);
+
+    // Verify tokens.css locks the 12px / 13px / 14px typography floor and removes uppercase from .tone-eyebrow
+    expect(tonePack.tokensCss).toContain(
+      "--tone-text-2xs: max(calc(var(--tone-ui-font-size) - 3px), 12px);"
+    );
+    expect(tonePack.tokensCss).toContain(
+      "--tone-text-xs: max(calc(var(--tone-ui-font-size) - 3px), 12px);"
+    );
+    expect(tonePack.tokensCss).toContain(
+      "--tone-text-sm: max(calc(var(--tone-ui-font-size) - 2px), 13px);"
+    );
+    expect(tonePack.tokensCss).toContain(
+      "--tone-text-caption: max(calc(var(--tone-ui-font-size) - 1px), 14px);"
+    );
+  });
 });

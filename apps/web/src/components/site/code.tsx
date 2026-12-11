@@ -138,11 +138,16 @@ export function SiteCopyButton({
         type="button"
         onClick={handleCopy}
         aria-label={locale === "zh" ? "复制代码" : "Copy code"}
-        className={`inline-flex size-7 press cursor-pointer items-center justify-center rounded-md text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)] ${className}`}
+        className={`tone-touch-target tone-focus tone-pressable inline-flex size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] ${className}`}
       >
         <span aria-hidden="true" className="icon-swap">
-          <Copy className="size-3.5" strokeWidth={1.5} data-shown={!done} />
-          <Check className="size-3.5 text-[var(--kind-new)]" strokeWidth={1.75} data-shown={done} />
+          <Copy className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth data-shown={!done} />
+          <Check
+            className="size-3.5 text-[var(--tone-success-ink)]"
+            strokeWidth={1.5}
+            absoluteStrokeWidth
+            data-shown={done}
+          />
         </span>
       </button>
       <span role="status" className="sr-only">
@@ -152,7 +157,7 @@ export function SiteCopyButton({
   );
 }
 
-/** Syntax-highlighted code block on `--site-code` surface. */
+/** Syntax-highlighted code block on `--tone-bg-subtle` surface. */
 export function SiteCodeBlock({
   code,
   title,
@@ -168,13 +173,13 @@ export function SiteCodeBlock({
 }) {
   return (
     <div
-      className={`overflow-hidden bg-[var(--site-code)] ${
-        bare ? "" : "rounded-xl border border-[var(--site-border)]"
+      className={`overflow-hidden bg-[var(--tone-bg-subtle)] ${
+        bare ? "" : "rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)]"
       } ${className}`}
     >
       {title && (
-        <div className="flex h-10 items-center justify-between border-b border-[var(--site-border)] pr-1.5 pl-4">
-          <span className="font-mono text-[length:var(--text-caption)] text-[var(--site-muted-fg)]">
+        <div className="flex h-10 items-center justify-between border-b border-[var(--tone-border)] pr-1.5 pl-4">
+          <span className="font-mono text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
             {title}
           </span>
           <SiteCopyButton text={code} locale={locale} />
@@ -184,7 +189,7 @@ export function SiteCodeBlock({
         {!title && (
           <SiteCopyButton text={code} locale={locale} className="absolute top-2 right-2 z-10" />
         )}
-        <pre className="max-h-[520px] overflow-auto px-4 py-3.5 font-mono text-[length:var(--text-ui)] leading-[1.7] text-[var(--site-fg)]">
+        <pre className="tone-scrollbar max-h-[520px] overflow-auto px-4 py-3.5 font-mono text-[length:var(--tone-text-caption)] leading-[1.7] text-[var(--tone-ink)]">
           <code>{highlightCode(code, langOf(title))}</code>
         </pre>
       </div>
@@ -193,8 +198,7 @@ export function SiteCodeBlock({
 }
 
 /**
- * Package-manager tabbed install block (`pnpm | npm | bun | yarn`) matching
- * liquidglass.onemorethink.dev's `InstallCommand`.
+ * Package-manager tabbed install block (`pnpm | npm | bun | yarn`).
  */
 export function SiteInstallCommand({
   registryUrl,
@@ -210,9 +214,9 @@ export function SiteInstallCommand({
 
   return (
     <div
-      className={`min-w-0 overflow-hidden rounded-xl border border-[var(--site-border)] bg-[var(--site-code)] ${className}`}
+      className={`min-w-0 overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] ${className}`}
     >
-      <div className="flex h-10 items-center gap-1 border-b border-[var(--site-border)] pr-1.5 pl-2">
+      <div className="flex h-10 items-center gap-1 border-b border-[var(--tone-border)] pr-1.5 pl-2">
         <div
           role="tablist"
           aria-label={locale === "zh" ? "包管理器" : "Package manager"}
@@ -227,10 +231,10 @@ export function SiteInstallCommand({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setPm(item)}
-                className={`h-7 press cursor-pointer rounded-md px-2 font-mono text-[length:var(--text-caption)] ${
+                className={`tone-focus tone-pressable h-7 cursor-pointer rounded-[var(--tone-radius-sm)] px-2 font-mono text-[length:var(--tone-text-sm)] ${
                   active
-                    ? "bg-[var(--site-muted)] text-[var(--site-fg)]"
-                    : "text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
+                    ? "bg-[var(--tone-bg-stage)] text-[var(--tone-ink)]"
+                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
                 }`}
               >
                 {item}
@@ -243,11 +247,11 @@ export function SiteInstallCommand({
       <div className="flex min-w-0 items-baseline gap-3 px-4 py-3">
         <span
           aria-hidden="true"
-          className="font-mono text-[length:var(--text-ui)] text-[var(--site-muted-fg)] select-none"
+          className="font-mono text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)] select-none"
         >
           $
         </span>
-        <code className="min-w-0 flex-1 font-mono text-[length:var(--text-ui)] [overflow-wrap:anywhere] whitespace-pre-wrap text-[var(--site-fg)]">
+        <code className="min-w-0 flex-1 font-mono text-[length:var(--tone-text-caption)] [overflow-wrap:anywhere] whitespace-pre-wrap text-[var(--tone-ink)]">
           {cmd}
         </code>
       </div>

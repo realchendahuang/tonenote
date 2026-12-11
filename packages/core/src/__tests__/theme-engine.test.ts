@@ -45,14 +45,63 @@ describe("Tone UI OKLCH Theme Engine", () => {
     }
     for (const canvas of TONE_CANVAS_PRESETS) {
       const themed = deriveToneOklchTheme({ accent: "cobalt", canvas: canvas.id });
+      const expectedLightPopover = canvas.light.popover ?? canvas.light.surface;
+      const expectedLightInput = canvas.light.input ?? canvas.light.surface;
+      const expectedDarkPopover = canvas.dark.popover ?? canvas.dark.subtle;
+      const expectedDarkInput = canvas.dark.input ?? canvas.dark.surface;
       expect(themed.canvasId).toBe(canvas.id);
       expect(themed.lightVars["--tone-bg"]).toBe(canvas.light.bg);
+      expect(themed.lightVars["--tone-bg-sidebar"]).toBe(canvas.light.subtle);
       expect(themed.lightVars["--tone-ink"]).toBe(canvas.light.ink);
+      expect(themed.lightVars["--tone-bg-popover"]).toBe(expectedLightPopover);
+      expect(themed.lightVars["--tone-bg-input"]).toBe(expectedLightInput);
+      expect(themed.lightVars["--tone-border-control"]).toBe(canvas.light.borderStrong);
+      expect(themed.lightVars["--tone-glass-bar-bg"]).toMatch(/^rgba\(\d+, \d+, \d+, 0\.86\)$/);
       expect(themed.darkVars["--tone-bg"]).toBe(canvas.dark.bg);
+      expect(themed.darkVars["--tone-bg-sidebar"]).toBe(canvas.dark.subtle);
+      expect(themed.darkVars["--tone-bg-elevated"]).toBe(canvas.dark.stage);
       expect(themed.darkVars["--tone-ink"]).toBe(canvas.dark.ink);
+      expect(themed.darkVars["--tone-bg-popover"]).toBe(expectedDarkPopover);
+      expect(themed.darkVars["--tone-bg-input"]).toBe(expectedDarkInput);
+      expect(themed.darkVars["--tone-border-control"]).toBe(canvas.dark.borderStrong);
+      expect(themed.darkVars["--tone-glass-bar-bg"]).toMatch(/^rgba\(\d+, \d+, \d+, 0\.82\)$/);
+      expect(themed.css).toContain("@media screen {");
+      expect(themed.css).toContain(
+        "@media screen and (prefers-contrast: no-preference), screen and (prefers-contrast: less) {"
+      );
+      expect(themed.css).toContain(`--tone-bg-popover: ${expectedLightPopover};`);
+      expect(themed.css).toContain(`--tone-bg-input: ${expectedLightInput};`);
+      expect(themed.css).toContain(`--tone-border-control: ${canvas.light.borderStrong};`);
+      expect(themed.css).toContain(
+        `--tone-glass-bar-bg: ${themed.lightVars["--tone-glass-bar-bg"]};`
+      );
+      expect(themed.css).toContain(`--tone-bg-popover: ${expectedDarkPopover};`);
+      expect(themed.css).toContain(`--tone-bg-input: ${expectedDarkInput};`);
+      expect(themed.css).toContain(`--tone-border-control: ${canvas.dark.borderStrong};`);
+      expect(themed.css).toContain(
+        `--tone-glass-bar-bg: ${themed.darkVars["--tone-glass-bar-bg"]};`
+      );
       expect(themed.apca.lightInkLc).toBeGreaterThanOrEqual(55);
       expect(themed.apca.darkInkLc).toBeGreaterThanOrEqual(55);
     }
+    const sandTheme = deriveToneOklchTheme({ accent: "terracotta", canvas: "sand" });
+    expect(sandTheme.lightVars["--tone-bg-popover"]).toBe("#ffffff");
+    expect(sandTheme.lightVars["--tone-bg-input"]).toBe("#ffffff");
+    expect(sandTheme.lightVars["--tone-bg-sidebar"]).toBe("#f9f9f8");
+    expect(sandTheme.lightVars["--tone-border-control"]).toBe("#d8d8d3");
+    expect(sandTheme.lightVars["--tone-glass-bar-bg"]).toBe("rgba(253, 253, 252, 0.86)");
+    expect(sandTheme.darkVars["--tone-bg-popover"]).toBe("#191918");
+    expect(sandTheme.darkVars["--tone-bg-input"]).toBe("#161615");
+    expect(sandTheme.darkVars["--tone-bg-recessed"]).toBe("#1c1c1a");
+    expect(sandTheme.darkVars["--tone-bg-sidebar"]).toBe("#181817");
+    expect(sandTheme.darkVars["--tone-bg-elevated"]).toBe("#222220");
+    expect(sandTheme.darkVars["--tone-border-control"]).toBe("#3e3d39");
+    expect(sandTheme.darkVars["--tone-glass-bar-bg"]).toBe("rgba(17, 17, 16, 0.82)");
+    const slateTheme = deriveToneOklchTheme({ accent: "cobalt", canvas: "slate" });
+    expect(slateTheme.darkVars["--tone-bg-popover"]).toBe("#141923");
+    expect(slateTheme.darkVars["--tone-bg-input"]).toBe("#111620");
+    expect(slateTheme.darkVars["--tone-border-control"]).toBe("#364359");
+    expect(slateTheme.darkVars["--tone-glass-bar-bg"]).toBe("rgba(13, 17, 23, 0.82)");
     expect(deriveToneOklchTheme({ accent: "apple-red" }).semanticCollision).toBe("danger");
     expect(deriveToneOklchTheme({ accent: "apple-blue" }).lightVars["--tone-danger"]).toBe(
       "#ff3b30"

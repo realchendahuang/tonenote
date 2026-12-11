@@ -163,9 +163,18 @@ const PRIMITIVES_UI_PRIORITY_ORDER: ReadonlyArray<string> = [
   "aspect-ratio",
   "lightbox",
   "mention-input",
+  "rich-text-editor",
   "color-picker",
   "toc",
   "carousel",
+  "wheel-picker",
+  "mobile-nav-stack",
+  "mobile-search-bar",
+  "index-bar",
+  "infinite-scroll",
+  "number-keyboard",
+  "list-cell",
+  "sticky-action-bar",
 ];
 
 const PRIMITIVES_CORE_SUFFIX: ReadonlyArray<BundleModuleEntry> = [];
@@ -2025,6 +2034,11 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
     description:
       "Trigger-aware mention and command input (ToneMentionInput / MentionInput) supporting @, #, and / floating refined glass suggestion menus with full IME composition guards.",
   },
+  "rich-text-editor": {
+    title: "Tone UI Rich Text Editor",
+    description:
+      "Headless rich-text editor (ToneRichTextEditor / RichTextEditor) powered by Tiptap (ProseMirror) with Tone UI semantic tokens, accessible formatting toolbar, and word-count footer.",
+  },
   menubar: {
     title: "Tone UI Menubar",
     description:
@@ -2288,6 +2302,46 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
     description:
       "Hierarchical expandable file/folder tree (ToneTreeView / TreeView) with keyboard navigation and animated disclosure.",
   },
+  "wheel-picker": {
+    title: "Tone UI Wheel Picker",
+    description:
+      "Native-grade iOS scroll-snap wheel picker (ToneWheelPicker, ToneWheelPickerSheet) supporting single or cascading multi-column selection with optical fade and detent haptics.",
+  },
+  "mobile-nav-stack": {
+    title: "Tone UI Mobile Nav Stack",
+    description:
+      "Native mobile push/pop navigation stack (ToneMobileNavStack) with parallax transitions and interactive left-edge swipe-back gesture tracking.",
+  },
+  "mobile-search-bar": {
+    title: "Tone UI Mobile Search Bar",
+    description:
+      "Mobile search bar (ToneMobileSearchBar) with spring Cancel button reveal, 16px iOS zoom-safe input, CJK IME guards, and recent/trending search panel.",
+  },
+  "index-bar": {
+    title: "Tone UI Index Bar",
+    description:
+      "Native A–Z city/contacts indexed list (ToneIndexBar) with sticky section headers, scrubbable right index rail, detent haptics, and floating glass indicator.",
+  },
+  "infinite-scroll": {
+    title: "Tone UI Infinite Scroll",
+    description:
+      "IntersectionObserver infinite-scroll sentinel (ToneInfiniteScroll) with in-flight deduplication, inline error retry, and quiet end-of-feed divider.",
+  },
+  "number-keyboard": {
+    title: "Tone UI Number Keyboard",
+    description:
+      "Custom mobile numeric keypad (ToneNumberKeyboard) for PINs and currency entry with long-press backspace, optional key shuffling, sidebar Confirm CTA, and safe-area insets.",
+  },
+  "list-cell": {
+    title: "Tone UI Inset Grouped List Cell",
+    description:
+      "iOS Inset Grouped settings/profile list primitives (ToneListGroup, ToneListCell) with 48px touch rows, leading icon slot, tabular value, and trailing disclosure.",
+  },
+  "sticky-action-bar": {
+    title: "Tone UI Sticky Action Bar",
+    description:
+      "Mobile bottom sticky commerce/detail action bar (ToneStickyActionBar) pairing 44px touch icon actions or summary with width-locked CTA buttons and full safe-area insets.",
+  },
 };
 
 function normalizeExternalPackageName(specifier: string): string | null {
@@ -2313,11 +2367,24 @@ function normalizeExternalPackageName(specifier: string): string | null {
 function collectExternalPackageDeps(source: string, fileName = "slice.tsx"): string[] {
   const sf = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const deps = new Set<string>();
-  for (const stmt of sf.statements) {
-    if (!ts.isImportDeclaration(stmt) || !ts.isStringLiteral(stmt.moduleSpecifier)) continue;
-    const pkg = normalizeExternalPackageName(stmt.moduleSpecifier.text);
+  const addSpecifier = (spec: string) => {
+    const pkg = normalizeExternalPackageName(spec);
     if (pkg) deps.add(pkg);
-  }
+  };
+  const visit = (node: ts.Node) => {
+    if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
+      addSpecifier(node.moduleSpecifier.text);
+    } else if (
+      ts.isCallExpression(node) &&
+      node.expression.kind === ts.SyntaxKind.ImportKeyword &&
+      node.arguments.length === 1 &&
+      ts.isStringLiteral(node.arguments[0]!)
+    ) {
+      addSpecifier(node.arguments[0]!.text);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
   return [...deps].sort((a, b) => a.localeCompare(b));
 }
 

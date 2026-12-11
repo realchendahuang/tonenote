@@ -159,8 +159,8 @@ export function ToneStatusView({
 
       {displayCode && (
         <span
-          style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-xs)" }}
-          className="tone-tabular mt-3 font-medium tracking-[0.06em] text-[var(--tone-ink-faint)]"
+          style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
+          className="tone-tabular mt-3 font-medium text-[var(--tone-ink-faint)]"
         >
           {displayCode}
         </span>
@@ -175,7 +175,7 @@ export function ToneStatusView({
 
       {displayDesc && (
         <p
-          style={{ fontSize: "var(--tone-text-sm)" }}
+          style={{ fontSize: "var(--tone-text-caption)" }}
           className="tone-wrap-phrase mt-1.5 max-w-sm leading-relaxed text-[var(--tone-ink-muted)]"
         >
           {displayDesc}
@@ -187,7 +187,7 @@ export function ToneStatusView({
           type="button"
           onClick={copyTrace}
           className="tone-focus tone-pressable mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-1 text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
-          style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-xs)" }}
+          style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
           title={isZh ? "点击复制 Trace ID" : "Click to copy Trace ID"}
         >
           <span className="text-[var(--tone-ink-faint)]">trace:</span>

@@ -9,6 +9,8 @@ node_modules/
 out/
 dist/
 build/
+test-results/
+playwright-report/
 .turbo/
 .astro/
 packages/core/src/generated/

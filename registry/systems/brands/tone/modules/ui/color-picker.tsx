@@ -505,7 +505,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
           </span>
           <span
             style={{ fontFamily: "var(--tone-font-mono)" }}
-            className="tone-tabular truncate text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]"
+            className="tone-tabular truncate text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]"
           >
             {formattedValue}
           </span>
@@ -815,13 +815,13 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                   }}
                   style={{ fontFamily: "var(--tone-font-mono)" }}
                   className={toneCn(
-                    "tone-focus h-6 cursor-pointer rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-2xs)] font-semibold uppercase transition-colors",
+                    "tone-focus h-7 cursor-pointer rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-sm)] font-medium transition-colors",
                     active
                       ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                       : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
                   )}
                 >
-                  {fmt}
+                  {fmt.toUpperCase()}
                 </button>
               );
             })}
@@ -844,7 +844,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                 }
               }}
               style={{ fontFamily: "var(--tone-font-mono)" }}
-              className="tone-tabular h-8 min-w-0 flex-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3 text-[16px] text-[var(--tone-ink)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] outline-none focus:border-[var(--tone-accent)] focus:shadow-[var(--tone-shadow-focus)] sm:text-[length:var(--tone-text-xs)]"
+              className="tone-tabular h-8 min-w-0 flex-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3 text-[16px] text-[var(--tone-ink)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] outline-none focus:border-[var(--tone-accent)] focus:shadow-[var(--tone-shadow-focus)] sm:text-[length:var(--tone-text-sm)]"
             />
             {showCopy && (
               <button
@@ -951,7 +951,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
           <p
             id={inlineErrorId}
             role="alert"
-            className="text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-danger-ink)]"
+            className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
           >
             {errorMessage}
           </p>

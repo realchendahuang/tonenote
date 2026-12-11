@@ -36,7 +36,7 @@ export interface ToneCommandItem {
 }
 
 const commandFuzzy = new uFuzzy({
-  intraMode: 1,
+  intraMode: 1 as unknown as uFuzzy.IntraMode,
   unicode: true,
 });
 
@@ -284,7 +284,7 @@ export function ToneCommandDialog({
                   aria-label={entry.group}
                   className="mb-1.5 last:mb-0"
                 >
-                  <div className="px-2.5 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]">
+                  <div className="px-2.5 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
                     {entry.group}
                   </div>
                   {entry.items.map((item) => {
@@ -342,7 +342,7 @@ export function ToneCommandDialog({
                           {item.hint && (
                             <span
                               style={{ fontFamily: "var(--tone-font-mono)" }}
-                              className="tone-tabular max-w-[180px] truncate text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]"
+                              className="tone-tabular max-w-[180px] truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]"
                             >
                               {item.hint}
                             </span>
@@ -362,7 +362,7 @@ export function ToneCommandDialog({
           </div>
         </LayoutGroup>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] px-4 py-2.5 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] px-4 py-2.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
           <span className="inline-flex items-center gap-2.5">
             <span className="inline-flex items-center gap-1">
               <ToneKbd>↑↓</ToneKbd>
@@ -375,7 +375,7 @@ export function ToneCommandDialog({
               <span>{isZh ? "执行" : "Run"}</span>
             </span>
           </span>
-          <span className="tone-tabular text-[length:var(--tone-text-xs)]">
+          <span className="tone-tabular text-[length:var(--tone-text-sm)]">
             {grouped.flat.length} {isZh ? "项" : "items"}
           </span>
         </div>

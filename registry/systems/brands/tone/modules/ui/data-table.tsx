@@ -348,7 +348,11 @@ export function ToneDataTable<T extends RowData>({
 
   const visibleColumns = React.useMemo(() => {
     const visibleIds = new Set(table.getVisibleLeafColumns().map((c) => c.id));
-    const visible = columns.filter((col) => visibleIds.has(col.id));
+    const visible = columns.filter(
+      (col) =>
+        visibleIds.has(col.id) &&
+        (!(col.id in columnVisibilityState) || columnVisibilityState[col.id])
+    );
     return visible.length > 0 ? visible : columns.slice(0, 1);
   }, [columns, table, columnVisibilityState]);
 
@@ -465,7 +469,7 @@ export function ToneDataTable<T extends RowData>({
                   <SlidersHorizontal size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   <span>{isZh ? "列" : "Columns"}</span>
                   {hiddenCount > 0 && (
-                    <span className="tone-tabular text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
+                    <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                       {toggleableColumns.length - hiddenCount}/{toggleableColumns.length}
                     </span>
                   )}
@@ -473,7 +477,7 @@ export function ToneDataTable<T extends RowData>({
               }
             >
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between px-1 pb-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
+                <div className="flex items-center justify-between px-1 pb-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
                   <span>{isZh ? "显示列" : "Visible columns"}</span>
                   {hiddenCount > 0 && (
                     <button
@@ -544,7 +548,7 @@ export function ToneDataTable<T extends RowData>({
                   );
                 }}
               />
-              <span className="tone-tabular text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
+              <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                 {totalItems} {isZh ? "项" : "items"}
               </span>
             </div>

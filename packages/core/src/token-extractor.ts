@@ -112,7 +112,8 @@ const DEFAULT_SANS_STACK =
   'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
 const DEFAULT_MONO_STACK =
   'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace';
-const CJK_SANS_FALLBACKS = '"PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei"';
+const CJK_SANS_FALLBACKS =
+  '"PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", "Noto Sans SC", "Microsoft YaHei"';
 const CJK_SERIF_FALLBACKS = '"Noto Serif SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei"';
 
 function isShadowValue(val: string): boolean {

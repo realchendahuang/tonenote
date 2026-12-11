@@ -97,61 +97,34 @@ function readInitialThemeConfig(): Required<ToneThemeConfig> {
   return { accent, canvas };
 }
 
-const THEME_MANAGED_VARS = [
-  "--tone-bg",
-  "--tone-canvas-base",
-  "--tone-bg-stage",
-  "--tone-bg-recessed",
-  "--tone-bg-sidebar",
-  "--tone-bg-subtle",
-  "--tone-bg-surface",
-  "--tone-bg-card",
-  "--tone-bg-elevated",
-  "--tone-border",
-  "--tone-border-strong",
-  "--tone-ink",
-  "--tone-ink-secondary",
-  "--tone-ink-muted",
-  "--tone-ink-faint",
-  "--tone-primary",
-  "--tone-primary-hover",
-  "--tone-ink-on-primary",
-  "--tone-accent",
-  "--tone-accent-solid",
-  "--tone-accent-solid-hover",
-  "--tone-accent-active",
-  "--tone-ink-on-accent",
-  "--tone-accent-hover",
-  "--tone-accent-ink",
-  "--tone-accent-soft",
-  "--tone-accent-border",
-  "--tone-control-accent",
-  "--tone-bg-selected",
-  "--tone-ring",
-  "--tone-selection-bg",
-  "--tone-success",
-  "--tone-success-solid",
-  "--tone-warning",
-  "--tone-warning-solid",
-  "--tone-danger",
-  "--tone-danger-solid",
-  "--tone-info",
-  "--tone-info-solid",
-  "--tone-ai",
-  "--tone-ai-solid",
-  "--tone-chart-4",
-  "--site-bg",
-  "--site-fg",
-  "--site-muted-fg",
-  "--site-faint",
-  "--site-stage",
-  "--site-muted",
-  "--site-surface",
-  "--site-border",
-  "--site-border-strong",
-  "--site-brand",
-  "--site-ring",
-] as const;
+const DYNAMIC_THEME_STYLE_ID = "tone-dynamic-theme";
+
+function buildDynamicThemeCss(derived: DerivedToneTheme): string {
+  // Single source of truth: reuse `deriveToneOklchTheme().css` verbatim inside `@layer components`
+  // so live site rendering matches Theme Studio "Copy CSS" and `/r/tone/theme.json` 1:1
+  // while preserving `tokens.css` `@media print` and `@media (prefers-contrast: more)` cascades.
+  return `@layer components {\n${derived.css}\n}`;
+}
+
+function resolveThemeColor(
+  derived: DerivedToneTheme,
+  mode: SiteColorMode,
+  isCustomized: boolean
+): string {
+  if (!isCustomized) {
+    return mode === "dark" ? "#111110" : "#fdfdfc";
+  }
+  const activeVars = mode === "dark" ? derived.darkVars : derived.lightVars;
+  return activeVars["--tone-bg"] ?? (mode === "dark" ? "#111110" : "#fdfdfc");
+}
+
+function syncThemeColorMeta(derived: DerivedToneTheme, mode: SiteColorMode, isCustomized: boolean) {
+  if (typeof document === "undefined") return;
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeColorMeta) {
+    themeColorMeta.setAttribute("content", resolveThemeColor(derived, mode, isCustomized));
+  }
+}
 
 function applyThemeToDocument(
   derived: DerivedToneTheme,
@@ -159,51 +132,43 @@ function applyThemeToDocument(
   isCustomized: boolean
 ) {
   if (typeof document === "undefined") return;
-  const root = document.documentElement;
+  const existing = document.getElementById(DYNAMIC_THEME_STYLE_ID);
   if (!isCustomized) {
-    for (const key of THEME_MANAGED_VARS) {
-      root.style.removeProperty(key);
-    }
+    existing?.remove();
+    syncThemeColorMeta(derived, mode, false);
     return;
   }
 
-  const activeVars =
-    mode === "dark" ? { ...derived.lightVars, ...derived.darkVars } : derived.lightVars;
-  for (const key of THEME_MANAGED_VARS) {
-    if (key in activeVars) {
-      root.style.setProperty(key, activeVars[key]);
-    }
+  const cssText = buildDynamicThemeCss(derived);
+  let styleEl = existing as HTMLStyleElement | null;
+  if (!styleEl) {
+    styleEl = document.createElement("style");
+    styleEl.id = DYNAMIC_THEME_STYLE_ID;
+    styleEl.setAttribute("data-tone-dynamic-theme", "true");
+    document.head.appendChild(styleEl);
   }
-  root.style.setProperty("--site-bg", activeVars["--tone-bg"]);
-  root.style.setProperty("--site-fg", activeVars["--tone-ink"]);
-  root.style.setProperty("--site-muted-fg", activeVars["--tone-ink-muted"]);
-  root.style.setProperty("--site-faint", activeVars["--tone-ink-faint"]);
-  root.style.setProperty("--site-stage", activeVars["--tone-bg-stage"]);
-  root.style.setProperty("--site-muted", activeVars["--tone-bg-stage"]);
-  root.style.setProperty("--site-surface", activeVars["--tone-bg-surface"]);
-  root.style.setProperty("--site-border", activeVars["--tone-border"]);
-  root.style.setProperty("--site-border-strong", activeVars["--tone-border-strong"]);
-  root.style.setProperty("--site-brand", activeVars["--tone-accent"]);
-  root.style.setProperty("--site-ring", activeVars["--tone-accent"]);
+  if (styleEl.textContent !== cssText) {
+    styleEl.textContent = cssText;
+  }
+  syncThemeColorMeta(derived, mode, true);
 }
 
-function applyModeToDocument(mode: SiteColorMode, persist: boolean) {
+function applyModeToDocument(mode: SiteColorMode, persist: boolean, themeColor?: string) {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
   if (mode === "dark") {
     root.setAttribute("data-tone-mode", "dark");
     root.setAttribute("data-theme", "dark");
     root.classList.add("dark");
-    root.style.colorScheme = "dark";
   } else {
     root.removeAttribute("data-tone-mode");
     root.setAttribute("data-theme", "light");
     root.classList.remove("dark");
-    root.style.colorScheme = "light";
   }
+  root.style.removeProperty("color-scheme");
   const themeColorMeta = document.querySelector('meta[name="theme-color"]');
   if (themeColorMeta) {
-    themeColorMeta.setAttribute("content", mode === "dark" ? "#111110" : "#fdfdfc");
+    themeColorMeta.setAttribute("content", themeColor ?? (mode === "dark" ? "#111110" : "#fdfdfc"));
   }
   if (persist) {
     try {
@@ -341,6 +306,10 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
       themeConfig.canvas !== DEFAULT_TONE_THEME_CONFIG.canvas,
     [themeConfig.accent, themeConfig.canvas]
   );
+  const derivedThemeRef = React.useRef(derivedTheme);
+  derivedThemeRef.current = derivedTheme;
+  const isThemeCustomizedRef = React.useRef(isThemeCustomized);
+  isThemeCustomizedRef.current = isThemeCustomized;
 
   React.useEffect(() => {
     document.documentElement.lang = locale === "zh" ? "zh-CN" : "en";
@@ -364,7 +333,11 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   }, [locale]);
 
   React.useEffect(() => {
-    applyModeToDocument(mode, hasExplicitMode);
+    applyModeToDocument(
+      mode,
+      hasExplicitMode,
+      resolveThemeColor(derivedTheme, mode, isThemeCustomized)
+    );
     applyThemeToDocument(derivedTheme, mode, isThemeCustomized);
   }, [derivedTheme, hasExplicitMode, isThemeCustomized, mode]);
 
@@ -427,7 +400,11 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   const setMode = React.useCallback((nextMode: SiteColorMode) => {
     if (nextMode === modeRef.current) return;
     transitionModeCleanly(() => {
-      applyModeToDocument(nextMode, true);
+      applyModeToDocument(
+        nextMode,
+        true,
+        resolveThemeColor(derivedThemeRef.current, nextMode, isThemeCustomizedRef.current)
+      );
       setHasExplicitMode(true);
       setModeState(nextMode);
     });
@@ -436,7 +413,11 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   const toggleMode = React.useCallback((_anchor?: HTMLElement | null) => {
     const nextMode: SiteColorMode = modeRef.current === "dark" ? "light" : "dark";
     transitionModeCleanly(() => {
-      applyModeToDocument(nextMode, true);
+      applyModeToDocument(
+        nextMode,
+        true,
+        resolveThemeColor(derivedThemeRef.current, nextMode, isThemeCustomizedRef.current)
+      );
       setHasExplicitMode(true);
       setModeState(nextMode);
     });

@@ -16,26 +16,18 @@ import {
   X,
 } from "lucide-react";
 import * as React from "react";
-import {
-  TONE_ICON_STROKE,
-  ToneAvatar,
-  ToneAvatarGroup,
-  ToneBadge,
-  ToneButton,
-  ToneGlass,
-  ToneIcon,
-  ToneInput,
-  ToneKbd,
-  ToneRollingNumber,
-  ToneTransitionPanel,
-  formatToneNumber,
-  isImeComposing,
-  toneCn,
-  triggerToneHaptic,
-  triggerToneSound,
-  useReducedMotion,
-  useToneLocale,
-} from "../primitives";
+import { ToneAvatar, ToneAvatarGroup } from "./avatar";
+import { toneCn } from "./cn";
+import { formatToneNumber, triggerToneSound } from "./format";
+import { ToneGlass } from "./glass";
+import { TONE_ICON_STROKE, ToneIcon } from "./icons";
+import { isImeComposing, triggerToneHaptic, useReducedMotion, useToneLocale } from "./portal";
+import { ToneBadge } from "./ui/badge";
+import { ToneButton } from "./ui/button";
+import { ToneInput } from "./ui/input";
+import { ToneKbd } from "./ui/kbd";
+import { ToneRollingNumber } from "./ui/rolling-number";
+import { ToneTransitionPanel } from "./ui/transition-panel";
 
 /* ==========================================================================
  * Tone UI — Brand, Portal & Editorial Showcase Primitives (editorial.json)
@@ -216,7 +208,7 @@ export function ToneEditorialHero({
 
             {meta && (
               <div
-                style={{ fontSize: "var(--tone-text-xs)" }}
+                style={{ fontSize: "var(--tone-text-sm)" }}
                 className={toneCn(
                   "flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[var(--tone-border-subtle)] pt-4 text-[var(--tone-ink-faint)]",
                   isCentered && "justify-center"
@@ -561,7 +553,7 @@ export function ToneIndexedList({
               <div className="flex shrink-0 items-center justify-between gap-3 pl-10 sm:justify-end sm:pl-0">
                 {item.meta && (
                   <span
-                    style={{ fontSize: "var(--tone-text-xs)" }}
+                    style={{ fontSize: "var(--tone-text-sm)" }}
                     className="tone-tabular text-[var(--tone-ink-faint)]"
                   >
                     {item.meta}
@@ -803,7 +795,7 @@ export function ToneFeatureStage({
                 </span>
                 {item.meta && (
                   <span
-                    style={{ fontSize: "var(--tone-text-xs)" }}
+                    style={{ fontSize: "var(--tone-text-sm)" }}
                     className="tone-tabular shrink-0 text-[var(--tone-ink-faint)]"
                   >
                     {item.meta}
@@ -856,7 +848,7 @@ export function ToneFeatureStage({
           </span>
         </div>
         <span
-          style={{ fontSize: "var(--tone-text-xs)" }}
+          style={{ fontSize: "var(--tone-text-sm)" }}
           className="tone-tabular shrink-0 text-[var(--tone-ink-faint)]"
         >
           {formatOrdinal(activeIdx + 1)} / {formatOrdinal(items.length)}
@@ -982,7 +974,7 @@ export function ToneDirectoryHeader({
                 <ToneAvatarGroup items={avatars} max={avatarMax} size="sm" />
                 {avatarLabel && (
                   <span
-                    style={{ fontSize: "var(--tone-text-xs)" }}
+                    style={{ fontSize: "var(--tone-text-sm)" }}
                     className="tone-tabular font-medium text-[var(--tone-ink-muted)]"
                   >
                     {avatarLabel}
@@ -1015,7 +1007,7 @@ export function ToneDirectoryHeader({
                 )}
               >
                 <dt
-                  style={{ fontSize: "var(--tone-text-xs)" }}
+                  style={{ fontSize: "var(--tone-text-sm)" }}
                   className="font-medium text-[var(--tone-ink-muted)]"
                 >
                   {stat.label}
@@ -1033,7 +1025,7 @@ export function ToneDirectoryHeader({
                   </span>
                   {stat.delta && (
                     <span
-                      style={{ fontSize: "var(--tone-text-xs)" }}
+                      style={{ fontSize: "var(--tone-text-sm)" }}
                       className="tone-tabular font-medium text-[var(--tone-success-ink)]"
                     >
                       {stat.delta}
@@ -1114,7 +1106,7 @@ export function ToneDirectoryBar({
                 triggerToneSound("tick");
                 onValueChange(chip.value);
               }}
-              style={{ fontSize: "var(--tone-text-xs)" }}
+              style={{ fontSize: "var(--tone-text-sm)" }}
               className={toneCn(
                 "tone-focus tone-tap-highlight-none inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-3 font-medium transition-colors",
                 active
@@ -1178,7 +1170,7 @@ export function ToneDirectoryBar({
 
           {resultCount !== undefined && (
             <span
-              style={{ fontSize: "var(--tone-text-xs)" }}
+              style={{ fontSize: "var(--tone-text-sm)" }}
               className="tone-tabular inline-flex shrink-0 items-baseline px-1 text-[var(--tone-ink-faint)]"
             >
               <ToneRollingNumber
@@ -1283,7 +1275,7 @@ export function ToneShowcaseCard({
         {(meta || footer || interactive) && (
           <div className="flex items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] pt-3">
             <div
-              style={{ fontSize: "var(--tone-text-xs)" }}
+              style={{ fontSize: "var(--tone-text-sm)" }}
               className="tone-tabular min-w-0 truncate text-[var(--tone-ink-faint)]"
             >
               {footer ?? meta}
@@ -1452,7 +1444,7 @@ export function ToneActionTile({
 
       <div className="flex items-center justify-between gap-3">
         <span
-          style={{ fontSize: "var(--tone-text-xs)" }}
+          style={{ fontSize: "var(--tone-text-sm)" }}
           className={toneCn(
             "tone-tabular truncate",
             isPrimary
@@ -1773,7 +1765,7 @@ export function ToneSlashMenu({
             placeholder={
               placeholder ?? (isZh ? "筛选块类型或 AI 指令…" : "Filter blocks or AI actions…")
             }
-            className="min-w-0 flex-1 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-xs)]"
+            className="min-w-0 flex-1 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
           />
           {query && (
             <button
@@ -1807,7 +1799,7 @@ export function ToneSlashMenu({
         >
           {flatSelectable.length === 0 ? (
             <div
-              style={{ fontSize: "var(--tone-text-xs)" }}
+              style={{ fontSize: "var(--tone-text-sm)" }}
               className="py-6 text-center text-[var(--tone-ink-muted)]"
             >
               {emptyLabel ?? (isZh ? "未找到匹配的块指令" : "No matching commands")}
@@ -1824,8 +1816,8 @@ export function ToneSlashMenu({
                 >
                   <div
                     id={groupLabelId}
-                    style={{ fontSize: "var(--tone-text-2xs)" }}
-                    className="px-2 pt-1 pb-0.5 font-semibold tracking-[0.04em] text-[var(--tone-ink-faint)] uppercase"
+                    style={{ fontSize: "var(--tone-text-sm)" }}
+                    className="px-2 pt-1 pb-0.5 font-semibold text-[var(--tone-ink-faint)]"
                   >
                     {group}
                   </div>
@@ -1862,7 +1854,7 @@ export function ToneSlashMenu({
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
                               <span
-                                style={{ fontSize: "var(--tone-text-xs)" }}
+                                style={{ fontSize: "var(--tone-text-caption)" }}
                                 className="truncate font-medium text-[var(--tone-ink)]"
                               >
                                 {item.label}
@@ -1871,7 +1863,7 @@ export function ToneSlashMenu({
                             </div>
                             {item.description && !showPreview && (
                               <div
-                                style={{ fontSize: "var(--tone-text-2xs)" }}
+                                style={{ fontSize: "var(--tone-text-sm)" }}
                                 className="truncate text-[var(--tone-ink-muted)]"
                               >
                                 {item.description}
@@ -1893,20 +1885,20 @@ export function ToneSlashMenu({
           <div className="hidden flex-col justify-between border-l border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] p-3 sm:flex">
             <div className="space-y-1.5">
               <div
-                style={{ fontSize: "var(--tone-text-2xs)" }}
-                className="font-semibold tracking-[0.04em] text-[var(--tone-ink-faint)] uppercase"
+                style={{ fontSize: "var(--tone-text-sm)" }}
+                className="font-semibold text-[var(--tone-ink-faint)]"
               >
                 {activeItem.group ?? (isZh ? "指令说明" : "Block")}
               </div>
               <div
-                style={{ fontSize: "var(--tone-text-sm)" }}
+                style={{ fontSize: "var(--tone-text-caption)" }}
                 className="font-semibold text-[var(--tone-ink)]"
               >
                 {activeItem.label}
               </div>
               {activeItem.description && (
                 <p
-                  style={{ fontSize: "var(--tone-text-xs)" }}
+                  style={{ fontSize: "var(--tone-text-sm)" }}
                   className="leading-relaxed text-[var(--tone-ink-muted)]"
                 >
                   {activeItem.description}
@@ -1914,7 +1906,7 @@ export function ToneSlashMenu({
               )}
             </div>
             <div
-              style={{ fontSize: "var(--tone-text-2xs)" }}
+              style={{ fontSize: "var(--tone-text-sm)" }}
               className="flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-2 text-[var(--tone-ink-faint)]"
             >
               <span>{isZh ? "回车插入" : "Enter to insert"}</span>
@@ -2031,7 +2023,7 @@ export function ToneAnnotationThread({
             className="text-[var(--tone-ink-muted)]"
           />
           <span
-            style={{ fontSize: "var(--tone-text-xs)" }}
+            style={{ fontSize: "var(--tone-text-caption)" }}
             className="font-semibold text-[var(--tone-ink)]"
           >
             {isZh ? "批注" : "Annotations"}
@@ -2051,7 +2043,7 @@ export function ToneAnnotationThread({
                 key={tab.id}
                 type="button"
                 onClick={() => setFilter(tab.id)}
-                style={{ fontSize: "var(--tone-text-2xs)" }}
+                style={{ fontSize: "var(--tone-text-sm)" }}
                 className={toneCn(
                   "tone-focus tone-tabular cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-0.5 font-medium transition-colors",
                   active
@@ -2070,7 +2062,7 @@ export function ToneAnnotationThread({
       <div className="tone-scrollbar flex-1 divide-y divide-[var(--tone-border)] overflow-y-auto">
         {visibleThreads.length === 0 ? (
           <div
-            style={{ fontSize: "var(--tone-text-xs)" }}
+            style={{ fontSize: "var(--tone-text-sm)" }}
             className="py-10 text-center text-[var(--tone-ink-muted)]"
           >
             {filter === "open"
@@ -2098,7 +2090,7 @@ export function ToneAnnotationThread({
                 {/* Quoted Anchor + Resolve Control */}
                 <div className="flex items-start justify-between gap-2">
                   <blockquote
-                    style={{ fontSize: "var(--tone-text-xs)" }}
+                    style={{ fontSize: "var(--tone-text-sm)" }}
                     className="line-clamp-2 min-w-0 flex-1 border-l-2 border-[var(--tone-accent)] pl-2.5 text-[var(--tone-ink-secondary)]"
                   >
                     {thread.quote}
@@ -2140,7 +2132,7 @@ export function ToneAnnotationThread({
                   <div className="space-y-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-success-border)] bg-[var(--tone-success-soft)] p-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <span
-                        style={{ fontSize: "var(--tone-text-2xs)" }}
+                        style={{ fontSize: "var(--tone-text-sm)" }}
                         className="inline-flex items-center gap-1 font-semibold text-[var(--tone-success-ink)]"
                       >
                         <Sparkles size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -2161,7 +2153,7 @@ export function ToneAnnotationThread({
                       )}
                     </div>
                     <p
-                      style={{ fontSize: "var(--tone-text-xs)" }}
+                      style={{ fontSize: "var(--tone-text-caption)" }}
                       className="text-[var(--tone-ink)]"
                     >
                       {thread.suggestion}
@@ -2177,21 +2169,21 @@ export function ToneAnnotationThread({
                       <div className="min-w-0 flex-1 space-y-0.5">
                         <div className="flex items-baseline justify-between gap-2">
                           <span
-                            style={{ fontSize: "var(--tone-text-xs)" }}
+                            style={{ fontSize: "var(--tone-text-sm)" }}
                             className="inline-flex items-center gap-1.5 font-semibold text-[var(--tone-ink)]"
                           >
                             <span>{c.author}</span>
                             {c.isAi && <ToneBadge tone="ai">AI</ToneBadge>}
                           </span>
                           <span
-                            style={{ fontSize: "var(--tone-text-2xs)" }}
+                            style={{ fontSize: "var(--tone-text-sm)" }}
                             className="tone-tabular shrink-0 text-[var(--tone-ink-faint)]"
                           >
                             {c.timestamp}
                           </span>
                         </div>
                         <p
-                          style={{ fontSize: "var(--tone-text-xs)" }}
+                          style={{ fontSize: "var(--tone-text-caption)" }}
                           className="leading-relaxed text-[var(--tone-ink-secondary)]"
                         >
                           {c.body}
@@ -2412,7 +2404,7 @@ export function ToneDocumentHeader({
       {/* Metadata Strip */}
       {(collaborators?.length || updatedAt || readingMinutes !== undefined || tags?.length) && (
         <div
-          style={{ fontSize: "var(--tone-text-xs)" }}
+          style={{ fontSize: "var(--tone-text-sm)" }}
           className="flex flex-wrap items-center justify-between gap-3 pt-1 text-[var(--tone-ink-muted)]"
         >
           <div className="flex flex-wrap items-center gap-3">
@@ -2524,7 +2516,7 @@ export function ToneBookmarkCard({
           </div>
           {description && (
             <p
-              style={{ fontSize: "var(--tone-text-xs)" }}
+              style={{ fontSize: "var(--tone-text-sm)" }}
               className={toneCn(
                 "leading-relaxed text-[var(--tone-ink-muted)]",
                 compact ? "line-clamp-1" : "line-clamp-2"
@@ -2536,7 +2528,7 @@ export function ToneBookmarkCard({
         </div>
 
         <div
-          style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
+          style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
           className="flex items-center gap-2 text-[var(--tone-ink-faint)]"
         >
           <Globe

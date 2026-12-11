@@ -167,7 +167,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
 
   // Settings navigation & appearance
   const [section, setSection] = React.useState<SettingsSection>("appearance");
-  const [fontSize, setFontSize] = React.useState<ToneFontSizeStep>(14);
+  const [fontSize, setFontSize] = React.useState<ToneFontSizeStep>(15);
   const [layoutMode, setLayoutMode] = React.useState<LayoutMode>("split");
   const [compactSidebar, setCompactSidebar] = React.useState(false);
 
@@ -308,7 +308,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
   };
 
   const executeResetConfig = React.useCallback(() => {
-    setFontSize(14);
+    setFontSize(15);
     setLayoutMode("split");
     setCompactSidebar(false);
     setBuildAlerts(true);
@@ -441,7 +441,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                   ].map((row) => (
                     <div
                       key={row.meta}
-                      className="flex items-center justify-between gap-3 px-4 py-3 text-xs"
+                      className="flex items-center justify-between gap-3 px-4 py-3 text-[length:var(--tone-text-caption)]"
                     >
                       <span className="inline-flex items-center gap-2 font-medium text-[var(--tone-ink)]">
                         <span
@@ -454,7 +454,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                         />
                         <span>{row.label}</span>
                       </span>
-                      <span className="font-mono text-[11px] text-[var(--tone-ink-muted)]">
+                      <span className="font-mono text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                         {row.meta}
                       </span>
                     </div>
@@ -462,7 +462,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-4 font-mono text-[11px] text-[var(--tone-ink-faint)]">
+              <div className="flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-4 font-mono text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                 <span>Tone Identity</span>
                 <span>toneui.dev</span>
               </div>
@@ -510,7 +510,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                   <div className="space-y-1.5">
                     <label
                       htmlFor="tone-auth-email"
-                      className="block text-xs font-medium text-[var(--tone-ink-secondary)]"
+                      className="block text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]"
                     >
                       {isZh ? "工作邮箱" : "Work Email"}
                     </label>
@@ -535,13 +535,13 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                   {authMethod === "otp" && (
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-medium text-[var(--tone-ink-secondary)]">
+                        <span className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]">
                           {isZh ? "6 位动态验证码" : "6-Digit Code"}
                         </span>
                         <ToneButton
                           variant="link"
                           size="sm"
-                          className="h-auto px-0 text-xs"
+                          className="h-auto px-0 text-[length:var(--tone-text-sm)]"
                           onClick={() => {
                             setOtp("482910");
                             setOtpError(false);
@@ -582,7 +582,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                 <div className="space-y-3">
                   <div className="flex items-center gap-3">
                     <span className="h-px flex-1 bg-[var(--tone-border)]" />
-                    <span className="text-[11px] text-[var(--tone-ink-faint)]">
+                    <span className="text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                       {isZh ? "或" : "Or"}
                     </span>
                     <span className="h-px flex-1 bg-[var(--tone-border)]" />
@@ -679,7 +679,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                         </div>
 
                         <div className="space-y-2.5 p-5">
-                          <div className="text-xs font-medium text-[var(--tone-ink-secondary)]">
+                          <div className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]">
                             {isZh ? "工作区布局" : "Workspace Layout"}
                           </div>
                           <ToneRadioGroup<LayoutMode>
@@ -758,7 +758,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                           <div className="truncate text-sm font-semibold text-[var(--tone-ink)]">
                             {displayName || (isZh ? "未命名" : "Unnamed")}
                           </div>
-                          <div className="truncate font-mono text-xs text-[var(--tone-ink-muted)]">
+                          <div className="truncate font-mono text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                             @{handle || "tone"}
                           </div>
                         </div>
@@ -768,7 +768,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                         <div className="space-y-1.5">
                           <label
                             htmlFor="tone-acc-name"
-                            className="block text-xs font-medium text-[var(--tone-ink-secondary)]"
+                            className="block text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]"
                           >
                             {isZh ? "显示名称" : "Display Name"}
                           </label>
@@ -784,7 +784,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                         <div className="space-y-1.5">
                           <label
                             htmlFor="tone-acc-handle"
-                            className="block text-xs font-medium text-[var(--tone-ink-secondary)]"
+                            className="block text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]"
                           >
                             {isZh ? "用户名" : "Username"}
                           </label>
@@ -799,7 +799,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                       </div>
 
                       <div className="space-y-1.5">
-                        <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
+                        <span className="block text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]">
                           {isZh ? "所属职能" : "Team Role"}
                         </span>
                         <ToneSelect
@@ -821,7 +821,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                       <div className="space-y-1.5">
                         <label
                           htmlFor="tone-acc-bio"
-                          className="block text-xs font-medium text-[var(--tone-ink-secondary)]"
+                          className="block text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]"
                         >
                           {isZh ? "简介" : "Bio"}
                         </label>
@@ -835,7 +835,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                       </div>
 
                       <div className="space-y-1.5">
-                        <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
+                        <span className="block text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]">
                           {isZh ? "负责领域" : "Focus Tags"}
                         </span>
                         <ToneTagInput value={skillTags} onChange={setSkillTags} locale={locale} />
@@ -892,7 +892,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                                   </span>
                                   <ToneBadge tone="secondary">{k.scope}</ToneBadge>
                                 </div>
-                                <div className="flex items-center gap-2 font-mono text-xs text-[var(--tone-ink-muted)]">
+                                <div className="flex items-center gap-2 font-mono text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                                   <span className="truncate">
                                     {revealed ? k.secret : `${k.prefix}••••••••••••`}
                                   </span>
@@ -987,7 +987,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                                   <div className="truncate text-sm font-medium text-[var(--tone-ink)]">
                                     {memberLabel}
                                   </div>
-                                  <div className="truncate font-mono text-xs text-[var(--tone-ink-muted)]">
+                                  <div className="truncate font-mono text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                                     {m.email}
                                   </div>
                                 </div>
@@ -1040,7 +1040,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                         <div className="flex items-center justify-between">
                           <div>
                             <div className="text-sm font-semibold">Pro Plan · $96/mo</div>
-                            <div className="text-xs text-[var(--tone-ink-muted)]">
+                            <div className="text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                               {isZh
                                 ? "本月边缘请求已用 7.4M / 10M"
                                 : "7.4M / 10M edge requests used"}
@@ -1061,7 +1061,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                           {INVOICES.map((inv) => (
                             <div
                               key={inv.id}
-                              className="flex items-center justify-between py-2 text-xs"
+                              className="flex items-center justify-between py-2 text-[length:var(--tone-text-caption)]"
                             >
                               <span className="font-mono text-[var(--tone-ink-secondary)]">
                                 {inv.id}

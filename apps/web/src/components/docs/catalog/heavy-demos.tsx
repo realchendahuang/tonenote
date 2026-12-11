@@ -1,3 +1,4 @@
+import "@xyflow/react/dist/base.css";
 import {
   ToneInlineReview,
   ToneStreamMarkdown,
@@ -18,7 +19,8 @@ import {
   ToneVirtualDataGrid,
   type ToneVirtualGridColumn,
 } from "@registry/systems/brands/tone/modules/data-grid";
-import { ToneBadge, ToneButton } from "@registry/systems/brands/tone/primitives";
+import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
+import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import type { Locale } from "@tonenote/core";
 import { RotateCcw } from "lucide-react";
 import * as React from "react";
@@ -261,7 +263,7 @@ export function StreamMarkdownHeavyDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-lg overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
       <div className="flex items-center justify-between border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-2">
-        <span className="flex items-center gap-2 font-mono text-[11px] text-[var(--tone-ink-muted)]">
+        <span className="flex items-center gap-2 text-[13px] font-medium text-[var(--tone-ink-muted)]">
           <span
             className={[
               "h-2 w-2 rounded-full",
@@ -301,7 +303,7 @@ export function InlineReviewHeavyDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-lg space-y-3">
       <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
-        <div className="mb-3 flex items-center justify-between text-xs">
+        <div className="mb-3 flex items-center justify-between text-[13px]">
           <span className="font-mono text-[var(--tone-ink-muted)]">client-pool.ts:42</span>
           <ToneBadge
             tone={status === "accepted" ? "success" : status === "reverted" ? "warning" : "neutral"}

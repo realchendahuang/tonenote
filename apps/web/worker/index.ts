@@ -20,6 +20,17 @@ app.use("/mcp", cors());
 app.use("/.well-known/*", cors());
 app.use("/skill/*", cors());
 
+// Redirect direct access to internal static asset backing folders to canonical Worker routes
+// so every public consumer goes through consistent CORS, ETag, and security headers.
+app.get("/_r/*", (c) => {
+  const url = new URL(c.req.url);
+  return c.redirect(`/r${url.pathname.slice("/_r".length)}${url.search}`, 301);
+});
+app.get("/_packs/*", (c) => {
+  const url = new URL(c.req.url);
+  return c.redirect(`/packs${url.pathname.slice("/_packs".length)}${url.search}`, 301);
+});
+
 app.route("/packs", packsRouter);
 app.route("/r", registryRouter);
 app.route("/api", apiRouter);

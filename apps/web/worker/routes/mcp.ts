@@ -221,7 +221,7 @@ const MCP_TOOLS = [
   {
     name: "audit_ui_compliance",
     description:
-      "Audit submitted CSS, TSX/JSX code, and/or foreground/background color pairs against Tone UI's RFC 2119 Brand House rules (undefined CSS variables, hardcoded colors, transition-all, banned serif/Cal Sans fonts, weight bloat, unguarded outline-none, arbitrary z-index, primitive token leakage, overlay-only glass hygiene, and WCAG 2.1 AA contrast).",
+      "Audit submitted CSS, TSX/JSX code, and/or foreground/background color pairs against Tone UI's RFC 2119 Brand House rules (undefined CSS variables, hardcoded colors, transition-all, banned serif/Cal Sans fonts, weight bloat, unguarded outline-none, arbitrary z-index, primitive token leakage, overlay-only glass hygiene, removed WebGL2 APIs, 12px typography floor & zero micro uppercase eyebrows, and WCAG 2.1 AA contrast).",
     inputSchema: {
       type: "object",
       required: ["slug"],
@@ -1452,7 +1452,7 @@ Follow this progressive context workflow:
 1. Read \`tonenote://packs/${system.slug}/SKILL.md\` (or call \`get_system_skill({ slug: "${system.slug}", cjk: ${cjkEnabled} })\`) first to align on aesthetic redlines and layout rhythm.
 2. Read \`tonenote://packs/${system.slug}/DESIGN.md\` for typography, motion, surface elevation, and polarity rules.${nativeHint}
 ${componentStep}
-5. Before finishing, call \`audit_ui_compliance({ slug: "${system.slug}", css, code })\` to verify zero undefined CSS variables, zero hardcoded colors, no \`transition-all\`, and WCAG 2.1 AA contrast.`,
+5. Before finishing, call \`audit_ui_compliance({ slug: "${system.slug}", css, code })\` to verify zero undefined CSS variables, zero hardcoded colors, no \`transition-all\`, 12px minimum typography floor (no \`< 12px\`, \`--tone-text-2xs\`, or micro uppercase eyebrows), and WCAG 2.1 AA contrast.`,
           },
         },
       ],
@@ -1477,7 +1477,7 @@ Execution steps:
    \`npx shadcn@latest add ${origin}/r/tone/base.json ${origin}/r/tone/button.json ${origin}/r/tone/dialog.json\`
    (Browse all atomic \`ui/*.json\` and modular kits in \`${origin}/r/tone/registry.json\` or per-component docs at \`${origin}/r/tone/docs/<item>.md\`; native token bridges: \`${origin}/r/tone/native/{ToneTokens.swift,ToneTheme.kt,tone.wxss}\`).
 3. Use \`search_components({ slug: "tone", query })\` and \`get_component_spec({ slug: "tone", name })\` to map legacy UI components to Tone UI primitives without bloating context.
-4. Enforce Tone UI invariants: Radix Sand warm-neutral canvas (#fdfdfc / #111110) with 90/9/1 color restraint, Flexoki 600/400 calibrated ink accents (or WCAG-verified OKLCH derivation), monochrome primary CTAs, Apple G² continuous squircle corners (--tone-corner-shape: superellipse(1.75)) + concentric radii, Shadow-Border & dark 1px top specular catchlights, pure CSS refined glass strictly on floating overlays (zero WebGL2, data-tone-surface="solid" fallback), \`@base-ui/react\` primitives, Geist Variable + Tone CJK Sans (400/500/600 weights, 15px body, zero serif UI / Cal Sans), 1.5–1.75px optical icons, zero explanatory filler subtitles, and zero \`transition-all\`.
+4. Enforce Tone UI invariants: Radix Sand warm-neutral canvas (#fdfdfc / #111110) with 90/9/1 color restraint, Flexoki 600/400 calibrated ink accents (or WCAG-verified OKLCH derivation), monochrome primary CTAs, Apple G² continuous squircle corners (--tone-corner-shape: superellipse(1.75)) + concentric radii, Shadow-Border & dark 1px top specular catchlights, pure CSS refined glass strictly on floating overlays (zero WebGL2, data-tone-surface="solid" fallback), \`@base-ui/react\` primitives, Geist Variable + Tone CJK Sans (400/500/600 weights, 15px body, hard 12px typography floor with zero sub-12px / --tone-text-2xs / micro uppercase eyebrows, zero serif UI / Cal Sans), 1.5–1.75px optical icons, zero explanatory filler subtitles, and zero \`transition-all\`.
 5. Run \`audit_ui_compliance({ slug: "tone", css, code })\` on migrated styles and components.`,
           },
         },

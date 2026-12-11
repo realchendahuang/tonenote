@@ -144,6 +144,7 @@ export const ToneCalendar = React.forwardRef<HTMLDivElement, ToneCalendarProps>(
     );
     const cellRefs = React.useRef<Record<string, HTMLButtonElement | null>>({});
 
+    const initialHasAnchorRef = React.useRef(Boolean(parsedAnchor));
     React.useEffect(() => {
       const now = new Date();
       const clientToday = {
@@ -153,7 +154,7 @@ export const ToneCalendar = React.forwardRef<HTMLDivElement, ToneCalendarProps>(
         iso: formatIsoDate(now.getFullYear(), now.getMonth(), now.getDate()),
       };
       setToday(clientToday);
-      if (!parsedAnchor && !userNavigatedRef.current) {
+      if (!initialHasAnchorRef.current && !userNavigatedRef.current) {
         setView({ year: clientToday.year, month: clientToday.month });
         setFocusedIso(clientToday.iso);
       }
@@ -539,7 +540,7 @@ export const ToneCalendar = React.forwardRef<HTMLDivElement, ToneCalendarProps>(
               {weekdays.map((wd) => (
                 <span
                   key={wd}
-                  className="text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]"
+                  className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]"
                 >
                   {wd}
                 </span>
@@ -619,7 +620,7 @@ export const ToneCalendar = React.forwardRef<HTMLDivElement, ToneCalendarProps>(
 
         {showTodayButton && (
           <div className="mt-3 flex items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] pt-2.5">
-            <span className="tone-tabular truncate text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+            <span className="tone-tabular truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
               {footerReadout}
             </span>
             <button
@@ -639,7 +640,7 @@ export const ToneCalendar = React.forwardRef<HTMLDivElement, ToneCalendarProps>(
                 setView({ year: resolvedToday.year, month: resolvedToday.month });
                 selectIso(resolvedToday.iso);
               }}
-              className="tone-focus shrink-0 cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-accent-ink)] transition-colors hover:bg-[var(--tone-accent-soft)] disabled:cursor-not-allowed disabled:opacity-45"
+              className="tone-focus shrink-0 cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-accent-ink)] transition-colors hover:bg-[var(--tone-accent-soft)] disabled:cursor-not-allowed disabled:opacity-45"
             >
               {isZh ? "今天" : "Today"}
             </button>

@@ -178,7 +178,7 @@ export const ToneMeter = React.forwardRef<HTMLDivElement, ToneMeterProps>(functi
         )}
       </div>
       {labeledThresholds.length > 0 && (
-        <div className="flex flex-wrap items-center justify-end gap-3 text-[length:var(--tone-text-2xs)] text-[var(--tone-ink-faint)]">
+        <div className="flex flex-wrap items-center justify-end gap-3 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
           {labeledThresholds.map((t, idx) => (
             <span key={`${t.value}-${idx}`} className="tone-tabular inline-flex items-center gap-1">
               <span

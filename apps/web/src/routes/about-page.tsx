@@ -1,4 +1,3 @@
-import { ToneGlass } from "@registry/systems/brands/tone/modules/glass";
 import { TONE_UI_VERSION } from "@tonenote/core";
 import { Blocks, Cpu, ExternalLink, FileCode2, Layers } from "lucide-react";
 import * as React from "react";
@@ -35,12 +34,12 @@ export function AboutPage() {
       rows: [
         { k: isZh ? "样式引擎" : "CSS", v: "Tailwind CSS v4" },
         {
-          k: isZh ? "色彩与圆角" : "Color & Geometry",
-          v: "Radix Sand · Flexoki · Apple G²",
+          k: isZh ? "色彩与圆角" : "Color",
+          v: "Sand · Apple G²",
         },
         {
           k: isZh ? "字体排印" : "Typography",
-          v: "Geist + Tone CJK (400/500/600)",
+          v: "Geist + Tone CJK",
         },
       ],
     },
@@ -85,50 +84,52 @@ export function AboutPage() {
     <main className={`${column} tone-vt-main flex-1 px-6 py-10 sm:px-10 md:py-14`}>
       <div className="mx-auto max-w-4xl space-y-12">
         {/* Clean Two-Column Header */}
-        <section className="flex flex-wrap items-end justify-between gap-6 border-b border-[var(--site-border)] pb-7">
-          <h1 className="site-display text-[36px] leading-[1.05] tracking-[-0.01em] text-[var(--site-fg)] sm:text-[42px]">
+        <section className="flex flex-wrap items-end justify-between gap-6 border-b border-[var(--tone-border)] pb-7">
+          <h1 className="tone-display-heading text-[36px] leading-[1.05] tracking-[-0.01em] text-[var(--tone-ink)] sm:text-[42px]">
             {isZh ? "关于 Tone UI" : "About Tone UI"}
           </h1>
 
-          <ToneGlass
-            rounded="pill"
-            frost={20}
-            interactive
-            bezelWidth={12}
-            className="inline-flex shrink-0 items-center gap-2 px-3.5 py-1.5 font-mono text-xs font-medium text-[var(--tone-ink)]"
-          >
+          <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 py-1.5 font-mono text-[13px] font-medium text-[var(--tone-ink)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--tone-accent)]" />
             <span className="tone-tabular">{TONE_UI_DISPLAY_VERSION}</span>
             <span className="text-[var(--tone-border-strong)]">·</span>
             <span>MIT</span>
-          </ToneGlass>
+          </span>
         </section>
 
         {/* Structured 3-Column Architecture Specification */}
         <section className="space-y-4">
-          <h2 className="text-xs font-semibold tracking-[0.06em] text-[var(--tone-ink-faint)] uppercase">
+          <h2 className="text-[18px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)] sm:text-[20px]">
             {isZh ? "技术规格" : "Architecture"}
           </h2>
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 lg:grid-cols-3">
             {architectureGroups.map((group) => {
               const Icon = group.icon;
               return (
                 <div
                   key={group.title}
-                  className="flex flex-col justify-between overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)]"
+                  className="flex flex-col overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]"
                 >
-                  <div className="flex items-center gap-2.5 border-b border-[var(--tone-rail,var(--tone-border-subtle))] bg-[var(--tone-bg-subtle)] px-4 py-3">
-                    <Icon className="h-3.5 w-3.5 text-[var(--tone-ink-muted)]" />
-                    <h3 className="text-xs font-semibold text-[var(--tone-ink)]">{group.title}</h3>
+                  <div className="flex items-center gap-2.5 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-5 py-3.5">
+                    <Icon
+                      className="size-4 text-[var(--tone-ink-muted)]"
+                      strokeWidth={1.5}
+                      absoluteStrokeWidth
+                    />
+                    <h3 className="text-[14px] font-semibold text-[var(--tone-ink)]">
+                      {group.title}
+                    </h3>
                   </div>
-                  <dl className="divide-y divide-[var(--tone-border-subtle)] px-4 py-1">
+                  <dl className="divide-y divide-[var(--tone-border-subtle)] px-5 py-1">
                     {group.rows.map((row) => (
                       <div
                         key={row.k}
-                        className="flex items-center justify-between gap-3 py-2.5 text-xs"
+                        className="flex items-baseline justify-between gap-3 py-3 text-[14px]"
                       >
-                        <dt className="text-[var(--tone-ink-muted)]">{row.k}</dt>
-                        <dd className="tone-tabular text-right font-mono font-medium text-[var(--tone-ink)]">
+                        <dt className="shrink-0 whitespace-nowrap text-[var(--tone-ink-muted)]">
+                          {row.k}
+                        </dt>
+                        <dd className="tone-tabular text-right font-mono text-[13px] font-medium whitespace-nowrap text-[var(--tone-ink)]">
                           {row.v}
                         </dd>
                       </div>
@@ -142,30 +143,38 @@ export function AboutPage() {
 
         {/* AI-Native Context Files */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2">
-            <FileCode2 className="h-3.5 w-3.5 text-[var(--tone-ink-faint)]" />
-            <h2 className="text-xs font-semibold tracking-[0.06em] text-[var(--tone-ink-faint)] uppercase">
+          <div className="flex items-center gap-2.5">
+            <FileCode2
+              className="size-4 text-[var(--tone-ink-muted)]"
+              strokeWidth={1.5}
+              absoluteStrokeWidth
+            />
+            <h2 className="text-[18px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)] sm:text-[20px]">
               {isZh ? "AI 上下文入口" : "AI Context Endpoints"}
             </h2>
           </div>
-          <div className="grid divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-rail,var(--tone-border))] bg-[var(--tone-bg-surface)] sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+          <div className="grid gap-px overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-border-subtle)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] sm:grid-cols-2">
             {endpoints.map((ep) => (
               <a
                 key={ep.path}
                 href={ep.href}
                 target="_blank"
                 rel="noreferrer"
-                className="tone-focus group flex items-center justify-between gap-3 border-b border-[var(--tone-border-subtle)] px-4 py-3.5 transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]/65"
+                className="tone-focus group flex items-center justify-between gap-3 bg-[var(--tone-bg-surface)] px-5 py-4 transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
               >
                 <div className="min-w-0 space-y-0.5">
-                  <span className="block text-[13px] font-medium text-[var(--tone-ink)]">
+                  <span className="block text-[14px] font-medium text-[var(--tone-ink)]">
                     {ep.label}
                   </span>
-                  <span className="block truncate font-mono text-xs text-[var(--tone-ink-faint)]">
+                  <span className="block truncate font-mono text-[13px] text-[var(--tone-ink-muted)]">
                     {ep.path}
                   </span>
                 </div>
-                <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] group-hover:text-[var(--tone-ink)]" />
+                <ExternalLink
+                  className="size-4 shrink-0 text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] group-hover:text-[var(--tone-ink)]"
+                  strokeWidth={1.5}
+                  absoluteStrokeWidth
+                />
               </a>
             ))}
           </div>

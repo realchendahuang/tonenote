@@ -27,8 +27,6 @@
       "@tanstack/react-virtual": ["./node_modules/@tanstack/react-virtual"],
       "@tanstack/react-form": ["./node_modules/@tanstack/react-form"],
       "streamdown": ["./node_modules/streamdown"],
-      "clsx": ["./node_modules/clsx"],
-      "tailwind-merge": ["./node_modules/tailwind-merge"],
       "shiki": ["./node_modules/shiki"],
       "shiki/core": ["./node_modules/shiki/dist/core.d.mts"],
       "shiki/engine/javascript": ["./node_modules/shiki/dist/engine-javascript.d.mts"],
@@ -46,7 +44,18 @@
       "@number-flow/react": ["./node_modules/@number-flow/react"],
       "culori": ["./node_modules/@types/culori"],
       "@leeoniya/ufuzzy": ["./node_modules/@leeoniya/ufuzzy"],
-      "@xyflow/react": ["./node_modules/@xyflow/react"]
+      "@xyflow/react": ["./node_modules/@xyflow/react"],
+      "@use-gesture/react": ["./node_modules/@use-gesture/react"],
+      "@internationalized/date": ["./node_modules/@internationalized/date"],
+      "tinykeys": ["./node_modules/tinykeys"],
+      "react-dropzone": ["./node_modules/react-dropzone"],
+      "zod": ["./node_modules/zod"],
+      "d3-delaunay": ["./node_modules/@types/d3-delaunay"],
+      "@tiptap/react": ["./node_modules/@tiptap/react"],
+      "@tiptap/starter-kit": ["./node_modules/@tiptap/starter-kit"],
+      "@tiptap/extension-placeholder": ["./node_modules/@tiptap/extension-placeholder"],
+      "@ai-sdk/react": ["./node_modules/@ai-sdk/react"],
+      "ai": ["./node_modules/ai"]
     }
   },
   "include": ["src", "worker", "../../registry/systems"]

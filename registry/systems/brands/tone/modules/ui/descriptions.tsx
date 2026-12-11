@@ -100,7 +100,7 @@ export const ToneDescriptions = React.forwardRef<HTMLDivElement, ToneDescription
                   bordered && "border-t border-l border-[var(--tone-border-subtle)] px-4 py-3"
                 )}
               >
-                <dt className="shrink-0 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
+                <dt className="shrink-0 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
                   {item.label}
                 </dt>
                 <dd

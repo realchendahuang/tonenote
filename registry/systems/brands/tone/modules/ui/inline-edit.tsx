@@ -419,7 +419,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
                   <p
                     id={errorId}
                     role="alert"
-                    className="pointer-events-auto rounded-[var(--tone-radius-sm)] border border-[var(--tone-danger)]/25 bg-[var(--tone-bg-surface)] px-2 py-0.5 text-[length:var(--tone-text-xs)] font-medium whitespace-nowrap text-[var(--tone-danger-ink)] shadow-[var(--tone-shadow-sm)]"
+                    className="pointer-events-auto rounded-[var(--tone-radius-sm)] border border-[var(--tone-danger)]/25 bg-[var(--tone-bg-surface)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium whitespace-nowrap text-[var(--tone-danger-ink)] shadow-[var(--tone-shadow-sm)]"
                   >
                     {errorMessage}
                   </p>
@@ -430,7 +430,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
                 {showControls && (
                   <div className="pointer-events-auto inline-flex shrink-0 items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1 shadow-[var(--tone-shadow-md)]">
                     {multiline && (
-                      <span className="px-1.5 text-[11px] whitespace-nowrap text-[var(--tone-ink-faint)]">
+                      <span className="px-1.5 text-[length:var(--tone-text-sm)] whitespace-nowrap text-[var(--tone-ink-faint)]">
                         {submitOnEnter
                           ? isZh
                             ? "↵ 保存 · ⇧↵ 换行"

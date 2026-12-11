@@ -119,7 +119,7 @@ export function ToneTimeline({ items, className = "" }: ToneTimelineProps) {
                   </span>
                   {item.badge && <span className="inline-flex shrink-0">{item.badge}</span>}
                 </span>
-                <span className="tone-tabular shrink-0 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                <span className="tone-tabular shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                   {item.time}
                 </span>
               </div>
@@ -129,7 +129,7 @@ export function ToneTimeline({ items, className = "" }: ToneTimelineProps) {
                 </p>
               )}
               {item.meta && (
-                <div className="mt-1.5 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                <div className="mt-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                   {item.meta}
                 </div>
               )}

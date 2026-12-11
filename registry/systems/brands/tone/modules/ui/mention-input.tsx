@@ -210,7 +210,7 @@ function renderMentionTriggerGlyph(trigger: string): React.ReactNode {
   if (trigger === "/") {
     return <Slash size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />;
   }
-  return <span className="text-[length:var(--tone-text-xs)] font-semibold">{trigger}</span>;
+  return <span className="text-[length:var(--tone-text-sm)] font-semibold">{trigger}</span>;
 }
 
 /**
@@ -647,16 +647,14 @@ export const ToneMentionInput = React.forwardRef<
               >
                 <div className="relative z-10 overflow-hidden rounded-[inherit]">
                   <ToneGlassSurfaceContext.Provider value={true}>
-                    <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-2.5 py-1.5 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                    <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-2.5 py-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                       <span className="inline-flex items-center gap-1.5 font-medium text-[var(--tone-ink-muted)]">
                         {renderMentionTriggerGlyph(match.trigger)}
                         <span>
                           {match.query ? match.query : isZh ? "选择联想项" : "Suggestions"}
                         </span>
                       </span>
-                      <span className="tone-tabular text-[length:var(--tone-text-2xs)]">
-                        ↑↓ · ↵
-                      </span>
+                      <span className="tone-tabular text-[length:var(--tone-text-xs)]">↑↓ · ↵</span>
                     </div>
 
                     <div
@@ -679,7 +677,7 @@ export const ToneMentionInput = React.forwardRef<
                           return (
                             <React.Fragment key={`${item.id}-${idx}`}>
                               {showGroupHeader && (
-                                <div className="px-2 pt-1.5 pb-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-faint)]">
+                                <div className="px-2 pt-1.5 pb-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
                                   {item.group}
                                 </div>
                               )}
@@ -698,7 +696,7 @@ export const ToneMentionInput = React.forwardRef<
                                 }}
                                 onClick={() => applyMention(item)}
                                 className={toneCn(
-                                  "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-instant)]",
+                                  "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-caption)] transition-colors duration-[var(--tone-dur-instant)]",
                                   highlighted
                                     ? "bg-[var(--tone-bg-hover)] text-[var(--tone-ink)]"
                                     : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
@@ -718,14 +716,14 @@ export const ToneMentionInput = React.forwardRef<
                                       {item.label}
                                     </span>
                                     {item.description && (
-                                      <span className="block truncate text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                                      <span className="block truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                                         {item.description}
                                       </span>
                                     )}
                                   </span>
                                 </span>
                                 {item.meta && (
-                                  <span className="shrink-0 text-[length:var(--tone-text-2xs)] text-[var(--tone-ink-faint)]">
+                                  <span className="shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                                     {item.meta}
                                   </span>
                                 )}
@@ -747,7 +745,7 @@ export const ToneMentionInput = React.forwardRef<
         <p
           id={inlineErrorId}
           role="alert"
-          className="text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-danger-ink)]"
+          className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
         >
           {errorMessage}
         </p>

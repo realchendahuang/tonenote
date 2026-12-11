@@ -2,15 +2,11 @@
 
 import { GitCompareArrows, Keyboard, Menu, PanelRight, X } from "lucide-react";
 import * as React from "react";
-import {
-  TONE_BREAKPOINTS,
-  TONE_ICON_STROKE,
-  ToneScrollHeader,
-  ToneSheet,
-  useToneIsMobile,
-  useToneLocale,
-} from "../primitives";
+import { ToneScrollHeader } from "./glass";
+import { TONE_ICON_STROKE } from "./icons";
 import { ToneBottomTabBar, type ToneBottomTabItem, ToneMobileHeader } from "./mobile";
+import { TONE_BREAKPOINTS, useToneIsMobile, useToneLocale } from "./portal";
+import { ToneSheet } from "./ui/sheet";
 
 /* Re-export lightweight helper icons used across AI/composite widgets */
 export { GitCompareArrows as ToneIconDiff, Keyboard as ToneIconShortcuts };
@@ -404,7 +400,7 @@ export function ToneAppShell({
         >
           {(inspectorTitle || onInspectorClose) && (
             <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-4 py-3">
-              <span className="truncate text-[length:var(--tone-text-sm)] font-semibold text-[var(--tone-ink)]">
+              <span className="truncate text-[length:var(--tone-text-caption)] font-semibold text-[var(--tone-ink)]">
                 {inspectorTitle}
               </span>
               {onInspectorClose && (
@@ -603,7 +599,7 @@ export function ToneSettingsSection({
         </div>
         {hint && (
           <p
-            style={{ fontSize: "var(--tone-text-xs)" }}
+            style={{ fontSize: "var(--tone-text-sm)" }}
             className="tone-wrap-phrase leading-relaxed text-[var(--tone-ink-muted)]"
           >
             {hint}

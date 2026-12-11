@@ -35,7 +35,7 @@ export function ToneProse({
       data-tone-prose-size={size}
       style={{
         fontFamily: "var(--tone-font-sans)",
-        maxWidth: measure ? "var(--tone-measure-prose)" : "none",
+        ...(measure ? {} : { maxWidth: "none" }),
         ...style,
       }}
       className={toneCn(

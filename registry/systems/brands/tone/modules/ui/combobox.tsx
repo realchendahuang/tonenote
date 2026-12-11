@@ -116,7 +116,7 @@ function VirtualizedComboboxItems({
                 value={opt.value}
                 disabled={opt.disabled}
                 className={toneCn(
-                  "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-sm)] text-[var(--tone-ink)] transition-colors data-[highlighted]:bg-[var(--tone-bg-hover)]",
+                  "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] transition-colors data-[highlighted]:bg-[var(--tone-bg-hover)]",
                   opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                 )}
               >
@@ -135,14 +135,14 @@ function VirtualizedComboboxItems({
                   <span className="min-w-0">
                     <span className="block truncate">{opt.label}</span>
                     {opt.description && (
-                      <span className="block truncate text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                      <span className="block truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                         {opt.description}
                       </span>
                     )}
                   </span>
                 </span>
                 {opt.count !== undefined && (
-                  <span className="tone-tabular text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                  <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                     {opt.count}
                   </span>
                 )}
@@ -322,10 +322,13 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
       );
     }, [open, useSheet, highlightedIdx, filtered]);
 
-    const commitValue = (next: string | string[]) => {
-      if (!isControlled) setUncontrolledValue(next);
-      onChange?.(next);
-    };
+    const commitValue = React.useCallback(
+      (next: string | string[]) => {
+        if (!isControlled) setUncontrolledValue(next);
+        onChange?.(next);
+      },
+      [isControlled, onChange]
+    );
 
     const toggleVal = (val: string) => {
       if (effectiveDisabled) return;
@@ -399,7 +402,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
           closeAndRestoreFocus();
         }
       },
-      [effectiveDisabled, multiple, closeAndRestoreFocus]
+      [effectiveDisabled, multiple, commitValue, closeAndRestoreFocus]
     );
 
     const renderTriggerInner = (isBaseTrigger: boolean) => {
@@ -538,7 +541,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
             {multiple && hiddenSelectedTags.length > 0 && (
               <span
                 title={hiddenSelectedTags.map((o) => o.label).join(", ")}
-                className="tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]"
+                className="tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]"
               >
                 +{hiddenSelectedTags.length}
               </span>
@@ -636,7 +639,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                   }}
                   placeholder={resolvedSearchPlaceholder}
                   aria-controls={listboxId}
-                  className="w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-sm)]"
+                  className="w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
                 />
                 {loading && (
                   <Loader2
@@ -665,7 +668,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                   groupedFiltered.map(([groupName, entries]) => (
                     <div key={groupName || "__default"} className="space-y-0.5">
                       {groupName && (
-                        <div className="px-2.5 pt-1.5 pb-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]">
+                        <div className="px-2.5 pt-1.5 pb-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
                           {groupName}
                         </div>
                       )}
@@ -704,14 +707,14 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                               <span className="min-w-0">
                                 <span className="block truncate">{opt.label}</span>
                                 {opt.description && (
-                                  <span className="block truncate text-[length:var(--tone-text-xs)] font-normal text-[var(--tone-ink-muted)]">
+                                  <span className="block truncate text-[length:var(--tone-text-sm)] font-normal text-[var(--tone-ink-muted)]">
                                     {opt.description}
                                   </span>
                                 )}
                               </span>
                             </span>
                             {opt.count !== undefined && (
-                              <span className="tone-tabular text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                              <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                                 {opt.count}
                               </span>
                             )}
@@ -858,7 +861,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                               handleCreate();
                             }
                           }}
-                          className="w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-sm)]"
+                          className="w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
                         />
                         {loading && (
                           <Loader2
@@ -893,7 +896,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                           groupedFiltered.map(([groupName, entries]) =>
                             groupName ? (
                               <BaseCombobox.Group key={groupName} className="mb-1 last:mb-0">
-                                <BaseCombobox.GroupLabel className="px-2 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]">
+                                <BaseCombobox.GroupLabel className="px-2 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
                                   {groupName}
                                 </BaseCombobox.GroupLabel>
                                 {entries.map((opt) => {
@@ -904,7 +907,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                                       value={opt.value}
                                       disabled={opt.disabled}
                                       className={toneCn(
-                                        "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-sm)] text-[var(--tone-ink)] transition-colors data-[highlighted]:bg-[var(--tone-bg-hover)]",
+                                        "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] transition-colors data-[highlighted]:bg-[var(--tone-bg-hover)]",
                                         opt.disabled
                                           ? "cursor-not-allowed opacity-45"
                                           : "cursor-pointer"
@@ -931,14 +934,14 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                                         <span className="min-w-0">
                                           <span className="block truncate">{opt.label}</span>
                                           {opt.description && (
-                                            <span className="block truncate text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                                            <span className="block truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                                               {opt.description}
                                             </span>
                                           )}
                                         </span>
                                       </span>
                                       {opt.count !== undefined && (
-                                        <span className="tone-tabular text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                                        <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                                           {opt.count}
                                         </span>
                                       )}
@@ -956,7 +959,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                                       value={opt.value}
                                       disabled={opt.disabled}
                                       className={toneCn(
-                                        "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-sm)] text-[var(--tone-ink)] transition-colors data-[highlighted]:bg-[var(--tone-bg-hover)]",
+                                        "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] transition-colors data-[highlighted]:bg-[var(--tone-bg-hover)]",
                                         opt.disabled
                                           ? "cursor-not-allowed opacity-45"
                                           : "cursor-pointer"
@@ -983,14 +986,14 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                                         <span className="min-w-0">
                                           <span className="block truncate">{opt.label}</span>
                                           {opt.description && (
-                                            <span className="block truncate text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                                            <span className="block truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                                               {opt.description}
                                             </span>
                                           )}
                                         </span>
                                       </span>
                                       {opt.count !== undefined && (
-                                        <span className="tone-tabular text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                                        <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                                           {opt.count}
                                         </span>
                                       )}

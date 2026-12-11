@@ -311,7 +311,7 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
               >
                 <span className="truncate">{item.title}</span>
                 {item.badge && (
-                  <span className="inline-flex shrink-0 items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-faint)]">
+                  <span className="inline-flex shrink-0 items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]">
                     {item.badge}
                   </span>
                 )}
@@ -351,7 +351,7 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
               absoluteStrokeWidth
               className="shrink-0 text-[var(--tone-ink-muted)]"
             />
-            <span className="shrink-0 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]">
+            <span className="shrink-0 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
               {resolvedTitle ?? (isZh ? "目录" : "Contents")}
             </span>
             {activeItem && (
@@ -401,7 +401,7 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
       {...rest}
     >
       {resolvedTitle !== null && (
-        <div className="mb-2 flex items-center gap-1.5 text-[length:var(--tone-text-xs)] font-semibold tracking-[var(--tone-tracking-wide)] text-[var(--tone-ink-faint)] uppercase">
+        <div className="mb-2 flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
           <List size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
           <span>{resolvedTitle}</span>
         </div>

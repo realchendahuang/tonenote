@@ -109,14 +109,14 @@ export function ToneModelSwitcher({
           className={toneCn(
             "tone-focus tone-pressable inline-flex max-w-full cursor-pointer items-center justify-between gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
             size === "sm"
-              ? "h-[calc(var(--tone-control-h)-6px)] px-2.5 text-[length:var(--tone-text-xs)]"
-              : "h-[var(--tone-control-h)] px-3 text-[length:var(--tone-text-sm)]",
+              ? "h-[calc(var(--tone-control-h)-6px)] px-2.5 text-[length:var(--tone-text-sm)]"
+              : "h-[var(--tone-control-h)] px-3 text-[length:var(--tone-text-caption)]",
             className
           )}
         >
           <span className="truncate font-medium">{activeModel?.label ?? value}</span>
           {activeModel?.badge && (
-            <span className="inline-flex shrink-0 items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
+            <span className="inline-flex shrink-0 items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
               {activeModel.badge}
             </span>
           )}
@@ -147,14 +147,14 @@ export function ToneModelSwitcher({
 
         <div className="tone-scrollbar max-h-60 space-y-2 overflow-y-auto pr-0.5">
           {grouped.length === 0 ? (
-            <div className="px-2 py-4 text-center text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+            <div className="px-2 py-4 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
               {isZh ? "无匹配模型" : "No matching models"}
             </div>
           ) : (
             grouped.map(([groupName, groupItems]) => (
               <div key={groupName || "__default"} className="space-y-0.5">
                 {groupName && (
-                  <div className="px-2 pt-1 pb-0.5 text-[length:var(--tone-text-2xs)] font-semibold tracking-[0.04em] text-[var(--tone-ink-faint)] uppercase">
+                  <div className="px-2 pt-1 pb-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
                     {groupName}
                   </div>
                 )}
@@ -178,17 +178,17 @@ export function ToneModelSwitcher({
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
-                          <span className="truncate text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]">
+                          <span className="truncate text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
                             {item.label}
                           </span>
                           {item.badge && (
-                            <span className="inline-flex shrink-0 items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
+                            <span className="inline-flex shrink-0 items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
                               {item.badge}
                             </span>
                           )}
                         </div>
                         {item.description && (
-                          <div className="mt-0.5 line-clamp-1 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
+                          <div className="mt-0.5 line-clamp-1 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                             {item.description}
                           </div>
                         )}
@@ -197,7 +197,7 @@ export function ToneModelSwitcher({
                         {item.contextWindow && (
                           <span
                             style={{ fontFamily: "var(--tone-font-mono)" }}
-                            className="tone-tabular text-[length:var(--tone-text-2xs)] text-[var(--tone-ink-faint)]"
+                            className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]"
                           >
                             {item.contextWindow}
                           </span>

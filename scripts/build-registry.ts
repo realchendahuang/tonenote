@@ -632,7 +632,11 @@ function classifyExportedSymbol(
   ) {
     return { kind: "component", category: "editorial" };
   }
-  if (/(MobileHeader|BottomTabBar|ActionSheet|SwipeRow|PullRefresh|DesktopTitlebar)/.test(name)) {
+  if (
+    /(MobileHeader|BottomTabBar|ActionSheet|SwipeRow|PullRefresh|DesktopTitlebar|WheelPicker|MobileNavStack|MobileSearchBar|IndexBar|InfiniteScroll|NumberKeyboard|ListGroup|ListCell|StickyActionBar)/.test(
+      name
+    )
+  ) {
     return { kind: "component", category: "mobile" };
   }
   if (/(AppShell|PageHeader|SettingsSection)/.test(name)) {

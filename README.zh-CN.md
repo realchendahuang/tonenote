@@ -14,7 +14,7 @@
 
 _Radix Sand × Flexoki 90/9/1 · Apple G² 连续圆角 · Base UI + Tailwind CSS v4 · W3C DTCG & Remote MCP_
 
-[English](./README.md) · **简体中文** · [在线官网](https://tonenote.chendahuang.com/zh) · [设计系统（39 项规范）](https://tonenote.chendahuang.com/zh/system) · [组件台（180 演示）](https://tonenote.chendahuang.com/zh/components) · [完整体系总纲](./docs/05-brand-design-system-spec.md)
+[English](./README.md) · **简体中文** · [在线官网](https://tonenote.chendahuang.com/zh) · [设计系统（39 项规范）](https://tonenote.chendahuang.com/zh/system) · [组件台（189 演示）](https://tonenote.chendahuang.com/zh/components) · [完整体系总纲](./docs/05-brand-design-system-spec.md)
 
 <p>
   <a href="https://github.com/realchendahuang/tonenote/actions/workflows/ci.yml">
@@ -64,7 +64,7 @@ _Radix Sand × Flexoki 90/9/1 · Apple G² 连续圆角 · Base UI + Tailwind CS
 |  ![设计系统规范亮色](./docs/assets/preview-system-light.png)  |  ![设计系统规范暗色](./docs/assets/preview-system-dark.png)  |
 |     _设计系统（`/system`）· 5 大分组、39 项单点特性规范_      |          _实时 OKLCH 强调色切换与 Surface 层次解剖_          |
 | ![组件演示台亮色](./docs/assets/preview-components-light.png) | ![组件演示台暗色](./docs/assets/preview-components-dark.png) |
-|         _组件演示台（`/components`）· 180 项活体演示_         |       _101 独立原子 · 14 模块切片 · 10 套业务 Blocks_        |
+|         _组件演示台（`/components`）· 189 项活体演示_         |       _110 独立原子 · 14 模块切片 · 10 套业务 Blocks_        |
 
 ---
 
@@ -83,20 +83,20 @@ _Radix Sand × Flexoki 90/9/1 · Apple G² 连续圆角 · Base UI + Tailwind CS
    - `Geist Variable` + `Tone CJK Sans`（`size-adjust: 95.5%` 中英等高光学缩放、`1.62 EN / 1.76–1.82 ZH` 分语种行距与字距，零阻塞巨型中文 Webfont，禁用宋体与 `Cal Sans`）+ `Geist Mono Variable`（`ss09` 斜杠零与 `2ch` 对齐），严格锁定 `400 / 500 / 600` 字重与 `15px` 默认正文基准（支持 `data-tone-font-size="13|14|15|16"`）。
    - 按钮锁宽防抖 Loading、双层 `:focus-visible` 焦点环、View Transitions 空间路由转场（`TonePageTransition`：`180ms / 120ms`，同级 `0px` / 层级 `14px` 位移）、中文 IME `isComposing` 护栏、`formatToneNumber`（真排版减号 `−`、缺失值 `—`、本地化 `万`/`亿`）以及默认静音 Opt-in 的 6 种 Web Audio 合成微声学。
 5. **人机双轨同源交付（Human + AI-Native）**
-   - **人类读**：5 大分组、**39 个交互式单点特性规范** [系统（/zh/system）](https://tonenote.chendahuang.com/zh/system) 与 **180 项活体演示** [组件台（/zh/components）](https://tonenote.chendahuang.com/zh/components)。
-   - **AI 读**：官网唯一真源实时同步全局 Agent Skill（`/.well-known/skills/index.json` + `/skill/install.sh`，ETag 自动联动更新）、基于源码 AST 全自动生成的 `/r/tone/registry.json`、`/r/tone/manifest.json`（121 个交付项 / 456 个导出）、`/r/tone/llms.txt`、`/r/tone/docs/<name>.md`、`/packs/tone/SKILL.md`、`/packs/tone/DESIGN.md`、W3C DTCG `tokens.json`、`figma-variables.json`、`POST /api/audit` 与 Remote MCP（`/mcp`，含 RFC 2119 规则级合规审计）。
+   - **人类读**：5 大分组、**39 个交互式单点特性规范** [系统（/zh/system）](https://tonenote.chendahuang.com/zh/system) 与 **189 项活体演示** [组件台（/zh/components）](https://tonenote.chendahuang.com/zh/components)。
+   - **AI 读**：官网唯一真源实时同步全局 Agent Skill（`/.well-known/skills/index.json` + `/skill/install.sh`，ETag 自动联动更新）、基于源码 AST 全自动生成的 `/r/tone/registry.json`、`/r/tone/manifest.json`（130 个交付项 / 491 个导出）、`/r/tone/llms.txt`、`/r/tone/docs/<name>.md`、`/packs/tone/SKILL.md`、`/packs/tone/DESIGN.md`、W3C DTCG `tokens.json`、`figma-variables.json`、`POST /api/audit` 与 Remote MCP（`/mcp`，含 RFC 2119 规则级合规审计）。
 
 ---
 
 ## L0–L4 五层架构
 
-| 层级                            | 定位                                                 | Registry 交付                                                                                      | 代表能力                                                                                                                                                                                                                                                                |
-| :------------------------------ | :--------------------------------------------------- | :------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **L0 · Foundations**            | 建筑中性画布、OKLCH 主题令牌、密度、排印、图标与动效 | `base.json`、`theme.json`、`utils.json`、`portal.json`、`format.json`、`motion.json`、`icons.json` | Radix Sand + Flexoki 语义色、三档 Density、Geist + Tone CJK、`ToneIcon`（1.5px 等宽 + 24 动效图标 + 32 跨端映射）、Web Audio 微声                                                                                                                                       |
-| **L1 · Atomic Primitives**      | 零 Radix、零 WebGL2 的 Base UI 原子件                | **101 个独立原子 `ui/*.json`** + `avatar.json`、`empty-state.json`                                 | `ToneButton`（锁宽 Loading + `primary`/`accent`/`glass`）、`ToneSwitch`、`ToneSlider`、`ToneCheckbox`、`ToneSegmentedControl`、`ToneTabs`、`ToneDialog`、`ToneCommandDialog`、`ToneSelect`、`ToneCard`、`TonePageTransition`、`ToneTreeView`、`ToneFileDropzone` 等     |
-| **L2 · Refined Glass & Shells** | 纯 CSS 精工浮层玻璃、流体与跨端壳层                  | `glass.json`、`fluid.json`、`shells.json`、`mobile.json`                                           | `ToneGlass`、`ToneGlassPill`、`ToneProgressiveBlur`、`ToneScrollHeader`、`ToneSlideToConfirm`、`ToneActionButton`、`ToneAppShell`、`ToneBottomTabBar`、`ToneFloatingDock`                                                                                               |
-| **L3 · Vertical Domain Kits**   | 四大垂直业务场景套件                                 | `patterns.json`、`ai.json`、`ai-stream.json`、`charts.json`、`data-grid.json`、`editorial.json`    | SaaS 工作台套件、AI Agent Studio（`ArtifactCanvas` / `ChatThread` / `ToolCallCard` / `DiffViewer` / `StreamMarkdown`）、8+5+3 阶色盲友好 SVG 图表、TanStack 虚拟网格、文档与门户套件                                                                                    |
-| **L4 · Production Blocks**      | 端到端业务页面模板                                   | `blocks.json`（**10 套业务 Blocks**）                                                              | `ToneAuthGlassBlock`、`ToneSettingsWorkspaceBlock`、`ToneAiWorkspaceBlock`、`ToneAnalyticsDashboardBlock`、`ToneEditorialPortalBlock`、`ToneAgentStudioBlock`、`ToneIssueWorkspaceBlock`、`ToneBillingTeamBlock`、`ToneOnboardingWizardBlock`、`ToneKnowledgeDocsBlock` |
+| 层级                            | 定位                                                 | Registry 交付                                                                                      | 代表能力                                                                                                                                                                                                                                                                                                     |
+| :------------------------------ | :--------------------------------------------------- | :------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **L0 · Foundations**            | 建筑中性画布、OKLCH 主题令牌、密度、排印、图标与动效 | `base.json`、`theme.json`、`utils.json`、`portal.json`、`format.json`、`motion.json`、`icons.json` | Radix Sand + Flexoki 语义色、三档 Density、Geist + Tone CJK、`ToneIcon`（1.5px 等宽 + 24 动效图标 + 32 跨端映射）、Web Audio 微声                                                                                                                                                                            |
+| **L1 · Atomic Primitives**      | 零 Radix、零 WebGL2 的 Base UI 原子件                | **110 个独立原子 `ui/*.json`** + `avatar.json`、`empty-state.json`                                 | `ToneButton`（锁宽 Loading + `primary`/`accent`/`glass`）、`ToneSwitch`、`ToneSlider`、`ToneCheckbox`、`ToneSegmentedControl`、`ToneTabs`、`ToneDialog`、`ToneCommandDialog`、`ToneSelect`、`ToneCard`、`TonePageTransition`、`ToneTreeView`、`ToneFileDropzone`、`ToneRichTextEditor`、`ToneWheelPicker` 等 |
+| **L2 · Refined Glass & Shells** | 纯 CSS 精工浮层玻璃、流体与跨端壳层                  | `glass.json`、`fluid.json`、`shells.json`、`mobile.json`                                           | `ToneGlass`、`ToneGlassPill`、`ToneProgressiveBlur`、`ToneScrollHeader`、`ToneSlideToConfirm`、`ToneActionButton`、`ToneAppShell`、`ToneBottomTabBar`、`ToneFloatingDock`                                                                                                                                    |
+| **L3 · Vertical Domain Kits**   | 四大垂直业务场景套件                                 | `patterns.json`、`ai.json`、`ai-stream.json`、`charts.json`、`data-grid.json`、`editorial.json`    | SaaS 工作台套件、AI Agent Studio（`ArtifactCanvas` / `ChatThread` / `ToolCallCard` / `DiffViewer` / `StreamMarkdown`）、8+5+3 阶色盲友好 SVG 图表、TanStack 虚拟网格、文档与门户套件                                                                                                                         |
+| **L4 · Production Blocks**      | 端到端业务页面模板                                   | `blocks.json`（**10 套业务 Blocks**）                                                              | `ToneAuthGlassBlock`、`ToneSettingsWorkspaceBlock`、`ToneAiWorkspaceBlock`、`ToneAnalyticsDashboardBlock`、`ToneEditorialPortalBlock`、`ToneAgentStudioBlock`、`ToneIssueWorkspaceBlock`、`ToneBillingTeamBlock`、`ToneOnboardingWizardBlock`、`ToneKnowledgeDocsBlock`                                      |
 
 ---
 

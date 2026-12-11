@@ -366,7 +366,7 @@ function ToneToastRow({
                 {item.title}
               </BaseToast.Title>
               {item.description && (
-                <BaseToast.Description className="mt-0.5 line-clamp-2 text-[length:var(--tone-text-xs)] leading-snug text-[var(--tone-ink-muted)]">
+                <BaseToast.Description className="mt-0.5 line-clamp-2 text-[length:var(--tone-text-sm)] leading-snug text-[var(--tone-ink-muted)]">
                   {item.description}
                 </BaseToast.Description>
               )}

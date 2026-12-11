@@ -116,13 +116,13 @@ After creating or modifying UI files, run the live RFC 2119 compliance checker:
 node <skill-dir>/scripts/tone.mjs audit src/
 \`\`\`
 
-Fix every \`MUST\` violation (\`TONE-001\`–\`TONE-008\`) before reporting completion.
+Fix every \`MUST\` violation (\`TONE-001\`–\`TONE-009\`) before reporting completion.
 
 ## Invariant Charter (Never Violate)
 
 - **Simple, not simplistic; restrained, not loud** (简约不简单，克制不放肆): 90% warm-neutral ground (\`--tone-bg*\`), 9% monochrome hierarchy (\`--tone-primary\`), max 1% accent (\`--tone-accent\`).
 - **Plain neutral panels for layouts; pure CSS glass strictly for overlays**: never put glass blur on standard cards/sidebars/tables, never stack border-in-border, never use \`transition-all\` or removed WebGL2 APIs.
-- **Zero redundant explanatory copy**: no explanatory subtitles under headings, no "how-it-looks" captions, no helper microcopy explaining obvious UI.
+- **Hard 12px typography floor & zero AI-slop eyebrows/subtitles**: never use sub-12px micro-text (\`< 12px\` / deprecated \`--tone-text-2xs\`), never stack \`uppercase\` + \`tracking-*\` onto \`text-xs\` / \`12px\` eyebrows, and never pad explanatory subtitles, "how-it-looks" captions, or helper microcopy beneath headings, cards, menu items, or settings rows.
 
 ## Zero-Shell / Cloud Fallback
 
@@ -731,6 +731,18 @@ function localFallbackAudit(filePath, content) {
   }
   if (/\\b(?:ToneLiquidLayer|ToneLiquidPopup|ToneLiquidSurface|ToneLiquidLens|ToneLiquidCheckbox|ToneLiquidSlider|ToneLiquidSwitch|toneSweepPage|toneGatherPage|toneLeanPage|tonePullPage|getToneLiquidEngine)\\b|\\bdata-tone-glass-(?:skip|pick|item|preset|shadow)\\b/.test(clean)) {
     violations.push({ ruleId: "TONE-008", level: "MUST", pattern: "deprecated-webgl2-glass", message: "MUST NOT use removed WebGL2 liquid-glass APIs." });
+  }
+  const hasSub12PxFontSize =
+    /(?:^|[^a-zA-Z0-9_-])text-\\[\\s*(?:length\\s*:\\s*)?(?:(?:1[01]|[1-9])(?:\\.\\d+)?px|0\\.(?:[1-6]\\d*|7[0-4]\\d*)rem)\\s*\\]/i.test(clean) ||
+    /(?:^|[^a-zA-Z0-9_-])font-size\\s*:\\s*(?:(?:1[01]|[1-9])(?:\\.\\d+)?px|0\\.(?:[1-6]\\d*|7[0-4]\\d*)rem)\\b/i.test(clean) ||
+    (!isCss && /(?:^|[^a-zA-Z0-9_-])fontSize\\s*:\\s*["']\\s*(?:(?:1[01]|[1-9])(?:\\.\\d+)?px|0\\.(?:[1-6]\\d*|7[0-4]\\d*)rem)\\s*["']/i.test(clean));
+  const hasDeprecated2xsUsage = /--tone-text-2xs(?![a-zA-Z0-9_-])(?!\\s*:)/.test(clean);
+  const tinyEyebrowSizeRe = /(?:^|[^a-zA-Z0-9_-])(?:text-xs(?![a-zA-Z0-9_-])|text-\\[\\s*(?:length\\s*:\\s*)?(?:12(?:\\.0+)?px|var\\(\\s*--tone-text-xs\\s*\\))\\s*\\])/;
+  const uppercaseRe = /(?:^|[^a-zA-Z0-9_-])uppercase(?![a-zA-Z0-9_-])/;
+  const trackingRe = /(?:^|[^a-zA-Z0-9_-])tracking-/;
+  const hasMicroUppercaseEyebrow = clean.split(/\\r?\\n/).some((line) => tinyEyebrowSizeRe.test(line) && uppercaseRe.test(line) && trackingRe.test(line));
+  if (hasSub12PxFontSize || hasDeprecated2xsUsage || hasMicroUppercaseEyebrow) {
+    violations.push({ ruleId: "TONE-009", level: "MUST", pattern: "micro-typography-floor", message: "MUST enforce 12px typography floor (no <12px / --tone-text-2xs) and ban text-xs/12px uppercase tracking-* eyebrows." });
   }
   const mustCount = violations.filter((v) => v.level === "MUST").length;
   const shouldCount = violations.filter((v) => v.level === "SHOULD").length;

@@ -175,7 +175,7 @@ export function ToneAvatar({
   const sizeConfig = {
     xs: {
       box: "h-6 w-6",
-      text: "text-[length:var(--tone-text-2xs)]",
+      text: "text-[length:var(--tone-text-xs)]",
       dot:
         shape === "squircle"
           ? "h-1.5 w-1.5 -bottom-0.5 -right-0.5"
@@ -190,7 +190,7 @@ export function ToneAvatar({
     },
     md: {
       box: "h-8 w-8",
-      text: "text-[length:var(--tone-text-xs)] tracking-[-0.02em]",
+      text: "text-[length:var(--tone-text-sm)] tracking-[-0.02em]",
       dot: shape === "squircle" ? "h-2 w-2 -bottom-0.5 -right-0.5" : "h-2 w-2 bottom-0 right-0",
       squircle: "rounded-[var(--tone-radius-md)]",
     },
@@ -305,10 +305,10 @@ export function ToneAvatarGroup({
   const shown = items.slice(0, max);
   const extra = items.length - shown.length;
   const sizeClass = {
-    xs: "h-6 w-6 text-[length:var(--tone-text-2xs)]",
+    xs: "h-6 w-6 text-[length:var(--tone-text-xs)]",
     sm: "h-7 w-7 text-[length:var(--tone-text-xs)]",
-    md: "h-8 w-8 text-[length:var(--tone-text-xs)]",
-    lg: "h-10 w-10 text-[length:var(--tone-text-sm)]",
+    md: "h-8 w-8 text-[length:var(--tone-text-sm)]",
+    lg: "h-10 w-10 text-[length:var(--tone-text-caption)]",
   }[size];
   const radiusClass =
     shape === "squircle"

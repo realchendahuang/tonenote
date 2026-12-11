@@ -1,6 +1,7 @@
 import { auditBrandComplianceRules } from "@tonenote/core";
 import { tonenoteManifestIndex } from "@tonenote/core/manifests";
 import { Hono } from "hono";
+import { z } from "zod";
 import {
   baseHeaders,
   buildEtag,
@@ -17,6 +18,24 @@ import {
 const AUDIT_MAX_BODY_BYTES = 256 * 1024;
 const AUDIT_MAX_FILES = 40;
 
+const auditFileItemSchema = z.object({
+  path: z.string().optional(),
+  code: z.string().optional(),
+  css: z.string().optional(),
+});
+
+const auditRequestSchema = z
+  .object({
+    slug: z.string().optional(),
+    filename: z.string().optional(),
+    code: z.string().optional(),
+    css: z.string().optional(),
+    files: z.array(auditFileItemSchema).max(AUDIT_MAX_FILES).optional(),
+  })
+  .refine((data) => data.files !== undefined || data.code !== undefined || data.css !== undefined, {
+    message: "Provide `code`, `css`, or a `files` array to audit.",
+  });
+
 const AUDIT_RULES_CATALOG = [
   { id: "TONE-001", level: "MUST", pattern: "transition-all" },
   { id: "TONE-002", level: "MUST", pattern: "banned-font-family" },
@@ -26,6 +45,7 @@ const AUDIT_RULES_CATALOG = [
   { id: "TONE-006", level: "MUST", pattern: "primitive-neutral-leak" },
   { id: "TONE-007", level: "SHOULD", pattern: "layout-glass-spam" },
   { id: "TONE-008", level: "MUST", pattern: "deprecated-webgl2-glass" },
+  { id: "TONE-009", level: "MUST", pattern: "micro-typography-floor" },
 ] as const;
 
 async function readLimitedJsonBody(
@@ -114,31 +134,23 @@ async function handleAuditPost(c: AppContext) {
     return c.json({ error: "Expected a JSON object payload." }, 400, noStoreHeaders);
   }
 
-  const record = body as Record<string, unknown>;
-  const slug = typeof record.slug === "string" && record.slug.trim() ? record.slug.trim() : "tone";
+  const validated = auditRequestSchema.safeParse(body);
+  if (!validated.success) {
+    const issue = validated.error.issues[0];
+    const message = issue?.message ?? "Invalid audit request payload.";
+    return c.json({ error: message }, 400, noStoreHeaders);
+  }
 
-  if (Array.isArray(record.files)) {
-    if (record.files.length > AUDIT_MAX_FILES) {
-      return c.json(
-        { error: `Batch exceeds maximum of ${AUDIT_MAX_FILES} files per request.` },
-        400,
-        noStoreHeaders
-      );
-    }
+  const record = validated.data;
+  const slug = record.slug?.trim() || "tone";
 
-    const fileResults = record.files.map((item, idx) => {
-      const fileObj =
-        item && typeof item === "object" && !Array.isArray(item)
-          ? (item as Record<string, unknown>)
-          : {};
-      const filePath =
-        typeof fileObj.path === "string" && fileObj.path.trim()
-          ? fileObj.path.trim()
-          : `file-${idx + 1}`;
+  if (record.files !== undefined) {
+    const fileResults = record.files.map((fileObj, idx) => {
+      const filePath = fileObj.path?.trim() || `file-${idx + 1}`;
       const res = auditBrandComplianceRules({
         slug,
-        code: typeof fileObj.code === "string" ? fileObj.code : undefined,
-        css: typeof fileObj.css === "string" ? fileObj.css : undefined,
+        code: fileObj.code,
+        css: fileObj.css,
       });
       return {
         path: filePath,
@@ -164,22 +176,12 @@ async function handleAuditPost(c: AppContext) {
     );
   }
 
-  const code = typeof record.code === "string" ? record.code : undefined;
-  const css = typeof record.css === "string" ? record.css : undefined;
-  if (code === undefined && css === undefined) {
-    return c.json(
-      { error: "Provide `code`, `css`, or a `files` array to audit." },
-      400,
-      noStoreHeaders
-    );
-  }
-
-  const result = auditBrandComplianceRules({ slug, code, css });
+  const result = auditBrandComplianceRules({ slug, code: record.code, css: record.css });
   return c.json(
     {
       slug,
       contentHash: tonenoteManifestIndex.contentHash,
-      ...(typeof record.filename === "string" ? { filename: record.filename } : {}),
+      ...(record.filename ? { filename: record.filename } : {}),
       ...result,
     },
     200,

@@ -531,7 +531,7 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
         </div>
 
         {(showValue || activeTierLabel) && (
-          <div className="inline-flex items-center gap-1.5 text-[length:var(--tone-text-xs)]">
+          <div className="inline-flex items-center gap-1.5 text-[length:var(--tone-text-sm)]">
             {showValue && (
               <span className="tone-tabular inline-flex items-center font-semibold text-[var(--tone-ink)]">
                 <AnimatedRatingValue
@@ -579,7 +579,7 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
         <p
           id={inlineErrorId}
           role="alert"
-          className="text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-danger-ink)]"
+          className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
         >
           {errorMessage}
         </p>

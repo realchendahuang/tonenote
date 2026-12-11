@@ -90,14 +90,14 @@ export function ToneMorphCard({
               <motion.div
                 layoutId={`${scope}-${id}-meta`}
                 style={{ fontFamily: "var(--tone-font-mono)" }}
-                className="tone-tabular mt-0.5 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]"
+                className="tone-tabular mt-0.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]"
               >
                 {meta}
               </motion.div>
             ) : (
               <div
                 style={{ fontFamily: "var(--tone-font-mono)" }}
-                className="tone-tabular mt-0.5 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]"
+                className="tone-tabular mt-0.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]"
               >
                 {meta}
               </div>
@@ -105,7 +105,7 @@ export function ToneMorphCard({
         </div>
         {badge}
       </div>
-      <div className="mt-2.5 text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]">
+      <div className="mt-2.5 text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]">
         {summary}
       </div>
     </>

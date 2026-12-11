@@ -142,20 +142,15 @@ export function ToneRollingNumber({
 
   if (!flowConfig) {
     return (
-      <span
-        className={toneCn("tone-tabular inline-flex items-baseline", className)}
-        aria-label={formatted}
-      >
+      <span className={toneCn("tone-tabular inline-flex items-baseline", className)}>
         {formatted}
       </span>
     );
   }
 
   return (
-    <span
-      className={toneCn("tone-tabular inline-flex items-baseline", className)}
-      aria-label={formatted}
-    >
+    <span className={toneCn("tone-tabular inline-flex items-baseline", className)}>
+      <span className="sr-only">{formatted}</span>
       {flowConfig.signStr && (
         <span aria-hidden="true" className="inline-block">
           {flowConfig.signStr}

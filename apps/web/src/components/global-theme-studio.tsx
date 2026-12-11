@@ -1,4 +1,6 @@
-import { ToneGlass } from "@registry/systems/brands/tone/primitives";
+import { ToneGlass } from "@registry/systems/brands/tone/modules/glass";
+import { TONE_SPRING_SNAPPY } from "@registry/systems/brands/tone/modules/motion-tokens";
+import { useModalStack } from "@registry/systems/brands/tone/modules/portal";
 import {
   deriveToneOklchTheme,
   findPaletteFamilyForPreset,
@@ -15,10 +17,8 @@ import {
   Copy,
   Dices,
   Link2,
-  Moon,
   Pipette,
   RotateCcw,
-  Sun,
   Terminal,
   X,
 } from "lucide-react";
@@ -43,13 +43,6 @@ const FAMILY_SHORT_LABELS: Record<TonePaletteFamilyId, string> = {
   primer: "Primer",
 };
 
-const STUDIO_SPRING = {
-  type: "spring" as const,
-  stiffness: 520,
-  damping: 36,
-  mass: 0.7,
-};
-
 interface EyeDropperCtor {
   new (): { open: () => Promise<{ sRGBHex: string }> };
 }
@@ -60,11 +53,10 @@ function getEyeDropperCtor(): EyeDropperCtor | null {
   return typeof ctor === "function" ? ctor : null;
 }
 
-export function GlobalThemeStudio() {
+export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boolean }) {
   const {
     locale,
     mode,
-    setMode,
     themeConfig,
     derivedTheme,
     isThemeCustomized,
@@ -75,7 +67,7 @@ export function GlobalThemeStudio() {
   const isZh = locale === "zh";
   const isDark = mode === "dark";
 
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = React.useState(defaultOpen);
   const [activeFamilyId, setActiveFamilyId] = React.useState<TonePaletteFamilyId>(() =>
     findPaletteFamilyForPreset(derivedTheme.presetId)
   );
@@ -99,6 +91,29 @@ export function GlobalThemeStudio() {
       setActiveFamilyId(findPaletteFamilyForPreset(derivedTheme.presetId));
     }
   }, [derivedTheme.presetId]);
+
+  // Sync open state onto header trigger button for crisp active feedback.
+  React.useEffect(() => {
+    const triggers = document.querySelectorAll<HTMLElement>("[data-theme-studio-trigger]");
+    for (const el of triggers) {
+      el.dataset.open = open ? "true" : "false";
+      el.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    return () => {
+      for (const el of triggers) {
+        el.dataset.open = "false";
+        el.setAttribute("aria-expanded", "false");
+      }
+    };
+  }, [open]);
+
+  React.useEffect(() => {
+    return () => {
+      if (hoverTimerRef.current !== null) {
+        window.clearTimeout(hoverTimerRef.current);
+      }
+    };
+  }, []);
 
   const clearHoverPreview = React.useCallback(() => {
     if (hoverTimerRef.current !== null) {
@@ -131,6 +146,22 @@ export function GlobalThemeStudio() {
     }
   }, [clearHoverPreview, updateThemeConfig]);
 
+  const closeStudio = React.useCallback(() => {
+    const shouldRestoreFocus =
+      typeof document !== "undefined" &&
+      Boolean(panelRef.current?.contains(document.activeElement));
+    clearHoverPreview();
+    setOpen(false);
+    if (shouldRestoreFocus) {
+      window.requestAnimationFrame(() => {
+        const trigger = document.querySelector<HTMLElement>("[data-theme-studio-trigger]");
+        trigger?.focus();
+      });
+    }
+  }, [clearHoverPreview]);
+
+  const { zIndex: studioZIndex } = useModalStack(open, closeStudio, "floating");
+
   React.useEffect(() => {
     const handleToggle = () => {
       setOpen((prev) => {
@@ -139,16 +170,14 @@ export function GlobalThemeStudio() {
       });
     };
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing) return;
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "t") {
         e.preventDefault();
         handleToggle();
         return;
       }
       if (!open) return;
-      if (e.key === "Escape") {
-        clearHoverPreview();
-        setOpen(false);
-      } else if (
+      if (
         e.key.toLowerCase() === "r" &&
         !e.metaKey &&
         !e.ctrlKey &&
@@ -274,6 +303,9 @@ export function GlobalThemeStudio() {
     }
   };
 
+  const iconBtnCls =
+    "tone-focus tone-pressable inline-flex size-6.5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] pointer-coarse:size-11 pointer-coarse:rounded-[var(--tone-radius-md)]";
+
   return (
     <AnimatePresence>
       {open ? (
@@ -281,61 +313,79 @@ export function GlobalThemeStudio() {
           ref={panelRef}
           role="dialog"
           aria-label={isZh ? "调色台" : "Theme Studio"}
-          initial={{ opacity: 0, y: -6, scale: 0.97 }}
+          initial={{ opacity: 0, y: -6, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -6, scale: 0.97 }}
-          transition={STUDIO_SPRING}
-          className="fixed top-[calc(72px+var(--tone-safe-top))] right-[max(1rem,var(--tone-safe-right))] z-50 max-h-[calc(100dvh-88px-var(--tone-safe-top)-var(--tone-safe-bottom))] w-[calc(100vw-32px)] max-w-[348px] origin-top-right sm:right-[max(1.5rem,var(--tone-safe-right))]"
+          exit={{ opacity: 0, y: -6, scale: 0.98 }}
+          transition={TONE_SPRING_SNAPPY}
+          style={{ zIndex: studioZIndex }}
+          className="tone-no-print fixed top-[calc(70px+var(--tone-safe-top))] right-[max(1rem,var(--tone-safe-right))] max-h-[calc(100dvh-86px-var(--tone-safe-top)-var(--tone-safe-bottom))] w-[calc(100vw-32px)] max-w-[348px] origin-top-right sm:right-[max(1.5rem,var(--tone-safe-right))] pointer-coarse:right-[max(0.75rem,var(--tone-safe-right))] pointer-coarse:w-[calc(100vw-24px)] pointer-coarse:max-w-[360px]"
         >
           <ToneGlass
             tier="floating"
             rounded="xl"
-            frost={86}
-            className="tone-scrollbar flex max-h-[calc(100dvh-88px-var(--tone-safe-top)-var(--tone-safe-bottom))] flex-col gap-3 overflow-y-auto overscroll-contain p-4 text-[var(--tone-ink)]"
+            frost={90}
+            className="tone-scrollbar flex max-h-[calc(100dvh-86px-var(--tone-safe-top)-var(--tone-safe-bottom))] flex-col overflow-y-auto overscroll-contain text-[var(--tone-ink)]"
           >
-            {/* Row 1 · Quiet Header */}
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+            {/* Header · Live Color Readout + Quiet Utility Icons */}
+            <div className="flex items-center justify-between gap-2 px-3.5 pt-3.5 pb-2.5 pointer-coarse:gap-1.5 pointer-coarse:px-2.5 pointer-coarse:pt-2 pointer-coarse:pb-1.5">
+              <div className="flex min-w-0 flex-1 items-center gap-2 pointer-coarse:gap-1.5">
                 <span
-                  className="size-2.5 rounded-full ring-1 ring-black/10 transition-colors duration-150 dark:ring-white/20"
+                  className="size-3 shrink-0 rounded-[4px] ring-1 ring-[var(--tone-border-strong)] transition-colors duration-[var(--tone-dur-micro)] ring-inset"
                   style={{ backgroundColor: displayVars["--tone-accent"] }}
                 />
-                <span className="text-[13.5px] font-medium tracking-[-0.01em] text-[var(--tone-ink)]">
-                  {isZh ? "调色台" : "Theme"}
-                </span>
+                <div className="flex min-w-0 flex-1 items-baseline gap-1.5 pointer-coarse:flex-col pointer-coarse:items-start pointer-coarse:gap-0.5">
+                  <div className="flex max-w-full min-w-0 shrink-0 items-center gap-1">
+                    <span className="truncate text-[14px] leading-tight font-medium tracking-[-0.01em] text-[var(--tone-ink)]">
+                      {displayPreset
+                        ? isZh
+                          ? displayPreset.labelZh
+                          : displayPreset.labelEn
+                        : isZh
+                          ? "自定义色"
+                          : "Custom"}
+                    </span>
+                    {collisionHint ? (
+                      <span
+                        title={collisionHint}
+                        aria-label={collisionHint}
+                        className="inline-flex shrink-0 items-center text-[var(--tone-warning-ink)]"
+                      >
+                        <AlertTriangle className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+                      </span>
+                    ) : null}
+                  </div>
+                  <span className="w-full min-w-0 truncate text-[13px] leading-tight text-[var(--tone-ink-faint)]">
+                    {displayPreset ? displayPreset.source : "OKLCH"}
+                  </span>
+                </div>
               </div>
 
-              <div className="flex items-center gap-0.5">
+              <div className="flex shrink-0 items-center gap-0.5 pointer-coarse:gap-0">
                 <button
                   type="button"
                   onClick={handleRandomize}
                   aria-label={isZh ? "随机配色 (R)" : "Randomize (R)"}
                   title={isZh ? "随机灵感 (快捷键 R)" : "Randomize (Press R)"}
-                  className="tone-focus inline-flex size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)]"
+                  className={iconBtnCls}
                 >
-                  <Dices className="size-3.5" />
+                  <Dices className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleCopy("link")}
+                  onClick={() => void handleCopy("link")}
                   aria-label={isZh ? "复制分享链接" : "Copy shareable link"}
                   title={isZh ? "复制当前配色分享链接" : "Copy shareable theme URL"}
-                  className="tone-focus inline-flex size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)]"
+                  className={iconBtnCls}
                 >
                   {copiedType === "link" ? (
-                    <Check className="size-3.5 text-[var(--tone-success)]" />
+                    <Check
+                      className="size-3.5 text-[var(--tone-success)]"
+                      strokeWidth={1.5}
+                      absoluteStrokeWidth
+                    />
                   ) : (
-                    <Link2 className="size-3.5" />
+                    <Link2 className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                   )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMode(isDark ? "light" : "dark")}
-                  aria-label={isDark ? (isZh ? "浅色模式" : "Light") : isZh ? "深色模式" : "Dark"}
-                  title={isDark ? (isZh ? "浅色模式" : "Light") : isZh ? "深色模式" : "Dark"}
-                  className="tone-focus inline-flex size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)]"
-                >
-                  {isDark ? <Sun className="size-3.5" /> : <Moon className="size-3.5" />}
                 </button>
                 {isThemeCustomized ? (
                   <button
@@ -346,272 +396,234 @@ export function GlobalThemeStudio() {
                     }}
                     aria-label={isZh ? "重置默认" : "Reset"}
                     title={isZh ? "重置默认" : "Reset"}
-                    className="tone-focus inline-flex size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)]"
+                    className={iconBtnCls}
                   >
-                    <RotateCcw className="size-3.5" />
+                    <RotateCcw className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                   </button>
                 ) : null}
                 <button
                   type="button"
-                  onClick={() => {
-                    clearHoverPreview();
-                    setOpen(false);
-                  }}
+                  onClick={closeStudio}
                   aria-label={isZh ? "关闭" : "Close"}
-                  className="tone-focus inline-flex size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)]"
+                  className={iconBtnCls}
                 >
-                  <X className="size-3.5" />
+                  <X className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                 </button>
               </div>
             </div>
 
-            {/* Row 2 · 90% Neutral Ground Temperature (4 Curated Canvases) */}
-            <div
-              onMouseLeave={() => previewThemeConfig(null)}
-              className="grid grid-cols-4 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)]/90 p-0.5 ring-1 ring-[var(--site-border)]"
-            >
-              {TONE_CANVAS_PRESETS.map((canvas) => {
-                const selected = themeConfig.canvas === canvas.id;
-                return (
-                  <button
-                    key={canvas.id}
-                    type="button"
-                    onClick={() => updateThemeConfig({ canvas: canvas.id })}
-                    onMouseEnter={() => previewThemeConfig({ canvas: canvas.id })}
-                    className="tone-focus relative inline-flex h-7 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] text-[11.5px] font-medium"
-                  >
-                    {selected ? (
-                      <motion.span
-                        layoutId="tone-studio-canvas"
-                        transition={STUDIO_SPRING}
-                        className="absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]"
-                      />
-                    ) : null}
-                    <span
-                      style={{
-                        backgroundColor: isDark ? canvas.swatchDark : canvas.swatchLight,
-                      }}
-                      className="relative z-10 size-2.5 rounded-full ring-1 ring-black/15 dark:ring-white/25"
-                    />
-                    <span
-                      className={`relative z-10 transition-colors ${
-                        selected ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-muted)]"
+            {/* Section 1 · 90% Neutral Canvas (4 Paper Swatch Chips) */}
+            <div className="px-3.5 pb-3">
+              <div className="mb-2 flex items-center justify-between text-[13px] font-medium text-[var(--tone-ink-muted)]">
+                <span>{isZh ? "画布底色" : "Canvas"}</span>
+                <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                  90%
+                </span>
+              </div>
+              <div
+                onMouseLeave={() => previewThemeConfig(null)}
+                className="grid grid-cols-4 gap-1.5"
+              >
+                {TONE_CANVAS_PRESETS.map((canvas) => {
+                  const selected = themeConfig.canvas === canvas.id;
+                  return (
+                    <button
+                      key={canvas.id}
+                      type="button"
+                      onClick={() => updateThemeConfig({ canvas: canvas.id })}
+                      onMouseEnter={() => previewThemeConfig({ canvas: canvas.id })}
+                      aria-pressed={selected}
+                      className={`tone-focus inline-flex h-8.5 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] px-1.5 text-[13px] font-medium transition-[background-color,color,box-shadow] duration-[var(--tone-dur-micro)] pointer-coarse:h-11 ${
+                        selected
+                          ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] ring-1 ring-[var(--tone-ink)]/30"
+                          : "bg-[var(--tone-bg-subtle)]/70 text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)]"
                       }`}
                     >
-                      {isZh ? canvas.labelZh : canvas.labelEn}
-                    </span>
-                  </button>
-                );
-              })}
+                      <span
+                        style={{
+                          backgroundColor: isDark ? canvas.swatchDark : canvas.swatchLight,
+                        }}
+                        className="size-3 shrink-0 rounded-[4px] ring-1 ring-[var(--tone-border-strong)]"
+                      />
+                      <span>{isZh ? canvas.labelZh : canvas.labelEn}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* Row 3 · Single-Row 6 Open-Source Color Systems with Spring Pill */}
-            <div
-              role="tablist"
-              aria-label={isZh ? "开源色系" : "Color systems"}
-              className="grid grid-cols-6 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)]/90 p-0.5 ring-1 ring-[var(--site-border)]"
-            >
-              {TONE_PALETTE_FAMILIES.map((family) => {
-                const selected = family.id === activeFamily.id;
-                return (
-                  <button
-                    key={family.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={selected}
-                    onClick={() => setActiveFamilyId(family.id)}
-                    title={`${family.nameEn} · ${family.repo} (${family.presets.length})`}
-                    className="tone-focus relative h-7 cursor-pointer rounded-[var(--tone-radius-sm)] text-[11px] font-medium"
-                  >
-                    {selected ? (
-                      <motion.span
-                        layoutId="tone-studio-family"
-                        transition={STUDIO_SPRING}
-                        className="absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]"
-                      />
-                    ) : null}
-                    <span
-                      className={`relative z-10 transition-colors ${
+            {/* Section 2 · 1% Accent (Underline Family Tabs + G² Squircle Swatch Matrix) */}
+            <div className="border-t border-[var(--tone-border-subtle)] px-3.5 pt-2.5 pb-3">
+              <div
+                role="tablist"
+                aria-label={isZh ? "开源色系" : "Color systems"}
+                className="mb-2.5 flex items-center justify-between gap-1 border-b border-[var(--tone-border-subtle)]"
+              >
+                {TONE_PALETTE_FAMILIES.map((family) => {
+                  const selected = family.id === activeFamily.id;
+                  return (
+                    <button
+                      key={family.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      onClick={() => setActiveFamilyId(family.id)}
+                      title={`${family.nameEn} · ${family.repo} (${family.presets.length})`}
+                      className={`tone-focus relative cursor-pointer px-1 pb-2 text-[13px] font-medium transition-colors duration-[var(--tone-dur-micro)] pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center pointer-coarse:px-1.5 pointer-coarse:pb-0 ${
                         selected
                           ? "text-[var(--tone-ink)]"
-                          : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                          : "text-[var(--tone-ink-faint)] hover:text-[var(--tone-ink)]"
                       }`}
                     >
                       {FAMILY_SHORT_LABELS[family.id]}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Row 4 · Spectral Tactile Swatch Dot Matrix (Live Hover Preview + Spring Ring) */}
-            <div
-              onMouseLeave={clearHoverPreview}
-              className="grid grid-cols-7 place-items-center gap-y-2.5 py-1"
-            >
-              {activeFamily.presets.map((preset) => {
-                const tokens = isDark ? preset.calibrated.dark : preset.calibrated.light;
-                const active = derivedTheme.presetId === preset.id;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => {
-                      if (hoverTimerRef.current !== null) {
-                        window.clearTimeout(hoverTimerRef.current);
-                        hoverTimerRef.current = null;
-                      }
-                      setHoveredPreset(null);
-                      updateThemeConfig({ accent: preset.id });
-                    }}
-                    onMouseEnter={() => scheduleAccentPreview(preset)}
-                    onFocus={() => scheduleAccentPreview(preset)}
-                    aria-label={`${isZh ? preset.labelZh : preset.labelEn} ${tokens.accent}`}
-                    aria-pressed={active}
-                    title={`${isZh ? preset.labelZh : preset.labelEn} · ${tokens.accent.toUpperCase()}`}
-                    style={{ backgroundColor: tokens.accent }}
-                    className="tone-focus relative flex size-7 cursor-pointer items-center justify-center rounded-full ring-1 ring-black/12 transition-transform duration-150 ring-inset hover:scale-110 dark:ring-white/18"
-                  >
-                    {active ? (
-                      <>
+                      {selected ? (
                         <motion.span
-                          layoutId="tone-studio-ring"
-                          transition={STUDIO_SPRING}
-                          className="pointer-events-none absolute -inset-[3px] rounded-full ring-2 ring-[var(--tone-ink)]"
+                          layoutId="tone-studio-family-line"
+                          transition={TONE_SPRING_SNAPPY}
+                          className="absolute inset-x-0 -bottom-px h-[1.5px] rounded-full bg-[var(--tone-ink)]"
                         />
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div
+                onMouseLeave={clearHoverPreview}
+                className="grid grid-cols-7 place-items-center gap-y-2 py-0.5"
+              >
+                {activeFamily.presets.map((preset) => {
+                  const tokens = isDark ? preset.calibrated.dark : preset.calibrated.light;
+                  const active = derivedTheme.presetId === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => {
+                        if (hoverTimerRef.current !== null) {
+                          window.clearTimeout(hoverTimerRef.current);
+                          hoverTimerRef.current = null;
+                        }
+                        setHoveredPreset(null);
+                        updateThemeConfig({ accent: preset.id });
+                      }}
+                      onMouseEnter={() => scheduleAccentPreview(preset)}
+                      onFocus={() => scheduleAccentPreview(preset)}
+                      aria-label={`${isZh ? preset.labelZh : preset.labelEn} ${tokens.accent}`}
+                      aria-pressed={active}
+                      title={`${isZh ? preset.labelZh : preset.labelEn} · ${tokens.accent.toUpperCase()}`}
+                      style={{ backgroundColor: tokens.accent }}
+                      className={`tone-focus relative flex size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-transform duration-[var(--tone-dur-micro)] hover:scale-105 pointer-coarse:size-9 ${
+                        active
+                          ? "ring-[1.5px] ring-[var(--tone-ink)] ring-offset-2 ring-offset-[var(--tone-bg-surface)]"
+                          : "ring-1 ring-[var(--tone-border-strong)] ring-inset"
+                      }`}
+                    >
+                      {active ? (
                         <Check
-                          className="relative z-10 size-3.5"
-                          strokeWidth={2.75}
+                          className="size-3.5"
+                          strokeWidth={2}
+                          absoluteStrokeWidth
                           style={{ color: tokens.onAccent }}
                         />
-                      </>
-                    ) : null}
-                  </button>
-                );
-              })}
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* Row 5 · 90 / 9 / 1 Restraint Micro-Bar + Single-Line Readout */}
-            <div className="space-y-2 border-t border-[var(--site-border)]/80 pt-3">
-              <div
-                title={
-                  isZh
-                    ? "90% 中性画布 · 9% 墨迹层级 · 1% 点睛色"
-                    : "90% Canvas · 9% Ink · 1% Accent"
-                }
-                className="flex h-1.5 w-full overflow-hidden rounded-full ring-1 ring-[var(--site-border)]"
-              >
-                <span
-                  style={{ width: "86%", backgroundColor: displayVars["--tone-bg-stage"] }}
-                  className="h-full transition-colors duration-150"
-                />
-                <span
-                  style={{ width: "11%", backgroundColor: "var(--tone-ink)" }}
-                  className="h-full transition-colors duration-150"
-                />
-                <span
-                  style={{ width: "3%", backgroundColor: displayVars["--tone-accent"] }}
-                  className="h-full transition-colors duration-150"
-                />
-              </div>
-
-              <div className="flex items-center justify-between gap-2 text-[12px]">
-                <div className="flex min-w-0 items-center gap-1.5">
-                  <span className="truncate font-medium text-[var(--tone-ink)]">
-                    {displayPreset
-                      ? isZh
-                        ? displayPreset.labelZh
-                        : displayPreset.labelEn
-                      : isZh
-                        ? "自定义"
-                        : "Custom"}
-                  </span>
-                  <span className="truncate text-[11px] text-[var(--tone-ink-faint)]">
-                    {displayPreset ? displayPreset.source : "OKLCH"}
-                  </span>
-                  {collisionHint ? (
-                    <span
-                      title={collisionHint}
-                      aria-label={collisionHint}
-                      className="inline-flex shrink-0 items-center text-[var(--tone-warning-ink)]"
-                    >
-                      <AlertTriangle className="size-3" />
-                    </span>
-                  ) : null}
-                </div>
-                <span
-                  title={`WCAG 2.1 ${displayInkWcag.grade} ${displayInkWcag.formatted} · APCA-W3 Lc ${displayInkLc}`}
-                  className="tone-tabular shrink-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent-soft)] px-1.5 py-0.5 font-mono text-[10.5px] font-medium text-[var(--tone-accent-ink)]"
+            {/* Section 3 · Unified Custom HEX + Contrast + Export Footer */}
+            <div className="space-y-2.5 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]/35 px-3.5 py-3">
+              {/* Integrated HEX + EyeDropper + Quiet Contrast Readout */}
+              <div className="flex h-9 items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] px-2.5 transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] focus-within:border-[var(--tone-control-accent)] focus-within:shadow-[var(--tone-shadow-input-focus)] pointer-coarse:h-11">
+                <label
+                  title={isZh ? "自定义 HEX" : "Custom HEX"}
+                  className="relative size-4 shrink-0 cursor-pointer overflow-hidden rounded-[4px] ring-1 ring-[var(--tone-border-strong)] pointer-coarse:size-5"
                 >
-                  {displayInkWcag.grade} {displayInkWcag.ratio.toFixed(1)} · Lc {displayInkLc}
-                </span>
-              </div>
-            </div>
-
-            {/* Row 6 · Custom HEX + Native EyeDropper + Copy Actions */}
-            <div className="flex items-center gap-1.5">
-              <label
-                title={isZh ? "自定义 HEX" : "Custom HEX"}
-                className="inline-flex h-8 flex-1 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--tone-bg-surface)]/80 px-2.5 hover:border-[var(--tone-border-hover)]"
-              >
-                <span className="relative size-3.5 shrink-0 overflow-hidden rounded-full ring-1 ring-black/15 dark:ring-white/20">
                   <input
                     type="color"
                     value={derivedTheme.accentHex}
                     onChange={(e) => handleHexChange(e.target.value)}
                     aria-label={isZh ? "取色器" : "Color picker"}
-                    className="absolute -inset-2 size-7 cursor-pointer border-0 bg-transparent p-0"
+                    className="absolute -inset-2 size-8 cursor-pointer border-0 bg-transparent p-0"
                   />
-                </span>
+                </label>
                 <input
                   type="text"
                   value={customHex}
                   onChange={(e) => handleHexChange(e.target.value)}
                   spellCheck={false}
                   aria-label="HEX"
-                  className="w-full min-w-0 bg-transparent font-mono text-[16px] text-[var(--tone-ink)] uppercase focus:outline-none sm:text-[12px]"
+                  className="tone-input-focus w-full min-w-0 bg-transparent font-mono text-[16px] text-[var(--tone-ink)] uppercase outline-none sm:text-[13px]"
                 />
-              </label>
+                {hasEyeDropper ? (
+                  <button
+                    type="button"
+                    onClick={() => void handlePickEyeDropper()}
+                    aria-label={isZh ? "屏幕吸管取色" : "Screen eyedropper"}
+                    title={isZh ? "吸取屏幕任意品牌色" : "Pick any color from screen"}
+                    className="tone-focus inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)] pointer-coarse:size-9"
+                  >
+                    <Pipette className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+                  </button>
+                ) : null}
+                <span
+                  title={`WCAG 2.1 ${displayInkWcag.grade} ${displayInkWcag.formatted} · APCA-W3 Lc ${displayInkLc}`}
+                  className="tone-tabular shrink-0 border-l border-[var(--tone-border)] pl-2 font-mono text-[13px] text-[var(--tone-ink-muted)]"
+                >
+                  {displayInkWcag.grade} {displayInkWcag.ratio.toFixed(1)}
+                </span>
+              </div>
 
-              {hasEyeDropper ? (
+              {/* Clean 2-Column Export Actions */}
+              <div className="grid grid-cols-2 gap-1.5">
                 <button
                   type="button"
-                  onClick={() => void handlePickEyeDropper()}
-                  aria-label={isZh ? "屏幕吸管取色" : "Screen eyedropper"}
-                  title={isZh ? "吸取屏幕任意品牌色" : "Pick any color from screen"}
-                  className="tone-focus tone-pressable inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--tone-bg-surface)]/80 text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+                  onClick={() => void handleCopy("css")}
+                  title={isZh ? "复制 CSS 变量" : "Copy CSS variables"}
+                  className="tone-focus tone-pressable inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[13px] font-medium text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] pointer-coarse:h-11"
                 >
-                  <Pipette className="size-3.5" />
+                  {copiedType === "css" ? (
+                    <>
+                      <Check
+                        className="size-3.5 text-[var(--tone-success)]"
+                        strokeWidth={1.5}
+                        absoluteStrokeWidth
+                      />
+                      <span>{isZh ? "已复制" : "Copied"}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy
+                        className="size-3.5 text-[var(--tone-ink-muted)]"
+                        strokeWidth={1.5}
+                        absoluteStrokeWidth
+                      />
+                      <span>{isZh ? "复制 CSS" : "Copy CSS"}</span>
+                    </>
+                  )}
                 </button>
-              ) : null}
 
-              <button
-                type="button"
-                onClick={() => void handleCopy("css")}
-                title={isZh ? "复制 CSS 变量" : "Copy CSS variables"}
-                className="tone-focus tone-pressable inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--tone-bg-surface)]/80 px-2.5 text-[12px] font-medium text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)]"
-              >
-                {copiedType === "css" ? (
-                  <Check className="size-3.5 text-[var(--tone-success)]" />
-                ) : (
-                  <Copy className="size-3.5 text-[var(--tone-ink-muted)]" />
-                )}
-                <span>CSS</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => void handleCopy("cli")}
-                title={isZh ? "复制 shadcn CLI 命令" : "Copy shadcn CLI command"}
-                className="tone-focus tone-pressable inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-2.5 text-[12px] font-medium text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)]"
-              >
-                {copiedType === "cli" ? (
-                  <Check className="size-3.5" />
-                ) : (
-                  <Terminal className="size-3.5" />
-                )}
-                <span>CLI</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => void handleCopy("cli")}
+                  title={isZh ? "复制 shadcn CLI 命令" : "Copy shadcn CLI command"}
+                  className="tone-focus tone-pressable inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] text-[13px] font-medium text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)] pointer-coarse:h-11"
+                >
+                  {copiedType === "cli" ? (
+                    <>
+                      <Check className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+                      <span>{isZh ? "已复制" : "Copied"}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Terminal className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+                      <span>{isZh ? "复制 CLI" : "Copy CLI"}</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
           </ToneGlass>
         </motion.div>

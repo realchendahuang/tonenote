@@ -44,6 +44,7 @@ import {
   ToneToolCallCard,
 } from "../../../../registry/systems/brands/tone/extensions.tsx";
 import {
+  fromAiSdkMessages,
   ToneInlineReview,
   ToneStreamMarkdown,
 } from "../../../../registry/systems/brands/tone/modules/ai-stream.tsx";
@@ -103,6 +104,7 @@ import {
   ToneDataTable,
   type ToneDataTableColumn,
   ToneDatePicker,
+  ToneRichTextEditor,
   ToneDescriptions,
   ToneDialog,
   ToneDialogAction,
@@ -119,6 +121,8 @@ import {
   ToneGlass,
   ToneHoverCard,
   ToneImageCompare,
+  ToneIndexBar,
+  ToneInfiniteScroll,
   ToneInlineEdit,
   ToneInput,
   ToneInputGroup,
@@ -128,15 +132,20 @@ import {
   ToneKpiCard,
   ToneLabel,
   ToneLightbox,
+  ToneListCell,
+  ToneListGroup,
   ToneLocaleProvider,
   ToneMark,
   ToneMenubar,
   ToneMentionInput,
   ToneMeter,
+  ToneMobileNavStack,
+  ToneMobileSearchBar,
   ToneModelSwitcher,
   ToneMotionRoot,
   ToneNavigationMenu,
   ToneNumberField,
+  ToneNumberKeyboard,
   ToneOtpInput,
   TonePagination,
   TonePopover,
@@ -150,6 +159,7 @@ import {
   ToneProgressiveBlur,
   ToneProgressRing,
   TonePromptComposer,
+  ToneProse,
   ToneRadioGroup,
   ToneRating,
   ToneRevealItem,
@@ -172,6 +182,7 @@ import {
   ToneStatefulButton,
   ToneStatusView as TonePrimitiveStatusView,
   ToneStepper,
+  ToneStickyActionBar,
   ToneSwitch,
   ToneTable,
   ToneTableBody,
@@ -201,6 +212,8 @@ import {
   ToneTransitionPanel,
   ToneTreeSelect,
   ToneTreeView,
+  ToneWheelPicker,
+  ToneWheelPickerSheet,
   ToneDateTimePicker,
   resolveToneNavDirection,
   triggerToneSound,
@@ -2766,5 +2779,193 @@ describe("Tone UI zero-coverage slices: bilingual rendering & architectural cont
     );
     expect(kanbanHtml).toContain("To Do");
     expect(kanbanHtml).toContain("Integrate stack");
+
+    const richEditorHtml = renderToStaticMarkup(
+      <ToneLocaleProvider locale="en">
+        <ToneRichTextEditor defaultValue="<p>Hello Tiptap</p>" showWordCount />
+      </ToneLocaleProvider>
+    );
+    expect(richEditorHtml).toContain('role="toolbar"');
+    expect(richEditorHtml).toContain("words");
+
+    const aiMessages = fromAiSdkMessages([
+      {
+        id: "m1",
+        role: "assistant",
+        parts: [
+          { type: "reasoning", text: "Checking tokens" },
+          { type: "text", text: "All Tone UI checks passed." },
+        ],
+      },
+    ]);
+    expect(aiMessages).toEqual([
+      {
+        id: "m1",
+        role: "assistant",
+        content: "All Tone UI checks passed.",
+        reasoning: "Checking tokens",
+      },
+    ]);
+  });
+
+  it("renders all 8 C-end native mobile H5/App primitives cleanly in zh and en with touch, safe-area & iOS zoom guards", () => {
+    const renderNativeMobileKit = (locale: "zh" | "en") =>
+      renderWithInlinePortals(
+        <ToneLocaleProvider locale={locale}>
+          <ToneWheelPicker
+            columns={[
+              {
+                id: "day",
+                label: locale === "zh" ? "日期" : "Date",
+                options: [
+                  { value: "today", label: locale === "zh" ? "今天" : "Today" },
+                  { value: "tomorrow", label: locale === "zh" ? "明天" : "Tomorrow" },
+                ],
+              },
+            ]}
+            value={["today"]}
+          />
+          <ToneWheelPickerSheet
+            open
+            contained
+            onClose={() => {}}
+            title={locale === "zh" ? "选择时间" : "Select time"}
+            columns={[{ id: "t", options: [{ value: "10:00", label: "10:00" }] }]}
+          />
+          <ToneMobileNavStack
+            contained
+            onPop={() => {}}
+            stack={[
+              { key: "root", render: () => <div>Root</div> },
+              { key: "detail", render: () => <div>Detail</div> },
+            ]}
+          />
+          <ToneMobileSearchBar
+            showCancel="always"
+            recentSearches={["Coffee"]}
+            hotSearches={["Camera"]}
+          />
+          <ToneIndexBar
+            sections={[
+              { index: "A", items: [{ id: "a1", label: "Alpha", meta: "+1" }] },
+              { index: "S", items: [{ id: "s1", label: "Shanghai", meta: "+86 21" }] },
+            ]}
+            onItemClick={() => {}}
+          />
+          <ToneInfiniteScroll hasMore={false} onLoadMore={() => {}} />
+          <ToneInfiniteScroll hasMore error onLoadMore={() => {}} />
+          <ToneNumberKeyboard
+            inline
+            mode="sidebar"
+            extraKey="."
+            onInput={() => {}}
+            onDelete={() => {}}
+            onConfirm={() => {}}
+          />
+          <ToneListGroup title={locale === "zh" ? "通用" : "General"}>
+            <ToneListCell title="Wi-Fi" value="On" onClick={() => {}} />
+            <ToneListCell
+              title={locale === "zh" ? "退出" : "Sign Out"}
+              destructive
+              showChevron={false}
+              onClick={() => {}}
+            />
+          </ToneListGroup>
+          <ToneStickyActionBar
+            position="static"
+            variant="floating"
+            icons={[
+              { id: "bag", label: locale === "zh" ? "购物袋" : "Bag", icon: <span />, badge: 3 },
+            ]}
+            secondaryAction={{ label: locale === "zh" ? "加入购物袋" : "Add to Bag" }}
+            primaryAction={{ label: locale === "zh" ? "立即购买" : "Buy Now" }}
+          />
+        </ToneLocaleProvider>
+      );
+
+    const zhHtml = renderNativeMobileKit("zh");
+    const enHtml = renderNativeMobileKit("en");
+
+    expect(zhHtml).toContain('data-tone-wheel-picker="true"');
+    expect(zhHtml).toContain('data-tone-nav-stack="true"');
+    expect(zhHtml).toContain('data-stack-depth="2"');
+    expect(zhHtml).toContain('data-tone-mobile-search="true"');
+    expect(zhHtml).toContain('data-tone-index-bar="true"');
+    expect(zhHtml).toContain('data-tone-infinite-scroll="true"');
+    expect(zhHtml).toContain('data-tone-number-keyboard="true"');
+    expect(zhHtml).toContain('data-tone-list-group="inset"');
+    expect(zhHtml).toContain('data-tone-list-cell="true"');
+    expect(zhHtml).toContain('data-tone-sticky-action-bar="floating"');
+
+    expect(zhHtml).toContain("已经到底了");
+    expect(zhHtml).toContain("加载失败，点击重试");
+    expect(zhHtml).toContain("取消");
+    expect(zhHtml).toContain("完成");
+    expect(enHtml).toContain("No more items");
+    expect(enHtml).toContain("Failed · Tap to retry");
+    expect(enHtml).toContain("Cancel");
+    expect(enHtml).toContain("Done");
+    expect(enHtml).not.toMatch(/[\u4e00-\u9fff]/);
+
+    expect(zhHtml).toContain("text-[16px]");
+    expect(zhHtml).toContain("min-h-[48px]");
+    expect(zhHtml).toContain("min-h-[44px]");
+    expect(zhHtml).toContain("var(--tone-safe-bottom)");
+    expect(zhHtml).toContain("var(--tone-safe-left)");
+  });
+
+  it("enforces bilingual CJK/Latin typography calibration, punctuation routing, clean Geist OpenType features, and prose 40ic measure", () => {
+    const repoRoot = resolve(import.meta.dirname, "../../../..");
+    const tokensCss = readFileSync(
+      resolve(repoRoot, "registry/systems/brands/tone/tokens.css"),
+      "utf-8"
+    );
+    const globalsCss = readFileSync(resolve(repoRoot, "apps/web/src/styles/globals.css"), "utf-8");
+
+    // 1. Tone CJK Sans placed ahead of Geist Variable so narrow Geist 《》「」【】 never hijack CJK punctuation
+    expect(tokensCss).toMatch(/--tone-font-sans:\s*"Tone CJK Sans",\s*"Geist Variable"/);
+    expect(tokensCss).toMatch(/--tone-font-display:\s*"Tone CJK Sans",\s*"Geist Variable"/);
+
+    // 2. Calibrated Windows YaHei UI fallback + :lang(zh)-scoped shared punctuation routing
+    expect(tokensCss).toContain('font-family: "Tone CJK Fallback"');
+    expect(tokensCss).toContain('local("Microsoft YaHei UI")');
+    expect(tokensCss).toContain('font-family: "Tone CJK Punct"');
+    expect(tokensCss).toContain("unicode-range: U+2014, U+2018-2019, U+201C-201D, U+2026;");
+    expect(tokensCss).toMatch(/:root:lang\(zh\),\s*\[lang\^="zh"\]\s*\{[\s\S]*?"Tone CJK Punct"/);
+    expect(tokensCss).toMatch(/\[lang\^="en"\]\s*\{[\s\S]*?"Tone CJK Sans",\s*"Geist Variable"/);
+
+    // 3. Geist self-hosted @font-face excludes U+3000-303F and Tailwind bridges directly to --tone-font-*
+    expect(globalsCss).toContain("unicode-range: U+0000-27FF, U+A700-A7FF, U+F8FF, U+FB00-FB06;");
+    expect(globalsCss).toContain("--font-sans: var(--tone-font-sans);");
+    expect(globalsCss).toContain("--font-mono: var(--tone-font-mono);");
+
+    // 4. Zero dead Inter cv* features; unified Geist ss03 + monospace ss09/zero + autospace reset on code/kbd
+    expect(tokensCss).not.toMatch(/cv02|cv03|cv04|cv11/);
+    expect(globalsCss).not.toMatch(/cv02|cv03|cv04|cv11/);
+    expect(tokensCss).toContain('font-feature-settings: "ss03" 1;');
+    expect(tokensCss).toContain("font-synthesis-weight: none;");
+    expect(tokensCss).toContain("text-autospace: no-autospace;");
+    expect(globalsCss).toContain("text-autospace: no-autospace;");
+    expect(globalsCss).toContain("text-spacing-trim: space-all;");
+
+    // 5. ToneProse keeps CSS .tone-prose:lang(zh) { max-width: 40ic } unobstructed by inline max-width
+    const proseMeasured = renderToStaticMarkup(
+      <ToneProse lang="zh">
+        <p>中英混排「标点」与《书名号》测试。</p>
+      </ToneProse>
+    );
+    const proseUnmeasured = renderToStaticMarkup(
+      <ToneProse measure={false}>
+        <p>Full-width prose</p>
+      </ToneProse>
+    );
+    expect(proseMeasured).toContain("tone-prose");
+    expect(proseMeasured).not.toContain("max-width:var(--tone-measure-prose)");
+    expect(proseUnmeasured).toContain("max-width:none");
+
+    // 6. Quote callout exposes .tone-callout-quote so :lang(zh) stays upright without skewing Hanzi
+    const quoteHtml = renderToStaticMarkup(<ToneCallout variant="quote">简约不简单</ToneCallout>);
+    expect(quoteHtml).toContain("tone-callout-quote");
+    expect(tokensCss).toContain(".tone-callout-quote:lang(zh)");
   });
 });

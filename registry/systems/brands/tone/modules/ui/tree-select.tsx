@@ -302,6 +302,10 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
       return visibleEntries.find((e) => !e.node.disabled)?.node.value ?? null;
     }, [focusedVal, selectedValues, visibleEntries]);
 
+    const initialFocusTargetRef = React.useRef<string | null>(null);
+    initialFocusTargetRef.current =
+      tabStopVal ?? visibleEntries.find((e) => !e.node.disabled)?.node.value ?? null;
+
     React.useEffect(() => {
       if (!open || useSheet || typeof window === "undefined") return;
       const rafId = window.requestAnimationFrame(() => {
@@ -309,7 +313,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
           searchInputRef.current.focus();
           return;
         }
-        const firstEnabled = tabStopVal ?? visibleEntries.find((e) => !e.node.disabled)?.node.value;
+        const firstEnabled = initialFocusTargetRef.current;
         if (firstEnabled) {
           setFocusedVal(firstEnabled);
           rowRefs.current[firstEnabled]?.focus();
@@ -518,7 +522,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                   "flex min-w-0 flex-1 items-center justify-between gap-2 text-left",
                   touch
                     ? "min-h-[44px] py-2 text-[length:var(--tone-text-base)]"
-                    : "py-1.5 text-[length:var(--tone-text-sm)]",
+                    : "py-1.5 text-[length:var(--tone-text-caption)]",
                   isSelected && "font-medium text-[var(--tone-ink)]"
                 )}
               >
@@ -540,7 +544,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                 </span>
                 <span className="flex shrink-0 items-center gap-1.5">
                   {node.badge && (
-                    <span className="inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
+                    <span className="inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
                       {node.badge}
                     </span>
                   )}
@@ -600,7 +604,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                 }
               }}
               placeholder={resolvedSearchPlaceholder}
-              className="w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-sm)]"
+              className="w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
             />
             {query && (
               <button
@@ -635,13 +639,13 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
 
         {multiple && selectedValues.length > 0 && (
           <div className="flex items-center justify-between border-t border-[var(--tone-border)] px-2.5 py-1.5">
-            <span className="tone-tabular text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+            <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
               {isZh ? `已选 ${selectedValues.length} 项` : `${selectedValues.length} selected`}
             </span>
             <button
               type="button"
               onClick={() => clearSelection()}
-              className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               {isZh ? "清除" : "Clear"}
             </button>
@@ -686,7 +690,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
               visibleTags.map((info) => (
                 <span
                   key={info.node.value}
-                  className="inline-flex max-w-full items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]"
+                  className="inline-flex max-w-full items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]"
                 >
                   <span className="truncate">{info.node.label}</span>
                   <button
@@ -846,7 +850,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
           <p
             id={inlineErrorId}
             role="alert"
-            className="text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-danger-ink)]"
+            className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
           >
             {errorMessage}
           </p>
@@ -997,7 +1001,14 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
     const [uncontrolledPath, setUncontrolledPath] = React.useState<string[]>(() => [
       ...defaultValue,
     ]);
-    const committedPath = isControlled ? [...controlledValue] : uncontrolledPath;
+    const committedPath = React.useMemo(
+      () => (isControlled ? [...controlledValue] : uncontrolledPath),
+      [isControlled, controlledValue, uncontrolledPath]
+    );
+    const committedPathRef = React.useRef(committedPath);
+    committedPathRef.current = committedPath;
+    const optionsRef = React.useRef(options);
+    optionsRef.current = options;
 
     const [open, setOpen] = React.useState(false);
     const [activePath, setActivePath] = React.useState<string[]>(committedPath);
@@ -1012,7 +1023,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
 
     React.useEffect(() => {
       if (open) {
-        setActivePath(committedPath);
+        setActivePath(committedPathRef.current);
       }
     }, [open]);
 
@@ -1070,15 +1081,16 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
 
     React.useEffect(() => {
       if (!open || useSheet || typeof window === "undefined") return;
-      const col0 = options;
+      const col0 = optionsRef.current;
+      const currentCommitted = committedPathRef.current;
       const targetVal =
-        (committedPath[0] && col0.some((o) => o.value === committedPath[0] && !o.disabled)
-          ? committedPath[0]
+        (currentCommitted[0] && col0.some((o) => o.value === currentCommitted[0] && !o.disabled)
+          ? currentCommitted[0]
           : col0.find((o) => !o.disabled)?.value) ?? null;
       if (targetVal) {
         focusCascaderOption(0, targetVal);
       }
-    }, [open, useSheet]);
+    }, [open, useSheet, focusCascaderOption]);
 
     const handleCascaderOptionKeyDown = (
       e: React.KeyboardEvent<HTMLButtonElement>,
@@ -1298,7 +1310,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
             locale={locale}
           >
             <div id={panelId} className="space-y-2.5">
-              <div className="flex items-center gap-1.5 overflow-x-auto border-b border-[var(--tone-border-subtle)] pb-2 text-[length:var(--tone-text-xs)]">
+              <div className="flex items-center gap-1.5 overflow-x-auto border-b border-[var(--tone-border-subtle)] pb-2 text-[length:var(--tone-text-sm)]">
                 {mobileDepth > 0 && (
                   <button
                     type="button"
@@ -1485,7 +1497,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                                 className="tone-scrollbar max-h-60 min-w-[164px] shrink-0 space-y-0.5 overflow-y-auto p-1"
                               >
                                 {colOptions.length === 0 ? (
-                                  <div className="px-2 py-5 text-center text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                                  <div className="px-2 py-5 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                                     {resolvedEmpty}
                                   </div>
                                 ) : (
@@ -1528,7 +1540,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                                         }}
                                         onClick={() => handleOptionSelect(colIdx, opt, false)}
                                         className={toneCn(
-                                          "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-instant)]",
+                                          "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] transition-colors duration-[var(--tone-dur-instant)]",
                                           isActive
                                             ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
                                             : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
@@ -1579,7 +1591,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
           <p
             id={inlineErrorId}
             role="alert"
-            className="text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-danger-ink)]"
+            className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
           >
             {errorMessage}
           </p>

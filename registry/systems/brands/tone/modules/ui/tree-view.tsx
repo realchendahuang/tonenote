@@ -323,7 +323,7 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
               }}
               style={{ paddingLeft: `${depth * 14 + 8}px` }}
               className={toneCn(
-                "tone-pressable tone-focus relative flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] py-1.5 pr-2.5 text-left text-[length:var(--tone-text-sm)] transition-colors",
+                "tone-pressable tone-focus relative flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] py-1.5 pr-2.5 text-left text-[length:var(--tone-text-caption)] transition-colors",
                 isSelected
                   ? "font-medium text-[var(--tone-ink)]"
                   : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
@@ -411,13 +411,13 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
                       ? { fontFamily: "var(--tone-font-mono)" }
                       : { fontFamily: "var(--tone-font-sans)" }
                   }
-                  className="truncate text-[length:var(--tone-text-sm)]"
+                  className="truncate text-[length:var(--tone-text-caption)]"
                 >
                   {node.label}
                 </span>
               </span>
               {node.badge && (
-                <span className="relative z-10 inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
+                <span className="relative z-10 inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
                   {node.badge}
                 </span>
               )}
@@ -530,7 +530,7 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
                   }}
                   style={{ paddingLeft: `${depth * 14 + 8}px` }}
                   className={toneCn(
-                    "tone-pressable tone-focus relative flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] py-1.5 pr-2.5 text-left text-[length:var(--tone-text-sm)] transition-colors",
+                    "tone-pressable tone-focus relative flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] py-1.5 pr-2.5 text-left text-[length:var(--tone-text-caption)] transition-colors",
                     isSelected
                       ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
                       : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
@@ -606,13 +606,13 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
                           ? { fontFamily: "var(--tone-font-mono)" }
                           : { fontFamily: "var(--tone-font-sans)" }
                       }
-                      className="truncate text-[length:var(--tone-text-sm)]"
+                      className="truncate text-[length:var(--tone-text-caption)]"
                     >
                       {node.label}
                     </span>
                   </span>
                   {node.badge && (
-                    <span className="inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
+                    <span className="inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
                       {node.badge}
                     </span>
                   )}

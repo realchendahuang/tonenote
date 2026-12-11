@@ -67,7 +67,7 @@ export function SystemStageFrame({
       {(label || actions) && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           {label ? (
-            <h2 className="min-w-0 truncate text-[14px] font-medium tracking-[-0.01em] text-[var(--tone-ink-secondary)]">
+            <h2 className="min-w-0 truncate text-[16px] font-semibold tracking-[-0.014em] text-[var(--tone-ink)]">
               {label}
             </h2>
           ) : (
@@ -146,15 +146,17 @@ export function SystemTokenGrid({
         className="tone-focus group flex w-full cursor-pointer items-center justify-between gap-3 py-1 text-left"
       >
         <span className="flex items-center gap-2">
-          <span className="text-[13.5px] font-medium text-[var(--tone-ink-secondary)] transition-colors group-hover:text-[var(--tone-ink)]">
+          <span className="text-[14px] font-medium text-[var(--tone-ink-secondary)] transition-colors group-hover:text-[var(--tone-ink)]">
             {title}
           </span>
-          <span className="text-[12px] text-[var(--tone-ink-faint)]">{items.length}</span>
+          <span className="tone-tabular text-[13px] text-[var(--tone-ink-faint)]">
+            {items.length}
+          </span>
         </span>
         <ChevronDown
           aria-hidden="true"
           className={[
-            "size-4 text-[var(--tone-ink-faint)] transition-transform duration-150 group-hover:text-[var(--tone-ink)]",
+            "size-4 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-control)] group-hover:text-[var(--tone-ink)]",
             open ? "rotate-180" : "",
           ].join(" ")}
           strokeWidth={1.5}
@@ -183,11 +185,11 @@ export function SystemTokenGrid({
                     />
                   ) : null}
                   <span className="min-w-0">
-                    <code className="block truncate font-mono text-[12px] font-medium text-[var(--tone-ink)]">
+                    <code className="block truncate font-mono text-[13.5px] font-medium text-[var(--tone-ink)]">
                       {item.token}
                     </code>
                     {item.note ? (
-                      <span className="block truncate text-[12px] text-[var(--tone-ink-muted)]">
+                      <span className="block truncate text-[13px] text-[var(--tone-ink-muted)]">
                         {item.note}
                       </span>
                     ) : null}
@@ -195,7 +197,7 @@ export function SystemTokenGrid({
                 </span>
 
                 <span className="flex shrink-0 items-center gap-2">
-                  <span className="tone-tabular max-w-[150px] truncate font-mono text-[11.5px] text-[var(--tone-ink-muted)] sm:max-w-[220px]">
+                  <span className="tone-tabular max-w-[170px] truncate font-mono text-[13px] text-[var(--tone-ink-muted)] sm:max-w-[240px]">
                     {item.value}
                   </span>
                   <span
@@ -204,11 +206,11 @@ export function SystemTokenGrid({
                       "inline-flex size-5 items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors",
                       copied
                         ? "text-[var(--tone-accent)]"
-                        : "text-[var(--tone-ink-faint)] opacity-0 group-hover:opacity-100",
+                        : "tone-hover-reveal text-[var(--tone-ink-faint)]",
                     ].join(" ")}
                   >
                     {copied ? (
-                      <Check className="size-3.5" strokeWidth={2} absoluteStrokeWidth />
+                      <Check className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                     ) : (
                       <Copy className="size-3" strokeWidth={1.5} absoluteStrokeWidth />
                     )}

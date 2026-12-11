@@ -1,5 +1,6 @@
 "use client";
 
+import { getLocalTimeZone, parseTime, Time, today } from "@internationalized/date";
 import { Calendar as CalendarIcon, ChevronDown, Clock, X } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
@@ -97,30 +98,24 @@ function padTimePickerUnit(n: number): string {
 
 function parseTimePickerValue(raw?: string): TimePickerParts | null {
   if (!raw) return null;
-  const match = raw.trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
-  if (!match) return null;
-  const hour = Number(match[1]);
-  const minute = Number(match[2]);
-  const second = match[3] !== undefined ? Number(match[3]) : 0;
-  if (
-    !Number.isFinite(hour) ||
-    !Number.isFinite(minute) ||
-    !Number.isFinite(second) ||
-    hour < 0 ||
-    hour > 23 ||
-    minute < 0 ||
-    minute > 59 ||
-    second < 0 ||
-    second > 59
-  ) {
+  const trimmed = raw.trim();
+  const normalized = /^\d:\d{2}(:\d{2})?$/.test(trimmed) ? `0${trimmed}` : trimmed;
+  try {
+    const parsed = parseTime(normalized);
+    return { hour: parsed.hour, minute: parsed.minute, second: parsed.second };
+  } catch {
     return null;
   }
-  return { hour, minute, second };
 }
 
 function formatTimePickerValue(parts: TimePickerParts, showSeconds: boolean): string {
-  const base = `${padTimePickerUnit(parts.hour)}:${padTimePickerUnit(parts.minute)}`;
-  return showSeconds ? `${base}:${padTimePickerUnit(parts.second)}` : base;
+  const t = new Time(
+    Math.max(0, Math.min(23, Math.floor(parts.hour))),
+    Math.max(0, Math.min(59, Math.floor(parts.minute))),
+    Math.max(0, Math.min(59, Math.floor(parts.second)))
+  );
+  const base = `${padTimePickerUnit(t.hour)}:${padTimePickerUnit(t.minute)}`;
+  return showSeconds ? `${base}:${padTimePickerUnit(t.second)}` : base;
 }
 
 function formatTimePickerDisplay(
@@ -155,8 +150,7 @@ function getNowTimePickerParts(minuteStep: number, secondStep: number): TimePick
 }
 
 function getTodayDateIso(): string {
-  const now = new Date();
-  return `${now.getFullYear()}-${padTimePickerUnit(now.getMonth() + 1)}-${padTimePickerUnit(now.getDate())}`;
+  return today(getLocalTimeZone()).toString();
 }
 
 function parseDateTimePickerValue(raw?: string): { date: string; time: TimePickerParts | null } {
@@ -267,7 +261,7 @@ function TimePickerWheelColumn({
 
   return (
     <div className="flex min-w-0 flex-1 flex-col">
-      <div className="border-b border-[var(--tone-border-subtle)] px-1 py-1 text-center text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-faint)]">
+      <div className="border-b border-[var(--tone-border-subtle)] px-1 py-1 text-center text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
         {label}
       </div>
       <div
@@ -483,7 +477,7 @@ function TimePickerPanelBody({
                   onUpdate(parsed);
                 }}
                 className={toneCn(
-                  "tone-tabular tone-focus rounded-[var(--tone-radius-sm)] border px-2.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium transition-colors duration-[var(--tone-dur-instant)]",
+                  "tone-tabular tone-focus rounded-[var(--tone-radius-sm)] border px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-instant)]",
                   active
                     ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
                     : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
@@ -540,7 +534,7 @@ function TimePickerPanelBody({
 
       {(showNowButton || onConfirm) && (
         <div className="flex items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] pt-2">
-          <span className="tone-tabular text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
+          <span className="tone-tabular text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
             {formatTimePickerDisplay(parts, showSeconds, use12Hour, isZh)}
           </span>
           <div className="flex items-center gap-1.5">
@@ -554,7 +548,7 @@ function TimePickerPanelBody({
                   triggerToneSound("tick");
                   onUpdate(nowParts);
                 }}
-                className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-accent-ink)] transition-colors hover:bg-[var(--tone-accent-soft)]"
+                className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-accent-ink)] transition-colors hover:bg-[var(--tone-accent-soft)]"
               >
                 {isZh ? "此刻" : "Now"}
               </button>
@@ -795,7 +789,7 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
           <p
             id={inlineErrorId}
             role="alert"
-            className="text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-danger-ink)]"
+            className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
           >
             {errorMessage}
           </p>
@@ -1197,7 +1191,7 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
           <p
             id={inlineErrorId}
             role="alert"
-            className="text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-danger-ink)]"
+            className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
           >
             {errorMessage}
           </p>

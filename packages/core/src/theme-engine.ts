@@ -31,6 +31,9 @@ export interface ToneCanvasPolarity {
   stage: string;
   subtle: string;
   surface: string;
+  popover?: string;
+  input?: string;
+  recessed?: string;
   border: string;
   borderStrong: string;
   ink: string;
@@ -83,6 +86,9 @@ export const TONE_CANVAS_PRESETS: readonly ToneCanvasPreset[] = [
       stage: "#222220",
       subtle: "#181817",
       surface: "#151514",
+      popover: "#191918",
+      input: "#161615",
+      recessed: "#1c1c1a",
       border: "#2e2d2a",
       borderStrong: "#3e3d39",
       ink: "#f0f0ec",
@@ -1934,10 +1940,60 @@ export function resolveAccentInput(raw?: string): {
   return { presetId: fallback.id, preset: fallback, hex: fallback.hex, isMono: false };
 }
 
-function formatCssVarBlock(vars: Record<string, string>): string {
-  return Object.entries(vars)
-    .map(([k, v]) => `  ${k}: ${v};`)
-    .join("\n");
+const CONTRAST_YIELD_VAR_KEYS = new Set<string>([
+  "--tone-ink",
+  "--tone-ink-secondary",
+  "--tone-ink-muted",
+  "--tone-ink-faint",
+  "--tone-accent-ink",
+  "--tone-border",
+  "--tone-border-strong",
+  "--tone-ring",
+]);
+
+const DARK_MODE_SELECTOR =
+  '.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"]';
+
+function formatCssVarEntries(
+  entries: ReadonlyArray<readonly [string, string]>,
+  indent = "    "
+): string {
+  return entries.map(([k, v]) => `${indent}${k}: ${v};`).join("\n");
+}
+
+function formatScopedThemeCss(
+  headerComment: string,
+  lightVars: Record<string, string>,
+  darkVars: Record<string, string>
+): string {
+  const lightEntries = Object.entries(lightVars);
+  const darkEntries = Object.entries(darkVars);
+
+  const lightScreen = lightEntries.filter(([k]) => !CONTRAST_YIELD_VAR_KEYS.has(k));
+  const darkScreen = darkEntries.filter(([k]) => !CONTRAST_YIELD_VAR_KEYS.has(k));
+  const lightContrast = lightEntries.filter(([k]) => CONTRAST_YIELD_VAR_KEYS.has(k));
+  const darkContrast = darkEntries.filter(([k]) => CONTRAST_YIELD_VAR_KEYS.has(k));
+
+  return `${headerComment}
+@media screen {
+  :root {
+${formatCssVarEntries(lightScreen)}
+  }
+
+  ${DARK_MODE_SELECTOR} {
+${formatCssVarEntries(darkScreen)}
+  }
+}
+
+@media screen and (prefers-contrast: no-preference), screen and (prefers-contrast: less) {
+  :root {
+${formatCssVarEntries(lightContrast)}
+  }
+
+  ${DARK_MODE_SELECTOR} {
+${formatCssVarEntries(darkContrast)}
+  }
+}`;
 }
 
 export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneTheme {
@@ -2086,13 +2142,17 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     "--tone-bg": lightBg,
     "--tone-canvas-base": lightBg,
     "--tone-bg-stage": lightStage,
-    "--tone-bg-recessed": lightStage,
-    "--tone-bg-sidebar": lightBg,
+    "--tone-bg-recessed": canvasPreset.light.recessed ?? lightStage,
+    "--tone-bg-sidebar": lightSubtle,
     "--tone-bg-subtle": lightSubtle,
     "--tone-bg-surface": lightSurface,
     "--tone-bg-card": lightSurface,
     "--tone-bg-elevated": lightSurface,
+    "--tone-bg-popover": canvasPreset.light.popover ?? lightSurface,
+    "--tone-bg-input": canvasPreset.light.input ?? lightSurface,
+    "--tone-glass-bar-bg": hexWithAlpha(lightBg, 0.86),
     "--tone-border": canvasPreset.light.border,
+    "--tone-border-control": canvasPreset.light.borderStrong,
     "--tone-border-strong": canvasPreset.light.borderStrong,
     "--tone-ink": canvasPreset.light.ink,
     "--tone-ink-secondary": canvasPreset.light.inkSecondary,
@@ -2132,13 +2192,17 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     "--tone-bg": darkBg,
     "--tone-canvas-base": darkBg,
     "--tone-bg-stage": darkStage,
-    "--tone-bg-recessed": darkStage,
-    "--tone-bg-sidebar": darkBg,
+    "--tone-bg-recessed": canvasPreset.dark.recessed ?? darkStage,
+    "--tone-bg-sidebar": darkSubtle,
     "--tone-bg-subtle": darkSubtle,
     "--tone-bg-surface": darkSurface,
     "--tone-bg-card": darkSurface,
-    "--tone-bg-elevated": darkSubtle,
+    "--tone-bg-elevated": darkStage,
+    "--tone-bg-popover": canvasPreset.dark.popover ?? darkSubtle,
+    "--tone-bg-input": canvasPreset.dark.input ?? darkSurface,
+    "--tone-glass-bar-bg": hexWithAlpha(darkBg, 0.82),
     "--tone-border": canvasPreset.dark.border,
+    "--tone-border-control": canvasPreset.dark.borderStrong,
     "--tone-border-strong": canvasPreset.dark.borderStrong,
     "--tone-ink": canvasPreset.dark.ink,
     "--tone-ink-secondary": canvasPreset.dark.inkSecondary,
@@ -2173,14 +2237,11 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     "--tone-chart-4": darkAccent,
   };
 
-  const css = `/* Tone UI · OKLCH Theme Override (accent=${resolvedAccent.hex}, canvas=${canvasPreset.id}, family=${familyId}) */
-:root {
-${formatCssVarBlock(lightVars)}
-}
-
-.dark, [data-theme="dark"], [data-tone-mode="dark"] {
-${formatCssVarBlock(darkVars)}
-}`;
+  const css = formatScopedThemeCss(
+    `/* Tone UI · OKLCH Theme Override (accent=${resolvedAccent.hex}, canvas=${canvasPreset.id}, family=${familyId}) */`,
+    lightVars,
+    darkVars
+  );
 
   return {
     accentInput: config.accent ?? "terracotta",

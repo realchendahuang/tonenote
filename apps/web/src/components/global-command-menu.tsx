@@ -1,10 +1,15 @@
-import { ToneCommandDialog, type ToneCommandItem } from "@registry/systems/brands/tone/primitives";
+import { useToneHotkeys } from "@registry/systems/brands/tone/modules/portal";
+import {
+  ToneCommandDialog,
+  type ToneCommandItem,
+} from "@registry/systems/brands/tone/modules/ui/command-dialog";
 import { useRouter } from "@tanstack/react-router";
 import * as React from "react";
-import { COMPONENT_CATALOG, COMPONENT_CATEGORIES } from "@/components/docs/component-catalog";
+import { COMPONENT_CATALOG_INDEX, COMPONENT_CATEGORIES } from "@/components/docs/catalog-index";
 import { formatTopicIndex, SYSTEM_GROUPS, SYSTEM_TOPICS } from "@/components/system/system-topics";
 import {
   getLocalizedAboutRoute,
+  getLocalizedAiRoute,
   getLocalizedComponentsRoute,
   getLocalizedHomeRoute,
   getLocalizedSystemRoute,
@@ -18,32 +23,38 @@ export function openGlobalCommandMenu(): void {
   window.dispatchEvent(new CustomEvent(GLOBAL_COMMAND_OPEN_EVENT));
 }
 
-export function GlobalCommandMenu() {
+export function GlobalCommandMenu({
+  defaultOpen = false,
+  initialTriggerSource = "pointer",
+}: {
+  defaultOpen?: boolean;
+  initialTriggerSource?: "keyboard" | "pointer";
+}) {
   const router = useRouter();
   const { locale, setLocale, mode, toggleMode } = useGallery();
   const isZh = locale === "zh";
 
-  const [open, setOpen] = React.useState(false);
-  const [triggerSource, setTriggerSource] = React.useState<"keyboard" | "pointer">("pointer");
+  const [open, setOpen] = React.useState(defaultOpen);
+  const [triggerSource, setTriggerSource] = React.useState<"keyboard" | "pointer">(
+    initialTriggerSource
+  );
+
+  useToneHotkeys({
+    "$mod+KeyK": (e) => {
+      e.preventDefault();
+      setTriggerSource("keyboard");
+      setOpen((prev) => !prev);
+    },
+  });
 
   React.useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k" && !e.isComposing) {
-        e.preventDefault();
-        setTriggerSource("keyboard");
-        setOpen((prev) => !prev);
-      }
-    };
-
     const onCustomOpen = () => {
       setTriggerSource("pointer");
       setOpen(true);
     };
 
-    window.addEventListener("keydown", onKeyDown);
     window.addEventListener(GLOBAL_COMMAND_OPEN_EVENT, onCustomOpen);
     return () => {
-      window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener(GLOBAL_COMMAND_OPEN_EVENT, onCustomOpen);
     };
   }, []);
@@ -79,8 +90,8 @@ export function GlobalCommandMenu() {
         id: "page-components",
         group: pagesGroup,
         label: isZh
-          ? `全部组件 (${COMPONENT_CATALOG.length})`
-          : `All Components (${COMPONENT_CATALOG.length})`,
+          ? `全部组件 (${COMPONENT_CATALOG_INDEX.length})`
+          : `All Components (${COMPONENT_CATALOG_INDEX.length})`,
         hint: `/${locale}/components`,
         keywords: ["ui", "components", "catalog", "gallery", "组件", "组件库"],
         onSelect: () => navigateHref(getLocalizedComponentsRoute(locale)),
@@ -107,6 +118,14 @@ export function GlobalCommandMenu() {
         onSelect: () => navigateHref(getLocalizedSystemRoute(locale)),
       },
       {
+        id: "page-ai",
+        group: pagesGroup,
+        label: isZh ? "给 AI 用" : "For AI",
+        hint: `/${locale}/ai`,
+        keywords: ["ai", "agent", "skill", "mcp", "llms", "registry", "audit", "智能体"],
+        onSelect: () => navigateHref(getLocalizedAiRoute(locale)),
+      },
+      {
         id: "page-about",
         group: pagesGroup,
         label: isZh ? "关于" : "About",
@@ -122,7 +141,7 @@ export function GlobalCommandMenu() {
         id: `system-${topic.slug}`,
         group: isZh ? `系统 · ${groupLabel}` : `System · ${groupLabel}`,
         label: isZh ? `${topic.titleZh} · ${topic.titleEn}` : topic.titleEn,
-        hint: `${formatTopicIndex(topic.order)} · /system/${topic.slug}`,
+        hint: `/system/${topic.slug}`,
         keywords: [
           topic.slug,
           topic.titleZh,
@@ -134,7 +153,7 @@ export function GlobalCommandMenu() {
       };
     });
 
-    const componentItems: ToneCommandItem[] = COMPONENT_CATALOG.map((entry) => {
+    const componentItems: ToneCommandItem[] = COMPONENT_CATALOG_INDEX.map((entry) => {
       const catLabel = categoryLabelById.get(entry.category) ?? entry.category;
       return {
         id: `comp-${entry.slug}`,

@@ -1,5 +1,6 @@
 "use client";
 
+import { useGesture } from "@use-gesture/react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -104,13 +105,35 @@ export function ToneLightbox({
   const [rotation, setRotation] = React.useState(0);
   const [pan, setPan] = React.useState({ x: 0, y: 0 });
   const [panning, setPanning] = React.useState(false);
-  const dragOriginRef = React.useRef<{
-    pointerId: number;
-    startX: number;
-    startY: number;
-    panX: number;
-    panY: number;
-  } | null>(null);
+
+  const bindGestures = useGesture(
+    {
+      onDrag: ({ active, offset: [ox, oy], event }) => {
+        if (zoom <= 1) return;
+        event.stopPropagation();
+        setPanning(active);
+        setPan({ x: ox, y: oy });
+      },
+      onPinch: ({ offset: [scale], event }) => {
+        event.stopPropagation();
+        const clamped =
+          Math.round(Math.min(LIGHTBOX_MAX_ZOOM, Math.max(LIGHTBOX_MIN_ZOOM, scale)) * 100) / 100;
+        setZoom(clamped);
+        if (clamped <= 1) setPan({ x: 0, y: 0 });
+      },
+    },
+    {
+      drag: {
+        enabled: zoom > 1,
+        from: () => [pan.x, pan.y],
+        filterTaps: true,
+      },
+      pinch: {
+        scaleBounds: { min: LIGHTBOX_MIN_ZOOM, max: LIGHTBOX_MAX_ZOOM },
+        from: () => [zoom, 0],
+      },
+    }
+  );
 
   const resetTransform = React.useCallback(() => {
     setZoom(1);
@@ -249,7 +272,7 @@ export function ToneLightbox({
             >
               <div className="flex min-w-0 items-center gap-2.5">
                 {hasMultiple && (
-                  <span className="tone-glass-floating tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] border px-2.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]">
+                  <span className="tone-glass-floating tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] border px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]">
                     {safeIdx + 1} / {items.length}
                   </span>
                 )}
@@ -261,7 +284,7 @@ export function ToneLightbox({
                       </div>
                     )}
                     {currentItem.caption && (
-                      <div className="truncate text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
+                      <div className="truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                         {currentItem.caption}
                       </div>
                     )}
@@ -308,90 +331,46 @@ export function ToneLightbox({
                 </div>
               )}
 
-              <motion.img
-                key={`${safeIdx}-${currentItem.src}`}
-                src={currentItem.src}
-                alt={currentItem.alt ?? currentItem.title ?? ""}
-                draggable={false}
-                initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
-                animate={{
-                  opacity: 1,
-                  scale: zoom,
-                  rotate: rotation,
-                  x: pan.x,
-                  y: pan.y,
-                }}
-                transition={
-                  reduced ? TONE_REDUCED_TRANSITION : panning ? { duration: 0 } : TONE_SPRING_FLUID
-                }
+              <div
+                {...bindGestures()}
                 onClick={(e) => e.stopPropagation()}
-                onDoubleClick={(e) => {
-                  e.stopPropagation();
-                  if (zoom > 1) {
-                    resetTransform();
-                  } else {
-                    setZoom(2);
+                className="flex max-h-full max-w-full touch-none items-center justify-center"
+              >
+                <motion.img
+                  key={`${safeIdx}-${currentItem.src}`}
+                  src={currentItem.src}
+                  alt={currentItem.alt ?? currentItem.title ?? ""}
+                  draggable={false}
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+                  animate={{
+                    opacity: 1,
+                    scale: zoom,
+                    rotate: rotation,
+                    x: pan.x,
+                    y: pan.y,
+                  }}
+                  transition={
+                    reduced
+                      ? TONE_REDUCED_TRANSITION
+                      : panning
+                        ? { duration: 0 }
+                        : TONE_SPRING_FLUID
                   }
-                }}
-                onPointerDown={(e) => {
-                  if (zoom <= 1) return;
-                  if (e.pointerType === "mouse" && e.button !== 0) return;
-                  e.stopPropagation();
-                  e.preventDefault();
-                  try {
-                    e.currentTarget.setPointerCapture?.(e.pointerId);
-                  } catch {
-                    // Ignore synthetic pointer events
-                  }
-                  setPanning(true);
-                  dragOriginRef.current = {
-                    pointerId: e.pointerId,
-                    startX: e.clientX,
-                    startY: e.clientY,
-                    panX: pan.x,
-                    panY: pan.y,
-                  };
-                }}
-                onPointerMove={(e) => {
-                  const origin = dragOriginRef.current;
-                  if (!origin || origin.pointerId !== e.pointerId) return;
-                  const dx = e.clientX - origin.startX;
-                  const dy = e.clientY - origin.startY;
-                  setPan({
-                    x: origin.panX + dx,
-                    y: origin.panY + dy,
-                  });
-                }}
-                onPointerUp={(e) => {
-                  if (dragOriginRef.current?.pointerId !== e.pointerId) return;
-                  dragOriginRef.current = null;
-                  setPanning(false);
-                  try {
-                    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
-                      e.currentTarget.releasePointerCapture?.(e.pointerId);
+                  onDoubleClick={(e) => {
+                    e.stopPropagation();
+                    if (zoom > 1) {
+                      resetTransform();
+                    } else {
+                      setZoom(2);
                     }
-                  } catch {
-                    // Ignore synthetic pointer events
-                  }
-                }}
-                onPointerCancel={(e) => {
-                  if (dragOriginRef.current?.pointerId !== e.pointerId) return;
-                  dragOriginRef.current = null;
-                  setPanning(false);
-                  try {
-                    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
-                      e.currentTarget.releasePointerCapture?.(e.pointerId);
-                    }
-                  } catch {
-                    // Ignore synthetic pointer events
-                  }
-                }}
-                onDragStart={(e) => e.preventDefault()}
-                className={toneCn(
-                  "max-h-[72vh] max-w-[90vw] touch-none rounded-[var(--tone-radius-lg)] object-contain shadow-[var(--tone-shadow-lg)] select-none",
-                  zoom > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in"
-                )}
-              />
+                  }}
+                  onDragStart={(e) => e.preventDefault()}
+                  className={toneCn(
+                    "max-h-[72vh] max-w-[90vw] touch-none rounded-[var(--tone-radius-lg)] object-contain shadow-[var(--tone-shadow-lg)] select-none",
+                    zoom > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in"
+                  )}
+                />
+              </div>
 
               {canNext && (
                 <div className="absolute right-3 z-20 sm:right-5">
@@ -466,7 +445,7 @@ export function ToneLightbox({
                     type="button"
                     onClick={resetTransform}
                     aria-label={isZh ? "重置 1:1 比例" : "Reset zoom to 1:1"}
-                    className="tone-focus tone-tabular inline-flex h-8 min-w-[52px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] px-2 text-[length:var(--tone-text-xs)] font-medium transition-colors hover:bg-[var(--tone-bg-hover)]"
+                    className="tone-focus tone-tabular inline-flex h-8 min-w-[52px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] px-2 text-[length:var(--tone-text-sm)] font-medium transition-colors hover:bg-[var(--tone-bg-hover)]"
                   >
                     {zoom === 1 && rotation % 360 === 0 ? "1:1" : `${Math.round(zoom * 100)}%`}
                   </button>
@@ -753,7 +732,7 @@ export const ToneImageCompare = React.forwardRef<HTMLDivElement, ToneImageCompar
         {beforeLabel && (
           <span
             aria-hidden="true"
-            className="tone-glass-floating pointer-events-none absolute top-3 left-3 rounded-[var(--tone-radius-sm)] border px-2.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]"
+            className="tone-glass-floating pointer-events-none absolute top-3 left-3 rounded-[var(--tone-radius-sm)] border px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]"
           >
             {beforeLabel}
           </span>
@@ -761,7 +740,7 @@ export const ToneImageCompare = React.forwardRef<HTMLDivElement, ToneImageCompar
         {afterLabel && (
           <span
             aria-hidden="true"
-            className="tone-glass-floating pointer-events-none absolute top-3 right-3 rounded-[var(--tone-radius-sm)] border px-2.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]"
+            className="tone-glass-floating pointer-events-none absolute top-3 right-3 rounded-[var(--tone-radius-sm)] border px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]"
           >
             {afterLabel}
           </span>

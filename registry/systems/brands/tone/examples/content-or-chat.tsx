@@ -598,7 +598,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
         }
       />
 
-      {/* Desktop Scroll-Aware Liquid Glass Workbench Top Bar (@3xl+) */}
+      {/* Desktop Scroll-Aware Overlay Glass Workbench Top Bar (@3xl+) */}
       <ToneScrollHeader className="z-20 hidden h-12 items-center px-4 @3xl:flex">
         <div className="flex w-full items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
@@ -615,7 +615,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
             <ToneMark className="h-5 w-5 shrink-0" />
             <span
               style={{ fontFamily: "var(--tone-font-mono)" }}
-              className="inline-flex min-w-0 items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-xs font-medium text-[var(--tone-ink-secondary)]"
+              className="inline-flex min-w-0 items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]"
             >
               <GitBranch size={12} className="shrink-0 text-[var(--tone-ink-muted)]" />
               <span className="truncate">{activeSession.branch}</span>
@@ -680,7 +680,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
               </ToneButton>
 
               <div className="space-y-1">
-                <div className="px-2 pb-1 text-[11px] font-medium text-[var(--tone-ink-faint)]">
+                <div className="px-2 pb-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
                   {isZh ? "近期会话" : "Recent"}
                 </div>
                 {sessions.map((s) => {
@@ -699,11 +699,11 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
                     >
                       <div className="flex items-center gap-1.5">
                         <MessageSquare size={12} className="shrink-0 opacity-70" />
-                        <span className="truncate text-xs font-medium">
+                        <span className="truncate text-[length:var(--tone-text-caption)] font-medium">
                           {isZh ? s.titleZh : s.titleEn}
                         </span>
                       </div>
-                      <span className="pl-4.5 font-mono text-[10px] text-[var(--tone-ink-faint)]">
+                      <span className="pl-4.5 font-mono text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                         {isZh ? s.timeZh : s.timeEn}
                       </span>
                     </button>
@@ -712,7 +712,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
               </div>
             </div>
 
-            <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-xs">
+            <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[length:var(--tone-text-sm)]">
               <span className="truncate font-medium text-[var(--tone-ink)]">
                 {activeModelLabel}
               </span>
@@ -827,11 +827,11 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
                         <FileDiff size={14} className="shrink-0 text-[var(--tone-ink-muted)]" />
                         <span
                           style={{ fontFamily: "var(--tone-font-mono)" }}
-                          className="truncate text-xs font-semibold text-[var(--tone-ink)]"
+                          className="truncate text-[length:var(--tone-text-sm)] font-semibold text-[var(--tone-ink)]"
                         >
                           {activeSession.file}
                         </span>
-                        <span className="tone-tabular inline-flex items-center gap-1 font-mono text-[11px]">
+                        <span className="tone-tabular inline-flex items-center gap-1 font-mono text-[length:var(--tone-text-sm)]">
                           <span className="text-[var(--tone-success-ink)]">+6</span>
                           <span className="text-[var(--tone-danger-ink)]">−2</span>
                         </span>
@@ -898,7 +898,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
                     )}
                   </div>
                 ) : (
-                  <div className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-xs">
+                  <div className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-[length:var(--tone-text-sm)]">
                     <span className="inline-flex min-w-0 items-center gap-2 text-[var(--tone-ink-secondary)]">
                       <FileDiff size={13} className="shrink-0 text-[var(--tone-ink-muted)]" />
                       <span className="truncate font-mono">{activeSession.file}</span>
@@ -1007,7 +1007,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
                   { value: "agents", label: "Agents", icon: <Network size={12} /> },
                 ]}
               />
-              <span className="tone-tabular font-mono text-[11px] text-[var(--tone-ink-faint)]">
+              <span className="tone-tabular font-mono text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                 396ms
               </span>
             </div>

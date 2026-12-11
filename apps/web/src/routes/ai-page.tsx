@@ -1,4 +1,3 @@
-import { ToneGlass } from "@registry/systems/brands/tone/modules/glass";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { TONE_UI_VERSION } from "@tonenote/core";
 import {
@@ -10,7 +9,6 @@ import {
   FileText,
   ShieldCheck,
   Smartphone,
-  Sparkles,
   Terminal,
 } from "lucide-react";
 import * as React from "react";
@@ -201,26 +199,20 @@ export function AiPage() {
   };
 
   return (
-    <main className={`${column} tone-vt-main flex-1 px-6 py-10 sm:px-10 md:py-14`}>
-      <div className="mx-auto max-w-4xl space-y-12">
+    <main className={`${column} tone-vt-main min-w-0 flex-1 px-6 py-10 sm:px-10 md:py-14`}>
+      <div className="mx-auto max-w-4xl min-w-0 space-y-12">
         {/* Clean Architectural Page Header */}
-        <section className="flex flex-wrap items-end justify-between gap-6 border-b border-[var(--site-border)] pb-7">
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 font-mono text-xs text-[var(--tone-ink-faint)]">
-              <Sparkles className="size-3.5 text-[var(--tone-accent)]" strokeWidth={1.75} />
-              <span>AI Native · SSOT</span>
-            </div>
-            <h1 className="site-display text-[36px] text-[var(--site-fg)] sm:text-[42px]">
-              {isZh ? "给 AI 用" : "For AI"}
-            </h1>
-          </div>
+        <section className="flex flex-wrap items-end justify-between gap-6 border-b border-[var(--tone-border)] pb-7">
+          <h1 className="tone-display-heading text-[36px] text-[var(--tone-ink)] sm:text-[42px]">
+            {isZh ? "给 AI 用" : "For AI"}
+          </h1>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {/* Harmonious Inline Variant Selector (replaces modal footer switch) */}
+            {/* Harmonious Inline Variant Selector */}
             <div
               role="radiogroup"
               aria-label={isZh ? "排版配置" : "Typography profile"}
-              className="inline-flex h-8 items-center rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--site-surface)] p-0.5"
+              className="inline-flex h-9 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-0.5"
             >
               {(
                 [
@@ -236,10 +228,10 @@ export function AiPage() {
                     role="radio"
                     aria-checked={active}
                     onClick={() => setCjkEnabled(opt.id)}
-                    className={`tone-focus inline-flex h-[26px] press cursor-pointer items-center rounded-[calc(var(--tone-radius-md)-3px)] px-2.5 font-mono text-[11.5px] whitespace-nowrap transition-colors duration-150 ${
+                    className={`tone-focus tone-pressable inline-flex h-[30px] cursor-pointer items-center rounded-[calc(var(--tone-radius-md)-2px)] px-3 font-mono text-[13px] whitespace-nowrap ${
                       active
-                        ? "bg-[var(--site-muted)] font-medium text-[var(--site-fg)]"
-                        : "text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
+                        ? "bg-[var(--tone-bg-stage)] font-medium text-[var(--tone-ink)]"
+                        : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
                     }`}
                   >
                     {opt.label}
@@ -248,28 +240,26 @@ export function AiPage() {
               })}
             </div>
 
-            <ToneGlass
-              rounded="pill"
-              frost={20}
-              interactive
-              bezelWidth={12}
-              className="inline-flex shrink-0 items-center gap-2 px-3.5 py-1.5 font-mono text-xs font-medium text-[var(--tone-ink)]"
-            >
+            <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 py-1.5 font-mono text-[13px] font-medium text-[var(--tone-ink)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--tone-accent)]" />
               <span className="tone-tabular">{TONE_UI_DISPLAY_VERSION}</span>
               <span className="text-[var(--tone-border-strong)]">·</span>
               <span>ETag</span>
-            </ToneGlass>
+            </span>
           </div>
         </section>
 
-        {/* 01 · Live-Sync Global Agent Skill */}
-        <section className="space-y-4">
+        {/* Live-Sync Global Agent Skill */}
+        <section className="min-w-0 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Terminal className="size-3.5 text-[var(--tone-ink-faint)]" strokeWidth={1.75} />
-              <h2 className="text-xs font-semibold tracking-[0.06em] text-[var(--tone-ink-faint)] uppercase">
-                {isZh ? "01 · 实时同步 Skill" : "01 · Live-Sync Skill"}
+            <div className="flex items-center gap-2.5">
+              <Terminal
+                className="size-4 text-[var(--tone-ink-muted)]"
+                strokeWidth={1.5}
+                absoluteStrokeWidth
+              />
+              <h2 className="text-[18px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)] sm:text-[20px]">
+                {isZh ? "实时同步 Skill" : "Live-Sync Skill"}
               </h2>
             </div>
 
@@ -277,7 +267,7 @@ export function AiPage() {
               <div
                 role="radiogroup"
                 aria-label={isZh ? "安装方式" : "Install method"}
-                className="inline-flex h-8 items-center rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--site-surface)] p-0.5"
+                className="inline-flex h-9 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-0.5"
               >
                 {(
                   [
@@ -294,10 +284,10 @@ export function AiPage() {
                       role="radio"
                       aria-checked={active}
                       onClick={() => setInstallMethod(tab.id)}
-                      className={`tone-focus inline-flex h-[26px] press cursor-pointer items-center rounded-[calc(var(--tone-radius-md)-3px)] px-2.5 font-mono text-[11.5px] whitespace-nowrap transition-colors duration-150 ${
+                      className={`tone-focus tone-pressable inline-flex h-[30px] cursor-pointer items-center rounded-[calc(var(--tone-radius-md)-2px)] px-3 font-mono text-[13px] whitespace-nowrap ${
                         active
-                          ? "bg-[var(--site-muted)] font-medium text-[var(--site-fg)]"
-                          : "text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
+                          ? "bg-[var(--tone-bg-stage)] font-medium text-[var(--tone-ink)]"
+                          : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
                       }`}
                     >
                       {tab.label}
@@ -312,46 +302,53 @@ export function AiPage() {
                 onClick={() => void handleCopy("install", activeInstallCommand)}
               >
                 {copiedKey === "install" ? (
-                  <Check className="size-3.5" />
+                  <Check className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                 ) : (
-                  <Copy className="size-3.5" />
+                  <Copy className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                 )}
                 <span>{copiedKey === "install" ? copy.actions.copied : copy.actions.copy}</span>
               </ToneButton>
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
+          <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
             <div className="flex items-center justify-between gap-4 px-5 py-4">
-              <pre className="no-scrollbar min-w-0 flex-1 overflow-x-auto font-mono text-[13px] leading-relaxed text-[var(--tone-ink)]">
+              <pre className="tone-scrollbar min-w-0 flex-1 overflow-x-auto font-mono text-[14px] leading-relaxed text-[var(--tone-ink)]">
                 <code>{activeInstallCommand}</code>
               </pre>
-              <span className="hidden shrink-0 font-mono text-[11px] text-[var(--tone-ink-faint)] sm:inline">
+              <span className="hidden shrink-0 font-mono text-[13px] text-[var(--tone-ink-faint)] sm:inline">
                 Antigravity · Claude · Cursor · Codex
               </span>
             </div>
 
-            <div className="grid divide-y divide-[var(--tone-border-subtle)] border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]/70 md:grid-cols-3 md:divide-x md:divide-y-0">
+            <div className="grid min-w-0 divide-y divide-[var(--tone-border-subtle)] border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]/70 md:grid-cols-3 md:divide-x md:divide-y-0">
               {skillWorkflow.map((item) => (
-                <div key={item.step} className="flex flex-col justify-between gap-2 px-5 py-3.5">
+                <div
+                  key={item.step}
+                  className="flex min-w-0 flex-col justify-between gap-2 px-5 py-4"
+                >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] font-medium text-[var(--tone-ink-muted)]">
-                      {item.step} · {item.label}
+                    <span className="text-[13.5px] font-medium text-[var(--tone-ink)]">
+                      {item.label}
                     </span>
                     <button
                       type="button"
                       onClick={() => void handleCopy(`wf-${item.step}`, item.cmd)}
                       aria-label={`${copy.actions.copy} ${item.label}`}
-                      className="tone-focus inline-flex h-6 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-1.5 text-[11px] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                      className="tone-touch-target tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-1.5 text-[13px] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                     >
                       {copiedKey === `wf-${item.step}` ? (
-                        <Check className="size-3 text-[var(--tone-success)]" />
+                        <Check
+                          className="size-3.5 text-[var(--tone-success)]"
+                          strokeWidth={1.5}
+                          absoluteStrokeWidth
+                        />
                       ) : (
-                        <Copy className="size-3" />
+                        <Copy className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                       )}
                     </button>
                   </div>
-                  <code className="block truncate font-mono text-[11.5px] text-[var(--tone-ink-secondary)]">
+                  <code className="block truncate font-mono text-[13px] text-[var(--tone-ink-secondary)]">
                     {item.cmd}
                   </code>
                 </div>
@@ -360,15 +357,19 @@ export function AiPage() {
           </div>
         </section>
 
-        {/* 02 · Prompt + Remote MCP (2-Column Architectural Pair) */}
-        <section className="grid gap-6 lg:grid-cols-2">
+        {/* Prompt + Remote MCP (2-Column Architectural Pair) */}
+        <section className="grid min-w-0 gap-6 lg:grid-cols-2">
           {/* Prompt */}
-          <div className="flex flex-col space-y-3">
+          <div className="flex min-w-0 flex-col space-y-3.5">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <FileText className="size-3.5 text-[var(--tone-ink-faint)]" strokeWidth={1.75} />
-                <h2 className="text-xs font-semibold tracking-[0.06em] text-[var(--tone-ink-faint)] uppercase">
-                  {isZh ? "02 · 提示词" : "02 · Prompt"}
+              <div className="flex items-center gap-2.5">
+                <FileText
+                  className="size-4 text-[var(--tone-ink-muted)]"
+                  strokeWidth={1.5}
+                  absoluteStrokeWidth
+                />
+                <h2 className="text-[18px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)] sm:text-[20px]">
+                  {isZh ? "提示词" : "Prompt"}
                 </h2>
               </div>
               <ToneButton
@@ -377,25 +378,29 @@ export function AiPage() {
                 onClick={() => void handleCopy("prompt", agentPrompt)}
               >
                 {copiedKey === "prompt" ? (
-                  <Check className="size-3.5" />
+                  <Check className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                 ) : (
-                  <Copy className="size-3.5" />
+                  <Copy className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                 )}
                 <span>{copiedKey === "prompt" ? copy.actions.copied : copy.actions.copy}</span>
               </ToneButton>
             </div>
-            <pre className="flex-1 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] p-5 font-mono text-xs leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)]">
+            <pre className="flex-1 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 font-mono text-[13.5px] leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap text-[var(--tone-ink-secondary)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
               {agentPrompt}
             </pre>
           </div>
 
           {/* Remote MCP */}
-          <div className="flex flex-col space-y-3">
+          <div className="flex min-w-0 flex-col space-y-3.5">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Cpu className="size-3.5 text-[var(--tone-ink-faint)]" strokeWidth={1.75} />
-                <h2 className="text-xs font-semibold tracking-[0.06em] text-[var(--tone-ink-faint)] uppercase">
-                  03 · Remote MCP
+              <div className="flex items-center gap-2.5">
+                <Cpu
+                  className="size-4 text-[var(--tone-ink-muted)]"
+                  strokeWidth={1.5}
+                  absoluteStrokeWidth
+                />
+                <h2 className="text-[18px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)] sm:text-[20px]">
+                  Remote MCP
                 </h2>
               </div>
               <ToneButton
@@ -404,22 +409,22 @@ export function AiPage() {
                 onClick={() => void handleCopy("mcp", mcpSnippet)}
               >
                 {copiedKey === "mcp" ? (
-                  <Check className="size-3.5" />
+                  <Check className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                 ) : (
-                  <Copy className="size-3.5" />
+                  <Copy className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                 )}
                 <span>{copiedKey === "mcp" ? copy.actions.copied : copy.actions.copy}</span>
               </ToneButton>
             </div>
-            <div className="flex flex-1 flex-col justify-between overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
-              <pre className="p-5 font-mono text-xs leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap text-[var(--tone-ink-secondary)]">
+            <div className="flex flex-1 flex-col justify-between overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
+              <pre className="p-5 font-mono text-[13.5px] leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap text-[var(--tone-ink-secondary)]">
                 {mcpSnippet}
               </pre>
-              <div className="flex flex-wrap gap-1.5 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]/70 px-5 py-3">
+              <div className="flex flex-wrap gap-2 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]/70 px-5 py-3.5">
                 {mcpTools.map((tool) => (
                   <code
                     key={tool}
-                    className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] px-2 py-0.5 font-mono text-[11px] text-[var(--tone-ink-muted)] shadow-[inset_0_0_0_1px_var(--tone-border-subtle)]"
+                    className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] px-2.5 py-1 font-mono text-[13px] text-[var(--tone-ink-muted)] shadow-[inset_0_0_0_1px_var(--tone-border-subtle)]"
                   >
                     {tool}
                   </code>
@@ -429,53 +434,62 @@ export function AiPage() {
           </div>
         </section>
 
-        {/* 04 · Live Source Endpoints */}
-        <section className="space-y-4">
-          <div className="flex items-center gap-2">
-            <Code2 className="size-3.5 text-[var(--tone-ink-faint)]" strokeWidth={1.75} />
-            <h2 className="text-xs font-semibold tracking-[0.06em] text-[var(--tone-ink-faint)] uppercase">
-              {isZh ? "04 · 真源端点" : "04 · Endpoints"}
+        {/* Live Source Endpoints */}
+        <section className="min-w-0 space-y-4">
+          <div className="flex items-center gap-2.5">
+            <Code2
+              className="size-4 text-[var(--tone-ink-muted)]"
+              strokeWidth={1.5}
+              absoluteStrokeWidth
+            />
+            <h2 className="text-[18px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)] sm:text-[20px]">
+              {isZh ? "真源端点" : "Endpoints"}
             </h2>
           </div>
 
-          <div className="grid gap-px overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-border-subtle)] shadow-[var(--tone-shadow-xs)] sm:grid-cols-2">
+          <div className="grid min-w-0 gap-px overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-border-subtle)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] sm:grid-cols-2">
             {endpoints.map((ep) => {
               const Icon = ep.icon;
               return (
                 <div
                   key={ep.key}
-                  className="flex items-center justify-between gap-3 bg-[var(--tone-bg-surface)] px-4 py-3.5 transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
+                  className="flex min-w-0 items-center justify-between gap-3 bg-[var(--tone-bg-surface)] px-5 py-4 transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <Icon
                       className="size-4 shrink-0 text-[var(--tone-ink-faint)]"
                       strokeWidth={1.5}
+                      absoluteStrokeWidth
                     />
                     <div className="min-w-0">
-                      <span className="block text-[13px] font-medium text-[var(--tone-ink)]">
+                      <span className="block text-[14px] font-medium text-[var(--tone-ink)]">
                         {ep.title}
                       </span>
-                      <code className="block truncate font-mono text-[11.5px] text-[var(--tone-ink-faint)]">
+                      <code className="block truncate font-mono text-[13px] text-[var(--tone-ink-muted)]">
                         {ep.path}
                       </code>
                     </div>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-1">
+                  <div className="flex shrink-0 items-center gap-2">
                     <button
                       type="button"
                       onClick={() => void handleCopy(ep.key, ep.url)}
                       aria-label={`${copy.actions.copy} ${ep.title}`}
-                      className="tone-focus inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 text-[11px] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                      className="tone-touch-target tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2.5 text-[13px] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                     >
                       {copiedKey === ep.key ? (
                         <>
-                          <Check className="size-3 text-[var(--tone-success)]" />
+                          <Check
+                            className="size-3.5 text-[var(--tone-success)]"
+                            strokeWidth={1.5}
+                            absoluteStrokeWidth
+                          />
                           <span>{copy.actions.copied}</span>
                         </>
                       ) : (
                         <>
-                          <Copy className="size-3" />
+                          <Copy className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                           <span>{copy.actions.copy}</span>
                         </>
                       )}
@@ -485,9 +499,9 @@ export function AiPage() {
                       target="_blank"
                       rel="noreferrer"
                       aria-label={`Open ${ep.title}`}
-                      className="tone-focus inline-flex size-7 items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                      className="tone-touch-target tone-focus tone-pressable inline-flex size-8 items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                     >
-                      <ExternalLink className="size-3.5" />
+                      <ExternalLink className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
                     </a>
                   </div>
                 </div>
@@ -496,42 +510,50 @@ export function AiPage() {
           </div>
         </section>
 
-        {/* 05 · Native Token Bridges */}
-        <section className="space-y-4">
-          <div className="flex items-center gap-2">
-            <Smartphone className="size-3.5 text-[var(--tone-ink-faint)]" strokeWidth={1.75} />
-            <h2 className="text-xs font-semibold tracking-[0.06em] text-[var(--tone-ink-faint)] uppercase">
-              {isZh ? "05 · 原生端 Token" : "05 · Native Tokens"}
+        {/* Native Token Bridges */}
+        <section className="min-w-0 space-y-4">
+          <div className="flex items-center gap-2.5">
+            <Smartphone
+              className="size-4 text-[var(--tone-ink-muted)]"
+              strokeWidth={1.5}
+              absoluteStrokeWidth
+            />
+            <h2 className="text-[18px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)] sm:text-[20px]">
+              {isZh ? "原生端 Token" : "Native Tokens"}
             </h2>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid min-w-0 gap-4 md:grid-cols-3">
             {nativeBridges.map((item) => (
               <div
                 key={item.key}
-                className="flex flex-col justify-between gap-3 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]"
+                className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13px] font-medium text-[var(--tone-ink)]">
+                  <span className="text-[14px] font-medium text-[var(--tone-ink)]">
                     {item.platform}
                   </span>
                   <button
                     type="button"
                     onClick={() => void handleCopy(`native-${item.key}`, item.cmd)}
                     aria-label={`${copy.actions.copy} ${item.file}`}
-                    className="tone-focus inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 text-[11px] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                    className="tone-touch-target tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2 text-[13px] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   >
                     {copiedKey === `native-${item.key}` ? (
-                      <Check className="size-3 text-[var(--tone-success)]" />
+                      <Check
+                        className="size-3.5 text-[var(--tone-success)]"
+                        strokeWidth={1.5}
+                        absoluteStrokeWidth
+                      />
                     ) : (
-                      <Copy className="size-3" />
+                      <Copy className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                     )}
                     <span>
                       {copiedKey === `native-${item.key}` ? copy.actions.copied : item.file}
                     </span>
                   </button>
                 </div>
-                <code className="block truncate rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3 py-2 font-mono text-[11px] text-[var(--tone-ink-secondary)]">
+                <code className="block truncate rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3 py-2.5 font-mono text-[13px] text-[var(--tone-ink-secondary)]">
                   {item.cmd}
                 </code>
               </div>

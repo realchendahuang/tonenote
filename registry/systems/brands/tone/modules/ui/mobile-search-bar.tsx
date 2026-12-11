@@ -1,0 +1,320 @@
+"use client";
+
+import { Clock, Search, Trash2, TrendingUp, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import * as React from "react";
+import { toneCn } from "../cn";
+import type { ToneLocale } from "../format";
+import { TONE_ICON_STROKE } from "../icons";
+import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { isImeComposing, triggerToneHaptic, useReducedMotion, useToneLocale } from "../portal";
+
+export interface ToneMobileSearchBarProps {
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  onSubmit?: (value: string) => void;
+  onCancel?: () => void;
+  onFocusChange?: (focused: boolean) => void;
+  placeholder?: string;
+  cancelLabel?: string;
+  /** When to reveal the trailing cancel button (default `"focus"`). */
+  showCancel?: "focus" | "always" | "never";
+  /** Optional recent search queries shown when focused with empty query. */
+  recentSearches?: ReadonlyArray<string>;
+  onClearRecent?: () => void;
+  /** Optional hot/trending search pills shown when focused with empty query. */
+  hotSearches?: ReadonlyArray<string>;
+  /** Optional live suggestions shown while typing. */
+  suggestions?: ReadonlyArray<string>;
+  onSelectSuggestion?: (query: string) => void;
+  disabled?: boolean;
+  locale?: ToneLocale;
+  className?: string;
+}
+
+/**
+ * Native-grade mobile search bar (`ToneMobileSearchBar`) with spring Cancel reveal,
+ * 16px iOS zoom-safe input, CJK IME composition guards, and optional recent/trending panel.
+ */
+export const ToneMobileSearchBar = React.forwardRef<HTMLInputElement, ToneMobileSearchBarProps>(
+  function ToneMobileSearchBar(
+    {
+      value: controlledValue,
+      defaultValue = "",
+      onChange,
+      onSubmit,
+      onCancel,
+      onFocusChange,
+      placeholder,
+      cancelLabel,
+      showCancel = "focus",
+      recentSearches,
+      onClearRecent,
+      hotSearches,
+      suggestions,
+      onSelectSuggestion,
+      disabled = false,
+      locale: localeProp,
+      className = "",
+    },
+    ref
+  ) {
+    const locale = useToneLocale(localeProp);
+    const isZh = locale === "zh";
+    const reduced = useReducedMotion();
+    const inputRef = React.useRef<HTMLInputElement | null>(null);
+
+    const isControlled = controlledValue !== undefined;
+    const [internalVal, setInternalVal] = React.useState(defaultValue);
+    const [focused, setFocused] = React.useState(false);
+
+    const query = isControlled ? controlledValue : internalVal;
+
+    const setInputRefs = React.useCallback(
+      (node: HTMLInputElement | null) => {
+        inputRef.current = node;
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+      },
+      [ref]
+    );
+
+    const updateValue = React.useCallback(
+      (next: string) => {
+        if (!isControlled) setInternalVal(next);
+        onChange?.(next);
+      },
+      [isControlled, onChange]
+    );
+
+    const handleFocus = () => {
+      setFocused(true);
+      onFocusChange?.(true);
+    };
+
+    const handleCancel = () => {
+      triggerToneHaptic("selection");
+      updateValue("");
+      setFocused(false);
+      onFocusChange?.(false);
+      inputRef.current?.blur();
+      onCancel?.();
+    };
+
+    const handlePickTerm = (term: string) => {
+      triggerToneHaptic("selection");
+      updateValue(term);
+      onSelectSuggestion?.(term);
+      onSubmit?.(term);
+      setFocused(false);
+      onFocusChange?.(false);
+      inputRef.current?.blur();
+    };
+
+    const showCancelBtn =
+      showCancel === "always" || (showCancel === "focus" && (focused || query.length > 0));
+    const hasEmptyPanel =
+      query.trim().length === 0 &&
+      Boolean(
+        (recentSearches && recentSearches.length > 0) || (hotSearches && hotSearches.length > 0)
+      );
+    const hasSuggestionPanel =
+      query.trim().length > 0 && Boolean(suggestions && suggestions.length > 0);
+    const showPanel = focused && (hasEmptyPanel || hasSuggestionPanel);
+
+    const resolvedPlaceholder = placeholder ?? (isZh ? "搜索商品、内容或服务…" : "Search…");
+    const resolvedCancel = cancelLabel ?? (isZh ? "取消" : "Cancel");
+
+    return (
+      <div
+        data-tone-mobile-search="true"
+        role="search"
+        style={{ fontFamily: "var(--tone-font-sans)" }}
+        className={toneCn("relative w-full min-w-0", className)}
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            onSubmit?.(query.trim());
+            inputRef.current?.blur();
+            setFocused(false);
+            onFocusChange?.(false);
+          }}
+          className="flex w-full min-w-0 items-center gap-2"
+        >
+          <div
+            className={toneCn(
+              "relative flex h-10 min-w-0 flex-1 items-center rounded-[var(--tone-radius-pill)] border px-3 transition-[border-color,background-color,box-shadow] duration-[var(--tone-dur-micro)]",
+              focused
+                ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]"
+                : "border-transparent bg-[var(--tone-bg-subtle)]",
+              disabled && "opacity-45"
+            )}
+          >
+            <Search
+              size={15}
+              strokeWidth={TONE_ICON_STROKE}
+              absoluteStrokeWidth
+              aria-hidden="true"
+              className="mr-2 shrink-0 text-[var(--tone-ink-faint)]"
+            />
+            <input
+              ref={setInputRefs}
+              type="search"
+              enterKeyHint="search"
+              disabled={disabled}
+              value={query}
+              onFocus={handleFocus}
+              onChange={(e) => updateValue(e.target.value)}
+              onKeyDown={(e) => {
+                if (isImeComposing(e)) return;
+                if (e.key === "Escape") {
+                  e.preventDefault();
+                  handleCancel();
+                }
+              }}
+              placeholder={resolvedPlaceholder}
+              aria-label={resolvedPlaceholder}
+              className="w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
+            />
+            {query.length > 0 && !disabled && (
+              <button
+                type="button"
+                aria-label={isZh ? "清空搜索" : "Clear search"}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  triggerToneHaptic("selection");
+                  updateValue("");
+                  inputRef.current?.focus();
+                }}
+                className="tone-focus tone-touch-target tone-tap-highlight-none ml-1 inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--tone-bg-active)] text-[var(--tone-ink-muted)] transition-colors hover:text-[var(--tone-ink)]"
+              >
+                <X size={11} strokeWidth={2} absoluteStrokeWidth />
+              </button>
+            )}
+          </div>
+
+          <AnimatePresence initial={false}>
+            {showCancelBtn && (
+              <motion.button
+                key="cancel"
+                type="button"
+                initial={reduced ? { opacity: 0 } : { opacity: 0, width: 0, marginLeft: -8 }}
+                animate={reduced ? { opacity: 1 } : { opacity: 1, width: "auto", marginLeft: 0 }}
+                exit={reduced ? { opacity: 0 } : { opacity: 0, width: 0, marginLeft: -8 }}
+                transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={handleCancel}
+                className="tone-focus tone-touch-target tone-tap-highlight-none shrink-0 cursor-pointer overflow-hidden rounded-[var(--tone-radius-md)] px-1 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
+              >
+                {resolvedCancel}
+              </motion.button>
+            )}
+          </AnimatePresence>
+        </form>
+
+        <AnimatePresence>
+          {showPanel && (
+            <motion.div
+              key="search-panel"
+              initial={reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+              transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+              onMouseDown={(e) => e.preventDefault()}
+              className="mt-2.5 space-y-3.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5 shadow-[var(--tone-shadow-card)]"
+            >
+              {hasSuggestionPanel && suggestions ? (
+                <ul className="divide-y divide-[var(--tone-border-subtle)]">
+                  {suggestions.map((item) => (
+                    <li key={item}>
+                      <button
+                        type="button"
+                        onClick={() => handlePickTerm(item)}
+                        className="tone-focus tone-tap-highlight-none flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 px-1 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] hover:text-[var(--tone-accent-ink)]"
+                      >
+                        <Search
+                          size={13}
+                          strokeWidth={TONE_ICON_STROKE}
+                          absoluteStrokeWidth
+                          className="shrink-0 text-[var(--tone-ink-faint)]"
+                        />
+                        <span className="truncate">{item}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <>
+                  {recentSearches && recentSearches.length > 0 && (
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
+                          <Clock size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                          <span>{isZh ? "最近搜索" : "Recent"}</span>
+                        </span>
+                        {onClearRecent && (
+                          <button
+                            type="button"
+                            onClick={onClearRecent}
+                            aria-label={isZh ? "清空最近搜索" : "Clear recent searches"}
+                            className="tone-focus tone-touch-target inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                          >
+                            <Trash2 size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                          </button>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {recentSearches.map((term) => (
+                          <button
+                            key={term}
+                            type="button"
+                            onClick={() => handlePickTerm(term)}
+                            className="tone-focus tone-tap-highlight-none inline-flex min-h-[32px] cursor-pointer items-center rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-subtle)] px-3 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                          >
+                            {term}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {hotSearches && hotSearches.length > 0 && (
+                    <div className="space-y-2">
+                      <span className="inline-flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
+                        <TrendingUp size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                        <span>{isZh ? "热门搜索" : "Trending"}</span>
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {hotSearches.map((term, idx) => (
+                          <button
+                            key={term}
+                            type="button"
+                            onClick={() => handlePickTerm(term)}
+                            className={toneCn(
+                              "tone-focus tone-tap-highlight-none inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-[var(--tone-radius-pill)] border px-3 text-[length:var(--tone-text-sm)] transition-colors",
+                              idx === 0
+                                ? "border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] font-medium text-[var(--tone-accent-ink)]"
+                                : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                            )}
+                          >
+                            {term}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    );
+  }
+);
+
+ToneMobileSearchBar.displayName = "ToneMobileSearchBar";
+
+export const MobileSearchBar = ToneMobileSearchBar;

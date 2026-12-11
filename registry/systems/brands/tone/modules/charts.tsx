@@ -1,6 +1,7 @@
 "use client";
 
 import { extent as d3Extent } from "d3-array";
+import { Delaunay } from "d3-delaunay";
 import { scaleLinear as d3ScaleLinear } from "d3-scale";
 import {
   area as d3Area,
@@ -11,9 +12,10 @@ import {
 } from "d3-shape";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
-import { ToneRollingNumber, useReducedMotion, useToneLocale } from "../primitives";
 import { formatToneNumber, type ToneLocale } from "./format";
 import { TONE_EASE_OUT, TONE_SPRING_GENTLE } from "./motion-tokens";
+import { useReducedMotion, useToneLocale } from "./portal";
+import { ToneRollingNumber } from "./ui/rolling-number";
 
 /* ==========================================================================
  * 3. Pure-Neutral Data Visualization Suite (SVG + motion/react)
@@ -522,7 +524,7 @@ function ChartFrame({
               type="button"
               aria-pressed={!c.hiddenIds.has(s.id)}
               onClick={() => c.toggle(s.id)}
-              className="tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] transition-opacity hover:bg-[var(--tone-bg-hover)]"
+              className="tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:var(--tone-text-sm)] transition-opacity hover:bg-[var(--tone-bg-hover)]"
               style={{ opacity: c.hiddenIds.has(s.id) ? 0.42 : 1 }}
             >
               <span className={`h-2 w-2 ${dot}`} style={{ backgroundColor: s.color }} />
@@ -575,7 +577,7 @@ function ChartFrame({
                     y={c.isHoriz ? c.padTop + 11 : start + 11}
                     textAnchor="end"
                     fill={color}
-                    fontSize="10"
+                    fontSize="12"
                     fontWeight={500}
                     opacity={0.85}
                   >
@@ -607,7 +609,7 @@ function ChartFrame({
                   y={h ? c.height - 6 : pos + 3.5}
                   textAnchor={h ? "middle" : "end"}
                   fill="var(--tone-ink-faint)"
-                  fontSize="11"
+                  fontSize="12"
                   className="tone-tabular"
                 >
                   {tickFormatter
@@ -644,7 +646,7 @@ function ChartFrame({
                     y={h ? c.padTop + 11 : pos - 4}
                     textAnchor={h ? "start" : "end"}
                     fill={rl.colorVar ?? "var(--tone-ink-muted)"}
-                    fontSize="10"
+                    fontSize="12"
                     fontWeight={500}
                     className="tone-tabular"
                   >
@@ -673,7 +675,7 @@ function ChartFrame({
                 width: resolvedTipWidth,
                 maxHeight: resolvedTipMaxH,
               }}
-              className="tone-glass-floating pointer-events-none absolute z-20 overflow-y-auto rounded-[var(--tone-radius-md)] border p-2.5 text-[length:var(--tone-text-xs)]"
+              className="tone-glass-floating pointer-events-none absolute z-20 overflow-y-auto rounded-[var(--tone-radius-md)] border p-2.5 text-[length:var(--tone-text-sm)]"
             >
               <div className="mb-1.5 font-medium text-[var(--tone-ink-muted)]">{lbl}</div>
               <div className="space-y-1">
@@ -876,13 +878,23 @@ export function ToneLineAreaChart({
     });
   }, [stacked, visible, labels.length]);
 
+  const xDelaunay = React.useMemo(() => {
+    const count = labels.length;
+    if (count <= 1) return null;
+    const pts: Array<[number, number]> = Array.from({ length: count }, (_, i) => [
+      padLeft + (i / (count - 1)) * plotW,
+      0,
+    ]);
+    return Delaunay.from(pts);
+  }, [labels.length, plotW, padLeft]);
+
   if (!labels.length || !series.some((s) => s.data.length > 0)) {
     return (
       <div
         role="img"
         aria-label={ariaLabel}
         style={{ height }}
-        className={`flex w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)] ${className}`}
+        className={`flex w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)] ${className}`}
       >
         {emptyLabel ?? (isZh ? "暂无数据" : "No data")}
       </div>
@@ -891,19 +903,15 @@ export function ToneLineAreaChart({
 
   const onPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const relX = (e.clientX - rect.left) * (rect.width > 0 ? width / rect.width : 1) - padLeft;
+    const svgX = (e.clientX - rect.left) * (rect.width > 0 ? width / rect.width : 1);
+    const relX = svgX - padLeft;
     if (relX < -12 || relX > plotW + 12 || !labels.length) return setHoverIdx(null);
-    setHoverIdx(
-      labels.length === 1
-        ? 0
-        : Math.max(
-            0,
-            Math.min(
-              labels.length - 1,
-              Math.round((Math.max(0, Math.min(plotW, relX)) / plotW) * (labels.length - 1))
-            )
-          )
-    );
+    if (labels.length === 1 || !xDelaunay) {
+      setHoverIdx(0);
+      return;
+    }
+    const nearest = xDelaunay.find(svgX, 0);
+    setHoverIdx(nearest >= 0 && nearest < labels.length ? nearest : null);
   };
 
   return (
@@ -954,7 +962,7 @@ export function ToneLineAreaChart({
             y={height - 6}
             textAnchor={idx === 0 ? "start" : idx === labels.length - 1 ? "end" : "middle"}
             fill="var(--tone-ink-faint)"
-            fontSize="11"
+            fontSize="12"
             className="tone-tabular"
           >
             {lbl}
@@ -1346,7 +1354,7 @@ export function ToneSparkline({
                 ? { right: Math.max(0, width - activePt.x + 6) }
                 : { left: Math.max(0, activePt.x + 6) }
             }
-            className="tone-tabular tone-glass-floating pointer-events-none absolute top-1/2 z-20 -translate-y-1/2 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-2xs)] leading-tight whitespace-nowrap text-[var(--tone-ink)]"
+            className="tone-tabular tone-glass-floating pointer-events-none absolute top-1/2 z-20 -translate-y-1/2 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-sm)] leading-tight whitespace-nowrap text-[var(--tone-ink)]"
           >
             {activeLabel && (
               <span className="mr-1 text-[var(--tone-ink-muted)]">{activeLabel}</span>
@@ -1407,7 +1415,7 @@ export function ToneDonutChart({
         role="img"
         aria-label={isZh ? "环形占比图" : "Donut breakdown chart"}
         style={{ minHeight: Math.min(size, 140) }}
-        className={`flex w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)] ${className}`}
+        className={`flex w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)] ${className}`}
       >
         {emptyLabel ?? (isZh ? "暂无数据" : "No data")}
       </div>
@@ -1497,7 +1505,7 @@ export function ToneDonutChart({
           <span className="tone-tabular text-[length:var(--tone-text-xl)] font-semibold tracking-[-0.02em] text-[var(--tone-ink)]">
             {active ? valueFormatter(active.value) : (centerValue ?? valueFormatter(total))}
           </span>
-          <span className="mt-0.5 max-w-full truncate text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
+          <span className="mt-0.5 max-w-full truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
             {active ? `${active.label} · ${Math.round(active.share * 100)}%` : (centerLabel ?? "")}
           </span>
         </div>
@@ -1528,7 +1536,7 @@ export function ToneDonutChart({
                 <span className="font-semibold text-[var(--tone-ink)]">
                   {valueFormatter(a.value)}
                 </span>
-                <span className="w-9 text-right text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                <span className="w-10 text-right text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                   {Math.round(a.share * 100)}%
                 </span>
               </span>
@@ -1574,7 +1582,7 @@ export function ToneHeatmapGrid({
       <div
         role="img"
         aria-label={isZh ? "活动热力图" : "Activity heatmap"}
-        className={`flex min-h-[120px] w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)] ${className}`}
+        className={`flex min-h-[120px] w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)] ${className}`}
       >
         {emptyLabel ?? (isZh ? "暂无数据" : "No data")}
       </div>
@@ -1604,7 +1612,7 @@ export function ToneHeatmapGrid({
               <span className="text-[var(--tone-ink-faint)]">·</span>{" "}
               <span
                 style={{ fontFamily: "var(--tone-font-mono)" }}
-                className="text-[length:var(--tone-text-xs)]"
+                className="text-[length:var(--tone-text-sm)]"
               >
                 {hovered.cell.date}
               </span>
@@ -1619,7 +1627,7 @@ export function ToneHeatmapGrid({
             </span>
           )}
         </div>
-        <div className="inline-flex items-center gap-1 text-[length:var(--tone-text-2xs)] text-[var(--tone-ink-faint)]">
+        <div className="inline-flex items-center gap-1 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
           <span>{isZh ? "少" : "Less"}</span>
           {HEATMAP_OPACITIES.map((op, lvl) => (
             <span
@@ -1768,7 +1776,7 @@ export function ToneBarChart({
         role="img"
         aria-label={ariaLabel}
         style={{ height: chartHeight }}
-        className={`flex w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)] ${className}`}
+        className={`flex w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)] ${className}`}
       >
         {emptyLabel ?? (isZh ? "暂无数据" : "No data")}
       </div>
@@ -1903,7 +1911,7 @@ export function ToneBarChart({
                   y={isHoriz ? slotStart + slotSize / 2 + 3.5 : chartHeight - 6}
                   textAnchor={isHoriz ? "end" : "middle"}
                   fill={hoverIdx === cIdx ? "var(--tone-ink)" : "var(--tone-ink-faint)"}
-                  fontSize="11"
+                  fontSize="12"
                   className="tone-tabular"
                 >
                   {isHoriz && lbl.length > 10 ? `${lbl.slice(0, 9)}…` : lbl}
@@ -1939,30 +1947,26 @@ export function ToneBarChart({
                     />
                     {showValues &&
                       normalized &&
-                      seg.len >= (isHoriz ? 30 : 20) &&
-                      barSize >= 18 && (
+                      seg.len >= (isHoriz ? 40 : 24) &&
+                      barSize >= 20 && (
                         <g className="pointer-events-none">
                           <rect
                             x={
-                              isHoriz ? seg.start + seg.len / 2 - 14 : groupStart + barSize / 2 - 14
+                              isHoriz ? seg.start + seg.len / 2 - 18 : groupStart + barSize / 2 - 18
                             }
-                            y={isHoriz ? groupStart + barSize / 2 - 7 : seg.start + seg.len / 2 - 7}
-                            width={28}
-                            height={14}
+                            y={isHoriz ? groupStart + barSize / 2 - 9 : seg.start + seg.len / 2 - 9}
+                            width={36}
+                            height={18}
                             rx={4}
                             fill="var(--tone-bg-surface)"
                             fillOpacity={0.86}
                           />
                           <text
                             x={isHoriz ? seg.start + seg.len / 2 : groupStart + barSize / 2}
-                            y={
-                              isHoriz
-                                ? groupStart + barSize / 2 + 3.5
-                                : seg.start + seg.len / 2 + 3.5
-                            }
+                            y={isHoriz ? groupStart + barSize / 2 + 4 : seg.start + seg.len / 2 + 4}
                             textAnchor="middle"
                             fill="var(--tone-ink)"
-                            fontSize="9.5"
+                            fontSize="12"
                             fontWeight={600}
                             className="tone-tabular"
                           >
@@ -1979,7 +1983,7 @@ export function ToneBarChart({
                   y={isHoriz ? groupStart + barSize / 2 + 3.5 : totalTopPos - 5}
                   textAnchor={isHoriz ? "start" : "middle"}
                   fill="var(--tone-ink-secondary)"
-                  fontSize="10"
+                  fontSize="12"
                   fontWeight={500}
                   className="tone-tabular pointer-events-none"
                 >
@@ -1998,7 +2002,7 @@ export function ToneBarChart({
                 y={isHoriz ? slotStart + slotSize / 2 + 3.5 : chartHeight - 6}
                 textAnchor={isHoriz ? "end" : "middle"}
                 fill={hoverIdx === cIdx ? "var(--tone-ink)" : "var(--tone-ink-faint)"}
-                fontSize="11"
+                fontSize="12"
                 className="tone-tabular"
               >
                 {isHoriz && lbl.length > 10 ? `${lbl.slice(0, 9)}…` : lbl}
@@ -2045,7 +2049,7 @@ export function ToneBarChart({
                       }
                       textAnchor={isHoriz ? (val >= 0 ? "start" : "end") : "middle"}
                       fill="var(--tone-ink-secondary)"
-                      fontSize="10"
+                      fontSize="12"
                       fontWeight={500}
                       className="tone-tabular pointer-events-none"
                     >
@@ -2151,7 +2155,7 @@ export function ToneBreakdownBar({
       <div
         role="img"
         aria-label={ariaLabel ?? (isZh ? "占比条形图" : "Breakdown bar")}
-        className={`flex min-h-[68px] w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 py-3 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)] ${className}`}
+        className={`flex min-h-[68px] w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 py-3 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)] ${className}`}
       >
         {emptyLabel ?? (isZh ? "暂无数据" : "No data")}
       </div>
@@ -2227,7 +2231,7 @@ export function ToneBreakdownBar({
 
           <div
             aria-live="polite"
-            style={{ fontSize: "var(--tone-text-xs)", fontFamily: "var(--tone-font-sans)" }}
+            style={{ fontSize: "var(--tone-text-sm)", fontFamily: "var(--tone-font-sans)" }}
             className="tone-tabular flex items-center gap-2 text-[var(--tone-ink-muted)]"
           >
             {activeSegment ? (
@@ -2317,7 +2321,7 @@ export function ToneBreakdownBar({
                 onFocus={() => setHoveredId(seg.id)}
                 onBlur={() => setHoveredId((cur) => (cur === seg.id ? null : cur))}
                 onClick={() => handleSegmentClick(seg)}
-                style={{ fontSize: "var(--tone-text-xs)", fontFamily: "var(--tone-font-sans)" }}
+                style={{ fontSize: "var(--tone-text-sm)", fontFamily: "var(--tone-font-sans)" }}
                 className={`tone-focus tone-tap-highlight-none inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2 py-1 transition-colors ${
                   isSelected
                     ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
@@ -2484,7 +2488,7 @@ export function ToneComboChart({
         role="img"
         aria-label={ariaLabel}
         style={{ height }}
-        className={`flex w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)] ${className}`}
+        className={`flex w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)] ${className}`}
       >
         {emptyLabel ?? (isZh ? "暂无数据" : "No data")}
       </div>
@@ -2605,7 +2609,7 @@ export function ToneComboChart({
               type="button"
               aria-pressed={!hiddenIds.has(s.id)}
               onClick={() => toggleSeries(s.id)}
-              className="tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] transition-opacity hover:bg-[var(--tone-bg-hover)]"
+              className="tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:var(--tone-text-sm)] transition-opacity hover:bg-[var(--tone-bg-hover)]"
               style={{ opacity: hiddenIds.has(s.id) ? 0.42 : 1 }}
             >
               <span className="h-2 w-2 rounded-[2px]" style={{ backgroundColor: s.color }} />
@@ -2618,7 +2622,7 @@ export function ToneComboChart({
               type="button"
               aria-pressed={!hiddenIds.has(s.id)}
               onClick={() => toggleSeries(s.id)}
-              className="tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] transition-opacity hover:bg-[var(--tone-bg-hover)]"
+              className="tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:var(--tone-text-sm)] transition-opacity hover:bg-[var(--tone-bg-hover)]"
               style={{ opacity: hiddenIds.has(s.id) ? 0.42 : 1 }}
             >
               <span className="inline-flex items-center">
@@ -2657,7 +2661,7 @@ export function ToneComboChart({
               y={11}
               textAnchor="start"
               fill="var(--tone-ink-faint)"
-              fontSize="10"
+              fontSize="12"
               fontWeight={500}
             >
               {leftAxisLabel}
@@ -2669,7 +2673,7 @@ export function ToneComboChart({
               y={11}
               textAnchor="end"
               fill="var(--tone-ink-faint)"
-              fontSize="10"
+              fontSize="12"
               fontWeight={500}
             >
               {rightAxisLabel}
@@ -2699,7 +2703,7 @@ export function ToneComboChart({
                     y={y + 3.5}
                     textAnchor="end"
                     fill="var(--tone-ink-faint)"
-                    fontSize="11"
+                    fontSize="12"
                     className="tone-tabular"
                   >
                     {leftTickFormatter
@@ -2713,7 +2717,7 @@ export function ToneComboChart({
                     y={y + 3.5}
                     textAnchor="start"
                     fill="var(--tone-ink-faint)"
-                    fontSize="11"
+                    fontSize="12"
                     className="tone-tabular"
                   >
                     {rightTickFormatter
@@ -2753,7 +2757,7 @@ export function ToneComboChart({
                     y={height - 6}
                     textAnchor="middle"
                     fill={hoverIdx === cIdx ? "var(--tone-ink)" : "var(--tone-ink-faint)"}
-                    fontSize="11"
+                    fontSize="12"
                     className="tone-tabular"
                   >
                     {lbl}
@@ -2879,7 +2883,7 @@ export function ToneComboChart({
                     y={y - 4}
                     textAnchor={rl.axis === "right" ? "end" : "start"}
                     fill={rl.colorVar ?? "var(--tone-ink-muted)"}
-                    fontSize="10"
+                    fontSize="12"
                     fontWeight={500}
                     className="tone-tabular"
                   >
@@ -2943,7 +2947,7 @@ export function ToneComboChart({
                 width: Math.min(176, Math.max(120, width - 16)),
                 maxHeight: Math.max(72, height - 16),
               }}
-              className="tone-glass-floating pointer-events-none absolute z-20 overflow-y-auto rounded-[var(--tone-radius-md)] border p-2.5 text-[length:var(--tone-text-xs)]"
+              className="tone-glass-floating pointer-events-none absolute z-20 overflow-y-auto rounded-[var(--tone-radius-md)] border p-2.5 text-[length:var(--tone-text-sm)]"
             >
               <div className="mb-1.5 font-medium text-[var(--tone-ink-muted)]">{hoverLbl}</div>
               <div className="space-y-1">
@@ -3051,7 +3055,7 @@ export function ToneMatrixHeatmap({
       <div
         role="img"
         aria-label={ariaLabel ?? (isZh ? "矩阵热力图" : "Matrix heatmap")}
-        className={`flex min-h-[140px] w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)] ${className}`}
+        className={`flex min-h-[140px] w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)] ${className}`}
       >
         {emptyLabel ?? (isZh ? "暂无数据" : "No data")}
       </div>
@@ -3074,7 +3078,7 @@ export function ToneMatrixHeatmap({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div
           aria-live="polite"
-          className="tone-tabular min-h-[20px] text-[length:var(--tone-text-xs)] text-[var(--tone-ink-secondary)]"
+          className="tone-tabular min-h-[20px] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)]"
         >
           {hovered && activeXLabel !== undefined && activeYLabel !== undefined ? (
             <span className="inline-flex flex-wrap items-center gap-1.5">
@@ -3101,7 +3105,7 @@ export function ToneMatrixHeatmap({
             </span>
           )}
         </div>
-        <div className="tone-tabular inline-flex items-center gap-1 text-[length:var(--tone-text-2xs)] text-[var(--tone-ink-faint)]">
+        <div className="tone-tabular inline-flex items-center gap-1 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
           <span>{fmt(lo)}</span>
           {HEATMAP_OPACITIES.map((op, lvl) => (
             <span
@@ -3147,7 +3151,7 @@ export function ToneMatrixHeatmap({
                 <div
                   key={`x-${xIdx}`}
                   role="columnheader"
-                  className={`truncate px-1 pb-1 text-center text-[length:var(--tone-text-2xs)] transition-colors ${
+                  className={`truncate px-1 pb-1 text-center text-[length:var(--tone-text-sm)] transition-colors ${
                     colActive
                       ? "font-semibold text-[var(--tone-ink)]"
                       : "font-medium text-[var(--tone-ink-faint)]"
@@ -3171,7 +3175,7 @@ export function ToneMatrixHeatmap({
               >
                 <div
                   role="rowheader"
-                  className={`truncate pr-2 text-right text-[length:var(--tone-text-xs)] transition-colors ${
+                  className={`truncate pr-2 text-right text-[length:var(--tone-text-sm)] transition-colors ${
                     rowActive
                       ? "font-semibold text-[var(--tone-ink)]"
                       : "font-medium text-[var(--tone-ink-muted)]"
@@ -3230,7 +3234,7 @@ export function ToneMatrixHeatmap({
                       {showValues && hasVal && (
                         <span
                           style={{ color: cellInk }}
-                          className="tone-tabular relative z-10 text-[length:var(--tone-text-2xs)] font-medium"
+                          className="tone-tabular relative z-10 text-[length:var(--tone-text-sm)] font-medium"
                         >
                           {fmt(cell.value)}
                         </span>
@@ -3308,7 +3312,7 @@ export function ToneFunnelChart({
       <div
         role="img"
         aria-label={ariaLabel ?? (isZh ? "转化漏斗图" : "Conversion funnel chart")}
-        className={`flex min-h-[140px] w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)] ${className}`}
+        className={`flex min-h-[140px] w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)] ${className}`}
       >
         {emptyLabel ?? (isZh ? "暂无数据" : "No data")}
       </div>
@@ -3330,7 +3334,7 @@ export function ToneFunnelChart({
       onMouseLeave={() => setHoveredId(null)}
     >
       {hasCompare && (
-        <div className="flex flex-wrap items-center gap-4 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
+        <div className="flex flex-wrap items-center gap-4 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
           <span className="inline-flex items-center gap-1.5">
             <span
               className="h-2 w-2 rounded-[2px]"
@@ -3376,7 +3380,7 @@ export function ToneFunnelChart({
                 <div className="flex min-w-0 items-center gap-2">
                   <span
                     style={{ fontFamily: "var(--tone-font-mono)" }}
-                    className="tone-tabular text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-faint)]"
+                    className="tone-tabular text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]"
                   >
                     {String(idx + 1).padStart(2, "0")}
                   </span>
@@ -3384,13 +3388,13 @@ export function ToneFunnelChart({
                     {stage.label}
                   </span>
                   {stage.detail && (
-                    <span className="truncate text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                    <span className="truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                       {stage.detail}
                     </span>
                   )}
                 </div>
 
-                <div className="tone-tabular flex shrink-0 items-center gap-2 text-[length:var(--tone-text-xs)]">
+                <div className="tone-tabular flex shrink-0 items-center gap-2 text-[length:var(--tone-text-sm)]">
                   <span className="font-semibold text-[var(--tone-ink)]">{fmt(safeVal)}</span>
                   {safeCompare !== null && (
                     <span className="text-[var(--tone-ink-faint)]">
@@ -3398,7 +3402,7 @@ export function ToneFunnelChart({
                     </span>
                   )}
                   {showOverallRates && (
-                    <span className="inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-secondary)]">
+                    <span className="inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
                       {fmtPct(overallRate)}
                     </span>
                   )}
@@ -3450,7 +3454,7 @@ export function ToneFunnelChart({
           return (
             <div key={stage.id} className="space-y-1.5">
               {showStepRates && idx > 0 && (
-                <div className="tone-tabular flex items-center gap-1.5 pl-6 text-[length:var(--tone-text-2xs)] text-[var(--tone-ink-faint)]">
+                <div className="tone-tabular flex items-center gap-1.5 pl-6 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                   <svg
                     width="10"
                     height="10"
@@ -3617,12 +3621,12 @@ export function ToneRadialGauge({
             {formattedValue}
           </span>
           {label && (
-            <span className="mt-1.5 max-w-full truncate text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
+            <span className="mt-1.5 max-w-full truncate text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]">
               {label}
             </span>
           )}
           {sublabel && (
-            <span className="mt-0.5 max-w-full truncate text-[length:var(--tone-text-2xs)] text-[var(--tone-ink-faint)]">
+            <span className="mt-0.5 max-w-full truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
               {sublabel}
             </span>
           )}
@@ -3682,7 +3686,7 @@ export function ToneRadialGauge({
               y={svgHeight - 2}
               textAnchor="middle"
               fill="var(--tone-ink-faint)"
-              fontSize="10"
+              fontSize="12"
               className="tone-tabular"
             >
               {formatToneNumber(min, { locale: "en" })}
@@ -3692,7 +3696,7 @@ export function ToneRadialGauge({
               y={svgHeight - 2}
               textAnchor="middle"
               fill="var(--tone-ink-faint)"
-              fontSize="10"
+              fontSize="12"
               className="tone-tabular"
             >
               {formatToneNumber(max, { locale: "en" })}
@@ -3708,12 +3712,12 @@ export function ToneRadialGauge({
           <ToneRollingNumber value={formattedValue} />
         </span>
         {label && (
-          <span className="mt-1 max-w-full truncate text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
+          <span className="mt-1 max-w-full truncate text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]">
             {label}
           </span>
         )}
         {sublabel && (
-          <span className="mt-0.5 max-w-full truncate text-[length:var(--tone-text-2xs)] text-[var(--tone-ink-faint)]">
+          <span className="mt-0.5 max-w-full truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
             {sublabel}
           </span>
         )}
@@ -3794,7 +3798,7 @@ export function ToneChartCard({
             {title}
           </h3>
           {subtitle && (
-            <p className="text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
+            <p className="text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
               {subtitle}
             </p>
           )}
@@ -3884,7 +3888,7 @@ export function ToneChartCard({
                 onClick={onExportCsv}
                 aria-label={isZh ? "导出 CSV" : "Export CSV"}
                 title={isZh ? "导出 CSV" : "Export CSV"}
-                className="tone-focus inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-2 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-focus inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-2 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
                 <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path
@@ -3944,14 +3948,14 @@ export function ToneChartCard({
               {emptyTitle ?? (isZh ? "暂无可视化数据" : "No chart data")}
             </p>
             {emptyDescription && (
-              <p className="max-w-xs text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
+              <p className="max-w-xs text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                 {emptyDescription}
               </p>
             )}
           </div>
         ) : activeView === "table" && tableData ? (
           <div className="tone-scrollbar overflow-x-auto rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]">
-            <table className="w-full border-collapse text-left text-[length:var(--tone-text-xs)]">
+            <table className="w-full border-collapse text-left text-[length:var(--tone-text-sm)]">
               <thead>
                 <tr className="border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
                   {tableData.headers.map((h, idx) => (
@@ -3996,7 +4000,7 @@ export function ToneChartCard({
       </div>
 
       {footer && (
-        <div className="mt-4 border-t border-[var(--tone-border-subtle)] pt-3 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
+        <div className="mt-4 border-t border-[var(--tone-border-subtle)] pt-3 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
           {footer}
         </div>
       )}

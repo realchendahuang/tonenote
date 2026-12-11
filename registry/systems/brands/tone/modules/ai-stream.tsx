@@ -1,23 +1,19 @@
 "use client";
 
+import { useChat, type UseChatOptions } from "@ai-sdk/react";
+import type { UIMessage } from "ai";
 import { ArrowUpRight, Check, ExternalLink, RotateCcw, Sparkles } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { Streamdown, type StreamdownProps } from "streamdown";
-import {
-  TONE_EASE_OUT,
-  TONE_ICON_STROKE,
-  TONE_SPRING_SNAPPY,
-  ToneBadge,
-  ToneButton,
-  ToneHoverCard,
-  formatToneNumber,
-  toneCn,
-  triggerToneHaptic,
-  triggerToneSound,
-  useReducedMotion,
-  useToneLocale,
-} from "../primitives";
+import { toneCn } from "./cn";
+import { formatToneNumber, triggerToneSound } from "./format";
+import { TONE_ICON_STROKE } from "./icons";
+import { TONE_EASE_OUT, TONE_SPRING_SNAPPY } from "./motion-tokens";
+import { triggerToneHaptic, useReducedMotion, useToneLocale } from "./portal";
+import { ToneBadge } from "./ui/badge";
+import { ToneButton } from "./ui/button";
+import { ToneHoverCard } from "./ui/hover-card";
 
 function normalizeStreamPct(value: number): number {
   if (!Number.isFinite(value)) return 0;
@@ -127,8 +123,8 @@ function StreamCitationBadge({
             triggerToneSound("tick");
             onSelect?.(source);
           }}
-          style={{ fontSize: "var(--tone-text-2xs)" }}
-          className="tone-focus tone-tabular mx-0.5 inline-flex h-[18px] cursor-pointer items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] px-1.5 align-baseline font-semibold text-[var(--tone-accent-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-accent-ink)]"
+          style={{ fontSize: "var(--tone-text-xs)" }}
+          className="tone-focus tone-tabular mx-0.5 inline-flex h-[20px] cursor-pointer items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] px-1.5 align-baseline font-semibold text-[var(--tone-accent-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-accent-ink)]"
         >
           [{source.index}]
         </button>
@@ -138,13 +134,13 @@ function StreamCitationBadge({
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <div
-              style={{ fontSize: "var(--tone-text-xs)" }}
+              style={{ fontSize: "var(--tone-text-caption)" }}
               className="line-clamp-2 font-semibold text-[var(--tone-ink)]"
             >
               {source.title}
             </div>
             <div
-              style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
+              style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
               className="mt-0.5 truncate text-[var(--tone-ink-faint)]"
             >
               {source.domain}
@@ -164,14 +160,14 @@ function StreamCitationBadge({
           )}
         </div>
         <p
-          style={{ fontSize: "var(--tone-text-xs)" }}
+          style={{ fontSize: "var(--tone-text-sm)" }}
           className="line-clamp-3 border-l-2 border-[var(--tone-border)] pl-2.5 leading-relaxed text-[var(--tone-ink-secondary)]"
         >
           {source.excerpt}
         </p>
         {source.confidence !== undefined && (
           <div
-            style={{ fontSize: "var(--tone-text-2xs)" }}
+            style={{ fontSize: "var(--tone-text-sm)" }}
             className="tone-tabular flex items-center justify-between text-[var(--tone-ink-faint)]"
           >
             <span>{isZh ? `来源 #${source.index}` : `Source #${source.index}`}</span>
@@ -438,7 +434,7 @@ export function ToneStreamMarkdown({
       data-tone-stream-markdown="true"
       data-streaming={isAnimating ? "true" : "false"}
       style={{
-        fontSize: size === "sm" ? "var(--tone-text-sm)" : "var(--tone-text-base)",
+        fontSize: size === "sm" ? "var(--tone-text-caption)" : "var(--tone-text-base)",
       }}
       className={toneCn(
         "tone-prose min-w-0 max-w-none text-[var(--tone-ink)]",
@@ -447,10 +443,10 @@ export function ToneStreamMarkdown({
         "[&_[data-streamdown=code-block]]:my-3 [&_[data-streamdown=code-block]]:gap-0 [&_[data-streamdown=code-block]]:overflow-hidden [&_[data-streamdown=code-block]]:rounded-[var(--tone-radius-xl)] [&_[data-streamdown=code-block]]:border [&_[data-streamdown=code-block]]:border-[var(--tone-border)] [&_[data-streamdown=code-block]]:bg-[var(--tone-bg-subtle)] [&_[data-streamdown=code-block]]:p-0",
         "[&_[data-streamdown=code-block-header]]:h-9 [&_[data-streamdown=code-block-header]]:border-b [&_[data-streamdown=code-block-header]]:border-[var(--tone-border-subtle)] [&_[data-streamdown=code-block-header]]:px-3.5 [&_[data-streamdown=code-block-header]]:text-[var(--tone-ink-muted)]",
         "[&_[data-streamdown=code-block-actions]]:border-0 [&_[data-streamdown=code-block-actions]]:bg-transparent [&_[data-streamdown=code-block-actions]]:px-1 [&_[data-streamdown=code-block-actions]]:py-0.5 [&_[data-streamdown=code-block-actions]]:backdrop-blur-none [&_[data-streamdown=code-block-actions]_button]:text-[var(--tone-ink-muted)] [&_[data-streamdown=code-block-actions]_button:hover]:text-[var(--tone-ink)]",
-        "[&_[data-streamdown=code-block-body]]:tone-scrollbar [&_[data-streamdown=code-block-body]]:rounded-none [&_[data-streamdown=code-block-body]]:border-0 [&_[data-streamdown=code-block-body]]:bg-[var(--tone-bg-surface)] [&_[data-streamdown=code-block-body]]:p-3.5 [&_[data-streamdown=code-block-body]]:text-[length:var(--tone-text-xs)]",
+        "[&_[data-streamdown=code-block-body]]:tone-scrollbar [&_[data-streamdown=code-block-body]]:rounded-none [&_[data-streamdown=code-block-body]]:border-0 [&_[data-streamdown=code-block-body]]:bg-[var(--tone-bg-surface)] [&_[data-streamdown=code-block-body]]:p-3.5 [&_[data-streamdown=code-block-body]]:text-[length:var(--tone-text-sm)]",
         "[&_[data-streamdown=table-wrapper]]:my-3 [&_[data-streamdown=table-wrapper]]:gap-0 [&_[data-streamdown=table-wrapper]]:overflow-hidden [&_[data-streamdown=table-wrapper]]:rounded-[var(--tone-radius-lg)] [&_[data-streamdown=table-wrapper]]:border [&_[data-streamdown=table-wrapper]]:border-[var(--tone-border)] [&_[data-streamdown=table-wrapper]]:bg-[var(--tone-bg-surface)] [&_[data-streamdown=table-wrapper]]:p-0 [&_[data-streamdown=table-wrapper]>div:first-child]:border-b [&_[data-streamdown=table-wrapper]>div:first-child]:border-[var(--tone-border-subtle)] [&_[data-streamdown=table-wrapper]>div:first-child]:bg-[var(--tone-bg-subtle)] [&_[data-streamdown=table-wrapper]>div:first-child]:px-2 [&_[data-streamdown=table-wrapper]>div:first-child]:py-1 [&_[data-streamdown=table-wrapper]>div:last-child]:rounded-none [&_[data-streamdown=table-wrapper]>div:last-child]:border-0 [&_[data-streamdown=table-wrapper]>div:last-child]:bg-transparent [&_[data-streamdown=table-wrapper]_button]:text-[var(--tone-ink-muted)] [&_[data-streamdown=table-wrapper]_button:hover]:text-[var(--tone-ink)]",
-        "[&_pre]:m-0 [&_pre]:rounded-none [&_pre]:border-0 [&_pre]:bg-transparent [&_pre]:p-0 [&_pre]:text-[length:var(--tone-text-xs)] [&_pre]:text-[var(--tone-ink)]",
-        "[&_table]:m-0 [&_table]:w-full [&_table]:border-collapse [&_table]:divide-[var(--tone-border)] [&_tbody]:divide-[var(--tone-border-subtle)] [&_tr]:border-[var(--tone-border-subtle)] [&_th]:border-b [&_th]:border-[var(--tone-border)] [&_th]:bg-[var(--tone-bg-subtle)] [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:text-[length:var(--tone-text-xs)] [&_th]:font-semibold [&_th]:text-[var(--tone-ink-secondary)] [&_td]:border-b [&_td]:border-[var(--tone-border-subtle)] [&_td]:px-3 [&_td]:py-2 [&_td]:text-[length:var(--tone-text-xs)]",
+        "[&_pre]:m-0 [&_pre]:rounded-none [&_pre]:border-0 [&_pre]:bg-transparent [&_pre]:p-0 [&_pre]:text-[length:var(--tone-text-sm)] [&_pre]:text-[var(--tone-ink)]",
+        "[&_table]:m-0 [&_table]:w-full [&_table]:border-collapse [&_table]:divide-[var(--tone-border)] [&_tbody]:divide-[var(--tone-border-subtle)] [&_tr]:border-[var(--tone-border-subtle)] [&_th]:border-b [&_th]:border-[var(--tone-border)] [&_th]:bg-[var(--tone-bg-subtle)] [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:text-[length:var(--tone-text-sm)] [&_th]:font-semibold [&_th]:text-[var(--tone-ink-secondary)] [&_td]:border-b [&_td]:border-[var(--tone-border-subtle)] [&_td]:px-3 [&_td]:py-2 [&_td]:text-[length:var(--tone-text-caption)]",
         className
       )}
     >
@@ -631,7 +627,7 @@ export function ToneInlineReview({
         )}
       >
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]">
+          <span className="inline-flex items-center gap-1.5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
             <Sparkles
               size={13}
               strokeWidth={TONE_ICON_STROKE}
@@ -668,7 +664,7 @@ export function ToneInlineReview({
                 href={safeSourceHref}
                 target="_blank"
                 rel="noreferrer noopener"
-                style={{ fontSize: "var(--tone-text-xs)" }}
+                style={{ fontSize: "var(--tone-text-sm)" }}
                 className="tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
               >
                 <span className="max-w-[160px] truncate">{source.label}</span>
@@ -676,7 +672,7 @@ export function ToneInlineReview({
               </a>
             ) : (
               <span
-                style={{ fontSize: "var(--tone-text-xs)" }}
+                style={{ fontSize: "var(--tone-text-sm)" }}
                 className="inline-flex max-w-[180px] items-center truncate rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 text-[var(--tone-ink-muted)]"
               >
                 {source.label}
@@ -724,7 +720,7 @@ export function ToneInlineReview({
                 : { opacity: 0, y: -2, transition: { duration: 0.1, ease: TONE_EASE_OUT } }
             }
             transition={reduced ? { duration: 0.08 } : TONE_SPRING_SNAPPY}
-            style={{ fontSize: "var(--tone-text-sm)" }}
+            style={{ fontSize: "var(--tone-text-caption)" }}
             className="leading-[1.68] text-[var(--tone-ink)]"
           >
             {currentStatus === "pending" ? (
@@ -752,7 +748,7 @@ export function ToneInlineReview({
 
         {rationale && (
           <p
-            style={{ fontSize: "var(--tone-text-xs)" }}
+            style={{ fontSize: "var(--tone-text-sm)" }}
             className="mt-2 border-t border-[var(--tone-border-subtle)] pt-2 text-[var(--tone-ink-muted)]"
           >
             {rationale}
@@ -761,4 +757,73 @@ export function ToneInlineReview({
       </div>
     </div>
   );
+}
+
+/* --- 3. Vercel AI SDK Bridge (fromAiSdkMessages + useToneAiChat) --- */
+
+export interface ToneNormalizedAiMessage {
+  id: string;
+  role: "user" | "assistant" | "system";
+  content: string;
+  reasoning?: string;
+}
+
+/**
+ * Extracts concatenated text and optional reasoning content from a Vercel AI SDK `UIMessage`.
+ */
+export function extractAiSdkMessageText(message: UIMessage): {
+  content: string;
+  reasoning?: string;
+} {
+  const textParts: string[] = [];
+  const reasoningParts: string[] = [];
+
+  for (const part of message.parts ?? []) {
+    if (part.type === "text" && typeof part.text === "string") {
+      textParts.push(part.text);
+    } else if (part.type === "reasoning" && typeof part.text === "string") {
+      reasoningParts.push(part.text);
+    }
+  }
+
+  return {
+    content: textParts.join(""),
+    reasoning: reasoningParts.length > 0 ? reasoningParts.join("\n") : undefined,
+  };
+}
+
+/**
+ * Converts an array of Vercel AI SDK `UIMessage` objects into Tone UI-ready message records
+ * suitable for `ToneChatMessage` and `ToneStreamMarkdown`.
+ */
+export function fromAiSdkMessages(messages: ReadonlyArray<UIMessage>): ToneNormalizedAiMessage[] {
+  return messages.map((msg) => {
+    const { content, reasoning } = extractAiSdkMessageText(msg);
+    const role: ToneNormalizedAiMessage["role"] =
+      msg.role === "user" || msg.role === "assistant" || msg.role === "system"
+        ? msg.role
+        : "assistant";
+    return {
+      id: msg.id,
+      role,
+      content,
+      ...(reasoning ? { reasoning } : {}),
+    };
+  });
+}
+
+/**
+ * Thin Tone UI wrapper around `@ai-sdk/react`'s `useChat` that exposes normalized
+ * `toneMessages` alongside the full Vercel AI SDK chat helpers.
+ */
+export function useToneAiChat<UI_MESSAGE extends UIMessage = UIMessage>(
+  options?: UseChatOptions<UI_MESSAGE>
+) {
+  const chat = useChat(options);
+  const toneMessages = React.useMemo(() => fromAiSdkMessages(chat.messages), [chat.messages]);
+  return {
+    ...chat,
+    toneMessages,
+    isStreaming: chat.status === "streaming" || chat.status === "submitted",
+  };
 }

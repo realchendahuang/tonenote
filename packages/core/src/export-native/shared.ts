@@ -823,7 +823,7 @@ export function parsePxOrCalc(
   const resolved = resolveCssVarValue(raw, map)
     .replace(
       /var\(\s*(?:--tone-ui-font-size|--dh-ui-font-size)\s*\)/g,
-      map.get("--tone-ui-font-size") ?? map.get("--dh-ui-font-size") ?? "14px"
+      map.get("--tone-ui-font-size") ?? map.get("--dh-ui-font-size") ?? "15px"
     )
     .trim();
 
@@ -1115,11 +1115,11 @@ export function extractNativeTokenModel(
   };
 
   const fontSizes = {
-    size2xs: pickPx("text-2xs", 9),
-    sizeXs: pickPx("text-xs", 11),
-    sizeSm: pickPx("text-sm", 12),
-    sizeCaption: pickPx("text-caption", 13),
-    sizeBase: pickPx("text-base", 14, "--tone-ui-font-size", "--dh-ui-font-size"),
+    size2xs: pickPx("text-2xs", 12),
+    sizeXs: pickPx("text-xs", 12),
+    sizeSm: pickPx("text-sm", 13),
+    sizeCaption: pickPx("text-caption", 14),
+    sizeBase: pickPx("text-base", 15, "--tone-ui-font-size", "--dh-ui-font-size"),
     sizeLg: pickPx("text-lg", 16),
     sizeXl: pickPx("text-xl", 18),
     size2xl: pickPx("text-2xl", 24),

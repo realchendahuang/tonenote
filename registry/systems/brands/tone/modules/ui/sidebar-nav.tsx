@@ -63,7 +63,7 @@ export function ToneSidebarNav({
         {groups.map((grp, gIdx) => (
           <div key={grp.label ?? gIdx} className="space-y-1">
             {grp.label && !collapsed && (
-              <div className="px-2.5 pb-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]">
+              <div className="px-2.5 pb-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
                 {grp.label}
               </div>
             )}
@@ -161,7 +161,7 @@ export function ToneSidebarNav({
                           trigger={buttonEl}
                         >
                           <div className="space-y-0.5">
-                            <div className="px-2 py-1 text-[length:var(--tone-text-xs)] font-semibold text-[var(--tone-ink-faint)]">
+                            <div className="px-2 py-1 text-[length:var(--tone-text-sm)] font-semibold text-[var(--tone-ink-faint)]">
                               {item.label}
                             </div>
                             {item.children!.map((sub) => {
@@ -183,7 +183,7 @@ export function ToneSidebarNav({
                                 >
                                   <span className="truncate">{sub.label}</span>
                                   {sub.badge !== undefined && (
-                                    <span className="tone-tabular text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                                    <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                                       {sub.badge}
                                     </span>
                                   )}
@@ -238,7 +238,7 @@ export function ToneSidebarNav({
                                 >
                                   <span className="truncate">{sub.label}</span>
                                   {sub.badge !== undefined && (
-                                    <span className="tone-tabular text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                                    <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                                       {sub.badge}
                                     </span>
                                   )}

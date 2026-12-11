@@ -388,14 +388,14 @@ export function ToneSheet({
                 (forBaseDrawer ? (
                   <BaseDrawer.Description
                     id={subtitleId}
-                    className="text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]"
+                    className="text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]"
                   >
                     {subtitle}
                   </BaseDrawer.Description>
                 ) : (
                   <p
                     id={subtitleId}
-                    className="text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]"
+                    className="text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]"
                   >
                     {subtitle}
                   </p>

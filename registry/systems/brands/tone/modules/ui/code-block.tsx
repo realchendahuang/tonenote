@@ -1,26 +1,20 @@
 "use client";
 
-import langBash from "@shikijs/langs/bash";
 import langCss from "@shikijs/langs/css";
 import langDiff from "@shikijs/langs/diff";
-import langGo from "@shikijs/langs/go";
-import langHtml from "@shikijs/langs/html";
-import langJavascript from "@shikijs/langs/javascript";
 import langJson from "@shikijs/langs/json";
-import langJsx from "@shikijs/langs/jsx";
-import langKotlin from "@shikijs/langs/kotlin";
-import langMarkdown from "@shikijs/langs/markdown";
-import langPython from "@shikijs/langs/python";
-import langRust from "@shikijs/langs/rust";
-import langSql from "@shikijs/langs/sql";
-import langSwift from "@shikijs/langs/swift";
 import langTsx from "@shikijs/langs/tsx";
 import langTypescript from "@shikijs/langs/typescript";
-import langYaml from "@shikijs/langs/yaml";
 import { ChevronDown, ChevronUp, WrapText } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
-import { createCssVariablesTheme, createHighlighterCoreSync, type ThemedToken } from "shiki/core";
+import {
+  createCssVariablesTheme,
+  createHighlighterCoreSync,
+  type HighlighterCore,
+  type LanguageRegistration,
+  type ThemedToken,
+} from "shiki/core";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
@@ -113,16 +107,27 @@ const TONE_SHIKI_CSS_VARS: React.CSSProperties = {
   "--tone-shiki-token-link": "var(--tone-accent-ink)",
 } as React.CSSProperties;
 
-interface ToneShikiSyncHighlighter {
-  codeToTokens: (
-    code: string,
-    options: { lang: string; theme: string }
-  ) => { tokens: ThemedToken[][] };
-}
+type LazyLangModule = { default: LanguageRegistration | LanguageRegistration[] };
 
-let toneShikiHighlighter: ToneShikiSyncHighlighter | null = null;
+const LAZY_SHIKI_LANG_LOADERS: Record<string, () => Promise<LazyLangModule>> = {
+  bash: () => import("@shikijs/langs/bash"),
+  go: () => import("@shikijs/langs/go"),
+  html: () => import("@shikijs/langs/html"),
+  javascript: () => import("@shikijs/langs/javascript"),
+  jsx: () => import("@shikijs/langs/jsx"),
+  kotlin: () => import("@shikijs/langs/kotlin"),
+  markdown: () => import("@shikijs/langs/markdown"),
+  python: () => import("@shikijs/langs/python"),
+  rust: () => import("@shikijs/langs/rust"),
+  sql: () => import("@shikijs/langs/sql"),
+  swift: () => import("@shikijs/langs/swift"),
+  yaml: () => import("@shikijs/langs/yaml"),
+};
 
-function getToneShikiHighlighter(): ToneShikiSyncHighlighter | null {
+let toneShikiHighlighter: HighlighterCore | null = null;
+const pendingLangLoads = new Map<string, Promise<boolean>>();
+
+function getToneShikiHighlighter(): HighlighterCore | null {
   if (toneShikiHighlighter) return toneShikiHighlighter;
   try {
     const theme = createCssVariablesTheme({
@@ -133,31 +138,49 @@ function getToneShikiHighlighter(): ToneShikiSyncHighlighter | null {
     });
     toneShikiHighlighter = createHighlighterCoreSync({
       themes: [theme],
-      langs: [
-        langTsx,
-        langTypescript,
-        langJsx,
-        langJavascript,
-        langCss,
-        langHtml,
-        langYaml,
-        langMarkdown,
-        langBash,
-        langJson,
-        langPython,
-        langSql,
-        langGo,
-        langRust,
-        langSwift,
-        langKotlin,
-        langDiff,
-      ],
+      langs: [langTsx, langTypescript, langCss, langJson, langDiff],
       engine: createJavaScriptRegexEngine({ forgiving: true }),
     });
     return toneShikiHighlighter;
   } catch {
     return null;
   }
+}
+
+function isShikiLangLoaded(hl: HighlighterCore, resolvedLang: string): boolean {
+  return hl.getLoadedLanguages().includes(resolvedLang);
+}
+
+function ensureToneShikiLanguage(resolvedLang: string): Promise<boolean> {
+  const hl = getToneShikiHighlighter();
+  if (!hl) return Promise.resolve(false);
+  if (isShikiLangLoaded(hl, resolvedLang)) return Promise.resolve(true);
+
+  const loader = LAZY_SHIKI_LANG_LOADERS[resolvedLang];
+  if (!loader) return Promise.resolve(false);
+
+  const inflight = pendingLangLoads.get(resolvedLang);
+  if (inflight) return inflight;
+
+  const task = loader()
+    .then((mod) => {
+      if (!isShikiLangLoaded(hl, resolvedLang)) {
+        const reg = mod.default;
+        if (Array.isArray(reg)) {
+          hl.loadLanguageSync(...reg);
+        } else {
+          hl.loadLanguageSync(reg);
+        }
+      }
+      return true;
+    })
+    .catch(() => false)
+    .finally(() => {
+      pendingLangLoads.delete(resolvedLang);
+    });
+
+  pendingLangLoads.set(resolvedLang, task);
+  return task;
 }
 
 function resolveShikiLang(lang: ToneCodeLanguage): string {
@@ -238,9 +261,11 @@ function highlightWithShiki(code: string, lang: ToneCodeLanguage): ThemedToken[]
   if (lang === "text") return null;
   const hl = getToneShikiHighlighter();
   if (!hl) return null;
+  const resolvedLang = resolveShikiLang(lang);
+  if (!isShikiLangLoaded(hl, resolvedLang)) return null;
   try {
     return hl.codeToTokens(code, {
-      lang: resolveShikiLang(lang),
+      lang: resolvedLang,
       theme: TONE_SHIKI_THEME_NAME,
     }).tokens;
   } catch {
@@ -309,15 +334,10 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
     const [activeId, setActiveId] = React.useState(resolvedTabs[0]?.id ?? "");
     const [wrapped, setWrapped] = React.useState(defaultWrap);
     const [expanded, setExpanded] = React.useState(false);
+    const [shikiLangTick, setShikiLangTick] = React.useState(0);
     const tabId = React.useId();
     const tabButtonRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
     const hasMultipleTabs = resolvedTabs.length > 1;
-
-    React.useEffect(() => {
-      if (resolvedTabs.length > 0 && !resolvedTabs.some((t) => t.id === activeId)) {
-        setActiveId(resolvedTabs[0]!.id);
-      }
-    }, [resolvedTabs, activeId]);
 
     const current = resolvedTabs.find((t) => t.id === activeId) ?? resolvedTabs[0];
     const currentCode = current?.code ?? "";
@@ -325,11 +345,28 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
       () => inferCodeLanguage(current, language),
       [current, language]
     );
+    const resolvedShikiLang = resolveShikiLang(currentLang);
+
+    React.useEffect(() => {
+      if (!highlight || currentLang === "text") return;
+      const hl = getToneShikiHighlighter();
+      if (!hl || isShikiLangLoaded(hl, resolvedShikiLang)) return;
+      let cancelled = false;
+      void ensureToneShikiLanguage(resolvedShikiLang).then((loaded) => {
+        if (!cancelled && loaded) {
+          setShikiLangTick((v) => v + 1);
+        }
+      });
+      return () => {
+        cancelled = true;
+      };
+    }, [highlight, currentLang, resolvedShikiLang]);
+
     const lines = React.useMemo(() => currentCode.split("\n"), [currentCode]);
-    const shikiLines = React.useMemo(
-      () => (highlight ? highlightWithShiki(currentCode, currentLang) : null),
-      [highlight, currentCode, currentLang]
-    );
+    const shikiLines = React.useMemo(() => {
+      void shikiLangTick;
+      return highlight ? highlightWithShiki(currentCode, currentLang) : null;
+    }, [highlight, currentCode, currentLang, shikiLangTick]);
     const highlightedSet = React.useMemo(() => {
       const src = current?.highlightLines ?? rootHighlightLines ?? [];
       return new Set(src);
@@ -407,7 +444,7 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
                       setExpanded(false);
                     }}
                     className={toneCn(
-                      "tone-pressable tone-focus relative cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-xs)] font-medium whitespace-nowrap transition-colors",
+                      "tone-pressable tone-focus relative cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-sm)] font-medium whitespace-nowrap transition-colors",
                       active
                         ? "text-[var(--tone-ink)]"
                         : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -556,7 +593,7 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
               type="button"
               aria-expanded={expanded}
               onClick={() => setExpanded((v) => !v)}
-              className="tone-focus flex w-full cursor-pointer items-center justify-center gap-1.5 border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-1.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus flex w-full cursor-pointer items-center justify-center gap-1.5 border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               {expanded ? (
                 <>

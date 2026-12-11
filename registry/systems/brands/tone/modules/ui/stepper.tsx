@@ -158,7 +158,7 @@ export function ToneStepper({
                     {step.label}
                   </button>
                   {step.meta && (
-                    <span className="tone-tabular shrink-0 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                    <span className="tone-tabular shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                       {step.meta}
                     </span>
                   )}
@@ -204,7 +204,7 @@ export function ToneStepper({
                 <span className="flex items-baseline gap-1.5">
                   <span
                     className={toneCn(
-                      "block truncate text-[length:var(--tone-text-sm)] font-medium",
+                      "block truncate text-[length:var(--tone-text-caption)] font-medium",
                       status === "error"
                         ? "text-[var(--tone-danger-ink)]"
                         : status === "active" || status === "done"
@@ -215,13 +215,13 @@ export function ToneStepper({
                     {step.label}
                   </span>
                   {step.meta && (
-                    <span className="tone-tabular shrink-0 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                    <span className="tone-tabular shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                       {step.meta}
                     </span>
                   )}
                 </span>
                 {step.description && (
-                  <span className="mt-0.5 block text-[length:var(--tone-text-xs)] leading-snug text-[var(--tone-ink-muted)]">
+                  <span className="mt-0.5 block text-[length:var(--tone-text-sm)] leading-snug text-[var(--tone-ink-muted)]">
                     {step.description}
                   </span>
                 )}

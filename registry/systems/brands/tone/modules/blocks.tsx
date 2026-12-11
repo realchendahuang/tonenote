@@ -30,40 +30,6 @@ import {
 } from "lucide-react";
 import * as React from "react";
 import {
-  TONE_ICON_STROKE,
-  ToneAlert,
-  ToneApprovalCard,
-  ToneAvatar,
-  ToneBadge,
-  ToneBreadcrumb,
-  ToneButton,
-  ToneCodeBlock,
-  ToneIcon,
-  ToneInput,
-  ToneKpiCard,
-  ToneMark,
-  ToneMeter,
-  ToneOtpInput,
-  ToneProgressiveBlur,
-  TonePromptComposer,
-  ToneProse,
-  ToneSegmentedControl,
-  ToneSidebarNav,
-  ToneSlider,
-  ToneSoundProvider,
-  ToneSwitch,
-  ToneTabs,
-  ToneTagInput,
-  ToneTreeView,
-  type ToneTreeNode,
-  formatToneNumber,
-  toneCn,
-  triggerToneHaptic,
-  triggerToneSound,
-  useToneLocale,
-  useToneSound,
-} from "../primitives";
-import {
   ToneAgentGraph,
   ToneArtifactCanvas,
   type ToneArtifactVersion,
@@ -74,7 +40,9 @@ import {
   ToneToolCallCard,
 } from "./ai";
 import { ToneInlineReview, ToneStreamMarkdown } from "./ai-stream";
+import { ToneAvatar } from "./avatar";
 import { ToneBarChart, ToneBreakdownBar, ToneLineAreaChart } from "./charts";
+import { toneCn } from "./cn";
 import { ToneVirtualDataGrid, type ToneVirtualGridColumn } from "./data-grid";
 import {
   ToneActionTile,
@@ -98,6 +66,9 @@ import {
   ToneFluidTray,
   ToneSelectionToolbar,
 } from "./fluid";
+import { formatToneNumber, triggerToneSound } from "./format";
+import { ToneProgressiveBlur } from "./glass";
+import { TONE_ICON_STROKE, ToneIcon } from "./icons";
 import {
   ToneActivityFeed,
   ToneApiKeyList,
@@ -117,7 +88,29 @@ import {
   type ToneNotificationItem,
   type TonePermissionMap,
 } from "./patterns";
+import { triggerToneHaptic, useToneLocale } from "./portal";
 import { ToneAppShell, TonePageHeader, ToneSettingsSection } from "./shells";
+import { ToneAlert } from "./ui/alert";
+import { ToneApprovalCard } from "./ui/approval-card";
+import { ToneBadge } from "./ui/badge";
+import { ToneBreadcrumb } from "./ui/breadcrumb";
+import { ToneButton } from "./ui/button";
+import { ToneCodeBlock } from "./ui/code-block";
+import { ToneInput } from "./ui/input";
+import { ToneKpiCard } from "./ui/kpi-card";
+import { ToneMark } from "./ui/mark";
+import { ToneMeter } from "./ui/meter";
+import { ToneOtpInput } from "./ui/otp-input";
+import { TonePromptComposer } from "./ui/prompt-composer";
+import { ToneProse } from "./ui/prose";
+import { ToneSegmentedControl } from "./ui/segmented-control";
+import { ToneSidebarNav } from "./ui/sidebar-nav";
+import { ToneSlider } from "./ui/slider";
+import { ToneSoundProvider, useToneSound } from "./ui/sound";
+import { ToneSwitch } from "./ui/switch";
+import { ToneTabs } from "./ui/tabs";
+import { ToneTagInput } from "./ui/tag-input";
+import { ToneTreeView, type ToneTreeNode } from "./ui/tree-view";
 
 /* ==========================================================================
  * Tone UI v12.0 — 10 Production Business Blocks (blocks.json)
@@ -231,21 +224,7 @@ export function ToneAuthGlassBlock({
           : "Session verified";
 
   const traySubtitle =
-    step === "email"
-      ? isZh
-        ? "支持一次性验证码或本机通行密钥"
-        : "Continue with one-time code or device passkey"
-      : step === "otp"
-        ? isZh
-          ? `已发送至 ${email}`
-          : `Sent to ${email}`
-        : isZh
-          ? method === "passkey"
-            ? "通过通行密钥安全认证"
-            : "邮箱一次性验证码已通过"
-          : method === "passkey"
-            ? "Authenticated with hardware passkey"
-            : "Verified via email one-time code";
+    step === "otp" ? (isZh ? `已发送至 ${email}` : `Sent to ${email}`) : undefined;
 
   return (
     <div
@@ -266,10 +245,10 @@ export function ToneAuthGlassBlock({
             <>
               <ToneMark className="h-5 w-5" />
               <span
-                style={{ fontSize: "var(--tone-text-xs)", fontFamily: "var(--tone-font-mono)" }}
-                className="font-medium tracking-[0.06em] text-[var(--tone-ink-muted)]"
+                style={{ fontSize: "var(--tone-text-sm)" }}
+                className="font-medium text-[var(--tone-ink-muted)]"
               >
-                TONENOTE · AUTH
+                ToneNote
               </span>
             </>
           )}
@@ -312,7 +291,7 @@ export function ToneAuthGlassBlock({
                   <div className="flex items-center gap-3 py-0.5">
                     <span className="h-px flex-1 bg-[var(--tone-border)]" />
                     <span
-                      style={{ fontSize: "var(--tone-text-xs)" }}
+                      style={{ fontSize: "var(--tone-text-sm)" }}
                       className="text-[var(--tone-ink-faint)]"
                     >
                       {isZh ? "或" : "or"}
@@ -353,13 +332,13 @@ export function ToneAuthGlassBlock({
                     setOtp("842916");
                     verifyCode("842916");
                   }}
-                  style={{ fontSize: "var(--tone-text-xs)" }}
+                  style={{ fontSize: "var(--tone-text-sm)" }}
                   className="tone-focus cursor-pointer font-medium text-[var(--tone-accent-ink)] hover:underline"
                 >
                   {isZh ? "填入演示码 842916" : "Fill demo code 842916"}
                 </button>
                 <span
-                  style={{ fontSize: "var(--tone-text-xs)", fontFamily: "var(--tone-font-mono)" }}
+                  style={{ fontSize: "var(--tone-text-sm)", fontFamily: "var(--tone-font-mono)" }}
                   className="tone-tabular text-[var(--tone-ink-faint)]"
                 >
                   {otp.length}/6
@@ -387,13 +366,13 @@ export function ToneAuthGlassBlock({
                 </span>
                 <div className="min-w-0 flex-1">
                   <div
-                    style={{ fontSize: "var(--tone-text-sm)" }}
+                    style={{ fontSize: "var(--tone-text-caption)" }}
                     className="truncate font-semibold text-[var(--tone-ink)]"
                   >
                     {email}
                   </div>
                   <div
-                    style={{ fontSize: "var(--tone-text-xs)" }}
+                    style={{ fontSize: "var(--tone-text-sm)" }}
                     className="mt-0.5 text-[var(--tone-ink-muted)]"
                   >
                     {method === "passkey"
@@ -559,7 +538,7 @@ function ToneSettingsWorkspaceInner({
         header={
           <div className="flex h-12 items-center justify-between gap-3 px-5">
             <span
-              style={{ fontSize: "var(--tone-text-xs)", fontFamily: "var(--tone-font-mono)" }}
+              style={{ fontSize: "var(--tone-text-sm)", fontFamily: "var(--tone-font-mono)" }}
               className="truncate text-[var(--tone-ink-muted)]"
             >
               settings / {nav}
@@ -617,7 +596,7 @@ function ToneSettingsWorkspaceInner({
                 <>
                   <span>{isZh ? `密度: ${density}` : `Density: ${density}`}</span>
                   <span>{fontSize}px</span>
-                  <span>{glassEnabled ? "Liquid Glass" : "Solid"}</span>
+                  <span>{glassEnabled ? "Overlay Glass" : "Solid"}</span>
                 </>
               )
             }
@@ -665,7 +644,7 @@ function ToneSettingsWorkspaceInner({
                 footer={
                   <>
                     <span
-                      style={{ fontSize: "var(--tone-text-xs)" }}
+                      style={{ fontSize: "var(--tone-text-sm)" }}
                       className="text-[var(--tone-ink-faint)]"
                     >
                       {savedLabel}
@@ -695,7 +674,7 @@ function ToneSettingsWorkspaceInner({
                       setGlassEnabled(checked);
                       sound.play(checked ? "toggle-on" : "toggle-off");
                     }}
-                    label={isZh ? "液态玻璃" : "Liquid Glass"}
+                    label={isZh ? "浮层玻璃" : "Overlay Glass"}
                   />
                   <ToneSwitch
                     checked={sound.enabled}
@@ -763,7 +742,7 @@ function ToneSettingsWorkspaceInner({
                 footer={
                   <>
                     <span
-                      style={{ fontSize: "var(--tone-text-xs)" }}
+                      style={{ fontSize: "var(--tone-text-sm)" }}
                       className="text-[var(--tone-ink-faint)]"
                     >
                       {revokedOtherSessions
@@ -811,7 +790,7 @@ function ToneSettingsWorkspaceInner({
                     >
                       <div className="min-w-0">
                         <div
-                          style={{ fontSize: "var(--tone-text-xs)" }}
+                          style={{ fontSize: "var(--tone-text-caption)" }}
                           className="truncate font-medium text-[var(--tone-ink)]"
                         >
                           {s.device}
@@ -819,7 +798,7 @@ function ToneSettingsWorkspaceInner({
                         <div
                           style={{
                             fontFamily: "var(--tone-font-mono)",
-                            fontSize: "var(--tone-text-2xs)",
+                            fontSize: "var(--tone-text-sm)",
                           }}
                           className="text-[var(--tone-ink-faint)]"
                         >
@@ -1137,7 +1116,7 @@ export function ToneAiWorkspaceBlock({
                 key={t.id}
                 type="button"
                 onClick={() => setActiveThreadId(t.id)}
-                style={{ fontSize: "var(--tone-text-xs)" }}
+                style={{ fontSize: "var(--tone-text-caption)" }}
                 className={toneCn(
                   "tone-focus flex shrink-0 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-left transition-colors duration-[var(--tone-dur-micro)] lg:w-full",
                   active
@@ -1182,7 +1161,7 @@ export function ToneAiWorkspaceBlock({
             expanded={pillExpanded}
             onExpandedChange={setPillExpanded}
             expandedContent={
-              <div className="space-y-1 text-[length:var(--tone-text-xs)]">
+              <div className="space-y-1 text-[length:var(--tone-text-sm)]">
                 <div className="flex justify-between">
                   <span className="text-[var(--tone-ink-muted)]">trace_edge_latency</span>
                   <span className="tone-tabular font-mono text-[var(--tone-ink)]">312 ms</span>
@@ -1206,7 +1185,7 @@ export function ToneAiWorkspaceBlock({
         <div className="tone-scrollbar flex-1 space-y-4 overflow-y-auto p-4 sm:p-5">
           <div className="flex justify-end">
             <div
-              style={{ fontSize: "var(--tone-text-sm)" }}
+              style={{ fontSize: "var(--tone-text-base)" }}
               className="max-w-[85%] rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-[var(--tone-ink)]"
             >
               {activeThreadData.prompt}
@@ -1749,9 +1728,6 @@ export function ToneEditorialPortalBlock({
       {
         id: "architecture",
         label: isZh ? "令牌架构" : "Tokens",
-        summary: isZh
-          ? "纯粹中性建筑画布与纯 CSS 精炼玻璃浮层。"
-          : "Razor-clean neutral panels with pure CSS refined glass overlays.",
         meta: "AAA",
         stage: (
           <div className="space-y-5">
@@ -1766,7 +1742,7 @@ export function ToneEditorialPortalBlock({
                   className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3.5"
                 >
                   <div
-                    style={{ fontSize: "var(--tone-text-xs)" }}
+                    style={{ fontSize: "var(--tone-text-sm)" }}
                     className="text-[var(--tone-ink-muted)]"
                   >
                     {m.label}
@@ -1811,9 +1787,6 @@ export function ToneEditorialPortalBlock({
       {
         id: "native",
         label: isZh ? "原生导出" : "Native Exports",
-        summary: isZh
-          ? "从 tokens.css 生成 SwiftUI、Compose 与 WXSS。"
-          : "Generates SwiftUI, Compose, and WXSS from tokens.css.",
         meta: "3 Targets",
         stage: (
           <div className="space-y-4">
@@ -1834,7 +1807,7 @@ export function ToneEditorialPortalBlock({
                     <div
                       style={{
                         fontFamily: "var(--tone-font-mono)",
-                        fontSize: "var(--tone-text-xs)",
+                        fontSize: "var(--tone-text-sm)",
                       }}
                       className="text-[var(--tone-ink-faint)]"
                     >
@@ -1853,9 +1826,6 @@ export function ToneEditorialPortalBlock({
       {
         id: "pipeline",
         label: isZh ? "发布校验" : "Release Gate",
-        summary: isZh
-          ? "对比度、令牌一致性与动效检查。"
-          : "Contrast, token parity, and motion checks.",
         meta: "100%",
         stage: (
           <div className="space-y-4">
@@ -1885,13 +1855,13 @@ export function ToneEditorialPortalBlock({
             />
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 py-3">
               <span
-                style={{ fontSize: "var(--tone-text-xs)" }}
+                style={{ fontSize: "var(--tone-text-sm)" }}
                 className="text-[var(--tone-ink-secondary)]"
               >
                 {isZh ? "全部校验通过" : "All checks passed"}
               </span>
               <span
-                style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-xs)" }}
+                style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
                 className="tone-tabular text-[var(--tone-ink-faint)]"
               >
                 v12.0.4 · 100%
@@ -1919,7 +1889,7 @@ export function ToneEditorialPortalBlock({
         id: label,
         content: (
           <span
-            style={{ fontSize: "var(--tone-text-xs)" }}
+            style={{ fontSize: "var(--tone-text-sm)" }}
             className="inline-flex h-8 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 font-medium text-[var(--tone-ink-secondary)]"
           >
             {label}
@@ -1941,8 +1911,7 @@ export function ToneEditorialPortalBlock({
         locale={activeLocale}
         maxWidth="xl"
         size="md"
-        eyebrow={brandName}
-        title={title ?? (isZh ? "模块与包目录" : "Module Directory")}
+        title={title ?? (isZh ? `${brandName} 模块目录` : `${brandName} Directory`)}
         actions={
           <>
             <ToneButton
@@ -2057,7 +2026,6 @@ export function ToneEditorialPortalBlock({
             items={filteredEntries.map((entry) => ({
               id: entry.id,
               title: isZh ? entry.titleZh : entry.titleEn,
-              description: isZh ? entry.descZh : entry.descEn,
               active: selectedEntryId === entry.id,
               tag: <ToneBadge tone="secondary">{entry.version}</ToneBadge>,
               meta: `${formatToneNumber(entry.downloads, { locale: activeLocale, compact: true })}/${isZh ? "月" : "mo"}`,
@@ -2112,21 +2080,13 @@ export function ToneEditorialPortalBlock({
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <ToneShowcaseCard
               locale={activeLocale}
-              index="01"
               title={isZh ? "玻璃归控件，布局归纯粹" : "Glass on Controls, Plain Panels"}
-              description={
-                isZh
-                  ? "纯 CSS 精炼玻璃聚焦于浮层、导航与媒体卡片，布局面板回归克制建筑中性。"
-                  : "Pure CSS refined glass on overlays, chrome & focal cards; clean architectural panels for layouts."
-              }
               meta="DESIGN.md"
               onClick={() => setActiveTile("spec")}
             />
             <ToneShowcaseCard
               locale={activeLocale}
-              index="02"
               title={isZh ? "字体标尺" : "Type Scale"}
-              description={isZh ? "响应式字号与中英混排。" : "Responsive scale with CJK support."}
               meta="tokens.css"
               onClick={() => setActiveTile("type")}
             />
@@ -2234,29 +2194,22 @@ export function ToneBillingTeamBlock({
       {
         id: "deploy",
         label: isZh ? "生产发布与灰度" : "Production Deploys",
-        description: isZh ? "推送边缘路由与回滚版本" : "Trigger canary rollouts and rollbacks",
       },
       {
         id: "billing",
         label: isZh ? "账单与套餐变更" : "Billing & Subscriptions",
-        description: isZh ? "升级套餐与下载财务发票" : "Modify plans and download invoices",
       },
       {
         id: "keys",
         label: isZh ? "API 密钥签发" : "API Keys & Secrets",
-        description: isZh ? "创建、轮换与吊销访问凭据" : "Create, rotate, and revoke credentials",
       },
       {
         id: "members",
         label: isZh ? "成员邀请与角色" : "Team & Roles",
-        description: isZh ? "管理席位与访问权限" : "Manage workspace seats and access",
       },
       {
         id: "audit",
         label: isZh ? "只读审计日志" : "Read Audit Trail",
-        description: isZh
-          ? "检索操作记录与导出合规报告"
-          : "Inspect activity history and export logs",
       },
     ],
     [isZh]
@@ -2277,21 +2230,14 @@ export function ToneBillingTeamBlock({
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--tone-border)] pb-4">
-        <div className="space-y-0.5">
-          <div className="flex items-center gap-2">
-            <ToneIcon icon={Users} size="md" weight="duotone" />
-            <h3
-              style={{ fontSize: "var(--tone-text-lg)" }}
-              className="font-semibold tracking-[-0.02em] text-[var(--tone-ink)]"
-            >
-              {isZh ? "团队权限与计费中心" : "Billing, RBAC & Credentials"}
-            </h3>
-          </div>
-          <p style={{ fontSize: "var(--tone-text-xs)" }} className="text-[var(--tone-ink-muted)]">
-            {isZh
-              ? "统一管理月度配额、角色访问策略与 API 凭据生命周期"
-              : "Manage usage quotas, role-based access policies, and API key lifecycles"}
-          </p>
+        <div className="flex items-center gap-2">
+          <ToneIcon icon={Users} size="md" weight="duotone" />
+          <h3
+            style={{ fontSize: "var(--tone-text-lg)" }}
+            className="font-semibold tracking-[-0.02em] text-[var(--tone-ink)]"
+          >
+            {isZh ? "团队权限与计费中心" : "Billing, RBAC & Credentials"}
+          </h3>
         </div>
 
         <ToneTabs<"billing" | "rbac" | "keys">
@@ -2314,7 +2260,7 @@ export function ToneBillingTeamBlock({
             <div className="space-y-2.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-4">
               <div className="flex items-center justify-between">
                 <span
-                  style={{ fontSize: "var(--tone-text-xs)" }}
+                  style={{ fontSize: "var(--tone-text-sm)" }}
                   className="font-medium text-[var(--tone-ink-muted)]"
                 >
                   {isZh ? "边缘请求配额" : "Edge Requests"}
@@ -2328,7 +2274,7 @@ export function ToneBillingTeamBlock({
             <div className="space-y-2.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-4">
               <div className="flex items-center justify-between">
                 <span
-                  style={{ fontSize: "var(--tone-text-xs)" }}
+                  style={{ fontSize: "var(--tone-text-sm)" }}
                   className="font-medium text-[var(--tone-ink-muted)]"
                 >
                   {isZh ? "模型 Token 额度" : "AI Token Pool"}
@@ -2342,7 +2288,7 @@ export function ToneBillingTeamBlock({
             <div className="space-y-2.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-4">
               <div className="flex items-center justify-between">
                 <span
-                  style={{ fontSize: "var(--tone-text-xs)" }}
+                  style={{ fontSize: "var(--tone-text-sm)" }}
                   className="font-medium text-[var(--tone-ink-muted)]"
                 >
                   {isZh ? "团队席位" : "Team Seats"}
@@ -2393,7 +2339,6 @@ export function ToneBillingTeamBlock({
               {
                 id: "starter",
                 name: "Starter",
-                description: isZh ? "个人开发者与实验项目" : "Solo builders and prototypes",
                 monthlyPrice: 0,
                 yearlyPrice: 0,
                 unit: isZh ? "/月" : "/mo",
@@ -2416,7 +2361,6 @@ export function ToneBillingTeamBlock({
               {
                 id: "pro",
                 name: "Pro",
-                description: isZh ? "生产级团队协作与 AI 工作台" : "Production teams & AI studios",
                 monthlyPrice: 29,
                 yearlyPrice: 24,
                 unit: isZh ? "/席位·月" : "/seat/mo",
@@ -2445,7 +2389,6 @@ export function ToneBillingTeamBlock({
               {
                 id: "enterprise",
                 name: "Enterprise",
-                description: isZh ? "私有化镜像与专属 SLA" : "Private registry & custom SLA",
                 monthlyPrice: 120,
                 yearlyPrice: 96,
                 unit: isZh ? "/席位·月" : "/seat/mo",
@@ -2584,30 +2527,18 @@ export function ToneOnboardingWizardBlock({
   const step: WizardStep = WIZARD_STEPS[stepIdx] ?? "identity";
   const pct = Math.round(((stepIdx + 1) / WIZARD_STEPS.length) * 100);
 
-  const stepMeta: Record<WizardStep, { title: string; subtitle: string }> = {
+  const stepMeta: Record<WizardStep, { title: string }> = {
     identity: {
       title: isZh ? "创建你的工作区" : "Name your workspace",
-      subtitle: isZh
-        ? "第 1 步 / 共 4 步 · 基础标识与边缘节点"
-        : "Step 1 of 4 · Identity and primary edge",
     },
     role: {
       title: isZh ? "选择团队主攻方向" : "Choose your primary workflow",
-      subtitle: isZh
-        ? "第 2 步 / 共 4 步 · 自动预装对应视图与组件"
-        : "Step 2 of 4 · Tailors default templates",
     },
     team: {
       title: isZh ? "邀请首批协作者" : "Invite collaborators",
-      subtitle: isZh
-        ? "第 3 步 / 共 4 步 · 输入邮箱回车添加"
-        : "Step 3 of 4 · Press Enter to add teammates",
     },
     ready: {
       title: isZh ? "工作区已就绪" : "Workspace ready",
-      subtitle: isZh
-        ? "第 4 步 / 共 4 步 · 确认配置并启动"
-        : "Step 4 of 4 · Review summary and launch",
     },
   };
 
@@ -2615,17 +2546,14 @@ export function ToneOnboardingWizardBlock({
     {
       id: "engineering",
       label: isZh ? "研发与 AI 工作台" : "Engineering & AI",
-      desc: isZh ? "Agent 编排、Diff 审查与监控大盘" : "Agent flows, diffs, and telemetry",
     },
     {
       id: "product",
       label: isZh ? "产品与效率 SaaS" : "Product & SaaS",
-      desc: isZh ? "看板、多维筛选与属性检查器" : "Boards, filters, and property panels",
     },
     {
       id: "docs",
       label: isZh ? "文档与知识库" : "Docs & Knowledge",
-      desc: isZh ? "长文排版、划词批注与斜杠编辑" : "Longform prose, annotations, slash menu",
     },
   ];
 
@@ -2658,7 +2586,7 @@ export function ToneOnboardingWizardBlock({
           </div>
         ))}
         <span
-          style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
+          style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
           className="tone-tabular shrink-0 text-[var(--tone-ink-faint)]"
         >
           {pct}%
@@ -2672,7 +2600,6 @@ export function ToneOnboardingWizardBlock({
           surface={surface}
           viewKey={step}
           title={stepMeta[step].title}
-          subtitle={stepMeta[step].subtitle}
           onBack={stepIdx > 0 ? () => setStepIdx((i) => Math.max(0, i - 1)) : undefined}
           locale={activeLocale}
         >
@@ -2733,16 +2660,10 @@ export function ToneOnboardingWizardBlock({
                     >
                       <div className="min-w-0">
                         <div
-                          style={{ fontSize: "var(--tone-text-sm)" }}
+                          style={{ fontSize: "var(--tone-text-caption)" }}
                           className="font-semibold text-[var(--tone-ink)]"
                         >
                           {c.label}
-                        </div>
-                        <div
-                          style={{ fontSize: "var(--tone-text-xs)" }}
-                          className="text-[var(--tone-ink-muted)]"
-                        >
-                          {c.desc}
                         </div>
                       </div>
                       {active && (
@@ -2764,12 +2685,7 @@ export function ToneOnboardingWizardBlock({
 
           {step === "team" && (
             <div className="space-y-4">
-              <ToneField
-                label={isZh ? "成员邮箱列表" : "Teammate Emails"}
-                description={
-                  isZh ? "可先跳过，稍后在权限中心添加" : "Optional — you can invite more later"
-                }
-              >
+              <ToneField label={isZh ? "成员邮箱列表" : "Teammate Emails"}>
                 <ToneTagInput
                   value={invites}
                   onChange={setInvites}
@@ -2792,7 +2708,7 @@ export function ToneOnboardingWizardBlock({
 
           {step === "ready" && (
             <div className="space-y-4">
-              <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-xs">
+              <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-caption)]">
                 <div className="flex items-center justify-between px-3.5 py-2.5">
                   <span className="text-[var(--tone-ink-muted)]">
                     {isZh ? "工作区" : "Workspace"}
@@ -2803,8 +2719,8 @@ export function ToneOnboardingWizardBlock({
                   <span className="text-[var(--tone-ink-muted)]">
                     {isZh ? "边缘节点" : "Region"}
                   </span>
-                  <span className="font-mono font-medium text-[var(--tone-ink)] uppercase">
-                    {region}
+                  <span className="font-mono font-medium text-[var(--tone-ink)]">
+                    {region.toUpperCase()}
                   </span>
                 </div>
                 <div className="flex items-center justify-between px-3.5 py-2.5">
@@ -2965,15 +2881,19 @@ export function ToneAgentStudioBlock({
     [isZh]
   );
 
-  const branchReplies = isZh
-    ? [
-        "方案 A：仅提高 `busyTimeoutMs` 到 `5000ms` [1]，无需调整读写连接数，适合最小改动热修。",
-        "方案 B（推荐）：拆分为单写者租约 + 8 路只读池 [1]，同步延长 `keepAliveTimeout` 至 `30s` [2]，HKG P95 延迟预计下降 **53%**。",
-      ]
-    : [
-        "Option A: Raise `busyTimeoutMs` to `5000ms` [1] without splitting pools for a minimal hotfix.",
-        "Option B (Recommended): Isolate a single writer lease + 8 readers [1] and raise `keepAliveTimeout` to `30s` [2], trimming HKG P95 latency by **53%**.",
-      ];
+  const branchReplies = React.useMemo(
+    () =>
+      isZh
+        ? [
+            "方案 A：仅提高 `busyTimeoutMs` 到 `5000ms` [1]，无需调整读写连接数，适合最小改动热修。",
+            "方案 B（推荐）：拆分为单写者租约 + 8 路只读池 [1]，同步延长 `keepAliveTimeout` 至 `30s` [2]，HKG P95 延迟预计下降 **53%**。",
+          ]
+        : [
+            "Option A: Raise `busyTimeoutMs` to `5000ms` [1] without splitting pools for a minimal hotfix.",
+            "Option B (Recommended): Isolate a single writer lease + 8 readers [1] and raise `keepAliveTimeout` to `30s` [2], trimming HKG P95 latency by **53%**.",
+          ],
+    [isZh]
+  );
 
   const handleSend = () => {
     const text = prompt.trim();
@@ -3016,7 +2936,7 @@ export function ToneAgentStudioBlock({
           <div className="space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
             <div className="flex items-center justify-between">
               <span
-                style={{ fontSize: "var(--tone-text-sm)" }}
+                style={{ fontSize: "var(--tone-text-caption)" }}
                 className="font-semibold text-[var(--tone-ink)]"
               >
                 {isZh ? "v1 热修预估收益" : "v1 Hotfix Projection"}
@@ -3025,7 +2945,7 @@ export function ToneAgentStudioBlock({
                 P95 61ms
               </ToneBadge>
             </div>
-            <p style={{ fontSize: "var(--tone-text-xs)" }} className="text-[var(--tone-ink-muted)]">
+            <p style={{ fontSize: "var(--tone-text-sm)" }} className="text-[var(--tone-ink-muted)]">
               {isZh
                 ? "仅缓解写入超时，读请求仍存在偶发排队。"
                 : "Mitigates busy timeouts; reads still queue under bursts."}
@@ -3089,7 +3009,7 @@ export function ToneAgentStudioBlock({
           <div className="space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
             <div className="flex items-center justify-between gap-2">
               <span
-                style={{ fontSize: "var(--tone-text-sm)" }}
+                style={{ fontSize: "var(--tone-text-caption)" }}
                 className="font-semibold text-[var(--tone-ink)]"
               >
                 {isZh ? "v2 灰度性能预测" : "v2 Canary Projection"}
@@ -3109,13 +3029,13 @@ export function ToneAgentStudioBlock({
                   className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-2.5"
                 >
                   <div
-                    style={{ fontSize: "var(--tone-text-2xs)" }}
+                    style={{ fontSize: "var(--tone-text-sm)" }}
                     className="text-[var(--tone-ink-faint)]"
                   >
                     {m.k}
                   </div>
                   <div
-                    style={{ fontSize: "var(--tone-text-sm)" }}
+                    style={{ fontSize: "var(--tone-text-caption)" }}
                     className="tone-tabular mt-0.5 font-semibold text-[var(--tone-ink)]"
                   >
                     {m.v}
@@ -3463,7 +3383,7 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
 
   const [activeDocId, setActiveDocId] = React.useState("doc-surfaces");
   const [docTitle, setDocTitle] = React.useState(
-    isZh ? "空间分层与液态玻璃设计契约" : "Spatial Surfaces & Liquid Glass Contract"
+    isZh ? "空间分层与浮层玻璃设计契约" : "Spatial Surfaces & Overlay Glass Contract"
   );
   const [slashOpen, setSlashOpen] = React.useState(false);
   const [rightTab, setRightTab] = React.useState<"annotations" | "toc">("annotations");
@@ -3513,8 +3433,8 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
           ? "中英混排与微排版工程细则"
           : "CJK Mixed Typography Engineering Spec"
         : isZh
-          ? "空间分层与液态玻璃设计契约"
-          : "Spatial Surfaces & Liquid Glass Contract"
+          ? "空间分层与浮层玻璃设计契约"
+          : "Spatial Surfaces & Overlay Glass Contract"
     );
   }, [activeDocId, isZh]);
 
@@ -3588,7 +3508,7 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
           <div className="flex h-full flex-col bg-[var(--tone-bg-sidebar)] p-3">
             <div className="mb-2.5 flex items-center justify-between px-1">
               <span
-                style={{ fontSize: "var(--tone-text-xs)" }}
+                style={{ fontSize: "var(--tone-text-caption)" }}
                 className="font-semibold text-[var(--tone-ink)]"
               >
                 {isZh ? "知识库目录" : "Knowledge Base"}
@@ -3610,7 +3530,6 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
             <div className="mx-auto max-w-[65ch] space-y-6">
               <ToneDocumentHeader
                 locale={activeLocale}
-                eyebrow={isZh ? "设计规范 · RFC-12" : "Design Spec · RFC-12"}
                 title={docTitle}
                 onTitleChange={setDocTitle}
                 status="verified"
@@ -3622,7 +3541,7 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
                 }
                 updatedAt={isZh ? "15 分钟前" : "15m ago"}
                 readingMinutes={4}
-                tags={["Liquid Glass", "WCAG AAA"]}
+                tags={["Overlay Glass", "WCAG AAA"]}
                 actions={
                   <ToneButton
                     variant={slashOpen ? "secondary" : "outline"}
@@ -3646,9 +3565,6 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
                       id: "blk-h2",
                       group: isZh ? "基础块" : "Basic",
                       label: isZh ? "二级标题" : "Heading 2",
-                      description: isZh
-                        ? "划分文档章节结构并自动同步目录"
-                        : "Section heading synced to TOC",
                       icon: (
                         <Heading2 size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                       ),
@@ -3658,9 +3574,6 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
                       id: "blk-callout",
                       group: isZh ? "基础块" : "Basic",
                       label: isZh ? "语义提示块" : "Callout Note",
-                      description: isZh
-                        ? "插入高对比中性建筑注释或告警提示"
-                        : "Insert a clean semantic callout",
                       icon: <Quote size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
                       shortcut: ">",
                     },
@@ -3668,9 +3581,6 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
                       id: "blk-code",
                       group: isZh ? "研发" : "Engineering",
                       label: isZh ? "多标签代码块" : "Tabbed Code Block",
-                      description: isZh
-                        ? "带语法高亮与一键复制的代码容器"
-                        : "Highlighted snippet with copy",
                       icon: (
                         <FileCode2 size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                       ),
@@ -3680,9 +3590,6 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
                       id: "blk-ai",
                       group: "AI",
                       label: isZh ? "AI 句级审校建议" : "AI Inline Review",
-                      description: isZh
-                        ? "对当前段落生成可一键撤回的润色 Diff"
-                        : "Generate sentence-level diff review",
                       icon: (
                         <Sparkles size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                       ),
@@ -3762,7 +3669,7 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
                   {insertedBlocks.map((label, idx) => (
                     <div
                       key={`${label}-${idx}`}
-                      style={{ fontSize: "var(--tone-text-xs)" }}
+                      style={{ fontSize: "var(--tone-text-sm)" }}
                       className="flex items-center justify-between rounded-[var(--tone-radius-lg)] border border-dashed border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-[var(--tone-ink-secondary)]"
                     >
                       <span>
@@ -3778,11 +3685,6 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
                 title="Tone UI v12.0 Architectural Neutral & Pure CSS Glass System"
                 url="https://tonenote.chendahuang.com"
                 domain="tonenote.chendahuang.com"
-                description={
-                  isZh
-                    ? "纯粹单色建筑画布配纯 CSS 精炼玻璃浮层、CJK 优先排印及全原子按需分发规范。"
-                    : "Razor-clean architectural neutral ground paired with pure CSS refined glass overlays, CJK-first typography, and atomic modular slices."
-                }
                 meta="DESIGN.md"
               />
             </div>
@@ -3850,7 +3752,7 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
                 {tocItems.map((item, idx) => (
                   <div
                     key={item.id}
-                    style={{ fontSize: "var(--tone-text-xs)" }}
+                    style={{ fontSize: "var(--tone-text-sm)" }}
                     className={toneCn(
                       "rounded-[var(--tone-radius-sm)] px-2 py-1.5",
                       idx === 0
@@ -4069,15 +3971,20 @@ export function ToneIssueWorkspaceBlock({
     );
   };
 
-  const statusMeta: Record<
-    ToneIssueItem["status"],
-    { label: string; tone: "neutral" | "warning" | "info" | "success" }
-  > = {
-    todo: { label: isZh ? "待处理" : "Todo", tone: "neutral" },
-    in_progress: { label: isZh ? "进行中" : "In Progress", tone: "warning" },
-    review: { label: isZh ? "评审中" : "In Review", tone: "info" },
-    done: { label: isZh ? "已完成" : "Done", tone: "success" },
-  };
+  const statusMeta = React.useMemo<
+    Record<
+      ToneIssueItem["status"],
+      { label: string; tone: "neutral" | "warning" | "info" | "success" }
+    >
+  >(
+    () => ({
+      todo: { label: isZh ? "待处理" : "Todo", tone: "neutral" },
+      in_progress: { label: isZh ? "进行中" : "In Progress", tone: "warning" },
+      review: { label: isZh ? "评审中" : "In Review", tone: "info" },
+      done: { label: isZh ? "已完成" : "Done", tone: "success" },
+    }),
+    [isZh]
+  );
 
   const filterFields = React.useMemo<ToneFilterFieldDef[]>(
     () => [
@@ -4114,7 +4021,7 @@ export function ToneIssueWorkspaceBlock({
         placeholder: isZh ? "输入成员姓名…" : "Assignee name…",
       },
     ],
-    [isZh]
+    [isZh, statusMeta]
   );
 
   const gridColumns = React.useMemo<ToneVirtualGridColumn<ToneIssueItem>[]>(
@@ -4157,7 +4064,7 @@ export function ToneIssueWorkspaceBlock({
         footer: (rows) => `${rows.reduce((s, r) => s + r.estimatePts, 0)} pt`,
       },
     ],
-    [isZh]
+    [isZh, statusMeta]
   );
 
   const kanbanColumns = React.useMemo(
@@ -4172,7 +4079,7 @@ export function ToneIssueWorkspaceBlock({
       { id: "review", title: statusMeta.review.label, dotColor: "var(--tone-info)", wipLimit: 3 },
       { id: "done", title: statusMeta.done.label, dotColor: "var(--tone-success)" },
     ],
-    [isZh]
+    [statusMeta]
   );
 
   const kanbanCards = React.useMemo<ToneKanbanCard[]>(
@@ -4270,19 +4177,12 @@ export function ToneIssueWorkspaceBlock({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--tone-border)] pb-3.5">
         <div className="flex items-center gap-2.5">
           <ToneIcon icon={FolderKanban} size="md" weight="duotone" />
-          <div>
-            <h3
-              style={{ fontSize: "var(--tone-text-base)" }}
-              className="font-semibold text-[var(--tone-ink)]"
-            >
-              {isZh ? "迭代交付工作台" : "Issue Workspace"}
-            </h3>
-            <p style={{ fontSize: "var(--tone-text-xs)" }} className="text-[var(--tone-ink-muted)]">
-              {isZh
-                ? "表/看板/审计三视图联动右侧实时属性检查器"
-                : "Table, Kanban & Activity synced with live property inspector"}
-            </p>
-          </div>
+          <h3
+            style={{ fontSize: "var(--tone-text-base)" }}
+            className="font-semibold text-[var(--tone-ink)]"
+          >
+            {isZh ? "迭代交付工作台" : "Issue Workspace"}
+          </h3>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

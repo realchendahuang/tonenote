@@ -128,7 +128,7 @@ export const TonePresetTile = React.forwardRef<HTMLButtonElement, TonePresetTile
           {label}
         </span>
         {meta && (
-          <span className="tone-tabular relative z-10 max-w-full truncate text-[length:var(--tone-text-2xs)] leading-none text-[var(--tone-ink-faint)]">
+          <span className="tone-tabular relative z-10 max-w-full truncate text-[length:var(--tone-text-sm)] leading-none text-[var(--tone-ink-faint)]">
             {meta}
           </span>
         )}

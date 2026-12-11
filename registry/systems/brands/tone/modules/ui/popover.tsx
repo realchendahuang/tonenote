@@ -16,7 +16,7 @@ export function TonePopoverHeader({
   return (
     <div
       className={toneCn(
-        "mb-2 flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] pb-2 text-[length:var(--tone-text-sm)] font-semibold text-[var(--tone-ink)]",
+        "mb-2 flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] pb-2 text-[length:var(--tone-text-caption)] font-semibold text-[var(--tone-ink)]",
         className
       )}
       {...rest}
@@ -147,7 +147,7 @@ export function TonePopover({
                     {(title || showClose) && (
                       <div className="mb-2 flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] pb-2">
                         {title ? (
-                          <BasePopover.Title className="truncate text-[length:var(--tone-text-sm)] font-semibold text-[var(--tone-ink)]">
+                          <BasePopover.Title className="truncate text-[length:var(--tone-text-caption)] font-semibold text-[var(--tone-ink)]">
                             {title}
                           </BasePopover.Title>
                         ) : (

@@ -740,7 +740,7 @@ export function ToneSpatialPin({
       aria-label={ariaLabel}
       style={{ left, top }}
       className={toneCn(
-        "tone-focus tone-pressable tone-glass-floating absolute -translate-x-1/2 -translate-y-1/2 inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]",
+        "tone-focus tone-pressable tone-glass-floating absolute -translate-x-1/2 -translate-y-1/2 inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]",
         active && "border-[var(--tone-accent)] ring-2 ring-[var(--tone-ring)]",
         className
       )}
@@ -823,10 +823,10 @@ export function ToneSlideToConfirm({
 
   const dims =
     size === "hero" || size === "xl"
-      ? { trackH: 64, thumb: 54, pad: 5, text: "text-sm" }
+      ? { trackH: 64, thumb: 54, pad: 5, text: "text-[length:var(--tone-text-base)]" }
       : size === "lg"
-        ? { trackH: 52, thumb: 44, pad: 4, text: "text-sm" }
-        : { trackH: 44, thumb: 36, pad: 4, text: "text-xs" };
+        ? { trackH: 52, thumb: 44, pad: 4, text: "text-[length:var(--tone-text-caption)]" }
+        : { trackH: 44, thumb: 36, pad: 4, text: "text-[length:var(--tone-text-sm)]" };
 
   const measureMaxTravel = React.useCallback(() => {
     const track = trackRef.current;

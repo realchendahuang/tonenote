@@ -305,7 +305,7 @@ export function ToneTabs<T extends string>({
                   {item.icon}
                   <span>{item.label}</span>
                   {item.badge !== undefined && (
-                    <span className="tone-tabular text-[length:var(--tone-text-xs)] opacity-65">
+                    <span className="tone-tabular text-[length:var(--tone-text-sm)] opacity-65">
                       {item.badge}
                     </span>
                   )}

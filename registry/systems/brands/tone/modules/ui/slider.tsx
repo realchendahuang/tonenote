@@ -285,7 +285,7 @@ export function ToneSlider<T extends ToneSliderValue = number>({
                     }
                     transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_TACTILE}
                     className={toneCn(
-                      "tone-tabular tone-glass-floating pointer-events-none absolute z-20 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 font-mono text-[10px] font-medium whitespace-nowrap text-[var(--tone-ink)]",
+                      "tone-tabular tone-glass-floating pointer-events-none absolute z-20 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 font-mono text-[length:var(--tone-text-sm)] font-medium whitespace-nowrap text-[var(--tone-ink)]",
                       isVertical ? "right-[calc(100%+8px)]" : "bottom-[calc(100%+8px)]"
                     )}
                   >
@@ -303,7 +303,7 @@ export function ToneSlider<T extends ToneSliderValue = number>({
   const span = max > min ? max - min : 1;
   const renderedMarks =
     marks && marks.length > 0 && !isVertical ? (
-      <div className="relative mt-1 h-4 w-full text-[10px] text-[var(--tone-ink-faint)]">
+      <div className="relative mt-1 h-5 w-full text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
         {marks.map((m) => {
           const val = typeof m === "number" ? m : m.value;
           const lbl = typeof m === "number" ? String(m) : (m.label ?? String(m.value));
@@ -341,7 +341,7 @@ export function ToneSlider<T extends ToneSliderValue = number>({
           {sliderBody}
         </div>
         {showValue && (
-          <span className="tone-tabular font-mono text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
+          <span className="tone-tabular font-mono text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
             {formattedDisplay}
           </span>
         )}
@@ -368,7 +368,7 @@ export function ToneSlider<T extends ToneSliderValue = number>({
             <span />
           )}
           {showValue && (
-            <span className="tone-tabular font-mono text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
+            <span className="tone-tabular font-mono text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
               {formattedDisplay}
             </span>
           )}

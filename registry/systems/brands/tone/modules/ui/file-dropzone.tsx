@@ -4,6 +4,7 @@ import { FileIcon } from "@react-symbols/icons/utils";
 import { AlertCircle, CheckCircle2, Clock, RotateCcw } from "lucide-react";
 import { motion } from "motion/react";
 import * as React from "react";
+import { useDropzone } from "react-dropzone";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE, ToneIconTrash, ToneIconUpload } from "../icons";
@@ -124,10 +125,7 @@ export const ToneFileDropzone = React.forwardRef<HTMLDivElement, ToneFileDropzon
     const formError = useToneFormError(resolvedName);
     const effectiveDisabled = Boolean(disabledProp ?? fieldCtx?.disabled);
     const effectiveId = idProp ?? fieldCtx?.controlId;
-    const [dragging, setDragging] = React.useState(false);
     const [rejectMessage, setRejectMessage] = React.useState<string | null>(null);
-    const dragCounterRef = React.useRef(0);
-    const inputRef = React.useRef<HTMLInputElement | null>(null);
 
     const inheritedError = fieldCtx ? null : formError;
     const externalError =
@@ -139,56 +137,104 @@ export const ToneFileDropzone = React.forwardRef<HTMLDivElement, ToneFileDropzon
     const displayedError = externalError ?? rejectMessage;
     const hasError = Boolean(error) || Boolean(fieldCtx?.invalid) || Boolean(displayedError);
 
-    const dispatchFiles = (rawList: File[]) => {
-      if (effectiveDisabled || rawList.length === 0) return;
-      const valid: File[] = [];
-      const rejected: ToneRejectedFile[] = [];
-      const remainingSlots =
-        maxFiles !== undefined ? Math.max(0, maxFiles - files.length) : Number.POSITIVE_INFINITY;
+    const dispatchFiles = React.useCallback(
+      (rawList: File[]) => {
+        if (effectiveDisabled || rawList.length === 0) return;
+        const valid: File[] = [];
+        const rejected: ToneRejectedFile[] = [];
+        const remainingSlots =
+          maxFiles !== undefined ? Math.max(0, maxFiles - files.length) : Number.POSITIVE_INFINITY;
 
-      for (const file of rawList) {
-        if (!fileMatchesAccept(file, accept)) {
-          rejected.push({ file, reason: "accept" });
-          continue;
+        for (const file of rawList) {
+          if (!fileMatchesAccept(file, accept)) {
+            rejected.push({ file, reason: "accept" });
+            continue;
+          }
+          if (maxSizeBytes !== undefined && file.size > maxSizeBytes) {
+            rejected.push({ file, reason: "maxSize" });
+            continue;
+          }
+          if (valid.length >= remainingSlots) {
+            rejected.push({ file, reason: "maxFiles" });
+            continue;
+          }
+          valid.push(file);
+          if (!multiple) break;
         }
-        if (maxSizeBytes !== undefined && file.size > maxSizeBytes) {
-          rejected.push({ file, reason: "maxSize" });
-          continue;
-        }
-        if (valid.length >= remainingSlots) {
-          rejected.push({ file, reason: "maxFiles" });
-          continue;
-        }
-        valid.push(file);
-        if (!multiple) break;
-      }
 
-      if (rejected.length > 0) {
-        onReject?.(rejected);
-        const first = rejected[0]!;
-        const msg =
-          first.reason === "accept"
-            ? isZh
-              ? `不支持的文件格式：${first.file.name}`
-              : `Unsupported file type: ${first.file.name}`
-            : first.reason === "maxSize"
+        if (rejected.length > 0) {
+          onReject?.(rejected);
+          const first = rejected[0]!;
+          const msg =
+            first.reason === "accept"
               ? isZh
-                ? `${first.file.name} 超过大小上限 (${formatMaxBytes(maxSizeBytes!)})`
-                : `${first.file.name} exceeds ${formatMaxBytes(maxSizeBytes!)}`
-              : isZh
-                ? `最多仅支持上传 ${maxFiles} 个文件`
-                : `Maximum ${maxFiles} files allowed`;
-        setRejectMessage(msg);
-      } else {
-        setRejectMessage(null);
-      }
+                ? `不支持的文件格式：${first.file.name}`
+                : `Unsupported file type: ${first.file.name}`
+              : first.reason === "maxSize"
+                ? isZh
+                  ? `${first.file.name} 超过大小上限 (${formatMaxBytes(maxSizeBytes!)})`
+                  : `${first.file.name} exceeds ${formatMaxBytes(maxSizeBytes!)}`
+                : isZh
+                  ? `最多仅支持上传 ${maxFiles} 个文件`
+                  : `Maximum ${maxFiles} files allowed`;
+          setRejectMessage(msg);
+        } else {
+          setRejectMessage(null);
+        }
 
-      if (valid.length === 0) return;
-      onFilesSelected?.(valid);
-      const names = valid.map((f) => f.name);
-      onAddFiles?.(names);
-      onFiles?.(names);
-    };
+        if (valid.length === 0) return;
+        onFilesSelected?.(valid);
+        const names = valid.map((f) => f.name);
+        onAddFiles?.(names);
+        onFiles?.(names);
+      },
+      [
+        effectiveDisabled,
+        maxFiles,
+        files.length,
+        accept,
+        maxSizeBytes,
+        multiple,
+        onReject,
+        isZh,
+        onFilesSelected,
+        onAddFiles,
+        onFiles,
+      ]
+    );
+
+    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+      disabled: effectiveDisabled,
+      multiple,
+      useFsAccessApi: false,
+      noDragEventsBubbling: true,
+      onDrop: (acceptedFiles) => {
+        dispatchFiles(acceptedFiles);
+      },
+    });
+    const dragging = isDragActive && !effectiveDisabled;
+    const {
+      onDrag: _dropzoneOnDrag,
+      onDragStart: _dropzoneOnDragStart,
+      onDragEnd: _dropzoneOnDragEnd,
+      onAnimationStart: _dropzoneOnAnimationStart,
+      ...rootProps
+    } = getRootProps();
+    const inputProps = getInputProps({
+      id: effectiveId,
+      name: resolvedName,
+      accept,
+      multiple,
+      disabled: effectiveDisabled,
+      tabIndex: -1,
+      "aria-hidden": true,
+      className: "hidden",
+      onClick: (e) => e.stopPropagation(),
+      onChange: (e) => {
+        dispatchFiles(Array.from(e.target.files ?? []));
+        e.target.value = "";
+      },
+    });
 
     const resolvedHint =
       hint ??
@@ -209,24 +255,9 @@ export const ToneFileDropzone = React.forwardRef<HTMLDivElement, ToneFileDropzon
 
     return (
       <div ref={ref} className={toneCn("space-y-2.5", className)} {...rest}>
-        <input
-          ref={inputRef}
-          id={effectiveId}
-          name={resolvedName}
-          type="file"
-          multiple={multiple}
-          disabled={effectiveDisabled}
-          accept={accept}
-          tabIndex={-1}
-          aria-hidden="true"
-          className="hidden"
-          onClick={(e) => e.stopPropagation()}
-          onChange={(e) => {
-            dispatchFiles(Array.from(e.target.files ?? []));
-            e.target.value = "";
-          }}
-        />
+        <input {...inputProps} />
         <motion.div
+          {...rootProps}
           role="button"
           tabIndex={effectiveDisabled ? -1 : 0}
           aria-disabled={effectiveDisabled || undefined}
@@ -238,40 +269,6 @@ export const ToneFileDropzone = React.forwardRef<HTMLDivElement, ToneFileDropzon
           data-dragging={dragging ? "true" : "false"}
           animate={reduced ? undefined : { scale: dragging ? 1.01 : 1 }}
           transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
-          onClick={(e) => {
-            if (effectiveDisabled || e.target === inputRef.current) return;
-            inputRef.current?.click();
-          }}
-          onKeyDown={(e) => {
-            if (effectiveDisabled) return;
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              inputRef.current?.click();
-            }
-          }}
-          onDragEnter={(e) => {
-            if (effectiveDisabled) return;
-            e.preventDefault();
-            dragCounterRef.current += 1;
-            setDragging(true);
-          }}
-          onDragOver={(e) => {
-            if (effectiveDisabled) return;
-            e.preventDefault();
-          }}
-          onDragLeave={(e) => {
-            if (effectiveDisabled) return;
-            e.preventDefault();
-            dragCounterRef.current = Math.max(0, dragCounterRef.current - 1);
-            if (dragCounterRef.current === 0) setDragging(false);
-          }}
-          onDrop={(e) => {
-            if (effectiveDisabled) return;
-            e.preventDefault();
-            dragCounterRef.current = 0;
-            setDragging(false);
-            dispatchFiles(Array.from(e.dataTransfer.files));
-          }}
           className={toneCn(
             "tone-dropzone tone-focus flex flex-col items-center justify-center gap-1.5 px-4 py-5 text-center",
             hasError && "border-[var(--tone-danger)]",
@@ -290,7 +287,7 @@ export const ToneFileDropzone = React.forwardRef<HTMLDivElement, ToneFileDropzon
                 ? "拖拽文件到此处，或点击选择"
                 : "Drop files here or click to browse"}
           </div>
-          <div className="text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+          <div className="text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
             {resolvedHint}
           </div>
         </motion.div>
@@ -358,7 +355,7 @@ export const ToneFileDropzone = React.forwardRef<HTMLDivElement, ToneFileDropzon
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex items-center justify-between gap-2 text-[length:var(--tone-text-sm)]">
                     <span className="truncate font-medium text-[var(--tone-ink)]">{file.name}</span>
-                    <span className="tone-tabular shrink-0 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                    <span className="tone-tabular shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                       {status === "uploading"
                         ? `${file.progress}%`
                         : status === "queued"
@@ -374,7 +371,7 @@ export const ToneFileDropzone = React.forwardRef<HTMLDivElement, ToneFileDropzon
                   </div>
                   {status === "uploading" && <ToneProgress value={file.progress} size="sm" />}
                   {status === "error" && file.error && (
-                    <p className="truncate text-[length:var(--tone-text-xs)] text-[var(--tone-danger-ink)]">
+                    <p className="truncate text-[length:var(--tone-text-sm)] text-[var(--tone-danger-ink)]">
                       {file.error}
                     </p>
                   )}

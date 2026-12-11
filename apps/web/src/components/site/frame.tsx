@@ -28,7 +28,7 @@ export function FrameRivets({ at = ["tl", "tr"] }: { at?: readonly RivetCorner[]
  * so every section reads as a single continuous drawing.
  */
 export const column =
-  "relative mx-auto w-[calc(100%-2rem)] max-w-[1320px] border-x border-[var(--site-rail)] sm:w-[calc(100%-3rem)]";
+  "relative mx-auto w-[calc(100%-2rem)] max-w-[1320px] border-x border-[var(--tone-rail)] sm:w-[calc(100%-3rem)]";
 
 /**
  * Full-bleed horizontal hairline divider with the 1320px column inside and rivets
@@ -46,7 +46,7 @@ export function FrameSection({
   inner?: string;
 }) {
   return (
-    <section id={id} className={`w-full border-t border-[var(--site-rail)] ${className}`}>
+    <section id={id} className={`w-full border-t border-[var(--tone-rail)] ${className}`}>
       <div className={`${column} ${inner}`}>
         <FrameRivets at={["tl", "tr"]} />
         {children}
@@ -66,7 +66,7 @@ export function Stage({
   return (
     <div
       data-tone-liquid-stage=""
-      className={`relative flex items-center justify-center bg-[var(--site-stage)] ${className}`}
+      className={`relative flex items-center justify-center bg-[var(--tone-bg-stage)] ${className}`}
     >
       {children}
     </div>
@@ -82,12 +82,12 @@ export function InlineText({ text }: { text: string }) {
         part.startsWith("`") ? (
           <code
             key={idx}
-            className="rounded-[5px] border border-[var(--site-border)] bg-[var(--site-muted)] px-1 py-px font-mono text-[0.86em] [overflow-wrap:anywhere] text-[var(--site-fg)]"
+            className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-muted)] px-1 py-px font-mono text-[0.9em] [overflow-wrap:anywhere] text-[var(--tone-ink)]"
           >
             {part.slice(1, -1)}
           </code>
         ) : part.startsWith("**") ? (
-          <strong key={idx} className="font-medium text-[var(--site-fg)]">
+          <strong key={idx} className="font-medium text-[var(--tone-ink)]">
             {part.slice(2, -2)}
           </strong>
         ) : (

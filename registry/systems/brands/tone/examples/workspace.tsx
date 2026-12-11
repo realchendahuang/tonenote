@@ -646,7 +646,7 @@ function buildWorkspaceColumns(
           <div className="truncate font-medium text-[var(--tone-ink)]">
             {isZh ? r.titleZh : r.titleEn}
           </div>
-          <div className="flex items-center gap-1.5 text-[11px] text-[var(--tone-ink-faint)]">
+          <div className="flex items-center gap-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
             <span style={{ fontFamily: "var(--tone-font-mono)" }} className="tone-tabular">
               {r.id}
             </span>
@@ -670,7 +670,9 @@ function buildWorkspaceColumns(
         return (
           <div className="flex items-center gap-2">
             <ToneAvatar name={ownerName} size="xs" />
-            <span className="text-xs text-[var(--tone-ink-secondary)]">{ownerName}</span>
+            <span className="text-[length:var(--tone-text-caption)] text-[var(--tone-ink-secondary)]">
+              {ownerName}
+            </span>
           </div>
         );
       },
@@ -705,7 +707,7 @@ function buildWorkspaceColumns(
       cell: (r) => (
         <span
           style={{ fontFamily: "var(--tone-font-mono)" }}
-          className="tone-tabular text-xs text-[var(--tone-ink-secondary)]"
+          className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)]"
         >
           {r.latencyMs}ms
         </span>
@@ -724,7 +726,7 @@ function buildWorkspaceColumns(
             size="sm"
             tone={r.status === "blocked" ? "danger" : "primary"}
           />
-          <span className="tone-tabular text-[11px] text-[var(--tone-ink-muted)]">
+          <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
             {r.progress}%
           </span>
         </div>
@@ -745,7 +747,7 @@ function buildVirtualTelemetryColumns(
       cell: (r) => (
         <span
           style={{ fontFamily: "var(--tone-font-mono)" }}
-          className="tone-tabular text-xs font-medium text-[var(--tone-ink-muted)]"
+          className="tone-tabular text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]"
         >
           {r.id}
         </span>
@@ -796,7 +798,7 @@ function buildVirtualTelemetryColumns(
       cell: (r) => (
         <span
           style={{ fontFamily: "var(--tone-font-mono)" }}
-          className="tone-tabular text-xs text-[var(--tone-ink-secondary)]"
+          className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)]"
         >
           {r.p95Ms}ms
         </span>
@@ -813,7 +815,7 @@ function buildVirtualTelemetryColumns(
       cell: (r) => (
         <span
           style={{ fontFamily: "var(--tone-font-mono)" }}
-          className="tone-tabular text-xs text-[var(--tone-ink-muted)]"
+          className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]"
         >
           {r.rps.toLocaleString("en-US")}
         </span>
@@ -828,7 +830,7 @@ function buildVirtualTelemetryColumns(
       cell: (r) => (
         <span
           style={{ fontFamily: "var(--tone-font-mono)" }}
-          className="tone-tabular text-xs text-[var(--tone-ink-faint)]"
+          className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]"
         >
           {r.version}
         </span>
@@ -916,7 +918,7 @@ function buildEdgeNodeColumns(isZh: boolean): ReadonlyArray<ToneDataTableColumn<
       cell: (n) => (
         <div className="flex w-24 items-center gap-2">
           <ToneProgress value={n.loadPct} size="sm" tone={n.loadPct > 75 ? "warning" : "primary"} />
-          <span className="tone-tabular text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
+          <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
             {n.loadPct}%
           </span>
         </div>
@@ -1413,10 +1415,12 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
           <ToneAvatar name={isZh ? "沈清音" : "Alex Chen"} size="sm" status="online" />
           {!collapsed && (
             <div className="min-w-0">
-              <div className="truncate text-xs font-medium text-[var(--tone-ink)]">
+              <div className="truncate text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
                 {isZh ? "沈清音" : "Alex Chen"}
               </div>
-              <div className="truncate text-[11px] text-[var(--tone-ink-faint)]">Admin</div>
+              <div className="truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                Admin
+              </div>
             </div>
           )}
         </div>
@@ -1746,7 +1750,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                     <ToneRevealItem key={kpi.id} delay={kpi.delay}>
                       <ToneCard style={{ padding: "var(--tone-card-p)" }}>
                         <div className="flex items-center justify-between gap-2">
-                          <span className="truncate text-xs font-medium text-[var(--tone-ink-muted)]">
+                          <span className="truncate text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
                             {kpi.label}
                           </span>
                           <span className="shrink-0 text-[var(--tone-ink-faint)]">{kpi.icon}</span>
@@ -1764,7 +1768,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                                 decimals={kpi.decimals}
                               />
                             </div>
-                            <span className="tone-tabular mt-2 inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-success-soft)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--tone-success-ink)]">
+                            <span className="tone-tabular mt-2 inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-success-soft)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-success-ink)]">
                               {kpi.delta}
                             </span>
                           </div>
@@ -1903,7 +1907,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                                     {isZh ? entry.name : entry.nameEn}
                                   </div>
                                   <div
-                                    style={{ fontSize: "var(--tone-text-xs)" }}
+                                    style={{ fontSize: "var(--tone-text-sm)" }}
                                     className="truncate text-[var(--tone-ink-muted)]"
                                   >
                                     {entry.project}
@@ -2031,7 +2035,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                     <ToneCardHeader className="items-center">
                       <ToneCardTitle>{isZh ? "8 周发布热力" : "8-Week Deploys"}</ToneCardTitle>
                       <span
-                        style={{ fontSize: "var(--tone-text-xs)" }}
+                        style={{ fontSize: "var(--tone-text-sm)" }}
                         className="tone-tabular text-[var(--tone-ink-faint)]"
                       >
                         56d
@@ -2125,7 +2129,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                               {isZh ? entry.actionZh : entry.actionEn}
                             </div>
                             <div
-                              style={{ fontSize: "var(--tone-text-xs)" }}
+                              style={{ fontSize: "var(--tone-text-sm)" }}
                               className="flex flex-wrap items-center gap-1.5 text-[var(--tone-ink-muted)]"
                             >
                               <span style={{ fontFamily: "var(--tone-font-mono)" }}>
@@ -2149,7 +2153,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                             {entry.scope}
                           </ToneBadge>
                           <span
-                            style={{ fontSize: "var(--tone-text-xs)" }}
+                            style={{ fontSize: "var(--tone-text-sm)" }}
                             className="tone-tabular text-[var(--tone-ink-faint)]"
                           >
                             {isZh ? entry.timeZh : entry.timeEn}
@@ -2312,7 +2316,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
           </ToneTransitionPanel>
         </main>
 
-        {/* Mobile Native Floating Liquid Glass Bottom Tab Bar (< @3xl) */}
+        {/* Mobile Native Floating Overlay Glass Bottom Tab Bar (< @3xl) */}
         <ToneBottomTabBar
           items={mobileTabItems}
           activeId={activeMobileTabId}
@@ -2353,27 +2357,29 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
           <div className="space-y-5">
             <div className="grid grid-cols-3 divide-x divide-[var(--tone-border)] rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
               <div className="px-3 py-2.5">
-                <div className="text-[11px] text-[var(--tone-ink-muted)]">
+                <div className="text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                   {isZh ? "负责人" : "Owner"}
                 </div>
-                <div className="mt-1 text-xs font-medium text-[var(--tone-ink)]">
+                <div className="mt-1 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
                   {isZh ? activeTask.owner : activeTask.ownerEn}
                 </div>
               </div>
               <div className="px-3 py-2.5">
-                <div className="text-[11px] text-[var(--tone-ink-muted)]">P95</div>
+                <div className="text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+                  P95
+                </div>
                 <div
                   style={{ fontFamily: "var(--tone-font-mono)" }}
-                  className="tone-tabular mt-1 text-xs font-semibold text-[var(--tone-ink)]"
+                  className="tone-tabular mt-1 text-[length:var(--tone-text-caption)] font-semibold text-[var(--tone-ink)]"
                 >
                   {activeTask.latencyMs}ms
                 </div>
               </div>
               <div className="px-3 py-2.5">
-                <div className="text-[11px] text-[var(--tone-ink-muted)]">
+                <div className="text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                   {isZh ? "更新" : "Updated"}
                 </div>
-                <div className="tone-tabular mt-1 text-xs font-medium text-[var(--tone-ink)]">
+                <div className="tone-tabular mt-1 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
                   {isZh ? activeTask.updatedZh : activeTask.updatedEn}
                 </div>
               </div>
@@ -2387,7 +2393,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
             />
 
             <div className="space-y-2">
-              <div className="text-xs font-medium text-[var(--tone-ink-secondary)]">
+              <div className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]">
                 {isZh ? "状态切换" : "Status"}
               </div>
               <ToneSelect
@@ -2404,7 +2410,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
             </div>
 
             <div className="space-y-2">
-              <div className="text-xs font-medium text-[var(--tone-ink-secondary)]">
+              <div className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]">
                 {isZh ? "分支命令" : "Branch"}
               </div>
               <ToneCopyButton
@@ -2446,7 +2452,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
           <div className="space-y-1.5">
             <label
               htmlFor="tone-new-title"
-              className="block text-xs font-medium text-[var(--tone-ink-secondary)]"
+              className="block text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]"
             >
               {isZh ? "任务标题" : "Title"}
             </label>
@@ -2463,7 +2469,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
             <div className="space-y-1.5">
               <label
                 htmlFor="tone-new-project"
-                className="block text-xs font-medium text-[var(--tone-ink-secondary)]"
+                className="block text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]"
               >
                 {isZh ? "所属项目" : "Project"}
               </label>
@@ -2475,7 +2481,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
               />
             </div>
             <div className="space-y-1.5">
-              <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
+              <span className="block text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]">
                 {isZh ? "产品线" : "Pillar"}
               </span>
               <ToneSelect

@@ -28,8 +28,70 @@ export interface AuditBrandRulesResult {
   violations: ComplianceRuleViolation[];
 }
 
+/**
+ * Strips `/* ... *\/` block comments and `// ...` line comments while preserving
+ * string literals (`"..."`, `'...'`, `` `...` ``) and unquoted URI schemes (`https://`, `http://`, etc.)
+ * so URLs on the same line never mask subsequent redline violations.
+ */
 function stripComments(input: string): string {
-  return input.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, " ");
+  let out = "";
+  let i = 0;
+  const len = input.length;
+
+  while (i < len) {
+    const ch = input[i]!;
+    const next = i + 1 < len ? input[i + 1] : "";
+
+    // Preserve string literals verbatim (with backslash escape handling)
+    if (ch === '"' || ch === "'" || ch === "`") {
+      const quote = ch;
+      out += ch;
+      i++;
+      while (i < len) {
+        const c = input[i]!;
+        out += c;
+        if (c === "\\" && i + 1 < len) {
+          i++;
+          out += input[i]!;
+          i++;
+          continue;
+        }
+        i++;
+        if (c === quote) break;
+      }
+      continue;
+    }
+
+    // Strip block comments /* ... */ (preserve newlines so line-scoped checks stay accurate)
+    if (ch === "/" && next === "*") {
+      i += 2;
+      out += " ";
+      while (i < len) {
+        if (input[i] === "*" && input[i + 1] === "/") {
+          i += 2;
+          break;
+        }
+        if (input[i] === "\n") out += "\n";
+        i++;
+      }
+      continue;
+    }
+
+    // Strip line comments // ... unless preceded by ':' (e.g. unquoted CSS url(https://...))
+    if (ch === "/" && next === "/" && (i === 0 || input[i - 1] !== ":")) {
+      out += " ";
+      i += 2;
+      while (i < len && input[i] !== "\n") {
+        i++;
+      }
+      continue;
+    }
+
+    out += ch;
+    i++;
+  }
+
+  return out;
 }
 
 /**
@@ -152,6 +214,44 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
       message:
         "MUST NOT use removed WebGL2 liquid-glass components or `data-tone-glass-skip/pick` attributes; use pure CSS `<ToneGlass>` (overlays only) and standard atomic components.",
     });
+  }
+
+  // TONE-009 (MUST, Tone UI): Enforce hard 12px typography floor & ban AI-slop micro uppercase eyebrows
+  if (isTone) {
+    const hasSub12PxFontSize =
+      /(?:^|[^a-zA-Z0-9_-])text-\[\s*(?:length\s*:\s*)?(?:(?:1[01]|[1-9])(?:\.\d+)?px|0\.(?:[1-6]\d*|7[0-4]\d*)rem)\s*\]/i.test(
+        combined
+      ) ||
+      /(?:^|[^a-zA-Z0-9_-])font-size\s*:\s*(?:(?:1[01]|[1-9])(?:\.\d+)?px|0\.(?:[1-6]\d*|7[0-4]\d*)rem)\b/i.test(
+        combined
+      ) ||
+      /(?:^|[^a-zA-Z0-9_-])fontSize\s*:\s*["']\s*(?:(?:1[01]|[1-9])(?:\.\d+)?px|0\.(?:[1-6]\d*|7[0-4]\d*)rem)\s*["']/i.test(
+        codeClean
+      );
+
+    // Match deprecated `--tone-text-2xs` usage while ignoring CSS custom property declarations (`--tone-text-2xs: ...`)
+    const hasDeprecated2xsUsage = /--tone-text-2xs(?![a-zA-Z0-9_-])(?!\s*:)/.test(combined);
+
+    // Match micro-text ALL-CAPS tracked eyebrows (`text-xs` / `text-[12px]` / `--tone-text-xs` + `uppercase` + `tracking-*` on the same line)
+    const tinyEyebrowSizeRe =
+      /(?:^|[^a-zA-Z0-9_-])(?:text-xs(?![a-zA-Z0-9_-])|text-\[\s*(?:length\s*:\s*)?(?:12(?:\.0+)?px|var\(\s*--tone-text-xs\s*\))\s*\])/;
+    const uppercaseRe = /(?:^|[^a-zA-Z0-9_-])uppercase(?![a-zA-Z0-9_-])/;
+    const trackingRe = /(?:^|[^a-zA-Z0-9_-])tracking-/;
+    const hasMicroUppercaseEyebrow = combined
+      .split(/\r?\n/)
+      .some(
+        (line) => tinyEyebrowSizeRe.test(line) && uppercaseRe.test(line) && trackingRe.test(line)
+      );
+
+    if (hasSub12PxFontSize || hasDeprecated2xsUsage || hasMicroUppercaseEyebrow) {
+      violations.push({
+        ruleId: "TONE-009",
+        level: "MUST",
+        pattern: "micro-typography-floor",
+        message:
+          "MUST enforce Tone UI's 12px typography floor and ban AI-slop eyebrows: MUST NOT use sub-12px font sizes (`< 12px` / deprecated `--tone-text-2xs`) or stack `uppercase` + `tracking-*` onto `text-xs` / `12px` labels. Use `--tone-text-base` (15px) / `--tone-text-caption` (14px) for primary copy and `--tone-text-sm` (13px) for secondary UI.",
+      });
+    }
   }
 
   const mustCount = violations.filter((v) => v.level === "MUST").length;

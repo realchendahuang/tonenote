@@ -134,7 +134,7 @@ export function ToneToolTrace({
                       </span>
                       <span
                         style={{ fontFamily: "var(--tone-font-mono)" }}
-                        className="shrink-0 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]"
+                        className="shrink-0 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]"
                       >
                         {step.tool}
                       </span>
@@ -150,7 +150,7 @@ export function ToneToolTrace({
                       )}
                     </span>
                     {step.durationMs !== undefined && (
-                      <span className="tone-tabular shrink-0 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                      <span className="tone-tabular shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                         {step.durationMs}ms
                       </span>
                     )}
@@ -159,7 +159,7 @@ export function ToneToolTrace({
                   {step.diff && step.diff.length > 0 && (
                     <pre
                       style={{ fontFamily: "var(--tone-font-mono)" }}
-                      className="tone-scrollbar overflow-x-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-2 text-[11.5px] leading-5"
+                      className="tone-scrollbar overflow-x-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-2 text-[length:var(--tone-text-sm)] leading-5"
                     >
                       {step.diff.map((d, idx) => (
                         <div

@@ -3,22 +3,14 @@
 import { ChevronLeft, Loader2, Minus, RefreshCw, Search, Square, X } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion, useMotionValue, useTransform } from "motion/react";
 import * as React from "react";
-import {
-  TONE_ICON_STROKE,
-  TONE_SPRING_GENTLE,
-  TONE_SPRING_SNAPPY,
-  TONE_SPRING_TACTILE,
-  ToneButton,
-  ToneGlass,
-  ToneGlassSurfaceContext,
-  ToneKbd,
-  ToneSheet,
-  ToneTooltip,
-  resolveToneGlassOptics,
-  triggerToneHaptic,
-  useReducedMotion,
-  useToneLocale,
-} from "../primitives";
+import { resolveToneGlassOptics, ToneGlass, ToneGlassSurfaceContext } from "./glass";
+import { TONE_ICON_STROKE } from "./icons";
+import { TONE_SPRING_GENTLE, TONE_SPRING_SNAPPY, TONE_SPRING_TACTILE } from "./motion-tokens";
+import { triggerToneHaptic, useReducedMotion, useToneLocale } from "./portal";
+import { ToneButton } from "./ui/button";
+import { ToneKbd } from "./ui/kbd";
+import { ToneSheet } from "./ui/sheet";
+import { ToneTooltip } from "./ui/tooltip";
 
 /* ==========================================================================
  * 5. Mobile, Desktop & Liquid Glass Shell Suite (v10.0)
@@ -131,7 +123,7 @@ export function ToneMobileHeader({
           </span>
           {subtitle && (
             <span
-              style={{ fontSize: "var(--tone-text-xs)" }}
+              style={{ fontSize: "var(--tone-text-sm)" }}
               className="truncate text-[var(--tone-ink-muted)]"
             >
               {subtitle}
@@ -247,7 +239,7 @@ export function ToneMobileHeader({
         </div>
         {subtitle && (
           <div
-            style={{ fontSize: "var(--tone-text-xs)" }}
+            style={{ fontSize: "var(--tone-text-sm)" }}
             className="truncate text-[var(--tone-ink-muted)]"
           >
             {subtitle}
@@ -540,16 +532,16 @@ export function ToneBottomTabBar({
                             style={{
                               backgroundColor: "var(--tone-primary)",
                               color: "var(--tone-ink-on-primary)",
-                              fontSize: "9px",
+                              fontSize: "var(--tone-text-xs)",
                             }}
-                            className="tone-tabular absolute -top-1.5 -right-2.5 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 leading-none font-semibold"
+                            className="tone-tabular absolute -top-1.5 -right-2.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 leading-none font-semibold"
                           >
                             {item.badge > 99 ? "99+" : item.badge}
                           </span>
                         )}
                       </span>
                       <span
-                        style={{ fontSize: "var(--tone-text-xs)" }}
+                        style={{ fontSize: "var(--tone-text-sm)" }}
                         className={`relative z-10 max-w-full truncate leading-tight ${
                           active ? "font-semibold" : "font-medium"
                         }`}
@@ -616,16 +608,16 @@ export function ToneBottomTabBar({
                   style={{
                     backgroundColor: "var(--tone-primary)",
                     color: "var(--tone-ink-on-primary)",
-                    fontSize: "9px",
+                    fontSize: "var(--tone-text-xs)",
                   }}
-                  className="tone-tabular absolute -top-1.5 -right-2.5 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 leading-none font-semibold"
+                  className="tone-tabular absolute -top-1.5 -right-2.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 leading-none font-semibold"
                 >
                   {item.badge > 99 ? "99+" : item.badge}
                 </span>
               )}
             </span>
             <span
-              style={{ fontSize: "var(--tone-text-xs)" }}
+              style={{ fontSize: "var(--tone-text-sm)" }}
               className={`relative z-10 max-w-full truncate leading-tight ${
                 active ? "font-semibold" : "font-medium"
               }`}
@@ -1034,7 +1026,7 @@ export function ToneSwipeRow({
                   width: actionWidth,
                   backgroundColor: tone.bg,
                   color: tone.fg,
-                  fontSize: "var(--tone-text-xs)",
+                  fontSize: "var(--tone-text-sm)",
                 }}
                 className="tone-focus tone-tap-highlight-none flex min-h-[44px] shrink-0 cursor-pointer flex-col items-center justify-center gap-1 px-2 font-medium transition-opacity hover:opacity-90"
               >
@@ -1070,7 +1062,7 @@ export function ToneSwipeRow({
                   width: actionWidth,
                   backgroundColor: tone.bg,
                   color: tone.fg,
-                  fontSize: "var(--tone-text-xs)",
+                  fontSize: "var(--tone-text-sm)",
                 }}
                 className="tone-focus tone-tap-highlight-none flex min-h-[44px] shrink-0 cursor-pointer flex-col items-center justify-center gap-1 px-2 font-medium transition-opacity hover:opacity-90"
               >
@@ -1292,7 +1284,7 @@ export function TonePullRefresh({
         <div
           style={{
             opacity: refreshing ? 1 : Math.min(1, progress * 1.25),
-            fontSize: "var(--tone-text-xs)",
+            fontSize: "var(--tone-text-sm)",
           }}
           className="inline-flex items-center gap-2 text-[var(--tone-ink-muted)]"
         >
@@ -1444,7 +1436,7 @@ export function ToneDesktopTitlebar({
               </span>
               {subtitle && (
                 <span
-                  style={{ fontSize: "var(--tone-text-xs)" }}
+                  style={{ fontSize: "var(--tone-text-sm)" }}
                   className="hidden truncate text-[var(--tone-ink-faint)] sm:inline"
                 >
                   {subtitle}
@@ -1459,7 +1451,7 @@ export function ToneDesktopTitlebar({
           <button
             type="button"
             onClick={onSearchClick}
-            style={{ fontSize: "var(--tone-text-xs)", ...DESKTOP_NO_DRAG_STYLE }}
+            style={{ fontSize: "var(--tone-text-sm)", ...DESKTOP_NO_DRAG_STYLE }}
             className="tone-focus tone-pressable flex h-[26px] w-full max-w-[300px] min-w-[120px] flex-1 cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 text-[var(--tone-ink-muted)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
           >
             <span className="inline-flex min-w-0 items-center gap-1.5">
@@ -1706,9 +1698,9 @@ export function ToneFloatingDock({
                           style={{
                             backgroundColor: "var(--tone-primary)",
                             color: "var(--tone-ink-on-primary)",
-                            fontSize: "9px",
+                            fontSize: "var(--tone-text-xs)",
                           }}
-                          className="tone-tabular absolute -top-1.5 -right-2 flex h-3.5 min-w-[14px] items-center justify-center rounded-full px-1 leading-none font-semibold"
+                          className="tone-tabular absolute -top-1.5 -right-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 leading-none font-semibold"
                         >
                           {item.badge > 99 ? "99+" : item.badge}
                         </span>
@@ -1786,7 +1778,7 @@ export function ToneFloatingDock({
                             }
                           }}
                           placeholder={resolvedSearchPlaceholder}
-                          className="w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-sm)]"
+                          className="w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
                         />
                         <button
                           type="button"

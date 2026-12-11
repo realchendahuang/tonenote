@@ -79,7 +79,7 @@ export function ToneHoverHighlight({
                 <span className="truncate">{item.label}</span>
               </span>
               {item.meta && (
-                <span className="relative z-10 shrink-0 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                <span className="relative z-10 shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                   {item.meta}
                 </span>
               )}

@@ -1,0 +1,327 @@
+"use client";
+
+import { ChevronDown, Delete } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import * as React from "react";
+import { toneCn } from "../cn";
+import { type ToneLocale, triggerToneSound } from "../format";
+import { TONE_ICON_STROKE } from "../icons";
+import { TONE_EASE_DRAWER, TONE_REDUCED_TRANSITION } from "../motion-tokens";
+import { triggerToneHaptic, useReducedMotion, useToneLocale } from "../portal";
+
+export type ToneNumberKeyboardMode = "default" | "sidebar";
+
+export interface ToneNumberKeyboardProps {
+  /** Controls visibility when rendered as a bottom sheet overlay (default `true`). */
+  open?: boolean;
+  onClose?: () => void;
+  /** Fired whenever a digit or extra key is pressed. */
+  onInput: (key: string) => void;
+  /** Fired on backspace tap or repeated long-press hold. */
+  onDelete?: () => void;
+  /** Fired on confirm/submit key press (primarily in `mode="sidebar"`). */
+  onConfirm?: () => void;
+  /** `"default"` renders a 3-column pad; `"sidebar"` adds a right-hand Delete + Confirm column. */
+  mode?: ToneNumberKeyboardMode;
+  /** Optional bottom-left extra key (e.g. `"."` for currency or `"X"` for ID). Pass `null` to hide. */
+  extraKey?: string | null;
+  /** Randomize 0–9 key positions when mounted/opened (useful for payment PINs). */
+  shuffle?: boolean;
+  /** Optional header title bar (with dismiss chevron). */
+  title?: string;
+  confirmLabel?: string;
+  confirmDisabled?: boolean;
+  /** Render inline inside a card/container instead of fixed to the bottom viewport edge. */
+  inline?: boolean;
+  haptic?: boolean;
+  sound?: boolean;
+  locale?: ToneLocale;
+  className?: string;
+}
+
+const NUM_KBD_BASE_DIGITS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"] as const;
+
+function shuffleNumDigits(): string[] {
+  const arr = [...NUM_KBD_BASE_DIGITS];
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = arr[i]!;
+    arr[i] = arr[j]!;
+    arr[j] = tmp;
+  }
+  return arr;
+}
+
+/**
+ * Native-grade custom mobile numeric keypad (`ToneNumberKeyboard`) eliminating native keyboard
+ * viewport jump for PINs, currency amounts, and verification codes. Supports long-press delete,
+ * optional key shuffling, sidebar Confirm CTA, haptics, and four-way safe areas.
+ */
+export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKeyboardProps>(
+  function ToneNumberKeyboard(
+    {
+      open = true,
+      onClose,
+      onInput,
+      onDelete,
+      onConfirm,
+      mode = "default",
+      extraKey = ".",
+      shuffle = false,
+      title,
+      confirmLabel,
+      confirmDisabled = false,
+      inline = false,
+      haptic = true,
+      sound = false,
+      locale: localeProp,
+      className = "",
+    },
+    ref
+  ) {
+    const locale = useToneLocale(localeProp);
+    const isZh = locale === "zh";
+    const reduced = useReducedMotion();
+
+    const [digits, setDigits] = React.useState<string[]>(() => [...NUM_KBD_BASE_DIGITS]);
+    const holdTimeoutRef = React.useRef<number | null>(null);
+    const holdIntervalRef = React.useRef<number | null>(null);
+
+    React.useEffect(() => {
+      if (open) {
+        setDigits(shuffle ? shuffleNumDigits() : [...NUM_KBD_BASE_DIGITS]);
+      }
+    }, [open, shuffle]);
+
+    const clearHoldTimers = React.useCallback(() => {
+      if (holdTimeoutRef.current !== null) {
+        window.clearTimeout(holdTimeoutRef.current);
+        holdTimeoutRef.current = null;
+      }
+      if (holdIntervalRef.current !== null) {
+        window.clearInterval(holdIntervalRef.current);
+        holdIntervalRef.current = null;
+      }
+    }, []);
+
+    React.useEffect(() => clearHoldTimers, [clearHoldTimers]);
+
+    const fireFeedback = React.useCallback(
+      (kind: "selection" | "impact-light" = "selection") => {
+        if (haptic) triggerToneHaptic(kind);
+        if (sound) triggerToneSound("tick");
+      },
+      [haptic, sound]
+    );
+
+    const handleKeyPress = (key: string) => {
+      fireFeedback("selection");
+      onInput(key);
+    };
+
+    const handleDeleteStart = () => {
+      if (!onDelete) return;
+      fireFeedback("selection");
+      onDelete();
+      clearHoldTimers();
+      holdTimeoutRef.current = window.setTimeout(() => {
+        holdIntervalRef.current = window.setInterval(() => {
+          fireFeedback("selection");
+          onDelete();
+        }, 75);
+      }, 420);
+    };
+
+    const keyCls =
+      "tone-focus tone-tap-highlight-none tone-pressable tone-tabular flex h-12 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] text-[20px] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] select-none active:bg-[var(--tone-bg-active)]";
+
+    const resolvedConfirm = confirmLabel ?? (isZh ? "完成" : "Done");
+    const firstNine = digits.slice(0, 9);
+    const lastDigit = digits[9] ?? "0";
+
+    const keypadBody = (
+      <div
+        ref={ref}
+        role="group"
+        aria-label={title ?? (isZh ? "数字键盘" : "Number keyboard")}
+        data-tone-number-keyboard="true"
+        style={{ fontFamily: "var(--tone-font-sans)" }}
+        className={toneCn(
+          "w-full border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] pt-2 select-none",
+          inline
+            ? "rounded-[var(--tone-radius-xl)] border px-2 pb-2"
+            : "pl-[max(8px,var(--tone-safe-left))] pr-[max(8px,var(--tone-safe-right))] pb-[max(10px,var(--tone-safe-bottom))]",
+          className
+        )}
+      >
+        {(title || onClose) && (
+          <div className="mb-1.5 flex items-center justify-between px-1.5 pb-1">
+            <span className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
+              {title ?? ""}
+            </span>
+            {onClose && (
+              <button
+                type="button"
+                onClick={() => {
+                  fireFeedback("selection");
+                  onClose();
+                }}
+                aria-label={isZh ? "收起键盘" : "Hide keyboard"}
+                className="tone-focus tone-touch-target tone-tap-highlight-none inline-flex h-7 w-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              >
+                <ChevronDown size={16} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              </button>
+            )}
+          </div>
+        )}
+
+        {mode === "sidebar" ? (
+          <div className="grid grid-cols-4 gap-1.5">
+            <div className="col-span-3 grid grid-cols-3 gap-1.5">
+              {firstNine.map((d) => (
+                <button key={d} type="button" onClick={() => handleKeyPress(d)} className={keyCls}>
+                  {d}
+                </button>
+              ))}
+              {extraKey ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => handleKeyPress(lastDigit)}
+                    className={toneCn(keyCls, "col-span-2")}
+                  >
+                    {lastDigit}
+                  </button>
+                  <button type="button" onClick={() => handleKeyPress(extraKey)} className={keyCls}>
+                    {extraKey}
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleKeyPress(lastDigit)}
+                  className={toneCn(keyCls, "col-span-3")}
+                >
+                  {lastDigit}
+                </button>
+              )}
+            </div>
+
+            <div className="col-span-1 flex flex-col gap-1.5">
+              <button
+                type="button"
+                aria-label={isZh ? "删除" : "Delete"}
+                onPointerDown={handleDeleteStart}
+                onPointerUp={clearHoldTimers}
+                onPointerLeave={clearHoldTimers}
+                onPointerCancel={clearHoldTimers}
+                className={toneCn(
+                  keyCls,
+                  "h-12 bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)]"
+                )}
+              >
+                <Delete size={19} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              </button>
+              <button
+                type="button"
+                disabled={confirmDisabled}
+                onClick={() => {
+                  if (confirmDisabled) return;
+                  fireFeedback("impact-light");
+                  onConfirm?.();
+                }}
+                className={toneCn(
+                  "tone-focus tone-tap-highlight-none tone-pressable flex flex-1 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-2 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)] transition-opacity",
+                  confirmDisabled && "cursor-not-allowed opacity-45"
+                )}
+              >
+                {resolvedConfirm}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-3 gap-1.5">
+            {firstNine.map((d) => (
+              <button key={d} type="button" onClick={() => handleKeyPress(d)} className={keyCls}>
+                {d}
+              </button>
+            ))}
+            {extraKey ? (
+              <button
+                type="button"
+                onClick={() => handleKeyPress(extraKey)}
+                className={toneCn(
+                  keyCls,
+                  "bg-transparent shadow-none hover:bg-[var(--tone-bg-hover)]"
+                )}
+              >
+                {extraKey}
+              </button>
+            ) : onClose ? (
+              <button
+                type="button"
+                aria-label={isZh ? "收起键盘" : "Hide keyboard"}
+                onClick={() => {
+                  fireFeedback("selection");
+                  onClose();
+                }}
+                className={toneCn(
+                  keyCls,
+                  "bg-transparent text-[var(--tone-ink-muted)] shadow-none hover:bg-[var(--tone-bg-hover)]"
+                )}
+              >
+                <ChevronDown size={19} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              </button>
+            ) : (
+              <span aria-hidden="true" className="h-12" />
+            )}
+            <button type="button" onClick={() => handleKeyPress(lastDigit)} className={keyCls}>
+              {lastDigit}
+            </button>
+            <button
+              type="button"
+              aria-label={isZh ? "删除" : "Delete"}
+              onPointerDown={handleDeleteStart}
+              onPointerUp={clearHoldTimers}
+              onPointerLeave={clearHoldTimers}
+              onPointerCancel={clearHoldTimers}
+              className={toneCn(
+                keyCls,
+                "bg-transparent text-[var(--tone-ink-secondary)] shadow-none hover:bg-[var(--tone-bg-hover)]"
+              )}
+            >
+              <Delete size={19} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            </button>
+          </div>
+        )}
+      </div>
+    );
+
+    if (inline) {
+      return open ? keypadBody : null;
+    }
+
+    return (
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            key="tone-num-kbd"
+            initial={reduced ? { opacity: 0 } : { y: "100%" }}
+            animate={reduced ? { opacity: 1 } : { y: 0 }}
+            exit={reduced ? { opacity: 0 } : { y: "100%" }}
+            transition={
+              reduced ? TONE_REDUCED_TRANSITION : { duration: 0.24, ease: TONE_EASE_DRAWER }
+            }
+            className="fixed inset-x-0 bottom-0 z-[var(--tone-z-dock)] shadow-[var(--tone-shadow-popover)]"
+          >
+            {keypadBody}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    );
+  }
+);
+
+ToneNumberKeyboard.displayName = "ToneNumberKeyboard";
+
+export const NumberKeyboard = ToneNumberKeyboard;

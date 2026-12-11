@@ -17,12 +17,12 @@ function TopicOverviewCard({ topic, locale }: { topic: SystemTopic; locale: Loca
     <Link
       to={getLocalizedSystemTopicRoute(locale)}
       params={{ topic: topic.slug }}
-      className="tone-focus group flex min-w-0 items-center justify-between gap-3 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)]/70 px-5 py-4 transition-colors duration-150 hover:bg-[var(--tone-bg-subtle)]"
+      className="tone-focus group flex min-w-0 items-center justify-between gap-3 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)]/70 px-5 py-4 transition-colors duration-[var(--tone-dur-control)] hover:bg-[var(--tone-bg-subtle)]"
     >
       <div className="flex min-w-0 items-center gap-3">
         <SystemTopicIcon
           name={topic.iconName}
-          className="size-[17px] shrink-0 text-[var(--tone-ink-muted)] transition-colors duration-150 group-hover:text-[var(--tone-ink)]"
+          className="size-[17px] shrink-0 text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-control)] group-hover:text-[var(--tone-ink)]"
         />
         <h3 className="truncate text-[14.5px] font-medium tracking-[-0.012em] text-[var(--tone-ink)]">
           {isZh ? topic.titleZh : topic.titleEn}
@@ -30,7 +30,7 @@ function TopicOverviewCard({ topic, locale }: { topic: SystemTopic; locale: Loca
       </div>
       <ArrowUpRight
         aria-hidden="true"
-        className="size-3.5 shrink-0 text-[var(--tone-ink-faint)] opacity-0 transition-[translate,transform,opacity,color] duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--tone-ink)] group-hover:opacity-100"
+        className="tone-hover-reveal size-3.5 shrink-0 text-[var(--tone-ink-faint)] transition-[translate,transform,opacity,color] duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--tone-ink)]"
         strokeWidth={1.5}
         absoluteStrokeWidth
       />
@@ -44,7 +44,7 @@ export function SystemOverview({ locale }: { locale: Locale }): React.ReactEleme
   return (
     <div className="min-w-0 space-y-12">
       <header className="space-y-4">
-        <h1 className="site-display text-[32px] leading-[1.12] tracking-[-0.026em] text-[var(--site-fg)] sm:text-[40px]">
+        <h1 className="tone-display-heading text-[32px] leading-[1.12] tracking-[-0.026em] text-[var(--tone-ink)] sm:text-[40px]">
           {isZh ? "设计系统" : "Design System"}
         </h1>
 
@@ -56,7 +56,7 @@ export function SystemOverview({ locale }: { locale: Locale }): React.ReactEleme
             <a
               key={group.id}
               href={`#group-${group.id}`}
-              className="tone-focus text-[13.5px] font-medium text-[var(--tone-ink-muted)] transition-colors hover:text-[var(--tone-ink)]"
+              className="tone-focus rounded-[var(--tone-radius-sm)] text-[14px] font-medium text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
             >
               {isZh ? group.titleZh : group.titleEn}
             </a>
@@ -73,7 +73,7 @@ export function SystemOverview({ locale }: { locale: Locale }): React.ReactEleme
               id={`group-${group.id}`}
               className="min-w-0 scroll-mt-24 space-y-4"
             >
-              <h2 className="text-[17px] font-semibold tracking-[-0.016em] text-[var(--site-fg)]">
+              <h2 className="text-[18px] font-semibold tracking-[-0.016em] text-[var(--tone-ink)]">
                 {isZh ? group.titleZh : group.titleEn}
               </h2>
 

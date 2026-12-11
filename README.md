@@ -14,7 +14,7 @@
 
 *Radix Sand × Flexoki 90/9/1 · Apple G² Continuous Corners · Base UI + Tailwind CSS v4 · W3C DTCG & Remote MCP*
 
-**English** · [简体中文](./README.zh-CN.md) · [Live Site](https://tonenote.chendahuang.com/en) · [Design System (39 Specs)](https://tonenote.chendahuang.com/en/system) · [Components (180 Demos)](https://tonenote.chendahuang.com/en/components) · [Master Spec](./docs/05-brand-design-system-spec.md)
+**English** · [简体中文](./README.zh-CN.md) · [Live Site](https://tonenote.chendahuang.com/en) · [Design System (39 Specs)](https://tonenote.chendahuang.com/en/system) · [Components (189 Demos)](https://tonenote.chendahuang.com/en/components) · [Master Spec](./docs/05-brand-design-system-spec.md)
 
 <p>
   <a href="https://github.com/realchendahuang/tonenote/actions/workflows/ci.yml">
@@ -64,7 +64,7 @@ Grounded in **90% Radix Sand warm-neutral architectural surfaces + 9% monochrome
 | ![Design System Spec Light](./docs/assets/preview-system-light.png) | ![Design System Spec Dark](./docs/assets/preview-system-dark.png) |
 | *Design System (`/system`) · 5 Groups, 39 Single-Topic Specs* | *Live OKLCH Accent Switcher & Surface Layer Anatomy* |
 | ![Components Workbench Light](./docs/assets/preview-components-light.png) | ![Components Workbench Dark](./docs/assets/preview-components-dark.png) |
-| *Component Workbench (`/components`) · 180 Live Demos* | *101 Atomic Primitives · 14 Modular Slices · 10 Production Blocks* |
+| *Component Workbench (`/components`) · 189 Live Demos* | *110 Atomic Primitives · 14 Modular Slices · 10 Production Blocks* |
 
 ---
 
@@ -83,8 +83,8 @@ Grounded in **90% Radix Sand warm-neutral architectural surfaces + 9% monochrome
    - `Geist Variable` + `Tone CJK Sans` (`size-adjust: 95.5%` optical harmony, `1.62 EN` / `1.76–1.82 ZH` leading, zero blocking CJK webfonts, serif & `Cal Sans` banned) + `Geist Mono Variable` (`ss09` slashed zero), locked to `400 / 500 / 600` weights and `15px` default body (supporting `data-tone-font-size="13|14|15|16"`).
    - Width-locked anti-jitter Loading buttons, double-ring `:focus-visible`, spatial route transitions (`TonePageTransition` + View Transitions API: `180ms / 120ms`, `0px` sibling / `14px` hierarchical travel), CJK IME `isComposing` guards, `formatToneNumber`, and opt-in Web Audio micro-acoustics.
 5. **Human + AI-Native Dual-Track Delivery**
-   - **For Humans**: 5 groups, **39 interactive single-topic specifications** at [System (`/en/system`)](https://tonenote.chendahuang.com/en/system) and **180 live demos** at [Components (`/en/components`)](https://tonenote.chendahuang.com/en/components).
-   - **For AI Agents**: Live-Synced Global Agent Skill (`/.well-known/skills/index.json` + `/skill/install.sh` via ETag), AST-generated `/r/tone/registry.json`, `/r/tone/manifest.json` (121 delivery items / 456 exports), `/r/tone/llms.txt`, `/r/tone/docs/<name>.md`, `/packs/tone/SKILL.md`, `/packs/tone/DESIGN.md`, W3C DTCG `tokens.json`, `figma-variables.json`, `POST /api/audit`, and Remote MCP (`/mcp`) with RFC 2119 compliance auditing.
+   - **For Humans**: 5 groups, **39 interactive single-topic specifications** at [System (`/en/system`)](https://tonenote.chendahuang.com/en/system) and **189 live demos** at [Components (`/en/components`)](https://tonenote.chendahuang.com/en/components).
+   - **For AI Agents**: Live-Synced Global Agent Skill (`/.well-known/skills/index.json` + `/skill/install.sh` via ETag), AST-generated `/r/tone/registry.json`, `/r/tone/manifest.json` (130 delivery items / 491 exports), `/r/tone/llms.txt`, `/r/tone/docs/<name>.md`, `/packs/tone/SKILL.md`, `/packs/tone/DESIGN.md`, W3C DTCG `tokens.json`, `figma-variables.json`, `POST /api/audit`, and Remote MCP (`/mcp`) with RFC 2119 compliance auditing.
 
 ---
 
@@ -93,7 +93,7 @@ Grounded in **90% Radix Sand warm-neutral architectural surfaces + 9% monochrome
 | Layer | Role | Registry Artifacts | Highlights |
 | :--- | :--- | :--- | :--- |
 | **L0 · Foundations** | Architectural neutral canvas, OKLCH tokens, density, typography, icons & motion | `base.json`, `theme.json`, `utils.json`, `portal.json`, `format.json`, `motion.json`, `icons.json` | Radix Sand + Flexoki semantic tokens, 3-tier Density, Geist + Tone CJK, `ToneIcon` (1.5px stroke + 24 animated icons + 32 cross-platform mappings), Web Audio micro-acoustics |
-| **L1 · Atomic Primitives** | Zero-Radix, zero-WebGL2 Base UI primitives | **101 atomic `ui/*.json`** + `avatar.json`, `empty-state.json` | `ToneButton` (width-locked Loading + `primary`/`accent`/`glass`), `ToneSwitch`, `ToneSlider`, `ToneCheckbox`, `ToneSegmentedControl`, `ToneTabs`, `ToneDialog`, `ToneCommandDialog`, `ToneSelect`, `ToneCard`, `TonePageTransition`, `ToneTreeView`, `ToneFileDropzone` |
+| **L1 · Atomic Primitives** | Zero-Radix, zero-WebGL2 Base UI primitives | **110 atomic `ui/*.json`** + `avatar.json`, `empty-state.json` | `ToneButton` (width-locked Loading + `primary`/`accent`/`glass`), `ToneSwitch`, `ToneSlider`, `ToneCheckbox`, `ToneSegmentedControl`, `ToneTabs`, `ToneDialog`, `ToneCommandDialog`, `ToneSelect`, `ToneCard`, `TonePageTransition`, `ToneTreeView`, `ToneFileDropzone`, `ToneRichTextEditor`, `ToneWheelPicker` |
 | **L2 · Refined Glass & Shells** | Pure CSS overlay glass, fluid chrome & cross-platform shells | `glass.json`, `fluid.json`, `shells.json`, `mobile.json` | `ToneGlass`, `ToneGlassPill`, `ToneProgressiveBlur`, `ToneScrollHeader`, `ToneSlideToConfirm`, `ToneActionButton`, `ToneAppShell`, `ToneBottomTabBar`, `ToneFloatingDock` |
 | **L3 · Vertical Domain Kits** | Four production vertical kits | `patterns.json`, `ai.json`, `ai-stream.json`, `charts.json`, `data-grid.json`, `editorial.json` | SaaS workbench kits, AI Agent Studio (`ArtifactCanvas`, `ChatThread`, `ToolCallCard`, `DiffViewer`, `StreamMarkdown`), colorblind-safe SVG charts, TanStack virtualized grid, editorial & portal kits |
 | **L4 · Production Blocks** | End-to-end application page templates | `blocks.json` (**10 Blocks**) | `ToneAuthGlassBlock`, `ToneSettingsWorkspaceBlock`, `ToneAiWorkspaceBlock`, `ToneAnalyticsDashboardBlock`, `ToneEditorialPortalBlock`, `ToneAgentStudioBlock`, `ToneIssueWorkspaceBlock`, `ToneBillingTeamBlock`, `ToneOnboardingWizardBlock`, `ToneKnowledgeDocsBlock` |

@@ -96,7 +96,7 @@ export function TonePagination({
     <nav
       aria-label={isZh ? "分页导航" : "Pagination"}
       className={toneCn(
-        "flex flex-wrap items-center justify-between gap-3 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]",
+        "flex flex-wrap items-center justify-between gap-3 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]",
         className
       )}
     >
@@ -125,7 +125,7 @@ export function TonePagination({
       <div className="flex flex-wrap items-center gap-1">
         <span
           aria-label={`${safePage} / ${safeCount}`}
-          className="tone-tabular inline-flex items-center px-1.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]"
+          className="tone-tabular inline-flex items-center px-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]"
         >
           <ToneRollingNumber value={safePage} decimals={0} locale={locale} />
           <span>&nbsp;/ {safeCount}</span>

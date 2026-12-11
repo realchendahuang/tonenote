@@ -37,16 +37,18 @@ const CJK_CSS_GUARDRAILS = `
  * ToneNote CJK + Latin Mixed Typography Guardrails (?cjk=1)
  * ========================================================= */
 :root {
-  --tn-cjk-sans-fallback: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --tn-cjk-sans-fallback: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", "Noto Sans SC", "Microsoft YaHei", sans-serif;
 }
 
 .tn-prose-cjk {
   line-height: 1.72;
   letter-spacing: 0.012em;
-  font-variant-numeric: tabular-nums;
+  text-autospace: normal;
+  text-spacing-trim: trim-start;
   text-wrap: pretty;
   overflow-wrap: break-word;
   word-break: normal;
+  line-break: strict;
   font-synthesis-weight: none;
 }
 
@@ -61,7 +63,14 @@ const CJK_CSS_GUARDRAILS = `
   text-wrap: balance;
 }
 
-.tn-prose-cjk :is(code, kbd, pre, .tabular-nums) {
+.tn-prose-cjk :is(code, kbd, pre) {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-autospace: no-autospace;
+  text-spacing-trim: space-all;
+}
+
+.tn-prose-cjk :is(table, .tabular-nums) {
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
 }
@@ -74,9 +83,9 @@ const CJK_DESIGN_SECTION = `
 
 When rendering Simplified/Traditional Chinese or Japanese alongside Latin UI copy:
 
-1. **Font Stack Fallbacks**: Append \`"PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei"\` immediately after the system's primary Latin sans-serif font stack. Keep UI headings and body copy on calibrated modern sans-serif weights (\`400 / 500 / 600\`) rather than mixing legacy serif typefaces.
+1. **Font Stack Fallbacks**: Pair calibrated modern CJK sans fallbacks (\`"PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", "Noto Sans SC"\`) with the primary Latin sans-serif stack, placing \`unicode-range\`-scoped CJK faces ahead of Latin fonts when the Latin font ships narrow East Asian brackets (\`《》「」【】\`). Keep UI headings and body copy on calibrated modern sans-serif weights (\`400 / 500 / 600\`) rather than mixing legacy serif typefaces.
 2. **Line Height & Vertical Rhythm**: Apply \`1.68–1.75\` body line-height (\`.tn-prose-cjk\`) with \`0.01em–0.015em\` tracking for multi-paragraph CJK reading, and \`1.28–1.35\` for display/section headings so dense CJK glyphs never collide vertically.
-3. **Tabular Numerals & Monospace**: Apply \`font-variant-numeric: tabular-nums\` with \`letter-spacing: 0\` on timestamps, metrics, badges, pricing tables, and keyboard shortcuts.
+3. **Tabular Numerals & Monospace**: Keep proportional numerals inside running prose paragraphs; apply \`font-variant-numeric: tabular-nums\` with \`letter-spacing: 0\` on tables, timestamps, metrics, badges, pricing, and keyboard shortcuts, and reset \`text-autospace: no-autospace; text-spacing-trim: space-all;\` on \`code, pre, kbd\`.
 4. **Spacing & Wrapping Discipline**: Rely on CSS spacing (\`gap\`, \`padding\`, \`text-wrap: pretty\` for prose and \`text-wrap: balance\` for headings) with \`overflow-wrap: break-word; word-break: normal;\` rather than arbitrary manual spaces or hard line breaks.
 `;
 

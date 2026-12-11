@@ -170,12 +170,12 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
     <div
       className={toneCn(
         "text-[length:var(--tone-text-caption)] leading-[var(--tone-leading-relaxed)] text-[var(--tone-ink-secondary)]",
-        variant === "quote" && "italic"
+        variant === "quote" && "tone-callout-quote italic"
       )}
     >
       {children}
       {cite && (
-        <footer className="mt-2 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)] not-italic">
+        <footer className="mt-2 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)] not-italic">
           — {cite}
         </footer>
       )}

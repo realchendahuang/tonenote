@@ -44,9 +44,9 @@ const PROGRESS_RING_METRICS: Record<
   ToneProgressRingSize,
   { px: number; stroke: number; labelClass: string }
 > = {
-  xs: { px: 16, stroke: 1.5, labelClass: "text-[length:var(--tone-text-2xs)]" },
-  sm: { px: 24, stroke: 1.5, labelClass: "text-[length:var(--tone-text-2xs)]" },
-  md: { px: 42, stroke: 2, labelClass: "text-[length:var(--tone-text-xs)]" },
+  xs: { px: 16, stroke: 1.5, labelClass: "text-[length:var(--tone-text-xs)]" },
+  sm: { px: 24, stroke: 1.5, labelClass: "text-[length:var(--tone-text-xs)]" },
+  md: { px: 42, stroke: 2, labelClass: "text-[length:var(--tone-text-sm)]" },
   lg: { px: 64, stroke: 2.5, labelClass: "text-[length:var(--tone-text-caption)]" },
 };
 

@@ -188,9 +188,7 @@ interface ManifestDoc {
 function extractAstExternalDeps(code: string, fileName: string): string[] {
   const sf = ts.createSourceFile(fileName, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const deps = new Set<string>();
-  for (const stmt of sf.statements) {
-    if (!ts.isImportDeclaration(stmt) || !ts.isStringLiteral(stmt.moduleSpecifier)) continue;
-    const spec = stmt.moduleSpecifier.text;
+  const addSpec = (spec: string) => {
     if (
       spec.startsWith(".") ||
       spec.startsWith("/") ||
@@ -201,7 +199,7 @@ function extractAstExternalDeps(code: string, fileName: string): string[] {
       spec === "react-dom" ||
       spec.startsWith("react-dom/")
     ) {
-      continue;
+      return;
     }
     if (spec.startsWith("@")) {
       const parts = spec.split("/");
@@ -209,7 +207,21 @@ function extractAstExternalDeps(code: string, fileName: string): string[] {
     } else {
       deps.add(spec.split("/")[0] ?? spec);
     }
-  }
+  };
+  const visit = (node: ts.Node) => {
+    if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
+      addSpec(node.moduleSpecifier.text);
+    } else if (
+      ts.isCallExpression(node) &&
+      node.expression.kind === ts.SyntaxKind.ImportKeyword &&
+      node.arguments.length === 1 &&
+      ts.isStringLiteral(node.arguments[0]!)
+    ) {
+      addSpec(node.arguments[0]!.text);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
   return [...deps].sort((a, b) => a.localeCompare(b));
 }
 
@@ -271,6 +283,7 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
       "@base-ui/react",
       "@dnd-kit/react",
       "@floating-ui/react",
+      "@internationalized/date",
       "@leeoniya/ufuzzy",
       "@number-flow/react",
       "@react-symbols/icons",
@@ -278,10 +291,15 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
       "@tanstack/react-form",
       "@tanstack/react-table",
       "@tanstack/react-virtual",
+      "@tiptap/extension-placeholder",
+      "@tiptap/react",
+      "@tiptap/starter-kit",
+      "@use-gesture/react",
       "@xyflow/react",
       "clsx",
       "culori",
       "d3-array",
+      "d3-delaunay",
       "d3-scale",
       "d3-shape",
       "date-fns",
@@ -289,9 +307,11 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
       "embla-carousel-react",
       "lucide-react",
       "motion",
+      "react-dropzone",
       "react-resizable-panels",
       "shiki",
       "tailwind-merge",
+      "tinykeys",
     ]);
     expect(allItem.registryDependencies).toEqual(
       expect.arrayContaining([

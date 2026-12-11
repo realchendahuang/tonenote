@@ -1,3 +1,4 @@
+import { useDialogA11y } from "@registry/systems/brands/tone/modules/portal";
 import { Link, useRouter } from "@tanstack/react-router";
 import {
   Accessibility,
@@ -150,8 +151,6 @@ function matchesTopicQuery(topic: SystemTopic, query: string): boolean {
   if (topic.slug.toLowerCase().includes(q)) return true;
   if (topic.titleZh.toLowerCase().includes(q)) return true;
   if (topic.titleEn.toLowerCase().includes(q)) return true;
-  if (topic.summaryZh.toLowerCase().includes(q)) return true;
-  if (topic.summaryEn.toLowerCase().includes(q)) return true;
   if (formatTopicIndex(topic.order).includes(q)) return true;
   return topic.keywords.some((kw) => kw.toLowerCase().includes(q));
 }
@@ -222,7 +221,7 @@ function SidebarTree({
       <div className="relative">
         <Search
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-[var(--site-faint)]"
+          className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-[var(--tone-ink-faint)]"
           strokeWidth={1.5}
           absoluteStrokeWidth
         />
@@ -232,16 +231,16 @@ function SidebarTree({
           onChange={(e) => onFilterChange(e.target.value)}
           placeholder={isZh ? "搜索…" : "Search…"}
           aria-label={isZh ? "搜索设计系统" : "Search design system"}
-          className="tone-focus h-8 w-full rounded-[var(--tone-radius-md)] border border-transparent bg-[var(--site-muted)]/60 pr-7 pl-8 text-[16px] text-[var(--site-fg)] transition-colors placeholder:text-[var(--site-faint)] focus:border-[var(--tone-border)] focus:bg-[var(--tone-bg-surface)] sm:text-[13px]"
+          className="tone-input-focus h-8 w-full rounded-[var(--tone-radius-md)] border border-transparent bg-[var(--tone-bg-stage)]/65 pr-7 pl-8 text-[16px] text-[var(--tone-ink)] transition-[border-color,background-color,box-shadow] duration-[var(--tone-dur-micro)] outline-none placeholder:text-[var(--tone-ink-faint)] focus:border-[var(--tone-control-accent)] focus:bg-[var(--tone-bg-input)] focus:shadow-[var(--tone-shadow-input-focus)] sm:text-[13.5px]"
         />
         {isFiltering ? (
           <button
             type="button"
             onClick={() => onFilterChange("")}
             aria-label={isZh ? "清除过滤" : "Clear filter"}
-            className="absolute top-1/2 right-1.5 inline-flex size-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded text-[var(--site-faint)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]"
+            className="tone-touch-target tone-focus absolute top-1/2 right-1.5 inline-flex size-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
           >
-            <X className="size-3" strokeWidth={1.75} />
+            <X className="size-3" strokeWidth={1.5} absoluteStrokeWidth />
           </button>
         ) : null}
       </div>
@@ -249,7 +248,7 @@ function SidebarTree({
       {/* Scrollable Tree */}
       <nav
         aria-label={isZh ? "设计系统目录" : "Design system navigation"}
-        className="flex min-h-0 flex-1 [scrollbar-width:thin] flex-col gap-3 overflow-y-auto overscroll-contain pr-0.5 text-[length:var(--text-ui)]"
+        className="tone-no-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-1 py-1 text-[length:var(--tone-text-caption)]"
       >
         {/* Overview Link */}
         {!isFiltering ? (
@@ -257,17 +256,17 @@ function SidebarTree({
             to={getLocalizedSystemRoute(locale)}
             onClick={onNavigate}
             className={[
-              "tone-focus flex h-8 items-center gap-2 rounded-[var(--tone-radius-md)] px-2.5 text-[13.5px] transition-colors",
+              "tone-focus flex h-8 items-center gap-2 rounded-[var(--tone-radius-md)] px-2.5 text-[14px] transition-colors duration-[var(--tone-dur-micro)]",
               !activeTopic
-                ? "bg-[var(--site-muted)] font-medium text-[var(--site-fg)]"
-                : "text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)]/60 hover:text-[var(--site-fg)]",
+                ? "bg-[var(--tone-bg-stage)] font-medium text-[var(--tone-ink)]"
+                : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
             ].join(" ")}
           >
             <LayoutGrid
               aria-hidden="true"
               className={[
                 "size-3.5 shrink-0",
-                !activeTopic ? "text-[var(--tone-accent)]" : "text-[var(--site-faint)]",
+                !activeTopic ? "text-[var(--tone-accent)]" : "text-[var(--tone-ink-faint)]",
               ].join(" ")}
               strokeWidth={1.5}
               absoluteStrokeWidth
@@ -275,7 +274,7 @@ function SidebarTree({
             <span className="truncate">{isZh ? "总览" : "Overview"}</span>
           </Link>
         ) : (
-          <div className="flex items-center justify-between px-2.5 font-mono text-[11px] text-[var(--site-faint)]">
+          <div className="flex items-center justify-between px-2.5 font-mono text-[13px] text-[var(--tone-ink-faint)]">
             <span>{isZh ? "匹配结果" : "Matches"}</span>
             <span className="tone-tabular">
               {totalMatches} / {SYSTEM_TOPICS.length}
@@ -296,16 +295,16 @@ function SidebarTree({
                     aria-expanded={expanded}
                     onClick={() => onToggleGroup(group.id)}
                     className={[
-                      "tone-focus flex h-8 w-full cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2 text-left text-[13px] transition-colors",
+                      "tone-focus flex h-8 w-full cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2 text-left text-[13.5px] transition-colors duration-[var(--tone-dur-micro)]",
                       hasActive
-                        ? "font-medium text-[var(--site-fg)]"
-                        : "text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)]/60 hover:text-[var(--site-fg)]",
+                        ? "font-medium text-[var(--tone-ink)]"
+                        : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
                     ].join(" ")}
                   >
                     <ChevronRight
                       aria-hidden="true"
                       className={[
-                        "size-3.5 shrink-0 text-[var(--site-faint)] transition-transform duration-150",
+                        "size-3.5 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)]",
                         expanded ? "rotate-90" : "",
                       ].join(" ")}
                       strokeWidth={1.5}
@@ -317,7 +316,7 @@ function SidebarTree({
                   </button>
 
                   {expanded ? (
-                    <div className="mt-0.5 ml-3.5 flex flex-col gap-0.5 border-l border-[var(--site-border)] pl-2">
+                    <div className="mt-0.5 ml-3.5 flex flex-col gap-0.5 border-l border-[var(--tone-border)] pl-2">
                       {items.map((topic) => {
                         const active = activeTopic?.slug === topic.slug;
                         return (
@@ -328,17 +327,19 @@ function SidebarTree({
                             onClick={onNavigate}
                             aria-current={active ? "page" : undefined}
                             className={[
-                              "tone-focus flex h-8 items-center gap-2 rounded-[var(--tone-radius-md)] px-2 text-[13px] transition-colors",
+                              "tone-focus flex h-8 items-center gap-2 rounded-[var(--tone-radius-md)] px-2 text-[13.5px] transition-colors duration-[var(--tone-dur-micro)]",
                               active
-                                ? "bg-[var(--site-muted)] font-medium text-[var(--site-fg)]"
-                                : "text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)]/60 hover:text-[var(--site-fg)]",
+                                ? "bg-[var(--tone-bg-stage)] font-medium text-[var(--tone-ink)]"
+                                : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
                             ].join(" ")}
                           >
                             <SystemTopicIcon
                               name={topic.iconName}
                               className={[
                                 "size-3.5 shrink-0",
-                                active ? "text-[var(--tone-accent)]" : "text-[var(--site-faint)]",
+                                active
+                                  ? "text-[var(--tone-accent)]"
+                                  : "text-[var(--tone-ink-faint)]",
                               ].join(" ")}
                             />
                             <span className="min-w-0 flex-1 truncate">
@@ -355,13 +356,13 @@ function SidebarTree({
           </div>
         ) : (
           <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] px-3 py-5 text-center">
-            <p className="text-[13px] text-[var(--site-muted-fg)]">
+            <p className="text-[13.5px] text-[var(--tone-ink-muted)]">
               {isZh ? "没有找到相关内容" : "Nothing matched"}
             </p>
             <button
               type="button"
               onClick={() => onFilterChange("")}
-              className="mt-2 cursor-pointer text-[12px] font-medium text-[var(--tone-accent)] hover:underline"
+              className="tone-focus mt-2 cursor-pointer rounded-[var(--tone-radius-sm)] text-[13px] font-medium text-[var(--tone-accent-ink)] hover:underline"
             >
               {isZh ? "清除搜索" : "Clear search"}
             </button>
@@ -390,12 +391,20 @@ export function SystemShell({
   );
   const [tocItems, setTocItems] = React.useState<TocItem[]>([]);
   const activeMobilePillRef = React.useRef<HTMLAnchorElement | null>(null);
-  const mobileTriggerRef = React.useRef<HTMLButtonElement | null>(null);
   const mobileDrawerRef = React.useRef<HTMLDivElement | null>(null);
-  const mobileCloseRef = React.useRef<HTMLButtonElement | null>(null);
-  const previouslyFocusedRef = React.useRef<HTMLElement | null>(null);
-  const wasMobileOpenRef = React.useRef(false);
   const contentRef = React.useRef<HTMLDivElement | null>(null);
+  const closeMobileDrawer = React.useCallback(() => setMobileOpen(false), []);
+
+  const { zIndex: mobileDrawerZIndex } = useDialogA11y(
+    mobileOpen,
+    mobileDrawerRef,
+    closeMobileDrawer,
+    {
+      lockScroll: true,
+      restoreFocus: true,
+      closeOnEscape: true,
+    }
+  );
 
   // Auto-expand the active topic's group when switching topics.
   React.useEffect(() => {
@@ -414,76 +423,6 @@ export function SystemShell({
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, []);
-
-  // Lock body scroll, trap focus, handle Esc, and restore focus on mobile drawer close.
-  React.useEffect(() => {
-    if (!mobileOpen) {
-      if (wasMobileOpenRef.current) {
-        wasMobileOpenRef.current = false;
-        const target =
-          previouslyFocusedRef.current && previouslyFocusedRef.current.isConnected
-            ? previouslyFocusedRef.current
-            : mobileTriggerRef.current;
-        previouslyFocusedRef.current = null;
-        target?.focus();
-      }
-      return;
-    }
-
-    wasMobileOpenRef.current = true;
-    previouslyFocusedRef.current =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
-
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const rafId = window.requestAnimationFrame(() => {
-      mobileCloseRef.current?.focus();
-    });
-
-    const getFocusableElements = (): HTMLElement[] => {
-      const drawer = mobileDrawerRef.current;
-      if (!drawer) return [];
-      const selector =
-        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-      return Array.from(drawer.querySelectorAll<HTMLElement>(selector)).filter(
-        (el) => el.getClientRects().length > 0
-      );
-    };
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        setMobileOpen(false);
-        return;
-      }
-      if (e.key === "Tab") {
-        const focusables = getFocusableElements();
-        if (focusables.length === 0) {
-          e.preventDefault();
-          return;
-        }
-        const first = focusables[0]!;
-        const last = focusables[focusables.length - 1]!;
-        const current = document.activeElement;
-        if (e.shiftKey) {
-          if (current === first || !mobileDrawerRef.current?.contains(current)) {
-            e.preventDefault();
-            last.focus();
-          }
-        } else if (current === last || !mobileDrawerRef.current?.contains(current)) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.cancelAnimationFrame(rafId);
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [mobileOpen]);
 
   // Collect section anchors for desktop DocsToc whenever the active topic or locale changes.
   React.useEffect(() => {
@@ -528,13 +467,17 @@ export function SystemShell({
     return () => observer.disconnect();
   }, [activeTopic, locale]);
 
-  // Keep active mobile tab pill visible in horizontal scroll bar.
+  // Keep active mobile tab pill visible in horizontal scroll bar (honors reduced/instant motion).
   React.useEffect(() => {
     if (!activeTopic) return;
+    const reduced =
+      typeof window !== "undefined" &&
+      (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
+        document.documentElement.getAttribute("data-tone-motion") === "instant");
     activeMobilePillRef.current?.scrollIntoView({
       block: "nearest",
       inline: "center",
-      behavior: "smooth",
+      behavior: reduced ? "auto" : "smooth",
     });
   }, [activeTopic]);
 
@@ -585,24 +528,23 @@ export function SystemShell({
   return (
     <div className="flex min-h-[calc(100dvh-4rem)] flex-col">
       {/* Mobile Sub-Navigation: Drawer Trigger + Horizontal Group / Sibling Tab Bar */}
-      <div className="sticky top-16 z-30 border-b border-[var(--site-rail)] bg-[var(--site-bg)]/92 backdrop-blur-md lg:hidden">
+      <div className="tone-glass-bar tone-no-print sticky top-[calc(4rem+var(--tone-safe-top))] z-[var(--tone-z-sticky)] border-b border-[var(--tone-rail)] lg:hidden">
         <div className={`${column} flex h-12 items-center gap-2 px-3 sm:px-4`}>
           <button
-            ref={mobileTriggerRef}
             type="button"
             onClick={() => setMobileOpen(true)}
             aria-expanded={mobileOpen}
             aria-controls="system-mobile-drawer"
             aria-label={isZh ? "打开系统目录" : "Open system directory"}
-            className="tone-focus tone-touch-target inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[12.5px] font-medium text-[var(--site-fg)]"
+            className="tone-focus tone-pressable tone-touch-target inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[13.5px] font-medium text-[var(--tone-ink)]"
           >
             <PanelLeft className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
             <span>{isZh ? "目录" : "Specs"}</span>
           </button>
 
-          <span aria-hidden="true" className="h-4 w-px shrink-0 bg-[var(--site-border)]" />
+          <span aria-hidden="true" className="h-4 w-px shrink-0 bg-[var(--tone-border)]" />
 
-          <div className="no-scrollbar flex h-11 min-w-0 flex-1 items-center gap-1.5 overflow-x-auto">
+          <div className="tone-no-scrollbar flex h-11 min-w-0 flex-1 items-center gap-1.5 overflow-x-auto px-1">
             {activeTopic ? (
               activeGroupSiblings.map((sibling) => {
                 const isCurrent = sibling.slug === activeTopic.slug;
@@ -614,17 +556,17 @@ export function SystemShell({
                     params={{ topic: sibling.slug }}
                     aria-current={isCurrent ? "page" : undefined}
                     className={[
-                      "tone-touch-target inline-flex h-7 shrink-0 items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 text-[12.5px] whitespace-nowrap transition-colors",
+                      "tone-focus tone-touch-target inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 text-[13px] whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
                       isCurrent
-                        ? "border-[var(--tone-border-strong)] bg-[var(--site-muted)] font-medium text-[var(--site-fg)]"
-                        : "border-transparent text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]",
+                        ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-stage)] font-medium text-[var(--tone-ink)]"
+                        : "border-transparent text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
                     ].join(" ")}
                   >
                     <SystemTopicIcon
                       name={sibling.iconName}
                       className={[
                         "size-3 shrink-0",
-                        isCurrent ? "text-[var(--tone-accent)]" : "text-[var(--site-faint)]",
+                        isCurrent ? "text-[var(--tone-accent)]" : "text-[var(--tone-ink-faint)]",
                       ].join(" ")}
                     />
                     <span>{isZh ? sibling.titleZh : sibling.titleEn}</span>
@@ -635,7 +577,7 @@ export function SystemShell({
               <>
                 <Link
                   to={getLocalizedSystemRoute(locale)}
-                  className="tone-touch-target inline-flex h-7 shrink-0 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--site-muted)] px-2.5 text-[12.5px] font-medium whitespace-nowrap text-[var(--site-fg)]"
+                  className="tone-focus tone-touch-target inline-flex h-8 shrink-0 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-stage)] px-2.5 text-[13px] font-medium whitespace-nowrap text-[var(--tone-ink)]"
                 >
                   {isZh ? "总览" : "Overview"}
                 </Link>
@@ -643,7 +585,7 @@ export function SystemShell({
                   <a
                     key={group.id}
                     href={`#group-${group.id}`}
-                    className="tone-touch-target inline-flex h-7 shrink-0 items-center rounded-[var(--tone-radius-md)] px-2.5 text-[12.5px] whitespace-nowrap text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
+                    className="tone-focus tone-touch-target inline-flex h-8 shrink-0 items-center rounded-[var(--tone-radius-md)] px-2.5 text-[13px] whitespace-nowrap text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
                   >
                     {isZh ? group.shortZh : group.shortEn}
                   </a>
@@ -661,29 +603,29 @@ export function SystemShell({
           role="dialog"
           aria-modal="true"
           aria-label={isZh ? "设计系统目录" : "Design system directory"}
-          className="fixed inset-0 z-50 flex lg:hidden"
+          style={{ zIndex: mobileDrawerZIndex }}
+          className="tone-no-print fixed inset-0 flex lg:hidden"
         >
           <div
             aria-hidden="true"
-            onClick={() => setMobileOpen(false)}
-            className="fixed inset-0 bg-[var(--tone-scrim)] backdrop-blur-[2px]"
+            onClick={closeMobileDrawer}
+            className="tone-modal-scrim fixed inset-0 bg-[var(--tone-scrim)]"
           />
           <div
             ref={mobileDrawerRef}
-            className="relative z-10 flex h-full w-[min(310px,86vw)] flex-col border-r border-[var(--site-border)] bg-[var(--site-bg)] p-4 shadow-[var(--tone-shadow-popover)]"
+            className="relative z-10 flex h-full w-[min(310px,86vw)] flex-col border-r border-[var(--tone-border)] bg-[var(--tone-bg)] px-4 pt-[max(1rem,var(--tone-safe-top))] pb-[max(1rem,var(--tone-safe-bottom))] pl-[max(1rem,var(--tone-safe-left))] shadow-[var(--tone-shadow-popover)]"
           >
-            <div className="mb-3 flex items-center justify-between gap-2 border-b border-[var(--site-border)] pb-3">
-              <span className="text-[13.5px] font-semibold text-[var(--site-fg)]">
+            <div className="mb-3 flex items-center justify-between gap-2 border-b border-[var(--tone-border)] pb-3">
+              <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
                 {isZh ? "设计系统" : "Design System"}
               </span>
               <button
-                ref={mobileCloseRef}
                 type="button"
-                onClick={() => setMobileOpen(false)}
+                onClick={closeMobileDrawer}
                 aria-label={isZh ? "关闭目录" : "Close directory"}
-                className="tone-focus tone-touch-target inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]"
+                className="tone-focus tone-pressable tone-touch-target inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
-                <X className="size-4" strokeWidth={1.75} />
+                <X className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
               </button>
             </div>
             <SidebarTree
@@ -692,7 +634,7 @@ export function SystemShell({
               onFilterChange={setFilterQuery}
               openGroups={openGroups}
               onToggleGroup={toggleGroup}
-              onNavigate={() => setMobileOpen(false)}
+              onNavigate={closeMobileDrawer}
             />
           </div>
         </div>
@@ -701,7 +643,7 @@ export function SystemShell({
       {/* Main 2-Column Architectural Shell */}
       <div className={`${column} flex flex-1`}>
         {/* Desktop 260px Sticky Sidebar */}
-        <aside className="tone-vt-persist-sidebar sticky top-16 hidden h-[calc(100dvh-4rem)] w-[260px] shrink-0 flex-col border-r border-[var(--site-rail)] px-4 py-6 lg:flex">
+        <aside className="tone-vt-persist-sidebar tone-no-print sticky top-[calc(4rem+var(--tone-safe-top))] hidden h-[calc(100dvh-4rem-var(--tone-safe-top))] w-[260px] shrink-0 flex-col border-r border-[var(--tone-rail)] px-4 py-6 lg:flex">
           <SidebarTree
             activeTopic={activeTopic}
             filterQuery={filterQuery}
@@ -723,7 +665,7 @@ export function SystemShell({
             {activeTopic ? (
               <nav
                 aria-label={isZh ? "上下翻页" : "Pagination"}
-                className="mt-14 flex items-center justify-between gap-4 border-t border-[var(--tone-border-subtle)] pt-6"
+                className="tone-no-print mt-14 flex items-center justify-between gap-4 border-t border-[var(--tone-border-subtle)] pt-6"
               >
                 {/* Previous */}
                 {prev ? (
@@ -734,15 +676,15 @@ export function SystemShell({
                   >
                     <ArrowLeft
                       aria-hidden="true"
-                      className="size-4 shrink-0 text-[var(--site-faint)] transition-transform duration-150 group-hover:-translate-x-0.5 group-hover:text-[var(--site-fg)]"
+                      className="size-4 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] group-hover:-translate-x-0.5 group-hover:text-[var(--tone-ink)]"
                       strokeWidth={1.5}
                       absoluteStrokeWidth
                     />
                     <span className="min-w-0">
-                      <span className="block text-[11.5px] text-[var(--site-faint)]">
+                      <span className="block text-[13px] text-[var(--tone-ink-faint)]">
                         {isZh ? "上一篇" : "Previous"}
                       </span>
-                      <span className="block truncate text-[14px] font-medium text-[var(--site-muted-fg)] transition-colors group-hover:text-[var(--site-fg)]">
+                      <span className="block truncate text-[14.5px] font-medium text-[var(--tone-ink-muted)] transition-colors group-hover:text-[var(--tone-ink)]">
                         {isZh ? prev.titleZh : prev.titleEn}
                       </span>
                     </span>
@@ -754,15 +696,15 @@ export function SystemShell({
                   >
                     <ArrowLeft
                       aria-hidden="true"
-                      className="size-4 shrink-0 text-[var(--site-faint)] transition-transform duration-150 group-hover:-translate-x-0.5 group-hover:text-[var(--site-fg)]"
+                      className="size-4 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] group-hover:-translate-x-0.5 group-hover:text-[var(--tone-ink)]"
                       strokeWidth={1.5}
                       absoluteStrokeWidth
                     />
                     <span className="min-w-0">
-                      <span className="block text-[11.5px] text-[var(--site-faint)]">
+                      <span className="block text-[13px] text-[var(--tone-ink-faint)]">
                         {isZh ? "返回" : "Back"}
                       </span>
-                      <span className="block truncate text-[14px] font-medium text-[var(--site-muted-fg)] transition-colors group-hover:text-[var(--site-fg)]">
+                      <span className="block truncate text-[14.5px] font-medium text-[var(--tone-ink-muted)] transition-colors group-hover:text-[var(--tone-ink)]">
                         {isZh ? "设计系统总览" : "Overview"}
                       </span>
                     </span>
@@ -777,16 +719,16 @@ export function SystemShell({
                     className="tone-focus group flex min-w-0 items-center justify-end gap-2.5 rounded-[var(--tone-radius-md)] py-1.5 pl-3 text-right transition-colors"
                   >
                     <span className="min-w-0">
-                      <span className="block text-[11.5px] text-[var(--site-faint)]">
+                      <span className="block text-[13px] text-[var(--tone-ink-faint)]">
                         {isZh ? "下一篇" : "Next"}
                       </span>
-                      <span className="block truncate text-[14px] font-medium text-[var(--site-muted-fg)] transition-colors group-hover:text-[var(--site-fg)]">
+                      <span className="block truncate text-[14.5px] font-medium text-[var(--tone-ink-muted)] transition-colors group-hover:text-[var(--tone-ink)]">
                         {isZh ? next.titleZh : next.titleEn}
                       </span>
                     </span>
                     <ArrowRight
                       aria-hidden="true"
-                      className="size-4 shrink-0 text-[var(--site-faint)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--site-fg)]"
+                      className="size-4 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:text-[var(--tone-ink)]"
                       strokeWidth={1.5}
                       absoluteStrokeWidth
                     />
@@ -797,16 +739,16 @@ export function SystemShell({
                     className="tone-focus group flex min-w-0 items-center justify-end gap-2.5 rounded-[var(--tone-radius-md)] py-1.5 pl-3 text-right transition-colors"
                   >
                     <span className="min-w-0">
-                      <span className="block text-[11.5px] text-[var(--site-faint)]">
+                      <span className="block text-[13px] text-[var(--tone-ink-faint)]">
                         {isZh ? "完成" : "Done"}
                       </span>
-                      <span className="block truncate text-[14px] font-medium text-[var(--site-muted-fg)] transition-colors group-hover:text-[var(--site-fg)]">
+                      <span className="block truncate text-[14.5px] font-medium text-[var(--tone-ink-muted)] transition-colors group-hover:text-[var(--tone-ink)]">
                         {isZh ? "返回总览" : "Overview"}
                       </span>
                     </span>
                     <ArrowRight
                       aria-hidden="true"
-                      className="size-4 shrink-0 text-[var(--site-faint)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--site-fg)]"
+                      className="size-4 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:text-[var(--tone-ink)]"
                       strokeWidth={1.5}
                       absoluteStrokeWidth
                     />

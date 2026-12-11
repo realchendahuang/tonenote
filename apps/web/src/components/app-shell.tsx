@@ -1,7 +1,7 @@
 import { useDialogA11y } from "@registry/systems/brands/tone/modules/portal";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { TONE_BRAND_HOUSE } from "@tonenote/core";
-import { Menu, Moon, Palette, Search, Sparkles, Sun, X } from "lucide-react";
+import { TONE_ALL_ACCENT_PRESETS, TONE_BRAND_HOUSE } from "@tonenote/core";
+import { Menu, Moon, Search, Sparkles, Sun, X } from "lucide-react";
 import * as React from "react";
 import { FrameRivets, column } from "@/components/site/frame";
 import { LIQUID_GLASS_SHOWCASE } from "@/components/site/liquid-glass-catalog";
@@ -56,20 +56,6 @@ function dispatchOpenThemeStudio() {
   }
 }
 
-/**
- * Fires an initial open CustomEvent once after a lazy-mounted overlay registers its listeners.
- * StrictMode-safe via `dispatchedRef` so toggle listeners (e.g. Theme Studio) fire exactly once.
- */
-function DispatchOnceOnMount({ eventName }: { eventName: string }) {
-  const dispatchedRef = React.useRef(false);
-  React.useEffect(() => {
-    if (dispatchedRef.current || typeof window === "undefined") return;
-    dispatchedRef.current = true;
-    window.dispatchEvent(new CustomEvent(eventName));
-  }, [eventName]);
-  return null;
-}
-
 function GitHubMark({ className = "size-4" }: { className?: string }) {
   return (
     <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" className={className}>
@@ -85,10 +71,10 @@ function GitHubMark({ className = "size-4" }: { className?: string }) {
 type HighlightBox = { x: number; w: number; instant: boolean };
 
 function dockTriggerCls(active: boolean): string {
-  return `relative z-10 inline-flex h-8 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-3.5 text-[length:var(--text-ui)] whitespace-nowrap transition-colors duration-150 select-none ${
+  return `tone-focus relative z-10 inline-flex h-8 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-3.5 text-[length:var(--tone-text-caption)] whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] select-none ${
     active
-      ? "font-medium text-[var(--site-fg)]"
-      : "text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
+      ? "font-medium text-[var(--tone-ink)]"
+      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
   }`;
 }
 
@@ -143,16 +129,16 @@ function HeaderDock({ section }: { section: SectionId }) {
       <nav aria-label={isZh ? "主导航" : "Primary navigation"}>
         <ul
           ref={listRef}
-          className="relative flex items-center rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--site-surface)]/80 p-1 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+          className="relative flex items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]/85 p-1 shadow-[var(--tone-shadow-xs)]"
         >
           {/* Sliding active / hover highlight */}
           <li
             aria-hidden="true"
             role="presentation"
-            className={`pointer-events-none absolute inset-y-1 left-0 rounded-[var(--tone-radius-sm)] bg-[var(--site-muted)] shadow-[inset_0_0_0_1px_var(--site-border)] motion-reduce:transition-opacity ${
+            className={`pointer-events-none absolute inset-y-1 left-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-stage)] shadow-[inset_0_0_0_1px_var(--tone-border)] motion-reduce:transition-opacity ${
               indicator?.instant
-                ? "transition-opacity duration-150"
-                : "transition-[translate,width,opacity] duration-[220ms,220ms,150ms] ease-[var(--ease-drawer)]"
+                ? "transition-opacity duration-[var(--tone-dur-micro)]"
+                : "transition-[translate,width,opacity] duration-[var(--tone-dur-surface),var(--tone-dur-surface),var(--tone-dur-control)] ease-[var(--tone-ease-drawer)]"
             }`}
             style={{
               translate: `${indicator?.x ?? 0}px 0`,
@@ -224,7 +210,7 @@ function HeaderLangSwitch() {
       <div
         role="group"
         aria-label={isZh ? "语言切换" : "Language"}
-        className="hidden h-8 items-center rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--site-surface)] p-0.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:inline-flex"
+        className="hidden h-8 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-0.5 shadow-[var(--tone-shadow-xs)] sm:inline-flex"
       >
         {(
           [
@@ -243,10 +229,10 @@ function HeaderLangSwitch() {
               onClick={() => {
                 if (!active) setLocale(item.id);
               }}
-              className={`tone-focus inline-flex h-[26px] press cursor-pointer items-center rounded-[calc(var(--tone-radius-md)-3px)] px-2 text-[12px] leading-none whitespace-nowrap transition-colors duration-150 ${
+              className={`tone-focus tone-pressable inline-flex h-[26px] cursor-pointer items-center rounded-[calc(var(--tone-radius-md)-2px)] px-2.5 text-[length:var(--tone-text-sm)] leading-none whitespace-nowrap ${
                 active
-                  ? "bg-[var(--site-muted)] font-medium text-[var(--site-fg)]"
-                  : "text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
+                  ? "bg-[var(--tone-bg-stage)] font-medium text-[var(--tone-ink)]"
+                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
               }`}
             >
               {item.label}
@@ -260,7 +246,7 @@ function HeaderLangSwitch() {
         type="button"
         onClick={() => setLocale(isZh ? "en" : "zh")}
         aria-label={isZh ? "Switch to English" : "切换到简体中文"}
-        className="tone-touch-target tone-focus inline-flex h-8 press cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--site-surface)] px-2 text-[12px] font-medium text-[var(--site-fg)] hover:bg-[var(--site-muted)] sm:hidden"
+        className="tone-touch-target tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)] sm:hidden"
       >
         <span lang={isZh ? "en" : "zh-CN"}>{isZh ? "EN" : "中"}</span>
       </button>
@@ -280,7 +266,7 @@ function MobileMenu() {
   const panelRef = React.useRef<HTMLDivElement | null>(null);
   const closeMenu = React.useCallback(() => setOpen(false), []);
 
-  useDialogA11y(open, panelRef, closeMenu, {
+  const { zIndex: mobileMenuZIndex } = useDialogA11y(open, panelRef, closeMenu, {
     lockScroll: true,
     restoreFocus: true,
     closeOnEscape: true,
@@ -294,9 +280,9 @@ function MobileMenu() {
   }, []);
 
   const rowCls =
-    "flex h-11 items-center justify-between gap-3 rounded-lg px-3 text-[length:var(--text-body)] text-[var(--site-fg)] transition-colors duration-150 hover:bg-[var(--site-muted)]";
+    "tone-focus flex h-11 items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-base)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]";
   const groupCls =
-    "px-3 pb-2 text-[length:var(--text-caption)] font-medium text-[var(--site-muted-fg)]";
+    "px-3 pb-2 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]";
 
   return (
     <>
@@ -306,9 +292,9 @@ function MobileMenu() {
         aria-expanded={open}
         aria-controls="mobile-nav-drawer"
         aria-label={isZh ? "打开菜单" : "Open menu"}
-        className="tone-touch-target inline-flex size-9 press cursor-pointer items-center justify-center rounded-lg text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)] md:hidden"
+        className="tone-touch-target tone-focus tone-pressable inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] md:hidden"
       >
-        <Menu className="size-4" strokeWidth={1.75} />
+        <Menu className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
       </button>
 
       {open && (
@@ -319,15 +305,16 @@ function MobileMenu() {
           role="dialog"
           aria-modal="true"
           aria-label={isZh ? "导航菜单" : "Navigation menu"}
-          className="tone-pt-safe tone-px-safe fixed inset-0 z-50 flex flex-col bg-[var(--site-bg)] focus:outline-none md:hidden"
+          style={{ zIndex: mobileMenuZIndex }}
+          className="tone-no-print tone-pt-safe tone-px-safe fixed inset-0 flex flex-col bg-[var(--tone-bg)] md:hidden"
         >
-          <div className="border-b border-[var(--site-rail)]">
+          <div className="border-b border-[var(--tone-rail)]">
             <div className={`${column} flex h-16 items-center gap-6 px-4 sm:px-6`}>
               <FrameRivets at={["bl", "br"]} />
               <Link
                 to={getLocalizedHomeRoute(locale)}
                 onClick={() => setOpen(false)}
-                className="flex items-center"
+                className="tone-focus flex items-center rounded-[var(--tone-radius-sm)]"
               >
                 <ToneNoteWordmark />
               </Link>
@@ -337,7 +324,7 @@ function MobileMenu() {
                   target="_blank"
                   rel="noreferrer"
                   aria-label="GitHub"
-                  className="tone-touch-target inline-flex size-9 press items-center justify-center rounded-lg text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]"
+                  className="tone-touch-target tone-focus tone-pressable inline-flex size-9 items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                 >
                   <GitHubMark />
                 </a>
@@ -346,28 +333,28 @@ function MobileMenu() {
                   type="button"
                   onClick={() => toggleMode(themeBtnRef.current)}
                   aria-label={isZh ? "切换主题" : "Toggle theme"}
-                  className="tone-touch-target inline-flex size-9 press cursor-pointer items-center justify-center rounded-lg text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]"
+                  className="tone-touch-target tone-focus tone-pressable inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                 >
                   {mode === "dark" ? (
-                    <Sun className="size-4" strokeWidth={1.75} />
+                    <Sun className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
                   ) : (
-                    <Moon className="size-4" strokeWidth={1.75} />
+                    <Moon className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
                   )}
                 </button>
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label={isZh ? "关闭菜单" : "Close menu"}
-                  className="tone-touch-target inline-flex size-9 press cursor-pointer items-center justify-center rounded-lg text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]"
+                  className="tone-touch-target tone-focus tone-pressable inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                 >
-                  <X className="size-4" strokeWidth={1.75} />
+                  <X className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
                 </button>
               </div>
             </div>
           </div>
 
           <div
-            className={`${column} min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-6 pb-[max(2.5rem,var(--tone-safe-bottom))]`}
+            className={`${column} tone-no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-6 pb-[max(2.5rem,var(--tone-safe-bottom))]`}
           >
             <nav
               aria-label={isZh ? "移动导航" : "Mobile navigation"}
@@ -375,13 +362,13 @@ function MobileMenu() {
             >
               {/* Language Switcher for Mobile */}
               <div className="flex items-center justify-between gap-3 px-3">
-                <span className="text-[length:var(--text-caption)] font-medium text-[var(--site-muted-fg)]">
+                <span className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
                   {isZh ? "语言" : "Language"}
                 </span>
                 <div
                   role="group"
                   aria-label={isZh ? "语言切换" : "Language"}
-                  className="inline-flex items-center rounded-[var(--tone-radius-md)] border border-[var(--site-border)] p-0.5"
+                  className="inline-flex items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] p-0.5"
                 >
                   {(
                     [
@@ -399,10 +386,10 @@ function MobileMenu() {
                           setLocale(item.id);
                           setOpen(false);
                         }}
-                        className={`inline-flex h-8 press cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-3 text-[length:var(--text-caption)] ${
+                        className={`tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--tone-radius-md)-2px)] px-3 text-[length:var(--tone-text-sm)] ${
                           active
-                            ? "bg-[var(--site-muted)] font-medium text-[var(--site-fg)]"
-                            : "text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
+                            ? "bg-[var(--tone-bg-stage)] font-medium text-[var(--tone-ink)]"
+                            : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
                         }`}
                       >
                         {item.label}
@@ -482,7 +469,7 @@ function FooterLangSwitch() {
   return (
     <nav
       aria-label={locale === "zh" ? "语言切换" : "Language"}
-      className="flex items-center rounded-[var(--tone-radius-md)] border border-[var(--site-border)] p-0.5"
+      className="flex items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] p-0.5"
     >
       {(
         [
@@ -497,10 +484,10 @@ function FooterLangSwitch() {
             type="button"
             aria-current={active ? "true" : undefined}
             onClick={() => setLocale(item.id)}
-            className={`flex h-6 press cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-2.5 text-[length:var(--text-caption)] ${
+            className={`tone-touch-target tone-focus tone-pressable flex h-7 cursor-pointer items-center rounded-[calc(var(--tone-radius-md)-2px)] px-2.5 text-[length:var(--tone-text-sm)] ${
               active
-                ? "bg-[var(--site-muted)] font-medium text-[var(--site-fg)]"
-                : "text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
+                ? "bg-[var(--tone-bg-stage)] font-medium text-[var(--tone-ink)]"
+                : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
             }`}
           >
             {item.label}
@@ -526,6 +513,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const [scrolled, setScrolled] = React.useState(false);
   const [commandMounted, setCommandMounted] = React.useState(false);
+  const [commandInitialSource, setCommandInitialSource] = React.useState<"keyboard" | "pointer">(
+    "pointer"
+  );
   const [themeStudioMounted, setThemeStudioMounted] = React.useState(false);
 
   React.useEffect(() => {
@@ -541,10 +531,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k" && !e.isComposing) {
         e.preventDefault();
+        setCommandInitialSource("keyboard");
         setCommandMounted(true);
       }
     };
-    const onOpenEvent = () => setCommandMounted(true);
+    const onOpenEvent = () => {
+      setCommandInitialSource("pointer");
+      setCommandMounted(true);
+    };
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener(OPEN_COMMAND_EVENT, onOpenEvent);
     return () => {
@@ -557,7 +551,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     if (themeStudioMounted) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "t") {
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "t" && !e.isComposing) {
         e.preventDefault();
         setThemeStudioMounted(true);
       }
@@ -588,21 +582,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [themeStudioMounted]);
 
   const solidHeader = scrolled || !home;
-  const footHead = "pb-3 text-[length:var(--text-caption)] font-medium text-[var(--site-fg)]";
+  const footHead = "pb-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]";
   const footLink =
-    "text-[length:var(--text-ui)] text-[var(--site-muted-fg)] transition-colors duration-150 hover:text-[var(--site-fg)]";
+    "tone-focus rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]";
 
   return (
-    <div className="flex min-h-dvh flex-col overflow-x-clip bg-[var(--site-bg)] font-sans text-[var(--site-fg)] antialiased">
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-[var(--tone-bg)] font-sans text-[var(--tone-ink)] antialiased">
       {/* Sticky Architectural Header */}
-      <header className="tone-vt-persist-header tone-pt-safe tone-px-safe sticky top-0 z-40 w-full border-b border-[var(--site-rail)]">
-        {/* Independent -z-10 blur layer so fixed/portal overlays aren't trapped */}
+      <header className="tone-vt-persist-header tone-no-print tone-pt-safe tone-px-safe sticky top-0 z-[var(--tone-z-header)] w-full border-b border-[var(--tone-rail)]">
+        {/* Independent -z-10 Tone Glass Bar backdrop (auto-degrades under reduced-transparency / high-contrast / forced-colors) */}
         <div
           aria-hidden="true"
-          className={`absolute inset-0 -z-10 transition-[background-color] duration-200 ${
-            solidHeader
-              ? "bg-[var(--site-bg)]/80 backdrop-blur-xl backdrop-saturate-150"
-              : "bg-transparent"
+          className={`site-header-backdrop absolute inset-0 -z-10 border-0 shadow-none transition-opacity duration-[var(--tone-dur-surface)] ease-[var(--tone-ease-out)] ${
+            solidHeader ? "tone-glass-bar opacity-100" : "opacity-0"
           }`}
         />
         <div className={`${column} flex h-16 items-center gap-4 px-4 sm:px-6`}>
@@ -613,7 +605,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               to={getLocalizedHomeRoute(locale)}
               aria-label={TONE_BRAND_HOUSE.systemName}
-              className="flex items-center gap-2.5 text-[var(--site-fg)] transition-opacity hover:opacity-80"
+              className="tone-focus flex items-center gap-2.5 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink)] transition-opacity duration-[var(--tone-dur-micro)] hover:opacity-80"
             >
               <ToneNoteMark size={24} />
               <ToneNoteWordmark />
@@ -632,9 +624,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onClick={handleOpenCommand}
               aria-label={isZh ? "快捷搜索 (⌘K)" : "Search (⌘K)"}
               title={isZh ? "搜索 (⌘K)" : "Search (⌘K)"}
-              className="tone-focus inline-flex size-8 press cursor-pointer items-center justify-center rounded-lg text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]"
+              className="tone-touch-target tone-focus tone-pressable inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
-              <Search className="size-4" strokeWidth={1.75} />
+              <Search className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
             </button>
 
             <button
@@ -643,16 +635,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onClick={handleOpenThemeStudio}
               aria-label={isZh ? "全局调色台 (⌘⇧T)" : "Global Theme Studio (⌘⇧T)"}
               title={
-                isZh ? "全局调色台 · 70 套开源色 (⌘⇧T)" : "Global Theme Studio · 70 Palettes (⌘⇧T)"
+                isZh
+                  ? `调色台 · ${TONE_ALL_ACCENT_PRESETS.length} 套开源色 (⌘⇧T)`
+                  : `Theme Studio · ${TONE_ALL_ACCENT_PRESETS.length} Palettes (⌘⇧T)`
               }
-              className="tone-focus inline-flex h-8 press cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--site-surface)] px-2 text-[12.5px] font-medium text-[var(--site-fg)] shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--site-muted)] xl:px-2.5"
+              className="group tone-touch-target tone-focus tone-pressable inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[open=true]:bg-[var(--tone-bg-stage)]"
             >
               <span
-                className="size-2.5 rounded-full ring-1 ring-black/15 dark:ring-white/20"
-                style={{ backgroundColor: "var(--tone-accent)" }}
-              />
-              <Palette className="size-3.5 text-[var(--site-muted-fg)] xl:hidden" />
-              <span className="hidden xl:inline">{isZh ? "调色台" : "Themes"}</span>
+                aria-hidden="true"
+                className="relative flex size-4 items-center justify-center rounded-full ring-1 ring-[var(--tone-border-strong)] transition-transform duration-[var(--tone-dur-micro)] group-hover:scale-105 group-data-[open=true]:ring-[var(--tone-ink)]/40"
+                style={{ backgroundColor: "var(--tone-bg)" }}
+              >
+                <span
+                  className="size-2.5 rounded-full ring-1 ring-[var(--tone-border-subtle)] ring-inset"
+                  style={{ backgroundColor: "var(--tone-accent)" }}
+                />
+              </span>
             </button>
 
             <HeaderLangSwitch />
@@ -670,12 +668,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     ? "切换到深色模式"
                     : "Switch to dark mode"
               }
-              className="tone-focus inline-flex size-8 press cursor-pointer items-center justify-center rounded-lg text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]"
+              className="tone-touch-target tone-focus tone-pressable inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               {mode === "dark" ? (
-                <Sun className="size-4" strokeWidth={1.75} />
+                <Sun className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
               ) : (
-                <Moon className="size-4" strokeWidth={1.75} />
+                <Moon className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
               )}
             </button>
 
@@ -685,27 +683,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               rel="noreferrer"
               aria-label="GitHub"
               title="GitHub"
-              className="tone-focus hidden size-8 press items-center justify-center rounded-lg text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)] lg:inline-flex"
+              className="tone-focus tone-pressable hidden size-8 items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] lg:inline-flex"
             >
               <GitHubMark />
             </a>
 
             <span
               aria-hidden="true"
-              className="mx-0.5 hidden h-4 w-px bg-[var(--site-border)] md:block"
+              className="mx-0.5 hidden h-4 w-px bg-[var(--tone-border)] md:block"
             />
 
             <Link
               to={getLocalizedAiRoute(locale)}
               aria-current={isAiPage ? "page" : undefined}
               data-for-ai-trigger=""
-              className={`tone-focus hidden h-8 press cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-3 text-[12.5px] font-medium whitespace-nowrap transition-[background-color,color,opacity,scale] duration-150 md:inline-flex ${
+              className={`tone-focus tone-pressable hidden h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-3.5 text-[13.5px] font-medium whitespace-nowrap md:inline-flex ${
                 isAiPage
                   ? "bg-[var(--tone-accent)] text-[var(--tone-ink-on-accent)] hover:bg-[var(--tone-accent-solid-hover)]"
                   : "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)]"
               }`}
             >
-              <Sparkles className="size-3.5 shrink-0" strokeWidth={1.75} />
+              <Sparkles className="size-3.5 shrink-0" strokeWidth={1.5} absoluteStrokeWidth />
               <span>{isZh ? "给 AI 用" : "For AI"}</span>
             </Link>
 
@@ -720,7 +718,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Editorial 4-Column Architectural Footer */}
-      <footer className="tone-px-safe tone-pb-safe mt-auto w-full border-t border-[var(--site-rail)]">
+      <footer className="tone-no-print tone-px-safe tone-pb-safe mt-auto w-full border-t border-[var(--tone-rail)]">
         <div
           className={`${column} grid grid-cols-2 gap-10 px-6 pt-14 pb-10 sm:px-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]`}
         >
@@ -731,7 +729,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               to={getLocalizedHomeRoute(locale)}
               aria-label={TONE_BRAND_HOUSE.systemName}
-              className="flex items-center gap-2.5 text-[var(--site-fg)]"
+              className="tone-focus flex items-center gap-2.5 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink)]"
             >
               <ToneNoteMark size={28} />
               <ToneNoteWordmark className="text-[1.15rem]" />
@@ -795,9 +793,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         {/* Bottom Bar */}
-        <div className="border-t border-[var(--site-rail)]">
+        <div className="border-t border-[var(--tone-rail)]">
           <div
-            className={`${column} flex flex-wrap items-center justify-between gap-3 px-6 py-5 text-[length:var(--text-caption)] text-[var(--site-faint)] sm:px-10`}
+            className={`${column} flex flex-wrap items-center justify-between gap-3 px-6 py-5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)] sm:px-10`}
           >
             <FrameRivets at={["tl", "tr"]} />
             <p>
@@ -810,15 +808,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {commandMounted ? (
         <React.Suspense fallback={null}>
-          <GlobalCommandMenu />
-          <DispatchOnceOnMount eventName={OPEN_COMMAND_EVENT} />
+          <GlobalCommandMenu defaultOpen initialTriggerSource={commandInitialSource} />
         </React.Suspense>
       ) : null}
 
       {themeStudioMounted ? (
         <React.Suspense fallback={null}>
-          <GlobalThemeStudio />
-          <DispatchOnceOnMount eventName={OPEN_THEME_STUDIO_EVENT} />
+          <GlobalThemeStudio defaultOpen />
         </React.Suspense>
       ) : null}
     </div>

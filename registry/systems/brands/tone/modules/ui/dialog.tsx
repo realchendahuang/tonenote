@@ -342,21 +342,21 @@ export function ToneDialog({
                 (portal.isInline ? (
                   <p
                     id={descriptionId}
-                    className="text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]"
+                    className="text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]"
                   >
                     {description}
                   </p>
                 ) : role === "alertdialog" ? (
                   <AlertDialog.Description
                     id={descriptionId}
-                    className="text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]"
+                    className="text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]"
                   >
                     {description}
                   </AlertDialog.Description>
                 ) : (
                   <BaseDialog.Description
                     id={descriptionId}
-                    className="text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]"
+                    className="text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]"
                   >
                     {description}
                   </BaseDialog.Description>

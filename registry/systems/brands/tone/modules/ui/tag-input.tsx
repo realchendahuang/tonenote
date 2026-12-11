@@ -165,7 +165,7 @@ export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps
                   }
                   transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
                   className={toneCn(
-                    "inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-xs)] font-medium transition-colors",
+                    "inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium transition-colors",
                     isArmed
                       ? "border-[var(--tone-danger)] bg-[var(--tone-danger-soft)] text-[var(--tone-danger-ink)]"
                       : "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
@@ -239,7 +239,7 @@ export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps
           <p
             id={errorId}
             role="alert"
-            className="text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-danger-ink)]"
+            className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
           >
             {errorMessage}
           </p>

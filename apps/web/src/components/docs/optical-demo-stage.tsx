@@ -3,7 +3,7 @@ import {
   resolveToneGlassOptics,
   type ToneGlassClarity,
 } from "@registry/systems/brands/tone/modules/glass";
-import type { Locale } from "@tonenote/core";
+import { deriveToneOklchTheme, type Locale } from "@tonenote/core";
 import { ArrowDownUp } from "lucide-react";
 import * as React from "react";
 
@@ -112,10 +112,6 @@ export function ArchitecturalOpticalBackdrop({
         .filter(Boolean)
         .join(" ")}
     >
-      <div className="absolute inset-x-3 top-2.5 flex items-center justify-between font-mono text-[10px] tracking-[0.06em] uppercase">
-        <span className="text-[var(--tone-ink-faint)]">TONE</span>
-        <span className="text-[var(--tone-accent-ink)]">SURFACE</span>
-      </div>
       <div className="absolute inset-x-3 bottom-2.5 flex items-end justify-between">
         <div className="flex items-end gap-1">
           {[12, 20, 16, 26, 18].map((h, idx) => (
@@ -129,9 +125,6 @@ export function ArchitecturalOpticalBackdrop({
             />
           ))}
         </div>
-        <span className="font-mono text-[11px] leading-none font-medium tracking-tight text-[var(--tone-ink-faint)] opacity-60">
-          01
-        </span>
       </div>
     </div>
   );
@@ -226,7 +219,7 @@ export function AppleGlassSlider({
                 aria-label={
                   isZh ? GLASS_CLARITY_LABELS[stop.id].zh : GLASS_CLARITY_LABELS[stop.id].en
                 }
-                className="pointer-events-auto flex h-3.5 w-3.5 cursor-pointer items-center justify-center rounded-full disabled:cursor-not-allowed"
+                className="tone-focus pointer-events-auto flex h-3.5 w-3.5 cursor-pointer items-center justify-center rounded-full disabled:cursor-not-allowed"
               >
                 <span
                   className={[
@@ -274,23 +267,32 @@ const STAGE_NODES = [
   { id: "FRA-03", service: "auth-gateway", p95: "31 ms", load: 64, accent: false },
 ] as const;
 
+const DEFAULT_LIGHT_VARS = deriveToneOklchTheme({
+  accent: "terracotta",
+  canvas: "sand",
+}).lightVars;
+
 const LIGHT_STAGE_OVERRIDE_STYLE = {
   colorScheme: "light",
-  "--tone-bg": "var(--tone-neutral-50)",
-  "--tone-bg-stage": "var(--tone-neutral-150)",
-  "--tone-bg-surface": "var(--tone-neutral-0)",
-  "--tone-bg-card": "var(--tone-neutral-0)",
-  "--tone-bg-subtle": "var(--tone-neutral-100)",
-  "--tone-bg-muted": "var(--tone-neutral-150)",
-  "--tone-border": "var(--tone-neutral-200)",
-  "--tone-border-subtle": "var(--tone-neutral-200)",
-  "--tone-border-strong": "var(--tone-neutral-300)",
-  "--tone-ink": "var(--tone-neutral-900)",
-  "--tone-ink-secondary": "var(--tone-neutral-700)",
-  "--tone-ink-muted": "var(--tone-neutral-600)",
-  "--tone-ink-faint": "var(--tone-neutral-500)",
-  "--tone-primary": "var(--tone-neutral-900)",
-  "--tone-ink-on-primary": "var(--tone-neutral-50)",
+  "--tone-bg": DEFAULT_LIGHT_VARS["--tone-bg"],
+  "--tone-bg-stage": DEFAULT_LIGHT_VARS["--tone-bg-stage"],
+  "--tone-bg-surface": DEFAULT_LIGHT_VARS["--tone-bg-surface"],
+  "--tone-bg-card": DEFAULT_LIGHT_VARS["--tone-bg-card"],
+  "--tone-bg-subtle": DEFAULT_LIGHT_VARS["--tone-bg-subtle"],
+  "--tone-bg-popover": DEFAULT_LIGHT_VARS["--tone-bg-popover"],
+  "--tone-bg-input": DEFAULT_LIGHT_VARS["--tone-bg-input"],
+  "--tone-glass-bar-bg": DEFAULT_LIGHT_VARS["--tone-glass-bar-bg"],
+  "--tone-bg-muted": "color-mix(in srgb, var(--tone-ink) 5%, transparent)",
+  "--tone-border": DEFAULT_LIGHT_VARS["--tone-border"],
+  "--tone-border-control": DEFAULT_LIGHT_VARS["--tone-border-control"],
+  "--tone-border-subtle": "color-mix(in srgb, var(--tone-ink) 6%, transparent)",
+  "--tone-border-strong": DEFAULT_LIGHT_VARS["--tone-border-strong"],
+  "--tone-ink": DEFAULT_LIGHT_VARS["--tone-ink"],
+  "--tone-ink-secondary": DEFAULT_LIGHT_VARS["--tone-ink-secondary"],
+  "--tone-ink-muted": DEFAULT_LIGHT_VARS["--tone-ink-muted"],
+  "--tone-ink-faint": DEFAULT_LIGHT_VARS["--tone-ink-faint"],
+  "--tone-primary": DEFAULT_LIGHT_VARS["--tone-primary"],
+  "--tone-ink-on-primary": DEFAULT_LIGHT_VARS["--tone-ink-on-primary"],
 } as React.CSSProperties;
 
 /**
@@ -368,7 +370,7 @@ export function OpticalDemoStage({
                 aria-pressed={effectivePlaneMode === opt.id}
                 onClick={() => setPlaneModeOverride(opt.id)}
                 className={[
-                  "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                  "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[13px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                   effectivePlaneMode === opt.id
                     ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                     : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -389,7 +391,7 @@ export function OpticalDemoStage({
                     type="button"
                     onClick={() => setFrost(stop.frost)}
                     className={[
-                      "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                      "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[13px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                       active
                         ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                         : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -404,9 +406,9 @@ export function OpticalDemoStage({
               <button
                 type="button"
                 onClick={triggerScrollDemo}
-                className="tone-focus inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[11px] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-focus inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[13px] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
               >
-                <ArrowDownUp className="h-3 w-3" strokeWidth={1.6} />
+                <ArrowDownUp className="h-3.5 w-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                 <span>{isZh ? "滚动预览" : "Scroll"}</span>
               </button>
             ) : null}
@@ -442,11 +444,8 @@ export function OpticalDemoStage({
               {/* Top restrained metric header */}
               <div className="grid grid-cols-3 items-end gap-3 border-b border-[var(--tone-border-subtle)] pb-4">
                 <div>
-                  <div
-                    style={{ fontFamily: "var(--tone-font-mono)" }}
-                    className="text-[10px] tracking-[0.06em] text-[var(--tone-ink-faint)] uppercase"
-                  >
-                    EDGE CLUSTER
+                  <div className="text-[13px] font-medium text-[var(--tone-ink-muted)]">
+                    {isZh ? "边缘集群" : "Edge Cluster"}
                   </div>
                   <div className="tone-tabular mt-1 text-2xl leading-none font-semibold tracking-[-0.025em] text-[var(--tone-ink)]">
                     148,920
@@ -469,8 +468,8 @@ export function OpticalDemoStage({
                   ))}
                 </div>
                 <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2">
-                  <div className="font-mono text-[10px] text-[var(--tone-ink-faint)]">SLA</div>
-                  <div className="tone-tabular text-sm font-semibold text-[var(--tone-ink)]">
+                  <div className="font-mono text-[13px] text-[var(--tone-ink-muted)]">SLA</div>
+                  <div className="tone-tabular text-[14px] font-semibold text-[var(--tone-ink)]">
                     99.99%
                   </div>
                 </div>
@@ -479,16 +478,16 @@ export function OpticalDemoStage({
               {/* Restrained monochrome + single accent metric trio (high contrast for glass blur legibility) */}
               <div className="grid grid-cols-3 gap-2.5">
                 <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-primary)] px-3 py-2.5 text-[var(--tone-ink-on-primary)]">
-                  <div className="font-mono text-[10px] opacity-70">HKG-01</div>
-                  <div className="tone-tabular mt-0.5 text-sm font-semibold">18 ms</div>
+                  <div className="font-mono text-[13px] opacity-80">HKG-01</div>
+                  <div className="tone-tabular mt-0.5 text-[14px] font-semibold">18 ms</div>
                 </div>
                 <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-accent-border)] bg-[var(--tone-accent)] px-3 py-2.5 text-[var(--tone-ink-on-accent)]">
-                  <div className="font-mono text-[10px] opacity-85">NRT-04</div>
-                  <div className="tone-tabular mt-0.5 text-sm font-semibold">99.98%</div>
+                  <div className="font-mono text-[13px] opacity-90">NRT-04</div>
+                  <div className="tone-tabular mt-0.5 text-[14px] font-semibold">99.98%</div>
                 </div>
                 <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
-                  <div className="font-mono text-[10px] text-[var(--tone-ink-faint)]">SIN-02</div>
-                  <div className="tone-tabular mt-0.5 text-sm font-semibold text-[var(--tone-ink)]">
+                  <div className="font-mono text-[13px] text-[var(--tone-ink-muted)]">SIN-02</div>
+                  <div className="tone-tabular mt-0.5 text-[14px] font-semibold text-[var(--tone-ink)]">
                     24 ms
                   </div>
                 </div>
@@ -499,7 +498,7 @@ export function OpticalDemoStage({
                 {STAGE_NODES.map((node) => (
                   <div
                     key={node.id}
-                    className="flex items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-xs"
+                    className="flex items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[13px]"
                   >
                     <span className="flex items-center gap-2 font-mono text-[var(--tone-ink)]">
                       <span
@@ -520,7 +519,7 @@ export function OpticalDemoStage({
                           ].join(" ")}
                         />
                       </div>
-                      <span className="tone-tabular font-mono text-[11px] text-[var(--tone-ink-muted)]">
+                      <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-muted)]">
                         {node.p95}
                       </span>
                     </div>

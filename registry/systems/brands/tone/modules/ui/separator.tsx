@@ -26,7 +26,7 @@ export const ToneSeparator = React.forwardRef<HTMLDivElement, ToneSeparatorProps
           {...rest}
         >
           <span aria-hidden="true" className="h-px flex-1 bg-[var(--tone-border)]" />
-          <span className="shrink-0 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]">
+          <span className="shrink-0 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
             {label}
           </span>
           <span aria-hidden="true" className="h-px flex-1 bg-[var(--tone-border)]" />

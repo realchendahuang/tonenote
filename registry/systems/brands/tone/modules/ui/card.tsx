@@ -166,7 +166,7 @@ export const ToneCardDescription = React.forwardRef<
     <p
       ref={ref}
       className={toneCn(
-        "text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]",
+        "text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]",
         className
       )}
       {...props}

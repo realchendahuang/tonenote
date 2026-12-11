@@ -600,7 +600,7 @@ export function ToneEmptyState({
         {title}
       </div>
       {description && (
-        <div className="mt-1 max-w-xs text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+        <div className="mt-1 max-w-xs text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
           {description}
         </div>
       )}

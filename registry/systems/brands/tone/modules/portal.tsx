@@ -12,8 +12,16 @@ import {
 } from "@floating-ui/react";
 import * as React from "react";
 import { createPortal } from "react-dom";
+import { tinykeys, type KeybindingsMap } from "tinykeys";
 
-const ToneLocaleContext = React.createContext<"zh" | "en">("zh");
+const TONE_LOCALE_CONTEXT_KEY = Symbol.for("tone-ui.locale-context");
+const ToneLocaleContext: React.Context<"zh" | "en"> =
+  ((globalThis as Record<PropertyKey, unknown>)[TONE_LOCALE_CONTEXT_KEY] as
+    | React.Context<"zh" | "en">
+    | undefined) ??
+  (((globalThis as Record<PropertyKey, unknown>)[TONE_LOCALE_CONTEXT_KEY] = React.createContext<
+    "zh" | "en"
+  >("zh")) as React.Context<"zh" | "en">);
 
 /**
  * Provides default UI locale (`"zh"` or `"en"`) and optional Base UI writing direction
@@ -1272,4 +1280,48 @@ export function useToneVirtualFloating(
     ready: pos.ready,
     update,
   };
+}
+
+export interface ToneHotkeyOptions {
+  /** Disable all bindings when false. Defaults to `true`. */
+  enabled?: boolean;
+  /** Ignore keystrokes originating from input/textarea/select/contentEditable elements. Defaults to `false`. */
+  ignoreEditable?: boolean;
+  /** Target element or window to attach listeners to. Defaults to `window`. */
+  target?: Window | HTMLElement | null;
+}
+
+function isEditableEventTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
+}
+
+/**
+ * Declarative cross-platform hotkey binding powered by `tinykeys` with IME-composition
+ * safety and optional editable-element filtering. Supports `$mod` (`Cmd` on macOS, `Ctrl` elsewhere)
+ * and chord sequences (e.g. `"g d"`).
+ */
+export function useToneHotkeys(bindings: KeybindingsMap, options?: ToneHotkeyOptions): void {
+  const enabled = options?.enabled ?? true;
+  const ignoreEditable = options?.ignoreEditable ?? false;
+  const target = options?.target;
+  const bindingsRef = React.useRef(bindings);
+  bindingsRef.current = bindings;
+
+  const signature = Object.keys(bindings).sort().join("|");
+
+  React.useEffect(() => {
+    if (!enabled || typeof window === "undefined") return;
+    const host = target ?? window;
+    const wrapped: KeybindingsMap = {};
+    for (const key of Object.keys(bindingsRef.current)) {
+      wrapped[key] = (event: KeyboardEvent) => {
+        if (event.isComposing || event.keyCode === 229) return;
+        if (ignoreEditable && isEditableEventTarget(event.target)) return;
+        bindingsRef.current[key]?.(event);
+      };
+    }
+    return tinykeys(host, wrapped);
+  }, [enabled, ignoreEditable, target, signature]);
 }

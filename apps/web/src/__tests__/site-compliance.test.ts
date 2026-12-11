@@ -1,0 +1,460 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { auditBrandComplianceRules, deriveToneOklchTheme } from "@tonenote/core";
+import { describe, expect, it } from "vitest";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const repoRoot = resolve(here, "../../../..");
+const webSrcDir = resolve(repoRoot, "apps/web/src");
+const toneBrandDir = resolve(repoRoot, "registry/systems/brands/tone");
+const tokensCssPath = resolve(toneBrandDir, "tokens.css");
+
+function walkSourceFiles(dir: string, acc: string[] = []): string[] {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === "__tests__") continue;
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      walkSourceFiles(full, acc);
+    } else if (/\.(tsx?|css)$/.test(entry.name)) {
+      acc.push(full);
+    }
+  }
+  return acc;
+}
+
+function stripComments(input: string): string {
+  return input
+    .replace(/\/\*[\s\S]*?\*\//g, (block) => block.replace(/[^\n]/g, " "))
+    .replace(/\/\/[^\n]*/g, " ");
+}
+
+function stripIgnoredComplianceBlocks(input: string): string {
+  return input.replace(
+    /\/\*\s*tone-compliance-ignore:start\s*\*\/[\s\S]*?\/\*\s*tone-compliance-ignore:end\s*\*\//g,
+    (block) => block.replace(/[^\n]/g, " ")
+  );
+}
+
+/**
+ * Deterministic brace- and quote-aware JSX opening-tag scanner (handles arbitrary nested JSX expressions).
+ */
+function findJsxOpeningTags(
+  source: string,
+  tagNames: readonly string[]
+): Array<{ tag: string; index: number }> {
+  const results: Array<{ tag: string; index: number }> = [];
+  const startRe = new RegExp(`<(${tagNames.join("|")})(?=[\\s/>])`, "g");
+  let m: RegExpExecArray | null;
+  while ((m = startRe.exec(source)) !== null) {
+    let i = m.index + m[0].length;
+    let braceDepth = 0;
+    let quote: '"' | "'" | "`" | null = null;
+    while (i < source.length) {
+      const ch = source[i]!;
+      if (quote) {
+        if (ch === "\\") {
+          i += 2;
+          continue;
+        }
+        if (ch === quote) quote = null;
+      } else if (ch === '"' || ch === "'" || ch === "`") {
+        quote = ch;
+      } else if (ch === "{") {
+        braceDepth++;
+      } else if (ch === "}") {
+        if (braceDepth > 0) braceDepth--;
+      } else if (ch === ">" && braceDepth === 0) {
+        results.push({ tag: source.slice(m.index, i + 1), index: m.index });
+        break;
+      }
+      i++;
+    }
+  }
+  return results;
+}
+
+/**
+ * Extracts full `className=...` attribute values (quoted literals, template literals, and arbitrary `{...}` expressions
+ * including `[...].join(" ")` arrays and ternaries).
+ */
+function findClassNameExpressions(source: string): Array<{ expr: string; index: number }> {
+  const results: Array<{ expr: string; index: number }> = [];
+  const attrRe = /\bclassName\s*=\s*/g;
+  let m: RegExpExecArray | null;
+  while ((m = attrRe.exec(source)) !== null) {
+    const valStart = m.index + m[0].length;
+    const first = source[valStart];
+    if (first === '"' || first === "'") {
+      let i = valStart + 1;
+      while (i < source.length) {
+        if (source[i] === "\\") {
+          i += 2;
+          continue;
+        }
+        if (source[i] === first) {
+          results.push({ expr: source.slice(valStart, i + 1), index: m.index });
+          break;
+        }
+        i++;
+      }
+    } else if (first === "{") {
+      let i = valStart + 1;
+      let depth = 1;
+      let quote: '"' | "'" | "`" | null = null;
+      while (i < source.length && depth > 0) {
+        const ch = source[i]!;
+        if (quote) {
+          if (ch === "\\") {
+            i += 2;
+            continue;
+          }
+          if (ch === quote) quote = null;
+        } else if (ch === '"' || ch === "'" || ch === "`") {
+          quote = ch;
+        } else if (ch === "{") {
+          depth++;
+        } else if (ch === "}") {
+          depth--;
+          if (depth === 0) {
+            results.push({ expr: source.slice(valStart, i + 1), index: m.index });
+            break;
+          }
+        }
+        i++;
+      }
+    }
+  }
+  return results;
+}
+
+const sourceFiles = walkSourceFiles(webSrcDir);
+const toneSourceFiles = [
+  ...walkSourceFiles(resolve(toneBrandDir, "modules")),
+  ...walkSourceFiles(resolve(toneBrandDir, "examples")),
+  resolve(toneBrandDir, "cover.tsx"),
+  resolve(toneBrandDir, "showcase.tsx"),
+];
+const tokensCss = readFileSync(tokensCssPath, "utf-8");
+const definedToneVars = new Set(
+  [...tokensCss.matchAll(/(--tone-[a-z0-9-]+)\s*:/g)].map((m) => m[1])
+);
+
+describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
+  it("passes Tone UI RFC 2119 auditBrandComplianceRules across all site source files", () => {
+    const failures: string[] = [];
+
+    for (const file of sourceFiles) {
+      const rel = relative(repoRoot, file);
+      const raw = stripIgnoredComplianceBlocks(readFileSync(file, "utf-8"));
+      const isCss = file.endsWith(".css");
+      const result = auditBrandComplianceRules({
+        slug: "tone",
+        css: isCss ? raw : undefined,
+        code: isCss ? undefined : raw,
+      });
+
+      if (result.violations.length > 0) {
+        failures.push(
+          `${rel}: ${result.violations.map((v) => `[${v.ruleId}/${v.level}] ${v.pattern}`).join(", ")}`
+        );
+      }
+    }
+
+    expect(failures).toEqual([]);
+  });
+
+  it("consumes --tone-* semantic tokens exclusively (zero legacy --site-*/--kind-*/--tok-*/--text-*/--ease-* drift)", () => {
+    const legacyHits: string[] = [];
+    const legacyPattern = /--(?:site-|kind-|tok-|text-|ease-)|\bsite-display\b/;
+
+    for (const file of sourceFiles) {
+      const rel = relative(repoRoot, file);
+      const cleaned = stripComments(readFileSync(file, "utf-8"));
+      cleaned.split("\n").forEach((line, idx) => {
+        if (legacyPattern.test(line)) {
+          legacyHits.push(`${rel}:${idx + 1}: ${line.trim()}`);
+        }
+      });
+    }
+
+    expect(legacyHits).toEqual([]);
+  });
+
+  it("only references --tone-* CSS custom properties declared in tokens.css", () => {
+    const missingHits: string[] = [];
+
+    for (const file of sourceFiles) {
+      const rel = relative(repoRoot, file);
+      const raw = readFileSync(file, "utf-8");
+      const missing = new Set<string>();
+      for (const m of raw.matchAll(/var\(\s*(--tone-[a-z0-9-]+)\s*[,)]/g)) {
+        if (!definedToneVars.has(m[1]!)) {
+          missing.add(m[1]!);
+        }
+      }
+      if (missing.size > 0) {
+        missingHits.push(`${rel}: ${[...missing].join(", ")}`);
+      }
+    }
+
+    expect(missingHits).toEqual([]);
+  });
+
+  it("enforces Scrollbar Discipline on every scrollable container (zero raw scrollbars, [scrollbar-width], or .no-scrollbar)", () => {
+    const scrollbarViolations: string[] = [];
+
+    for (const file of sourceFiles) {
+      const rel = relative(repoRoot, file);
+      const lines = readFileSync(file, "utf-8").split("\n");
+      lines.forEach((line, idx) => {
+        if (/(?<![a-z-])no-scrollbar\b|\[scrollbar-width:/.test(line)) {
+          scrollbarViolations.push(`${rel}:${idx + 1} (legacy scrollbar class): ${line.trim()}`);
+        }
+        if (
+          /\boverflow-(?:x-auto|y-auto|auto|x-scroll|y-scroll|scroll)\b/.test(line) &&
+          !/tone-scrollbar|tone-no-scrollbar|ToneScrollArea/.test(line)
+        ) {
+          // Check surrounding lines for split className arrays (e.g. optical-demo-stage.tsx).
+          const nearby = lines
+            .slice(Math.max(0, idx - 2), Math.min(lines.length, idx + 3))
+            .join(" ");
+          if (!/tone-scrollbar|tone-no-scrollbar|ToneScrollArea/.test(nearby)) {
+            scrollbarViolations.push(
+              `${rel}:${idx + 1} (missing tone-scrollbar/tone-no-scrollbar): ${line.trim()}`
+            );
+          }
+        }
+      });
+    }
+
+    expect(scrollbarViolations).toEqual([]);
+  });
+
+  it("enforces touch-discoverable hover reveals, focus safety, 400/500/600 weight discipline, motion primitives, and semantic colors", () => {
+    const violations: string[] = [];
+
+    for (const file of sourceFiles) {
+      const rel = relative(repoRoot, file);
+      const raw = stripIgnoredComplianceBlocks(readFileSync(file, "utf-8"));
+      const lines = raw.split("\n");
+
+      // Expression-aware className checks (covers quoted strings, template literals, ternaries, and `[...].join(" ")` arrays).
+      for (const { expr, index } of findClassNameExpressions(raw)) {
+        const lineNum = raw.slice(0, index).split("\n").length;
+        if (/\bopacity-0\b/.test(expr) && /group-hover:opacity-100/.test(expr)) {
+          violations.push(`${rel}:${lineNum} (multi-line hover trap; use .tone-hover-reveal)`);
+        }
+        if (/(?<!var\(--tone-)\bshadow-(?:xs|sm|md|lg|xl|2xl)\b/.test(expr)) {
+          violations.push(`${rel}:${lineNum} (raw Tailwind shadow utility; use --tone-shadow-*)`);
+        }
+        if (/(?<!var\(--tone-)\bease-(?:in|out|in-out|linear)\b/.test(expr)) {
+          violations.push(`${rel}:${lineNum} (raw Tailwind easing utility; use --tone-ease-*)`);
+        }
+      }
+
+      lines.forEach((line, idx) => {
+        if (/opacity-0.*group-hover:opacity-100|group-hover:opacity-100.*opacity-0/.test(line)) {
+          violations.push(`${rel}:${idx + 1} (use .tone-hover-reveal): ${line.trim()}`);
+        }
+        if (/\bfocus:outline-none\b/.test(line)) {
+          violations.push(
+            `${rel}:${idx + 1} (use .tone-input-focus / .tone-focus): ${line.trim()}`
+          );
+        }
+        if (/\boutline-none\b/.test(line)) {
+          const nearby = lines
+            .slice(Math.max(0, idx - 2), Math.min(lines.length, idx + 3))
+            .join(" ");
+          if (!/\btone-input-focus\b|\btone-focus\b|focus-visible:/.test(nearby)) {
+            violations.push(
+              `${rel}:${idx + 1} (unguarded outline-none; add .tone-input-focus / .tone-focus): ${line.trim()}`
+            );
+          }
+        }
+        if (/\bbackdrop-blur(?:-[a-z0-9[\]]+)?\b/.test(line)) {
+          violations.push(
+            `${rel}:${idx + 1} (hardcoded backdrop-blur; use <ToneGlass> / .tone-glass-* / .tone-modal-scrim): ${line.trim()}`
+          );
+        }
+        if (/\bduration-(?:[0-9]+|\[[0-9]+ms[^\]]*\])\b/.test(line)) {
+          violations.push(
+            `${rel}:${idx + 1} (hardcoded duration; use --tone-dur-*): ${line.trim()}`
+          );
+        }
+        if (/\banimate-(?:pulse|bounce|ping)\b/.test(line)) {
+          violations.push(
+            `${rel}:${idx + 1} (use .tone-skeleton or .tone-spinner): ${line.trim()}`
+          );
+        }
+        if (/shadow-\[[^\]]*rgba\(/.test(line)) {
+          violations.push(`${rel}:${idx + 1} (use --tone-shadow-*): ${line.trim()}`);
+        }
+        if (
+          /\b(bg|text|border|ring|fill|stroke)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-[0-9]/.test(
+            line
+          )
+        ) {
+          violations.push(`${rel}:${idx + 1} (raw Tailwind palette color): ${line.trim()}`);
+        }
+        if (/\b(?:ring|bg|border|text)-(?:black|white)\b/.test(line)) {
+          violations.push(`${rel}:${idx + 1} (hardcoded black/white utility): ${line.trim()}`);
+        }
+        if (/\bfont-(?:bold|extrabold|black)\b/.test(line)) {
+          violations.push(`${rel}:${idx + 1} (weight > 600): ${line.trim()}`);
+        }
+      });
+
+      // Verify site route pages never apply overlay-only ToneGlass to static non-overlay elements.
+      if (rel.startsWith("apps/web/src/routes/") && /<ToneGlass\b/.test(raw)) {
+        violations.push(
+          `${rel}: routes must keep static page badges/cards opaque (ToneGlass is overlays-only)`
+        );
+      }
+
+      // Verify raw text/search inputs, textareas, and selects keep the 16px mobile floor (prevents iOS Safari focus zoom).
+      if (file.endsWith(".tsx")) {
+        for (const { tag, index } of findJsxOpeningTags(raw, ["input", "textarea", "select"])) {
+          if (/type="(?:checkbox|radio|range|color|file|hidden)"/.test(tag)) continue;
+          if (!/text-\[16px\]|text-base/.test(tag)) {
+            const lineNum = raw.slice(0, index).split("\n").length;
+            violations.push(`${rel}:${lineNum} (form control missing 16px mobile font floor)`);
+          }
+        }
+      }
+    }
+
+    expect(violations).toEqual([]);
+  });
+
+  it("enforces --tone-z-* layering tokens across all site source files (zero hardcoded z-20..90 or arbitrary z-[N])", () => {
+    const zViolations: string[] = [];
+
+    for (const file of sourceFiles) {
+      const rel = relative(repoRoot, file);
+      const lines = readFileSync(file, "utf-8").split("\n");
+      lines.forEach((line, idx) => {
+        if (
+          /\bz-(?:20|30|40|50|60|70|80|90)\b/.test(line) ||
+          (/\bz-\[/.test(line) && !/z-\[var\(--tone-z-/.test(line))
+        ) {
+          zViolations.push(`${rel}:${idx + 1}: ${line.trim()}`);
+        }
+      });
+    }
+
+    expect(zViolations).toEqual([]);
+  });
+
+  it("keeps dynamic theme CSS single-sourced in deriveToneOklchTheme with exact Sand parity and print/contrast scoping", () => {
+    const galleryStoreSrc = readFileSync(
+      resolve(repoRoot, "apps/web/src/state/gallery-store.tsx"),
+      "utf-8"
+    );
+    expect(galleryStoreSrc).not.toContain("buildDerivedSurfaceVars");
+    expect(galleryStoreSrc).not.toContain("THEME_SCREEN_VARS");
+    expect(galleryStoreSrc).not.toContain("THEME_CONTRAST_YIELD_VARS");
+    expect(galleryStoreSrc).toContain("${derived.css}");
+
+    const sand = deriveToneOklchTheme({ accent: "terracotta", canvas: "sand" });
+    expect(sand.lightVars["--tone-bg-popover"]).toBe("#ffffff");
+    expect(sand.lightVars["--tone-bg-input"]).toBe("#ffffff");
+    expect(sand.lightVars["--tone-bg-sidebar"]).toBe("#f9f9f8");
+    expect(sand.lightVars["--tone-border-control"]).toBe("#d8d8d3");
+    expect(sand.darkVars["--tone-bg-popover"]).toBe("#191918");
+    expect(sand.darkVars["--tone-bg-input"]).toBe("#161615");
+    expect(sand.darkVars["--tone-bg-recessed"]).toBe("#1c1c1a");
+    expect(sand.darkVars["--tone-bg-sidebar"]).toBe("#181817");
+    expect(sand.darkVars["--tone-bg-elevated"]).toBe("#222220");
+    expect(sand.darkVars["--tone-border-control"]).toBe("#3e3d39");
+
+    const slate = deriveToneOklchTheme({ accent: "cobalt", canvas: "slate" });
+    expect(slate.css).toContain("@media screen {");
+    expect(slate.css).toContain(
+      "@media screen and (prefers-contrast: no-preference), screen and (prefers-contrast: less) {"
+    );
+    expect(slate.css).toContain(`--tone-bg-popover: ${slate.darkVars["--tone-bg-popover"]};`);
+    expect(slate.css).toContain(`--tone-bg-input: ${slate.darkVars["--tone-bg-input"]};`);
+    expect(slate.css).toContain(
+      `--tone-border-control: ${slate.darkVars["--tone-border-control"]};`
+    );
+    expect(slate.css).toContain(`--tone-glass-bar-bg: ${slate.darkVars["--tone-glass-bar-bg"]};`);
+  });
+
+  it("enforces the 12px typography floor and zero micro uppercase eyebrows across apps/web/src and Tone UI registry sources", () => {
+    const sub12TwRe =
+      /(?:^|[^a-zA-Z0-9_-])text-\[\s*(?:length\s*:\s*)?(?:(?:1[01]|[1-9])(?:\.\d+)?px|0\.(?:[1-6]\d*|7[0-4]\d*)rem)\s*\]/i;
+    const sub12CssRe =
+      /(?:^|[^a-zA-Z0-9_-])font-size\s*:\s*(?:(?:1[01]|[1-9])(?:\.\d+)?px|0\.(?:[1-6]\d*|7[0-4]\d*)rem)\b/i;
+    const sub12SvgAttrRe =
+      /\bfont-size\s*=\s*["']\s*(?:(?:1[01]|[1-9])(?:\.\d+)?(?:px)?|0\.(?:[1-6]\d*|7[0-4]\d*)rem)\s*["']/i;
+    const sub12JsRe =
+      /\bfontSize\s*(?::|=)\s*(?:\{\s*(?:1[01]|[1-9])(?:\.\d+)?\s*\}|["']\s*(?:(?:1[01]|[1-9])(?:\.\d+)?(?:px)?|0\.(?:[1-6]\d*|7[0-4]\d*)rem)\s*["']|(?:1[01]|[1-9])(?:\.\d+)?(?![0-9.%a-zA-Z]))/;
+    const deprecated2xsRe = /--tone-text-2xs(?![a-zA-Z0-9_-])(?!\s*:)/;
+    const tinyEyebrowSizeRe =
+      /(?:^|[^a-zA-Z0-9_-])(?:text-xs(?![a-zA-Z0-9_-])|text-\[\s*(?:length\s*:\s*)?(?:12(?:\.0+)?px|var\(\s*--tone-text-xs\s*\))\s*\])/;
+    const uppercaseRe = /(?:^|[^a-zA-Z0-9_-])uppercase(?![a-zA-Z0-9_-])/;
+    const trackingRe = /(?:^|[^a-zA-Z0-9_-])tracking-/;
+
+    const collectViolations = (files: readonly string[]): string[] => {
+      const hits: string[] = [];
+
+      for (const file of files) {
+        const rel = relative(repoRoot, file);
+        const raw = stripIgnoredComplianceBlocks(readFileSync(file, "utf-8"));
+        const cleaned = stripComments(raw);
+
+        cleaned.split("\n").forEach((line, idx) => {
+          if (sub12TwRe.test(line)) {
+            hits.push(`${rel}:${idx + 1} (sub-12px Tailwind utility): ${line.trim()}`);
+          }
+          if (sub12CssRe.test(line)) {
+            hits.push(`${rel}:${idx + 1} (sub-12px CSS font-size): ${line.trim()}`);
+          }
+          if (sub12SvgAttrRe.test(line)) {
+            hits.push(`${rel}:${idx + 1} (sub-12px SVG font-size): ${line.trim()}`);
+          }
+          if (sub12JsRe.test(line)) {
+            hits.push(`${rel}:${idx + 1} (sub-12px inline/SVG fontSize): ${line.trim()}`);
+          }
+          if (deprecated2xsRe.test(line)) {
+            hits.push(`${rel}:${idx + 1} (deprecated --tone-text-2xs usage): ${line.trim()}`);
+          }
+          if (tinyEyebrowSizeRe.test(line) && uppercaseRe.test(line) && trackingRe.test(line)) {
+            hits.push(`${rel}:${idx + 1} (micro uppercase tracked eyebrow): ${line.trim()}`);
+          }
+        });
+
+        for (const { expr, index } of findClassNameExpressions(cleaned)) {
+          if (tinyEyebrowSizeRe.test(expr) && uppercaseRe.test(expr) && trackingRe.test(expr)) {
+            const lineNum = cleaned.slice(0, index).split("\n").length;
+            hits.push(`${rel}:${lineNum} (multi-line micro uppercase tracked eyebrow)`);
+          }
+        }
+      }
+
+      return hits;
+    };
+
+    expect(collectViolations(sourceFiles)).toEqual([]);
+    expect(collectViolations(toneSourceFiles)).toEqual([]);
+
+    // Also verify tokens.css itself holds the 12px physical floor and zero sub-12px declarations.
+    const tokensCleaned = stripComments(tokensCss);
+    const tokenHits: string[] = [];
+    tokensCleaned.split("\n").forEach((line, idx) => {
+      if (sub12CssRe.test(line)) {
+        tokenHits.push(`tokens.css:${idx + 1} (sub-12px CSS font-size): ${line.trim()}`);
+      }
+    });
+    expect(tokenHits).toEqual([]);
+    expect(tokensCss).toContain(
+      "--tone-text-2xs: max(calc(var(--tone-ui-font-size) - 3px), 12px);"
+    );
+    expect(tokensCss).toContain("--tone-text-xs: max(calc(var(--tone-ui-font-size) - 3px), 12px);");
+    expect(tokensCss).toContain("--tone-text-sm: max(calc(var(--tone-ui-font-size) - 2px), 13px);");
+    expect(tokensCss).toContain(
+      "--tone-text-caption: max(calc(var(--tone-ui-font-size) - 1px), 14px);"
+    );
+  });
+});

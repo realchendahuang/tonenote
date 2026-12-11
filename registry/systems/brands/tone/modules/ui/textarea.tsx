@@ -112,7 +112,7 @@ export const ToneTextarea = React.forwardRef<HTMLTextAreaElement, ToneTextareaPr
               <span />
             )}
             {showCount && (
-              <span className="tone-tabular text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+              <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                 {length}
                 {maxLength ? ` / ${maxLength}` : ""}
               </span>

@@ -42,11 +42,6 @@ interface RelatedTarget {
   label: string;
 }
 
-type LocaleProviderComponent = React.ComponentType<{
-  locale?: "zh" | "en";
-  children: React.ReactNode;
-}>;
-
 interface FlagshipDemosModule {
   CenteredHairlineGrid: React.ComponentType;
   FLAGSHIP_LIQUID_DEMOS: Record<
@@ -62,7 +57,6 @@ interface FlagshipDemosModule {
 const catalogChunkCache = new Map<CatalogChunkId, Promise<readonly ComponentDocEntry[]>>();
 let fullCatalogMapPromise: Promise<Map<string, ComponentDocEntry>> | null = null;
 let flagshipDemosPromise: Promise<FlagshipDemosModule> | null = null;
-let primitivesLocaleProviderPromise: Promise<LocaleProviderComponent> | null = null;
 
 function loadCatalogChunk(chunk: CatalogChunkId): Promise<readonly ComponentDocEntry[]> {
   let promise = catalogChunkCache.get(chunk);
@@ -133,15 +127,6 @@ function loadFlagshipDemosModule(): Promise<FlagshipDemosModule> {
     }));
   }
   return flagshipDemosPromise;
-}
-
-function loadPrimitivesLocaleProvider(): Promise<LocaleProviderComponent> {
-  if (!primitivesLocaleProviderPromise) {
-    primitivesLocaleProviderPromise = import("@registry/systems/brands/tone/primitives").then(
-      (m) => m.ToneLocaleProvider
-    );
-  }
-  return primitivesLocaleProviderPromise;
 }
 
 let cachedManifestValue: ToneManifestPayload | null = null;
@@ -408,10 +393,10 @@ function LiveTileStage({ children, className }: { children: React.ReactNode; cla
 }
 
 const DOC_H2 =
-  "scroll-mt-24 pt-6 text-[length:var(--text-title)] font-semibold tracking-[-0.02em] text-[var(--site-fg)]";
+  "scroll-mt-24 pt-6 text-[length:var(--tone-text-xl-plus)] font-semibold tracking-[-0.02em] text-[var(--tone-ink)]";
 
 const META_PILL_CLS =
-  "press inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--site-border)] bg-[var(--site-bg)] px-2.5 text-[length:var(--text-caption)] font-medium text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]";
+  "tone-touch-target tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 text-[13px] font-medium text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]";
 
 const GITHUB_TONE_MODULES_URL =
   "https://github.com/realchendahuang/tonenote/tree/main/registry/systems/brands/tone/modules";
@@ -488,8 +473,13 @@ function CopyAiSourcePill({
       className={META_PILL_CLS}
     >
       <span aria-hidden="true" className="icon-swap">
-        <Sparkles className="size-3.5" strokeWidth={1.6} data-shown={!done} />
-        <Check className="size-3.5 text-[var(--kind-new)]" strokeWidth={1.75} data-shown={done} />
+        <Sparkles className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth data-shown={!done} />
+        <Check
+          className="size-3.5 text-[var(--tone-success-ink)]"
+          strokeWidth={1.5}
+          absoluteStrokeWidth
+          data-shown={done}
+        />
       </span>
       <span>
         {done
@@ -558,8 +548,13 @@ function CopyAiPromptPill({
   return (
     <button type="button" onClick={handleCopy} className={META_PILL_CLS}>
       <span aria-hidden="true" className="icon-swap">
-        <Copy className="size-3.5" strokeWidth={1.6} data-shown={!done} />
-        <Check className="size-3.5 text-[var(--kind-new)]" strokeWidth={1.75} data-shown={done} />
+        <Copy className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth data-shown={!done} />
+        <Check
+          className="size-3.5 text-[var(--tone-success-ink)]"
+          strokeWidth={1.5}
+          absoluteStrokeWidth
+          data-shown={done}
+        />
       </span>
       <span>
         {done ? (isZh ? "已复制提示词" : "Copied prompt") : isZh ? "复制提示词" : "Copy prompt"}
@@ -580,7 +575,6 @@ function ComponentIndexGallery() {
   const [viewMode, setViewMode] = React.useState<"index" | "preview">("index");
   const [previewRuntime, setPreviewRuntime] = React.useState<{
     catalogBySlug: Map<string, ComponentDocEntry>;
-    PrimitivesLocaleProvider: LocaleProviderComponent;
   } | null>(null);
 
   React.useEffect(() => {
@@ -591,13 +585,11 @@ function ComponentIndexGallery() {
   React.useEffect(() => {
     if (viewMode !== "preview" || previewRuntime) return;
     let cancelled = false;
-    void Promise.all([loadFullCatalogMap(), loadPrimitivesLocaleProvider()]).then(
-      ([catalogBySlug, PrimitivesLocaleProvider]) => {
-        if (!cancelled) {
-          setPreviewRuntime({ catalogBySlug, PrimitivesLocaleProvider });
-        }
+    void loadFullCatalogMap().then((catalogBySlug) => {
+      if (!cancelled) {
+        setPreviewRuntime({ catalogBySlug });
       }
-    );
+    });
     return () => {
       cancelled = true;
     };
@@ -640,58 +632,62 @@ function ComponentIndexGallery() {
       <div className="min-w-0 flex-1">
         <article className="mx-auto flex w-full max-w-[980px] min-w-0 flex-col gap-7 py-10 md:py-14">
           {/* Restrained Single-Row Header: Title + Search + Index/Preview Switch + Install Pill */}
-          <header className="flex flex-col gap-4 border-b border-[var(--site-border)] pb-5 sm:flex-row sm:items-end sm:justify-between">
+          <header className="flex flex-col gap-4 border-b border-[var(--tone-border)] pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex items-baseline gap-2.5">
-              <h1 className="site-display text-[36px] leading-[1.05] tracking-[-0.02em] text-[var(--site-fg)] sm:text-[40px]">
+              <h1 className="tone-display-heading text-[36px] leading-[1.05] tracking-[-0.02em] text-[var(--tone-ink)] sm:text-[40px]">
                 {isZh ? "组件" : "Components"}
               </h1>
-              <span className="tone-tabular font-mono text-[13px] text-[var(--site-faint)]">
+              <span className="tone-tabular font-mono text-[14px] text-[var(--tone-ink-faint)]">
                 {matchedCount}
               </span>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="relative w-full min-w-0 sm:w-52">
-                <Search className="pointer-events-none absolute top-1/2 left-2.5 z-10 size-3.5 -translate-y-1/2 text-[var(--site-faint)]" />
+              <div className="relative w-full min-w-0 sm:w-56">
+                <Search
+                  className="pointer-events-none absolute top-1/2 left-3 z-10 size-3.5 -translate-y-1/2 text-[var(--tone-ink-faint)]"
+                  strokeWidth={1.5}
+                  absoluteStrokeWidth
+                />
                 <input
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={isZh ? "搜索组件…" : "Search…"}
                   aria-label={isZh ? "搜索组件" : "Search components"}
-                  className="tone-focus h-8 w-full min-w-0 rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--site-surface)] pr-3 pl-8 text-[16px] text-[var(--site-fg)] placeholder:text-[var(--site-faint)] sm:text-[13px]"
+                  className="tone-input-focus h-9 w-full min-w-0 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] pr-3 pl-8.5 text-[16px] text-[var(--tone-ink)] shadow-[var(--tone-input-trough)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] outline-none placeholder:text-[var(--tone-ink-faint)] hover:border-[var(--tone-border-hover)] focus:border-[var(--tone-control-accent)] focus:shadow-[var(--tone-shadow-input-focus)] sm:text-[14px]"
                 />
               </div>
 
               <div
                 role="group"
                 aria-label={isZh ? "展示方式" : "View mode"}
-                className="inline-flex h-8 items-center rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--site-muted)] p-0.5"
+                className="inline-flex h-9 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-stage)] p-0.5"
               >
                 <button
                   type="button"
                   onClick={() => setViewMode("index")}
                   aria-pressed={viewMode === "index"}
-                  className={`inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2.5 text-xs font-medium transition-colors ${
+                  className={`tone-focus inline-flex h-[30px] cursor-pointer items-center gap-1.5 rounded-[calc(var(--tone-radius-md)-2px)] px-3 text-[13px] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
                     viewMode === "index"
-                      ? "bg-[var(--site-surface)] text-[var(--site-fg)] shadow-[var(--tone-shadow-xs)]"
-                      : "text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
+                      ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
                   }`}
                 >
-                  <LayoutList className="size-3.5" />
+                  <LayoutList className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                   <span>{isZh ? "索引" : "Index"}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setViewMode("preview")}
                   aria-pressed={viewMode === "preview"}
-                  className={`inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2.5 text-xs font-medium transition-colors ${
+                  className={`tone-focus inline-flex h-[30px] cursor-pointer items-center gap-1.5 rounded-[calc(var(--tone-radius-md)-2px)] px-3 text-[13px] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
                     viewMode === "preview"
-                      ? "bg-[var(--site-surface)] text-[var(--site-fg)] shadow-[var(--tone-shadow-xs)]"
-                      : "text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
+                      ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
                   }`}
                 >
-                  <Grid2x2 className="size-3.5" />
+                  <Grid2x2 className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                   <span>{isZh ? "预览" : "Preview"}</span>
                 </button>
               </div>
@@ -701,21 +697,21 @@ function ComponentIndexGallery() {
                 onClick={() => openDeliveryFor("tone")}
                 className={META_PILL_CLS}
               >
-                <Sparkles className="size-3.5" strokeWidth={1.6} />
+                <Sparkles className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                 <span>{isZh ? "给 AI 用" : "For AI"}</span>
               </button>
             </div>
           </header>
 
           {/* Single-Row Clean Category Tabs (Horizontally scrollable on mobile, clean wrap on desktop) */}
-          <div className="tone-no-scrollbar -mx-1 flex flex-nowrap items-center gap-1.5 overflow-x-auto px-1 pb-0.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+          <div className="tone-no-scrollbar -mx-1 -my-1 flex flex-nowrap items-center gap-1.5 overflow-x-auto px-1 py-1 sm:mx-0 sm:my-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:py-0">
             <button
               type="button"
               onClick={() => setSelectedCategory("all")}
-              className={`tone-focus inline-flex h-7 shrink-0 cursor-pointer items-center rounded-[var(--tone-radius-md)] border px-3 text-xs font-medium whitespace-nowrap transition-colors ${
+              className={`tone-touch-target tone-focus tone-pressable inline-flex h-8 shrink-0 cursor-pointer items-center rounded-[var(--tone-radius-md)] border px-3 text-[13.5px] font-medium whitespace-nowrap ${
                 selectedCategory === "all"
                   ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                  : "border-[var(--site-border)] bg-[var(--site-surface)] text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
+                  : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
               }`}
             >
               {isZh ? "全部" : "All"}
@@ -730,14 +726,14 @@ function ComponentIndexGallery() {
                   onClick={() =>
                     setSelectedCategory((prev) => (prev === category.id ? "all" : category.id))
                   }
-                  className={`tone-focus inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-3 text-xs font-medium whitespace-nowrap transition-colors ${
+                  className={`tone-touch-target tone-focus tone-pressable inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-3 text-[13.5px] font-medium whitespace-nowrap ${
                     active
                       ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                      : "border-[var(--site-border)] bg-[var(--site-surface)] text-[var(--site-muted-fg)] hover:text-[var(--site-fg)]"
+                      : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
                   }`}
                 >
                   <span>{isZh ? category.labelZh : category.labelEn}</span>
-                  <span className="tone-tabular font-mono text-[11px] opacity-60">{total}</span>
+                  <span className="tone-tabular font-mono text-[13px] opacity-65">{total}</span>
                 </button>
               );
             })}
@@ -746,9 +742,9 @@ function ComponentIndexGallery() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="ml-auto inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-2.5 text-xs font-medium whitespace-nowrap text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]"
+                className="tone-touch-target tone-focus tone-pressable ml-auto inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-3 text-[13px] font-medium whitespace-nowrap text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
-                <X className="size-3" />
+                <X className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                 <span>{isZh ? "重置" : "Reset"}</span>
               </button>
             ) : null}
@@ -761,13 +757,13 @@ function ComponentIndexGallery() {
             className="min-w-0"
           >
             {matchedCount === 0 ? (
-              <div className="space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--site-border)] bg-[var(--site-stage)] px-6 py-14 text-center text-sm text-[var(--site-muted-fg)]">
+              <div className="space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-stage)] px-6 py-14 text-center text-sm text-[var(--tone-ink-muted)]">
                 <p>{isZh ? "没有匹配的组件" : "No matching components"}</p>
                 {hasActiveFilters ? (
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-md)] border border-[var(--site-border)] bg-[var(--site-surface)] px-3.5 text-xs font-medium text-[var(--site-fg)]"
+                    className="tone-focus tone-pressable inline-flex h-9 cursor-pointer items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 text-[13.5px] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
                   >
                     {isZh ? "重置筛选" : "Reset filters"}
                   </button>
@@ -777,11 +773,11 @@ function ComponentIndexGallery() {
               <div className="space-y-9">
                 {filteredGroups.map(({ category, items }) => (
                   <div key={category.id} className="min-w-0 space-y-3">
-                    <div className="flex items-baseline justify-between border-b border-[var(--site-border)] pb-2">
-                      <h2 className="text-[14px] font-semibold text-[var(--site-fg)]">
+                    <div className="flex items-baseline justify-between border-b border-[var(--tone-border)] pb-2.5">
+                      <h2 className="text-[16px] font-semibold text-[var(--tone-ink)]">
                         {isZh ? category.labelZh : category.labelEn}
                       </h2>
-                      <span className="tone-tabular font-mono text-[11px] text-[var(--site-faint)]">
+                      <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-faint)]">
                         {items.length}
                       </span>
                     </div>
@@ -793,19 +789,26 @@ function ComponentIndexGallery() {
                             key={item.slug}
                             to={detailRoute}
                             params={{ name: item.slug }}
-                            className="tone-card tone-focus group flex min-w-0 items-center justify-between gap-3 px-4 py-3.5 transition-[border-color,background-color,transform] duration-150 hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-subtle)]"
+                            className="tone-card tone-hover-card tone-focus group flex min-w-0 items-center justify-between gap-3 px-4 py-3.5 hover:bg-[var(--tone-bg-subtle)]"
                           >
-                            <div className="min-w-0">
-                              <div className="truncate text-[14px] font-medium text-[var(--site-fg)]">
+                            <div className="flex min-w-0 items-baseline gap-2">
+                              <span
+                                className={`truncate text-[14px] font-medium text-[var(--tone-ink)] ${
+                                  isZh && item.nameZh !== item.name ? "shrink-0" : ""
+                                }`}
+                              >
                                 {isZh ? item.nameZh : item.name}
-                              </div>
-                              <div className="mt-0.5 truncate font-mono text-[11.5px] text-[var(--site-faint)]">
-                                {isZh ? item.name : item.exportName}
-                              </div>
+                              </span>
+                              {isZh && item.nameZh !== item.name ? (
+                                <span className="min-w-0 truncate font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                                  {item.name}
+                                </span>
+                              ) : null}
                             </div>
                             <ArrowRight
-                              className="size-3.5 shrink-0 text-[var(--site-faint)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--site-fg)]"
-                              strokeWidth={1.75}
+                              className="size-3.5 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:text-[var(--tone-ink)]"
+                              strokeWidth={1.5}
+                              absoluteStrokeWidth
                             />
                           </Link>
                         ))}
@@ -814,25 +817,22 @@ function ComponentIndexGallery() {
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                         {items.map((item) => {
                           const docEntry = previewRuntime?.catalogBySlug.get(item.slug);
-                          const PrimitivesLocaleProvider = previewRuntime?.PrimitivesLocaleProvider;
                           return (
                             <article
                               key={item.slug}
-                              className="tone-card group flex min-w-0 flex-col overflow-hidden"
+                              className="tone-card tone-hover-card group flex min-w-0 flex-col overflow-hidden"
                             >
-                              <LiveTileStage className="relative flex min-h-[184px] w-full flex-1 items-center justify-center bg-[var(--site-stage)] px-5 py-6">
-                                {docEntry && PrimitivesLocaleProvider ? (
-                                  <PrimitivesLocaleProvider locale={locale}>
-                                    <div className="flex w-full max-w-full items-center justify-center">
-                                      {docEntry.renderThumbnail
-                                        ? docEntry.renderThumbnail(locale)
-                                        : docEntry.renderDemo(locale)}
-                                    </div>
-                                  </PrimitivesLocaleProvider>
+                              <LiveTileStage className="relative flex min-h-[184px] w-full flex-1 items-center justify-center bg-[var(--tone-bg-stage)] px-5 py-6">
+                                {docEntry ? (
+                                  <div className="flex w-full max-w-full items-center justify-center">
+                                    {docEntry.renderThumbnail
+                                      ? docEntry.renderThumbnail(locale)
+                                      : docEntry.renderDemo(locale)}
+                                  </div>
                                 ) : (
                                   <div
                                     aria-hidden="true"
-                                    className="h-16 w-32 animate-pulse rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)]"
+                                    className="tone-skeleton h-16 w-32 rounded-[var(--tone-radius-md)]"
                                   />
                                 )}
                               </LiveTileStage>
@@ -840,19 +840,26 @@ function ComponentIndexGallery() {
                               <Link
                                 to={detailRoute}
                                 params={{ name: item.slug }}
-                                className="group/link flex items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] px-4 py-3"
+                                className="tone-focus group/link flex items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] px-4 py-3.5"
                               >
-                                <div className="min-w-0">
-                                  <div className="truncate text-[14px] font-medium text-[var(--site-fg)]">
+                                <div className="flex min-w-0 items-baseline gap-2">
+                                  <span
+                                    className={`truncate text-[14px] font-medium text-[var(--tone-ink)] ${
+                                      isZh && item.nameZh !== item.name ? "shrink-0" : ""
+                                    }`}
+                                  >
                                     {isZh ? item.nameZh : item.name}
-                                  </div>
-                                  <div className="truncate font-mono text-[11px] text-[var(--site-faint)]">
-                                    {isZh ? item.name : item.exportName}
-                                  </div>
+                                  </span>
+                                  {isZh && item.nameZh !== item.name ? (
+                                    <span className="min-w-0 truncate font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                                      {item.name}
+                                    </span>
+                                  ) : null}
                                 </div>
                                 <ArrowRight
-                                  className="size-3.5 shrink-0 text-[var(--site-faint)] transition-transform duration-150 group-hover/link:translate-x-0.5 group-hover/link:text-[var(--site-fg)]"
-                                  strokeWidth={1.75}
+                                  className="size-3.5 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] group-hover/link:translate-x-0.5 group-hover/link:text-[var(--tone-ink)]"
+                                  strokeWidth={1.5}
+                                  absoluteStrokeWidth
                                 />
                               </Link>
                             </article>
@@ -882,23 +889,23 @@ function UnknownComponentView({ slug, locale }: { slug: string; locale: Locale }
     <DocsShell>
       <div className="mx-auto flex w-full max-w-[760px] flex-1 flex-col items-center justify-center px-4 py-20 text-center">
         <div className="w-full rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)]/70 px-6 py-20">
-          <p className="font-mono text-[13px] font-medium text-[var(--tone-ink-faint)]">404</p>
-          <h1 className="site-display mt-2 text-[28px] leading-[1.15] text-[var(--site-fg)] sm:text-[34px]">
+          <p className="font-mono text-[14px] font-medium text-[var(--tone-ink-faint)]">404</p>
+          <h1 className="tone-display-heading mt-2 text-[28px] leading-[1.15] text-[var(--tone-ink)] sm:text-[34px]">
             {isZh ? "没有找到该组件" : "Component not found"}
           </h1>
-          <p className="mt-2 font-mono text-[13px] text-[var(--tone-ink-muted)]">
+          <p className="mt-2 font-mono text-[14px] text-[var(--tone-ink-muted)]">
             /components/{slug}
           </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <Link
               to={getLocalizedComponentsRoute(locale)}
-              className="inline-flex h-9 press items-center rounded-[var(--tone-radius-md)] bg-[var(--site-fg)] px-4 text-[length:var(--text-ui)] font-medium text-[var(--site-bg)] hover:opacity-90"
+              className="tone-focus tone-pressable inline-flex h-9 items-center rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-4 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)]"
             >
               {isZh ? "浏览全部组件" : "All Components"}
             </Link>
             <Link
               to={getLocalizedSystemRoute(locale)}
-              className="inline-flex h-9 press items-center rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-4 text-[length:var(--text-ui)] font-medium text-[var(--site-fg)] hover:bg-[var(--site-muted)]"
+              className="tone-focus tone-pressable inline-flex h-9 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
             >
               {isZh ? "设计系统" : "Design System"}
             </Link>
@@ -946,7 +953,6 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
     slug: string;
     docEntry: ComponentDocEntry | null;
     flagshipModule: FlagshipDemosModule | null;
-    PrimitivesLocaleProvider: LocaleProviderComponent | null;
   } | null>(null);
 
   React.useEffect(() => {
@@ -966,23 +972,20 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
       : `${indexEntry.name} — Components | Tone UI`;
   }, [indexEntry.name, indexEntry.nameZh, isZh]);
 
-  // Load only the single catalog chunk needed for this component + flagship demos + PrimitivesLocaleProvider
+  // Load only the single catalog chunk needed for this component + flagship demos
   React.useEffect(() => {
     let cancelled = false;
-    void Promise.all([
-      loadCatalogChunk(indexEntry.chunk),
-      loadFlagshipDemosModule(),
-      loadPrimitivesLocaleProvider(),
-    ]).then(([entries, flagshipModule, PrimitivesLocaleProvider]) => {
-      if (cancelled) return;
-      const docEntry = entries.find((item) => item.slug === indexEntry.slug) ?? null;
-      setDetailRuntime({
-        slug: indexEntry.slug,
-        docEntry,
-        flagshipModule,
-        PrimitivesLocaleProvider,
-      });
-    });
+    void Promise.all([loadCatalogChunk(indexEntry.chunk), loadFlagshipDemosModule()]).then(
+      ([entries, flagshipModule]) => {
+        if (cancelled) return;
+        const docEntry = entries.find((item) => item.slug === indexEntry.slug) ?? null;
+        setDetailRuntime({
+          slug: indexEntry.slug,
+          docEntry,
+          flagshipModule,
+        });
+      }
+    );
     return () => {
       cancelled = true;
     };
@@ -1003,8 +1006,6 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
   const activeDocEntry = detailRuntime?.slug === indexEntry.slug ? detailRuntime.docEntry : null;
   const flagshipModule =
     detailRuntime?.slug === indexEntry.slug ? detailRuntime.flagshipModule : null;
-  const PrimitivesLocaleProvider =
-    detailRuntime?.slug === indexEntry.slug ? detailRuntime.PrimitivesLocaleProvider : null;
   const flagshipDemo = flagshipModule?.FLAGSHIP_LIQUID_DEMOS[indexEntry.slug];
   const CenteredHairlineGrid = flagshipModule?.CenteredHairlineGrid;
 
@@ -1087,24 +1088,28 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
   const renderMobileNav = (onSelectItem?: () => void) => (
     <div className="min-w-0 space-y-4">
       <div className="relative">
-        <Search className="pointer-events-none absolute top-1/2 left-2.5 z-10 size-3.5 -translate-y-1/2 text-[var(--site-faint)]" />
+        <Search
+          className="pointer-events-none absolute top-1/2 left-2.5 z-10 size-3.5 -translate-y-1/2 text-[var(--tone-ink-faint)]"
+          strokeWidth={1.5}
+          absoluteStrokeWidth
+        />
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={isZh ? "搜索组件…" : "Search components…"}
           aria-label={isZh ? "搜索组件" : "Search components"}
-          className="h-9 w-full min-w-0 rounded-lg border border-[var(--site-border)] bg-[var(--site-surface)] pr-2.5 pl-8 text-[16px] text-[var(--site-fg)] placeholder:text-[var(--site-faint)] sm:text-[length:var(--text-ui)]"
+          className="tone-input-focus h-9 w-full min-w-0 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] pr-2.5 pl-8 text-[16px] text-[var(--tone-ink)] shadow-[var(--tone-input-trough)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] outline-none placeholder:text-[var(--tone-ink-faint)] focus:border-[var(--tone-control-accent)] focus:shadow-[var(--tone-shadow-input-focus)] sm:text-[length:var(--tone-text-caption)]"
         />
       </div>
 
       <Link
         to={indexRoute}
         onClick={onSelectItem}
-        className="flex items-center justify-between rounded-lg border border-[var(--site-border)] bg-[var(--site-surface)] px-3 py-2 text-[length:var(--text-ui)] font-medium text-[var(--site-fg)]"
+        className="tone-focus flex items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]"
       >
         <span className="inline-flex items-center gap-1.5">
-          <Grid2x2 className="size-3.5" />
+          <Grid2x2 className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
           <span>{isZh ? "全部组件" : "All Components"}</span>
         </span>
       </Link>
@@ -1117,11 +1122,13 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
               <button
                 type="button"
                 onClick={() => toggleCategory(category.id)}
-                className="flex w-full cursor-pointer items-center justify-between rounded px-2 py-1 text-left text-[length:var(--text-caption)] font-medium text-[var(--site-muted-fg)]"
+                className="tone-focus flex w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] px-2 py-1 text-left text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]"
               >
                 <span>{isZh ? category.labelZh : category.labelEn}</span>
                 <ChevronDown
-                  className={`size-3 transition-transform ${isCollapsed ? "-rotate-90" : ""}`}
+                  className={`size-3 transition-transform duration-[var(--tone-dur-micro)] ${isCollapsed ? "-rotate-90" : ""}`}
+                  strokeWidth={1.5}
+                  absoluteStrokeWidth
                 />
               </button>
 
@@ -1136,10 +1143,10 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                           params={{ name: item.slug }}
                           onClick={onSelectItem}
                           aria-current={active ? "page" : undefined}
-                          className={`flex items-center rounded-lg px-2.5 py-1.5 text-[length:var(--text-ui)] ${
+                          className={`tone-focus flex items-center rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-[length:var(--tone-text-caption)] ${
                             active
-                              ? "bg-[var(--site-muted)] font-medium text-[var(--site-fg)]"
-                              : "text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)]/60 hover:text-[var(--site-fg)]"
+                              ? "bg-[var(--tone-bg-stage)] font-medium text-[var(--tone-ink)]"
+                              : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                           }`}
                         >
                           <span className="truncate">{isZh ? item.nameZh : item.name}</span>
@@ -1164,27 +1171,35 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
       <div className="flex min-w-0 flex-1 gap-12">
         <article className="mx-auto flex w-full max-w-[760px] min-w-0 flex-col gap-5 py-8 md:py-14">
           {/* Mobile Component Switcher Bar + Drawer Sheet */}
-          <div className="flex max-w-full min-w-0 items-center justify-between gap-2 lg:hidden">
+          <div className="tone-no-print flex max-w-full min-w-0 items-center justify-between gap-2 lg:hidden">
             <button
               type="button"
               onClick={() => setMobileSheetOpen(true)}
-              className="flex h-10 min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 rounded-xl border border-[var(--site-border)] bg-[var(--site-surface)] px-3 text-left text-[length:var(--text-ui)]"
+              className="tone-focus tone-pressable flex h-10 min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 text-left text-[length:var(--tone-text-caption)]"
             >
               <span className="flex min-w-0 items-center gap-2">
-                <SlidersHorizontal className="size-3.5 shrink-0 text-[var(--site-muted-fg)]" />
-                <span className="truncate font-medium text-[var(--site-fg)]">
+                <SlidersHorizontal
+                  className="size-3.5 shrink-0 text-[var(--tone-ink-muted)]"
+                  strokeWidth={1.5}
+                  absoluteStrokeWidth
+                />
+                <span className="truncate font-medium text-[var(--tone-ink)]">
                   {indexEntry.name}
                 </span>
               </span>
-              <ChevronDown className="size-4 shrink-0 text-[var(--site-muted-fg)]" />
+              <ChevronDown
+                className="size-4 shrink-0 text-[var(--tone-ink-muted)]"
+                strokeWidth={1.5}
+                absoluteStrokeWidth
+              />
             </button>
 
             <Link
               to={indexRoute}
               aria-label={isZh ? "全部组件" : "All components"}
-              className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-[var(--site-border)] bg-[var(--site-surface)] text-[var(--site-muted-fg)]"
+              className="tone-focus tone-pressable inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
-              <Grid2x2 className="size-4" />
+              <Grid2x2 className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
             </Link>
 
             <ToneSheet
@@ -1201,19 +1216,19 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
           {/* Editorial Doc Header */}
           <header className="flex flex-col gap-3 pb-2">
             <div className="flex items-center justify-between gap-4">
-              <h1 className="site-display text-[36px] leading-[1.05] tracking-[-0.01em] text-[var(--site-fg)] sm:text-[40px]">
+              <h1 className="tone-display-heading text-[36px] leading-[1.05] tracking-[-0.01em] text-[var(--tone-ink)] sm:text-[40px]">
                 {indexEntry.name}
               </h1>
 
-              <div className="flex shrink-0 items-center gap-1.5">
+              <div className="tone-no-print flex shrink-0 items-center gap-1.5">
                 {prevEntry && (
                   <Link
                     to={detailRoute}
                     params={{ name: prevEntry.slug }}
                     aria-label={`${isZh ? "上一个" : "Previous"}: ${prevEntry.name}`}
-                    className="inline-flex size-8 press items-center justify-center rounded-lg border border-[var(--site-border)] text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]"
+                    className="tone-touch-target tone-focus tone-pressable inline-flex size-8 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   >
-                    <ArrowLeft className="size-3.5" strokeWidth={1.75} />
+                    <ArrowLeft className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                   </Link>
                 )}
                 {nextEntry && (
@@ -1221,15 +1236,15 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                     to={detailRoute}
                     params={{ name: nextEntry.slug }}
                     aria-label={`${isZh ? "下一个" : "Next"}: ${nextEntry.name}`}
-                    className="inline-flex size-8 press items-center justify-center rounded-lg border border-[var(--site-border)] text-[var(--site-muted-fg)] hover:bg-[var(--site-muted)] hover:text-[var(--site-fg)]"
+                    className="tone-touch-target tone-focus tone-pressable inline-flex size-8 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   >
-                    <ArrowRight className="size-3.5" strokeWidth={1.75} />
+                    <ArrowRight className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                   </Link>
                 )}
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="tone-no-print flex flex-wrap items-center gap-2">
               <CopyAiSourcePill
                 componentName={indexEntry.name}
                 exportName={indexEntry.exportName}
@@ -1252,9 +1267,14 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                   rel="noreferrer"
                   className={META_PILL_CLS}
                 >
-                  <FileText aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={1.6} />
+                  <FileText
+                    aria-hidden="true"
+                    className="size-3.5 shrink-0"
+                    strokeWidth={1.5}
+                    absoluteStrokeWidth
+                  />
                   <span className="font-mono">{resolvedRegistryItem}.md</span>
-                  <ArrowUpRight className="size-3" strokeWidth={1.75} />
+                  <ArrowUpRight className="size-3" strokeWidth={1.5} absoluteStrokeWidth />
                 </a>
               ) : null}
               <a
@@ -1263,9 +1283,9 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                 rel="noreferrer"
                 className={META_PILL_CLS}
               >
-                <Code2 className="size-3.5 shrink-0" strokeWidth={1.6} />
+                <Code2 className="size-3.5 shrink-0" strokeWidth={1.5} absoluteStrokeWidth />
                 <span>{isZh ? "GitHub 源码" : "GitHub"}</span>
-                <ArrowUpRight className="size-3" strokeWidth={1.75} />
+                <ArrowUpRight className="size-3" strokeWidth={1.5} absoluteStrokeWidth />
               </a>
             </div>
           </header>
@@ -1279,28 +1299,24 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
               locale={locale}
               tempo={flagshipDemo?.tempo}
             >
-              {PrimitivesLocaleProvider && (FlagshipComponent || activeDocEntry) ? (
-                <PrimitivesLocaleProvider locale={locale}>
-                  {FlagshipComponent ? (
-                    <FlagshipComponent locale={locale} />
-                  ) : activeDocEntry ? (
-                    <div
-                      className={`relative isolate flex w-full items-center justify-center ${
-                        POPUP_STAGE_SLUGS.has(indexEntry.slug)
-                          ? "min-h-[320px] items-start pt-6"
-                          : ""
-                      }`}
-                    >
-                      {hasGridBackdrop && CenteredHairlineGrid ? <CenteredHairlineGrid /> : null}
-                      {activeDocEntry.renderDemo(locale)}
-                    </div>
-                  ) : null}
-                </PrimitivesLocaleProvider>
+              {FlagshipComponent || activeDocEntry ? (
+                FlagshipComponent ? (
+                  <FlagshipComponent locale={locale} />
+                ) : activeDocEntry ? (
+                  <div
+                    className={`relative isolate flex w-full items-center justify-center ${
+                      POPUP_STAGE_SLUGS.has(indexEntry.slug) ? "min-h-[320px] items-start pt-6" : ""
+                    }`}
+                  >
+                    {hasGridBackdrop && CenteredHairlineGrid ? <CenteredHairlineGrid /> : null}
+                    {activeDocEntry.renderDemo(locale)}
+                  </div>
+                ) : null
               ) : (
                 <div
                   role="status"
                   aria-label={isZh ? "加载预览中" : "Loading preview"}
-                  className="h-24 w-48 animate-pulse rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)]"
+                  className="tone-skeleton h-24 w-48 rounded-[var(--tone-radius-md)]"
                 />
               )}
             </DocPreviewFrame>
@@ -1308,7 +1324,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
 
           {/* Compact Related Components Links */}
           {relatedComponents.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="tone-no-print flex flex-wrap items-center gap-2">
               {relatedComponents.map((target) => (
                 <Link
                   key={target.slug}
@@ -1317,7 +1333,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                   className={META_PILL_CLS}
                 >
                   <span>{target.label}</span>
-                  <ArrowRight className="size-3" strokeWidth={1.75} />
+                  <ArrowRight className="size-3" strokeWidth={1.5} absoluteStrokeWidth />
                 </Link>
               ))}
             </div>
@@ -1333,17 +1349,17 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
           <section id="api" className="flex scroll-mt-24 flex-col gap-3">
             <h2 className={DOC_H2}>{isZh ? "API" : "API"}</h2>
 
-            <div className="overflow-hidden rounded-xl border border-[var(--site-border)] bg-[var(--site-bg)]">
+            <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
               <div className="tone-scrollbar overflow-x-auto">
                 <table className="w-full min-w-[540px] border-collapse text-left">
                   <thead>
-                    <tr className="border-b border-[var(--site-border)] text-[length:var(--text-caption)] font-medium text-[var(--site-muted-fg)]">
+                    <tr className="border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)]">
                       <th className="w-[44%] px-4 py-3 font-medium">{isZh ? "属性" : "Prop"}</th>
                       <th className="w-[34%] px-4 py-3 font-medium">{isZh ? "类型" : "Type"}</th>
                       <th className="px-4 py-3 font-medium">{isZh ? "默认值" : "Default"}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[var(--site-border)]">
+                  <tbody className="divide-y divide-[var(--tone-border-subtle)]">
                     {visibleProps.map((prop) => {
                       const desc = isZh
                         ? (prop.descriptionZh ?? prop.descriptionEn)
@@ -1351,22 +1367,22 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                       return (
                         <tr key={prop.name} className="align-top">
                           <td className="px-4 py-3.5">
-                            <code className="font-mono text-[length:var(--text-ui)] font-medium text-[var(--site-fg)]">
+                            <code className="font-mono text-[14px] font-medium text-[var(--tone-ink)]">
                               {prop.name}
                               {prop.required ? (
                                 <span className="ml-0.5 text-[var(--tone-danger)]">*</span>
                               ) : null}
                             </code>
                             {desc ? (
-                              <p className="mt-1 text-[length:var(--text-body-sm)] leading-relaxed text-[var(--site-muted-fg)]">
+                              <p className="mt-1 text-[14px] leading-relaxed text-[var(--tone-ink-muted)]">
                                 {desc}
                               </p>
                             ) : null}
                           </td>
-                          <td className="px-4 py-3.5 font-mono text-[length:var(--text-caption)] [overflow-wrap:anywhere] text-[var(--tok-tag)]">
+                          <td className="px-4 py-3.5 font-mono text-[13.5px] [overflow-wrap:anywhere] text-[var(--tone-info-ink)]">
                             {prop.type}
                           </td>
-                          <td className="px-4 py-3.5 font-mono text-[length:var(--text-caption)] [overflow-wrap:anywhere] text-[var(--site-muted-fg)]">
+                          <td className="px-4 py-3.5 font-mono text-[13.5px] [overflow-wrap:anywhere] text-[var(--tone-ink-muted)]">
                             {prop.defaultValue ?? "—"}
                           </td>
                         </tr>
@@ -1377,11 +1393,11 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
               </div>
 
               {mergedProps.length > visibleProps.length || showAllProps ? (
-                <div className="border-t border-[var(--site-border)] bg-[var(--site-stage)] px-4 py-2.5 text-center">
+                <div className="border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 py-3 text-center">
                   <button
                     type="button"
                     onClick={() => setShowAllProps((prev) => !prev)}
-                    className="cursor-pointer text-[length:var(--text-caption)] font-medium text-[var(--site-muted-fg)] transition-colors hover:text-[var(--site-fg)]"
+                    className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] text-[14px] font-medium text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
                   >
                     {showAllProps
                       ? isZh
@@ -1399,30 +1415,32 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
           {/* Prev / Next Editorial Pagination Cards */}
           <nav
             aria-label={isZh ? "上下组件导航" : "Component pagination"}
-            className="mt-7 grid grid-cols-2 gap-3 text-[length:var(--text-ui)]"
+            className="tone-no-print mt-7 grid grid-cols-2 gap-3 text-[length:var(--tone-text-caption)]"
           >
             {prevEntry ? (
               <Link
                 to={detailRoute}
                 params={{ name: prevEntry.slug }}
-                className="flex flex-col gap-1 rounded-xl border border-[var(--site-border)] p-4 transition-colors hover:bg-[var(--site-muted)]"
+                className="tone-focus tone-hover-card flex flex-col gap-1 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] hover:bg-[var(--tone-bg-subtle)]"
               >
-                <span className="flex items-center gap-1 text-[var(--site-muted-fg)]">
-                  <ArrowLeft className="size-3.5" strokeWidth={1.75} />
+                <span className="flex items-center gap-1 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+                  <ArrowLeft className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                   <span>{isZh ? "上一个" : "Previous"}</span>
                 </span>
-                <span className="font-medium text-[var(--site-fg)]">{prevEntry.name}</span>
+                <span className="text-[15px] font-medium text-[var(--tone-ink)]">
+                  {prevEntry.name}
+                </span>
               </Link>
             ) : (
               <Link
                 to={indexRoute}
-                className="flex flex-col gap-1 rounded-xl border border-[var(--site-border)] p-4 transition-colors hover:bg-[var(--site-muted)]"
+                className="tone-focus tone-hover-card flex flex-col gap-1 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] hover:bg-[var(--tone-bg-subtle)]"
               >
-                <span className="flex items-center gap-1 text-[var(--site-muted-fg)]">
-                  <ArrowLeft className="size-3.5" strokeWidth={1.75} />
+                <span className="flex items-center gap-1 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+                  <ArrowLeft className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                   <span>{isZh ? "返回" : "Back"}</span>
                 </span>
-                <span className="font-medium text-[var(--site-fg)]">
+                <span className="text-[15px] font-medium text-[var(--tone-ink)]">
                   {isZh ? "全部组件" : "All components"}
                 </span>
               </Link>
@@ -1432,13 +1450,15 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
               <Link
                 to={detailRoute}
                 params={{ name: nextEntry.slug }}
-                className="flex flex-col items-end gap-1 rounded-xl border border-[var(--site-border)] p-4 text-right transition-colors hover:bg-[var(--site-muted)]"
+                className="tone-focus tone-hover-card flex flex-col items-end gap-1 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 text-right shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] hover:bg-[var(--tone-bg-subtle)]"
               >
-                <span className="flex items-center gap-1 text-[var(--site-muted-fg)]">
+                <span className="flex items-center gap-1 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                   <span>{isZh ? "下一个" : "Next"}</span>
-                  <ArrowRight className="size-3.5" strokeWidth={1.75} />
+                  <ArrowRight className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                 </span>
-                <span className="font-medium text-[var(--site-fg)]">{nextEntry.name}</span>
+                <span className="text-[15px] font-medium text-[var(--tone-ink)]">
+                  {nextEntry.name}
+                </span>
               </Link>
             ) : (
               <span />

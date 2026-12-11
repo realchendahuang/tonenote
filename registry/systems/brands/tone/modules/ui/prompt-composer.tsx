@@ -229,7 +229,7 @@ export function TonePromptComposer({
                 className="tone-glass-floating relative overflow-visible rounded-[var(--tone-radius-lg)] border"
               >
                 <div className="tone-scrollbar relative z-10 max-h-56 overflow-y-auto rounded-[inherit] p-1.5">
-                  <div className="px-2 py-1 text-[length:var(--tone-text-2xs)] font-semibold tracking-[0.04em] text-[var(--tone-ink-faint)] uppercase">
+                  <div className="px-2 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
                     {activeTrigger.kind === "slash"
                       ? isZh
                         ? "命令 (/)"
@@ -267,11 +267,11 @@ export function TonePromptComposer({
                               )}
                               <span
                                 style={{ fontFamily: "var(--tone-font-mono)" }}
-                                className="shrink-0 text-[length:var(--tone-text-xs)] font-semibold text-[var(--tone-ink)]"
+                                className="shrink-0 text-[length:var(--tone-text-sm)] font-semibold text-[var(--tone-ink)]"
                               >
                                 /{cmd.command}
                               </span>
-                              <span className="truncate text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
+                              <span className="truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                                 {cmd.description ?? cmd.label}
                               </span>
                             </span>
@@ -306,12 +306,12 @@ export function TonePromptComposer({
                               />
                               <span
                                 style={{ fontFamily: "var(--tone-font-mono)" }}
-                                className="truncate text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]"
+                                className="truncate text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]"
                               >
                                 {m.label}
                               </span>
                             </span>
-                            <span className="shrink-0 text-[length:var(--tone-text-2xs)] text-[var(--tone-ink-faint)] uppercase">
+                            <span className="shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                               {m.kind}
                             </span>
                           </button>
@@ -339,7 +339,7 @@ export function TonePromptComposer({
               {attachments.map((att) => (
                 <div
                   key={att.id}
-                  className="group relative inline-flex max-w-[200px] items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-1 pr-2 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-secondary)]"
+                  className="group relative inline-flex max-w-[200px] items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-1 pr-2 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)]"
                 >
                   {att.kind === "image" && att.previewUrl ? (
                     <img
@@ -364,7 +364,7 @@ export function TonePromptComposer({
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-medium text-[var(--tone-ink)]">{att.name}</div>
                     {att.size && (
-                      <div className="tone-tabular text-[length:var(--tone-text-2xs)] text-[var(--tone-ink-faint)]">
+                      <div className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                         {att.size}
                       </div>
                     )}
@@ -407,7 +407,7 @@ export function TonePromptComposer({
                     exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
                     transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
                     style={{ fontFamily: "var(--tone-font-mono)" }}
-                    className="inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]"
+                    className="inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]"
                   >
                     <span
                       aria-hidden="true"
@@ -511,7 +511,7 @@ export function TonePromptComposer({
             )}
             <span
               title={isZh ? `上下文 ${clampedCtx}%` : `Context ${clampedCtx}%`}
-              className="tone-tabular inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]"
+              className="tone-tabular inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]"
             >
               <svg viewBox="0 0 18 18" className="h-4 w-4 -rotate-90" aria-hidden="true">
                 <circle

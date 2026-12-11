@@ -25,8 +25,8 @@ export function ToneNoteMark({ className, size = 24 }: { className?: string; siz
       <path
         d={MARK_SQUIRCLE_PATH}
         transform="translate(0.75 0.75)"
-        fill="var(--tone-bg-surface, var(--site-surface))"
-        stroke="var(--site-border)"
+        fill="var(--tone-bg-surface)"
+        stroke="var(--tone-border)"
         strokeWidth="1.5"
       />
       <rect x="5" y="5.5" width="5.2" height="13" rx="1.8" fill="currentColor" />
@@ -39,7 +39,7 @@ export function ToneNoteMark({ className, size = 24 }: { className?: string; siz
         fill="currentColor"
         opacity="0.24"
       />
-      <circle cx="15.6" cy="7.2" r="2.2" fill="var(--tone-accent, var(--site-brand))" />
+      <circle cx="15.6" cy="7.2" r="2.2" fill="var(--tone-accent)" />
     </svg>
   );
 }
@@ -47,7 +47,7 @@ export function ToneNoteMark({ className, size = 24 }: { className?: string; siz
 export function ToneNoteWordmark({ className = "" }: { className?: string }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-baseline text-[1.0625rem] leading-none font-semibold tracking-[-0.025em] text-[var(--site-fg)] select-none ${className}`}
+      className={`inline-flex shrink-0 items-baseline text-[1.0625rem] leading-none font-semibold tracking-[-0.025em] text-[var(--tone-ink)] select-none ${className}`}
     >
       <span>{TONE_BRAND_HOUSE.houseName}</span>
     </span>

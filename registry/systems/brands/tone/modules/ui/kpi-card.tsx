@@ -170,7 +170,7 @@ export function ToneKpiCard({
   const innerContent = (
     <>
       <div className="flex items-center justify-between gap-2">
-        <span className="truncate text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
+        <span className="truncate text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)]">
           {label}
         </span>
         {(status || icon || isInteractive) && (
@@ -240,7 +240,7 @@ export function ToneKpiCard({
                 </span>
               )}
               {comparison && (
-                <span className="text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                <span className="text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                   {comparison}
                 </span>
               )}
@@ -277,7 +277,7 @@ export function ToneKpiCard({
 
       {targetMetrics && (
         <div className="mt-3 space-y-1.5">
-          <div className="tone-tabular flex items-baseline justify-between gap-2 text-[length:var(--tone-text-xs)]">
+          <div className="tone-tabular flex items-baseline justify-between gap-2 text-[length:var(--tone-text-sm)]">
             <span className="truncate text-[var(--tone-ink-muted)]">
               {target?.label ??
                 `${formatToneNumber(targetMetrics.current, { locale: "en" })} / ${formatToneNumber(targetMetrics.goal, { locale: "en" })}`}
@@ -327,7 +327,7 @@ export function ToneKpiCard({
       )}
 
       {secondaryMetric && (
-        <div className="mt-3 flex items-baseline justify-between gap-2 border-t border-[var(--tone-border-subtle)] pt-2.5 text-[length:var(--tone-text-xs)]">
+        <div className="mt-3 flex items-baseline justify-between gap-2 border-t border-[var(--tone-border-subtle)] pt-2.5 text-[length:var(--tone-text-sm)]">
           <span className="truncate text-[var(--tone-ink-muted)]">{secondaryMetric.label}</span>
           <span className="tone-tabular shrink-0 font-medium text-[var(--tone-ink-secondary)]">
             {secondaryMetric.value}
@@ -336,7 +336,7 @@ export function ToneKpiCard({
       )}
 
       {footer && (
-        <div className="mt-3 border-t border-[var(--tone-border-subtle)] pt-2.5 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
+        <div className="mt-3 border-t border-[var(--tone-border-subtle)] pt-2.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
           {footer}
         </div>
       )}

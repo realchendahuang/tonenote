@@ -24,6 +24,8 @@
     "registry/systems/brands/tone/extensions.tsx",
     "registry/systems/**/*.md",
     "docs/**",
+    "test-results/**",
+    "playwright-report/**",
     "AGENTS.md",
     "README.md",
     "pnpm-lock.yaml"

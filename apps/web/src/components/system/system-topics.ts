@@ -62,8 +62,6 @@ export interface SystemGroupMeta {
   titleEn: string;
   shortZh: string;
   shortEn: string;
-  summaryZh: string;
-  summaryEn: string;
   iconName: SystemIconName;
 }
 
@@ -74,8 +72,6 @@ export interface SystemTopic {
   order: number;
   titleZh: string;
   titleEn: string;
-  summaryZh: string;
-  summaryEn: string;
   platforms: readonly SystemPlatform[];
   iconName: SystemIconName;
   keywords: readonly string[];
@@ -96,8 +92,6 @@ export const SYSTEM_GROUPS: readonly SystemGroupMeta[] = [
     titleEn: "Getting Started & Brand",
     shortZh: "品牌",
     shortEn: "Brand",
-    summaryZh: "品牌从哪里来、怎么用，以及不能越过的边界。",
-    summaryEn: "Where the brand comes from, how it is used, and the lines we never cross.",
     iconName: "Compass",
   },
   {
@@ -107,8 +101,6 @@ export const SYSTEM_GROUPS: readonly SystemGroupMeta[] = [
     titleEn: "Foundations",
     shortZh: "基础",
     shortEn: "Foundations",
-    summaryZh: "颜色、字体、间距与材质，这些最底层的决定。",
-    summaryEn: "The base decisions: color, type, spacing, and surface.",
     iconName: "Palette",
   },
   {
@@ -118,8 +110,6 @@ export const SYSTEM_GROUPS: readonly SystemGroupMeta[] = [
     titleEn: "Inputs & Interaction",
     shortZh: "交互",
     shortEn: "Inputs",
-    summaryZh: "点按、输入时系统如何回应，才让人觉得可靠。",
-    summaryEn: "How the interface answers every tap, key, and hold.",
     iconName: "MousePointerClick",
   },
   {
@@ -129,8 +119,6 @@ export const SYSTEM_GROUPS: readonly SystemGroupMeta[] = [
     titleEn: "Patterns",
     shortZh: "模式",
     shortEn: "Patterns",
-    summaryZh: "搜索、表单、反馈与协作，日常场景的常见做法。",
-    summaryEn: "Everyday patterns: search, forms, feedback, and working together.",
     iconName: "Blocks",
   },
   {
@@ -140,8 +128,6 @@ export const SYSTEM_GROUPS: readonly SystemGroupMeta[] = [
     titleEn: "Inclusivity & Platforms",
     shortZh: "多端",
     shortEn: "Resilience",
-    summaryZh: "让每个人、每台设备、每种网络都用得顺手。",
-    summaryEn: "Making it work for every person, device, and connection.",
     iconName: "Globe",
   },
 ] as const;
@@ -158,8 +144,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 1,
     titleZh: "设计原则",
     titleEn: "Principles",
-    summaryZh: "少而准的设计立场，以及品牌与工作台之间的分界。",
-    summaryEn: "A quiet, deliberate stance — and the line between brand and workspace.",
     platforms: ALL_PLATFORMS,
     iconName: "Compass",
     keywords: [
@@ -182,8 +166,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 2,
     titleZh: "品牌与标志",
     titleEn: "Brand & App Icons",
-    summaryZh: "标志怎么画、留多少空、缩到多小仍然清晰。",
-    summaryEn: "How the mark is drawn, spaced, and shrunk without losing clarity.",
     platforms: ALL_PLATFORMS,
     iconName: "Stamp",
     keywords: [
@@ -195,6 +177,7 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "lockup",
       "clearspace",
       "svg",
+      "留白",
       "标志",
       "印章",
       "图标",
@@ -207,8 +190,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 3,
     titleZh: "辅助图形与影像",
     titleEn: "Graphics & Images",
-    summaryZh: "网格、角标与细线图形，让画面安静有秩序。",
-    summaryEn: "Grids, corner marks, and fine linework that keep images calm.",
     platforms: ALL_PLATFORMS,
     iconName: "Frame",
     keywords: [
@@ -231,8 +212,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 4,
     titleZh: "正反红线",
     titleEn: "Do & Don't",
-    summaryZh: "哪些该做、哪些不该，十条对照一眼看清。",
-    summaryEn: "Ten side-by-side pairs that make right and wrong obvious.",
     platforms: ALL_PLATFORMS,
     iconName: "Scale",
     keywords: [
@@ -257,8 +236,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 5,
     titleZh: "Token 与换肤",
     titleEn: "Tokens & Theming",
-    summaryZh: "一套颜色与尺寸的命名规则，换主题只改一处。",
-    summaryEn: "One naming system for color and size, so a theme change happens in one place.",
     platforms: ALL_PLATFORMS,
     iconName: "SlidersHorizontal",
     keywords: [
@@ -282,8 +259,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 6,
     titleZh: "色彩",
     titleEn: "Color",
-    summaryZh: "暖中性打底，一点强调色，状态色各有分工。",
-    summaryEn: "Warm neutrals underneath, a single accent, and status colors with clear jobs.",
     platforms: ALL_PLATFORMS,
     iconName: "Palette",
     keywords: [
@@ -307,8 +282,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 7,
     titleZh: "深色模式",
     titleEn: "Dark Mode",
-    summaryZh: "不是把白底翻黑，而是重新调一遍亮度与层次。",
-    summaryEn: "Not white turned black, but light and depth tuned again from scratch.",
     platforms: ALL_PLATFORMS,
     iconName: "Moon",
     keywords: [
@@ -330,8 +303,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 8,
     titleZh: "字体与排印",
     titleEn: "Typography",
-    summaryZh: "中英混排的字体搭档、稳定字重与舒服的行长。",
-    summaryEn: "A bilingual type pairing, steady weights, and a comfortable line length.",
     platforms: ALL_PLATFORMS,
     iconName: "Type",
     keywords: [
@@ -355,8 +326,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 9,
     titleZh: "布局与间距",
     titleEn: "Layout & Spacing",
-    summaryZh: "间距的呼吸、栅格的秩序，以及读起来不累的行宽。",
-    summaryEn: "Spacing that breathes, grids that hold, and lines that read easily.",
     platforms: ALL_PLATFORMS,
     iconName: "LayoutGrid",
     keywords: [
@@ -370,6 +339,7 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "布局",
       "间距",
       "栅格",
+      "行宽",
     ],
   },
   {
@@ -379,8 +349,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 10,
     titleZh: "信息密度",
     titleEn: "Density",
-    summaryZh: "同一套界面，从紧凑到宽松，只换一档密度。",
-    summaryEn: "One interface in three densities, from compact to relaxed.",
     platforms: WEB_IOS_ANDROID,
     iconName: "AlignJustify",
     keywords: [
@@ -402,8 +370,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 11,
     titleZh: "圆角与边框",
     titleEn: "Shape & Borders",
-    summaryZh: "圆角按同一套比例收敛，嵌套时也不显生硬。",
-    summaryEn: "Radii follow one ratio, so nested corners still feel right.",
     platforms: ALL_PLATFORMS,
     iconName: "Squircle",
     keywords: [
@@ -426,8 +392,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 12,
     titleZh: "材质与浮层玻璃",
     titleEn: "Materials",
-    summaryZh: "实心面板做布局，玻璃只留给浮层和控件。",
-    summaryEn: "Solid panels for layout; glass only for overlays and controls.",
     platforms: WEB_IOS_ANDROID,
     iconName: "Layers",
     keywords: [
@@ -451,8 +415,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 13,
     titleZh: "阴影与海拔",
     titleEn: "Elevation & Shadows",
-    summaryZh: "五层高低差，靠一道细边或一点高光说清楚。",
-    summaryEn: "Five levels of height, told with a hairline or a soft highlight.",
     platforms: ALL_PLATFORMS,
     iconName: "Box",
     keywords: [
@@ -474,8 +436,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 14,
     titleZh: "堆叠层级",
     titleEn: "Layering & Z-Index",
-    summaryZh: "谁在上面，一开始就排好，弹层永不被裁切。",
-    summaryEn: "A stacking order fixed up front, so nothing is clipped or buried.",
     platforms: WEB_IOS_ANDROID,
     iconName: "Layers2",
     keywords: [
@@ -498,8 +458,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 15,
     titleZh: "图标与符号",
     titleEn: "Icons & Symbols",
-    summaryZh: "图标同一粗细同一气质，换个系统也认得出。",
-    summaryEn: "Icons share one stroke and one temperament across platforms.",
     platforms: ALL_PLATFORMS,
     iconName: "Shapes",
     keywords: [
@@ -521,8 +479,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 16,
     titleZh: "微文案与格式",
     titleEn: "Writing & Format",
-    summaryZh: "平静直接的语气，出错时告诉人下一步怎么办。",
-    summaryEn: "A calm, direct voice that says what to do next when things break.",
     platforms: ALL_PLATFORMS,
     iconName: "PenLine",
     keywords: [
@@ -537,6 +493,7 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "文案",
       "格式",
       "数字",
+      "错误",
     ],
   },
 
@@ -548,8 +505,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 17,
     titleZh: "交互状态机",
     titleEn: "Interaction States",
-    summaryZh: "按钮和输入框在各种处境下，都给出明确回应。",
-    summaryEn: "Buttons and fields answer clearly in every situation.",
     platforms: ALL_PLATFORMS,
     iconName: "ToggleRight",
     keywords: [
@@ -572,8 +527,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 18,
     titleZh: "聚焦、选择与指针",
     titleEn: "Focus & Pointer",
-    summaryZh: "键盘与鼠标各自被照顾，焦点永远看得见。",
-    summaryEn: "Keyboard and mouse each get their due, and focus is always visible.",
     platforms: WEB_IOS_ANDROID,
     iconName: "MousePointerClick",
     keywords: [
@@ -596,8 +549,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 19,
     titleZh: "键盘与快捷键",
     titleEn: "Keyboards",
-    summaryZh: "常用快捷键保持一致，输入中文时不会误提交。",
-    summaryEn: "Familiar shortcuts everywhere, and Chinese input never submits by accident.",
     platforms: WEB_IOS_ANDROID,
     iconName: "Keyboard",
     keywords: [
@@ -619,8 +570,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 20,
     titleZh: "触控与手势",
     titleEn: "Touch & Gestures",
-    summaryZh: "手指按得准、滑得稳，误触了也能轻松撤回。",
-    summaryEn: "Targets easy to hit, gestures calm enough to undo.",
     platforms: ALL_PLATFORMS,
     iconName: "Hand",
     keywords: [
@@ -644,8 +593,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 21,
     titleZh: "动态效果",
     titleEn: "Motion",
-    summaryZh: "动作要快，收尾要稳，常用工具区干脆不动。",
-    summaryEn: "Fast in, gentle out, and the toolbars simply stay still.",
     platforms: ALL_PLATFORMS,
     iconName: "Wind",
     keywords: [
@@ -668,8 +615,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 22,
     titleZh: "页面转场",
     titleEn: "Page Transitions",
-    summaryZh: "换页时顶栏不动，同级轻淡入，下钻给方向。",
-    summaryEn: "Chrome stays anchored; peer views cross-fade and drill-ins carry direction.",
     platforms: ALL_PLATFORMS,
     iconName: "ArrowLeftRight",
     keywords: [
@@ -692,8 +637,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 23,
     titleZh: "微声与触觉",
     titleEn: "Audio & Haptics",
-    summaryZh: "声音默认关掉，开了也只是一点点轻响。",
-    summaryEn: "Silent by default; when on, just a whisper of feedback.",
     platforms: WEB_IOS_ANDROID,
     iconName: "Volume2",
     keywords: [
@@ -706,6 +649,7 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "微声",
       "触觉",
       "音效",
+      "声音",
     ],
   },
 
@@ -717,8 +661,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 24,
     titleZh: "数据可视化",
     titleEn: "Charting Data",
-    summaryZh: "颜色分得清，图例不啰嗦，重点一眼看得见。",
-    summaryEn: "Colors that separate cleanly, legends that say little, points that land.",
     platforms: ALL_PLATFORMS,
     iconName: "BarChart3",
     keywords: [
@@ -739,8 +681,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 25,
     titleZh: "数据输入与表单",
     titleEn: "Entering Data",
-    summaryZh: "表单顺着人填写，出错时温和提醒，改对就消失。",
-    summaryEn: "Forms that follow the reader, hint gently, and forget once fixed.",
     platforms: ALL_PLATFORMS,
     iconName: "TextCursorInput",
     keywords: ["form", "input", "validation", "entering data", "field", "表单", "数据输入", "校验"],
@@ -752,8 +692,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 26,
     titleZh: "反馈与通知",
     titleEn: "Feedback & Alerts",
-    summaryZh: "提示的轻重缓急，取决于这件事有多要紧。",
-    summaryEn: "How loud the message is should match how much it matters.",
     platforms: ALL_PLATFORMS,
     iconName: "Bell",
     keywords: ["feedback", "toast", "alert", "banner", "notification", "反馈", "通知", "提示"],
@@ -765,8 +703,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 27,
     titleZh: "加载策略",
     titleEn: "Loading",
-    summaryZh: "等得短就直接给结果，等得久就让人看见进展。",
-    summaryEn: "Short waits just resolve; longer ones show real progress.",
     platforms: ALL_PLATFORMS,
     iconName: "Loader2",
     keywords: [
@@ -788,8 +724,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 28,
     titleZh: "模态与呈现",
     titleEn: "Modality",
-    summaryZh: "从轻轻一撇到彻底打断，选择打扰人的程度。",
-    summaryEn: "From a glance to a full stop, choose how much to interrupt.",
     platforms: ALL_PLATFORMS,
     iconName: "AppWindow",
     keywords: [
@@ -812,8 +746,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 29,
     titleZh: "搜索与命令",
     titleEn: "Searching",
-    summaryZh: "边打边筛，命中高亮，没结果时也给出路。",
-    summaryEn: "Filter as you type, highlight matches, and offer a way out of zero results.",
     platforms: ALL_PLATFORMS,
     iconName: "Search",
     keywords: [
@@ -835,8 +767,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 30,
     titleZh: "设置与偏好",
     titleEn: "Settings",
-    summaryZh: "改了立刻生效，重要的改动才请你确认。",
-    summaryEn: "Changes apply at once; only the weighty ones ask first.",
     platforms: ALL_PLATFORMS,
     iconName: "Settings",
     keywords: [
@@ -857,8 +787,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 31,
     titleZh: "撤销与容错",
     titleEn: "Undo & Destructive",
-    summaryZh: "能撤就先让人撤，危险操作才多加一道确认。",
-    summaryEn: "Let people undo first; save the extra confirmation for real danger.",
     platforms: ALL_PLATFORMS,
     iconName: "Undo2",
     keywords: [
@@ -881,8 +809,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 32,
     titleZh: "引导与空状态",
     titleEn: "Onboarding & Empty",
-    summaryZh: "第一次进来，只给三样东西：图标、事实、下一步。",
-    summaryEn: "A first visit gets three things: an icon, one fact, one next step.",
     platforms: ALL_PLATFORMS,
     iconName: "Sparkles",
     keywords: [
@@ -904,8 +830,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 33,
     titleZh: "协作、分享与文件",
     titleEn: "Collaboration",
-    summaryZh: "谁在线、谁能改、链接发出去会发生什么。",
-    summaryEn: "Who is here, who can edit, and what a shared link really does.",
     platforms: ALL_PLATFORMS,
     iconName: "Users",
     keywords: [
@@ -918,6 +842,7 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "export",
       "协作",
       "分享",
+      "权限",
       "文件",
     ],
   },
@@ -928,8 +853,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 34,
     titleZh: "生成式 AI 体验",
     titleEn: "Generative AI",
-    summaryZh: "AI 说话克制，写多久就显多少，决定权仍在人。",
-    summaryEn: "AI that speaks softly, shows its work, and leaves the call to you.",
     platforms: ALL_PLATFORMS,
     iconName: "Wand2",
     keywords: [
@@ -954,8 +877,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 35,
     titleZh: "无障碍与系统偏好",
     titleEn: "Accessibility",
-    summaryZh: "让读屏、放大、少动效的人都用得顺手。",
-    summaryEn: "Comfortable for people using screen readers, zoom, or less motion.",
     platforms: ALL_PLATFORMS,
     iconName: "Accessibility",
     keywords: [
@@ -969,6 +890,7 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "无障碍",
       "旁白",
       "适老",
+      "读屏",
     ],
   },
   {
@@ -978,8 +900,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 36,
     titleZh: "从右到左与国际化",
     titleEn: "RTL & I18n",
-    summaryZh: "从右到左的语言里，界面同样读得自然。",
-    summaryEn: "In right-to-left languages, the layout still reads naturally.",
     platforms: ALL_PLATFORMS,
     iconName: "Languages",
     keywords: [
@@ -1002,8 +922,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 37,
     titleZh: "打印与离线韧性",
     titleEn: "Printing & Offline",
-    summaryZh: "打印出来干净可读，断网时也不至于手足无措。",
-    summaryEn: "Clean on paper, and still usable when the network drops.",
     platforms: WEB_IOS_ANDROID,
     iconName: "Printer",
     keywords: [
@@ -1026,9 +944,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 38,
     titleZh: "隐私、权限与信任",
     titleEn: "Privacy & Trust",
-    summaryZh: "敏感内容先遮住，权限说清理由，随时可收回。",
-    summaryEn:
-      "Secrets stay masked, permissions explain themselves, and consent comes back easily.",
     platforms: ALL_PLATFORMS,
     iconName: "ShieldCheck",
     keywords: [
@@ -1052,8 +967,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 39,
     titleZh: "跨端原生与交付",
     titleEn: "Platforms & Delivery",
-    summaryZh: "一套源头，长出各端原生界面，彼此不打架。",
-    summaryEn: "One source, native output on every platform, no drift between them.",
     platforms: ALL_PLATFORMS,
     iconName: "Smartphone",
     keywords: [
