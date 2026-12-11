@@ -123,7 +123,7 @@ function StreamCitationBadge({
             triggerToneSound("tick");
             onSelect?.(source);
           }}
-          style={{ fontSize: "var(--tone-text-xs)" }}
+          style={{ fontSize: "var(--tone-text-sm)" }}
           className="tone-focus tone-tabular mx-0.5 inline-flex h-[20px] cursor-pointer items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] px-1.5 align-baseline font-semibold text-[var(--tone-accent-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-accent-ink)]"
         >
           [{source.index}]
@@ -160,7 +160,7 @@ function StreamCitationBadge({
           )}
         </div>
         <p
-          style={{ fontSize: "var(--tone-text-sm)" }}
+          style={{ fontSize: "var(--tone-text-caption)" }}
           className="line-clamp-3 border-l-2 border-[var(--tone-border)] pl-2.5 leading-relaxed text-[var(--tone-ink-secondary)]"
         >
           {source.excerpt}
@@ -748,7 +748,7 @@ export function ToneInlineReview({
 
         {rationale && (
           <p
-            style={{ fontSize: "var(--tone-text-sm)" }}
+            style={{ fontSize: "var(--tone-text-caption)" }}
             className="mt-2 border-t border-[var(--tone-border-subtle)] pt-2 text-[var(--tone-ink-muted)]"
           >
             {rationale}

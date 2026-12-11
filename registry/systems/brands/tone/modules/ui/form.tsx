@@ -96,7 +96,7 @@ export const ToneFieldset = React.forwardRef<HTMLFieldSetElement, ToneFieldsetPr
               </BaseFieldset.Legend>
             )}
             {description && (
-              <p className="text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]">
+              <p className="text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]">
                 {description}
               </p>
             )}

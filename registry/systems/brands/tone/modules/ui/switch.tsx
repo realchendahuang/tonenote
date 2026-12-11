@@ -249,7 +249,7 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
           {label}
         </span>
         {description && (
-          <span className="text-[length:var(--tone-text-sm)] leading-snug text-[var(--tone-ink-muted)]">
+          <span className="text-[length:var(--tone-text-caption)] leading-snug text-[var(--tone-ink-muted)]">
             {description}
           </span>
         )}

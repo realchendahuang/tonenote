@@ -360,7 +360,7 @@ export function ToneCitationChip({
         <button
           type="button"
           onClick={() => onSelect?.(source)}
-          style={{ fontSize: "var(--tone-text-xs)" }}
+          style={{ fontSize: "var(--tone-text-sm)" }}
           className={`tone-focus tone-tabular mx-0.5 inline-flex h-[20px] cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 align-baseline font-semibold text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)] ${className}`}
         >
           <span>[{source.index}]</span>
@@ -398,7 +398,7 @@ export function ToneCitationChip({
           )}
         </div>
         <p
-          style={{ fontSize: "var(--tone-text-sm)" }}
+          style={{ fontSize: "var(--tone-text-caption)" }}
           className="line-clamp-3 border-l-2 border-[var(--tone-border)] pl-2.5 leading-relaxed text-[var(--tone-ink-secondary)]"
         >
           {source.excerpt}
@@ -527,7 +527,7 @@ export function ToneSourcesBar({
                     {src.domain}
                   </span>
                   <p
-                    style={{ fontSize: "var(--tone-text-sm)" }}
+                    style={{ fontSize: "var(--tone-text-caption)" }}
                     className="line-clamp-2 leading-relaxed text-[var(--tone-ink-muted)]"
                   >
                     {src.excerpt}
@@ -1467,7 +1467,7 @@ export function ToneAgentTree({
               </span>
               {node.role && (
                 <span
-                  style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-xs)" }}
+                  style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
                   className="hidden shrink-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)] sm:inline-block"
                 >
                   {node.role}
@@ -1789,7 +1789,7 @@ export function ToneTokenMeter({
           </span>
           {model && (
             <span
-              style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-xs)" }}
+              style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
               className="inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[var(--tone-ink-secondary)]"
             >
               {model}
@@ -2416,7 +2416,7 @@ export function ToneArtifactCanvas({
             )}
             {streaming && (
               <span
-                style={{ fontSize: "var(--tone-text-xs)" }}
+                style={{ fontSize: "var(--tone-text-sm)" }}
                 className="inline-flex shrink-0 items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] px-2 py-0.5 font-medium text-[var(--tone-accent-ink)]"
               >
                 <span
@@ -3781,7 +3781,7 @@ export function ToneToolCallCard({
                             )}
                             {res.snippet && (
                               <p
-                                style={{ fontSize: "var(--tone-text-sm)" }}
+                                style={{ fontSize: "var(--tone-text-caption)" }}
                                 className="line-clamp-2 text-[var(--tone-ink-muted)]"
                               >
                                 {res.snippet}
@@ -3865,7 +3865,7 @@ export function ToneToolCallCard({
               {status === "awaiting_approval" && (onApprove || onReject || approvalReason) && (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-warning-border)] bg-[var(--tone-warning-soft)] px-3 py-2">
                   <span
-                    style={{ fontSize: "var(--tone-text-sm)" }}
+                    style={{ fontSize: "var(--tone-text-caption)" }}
                     className="min-w-0 flex-1 text-[var(--tone-warning-ink)]"
                   >
                     {approvalReason ??
@@ -4661,7 +4661,7 @@ function ToneAgentFlowNodeCard({ data }: FlowNodeProps<ToneAgentFlowNodeType>) {
             <span
               style={{
                 fontFamily: "var(--tone-font-mono)",
-                fontSize: "var(--tone-text-xs)",
+                fontSize: "var(--tone-text-sm)",
               }}
               className="inline-block max-w-[68px] shrink-0 truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
             >
@@ -4881,7 +4881,7 @@ export function ToneAgentGraph({
             {title ?? (isZh ? "Multi-Agent DAG 执行拓扑" : "Multi-Agent Execution DAG")}
           </span>
           <span
-            style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-xs)" }}
+            style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
             className="tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
           >
             {nodes.length} {isZh ? "节点" : "nodes"}

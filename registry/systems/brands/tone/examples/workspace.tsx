@@ -1936,7 +1936,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                 {activeNav === "review" && (
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2">
                     <span
-                      style={{ fontSize: "var(--tone-text-sm)" }}
+                      style={{ fontSize: "var(--tone-text-caption)" }}
                       className="text-[var(--tone-ink-secondary)]"
                     >
                       {isZh ? "仅看评审中" : "In Review only"}
@@ -2393,7 +2393,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
             />
 
             <div className="space-y-2">
-              <div className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]">
+              <div className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)]">
                 {isZh ? "状态切换" : "Status"}
               </div>
               <ToneSelect
@@ -2410,7 +2410,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
             </div>
 
             <div className="space-y-2">
-              <div className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]">
+              <div className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)]">
                 {isZh ? "分支命令" : "Branch"}
               </div>
               <ToneCopyButton
@@ -2452,7 +2452,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
           <div className="space-y-1.5">
             <label
               htmlFor="tone-new-title"
-              className="block text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]"
+              className="block text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)]"
             >
               {isZh ? "任务标题" : "Title"}
             </label>
@@ -2469,7 +2469,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
             <div className="space-y-1.5">
               <label
                 htmlFor="tone-new-project"
-                className="block text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]"
+                className="block text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)]"
               >
                 {isZh ? "所属项目" : "Project"}
               </label>
@@ -2481,7 +2481,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
               />
             </div>
             <div className="space-y-1.5">
-              <span className="block text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]">
+              <span className="block text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)]">
                 {isZh ? "产品线" : "Pillar"}
               </span>
               <ToneSelect

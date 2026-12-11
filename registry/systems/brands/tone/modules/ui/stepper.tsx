@@ -164,7 +164,7 @@ export function ToneStepper({
                   )}
                 </div>
                 {step.description && (
-                  <div className="mt-1 text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]">
+                  <div className="mt-1 text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]">
                     {step.description}
                   </div>
                 )}
@@ -221,7 +221,7 @@ export function ToneStepper({
                   )}
                 </span>
                 {step.description && (
-                  <span className="mt-0.5 block text-[length:var(--tone-text-sm)] leading-snug text-[var(--tone-ink-muted)]">
+                  <span className="mt-0.5 block text-[length:var(--tone-text-caption)] leading-snug text-[var(--tone-ink-muted)]">
                     {step.description}
                   </span>
                 )}

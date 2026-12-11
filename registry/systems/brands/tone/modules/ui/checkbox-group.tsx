@@ -216,7 +216,7 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                         {opt.label}
                       </span>
                       {opt.description && (
-                        <span className="block text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]">
+                        <span className="block text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]">
                           {opt.description}
                         </span>
                       )}
@@ -252,7 +252,7 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                     <span>{opt.label}</span>
                   </span>
                   {opt.description && (
-                    <span className="block text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+                    <span className="block text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
                       {opt.description}
                     </span>
                   )}

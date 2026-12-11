@@ -839,7 +839,7 @@ export function ToneDynamicPill({
                     <span
                       style={{
                         fontFamily: "var(--tone-font-mono)",
-                        fontSize: "var(--tone-text-xs)",
+                        fontSize: "var(--tone-text-sm)",
                       }}
                       className="tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 font-medium text-[var(--tone-ink-secondary)]"
                     >

@@ -599,7 +599,7 @@ export function ToneSettingsSection({
         </div>
         {hint && (
           <p
-            style={{ fontSize: "var(--tone-text-sm)" }}
+            style={{ fontSize: "var(--tone-text-caption)" }}
             className="tone-wrap-phrase leading-relaxed text-[var(--tone-ink-muted)]"
           >
             {hint}

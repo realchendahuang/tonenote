@@ -510,7 +510,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                   <div className="space-y-1.5">
                     <label
                       htmlFor="tone-auth-email"
-                      className="block text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]"
+                      className="block text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)]"
                     >
                       {isZh ? "工作邮箱" : "Work Email"}
                     </label>
@@ -535,13 +535,13 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                   {authMethod === "otp" && (
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]">
+                        <span className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)]">
                           {isZh ? "6 位动态验证码" : "6-Digit Code"}
                         </span>
                         <ToneButton
                           variant="link"
                           size="sm"
-                          className="h-auto px-0 text-[length:var(--tone-text-sm)]"
+                          className="h-auto px-0 text-[length:var(--tone-text-caption)]"
                           onClick={() => {
                             setOtp("482910");
                             setOtpError(false);
@@ -679,7 +679,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                         </div>
 
                         <div className="space-y-2.5 p-5">
-                          <div className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]">
+                          <div className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)]">
                             {isZh ? "工作区布局" : "Workspace Layout"}
                           </div>
                           <ToneRadioGroup<LayoutMode>
@@ -768,7 +768,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                         <div className="space-y-1.5">
                           <label
                             htmlFor="tone-acc-name"
-                            className="block text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]"
+                            className="block text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)]"
                           >
                             {isZh ? "显示名称" : "Display Name"}
                           </label>
@@ -784,7 +784,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                         <div className="space-y-1.5">
                           <label
                             htmlFor="tone-acc-handle"
-                            className="block text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]"
+                            className="block text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)]"
                           >
                             {isZh ? "用户名" : "Username"}
                           </label>
@@ -799,7 +799,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                       </div>
 
                       <div className="space-y-1.5">
-                        <span className="block text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]">
+                        <span className="block text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)]">
                           {isZh ? "所属职能" : "Team Role"}
                         </span>
                         <ToneSelect
@@ -821,7 +821,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                       <div className="space-y-1.5">
                         <label
                           htmlFor="tone-acc-bio"
-                          className="block text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]"
+                          className="block text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)]"
                         >
                           {isZh ? "简介" : "Bio"}
                         </label>
@@ -835,7 +835,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                       </div>
 
                       <div className="space-y-1.5">
-                        <span className="block text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]">
+                        <span className="block text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)]">
                           {isZh ? "负责领域" : "Focus Tags"}
                         </span>
                         <ToneTagInput value={skillTags} onChange={setSkillTags} locale={locale} />
@@ -1039,8 +1039,10 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                       <ToneCard className="space-y-4 p-5">
                         <div className="flex items-center justify-between">
                           <div>
-                            <div className="text-sm font-semibold">Pro Plan · $96/mo</div>
-                            <div className="text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+                            <div className="text-[length:var(--tone-text-caption)] font-semibold">
+                              Pro Plan · $96/mo
+                            </div>
+                            <div className="text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
                               {isZh
                                 ? "本月边缘请求已用 7.4M / 10M"
                                 : "7.4M / 10M edge requests used"}

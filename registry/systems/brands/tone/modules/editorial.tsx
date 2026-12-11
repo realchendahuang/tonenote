@@ -1863,7 +1863,7 @@ export function ToneSlashMenu({
                             </div>
                             {item.description && !showPreview && (
                               <div
-                                style={{ fontSize: "var(--tone-text-sm)" }}
+                                style={{ fontSize: "var(--tone-text-caption)" }}
                                 className="truncate text-[var(--tone-ink-muted)]"
                               >
                                 {item.description}
@@ -1898,7 +1898,7 @@ export function ToneSlashMenu({
               </div>
               {activeItem.description && (
                 <p
-                  style={{ fontSize: "var(--tone-text-sm)" }}
+                  style={{ fontSize: "var(--tone-text-caption)" }}
                   className="leading-relaxed text-[var(--tone-ink-muted)]"
                 >
                   {activeItem.description}
@@ -2062,7 +2062,7 @@ export function ToneAnnotationThread({
       <div className="tone-scrollbar flex-1 divide-y divide-[var(--tone-border)] overflow-y-auto">
         {visibleThreads.length === 0 ? (
           <div
-            style={{ fontSize: "var(--tone-text-sm)" }}
+            style={{ fontSize: "var(--tone-text-caption)" }}
             className="py-10 text-center text-[var(--tone-ink-muted)]"
           >
             {filter === "open"
@@ -2090,7 +2090,7 @@ export function ToneAnnotationThread({
                 {/* Quoted Anchor + Resolve Control */}
                 <div className="flex items-start justify-between gap-2">
                   <blockquote
-                    style={{ fontSize: "var(--tone-text-sm)" }}
+                    style={{ fontSize: "var(--tone-text-caption)" }}
                     className="line-clamp-2 min-w-0 flex-1 border-l-2 border-[var(--tone-accent)] pl-2.5 text-[var(--tone-ink-secondary)]"
                   >
                     {thread.quote}
@@ -2502,7 +2502,7 @@ export function ToneBookmarkCard({
         <div className="space-y-1">
           <div className="flex items-center gap-1.5">
             <span
-              style={{ fontSize: "var(--tone-text-sm)" }}
+              style={{ fontSize: "var(--tone-text-caption)" }}
               className="truncate font-semibold text-[var(--tone-ink)] group-hover:underline"
             >
               {title}
@@ -2516,7 +2516,7 @@ export function ToneBookmarkCard({
           </div>
           {description && (
             <p
-              style={{ fontSize: "var(--tone-text-sm)" }}
+              style={{ fontSize: "var(--tone-text-caption)" }}
               className={toneCn(
                 "leading-relaxed text-[var(--tone-ink-muted)]",
                 compact ? "line-clamp-1" : "line-clamp-2"

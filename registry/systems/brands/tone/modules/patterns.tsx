@@ -155,7 +155,10 @@ export function ToneFieldGroup({
             </legend>
           )}
           {description && (
-            <p style={{ fontSize: "var(--tone-text-sm)" }} className="text-[var(--tone-ink-muted)]">
+            <p
+              style={{ fontSize: "var(--tone-text-caption)" }}
+              className="text-[var(--tone-ink-muted)]"
+            >
               {description}
             </p>
           )}
@@ -2755,7 +2758,7 @@ export function TonePropertyInspector({
           <div className="min-w-0">
             {title && (
               <div
-                style={{ fontSize: "var(--tone-text-sm)" }}
+                style={{ fontSize: "var(--tone-text-caption)" }}
                 className="truncate font-semibold text-[var(--tone-ink)]"
               >
                 {title}
@@ -2915,7 +2918,7 @@ export function TonePropertyInspector({
                               {tags.map((tag) => (
                                 <span
                                   key={tag}
-                                  style={{ fontSize: "var(--tone-text-xs)" }}
+                                  style={{ fontSize: "var(--tone-text-sm)" }}
                                   className="inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 font-medium text-[var(--tone-ink-secondary)]"
                                 >
                                   <span>{tag}</span>
@@ -3171,7 +3174,7 @@ export function ToneMasterDetail({
         absoluteStrokeWidth
         className="text-[var(--tone-ink-faint)]"
       />
-      <p style={{ fontSize: "var(--tone-text-sm)" }} className="text-[var(--tone-ink-muted)]">
+      <p style={{ fontSize: "var(--tone-text-caption)" }} className="text-[var(--tone-ink-muted)]">
         {isZh
           ? "选择左侧条目查看详情（支持 J / K 切换）"
           : "Select an item to inspect (use J / K to navigate)"}
@@ -3296,7 +3299,7 @@ export function ToneNotificationCenter({
       {unreadCount > 0 && !quietHours && (
         <span
           style={{ fontSize: "var(--tone-text-xs)" }}
-          className="tone-tabular absolute -top-1 -right-1 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--tone-accent)] px-1 font-semibold text-white"
+          className="tone-tabular absolute -top-1 -right-1 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--tone-accent-solid)] px-1 font-semibold text-[var(--tone-ink-on-accent)]"
         >
           {unreadCount > 99 ? "99+" : unreadCount}
         </span>
@@ -3309,7 +3312,7 @@ export function ToneNotificationCenter({
       <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-3.5 py-2.5">
         <div className="flex items-center gap-2">
           <span
-            style={{ fontSize: "var(--tone-text-sm)" }}
+            style={{ fontSize: "var(--tone-text-caption)" }}
             className="font-semibold text-[var(--tone-ink)]"
           >
             {isZh ? "通知中心" : "Notifications"}
@@ -3376,7 +3379,7 @@ export function ToneNotificationCenter({
       <div className="tone-scrollbar max-h-[360px] divide-y divide-[var(--tone-border-subtle)] overflow-y-auto">
         {filtered.length === 0 ? (
           <div
-            style={{ fontSize: "var(--tone-text-sm)" }}
+            style={{ fontSize: "var(--tone-text-caption)" }}
             className="py-10 text-center text-[var(--tone-ink-muted)]"
           >
             {isZh ? "当前分类暂无通知" : "You're all caught up"}
@@ -3431,7 +3434,7 @@ export function ToneNotificationCenter({
                 </div>
                 {item.body && (
                   <p
-                    style={{ fontSize: "var(--tone-text-sm)" }}
+                    style={{ fontSize: "var(--tone-text-caption)" }}
                     className="line-clamp-2 leading-relaxed text-[var(--tone-ink-muted)]"
                   >
                     {item.body}
@@ -3573,7 +3576,7 @@ export function ToneActivityFeed({
 
       {grouped.length === 0 ? (
         <div
-          style={{ fontSize: "var(--tone-text-sm)" }}
+          style={{ fontSize: "var(--tone-text-caption)" }}
           className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] py-10 text-center text-[var(--tone-ink-muted)]"
         >
           {emptyLabel ?? (isZh ? "暂无审计活动记录" : "No activity entries")}
@@ -3612,7 +3615,7 @@ export function ToneActivityFeed({
                           <ToneAvatar name={item.actor} size="xs" />
                           <div className="min-w-0 flex-1">
                             <div
-                              style={{ fontSize: "var(--tone-text-sm)" }}
+                              style={{ fontSize: "var(--tone-text-caption)" }}
                               className="flex flex-wrap items-center gap-1.5 text-[var(--tone-ink)]"
                             >
                               <span className="font-semibold">{item.actor}</span>
@@ -3919,7 +3922,7 @@ function KanbanDraggableCard({
       </div>
 
       <div
-        style={{ fontSize: "var(--tone-text-sm)" }}
+        style={{ fontSize: "var(--tone-text-caption)" }}
         className="leading-snug font-medium text-[var(--tone-ink)]"
       >
         {card.title}
@@ -3927,7 +3930,7 @@ function KanbanDraggableCard({
 
       {density !== "compact" && card.description && (
         <p
-          style={{ fontSize: "var(--tone-text-sm)" }}
+          style={{ fontSize: "var(--tone-text-caption)" }}
           className="line-clamp-2 text-[var(--tone-ink-muted)]"
         >
           {card.description}
@@ -3940,7 +3943,7 @@ function KanbanDraggableCard({
             {card.tags?.slice(0, 2).map((tag) => (
               <span
                 key={tag}
-                style={{ fontSize: "var(--tone-text-xs)" }}
+                style={{ fontSize: "var(--tone-text-sm)" }}
                 className="inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
               >
                 {tag}
@@ -4339,14 +4342,14 @@ export function TonePermissionMatrix({
               <tr key={res.id} className="transition-colors hover:bg-[var(--tone-bg-hover)]">
                 <td className="sticky left-0 z-10 border-r border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] px-4 py-2.5">
                   <div
-                    style={{ fontSize: "var(--tone-text-sm)" }}
+                    style={{ fontSize: "var(--tone-text-caption)" }}
                     className="font-medium text-[var(--tone-ink)]"
                   >
                     {res.label}
                   </div>
                   {res.description && (
                     <div
-                      style={{ fontSize: "var(--tone-text-sm)" }}
+                      style={{ fontSize: "var(--tone-text-caption)" }}
                       className="text-[var(--tone-ink-muted)]"
                     >
                       {res.description}
@@ -4522,7 +4525,7 @@ export function ToneApiKeyList({
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-success-border)] bg-[var(--tone-success-soft)] px-3.5 py-2.5">
           <div className="min-w-0 space-y-0.5">
             <div
-              style={{ fontSize: "var(--tone-text-sm)" }}
+              style={{ fontSize: "var(--tone-text-caption)" }}
               className="font-semibold text-[var(--tone-success-ink)]"
             >
               {isZh ? "新密钥已生成 — 请立即复制保存" : "New key created — copy and store it now"}
@@ -4557,7 +4560,7 @@ export function ToneApiKeyList({
       <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
         {items.length === 0 ? (
           <div
-            style={{ fontSize: "var(--tone-text-sm)" }}
+            style={{ fontSize: "var(--tone-text-caption)" }}
             className="py-8 text-center text-[var(--tone-ink-muted)]"
           >
             {isZh ? "尚未创建 API 密钥" : "No API keys configured"}
@@ -4574,7 +4577,7 @@ export function ToneApiKeyList({
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      style={{ fontSize: "var(--tone-text-sm)" }}
+                      style={{ fontSize: "var(--tone-text-caption)" }}
                       className="truncate font-medium text-[var(--tone-ink)]"
                     >
                       {item.name}

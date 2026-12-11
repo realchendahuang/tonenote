@@ -1066,10 +1066,10 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
             },
           ].map((col) => (
             <div key={col.title} className="space-y-2.5">
-              <div className="text-[length:var(--tone-text-sm)] font-semibold text-[var(--tone-ink)]">
+              <div className="text-[length:var(--tone-text-caption)] font-semibold text-[var(--tone-ink)]">
                 {col.title}
               </div>
-              <ul className="space-y-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+              <ul className="space-y-1.5 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
                 {col.links.map((label) => (
                   <li key={label}>{label}</li>
                 ))}

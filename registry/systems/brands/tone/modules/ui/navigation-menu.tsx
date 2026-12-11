@@ -156,7 +156,7 @@ export const ToneNavigationMenu = React.forwardRef<HTMLDivElement, ToneNavigatio
                                     )}
                                   </span>
                                   {link.description && (
-                                    <span className="block text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]">
+                                    <span className="block text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]">
                                       {link.description}
                                     </span>
                                   )}

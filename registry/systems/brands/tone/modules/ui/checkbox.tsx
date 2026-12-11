@@ -205,7 +205,7 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
             {label}
           </span>
           {description && (
-            <span className="text-[length:var(--tone-text-sm)] leading-snug text-[var(--tone-ink-muted)]">
+            <span className="text-[length:var(--tone-text-caption)] leading-snug text-[var(--tone-ink-muted)]">
               {description}
             </span>
           )}

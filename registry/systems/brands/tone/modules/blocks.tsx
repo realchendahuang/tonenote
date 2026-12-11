@@ -493,7 +493,7 @@ function ToneSettingsWorkspaceInner({
           <div className="flex items-center gap-2 px-1">
             <ToneMark className="h-5 w-5 shrink-0" />
             <span
-              style={{ fontSize: "var(--tone-text-sm)" }}
+              style={{ fontSize: "var(--tone-text-caption)" }}
               className="truncate font-semibold text-[var(--tone-ink)]"
             >
               {workspaceName}
@@ -1092,7 +1092,7 @@ export function ToneAiWorkspaceBlock({
           <div className="flex items-center gap-2">
             <ToneIcon icon={Sparkles} size="sm" weight="duotone" />
             <span
-              style={{ fontSize: "var(--tone-text-sm)" }}
+              style={{ fontSize: "var(--tone-text-caption)" }}
               className="font-semibold text-[var(--tone-ink)]"
             >
               {isZh ? "Agent 会话" : "Agent Threads"}
@@ -1230,7 +1230,7 @@ export function ToneAiWorkspaceBlock({
             <div key={turn.id} className="space-y-3">
               <div className="flex justify-end">
                 <div
-                  style={{ fontSize: "var(--tone-text-sm)" }}
+                  style={{ fontSize: "var(--tone-text-base)" }}
                   className="max-w-[85%] rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-[var(--tone-ink)]"
                 >
                   {turn.user}
@@ -2080,7 +2080,7 @@ export function ToneEditorialPortalBlock({
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <ToneShowcaseCard
               locale={activeLocale}
-              title={isZh ? "玻璃归控件，布局归纯粹" : "Glass on Controls, Plain Panels"}
+              title={isZh ? "表面规范与语义层级" : "Surfaces & Elevation Spec"}
               meta="DESIGN.md"
               onClick={() => setActiveTile("spec")}
             />
@@ -2945,7 +2945,10 @@ export function ToneAgentStudioBlock({
                 P95 61ms
               </ToneBadge>
             </div>
-            <p style={{ fontSize: "var(--tone-text-sm)" }} className="text-[var(--tone-ink-muted)]">
+            <p
+              style={{ fontSize: "var(--tone-text-caption)" }}
+              className="text-[var(--tone-ink-muted)]"
+            >
               {isZh
                 ? "仅缓解写入超时，读请求仍存在偶发排队。"
                 : "Mitigates busy timeouts; reads still queue under bursts."}
@@ -3135,7 +3138,7 @@ export function ToneAgentStudioBlock({
         <div className="flex min-w-0 items-center gap-2.5">
           <ToneIcon icon={Sparkles} size="sm" weight="duotone" />
           <span
-            style={{ fontSize: "var(--tone-text-sm)" }}
+            style={{ fontSize: "var(--tone-text-caption)" }}
             className="truncate font-semibold text-[var(--tone-ink)]"
           >
             {title ?? (isZh ? "Agent 协作工作室" : "Agent Studio")}
@@ -3381,9 +3384,11 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
   const activeLocale = useToneLocale(locale);
   const isZh = activeLocale === "zh";
 
-  const [activeDocId, setActiveDocId] = React.useState("doc-surfaces");
+  const [activeDocId, setActiveDocId] = React.useState("doc-wal");
   const [docTitle, setDocTitle] = React.useState(
-    isZh ? "空间分层与浮层玻璃设计契约" : "Spatial Surfaces & Overlay Glass Contract"
+    isZh
+      ? "边缘 SQLite WAL 连接池与读副本路由提案"
+      : "Edge SQLite WAL Connection Pool & Read Routing"
   );
   const [slashOpen, setSlashOpen] = React.useState(false);
   const [rightTab, setRightTab] = React.useState<"annotations" | "toc">("annotations");
@@ -3393,19 +3398,19 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
       {
         id: "ann-1",
         quote: zh
-          ? "布局面板、表格与长文区域保持克制的中性建筑平面，纯 CSS 精炼玻璃聚焦于浮层、导航栏与媒体焦点卡片。"
-          : "Layout panels, tables, and longform surfaces stay razor-clean neutral; pure CSS refined glass lives on overlays, chrome, and focal cards.",
+          ? "写操作通过作用域隔离的串行租约提交至本地 WAL，只读查询路由至常驻只读副本连接池，避免长查询阻塞 Checkpoint 回收。"
+          : "Write transactions acquire a scoped single-writer lease against the primary WAL, while read-only queries route to pooled read replicas so long scans never stall checkpoint truncation.",
         status: "open",
         suggestion: zh
-          ? "清零廉价粉紫渐变雾霾与伪彩虹边框：使用纯中性舞台（#fdfdfc/#f3f3f2）配精炼 1px 高光浮层与连续超椭圆圆角。"
-          : "Keep pure neutral architectural grounds (#fdfdfc/#f3f3f2) paired with calibrated 1px specular glass overlays and continuous squircle radii.",
+          ? "将 PRAGMA busy_timeout 固定为 1500ms，并在连接回收前触发 PASSIVE checkpoint，避免尾部写入排队突增。"
+          : "Pin PRAGMA busy_timeout to 1500ms and schedule a PASSIVE checkpoint before pool eviction to keep p99 write queuing flat.",
         comments: [
           {
             id: "cm-1",
             author: zh ? "林知夏" : "Maya Lin",
             body: zh
-              ? "把浮层玻璃与平面布局的克制边界写清楚，整体质感瞬间像博物馆展陈。"
-              : "Keeping glass focused on overlays and focal cards while keeping structural panels plain makes the hierarchy pop.",
+              ? "已对比压测曲线，读写池拆开后长查询不再拖慢写入队列，P95 延迟稳住了。"
+              : "Confirmed on the staging trace—separating the read pool keeps analytical scans from stalling the writer queue and holds p95 latency steady.",
             timestamp: zh ? "12 分钟前" : "12m ago",
           },
         ],
@@ -3428,33 +3433,45 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
 
   React.useEffect(() => {
     setDocTitle(
-      activeDocId === "doc-cjk"
+      activeDocId === "doc-timeouts"
         ? isZh
-          ? "中英混排与微排版工程细则"
-          : "CJK Mixed Typography Engineering Spec"
-        : isZh
-          ? "空间分层与浮层玻璃设计契约"
-          : "Spatial Surfaces & Overlay Glass Contract"
+          ? "长连接健康检查与 Busy 超时策略"
+          : "Keepalive Health Checks & Busy Timeout Policy"
+        : activeDocId === "doc-failover"
+          ? isZh
+            ? "只读副本降级与主库故障切换手册"
+            : "Replica Fallback & Primary Failover Runbook"
+          : isZh
+            ? "边缘 SQLite WAL 连接池与读副本路由提案"
+            : "Edge SQLite WAL Connection Pool & Read Routing"
     );
   }, [activeDocId, isZh]);
 
   const docTree = React.useMemo<ReadonlyArray<ToneTreeNode>>(
     () => [
       {
-        id: "dir-foundations",
-        label: isZh ? "设计基础" : "Foundations",
+        id: "dir-storage",
+        label: isZh ? "存储架构" : "Storage RFCs",
         kind: "folder",
         children: [
-          { id: "doc-surfaces", label: isZh ? "表面分层契约" : "Surface Contract", kind: "file" },
-          { id: "doc-cjk", label: isZh ? "CJK 排版细则" : "CJK Typography", kind: "file" },
+          { id: "doc-wal", label: isZh ? "WAL 读写隔离池" : "WAL Pool Isolation", kind: "file" },
+          {
+            id: "doc-timeouts",
+            label: isZh ? "Busy 超时策略" : "Busy Timeout Policy",
+            kind: "file",
+          },
         ],
       },
       {
-        id: "dir-patterns",
-        label: isZh ? "高阶组件" : "Patterns",
+        id: "dir-ops",
+        label: isZh ? "运行手册" : "Runbooks",
         kind: "folder",
         children: [
-          { id: "doc-review", label: isZh ? "批注与审校流" : "Inline Review Flow", kind: "file" },
+          {
+            id: "doc-failover",
+            label: isZh ? "副本故障切换" : "Replica Failover",
+            kind: "file",
+          },
         ],
       },
     ],
@@ -3464,13 +3481,13 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
   const tocItems = [
     {
       id: "sec-principle",
-      label: isZh ? "01. 控件玻璃与中性建筑面板" : "01. Glass on Controls, Plain Panels",
+      label: isZh ? "01. 单写者租约与只读复用" : "01. Single-Writer Lease & Read Reuse",
     },
     {
       id: "sec-tokens",
-      label: isZh ? "02. 纯 CSS 玻璃清晰度与降级" : "02. Pure CSS Glass & Fallbacks",
+      label: isZh ? "02. Busy 超时回退与连接回收" : "02. Busy Backoff & Connection Drain",
     },
-    { id: "sec-refs", label: isZh ? "03. 延伸参考" : "03. References" },
+    { id: "sec-refs", label: isZh ? "03. 压测基准与参考" : "03. Benchmarks & References" },
   ];
 
   const handleAddAnnotation = (note: string, selectedText: string) => {
@@ -3513,12 +3530,12 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
               >
                 {isZh ? "知识库目录" : "Knowledge Base"}
               </span>
-              <ToneBadge tone="secondary">v12</ToneBadge>
+              <ToneBadge tone="secondary">RFC-042</ToneBadge>
             </div>
             <ToneTreeView
               nodes={docTree}
               selectedId={activeDocId}
-              defaultExpanded={["dir-foundations", "dir-patterns"]}
+              defaultExpanded={["dir-storage", "dir-ops"]}
               onSelect={(id) => {
                 if (id.startsWith("doc-")) setActiveDocId(id);
               }}
@@ -3541,7 +3558,7 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
                 }
                 updatedAt={isZh ? "15 分钟前" : "15m ago"}
                 readingMinutes={4}
-                tags={["Overlay Glass", "WCAG AAA"]}
+                tags={["RFC-042", "SQLite WAL"]}
                 actions={
                   <ToneButton
                     variant={slashOpen ? "secondary" : "outline"}
@@ -3634,33 +3651,33 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
                 <ToneProse>
                   <p>
                     {isZh
-                      ? "布局面板、表格与长文区域保持克制的中性建筑平面，纯 CSS 精炼玻璃聚焦于浮层、导航与媒体焦点卡片。划选任意一句文字即可呼出悬浮玻璃工具条并原地添加协作批注。"
-                      : "Layout panels, tables, and longform reading surfaces stay razor-clean architectural neutral; pure CSS refined glass lives on overlays, chrome, and focal cards. Select any sentence to open the floating glass toolbar and add an inline annotation."}
+                      ? "写操作通过作用域隔离的串行租约提交至本地 WAL，只读查询路由至常驻只读副本连接池，避免长查询阻塞 Checkpoint 回收。划选任意一句文字即可呼出悬浮工具条并原地添加评审批注。"
+                      : "Write transactions acquire a scoped single-writer lease against the primary WAL, while read-only queries route to pooled read replicas so long scans never stall checkpoint truncation. Select any sentence to open the floating toolbar and add an inline review note."}
                   </p>
                 </ToneProse>
               </ToneSelectionToolbar>
 
               <ToneAlert
                 tone="info"
-                title={isZh ? "原生合成器零开销玻璃" : "Native Compositor Glass"}
+                title={isZh ? "只读查询零写锁阻塞" : "Zero Writer Contention on Reads"}
               >
                 {isZh
-                  ? "全部浮层玻璃基于浏览器原生 backdrop-filter 与 1px 高光边框实现，零 Canvas 驻留开销，并完整支持 solid 降级与 prefers-reduced-transparency。"
-                  : "All floating glass overlays run on native browser backdrop-filter with 1px specular rims, zero canvas overhead, and full solid / prefers-reduced-transparency fallbacks."}
+                  ? "读写连接在句柄层彻底隔离，突发读流量仅在只读副本内排队，主库写入 P99 保持在 12ms 以内并支持降级直连。"
+                  : "Read and write handles are isolated at pool checkout; burst read traffic queues strictly against replicas while primary writes stay under 12ms p99 with direct fallback."}
               </ToneAlert>
 
               <ToneInlineReview
-                original="Coat every wrapper and table cell in milky CSS blur over pastel gradients."
-                proposed="Use razor-clean neutral architectural panels and reserve pure CSS refined glass strictly for overlays, floating chrome, and focal cards."
+                original="Share one global SQLite connection pool across read scans and write transactions with no busy timeout jitter."
+                proposed="Isolate a single-writer pool from pooled read replicas, enforce PRAGMA busy_timeout = 1500, and run periodic PASSIVE WAL checkpoints."
                 confidence={0.96}
-                source={{ label: "DESIGN.md · §1" }}
+                source={{ label: "RFC-042 · §2.1" }}
                 locale={activeLocale}
               />
 
               <ToneCodeBlock
-                title="tokens.css"
-                language="css"
-                code={`:root {\n  --tone-bg: #fdfdfc;\n  --tone-bg-stage: #f3f3f2;\n  --tone-control-accent: #e54d2e;\n}`}
+                title="sqlite-pool.ts"
+                language="ts"
+                code={`export const walPoolConfig = {\n  journalMode: "WAL",\n  busyTimeoutMs: 1500,\n  maxReadHandles: 12,\n};`}
                 locale={activeLocale}
               />
 
@@ -3669,7 +3686,7 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
                   {insertedBlocks.map((label, idx) => (
                     <div
                       key={`${label}-${idx}`}
-                      style={{ fontSize: "var(--tone-text-sm)" }}
+                      style={{ fontSize: "var(--tone-text-caption)" }}
                       className="flex items-center justify-between rounded-[var(--tone-radius-lg)] border border-dashed border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-[var(--tone-ink-secondary)]"
                     >
                       <span>
@@ -3682,10 +3699,10 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
               )}
 
               <ToneBookmarkCard
-                title="Tone UI v12.0 Architectural Neutral & Pure CSS Glass System"
-                url="https://tonenote.chendahuang.com"
-                domain="tonenote.chendahuang.com"
-                meta="DESIGN.md"
+                title="RFC-042: Edge SQLite WAL Isolation & Replica Routing"
+                url="https://docs.tonenote.dev/rfcs/042-wal-pool"
+                domain="docs.tonenote.dev"
+                meta="RFC-042"
               />
             </div>
           </div>
@@ -3752,7 +3769,7 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
                 {tocItems.map((item, idx) => (
                   <div
                     key={item.id}
-                    style={{ fontSize: "var(--tone-text-sm)" }}
+                    style={{ fontSize: "var(--tone-text-caption)" }}
                     className={toneCn(
                       "rounded-[var(--tone-radius-sm)] px-2 py-1.5",
                       idx === 0

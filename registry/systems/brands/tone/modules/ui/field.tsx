@@ -116,7 +116,7 @@ export const ToneFieldDescription = React.forwardRef<
       id={id ?? field?.descriptionId}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
-        "text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]",
+        "text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]",
         className
       )}
       {...rest}

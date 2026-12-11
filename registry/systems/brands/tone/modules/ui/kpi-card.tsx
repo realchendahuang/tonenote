@@ -213,7 +213,7 @@ export function ToneKpiCard({
               "block leading-none text-[var(--tone-ink)]",
               appearance === "hero"
                 ? "tone-telemetry-num text-[clamp(2.25rem,1.9rem+1.4vw,3.25rem)]"
-                : "text-[length:var(--tone-text-2xl)] font-bold tracking-[-0.025em]"
+                : "text-[length:var(--tone-text-2xl)] font-semibold tracking-[-0.025em]"
             )}
           >
             {animateNumber ? (

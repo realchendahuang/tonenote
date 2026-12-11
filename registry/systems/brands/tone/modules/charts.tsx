@@ -3617,7 +3617,7 @@ export function ToneRadialGauge({
           />
         </svg>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
-          <span className="tone-tabular text-[length:var(--tone-text-2xl)] leading-none font-bold tracking-[-0.025em] text-[var(--tone-ink)]">
+          <span className="tone-tabular text-[length:var(--tone-text-2xl)] leading-none font-semibold tracking-[-0.025em] text-[var(--tone-ink)]">
             {formattedValue}
           </span>
           {label && (
@@ -3708,7 +3708,7 @@ export function ToneRadialGauge({
         style={{ bottom: shouldShowBounds ? 16 : 4 }}
         className="pointer-events-none absolute inset-x-4 flex flex-col items-center text-center"
       >
-        <span className="tone-tabular text-[length:var(--tone-text-2xl)] leading-none font-bold tracking-[-0.025em] text-[var(--tone-ink)]">
+        <span className="tone-tabular text-[length:var(--tone-text-2xl)] leading-none font-semibold tracking-[-0.025em] text-[var(--tone-ink)]">
           <ToneRollingNumber value={formattedValue} />
         </span>
         {label && (
@@ -3798,14 +3798,14 @@ export function ToneChartCard({
             {title}
           </h3>
           {subtitle && (
-            <p className="text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+            <p className="text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
               {subtitle}
             </p>
           )}
           {(metric !== undefined || delta) && (
             <div className="flex flex-wrap items-baseline gap-2 pt-1">
               {metric !== undefined && (
-                <span className="tone-tabular text-[length:var(--tone-text-2xl)] leading-none font-bold tracking-[-0.025em] text-[var(--tone-ink)]">
+                <span className="tone-tabular text-[length:var(--tone-text-2xl)] leading-none font-semibold tracking-[-0.025em] text-[var(--tone-ink)]">
                   {typeof metric === "number" ||
                   (typeof metric === "string" && /\d/.test(metric)) ? (
                     <ToneRollingNumber value={metric} />
@@ -3944,11 +3944,11 @@ export function ToneChartCard({
                 strokeLinecap="round"
               />
             </svg>
-            <p className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]">
+            <p className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)]">
               {emptyTitle ?? (isZh ? "暂无可视化数据" : "No chart data")}
             </p>
             {emptyDescription && (
-              <p className="max-w-xs text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+              <p className="max-w-xs text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
                 {emptyDescription}
               </p>
             )}

@@ -712,7 +712,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
               </div>
             </div>
 
-            <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[length:var(--tone-text-sm)]">
+            <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[length:var(--tone-text-caption)]">
               <span className="truncate font-medium text-[var(--tone-ink)]">
                 {activeModelLabel}
               </span>
@@ -898,7 +898,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
                     )}
                   </div>
                 ) : (
-                  <div className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-[length:var(--tone-text-sm)]">
+                  <div className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-[length:var(--tone-text-caption)]">
                     <span className="inline-flex min-w-0 items-center gap-2 text-[var(--tone-ink-secondary)]">
                       <FileDiff size={13} className="shrink-0 text-[var(--tone-ink-muted)]" />
                       <span className="truncate font-mono">{activeSession.file}</span>

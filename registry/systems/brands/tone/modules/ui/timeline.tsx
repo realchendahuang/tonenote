@@ -124,7 +124,7 @@ export function ToneTimeline({ items, className = "" }: ToneTimelineProps) {
                 </span>
               </div>
               {item.detail && (
-                <p className="mt-0.5 text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]">
+                <p className="mt-0.5 text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]">
                   {item.detail}
                 </p>
               )}
