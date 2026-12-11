@@ -76,7 +76,7 @@ function ProgressDemo({ locale }: { locale: Locale }) {
           <button
             type="button"
             onClick={() => setValue(done ? 42 : 100)}
-            className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-[13px] font-medium text-[var(--tone-ink)]"
+            className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-[14px] font-medium text-[var(--tone-ink)]"
           >
             {done ? (isZh ? "重置" : "Reset") : "100%"}
           </button>
@@ -129,7 +129,7 @@ function MeterDemo({ locale }: { locale: Locale }) {
                 key={preset.value}
                 type="button"
                 onClick={() => setUsage(preset.value)}
-                className={`tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[13px] transition-colors ${
+                className={`tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[14px] transition-colors ${
                   active
                     ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                     : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -164,7 +164,7 @@ function SpinnerDemo({ locale }: { locale: Locale }) {
                   ? "队列空闲 · 等待触发"
                   : "Queue idle · Ready"}
             </div>
-            <div className="mt-0.5 font-mono text-[13px] text-[var(--tone-ink-muted)]">
+            <div className="tone-tabular mt-0.5 text-[14px] text-[var(--tone-ink-muted)]">
               cloudflare-edge · sha256
             </div>
           </div>
@@ -208,7 +208,7 @@ function SkeletonDemo({ locale }: { locale: Locale }) {
           <button
             type="button"
             onClick={() => setLoading(true)}
-            className={`tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-3 py-1 text-[13px] transition-colors ${
+            className={`tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-3 py-1 text-[14px] transition-colors ${
               loading
                 ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                 : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -219,7 +219,7 @@ function SkeletonDemo({ locale }: { locale: Locale }) {
           <button
             type="button"
             onClick={() => setLoading(false)}
-            className={`tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-3 py-1 text-[13px] transition-colors ${
+            className={`tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-3 py-1 text-[14px] transition-colors ${
               !loading
                 ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                 : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -252,7 +252,7 @@ function SkeletonDemo({ locale }: { locale: Locale }) {
                 </span>
                 <div>
                   <div className="text-[14px] font-semibold text-[var(--tone-ink)]">Lin Wei</div>
-                  <div className="mt-0.5 font-mono text-[13px] text-[var(--tone-ink-muted)]">
+                  <div className="tone-tabular mt-0.5 text-[14px] text-[var(--tone-ink-muted)]">
                     v2.0.4 · 2m ago
                   </div>
                 </div>
@@ -287,13 +287,13 @@ function BannerDemo({ locale }: { locale: Locale }) {
       <ToneBanner
         locale={locale}
         tone="info"
-        title={locale === "zh" ? "新版本可用" : "Update available"}
+        title={locale === "zh" ? "版本更新可用" : "Update available"}
         dismissible
         onDismiss={() => setVisible(false)}
       >
         {locale === "zh"
-          ? "新一批组件已上线，点击即可预览并复制代码。"
-          : "New components are live — preview and copy them anytime."}
+          ? "v2.4 运行时已发布，支持按地域自动切换就近节点。"
+          : "v2.4 runtime is live with automatic region failover."}
       </ToneBanner>
       <ToneBanner
         locale={locale}
@@ -354,12 +354,12 @@ function EmptyStateDemo({ locale }: { locale: Locale }) {
             ? `已重置筛选条件（第 ${resetCount} 次）`
             : `Filters reset (${resetCount}x)`
           : isZh
-            ? "调整筛选条件或清空关键词后重试。"
-            : "Adjust filters or clear the search query."
+            ? "当前工作区与时间范围内没有匹配的日志记录。"
+            : "No logs match the selected workspace and time window."
       }
       action={
         <ToneButton size="sm" variant="outline" onClick={() => setResetCount((c) => c + 1)}>
-          {isZh ? "重置筛选" : "Reset filters"}
+          {isZh ? "清空筛选" : "Clear filters"}
         </ToneButton>
       }
     />
@@ -430,7 +430,7 @@ function ProgressRingDemo({ locale }: { locale: Locale }) {
             <div className="text-[14px] font-semibold text-[var(--tone-ink)]">
               {isZh ? "节点健康评分" : "Node health score"}
             </div>
-            <div className="mt-0.5 font-mono text-[13px] text-[var(--tone-ink-muted)]">
+            <div className="tone-tabular mt-0.5 text-[14px] text-[var(--tone-ink-muted)]">
               {indeterminate
                 ? isZh
                   ? "轮询采样中..."
@@ -513,34 +513,34 @@ function CalloutDemo({ locale }: { locale: Locale }) {
   const copyMap: Record<ToneCalloutVariant, { body: string; cite?: string }> = {
     note: {
       body: isZh
-        ? "所有 L1 原子组件均基于 @base-ui/react 无障碍原语构建，控件内置纯 CSS 精工浮层玻璃与无障碍降级。"
-        : "All L1 primitives build on @base-ui/react accessibility primitives and share the 4-tier pure CSS overlay glass architecture.",
+        ? "节点摘流期间将保留现有连接最多 30 秒，确保正在进行的请求平滑完成。"
+        : "Edge nodes retain active connections for up to 30 seconds during regional drain.",
     },
     tip: {
       body: isZh
-        ? "按需安装独立切片（如 button、switch、slider）即可自动携带核心浮层玻璃样式。"
-        : "Install standalone slices (such as button, switch, or slider) with automatic core Overlay Glass dependencies.",
+        ? "对高频轮询接口传入 ETag 请求头，数据未变更时直接返回 304 以节省带宽。"
+        : "Send ETag headers on polling endpoints to receive lightweight 304 responses when unchanged.",
     },
     important: {
       body: isZh
-        ? "通过空间光场画布（.tone-liquid-canvas）与四级玻璃层级统一全界面景深，并在降低透明度偏好下自动切换无障碍实色。"
-        : "Unify depth across the entire interface via .tone-liquid-canvas and 4 glass tiers, with automatic solid fallback for reduced transparency.",
+        ? "生产环境 Webhook 仅支持 TLS 1.2 及以上协议，系统将拒绝自签名证书。"
+        : "Production webhooks require TLS 1.2 or newer and reject self-signed certificates.",
     },
     warning: {
       body: isZh
-        ? "在暗色背景下禁用自定义阴影色值，请使用 --tone-shadow-* 语义令牌以防脏边。"
-        : "Avoid hardcoded box-shadow colors in dark mode; use --tone-shadow-* tokens instead.",
+        ? "单工作区请求速率超过每分钟 1,200 次时将触发限流，并返回 Retry-After 响应头。"
+        : "Workspaces exceeding 1,200 requests per minute receive HTTP 429 with a Retry-After header.",
     },
     caution: {
       body: isZh
-        ? "吊销生产环境访问令牌会立即断开在线客户端连接，请提前轮换备用密钥。"
-        : "Revoking a production token disconnects active clients immediately; rotate keys beforehand.",
+        ? "吊销生产环境访问密钥会立即断开在线客户端连接，请提前轮换备用密钥。"
+        : "Revoking a production key disconnects active clients immediately; rotate backup keys first.",
     },
     quote: {
       body: isZh
-        ? "克制的界面把视觉预算留给内容本身，材质只在空间层次变化时发声。"
-        : "Restrained interfaces save visual weight for content; material speaks only when depth changes.",
-      cite: isZh ? "Tone Design Spec · TN-BRAND-111" : "Tone Design Spec · TN-BRAND-111",
+        ? "只有可量化的延迟才适合写入 SLO，其余假设都需要基准测试验证。"
+        : "Only measurable latency belongs in an SLO; everything else is an unverified assumption.",
+      cite: "Release Runbook · v2.4",
     },
   };
 
@@ -569,7 +569,7 @@ function CalloutDemo({ locale }: { locale: Locale }) {
           type="button"
           onClick={() => setCollapsible((c) => !c)}
           className={[
-            "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border px-2.5 py-1 text-[13px] transition-colors",
+            "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border px-2.5 py-1 text-[14px] transition-colors",
             collapsible
               ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
               : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -634,7 +634,7 @@ export function Example() {
     renderThumbnail: (locale) => (
       <div className="w-48">
         <ToneAlert locale={locale} tone="info" title="Synced">
-          Tokens active.
+          3 nodes updated.
         </ToneAlert>
       </div>
     ),
@@ -651,8 +651,8 @@ export function Example() {
 
 export function Example() {
   return (
-    <ToneBanner tone="info" title="Update available" dismissible>
-      Tone UI 2.0 is ready.
+    <ToneBanner tone="info" title="Deploy complete" dismissible>
+      Release v2.4 is live across 12 edge regions.
     </ToneBanner>
   );
 }`,
@@ -674,7 +674,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <BannerDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex w-48 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-warning)]/35 bg-[var(--tone-warning-soft)] px-3 py-2 text-[13px] text-[var(--tone-warning-ink)]">
+      <div className="flex w-48 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-warning)]/35 bg-[var(--tone-warning-soft)] px-3 py-2 text-[14px] text-[var(--tone-warning-ink)]">
         <span className="font-medium">Quota at 85%</span>
         <span>×</span>
       </div>
@@ -715,7 +715,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <ToasterDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex w-48 items-center justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[13px]">
+      <div className="flex w-48 items-center justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[14px]">
         <span className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-[var(--tone-success)]" />
           <span className="font-medium text-[var(--tone-ink)]">Settings saved</span>
@@ -840,7 +840,7 @@ export function Example() {
       <div className="flex w-48 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
         <div className="flex items-center gap-2">
           <ToneSpinner locale={locale} size="sm" />
-          <span className="text-[13px] font-medium text-[var(--tone-ink)]">Syncing…</span>
+          <span className="text-[14px] font-medium text-[var(--tone-ink)]">Syncing…</span>
         </div>
         <span className="font-mono text-[13px] text-[var(--tone-ink-faint)]">87</span>
       </div>
@@ -909,8 +909,8 @@ export function Example() {
     <ToneEmptyState
       illustration="search"
       title="No matching records"
-      description="Try adjusting your filters."
-      action={<ToneButton size="sm" variant="outline">Reset</ToneButton>}
+      description="No events match the selected date range."
+      action={<ToneButton size="sm" variant="outline">Clear filters</ToneButton>}
     />
   );
 }`,
@@ -934,8 +934,8 @@ export function Example() {
         <span className="flex h-7 w-7 items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]">
           <Inbox className="h-4 w-4" />
         </span>
-        <span className="text-[13px] font-medium text-[var(--tone-ink)]">No records</span>
-        <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] px-2.5 py-0.5 text-[13px] text-[var(--tone-ink-secondary)]">
+        <span className="text-[14px] font-medium text-[var(--tone-ink)]">No records</span>
+        <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] px-2.5 py-0.5 text-[14px] text-[var(--tone-ink-secondary)]">
           Reset
         </span>
       </div>
@@ -981,7 +981,7 @@ export function Example() {
           <div className="font-mono text-[15px] font-semibold text-[var(--tone-ink)]">404</div>
           <div className="font-mono text-[13px] text-[var(--tone-ink-faint)]">req_94f2a8c</div>
         </div>
-        <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 text-[13px] font-medium text-[var(--tone-ink)]">
+        <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 text-[14px] font-medium text-[var(--tone-ink)]">
           Retry
         </span>
       </div>
@@ -1053,7 +1053,7 @@ export function Example() {
     renderThumbnail: (locale) => (
       <div className="flex items-center gap-3 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-2.5">
         <ToneProgressRing locale={locale} value={78} size="md" tone="auto" showValue />
-        <div className="text-left text-[13px] font-semibold text-[var(--tone-ink)]">Health</div>
+        <div className="text-left text-[14px] font-semibold text-[var(--tone-ink)]">Health</div>
       </div>
     ),
   },
@@ -1069,8 +1069,8 @@ export function Example() {
 
 export function Example() {
   return (
-    <ToneCallout variant="tip" title="Performance tip" collapsible>
-      Install standalone UI slices to keep client bundles lightweight.
+    <ToneCallout variant="tip" title="Caching tip" collapsible>
+      Pass ETag headers on polling endpoints to avoid transferring unchanged payloads.
     </ToneCallout>
   );
 }`,
@@ -1117,8 +1117,10 @@ export function Example() {
     renderDemo: (locale) => <CalloutDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="w-52 rounded-[var(--tone-radius-md)] border border-l-2 border-[var(--tone-info-border)] border-l-[var(--tone-info)] bg-[var(--tone-info-soft)] px-3 py-2.5 text-left">
-        <div className="text-[13px] font-semibold text-[var(--tone-info-ink)]">Note</div>
-        <div className="mt-0.5 text-[13px] text-[var(--tone-ink-secondary)]">Tokens active.</div>
+        <div className="text-[14px] font-semibold text-[var(--tone-info-ink)]">Note</div>
+        <div className="mt-0.5 text-[14px] text-[var(--tone-ink-secondary)]">
+          Rate limits apply.
+        </div>
       </div>
     ),
   },

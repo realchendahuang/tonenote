@@ -370,7 +370,7 @@ export function OpticalDemoStage({
                 aria-pressed={effectivePlaneMode === opt.id}
                 onClick={() => setPlaneModeOverride(opt.id)}
                 className={[
-                  "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[13px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                  "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[14px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                   effectivePlaneMode === opt.id
                     ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                     : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -391,7 +391,7 @@ export function OpticalDemoStage({
                     type="button"
                     onClick={() => setFrost(stop.frost)}
                     className={[
-                      "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[13px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                      "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[14px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                       active
                         ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                         : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -406,7 +406,7 @@ export function OpticalDemoStage({
               <button
                 type="button"
                 onClick={triggerScrollDemo}
-                className="tone-focus inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[13px] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-focus inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[14px] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
               >
                 <ArrowDownUp className="h-3.5 w-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                 <span>{isZh ? "滚动预览" : "Scroll"}</span>
@@ -444,7 +444,7 @@ export function OpticalDemoStage({
               {/* Top restrained metric header */}
               <div className="grid grid-cols-3 items-end gap-3 border-b border-[var(--tone-border-subtle)] pb-4">
                 <div>
-                  <div className="text-[13px] font-medium text-[var(--tone-ink-muted)]">
+                  <div className="text-[14px] font-medium text-[var(--tone-ink-muted)]">
                     {isZh ? "边缘集群" : "Edge Cluster"}
                   </div>
                   <div className="tone-tabular mt-1 text-2xl leading-none font-semibold tracking-[-0.025em] text-[var(--tone-ink)]">
@@ -498,9 +498,9 @@ export function OpticalDemoStage({
                 {STAGE_NODES.map((node) => (
                   <div
                     key={node.id}
-                    className="flex items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[13px]"
+                    className="flex items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[14px]"
                   >
-                    <span className="flex items-center gap-2 font-mono text-[var(--tone-ink)]">
+                    <span className="flex items-center gap-2 font-mono text-[13px] text-[var(--tone-ink)]">
                       <span
                         className={[
                           "h-1.5 w-1.5 rounded-full",

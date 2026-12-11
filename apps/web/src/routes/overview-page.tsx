@@ -355,7 +355,7 @@ export function OverviewPage() {
               </div>
 
               <div className="flex items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] pt-4">
-                <span className="text-[13.5px] text-[var(--tone-ink-muted)]">
+                <span className="text-[14px] text-[var(--tone-ink-muted)]">
                   {saved ? (isZh ? "已保存" : "Saved") : ""}
                 </span>
                 <ToneButton variant="primary" size="sm" onClick={handleSave}>

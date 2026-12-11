@@ -8,7 +8,6 @@ import {
   Check,
   ChevronDown,
   Code2,
-  Copy,
   FileText,
   Grid2x2,
   LayoutList,
@@ -396,7 +395,7 @@ const DOC_H2 =
   "scroll-mt-24 pt-6 text-[length:var(--tone-text-xl-plus)] font-semibold tracking-[-0.02em] text-[var(--tone-ink)]";
 
 const META_PILL_CLS =
-  "tone-touch-target tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 text-[13px] font-medium text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]";
+  "tone-touch-target tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 text-[14px] font-medium text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]";
 
 const GITHUB_TONE_MODULES_URL =
   "https://github.com/realchendahuang/tonenote/tree/main/registry/systems/brands/tone/modules";
@@ -481,84 +480,7 @@ function CopyAiSourcePill({
           data-shown={done}
         />
       </span>
-      <span>
-        {done
-          ? isZh
-            ? "已复制完整源码"
-            : "Copied full context"
-          : isZh
-            ? "复制给 AI（含源码）"
-            : "Copy for AI (with code)"}
-      </span>
-    </button>
-  );
-}
-
-function CopyAiPromptPill({
-  componentName,
-  exportName,
-  registryItem,
-  docPath,
-  isZh,
-}: {
-  componentName: string;
-  exportName: string;
-  registryItem: string;
-  docPath: string | null;
-  isZh: boolean;
-}) {
-  const [done, setDone] = React.useState(false);
-  const timerRef = React.useRef<number>(0);
-
-  React.useEffect(() => () => window.clearTimeout(timerRef.current), []);
-
-  const origin =
-    typeof window !== "undefined" ? window.location.origin : "https://tonenote.chendahuang.com";
-  const docRefLineZh = docPath
-    ? `2. 读取该组件最新 Props 与完整源码：${origin}${docPath}`
-    : `2. 读取组件索引与源码定义：${origin}/r/tone/llms.txt · ${origin}/r/tone/${registryItem}.json`;
-  const docRefLineEn = docPath
-    ? `2. Fetch exact Props & full TSX source: ${origin}${docPath}`
-    : `2. Fetch component index & registry source: ${origin}/r/tone/llms.txt · ${origin}/r/tone/${registryItem}.json`;
-  const prompt = isZh
-    ? [
-        `请使用 Tone UI 的 ${componentName}（${exportName}）组件实现当前界面：`,
-        `1. 读取设计红线：${origin}/packs/tone/SKILL.md`,
-        docRefLineZh,
-        "直接复用文档里的真实源码和 --tone-* 语义变量，不要凭记忆重写。",
-      ].join("\n")
-    : [
-        `Implement this UI using Tone UI's ${componentName} (${exportName}) component:`,
-        `1. Read design rules: ${origin}/packs/tone/SKILL.md`,
-        docRefLineEn,
-        "Reuse the real source code and --tone-* tokens instead of guessing.",
-      ].join("\n");
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(prompt);
-    } catch {
-      return;
-    }
-    setDone(true);
-    window.clearTimeout(timerRef.current);
-    timerRef.current = window.setTimeout(() => setDone(false), 1400);
-  };
-
-  return (
-    <button type="button" onClick={handleCopy} className={META_PILL_CLS}>
-      <span aria-hidden="true" className="icon-swap">
-        <Copy className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth data-shown={!done} />
-        <Check
-          className="size-3.5 text-[var(--tone-success-ink)]"
-          strokeWidth={1.5}
-          absoluteStrokeWidth
-          data-shown={done}
-        />
-      </span>
-      <span>
-        {done ? (isZh ? "已复制提示词" : "Copied prompt") : isZh ? "复制提示词" : "Copy prompt"}
-      </span>
+      <span>{done ? (isZh ? "已复制" : "Copied") : isZh ? "复制给 AI" : "Copy for AI"}</span>
     </button>
   );
 }
@@ -668,7 +590,7 @@ function ComponentIndexGallery() {
                   type="button"
                   onClick={() => setViewMode("index")}
                   aria-pressed={viewMode === "index"}
-                  className={`tone-focus inline-flex h-[30px] cursor-pointer items-center gap-1.5 rounded-[calc(var(--tone-radius-md)-2px)] px-3 text-[13px] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
+                  className={`tone-focus inline-flex h-[30px] cursor-pointer items-center gap-1.5 rounded-[calc(var(--tone-radius-md)-2px)] px-3 text-[14px] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
                     viewMode === "index"
                       ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                       : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -681,7 +603,7 @@ function ComponentIndexGallery() {
                   type="button"
                   onClick={() => setViewMode("preview")}
                   aria-pressed={viewMode === "preview"}
-                  className={`tone-focus inline-flex h-[30px] cursor-pointer items-center gap-1.5 rounded-[calc(var(--tone-radius-md)-2px)] px-3 text-[13px] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
+                  className={`tone-focus inline-flex h-[30px] cursor-pointer items-center gap-1.5 rounded-[calc(var(--tone-radius-md)-2px)] px-3 text-[14px] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
                     viewMode === "preview"
                       ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                       : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -708,7 +630,7 @@ function ComponentIndexGallery() {
             <button
               type="button"
               onClick={() => setSelectedCategory("all")}
-              className={`tone-touch-target tone-focus tone-pressable inline-flex h-8 shrink-0 cursor-pointer items-center rounded-[var(--tone-radius-md)] border px-3 text-[13.5px] font-medium whitespace-nowrap ${
+              className={`tone-touch-target tone-focus tone-pressable inline-flex h-8 shrink-0 cursor-pointer items-center rounded-[var(--tone-radius-md)] border px-3 text-[14px] font-medium whitespace-nowrap ${
                 selectedCategory === "all"
                   ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
                   : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -726,7 +648,7 @@ function ComponentIndexGallery() {
                   onClick={() =>
                     setSelectedCategory((prev) => (prev === category.id ? "all" : category.id))
                   }
-                  className={`tone-touch-target tone-focus tone-pressable inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-3 text-[13.5px] font-medium whitespace-nowrap ${
+                  className={`tone-touch-target tone-focus tone-pressable inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-3 text-[14px] font-medium whitespace-nowrap ${
                     active
                       ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
                       : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -742,7 +664,7 @@ function ComponentIndexGallery() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="tone-touch-target tone-focus tone-pressable ml-auto inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-3 text-[13px] font-medium whitespace-nowrap text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-touch-target tone-focus tone-pressable ml-auto inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-3 text-[14px] font-medium whitespace-nowrap text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
                 <X className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                 <span>{isZh ? "重置" : "Reset"}</span>
@@ -763,7 +685,7 @@ function ComponentIndexGallery() {
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="tone-focus tone-pressable inline-flex h-9 cursor-pointer items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 text-[13.5px] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+                    className="tone-focus tone-pressable inline-flex h-9 cursor-pointer items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 text-[14px] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
                   >
                     {isZh ? "重置筛选" : "Reset filters"}
                   </button>
@@ -1122,7 +1044,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
               <button
                 type="button"
                 onClick={() => toggleCategory(category.id)}
-                className="tone-focus flex w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] px-2 py-1 text-left text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]"
+                className="tone-focus flex w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] px-2 py-1 text-left text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)]"
               >
                 <span>{isZh ? category.labelZh : category.labelEn}</span>
                 <ChevronDown
@@ -1251,13 +1173,6 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                 registryItem={resolvedRegistryItem}
                 docPath={verifiedDocPath}
                 fallbackCode={demoCode}
-                isZh={isZh}
-              />
-              <CopyAiPromptPill
-                componentName={indexEntry.name}
-                exportName={indexEntry.exportName}
-                registryItem={resolvedRegistryItem}
-                docPath={verifiedDocPath}
                 isZh={isZh}
               />
               {verifiedDocPath ? (
@@ -1423,7 +1338,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                 params={{ name: prevEntry.slug }}
                 className="tone-focus tone-hover-card flex flex-col gap-1 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] hover:bg-[var(--tone-bg-subtle)]"
               >
-                <span className="flex items-center gap-1 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+                <span className="flex items-center gap-1 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
                   <ArrowLeft className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                   <span>{isZh ? "上一个" : "Previous"}</span>
                 </span>
@@ -1436,7 +1351,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                 to={indexRoute}
                 className="tone-focus tone-hover-card flex flex-col gap-1 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] hover:bg-[var(--tone-bg-subtle)]"
               >
-                <span className="flex items-center gap-1 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+                <span className="flex items-center gap-1 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
                   <ArrowLeft className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                   <span>{isZh ? "返回" : "Back"}</span>
                 </span>
@@ -1452,7 +1367,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                 params={{ name: nextEntry.slug }}
                 className="tone-focus tone-hover-card flex flex-col items-end gap-1 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 text-right shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] hover:bg-[var(--tone-bg-subtle)]"
               >
-                <span className="flex items-center gap-1 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+                <span className="flex items-center gap-1 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
                   <span>{isZh ? "下一个" : "Next"}</span>
                   <ArrowRight className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                 </span>

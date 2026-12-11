@@ -84,7 +84,7 @@ function ChatMessageDemo({ locale }: { locale: Locale }) {
           <button
             type="button"
             onClick={() => setStreaming(false)}
-            className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[13px] transition-colors ${
+            className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[14px] transition-colors ${
               !streaming
                 ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                 : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -95,7 +95,7 @@ function ChatMessageDemo({ locale }: { locale: Locale }) {
           <button
             type="button"
             onClick={() => setStreaming(true)}
-            className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[13px] transition-colors ${
+            className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[14px] transition-colors ${
               streaming
                 ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                 : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -145,7 +145,7 @@ function ReasoningPanelDemo({ locale }: { locale: Locale }) {
           <button
             type="button"
             onClick={() => setStatus("thinking")}
-            className={`rounded-[var(--tone-radius-sm)] px-3 py-1 text-[13px] transition-colors ${
+            className={`rounded-[var(--tone-radius-sm)] px-3 py-1 text-[14px] transition-colors ${
               status === "thinking"
                 ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                 : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -156,7 +156,7 @@ function ReasoningPanelDemo({ locale }: { locale: Locale }) {
           <button
             type="button"
             onClick={() => setStatus("done")}
-            className={`rounded-[var(--tone-radius-sm)] px-3 py-1 text-[13px] transition-colors ${
+            className={`rounded-[var(--tone-radius-sm)] px-3 py-1 text-[14px] transition-colors ${
               status === "done"
                 ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                 : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -382,7 +382,7 @@ function ModelSwitcherDemo({ locale }: { locale: Locale }) {
 const ARTIFACT_CODE_V1 = `export function LatencyBanner() {
   return (
     <div className="rounded-lg border p-3">
-      <div className="text-[13px] text-muted">Edge P95</div>
+      <div className="text-[14px] text-muted">Edge P95</div>
       <div className="font-mono text-xl">28 ms</div>
     </div>
   );
@@ -392,7 +392,7 @@ const ARTIFACT_CODE_V2 = `export function LatencyBanner() {
   return (
     <div className="flex items-center justify-between rounded-xl border border-[var(--tone-border)] p-4">
       <div>
-        <div className="text-[13px] text-[var(--tone-ink-muted)]">Edge P95 · Tokyo</div>
+        <div className="text-[14px] text-[var(--tone-ink-muted)]">Edge P95 · Tokyo</div>
         <div className="tone-tabular mt-0.5 font-mono text-2xl font-semibold">19 ms</div>
       </div>
       <ToneBadge tone="success" dot>SLO 99.98%</ToneBadge>
@@ -411,7 +411,7 @@ const ARTIFACT_HUNKS: readonly ToneDiffHunk[] = [
       {
         kind: "del",
         oldLine: 4,
-        content: '      <div className="text-[13px] text-muted">Edge P95</div>',
+        content: '      <div className="text-[14px] text-muted">Edge P95</div>',
       },
       { kind: "del", oldLine: 5, content: '      <div className="font-mono text-xl">28 ms</div>' },
       {
@@ -424,7 +424,7 @@ const ARTIFACT_HUNKS: readonly ToneDiffHunk[] = [
         kind: "add",
         newLine: 5,
         content:
-          '        <div className="text-[13px] text-[var(--tone-ink-muted)]">Edge P95 · Tokyo</div>',
+          '        <div className="text-[14px] text-[var(--tone-ink-muted)]">Edge P95 · Tokyo</div>',
       },
       {
         kind: "add",
@@ -464,7 +464,7 @@ function ArtifactCanvasDemo({ locale }: { locale: Locale }) {
         ],
         preview: (
           <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
-            <div className="text-[13px] text-[var(--tone-ink-muted)]">Edge P95</div>
+            <div className="text-[14px] text-[var(--tone-ink-muted)]">Edge P95</div>
             <div className="tone-tabular mt-1 font-mono text-xl font-semibold text-[var(--tone-ink)]">
               28 ms
             </div>
@@ -494,7 +494,7 @@ function ArtifactCanvasDemo({ locale }: { locale: Locale }) {
           <div className="space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="text-[13px] text-[var(--tone-ink-muted)]">Edge P95 · Tokyo</div>
+                <div className="text-[14px] text-[var(--tone-ink-muted)]">Edge P95 · Tokyo</div>
                 <div className="tone-tabular mt-0.5 font-mono text-2xl font-semibold text-[var(--tone-ink)]">
                   19 ms
                 </div>
@@ -503,7 +503,7 @@ function ArtifactCanvasDemo({ locale }: { locale: Locale }) {
                 SLO 99.98%
               </ToneBadge>
             </div>
-            <div className="grid grid-cols-3 gap-2 border-t border-[var(--tone-border-subtle)] pt-3 text-[13px]">
+            <div className="grid grid-cols-3 gap-2 border-t border-[var(--tone-border-subtle)] pt-3 text-[14px]">
               <div>
                 <div className="text-[var(--tone-ink-faint)]">P50</div>
                 <div className="font-mono font-medium text-[var(--tone-ink)]">11 ms</div>
@@ -673,7 +673,7 @@ function ToolCallCardDemo({ locale }: { locale: Locale }) {
                 key={tab.id}
                 type="button"
                 onClick={() => setKind(tab.id)}
-                className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[13px] transition-colors ${
+                className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[14px] transition-colors ${
                   active
                     ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                     : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -984,12 +984,12 @@ export function Example() {
     renderDemo: (locale) => <PromptComposerDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="w-52 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
-        <div className="text-[13px] text-[var(--tone-ink-faint)]">Ask anything...</div>
+        <div className="text-[14px] text-[var(--tone-ink-faint)]">Ask anything...</div>
         <div className="mt-2 flex items-center justify-between">
           <span className="rounded bg-[var(--tone-bg-subtle)] px-2 py-0.5 font-mono text-[13px]">
             @glass.tsx
           </span>
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--tone-primary)] text-[13px] text-[var(--tone-ink-on-primary)]">
+          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--tone-primary)] text-[14px] text-[var(--tone-ink-on-primary)]">
             ↑
           </span>
         </div>
@@ -1031,7 +1031,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <ChatMessageDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-52 space-y-1.5 text-[13px]">
+      <div className="w-52 space-y-1.5 text-[14px]">
         <div className="ml-auto w-36 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] px-2.5 py-1 text-right font-medium text-[var(--tone-ink)]">
           Audit contrast
         </div>
@@ -1074,7 +1074,7 @@ export function Example() {
     renderDemo: (locale) => (
       <React.Suspense
         fallback={
-          <div className="flex h-36 w-full items-center justify-center text-[13px] text-[var(--tone-ink-muted)]">
+          <div className="flex h-36 w-full items-center justify-center text-[14px] text-[var(--tone-ink-muted)]">
             {locale === "zh" ? "加载 Markdown 渲染器..." : "Loading Markdown renderer..."}
           </div>
         }
@@ -1130,11 +1130,11 @@ export function Example() {
     renderDemo: (locale) => <ReasoningPanelDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="w-48 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
-        <div className="flex items-center justify-between text-[13px] font-medium text-[var(--tone-ink)]">
+        <div className="flex items-center justify-between text-[14px] font-medium text-[var(--tone-ink)]">
           <span>Thought</span>
           <span className="font-mono text-[13px] text-[var(--tone-ink-faint)]">1.8s</span>
         </div>
-        <div className="mt-1 text-[13px] text-[var(--tone-ink-muted)]">3 steps</div>
+        <div className="mt-1 text-[14px] text-[var(--tone-ink-muted)]">3 steps</div>
       </div>
     ),
   },
@@ -1242,7 +1242,7 @@ export function Example() {
     renderDemo: (locale) => (
       <React.Suspense
         fallback={
-          <div className="flex h-28 w-full items-center justify-center text-[13px] text-[var(--tone-ink-muted)]">
+          <div className="flex h-28 w-full items-center justify-center text-[14px] text-[var(--tone-ink-muted)]">
             {locale === "zh" ? "加载行内审阅..." : "Loading inline review..."}
           </div>
         }
@@ -1298,12 +1298,12 @@ export function Example() {
     renderDemo: (locale) => <ApprovalCardDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
-        <div className="text-[13px] font-medium text-[var(--tone-ink)]">Run migration</div>
+        <div className="text-[14px] font-medium text-[var(--tone-ink)]">Run migration</div>
         <div className="mt-2 flex justify-end gap-1.5">
-          <span className="rounded border border-[var(--tone-border)] px-2 py-0.5 text-[13px]">
+          <span className="rounded border border-[var(--tone-border)] px-2 py-0.5 text-[14px]">
             Reject
           </span>
-          <span className="rounded bg-[var(--tone-primary)] px-2 py-0.5 text-[13px] text-[var(--tone-ink-on-primary)]">
+          <span className="rounded bg-[var(--tone-primary)] px-2 py-0.5 text-[14px] text-[var(--tone-ink-on-primary)]">
             Approve
           </span>
         </div>
@@ -1629,7 +1629,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <AgentPlanCardDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-52 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[13px]">
+      <div className="w-52 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[14px]">
         <div className="text-[var(--tone-success-ink)]">✓ Scan exports</div>
         <div className="font-medium text-[var(--tone-ink)]">● Generate demos</div>
         <div className="text-[var(--tone-ink-faint)]">○ Typecheck</div>
@@ -1706,7 +1706,7 @@ export function Example() {
     renderDemo: (locale) => <ModelSwitcherDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
-        <div className="flex items-center justify-between text-[13px] font-medium text-[var(--tone-ink)]">
+        <div className="flex items-center justify-between text-[14px] font-medium text-[var(--tone-ink)]">
           <span>Tone 4.5 Pro</span>
           <span className="font-mono text-[13px] text-[var(--tone-ink-faint)]">200K ▾</span>
         </div>
@@ -1795,7 +1795,7 @@ export function Example() {
         </div>
         <div className="flex items-center justify-between px-2.5 py-2">
           <div>
-            <div className="text-[13px] text-[var(--tone-ink-muted)]">Edge P95</div>
+            <div className="text-[14px] text-[var(--tone-ink-muted)]">Edge P95</div>
             <div className="font-mono text-[14px] font-semibold text-[var(--tone-ink)]">19 ms</div>
           </div>
           <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-success-soft)] px-1.5 py-0.5 font-mono text-[13px] text-[var(--tone-success-ink)]">
@@ -1872,7 +1872,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <ChatThreadDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-52 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[13px]">
+      <div className="w-52 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[14px]">
         <div className="ml-auto w-36 truncate rounded bg-[var(--tone-bg-recessed)] px-2 py-1 text-[var(--tone-ink)]">
           Optimize query
         </div>

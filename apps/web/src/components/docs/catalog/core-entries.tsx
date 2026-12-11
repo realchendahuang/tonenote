@@ -164,7 +164,7 @@ function BadgeDemo({ locale }: { locale: Locale }) {
             type="button"
             onClick={() => setVariant(v)}
             className={[
-              "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-3 py-1 text-[13px] font-medium transition-colors",
+              "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-3 py-1 text-[14px] font-medium transition-colors",
               variant === v
                 ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                 : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -208,7 +208,7 @@ function CardDemo({ locale }: { locale: Locale }) {
         className="flex w-[164px] shrink-0 flex-col justify-between rounded-[var(--tone-radius-xl)] p-4 text-left"
       >
         <div>
-          <div className="flex items-center gap-1 text-[13px] font-semibold text-[var(--tone-ink)]">
+          <div className="flex items-center gap-1 text-[14px] font-semibold text-[var(--tone-ink)]">
             <span>{isZh ? "上海" : "Tokyo"}</span>
             <Navigation className="h-3 w-3 fill-current opacity-80" />
           </div>
@@ -218,10 +218,12 @@ function CardDemo({ locale }: { locale: Locale }) {
         </div>
         <div className="mt-5 space-y-0.5">
           <CloudSun className="h-4 w-4 text-[var(--tone-ink)]" />
-          <div className="text-[13px] font-medium text-[var(--tone-ink)]">
+          <div className="text-[14px] font-medium text-[var(--tone-ink)]">
             {isZh ? "晴朗" : "Clear"}
           </div>
-          <div className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">H:24° L:16°</div>
+          <div className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-muted)]">
+            H:24° L:16°
+          </div>
         </div>
       </ToneCard>
 
@@ -231,7 +233,7 @@ function CardDemo({ locale }: { locale: Locale }) {
         className="flex min-w-0 flex-1 flex-col justify-between rounded-[var(--tone-radius-xl)] p-4 text-left"
       >
         <div className="flex items-start justify-between gap-2">
-          <span className="text-[13px] font-medium text-[var(--tone-ink-secondary)]">
+          <span className="text-[14px] font-medium text-[var(--tone-ink-secondary)]">
             {isZh ? "星期一" : "Monday"}
           </span>
           <span className="tone-tabular text-2xl leading-none font-semibold tracking-tight text-[var(--tone-ink)]">
@@ -241,17 +243,15 @@ function CardDemo({ locale }: { locale: Locale }) {
         <div className="mt-4 space-y-2.5">
           <div className="border-l-2 border-[var(--tone-accent)] pl-2.5">
             <div className="truncate text-sm font-semibold text-[var(--tone-ink)]">
-              {isZh ? "浮层玻璃内核" : "Overlay Glass Core"}
+              {isZh ? "架构同步会" : "Architecture sync"}
             </div>
-            <div className="truncate text-[13px] text-[var(--tone-ink-muted)]">
-              Idle 0-rAF · 60fps
-            </div>
+            <div className="truncate text-[14px] text-[var(--tone-ink-muted)]">10:00 · Room 4B</div>
           </div>
           <div className="border-l-2 border-[var(--tone-warning)] pl-2.5">
             <div className="truncate text-sm font-semibold text-[var(--tone-ink)]">
-              {isZh ? "Base UI 179 组件" : "179 Base UI Atoms"}
+              {isZh ? "发布前演练" : "Release rehearsal"}
             </div>
-            <div className="truncate text-[13px] text-[var(--tone-ink-muted)]">shadcn v3 · MIT</div>
+            <div className="truncate text-[14px] text-[var(--tone-ink-muted)]">14:30 · #ops</div>
           </div>
         </div>
       </ToneCard>
@@ -416,7 +416,7 @@ function ToolbarDemo({ locale }: { locale: Locale }) {
             linked ? "text-[var(--tone-accent-ink)] underline" : "",
           ].join(" ")}
         >
-          Tone UI Optical Primitives
+          Release checklist v2.4
         </span>
         <span className="ml-2.5 font-mono text-[13px] text-[var(--tone-ink-muted)]">
           rev #{historyStep}
@@ -547,7 +547,7 @@ function AnimatedIconDemo({ locale }: { locale: Locale }) {
           {weightSpecimens.map((item) => (
             <span
               key={item.id}
-              className="inline-flex items-center gap-1.5 text-[13px] text-[var(--tone-ink)]"
+              className="inline-flex items-center gap-1.5 text-[14px] text-[var(--tone-ink)]"
             >
               <ToneIcon icon={item.icon} size="md" weight={iconWeight} />
               <span className="text-[var(--tone-ink-muted)]">{item.label}</span>
@@ -628,7 +628,7 @@ function SplitButtonDemo({ locale }: { locale: Locale }) {
               type="button"
               onClick={() => setVariant(v)}
               className={[
-                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-3 py-1 text-[13px] font-medium transition-colors",
+                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-3 py-1 text-[14px] font-medium transition-colors",
                 variant === v
                   ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                   : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -689,20 +689,20 @@ function SplitButtonDemo({ locale }: { locale: Locale }) {
 
 function InlineEditDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
-  const defaultTitle = isZh ? "空间设计系统 v12 规范" : "Spatial Design Spec v12";
+  const defaultTitle = isZh ? "Q3 基础设施路线图" : "Q3 Infrastructure Roadmap";
   const defaultSummary = isZh
-    ? "精工浮层玻璃与中性画布规范"
-    : "Refined overlay glass and neutral canvas spec.";
+    ? "多活数据库容灾与边缘缓存升级计划。"
+    : "Multi-region database failover and edge cache rollout.";
   const [title, setTitle] = React.useState(defaultTitle);
   const [summary, setSummary] = React.useState(defaultSummary);
 
   React.useEffect(() => {
     setTitle((prev) =>
-      prev === "空间设计系统 v12 规范" || prev === "Spatial Design Spec v12" ? defaultTitle : prev
+      prev === "Q3 基础设施路线图" || prev === "Q3 Infrastructure Roadmap" ? defaultTitle : prev
     );
     setSummary((prev) =>
-      prev === "精工浮层玻璃与中性画布规范" ||
-      prev === "Refined overlay glass and neutral canvas spec."
+      prev === "多活数据库容灾与边缘缓存升级计划。" ||
+      prev === "Multi-region database failover and edge cache rollout."
         ? defaultSummary
         : prev
     );
@@ -752,7 +752,7 @@ function RatingDemo({ locale }: { locale: Locale }) {
               type="button"
               onClick={() => setShape(s)}
               className={[
-                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-3 py-1 text-[13px] font-medium transition-colors",
+                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-3 py-1 text-[14px] font-medium transition-colors",
                 shape === s
                   ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                   : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -769,7 +769,7 @@ function RatingDemo({ locale }: { locale: Locale }) {
               type="button"
               onClick={() => setTone(t)}
               className={[
-                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-3 py-1 text-[13px] font-medium transition-colors",
+                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-3 py-1 text-[14px] font-medium transition-colors",
                 tone === t
                   ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                   : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -794,7 +794,7 @@ function RatingDemo({ locale }: { locale: Locale }) {
           labels={labels}
           locale={locale}
         />
-        <div className="flex w-full items-center justify-between border-t border-[var(--tone-border-subtle)] pt-3 text-[13px] text-[var(--tone-ink-muted)]">
+        <div className="flex w-full items-center justify-between border-t border-[var(--tone-border-subtle)] pt-3 text-[14px] text-[var(--tone-ink-muted)]">
           <span>{isZh ? "综合评分（只读）" : "Average (read-only)"}</span>
           <ToneRating
             locale={locale}
@@ -820,27 +820,27 @@ function CarouselDemo({ locale }: { locale: Locale }) {
   const plates = [
     {
       code: "01",
-      tag: isZh ? "透明浮层" : "Clear Overlay",
-      title: isZh ? "纯 CSS 浮层玻璃" : "Pure CSS Overlay Glass",
-      metric: "blur 0",
+      tag: isZh ? "主节点" : "Primary",
+      title: isZh ? "东京边缘集群 · hnd1" : "Tokyo Edge · hnd1",
+      metric: "p95 14ms · 99.99%",
     },
     {
       code: "02",
-      tag: isZh ? "径向玻璃" : "Radial Glass",
-      title: isZh ? "径向低模糊玻璃" : "Radial Frosted Glass",
-      metric: "IOR 1.52",
+      tag: isZh ? "亚太节点" : "APAC",
+      title: isZh ? "新加坡集群 · sin1" : "Singapore · sin1",
+      metric: "p95 21ms · 99.98%",
     },
     {
       code: "03",
-      tag: isZh ? "光学笔触" : "Optical 1.5px",
-      title: isZh ? "1.5px 统一描边" : "Uniform 1.5px Stroke",
-      metric: "1.5px",
+      tag: isZh ? "欧洲节点" : "EU",
+      title: isZh ? "法兰克福集群 · fra1" : "Frankfurt · fra1",
+      metric: "p95 28ms · 99.98%",
     },
     {
       code: "04",
-      tag: isZh ? "交互物理" : "Spring Motion",
-      title: isZh ? "阻尼弹簧曲线" : "Damped Tactile Springs",
-      metric: "stiffness 420",
+      tag: isZh ? "北美节点" : "US West",
+      title: isZh ? "旧金山集群 · sfo1" : "San Francisco · sfo1",
+      metric: "p95 19ms · 99.99%",
     },
   ];
 
@@ -1113,7 +1113,7 @@ export function Example() {
     <ToneCard variant="glass" className="w-40 rounded-[var(--tone-radius-xl)] p-4">
       <div className="text-sm font-semibold">Tokyo</div>
       <div className="mt-1 text-4xl font-light">22°</div>
-      <div className="mt-4 text-[13px] text-[var(--tone-ink-muted)]">Clear · H:24° L:16°</div>
+      <div className="mt-4 text-[14px] text-[var(--tone-ink-muted)]">Clear · H:24° L:16°</div>
     </ToneCard>
   );
 }`,
@@ -1145,7 +1145,7 @@ export function Example() {
     renderThumbnail: (locale) => (
       <div className="w-44 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 text-left">
         <div className="flex items-center justify-between">
-          <span className="text-[13px] font-semibold text-[var(--tone-ink)]">
+          <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
             {locale === "zh" ? "存储配额" : "Quota"}
           </span>
           <ToneBadge tone="success" dot>
@@ -1173,7 +1173,7 @@ export function Example() {
     <div className="w-full max-w-xs space-y-3 text-sm">
       <div className="font-medium">Tone UI</div>
       <ToneSeparator />
-      <div className="flex h-5 items-center gap-3 text-[13px]">
+      <div className="flex h-5 items-center gap-3 text-[14px]">
         <span>Tokens</span>
         <ToneSeparator orientation="vertical" />
         <span>Components</span>
@@ -1212,7 +1212,7 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[13px]">
+      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[14px]">
         <div className="font-semibold text-[var(--tone-ink)]">Tone UI</div>
         <ToneSeparator className="my-2" />
         <div className="flex h-4 items-center gap-2 text-[var(--tone-ink-muted)]">
@@ -1292,7 +1292,7 @@ export function Example() {
       </div>
     ),
     renderThumbnail: (locale) => (
-      <div className="w-44 space-y-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[13px]">
+      <div className="w-44 space-y-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[14px]">
         <div className="flex items-center justify-between">
           <span className="text-[var(--tone-ink-muted)]">
             {locale === "zh" ? "搜索" : "Search"}
@@ -1799,7 +1799,7 @@ export function Example() {
                 <div key={r.ver} className="flex items-center justify-between gap-2 py-2.5 text-sm">
                   <div className="min-w-0">
                     <div className="font-mono font-medium text-[var(--tone-ink)]">{r.ver}</div>
-                    <div className="truncate text-[13px] text-[var(--tone-ink-muted)]">
+                    <div className="truncate text-[14px] text-[var(--tone-ink-muted)]">
                       {r.note}
                     </div>
                   </div>
@@ -1953,7 +1953,7 @@ export function Example() {
     renderDemo: (locale) => <SplitButtonDemo locale={locale} />,
     renderThumbnail: (locale) => (
       <div className="inline-flex h-9 items-stretch overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]">
-        <span className="inline-flex items-center px-3 text-[13px] font-medium">
+        <span className="inline-flex items-center px-3 text-[14px] font-medium">
           {locale === "zh" ? "立即发布" : "Publish"}
         </span>
         <span className="w-px bg-current opacity-25" />
@@ -1976,7 +1976,7 @@ export function Example() {
 export function Example() {
   return (
     <ToneInlineEdit
-      defaultValue="Spatial Design Spec v12"
+      defaultValue="Q3 Infrastructure Roadmap"
       size="lg"
       validate={(v) => (v.length < 3 ? "At least 3 characters" : null)}
       onSave={(next) => console.log("saved:", next)}
@@ -2027,8 +2027,8 @@ export function Example() {
     renderDemo: (locale) => <InlineEditDemo locale={locale} />,
     renderThumbnail: (locale) => (
       <div className="flex w-44 items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 text-left">
-        <span className="truncate text-[13px] font-medium text-[var(--tone-ink)]">
-          {locale === "zh" ? "空间规范 v12" : "Design Spec v12"}
+        <span className="truncate text-[14px] font-medium text-[var(--tone-ink)]">
+          {locale === "zh" ? "Q3 路线图" : "Q3 Roadmap"}
         </span>
         <Pencil className="h-3.5 w-3.5 shrink-0 text-[var(--tone-ink-muted)]" />
       </div>
@@ -2183,11 +2183,11 @@ export function Example() {
     renderThumbnail: () => (
       <div className="flex w-48 flex-col items-center gap-1.5">
         <div className="flex h-16 w-full items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5">
-          <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--tone-border)] text-[13px] leading-none text-[var(--tone-ink-muted)]">
+          <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--tone-border)] text-[14px] leading-none text-[var(--tone-ink-muted)]">
             ‹
           </span>
           <span className="font-mono text-[13px] font-medium text-[var(--tone-ink)]">01 / 04</span>
-          <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--tone-border)] text-[13px] leading-none text-[var(--tone-ink-muted)]">
+          <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--tone-border)] text-[14px] leading-none text-[var(--tone-ink-muted)]">
             ›
           </span>
         </div>

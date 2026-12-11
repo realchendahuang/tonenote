@@ -313,7 +313,7 @@ function AppShellDemo({ locale }: { locale: Locale }) {
         sidebarWidth={172}
         sidebarHeader={<span className="text-[14px] font-semibold">Tone Studio</span>}
         sidebar={
-          <div className="space-y-1 p-2 text-[13px]">
+          <div className="space-y-1 p-2 text-[14px]">
             {navItems.map((item) => {
               const active = nav === item.id;
               return (
@@ -348,7 +348,7 @@ function AppShellDemo({ locale }: { locale: Locale }) {
         }
       >
         {nav === "overview" ? (
-          <div className="grid grid-cols-2 gap-3 p-4 text-[13px]">
+          <div className="grid grid-cols-2 gap-3 p-4 text-[14px]">
             <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3">
               <div className="text-[var(--tone-ink-faint)]">Requests</div>
               <div className="tone-tabular mt-1 text-base font-semibold">128.4k</div>
@@ -544,7 +544,7 @@ function SettingsSectionDemo({ locale }: { locale: Locale }) {
         }
         footer={
           <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1 text-[13px] text-[var(--tone-success-ink)]">
+            <span className="inline-flex items-center gap-1 text-[14px] text-[var(--tone-success-ink)]">
               {saved ? (
                 <>
                   <Check className="h-3.5 w-3.5" />
@@ -583,36 +583,36 @@ function TocDemo({ locale }: { locale: Locale }) {
   const sections: ReadonlyArray<ToneTocItem & { summary: string }> = [
     {
       id: "toc-demo-overview",
-      title: isZh ? "架构总览" : "Overview",
+      title: isZh ? "快速概览" : "Overview",
       depth: 0,
       summary: isZh
-        ? "L0 令牌、L1 原子原语、L2 套件与 L3 区块组成四层单向依赖架构。"
-        : "L0 tokens, L1 primitives, L2 patterns, and L3 blocks form a strict one-way dependency graph.",
+        ? "接口基础地址、统一响应格式以及写操作幂等键的请求约定。"
+        : "Base URL, response envelope, and idempotency keys across all REST endpoints.",
     },
     {
-      id: "toc-demo-tokens",
-      title: isZh ? "浮层玻璃材质令牌" : "Overlay Glass Tokens",
+      id: "toc-demo-auth",
+      title: isZh ? "身份认证与密钥" : "Authentication",
       depth: 1,
       summary: isZh
-        ? "基底、容器、透镜、浮空四级浮层玻璃与空间光场令牌在亮/暗双极自动协同。"
-        : "Substrate, vessel, lens, and floating Overlay Glass tokens adapt cleanly across light and dark modes.",
+        ? "工作区粒度的访问令牌签发、自动轮换窗口与客户端 IP 白名单。"
+        : "Workspace-scoped bearer tokens, rotation windows, and per-IP allowlists.",
     },
     {
-      id: "toc-demo-glass",
-      title: isZh ? "精工浮层玻璃" : "Refined Overlay Glass",
+      id: "toc-demo-limits",
+      title: isZh ? "速率限制策略" : "Rate Limits",
       depth: 1,
-      badge: "v12",
+      badge: "v2",
       summary: isZh
-        ? "全系统组件默认启用纯 CSS 精工浮层玻璃，支持无障碍实色一键降级。"
-        : "Unified pure CSS overlay glass enabled by default with solid a11y fallback.",
+        ? "按组织维度分配的令牌桶配额与超限时的 Retry-After 退避机制。"
+        : "Token-bucket bursts per organization with standard Retry-After headers.",
     },
     {
-      id: "toc-demo-a11y",
-      title: isZh ? "键盘与无障碍" : "Accessibility",
+      id: "toc-demo-webhooks",
+      title: isZh ? "事件回调签名" : "Webhooks",
       depth: 0,
       summary: isZh
-        ? "内置 aria-current 激活态、平滑定位与移动端底部目录抽屉回退。"
-        : "Provides aria-current tracking, smooth scroll offsets, and a mobile sheet outline fallback.",
+        ? "基于 HMAC-SHA256 的请求体签名验签、指数退避重试与投递审计。"
+        : "Signed HMAC-SHA256 payloads, exponential retries, and delivery logs.",
     },
   ];
 
@@ -628,7 +628,7 @@ function TocDemo({ locale }: { locale: Locale }) {
               type="button"
               onClick={() => setVariant(v)}
               className={[
-                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[13px] font-medium transition-colors",
+                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[14px] font-medium transition-colors",
                 variant === v
                   ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                   : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -811,7 +811,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <NavigationMenuDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="inline-flex items-center gap-2.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[13px]">
+      <div className="inline-flex items-center gap-2.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[14px]">
         <span className="font-medium text-[var(--tone-ink)]">System ▾</span>
         <span className="text-[var(--tone-ink-muted)]">Docs ▾</span>
       </div>
@@ -865,7 +865,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <MenubarDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="inline-flex items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1 text-[13px]">
+      <div className="inline-flex items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1 text-[14px]">
         <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)] px-2.5 py-1 font-medium text-[var(--tone-ink)]">
           File
         </span>
@@ -1026,7 +1026,7 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="w-52 divide-y divide-[var(--tone-border)] rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[13px]">
+      <div className="w-52 divide-y divide-[var(--tone-border)] rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[14px]">
         <div className="flex items-center justify-between px-3 py-2 font-medium text-[var(--tone-ink)]">
           <span>Dark mode</span>
           <ChevronDown className="h-3.5 w-3.5" />
@@ -1090,7 +1090,7 @@ export function Example() {
     ),
     renderThumbnail: () => (
       <div className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
-        <div className="flex items-center justify-between text-[13px] font-medium text-[var(--tone-ink)]">
+        <div className="flex items-center justify-between text-[14px] font-medium text-[var(--tone-ink)]">
           <span>Build output</span>
           <ChevronDown className="h-3.5 w-3.5" />
         </div>
@@ -1254,7 +1254,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <SidebarNavDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-48 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[13px]">
+      <div className="w-48 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[14px]">
         <div className="flex items-center justify-between rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-2.5 py-1 text-[var(--tone-ink-on-primary)]">
           <span>Inbox</span>
           <span className="font-mono text-[13px] opacity-80">4</span>
@@ -1380,7 +1380,7 @@ export function Example() {
           <div className="h-2 w-7 rounded-sm bg-[var(--tone-border)]" />
         </div>
         <div className="flex flex-1 flex-col">
-          <div className="flex items-center justify-between border-b border-[var(--tone-border)] px-2.5 py-1.5 text-[13px] font-medium text-[var(--tone-ink)]">
+          <div className="flex items-center justify-between border-b border-[var(--tone-border)] px-2.5 py-1.5 text-[14px] font-medium text-[var(--tone-ink)]">
             <span>Studio</span>
             <span className="h-2 w-2 rounded-full bg-[var(--tone-success)]" />
           </div>
@@ -1474,7 +1474,7 @@ export function Example() {
     renderDemo: (locale) => <SettingsSectionDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 text-left">
-        <div className="flex items-center justify-between text-[13px]">
+        <div className="flex items-center justify-between text-[14px]">
           <span className="font-semibold text-[var(--tone-ink)]">Auto-save</span>
           <ToneBadge tone="success">Active</ToneBadge>
         </div>
@@ -1499,8 +1499,8 @@ export function Example() {
       variant="rail"
       items={[
         { id: "overview", title: "Overview", depth: 0 },
-        { id: "tokens", title: "Semantic Tokens", depth: 1 },
-        { id: "glass", title: "Overlay Glass", depth: 1, badge: "v12" },
+        { id: "auth", title: "Authentication", depth: 1 },
+        { id: "rate-limits", title: "Rate Limits", depth: 1, badge: "v2" },
       ]}
     />
   );
@@ -1555,17 +1555,17 @@ export function Example() {
     ],
     renderDemo: (locale) => <TocDemo locale={locale} />,
     renderThumbnail: (locale) => (
-      <div className="w-48 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 text-left text-[13px]">
+      <div className="w-48 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 text-left text-[14px]">
         <div className="space-y-1.5 border-l border-[var(--tone-border)] pl-2.5">
           <div className="relative font-medium text-[var(--tone-ink)]">
             <span className="absolute top-0 bottom-0 -left-[11.5px] w-[2px] rounded-full bg-[var(--tone-primary)]" />
-            {locale === "zh" ? "架构总览" : "Overview"}
+            {locale === "zh" ? "快速概览" : "Overview"}
           </div>
           <div className="pl-2 text-[var(--tone-ink-muted)]">
-            {locale === "zh" ? "语义令牌" : "Tokens"}
+            {locale === "zh" ? "身份认证" : "Auth"}
           </div>
           <div className="pl-2 text-[var(--tone-ink-muted)]">
-            {locale === "zh" ? "浮层玻璃" : "Glass"}
+            {locale === "zh" ? "事件回调" : "Webhooks"}
           </div>
         </div>
       </div>

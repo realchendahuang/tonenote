@@ -124,7 +124,7 @@ export function AiPage() {
     {
       key: "llms",
       icon: FileText,
-      title: "Compact Index",
+      title: "LLM Index",
       path: "/r/tone/llms.txt",
       url: llmsUrl,
     },
@@ -328,14 +328,14 @@ export function AiPage() {
                   className="flex min-w-0 flex-col justify-between gap-2 px-5 py-4"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[13.5px] font-medium text-[var(--tone-ink)]">
+                    <span className="text-[14px] font-medium text-[var(--tone-ink)]">
                       {item.label}
                     </span>
                     <button
                       type="button"
                       onClick={() => void handleCopy(`wf-${item.step}`, item.cmd)}
                       aria-label={`${copy.actions.copy} ${item.label}`}
-                      className="tone-touch-target tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-1.5 text-[13px] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                      className="tone-touch-target tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-1.5 text-[14px] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                     >
                       {copiedKey === `wf-${item.step}` ? (
                         <Check
@@ -476,7 +476,7 @@ export function AiPage() {
                       type="button"
                       onClick={() => void handleCopy(ep.key, ep.url)}
                       aria-label={`${copy.actions.copy} ${ep.title}`}
-                      className="tone-touch-target tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2.5 text-[13px] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                      className="tone-touch-target tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2.5 text-[14px] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                     >
                       {copiedKey === ep.key ? (
                         <>
@@ -537,7 +537,7 @@ export function AiPage() {
                     type="button"
                     onClick={() => void handleCopy(`native-${item.key}`, item.cmd)}
                     aria-label={`${copy.actions.copy} ${item.file}`}
-                    className="tone-touch-target tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2 text-[13px] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                    className="tone-touch-target tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2 text-[14px] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   >
                     {copiedKey === `native-${item.key}` ? (
                       <Check
