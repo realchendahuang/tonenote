@@ -5539,7 +5539,7 @@ export const ToneFieldDescription = React.forwardRef<
       id={id ?? field?.descriptionId}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
-        "text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]",
+        "text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]",
         className
       )}
       {...rest}
@@ -9495,7 +9495,7 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
             {label}
           </span>
           {description && (
-            <span className="text-[length:var(--tone-text-sm)] leading-snug text-[var(--tone-ink-muted)]">
+            <span className="text-[length:var(--tone-text-caption)] leading-snug text-[var(--tone-ink-muted)]">
               {description}
             </span>
           )}
@@ -9714,7 +9714,7 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                         {opt.label}
                       </span>
                       {opt.description && (
-                        <span className="block text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]">
+                        <span className="block text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]">
                           {opt.description}
                         </span>
                       )}
@@ -9750,7 +9750,7 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                     <span>{opt.label}</span>
                   </span>
                   {opt.description && (
-                    <span className="block text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+                    <span className="block text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
                       {opt.description}
                     </span>
                   )}
@@ -9937,7 +9937,7 @@ function ToneRadioGroupInner<T extends string = string>(
                       {opt.label}
                     </span>
                     {opt.description && (
-                      <span className="block text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]">
+                      <span className="block text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]">
                         {opt.description}
                       </span>
                     )}
@@ -10021,7 +10021,7 @@ function ToneRadioGroupInner<T extends string = string>(
                   <span>{opt.label}</span>
                 </span>
                 {opt.description && (
-                  <span className="block text-[length:var(--tone-text-sm)] font-normal text-[var(--tone-ink-muted)]">
+                  <span className="block text-[length:var(--tone-text-caption)] font-normal text-[var(--tone-ink-muted)]">
                     {opt.description}
                   </span>
                 )}
@@ -10294,7 +10294,7 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
           {label}
         </span>
         {description && (
-          <span className="text-[length:var(--tone-text-sm)] leading-snug text-[var(--tone-ink-muted)]">
+          <span className="text-[length:var(--tone-text-caption)] leading-snug text-[var(--tone-ink-muted)]">
             {description}
           </span>
         )}
@@ -16725,7 +16725,7 @@ export const ToneNavigationMenu = React.forwardRef<HTMLDivElement, ToneNavigatio
                                     )}
                                   </span>
                                   {link.description && (
-                                    <span className="block text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]">
+                                    <span className="block text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]">
                                       {link.description}
                                     </span>
                                   )}
@@ -18527,7 +18527,7 @@ export function ToneKpiCard({
               "block leading-none text-[var(--tone-ink)]",
               appearance === "hero"
                 ? "tone-telemetry-num text-[clamp(2.25rem,1.9rem+1.4vw,3.25rem)]"
-                : "text-[length:var(--tone-text-2xl)] font-bold tracking-[-0.025em]"
+                : "text-[length:var(--tone-text-2xl)] font-semibold tracking-[-0.025em]"
             )}
           >
             {animateNumber ? (
@@ -21111,7 +21111,7 @@ export const ToneFieldset = React.forwardRef<HTMLFieldSetElement, ToneFieldsetPr
               </BaseFieldset.Legend>
             )}
             {description && (
-              <p className="text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]">
+              <p className="text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]">
                 {description}
               </p>
             )}
@@ -24023,7 +24023,7 @@ export function ToneStepper({
                   )}
                 </div>
                 {step.description && (
-                  <div className="mt-1 text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]">
+                  <div className="mt-1 text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]">
                     {step.description}
                   </div>
                 )}
@@ -24080,7 +24080,7 @@ export function ToneStepper({
                   )}
                 </span>
                 {step.description && (
-                  <span className="mt-0.5 block text-[length:var(--tone-text-sm)] leading-snug text-[var(--tone-ink-muted)]">
+                  <span className="mt-0.5 block text-[length:var(--tone-text-caption)] leading-snug text-[var(--tone-ink-muted)]">
                     {step.description}
                   </span>
                 )}
@@ -24231,7 +24231,7 @@ export function ToneTimeline({ items, className = "" }: ToneTimelineProps) {
                 </span>
               </div>
               {item.detail && (
-                <p className="mt-0.5 text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]">
+                <p className="mt-0.5 text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]">
                   {item.detail}
                 </p>
               )}
