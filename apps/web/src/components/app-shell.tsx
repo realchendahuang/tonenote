@@ -80,200 +80,190 @@ function GitHubMark({ className = "size-4" }: { className?: string }) {
 }
 
 /* ==========================================================================
- * Header Dock — Pure 3-Page Navigation Pill (Home | Components | System)
+ * Header Dock — Editorial Hairline 3-Page Navigation (Home · Components · System)
  * ========================================================================== */
 
-type HighlightBox = { x: number; w: number; instant: boolean };
+const NAV_ITEMS: ReadonlyArray<{
+  id: Exclude<SectionId, null>;
+  labelEn: string;
+  labelZh: string;
+  to: (locale: "en" | "zh") => string;
+}> = [
+  { id: "home", labelEn: "Home", labelZh: "首页", to: getLocalizedHomeRoute },
+  {
+    id: "components",
+    labelEn: "Components",
+    labelZh: "组件",
+    to: getLocalizedComponentsRoute,
+  },
+  { id: "system", labelEn: "System", labelZh: "系统", to: getLocalizedSystemRoute },
+];
+
+const UNDERLINE_INSET_PX = 14;
 
 function dockTriggerCls(active: boolean): string {
-  return `tone-focus relative z-10 inline-flex h-8 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-3.5 text-[length:var(--tone-text-caption)] whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] select-none ${
-    active
-      ? "font-medium text-[var(--tone-ink)]"
-      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+  return `tone-focus relative z-10 inline-flex h-16 cursor-pointer items-center px-3.5 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] select-none ${
+    active ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
   }`;
 }
 
 function HeaderDock({ section }: { section: SectionId }) {
   const { locale } = useGallery();
   const isZh = locale === "zh";
-  const [hl, setHl] = React.useState<HighlightBox | null>(null);
-  const [pointerIn, setPointerIn] = React.useState(false);
-  const [focusIn, setFocusIn] = React.useState(false);
   const listRef = React.useRef<HTMLUListElement | null>(null);
 
-  const hovered = Boolean(hl && (pointerIn || focusIn));
-  const hoveredRef = React.useRef(hovered);
-  hoveredRef.current = hovered;
+  // Measure the active link so the 2px architectural hairline aligns cleanly with label bounds.
+  const [indicator, setIndicator] = React.useState<{
+    x: number;
+    w: number;
+    instant: boolean;
+  } | null>(null);
+  const hasMeasuredRef = React.useRef(false);
 
-  // Measure the active link so the indicator rests cleanly on the current section.
-  const [activeBox, setActiveBox] = React.useState<{ x: number; w: number } | null>(null);
-  const activeBoxRef = React.useRef<{ x: number; w: number } | null>(activeBox);
-  activeBoxRef.current = activeBox;
-
-  const moveTo = React.useCallback((el: HTMLElement | null | undefined) => {
-    if (!el) return;
-    setHl({
-      x: el.offsetLeft,
-      w: el.offsetWidth,
-      instant: !hoveredRef.current && !activeBoxRef.current,
-    });
-  }, []);
+  const measureActive = React.useCallback(
+    (forceInstant = false) => {
+      if (!section || !listRef.current) {
+        hasMeasuredRef.current = false;
+        setIndicator(null);
+        return;
+      }
+      const anchor = listRef.current.querySelector<HTMLElement>(`[data-nav-section="${section}"]`);
+      if (!anchor) {
+        hasMeasuredRef.current = false;
+        setIndicator(null);
+        return;
+      }
+      const x = anchor.offsetLeft + UNDERLINE_INSET_PX;
+      const w = Math.max(16, anchor.offsetWidth - UNDERLINE_INSET_PX * 2);
+      const instant = forceInstant || !hasMeasuredRef.current;
+      hasMeasuredRef.current = true;
+      setIndicator((prev) =>
+        prev && prev.x === x && prev.w === w && prev.instant === instant ? prev : { x, w, instant }
+      );
+    },
+    [section]
+  );
 
   React.useLayoutEffect(() => {
-    if (!section || !listRef.current) {
-      activeBoxRef.current = null;
-      setActiveBox(null);
-      return;
-    }
-    const anchor = listRef.current.querySelector<HTMLElement>(`[data-nav-section="${section}"]`);
-    if (anchor) {
-      const next = { x: anchor.offsetLeft, w: anchor.offsetWidth };
-      activeBoxRef.current = next;
-      setActiveBox(next);
-    } else {
-      activeBoxRef.current = null;
-      setActiveBox(null);
-    }
-  }, [section, locale]);
+    measureActive(false);
+  }, [measureActive, locale]);
 
-  const indicator = hovered && hl ? hl : activeBox ? { ...activeBox, instant: false } : null;
+  React.useEffect(() => {
+    const el = listRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => measureActive(true));
+    ro.observe(el);
+    let cancelled = false;
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      void document.fonts.ready.then(() => {
+        if (!cancelled) measureActive(true);
+      });
+    }
+    return () => {
+      cancelled = true;
+      ro.disconnect();
+    };
+  }, [measureActive]);
+
   const indicatorVisible = Boolean(indicator);
 
   return (
-    <div
-      onPointerEnter={() => setPointerIn(true)}
-      onPointerLeave={() => setPointerIn(false)}
-      onFocus={() => setFocusIn(true)}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-          setFocusIn(false);
-        }
-      }}
-      className="relative"
-    >
-      <nav aria-label={isZh ? "主导航" : "Primary navigation"}>
-        <ul
-          ref={listRef}
-          className="relative flex items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]/85 p-1 shadow-[var(--tone-shadow-xs)]"
-        >
-          {/* Sliding active / hover highlight */}
-          <li
-            aria-hidden="true"
-            role="presentation"
-            className={`pointer-events-none absolute inset-y-1 left-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-stage)] shadow-[inset_0_0_0_1px_var(--tone-border)] motion-reduce:transition-opacity ${
-              indicator?.instant
-                ? "transition-opacity duration-[var(--tone-dur-micro)]"
-                : "transition-[translate,width,opacity] duration-[var(--tone-dur-surface),var(--tone-dur-surface),var(--tone-dur-control)] ease-[var(--tone-ease-drawer)]"
-            }`}
-            style={{
-              translate: `${indicator?.x ?? 0}px 0`,
-              width: indicator?.w ?? 0,
-              opacity: indicatorVisible ? 1 : 0,
-            }}
-          />
+    <nav aria-label={isZh ? "主导航" : "Primary navigation"} className="flex h-full items-stretch">
+      <ul ref={listRef} className="relative flex h-full items-stretch gap-1">
+        {/* Architectural 2px bottom hairline anchored to the active section */}
+        <li
+          aria-hidden="true"
+          role="presentation"
+          className={`pointer-events-none absolute bottom-0 left-0 h-[2px] rounded-full bg-[var(--tone-ink)] motion-reduce:transition-opacity ${
+            indicator?.instant
+              ? "transition-opacity duration-[var(--tone-dur-micro)]"
+              : "transition-[translate,width,opacity] duration-[var(--tone-dur-surface),var(--tone-dur-surface),var(--tone-dur-control)] ease-[var(--tone-ease-drawer)]"
+          }`}
+          style={{
+            translate: `${indicator?.x ?? 0}px 0`,
+            width: indicator?.w ?? 0,
+            opacity: indicatorVisible ? 1 : 0,
+          }}
+        />
 
-          {/* Home */}
-          <li>
-            <Link
-              to={getLocalizedHomeRoute(locale)}
-              data-nav-section="home"
-              aria-current={section === "home" ? "page" : undefined}
-              onPointerEnter={(e) => {
-                if (e.pointerType === "mouse") moveTo(e.currentTarget);
-              }}
-              onFocus={(e) => moveTo(e.currentTarget)}
-              className={dockTriggerCls(section === "home")}
-            >
-              {isZh ? "首页" : "Home"}
-            </Link>
-          </li>
-
-          {/* Components */}
-          <li>
-            <Link
-              to={getLocalizedComponentsRoute(locale)}
-              data-nav-section="components"
-              aria-current={section === "components" ? "page" : undefined}
-              onPointerEnter={(e) => {
-                if (e.pointerType === "mouse") moveTo(e.currentTarget);
-              }}
-              onFocus={(e) => moveTo(e.currentTarget)}
-              className={dockTriggerCls(section === "components")}
-            >
-              {isZh ? "组件" : "Components"}
-            </Link>
-          </li>
-
-          {/* System */}
-          <li>
-            <Link
-              to={getLocalizedSystemRoute(locale)}
-              data-nav-section="system"
-              aria-current={section === "system" ? "page" : undefined}
-              onPointerEnter={(e) => {
-                if (e.pointerType === "mouse") moveTo(e.currentTarget);
-              }}
-              onFocus={(e) => moveTo(e.currentTarget)}
-              className={dockTriggerCls(section === "system")}
-            >
-              {isZh ? "系统" : "System"}
-            </Link>
-          </li>
-        </ul>
-      </nav>
-    </div>
+        {NAV_ITEMS.map((item) => {
+          const active = section === item.id;
+          const label = isZh ? item.labelZh : item.labelEn;
+          return (
+            <li key={item.id} className="flex items-stretch">
+              <Link
+                to={item.to(locale)}
+                data-nav-section={item.id}
+                aria-current={active ? "page" : undefined}
+                className={dockTriggerCls(active)}
+              >
+                {label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }
 
 function HeaderLangSwitch() {
   const { locale, setLocale } = useGallery();
   const isZh = locale === "zh";
-  const pillTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
+  const underlineTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
   const groupId = React.useId();
 
   return (
     <>
-      {/* Desktop / Tablet: Segmented EN | 中 switcher with shared spring indicator */}
+      {/* Desktop / Tablet: Clean editorial EN / 中文 inline switcher (uniform weight, zero jitter) */}
       <LayoutGroup id={`header-lang-${groupId}`}>
         <div
           role="group"
           aria-label={isZh ? "语言切换" : "Language"}
-          className="hidden h-8 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-0.5 shadow-[var(--tone-shadow-xs)] sm:inline-flex"
+          className="hidden h-8 items-center gap-0.5 px-1 sm:inline-flex"
         >
           {(
             [
               { id: "en", label: "EN", aria: "English" },
               { id: "zh", label: "中文", aria: "简体中文" },
             ] as const
-          ).map((item) => {
+          ).map((item, idx) => {
             const active = locale === item.id;
             return (
-              <button
-                key={item.id}
-                type="button"
-                lang={item.id === "zh" ? "zh-CN" : "en"}
-                aria-label={item.aria}
-                aria-pressed={active}
-                onClick={() => {
-                  if (!active) setLocale(item.id);
-                }}
-                className={`tone-focus tone-pressable relative inline-flex h-[26px] cursor-pointer items-center rounded-[calc(var(--tone-radius-md)-2px)] px-2.5 text-[length:var(--tone-text-caption)] leading-none whitespace-nowrap ${
-                  active
-                    ? "font-medium text-[var(--tone-ink)]"
-                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-                }`}
-              >
-                {active ? (
-                  <motion.span
-                    layoutId="header-lang-pill"
-                    transition={pillTransition}
-                    style={{ borderRadius: 6 }}
+              <React.Fragment key={item.id}>
+                {idx > 0 ? (
+                  <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-[var(--tone-bg-stage)] shadow-[inset_0_0_0_1px_var(--tone-border-subtle)]"
-                  />
+                    className="text-[12px] text-[var(--tone-border-strong)] select-none"
+                  >
+                    /
+                  </span>
                 ) : null}
-                <span className="relative z-10">{item.label}</span>
-              </button>
+                <button
+                  type="button"
+                  lang={item.id === "zh" ? "zh-CN" : "en"}
+                  aria-label={item.aria}
+                  aria-pressed={active}
+                  onClick={() => {
+                    if (!active) setLocale(item.id);
+                  }}
+                  className={`tone-focus tone-pressable relative inline-flex h-7 cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-1.5 text-[length:var(--tone-text-caption)] leading-none font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] ${
+                    active
+                      ? "text-[var(--tone-ink)]"
+                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                  }`}
+                >
+                  <span className="relative z-10">{item.label}</span>
+                  {active ? (
+                    <motion.span
+                      layoutId="header-lang-underline"
+                      transition={underlineTransition}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute right-1.5 bottom-0.5 left-1.5 h-[1.5px] rounded-full bg-[var(--tone-ink)]"
+                    />
+                  ) : null}
+                </button>
+              </React.Fragment>
             );
           })}
         </div>
@@ -284,7 +274,7 @@ function HeaderLangSwitch() {
         type="button"
         onClick={() => setLocale(isZh ? "en" : "zh")}
         aria-label={isZh ? "Switch to English" : "切换到简体中文"}
-        className="tone-touch-target tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)] sm:hidden"
+        className="tone-touch-target tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] px-2 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)] sm:hidden"
       >
         <span lang={isZh ? "en" : "zh-CN"}>{isZh ? "EN" : "中"}</span>
       </button>
@@ -438,32 +428,47 @@ function MobileMenu() {
                   <div
                     role="group"
                     aria-label={isZh ? "语言切换" : "Language"}
-                    className="inline-flex items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] p-0.5"
+                    className="inline-flex items-center gap-1"
                   >
                     {(
                       [
                         { id: "en", label: "English" },
                         { id: "zh", label: "中文" },
                       ] as const
-                    ).map((item) => {
+                    ).map((item, idx) => {
                       const active = locale === item.id;
                       return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          aria-current={active ? "true" : undefined}
-                          onClick={() => {
-                            setLocale(item.id);
-                            setOpen(false);
-                          }}
-                          className={`tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--tone-radius-md)-2px)] px-3 text-[length:var(--tone-text-caption)] ${
-                            active
-                              ? "bg-[var(--tone-bg-stage)] font-medium text-[var(--tone-ink)]"
-                              : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-                          }`}
-                        >
-                          {item.label}
-                        </button>
+                        <React.Fragment key={item.id}>
+                          {idx > 0 ? (
+                            <span
+                              aria-hidden="true"
+                              className="text-[12px] text-[var(--tone-border-strong)] select-none"
+                            >
+                              /
+                            </span>
+                          ) : null}
+                          <button
+                            type="button"
+                            aria-current={active ? "true" : undefined}
+                            onClick={() => {
+                              setLocale(item.id);
+                              setOpen(false);
+                            }}
+                            className={`tone-focus tone-pressable relative inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-2 text-[length:var(--tone-text-caption)] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
+                              active
+                                ? "text-[var(--tone-ink)]"
+                                : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                            }`}
+                          >
+                            {item.label}
+                            {active ? (
+                              <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute right-2 bottom-0.5 left-2 h-[2px] rounded-full bg-[var(--tone-ink)]"
+                              />
+                            ) : null}
+                          </button>
+                        </React.Fragment>
                       );
                     })}
                   </div>
@@ -537,45 +542,53 @@ function MobileMenu() {
 
 function FooterLangSwitch() {
   const { locale, setLocale } = useGallery();
-  const pillTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
+  const underlineTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
   const groupId = React.useId();
 
   return (
     <LayoutGroup id={`footer-lang-${groupId}`}>
       <nav
         aria-label={locale === "zh" ? "语言切换" : "Language"}
-        className="flex items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] p-0.5"
+        className="flex items-center gap-1"
       >
         {(
           [
             { id: "en", label: "English" },
             { id: "zh", label: "中文" },
           ] as const
-        ).map((item) => {
+        ).map((item, idx) => {
           const active = locale === item.id;
           return (
-            <button
-              key={item.id}
-              type="button"
-              aria-current={active ? "true" : undefined}
-              onClick={() => setLocale(item.id)}
-              className={`tone-touch-target tone-focus tone-pressable relative flex h-7 cursor-pointer items-center rounded-[calc(var(--tone-radius-md)-2px)] px-2.5 text-[length:var(--tone-text-caption)] ${
-                active
-                  ? "font-medium text-[var(--tone-ink)]"
-                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-              }`}
-            >
-              {active ? (
-                <motion.span
-                  layoutId="footer-lang-pill"
-                  transition={pillTransition}
-                  style={{ borderRadius: 6 }}
+            <React.Fragment key={item.id}>
+              {idx > 0 ? (
+                <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-[var(--tone-bg-stage)]"
-                />
+                  className="text-[12px] text-[var(--tone-border-strong)] select-none"
+                >
+                  /
+                </span>
               ) : null}
-              <span className="relative z-10">{item.label}</span>
-            </button>
+              <button
+                type="button"
+                aria-current={active ? "true" : undefined}
+                onClick={() => setLocale(item.id)}
+                className={`tone-touch-target tone-focus tone-pressable relative flex h-7 cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-2 text-[length:var(--tone-text-caption)] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
+                  active
+                    ? "text-[var(--tone-ink)]"
+                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                }`}
+              >
+                <span className="relative z-10">{item.label}</span>
+                {active ? (
+                  <motion.span
+                    layoutId="footer-lang-underline"
+                    transition={underlineTransition}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-2 bottom-0 left-2 h-[2px] rounded-full bg-[var(--tone-ink)]"
+                  />
+                ) : null}
+              </button>
+            </React.Fragment>
           );
         })}
       </nav>
@@ -697,8 +710,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
           </div>
 
-          {/* Center: Pure 3-Page Navigation Pill (Home | Components | System) */}
-          <div className="absolute left-1/2 hidden w-max -translate-x-1/2 md:block">
+          {/* Center: Editorial Hairline 3-Page Navigation (Home · Components · System) */}
+          <div className="absolute inset-y-0 left-1/2 hidden w-max -translate-x-1/2 md:flex md:items-stretch">
             <HeaderDock section={section} />
           </div>
 

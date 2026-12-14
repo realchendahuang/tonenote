@@ -246,6 +246,31 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
               }
             }
 
+            // CHECK 4E: Primary header nav uniform font-weight (zero horizontal jitter on switch) & zero gray box fill
+            const navLinks = Array.from(
+              document.querySelectorAll("header [data-nav-section]")
+            ).filter((el) => {
+              const r = el.getBoundingClientRect();
+              return r.width > 0 && r.height > 0;
+            });
+            if (navLinks.length >= 2) {
+              const weights = new Set(navLinks.map((el) => getComputedStyle(el).fontWeight));
+              if (weights.size > 1) {
+                failures.push(
+                  `${currentRoute} [${currentMode}]: header [data-nav-section] uses mixed font-weights (${Array.from(weights).join(", ")}) which causes horizontal layout shift on tab switch`
+                );
+              }
+              const navList = navLinks[0].closest("ul");
+              if (navList) {
+                const listBg = parseColor(getComputedStyle(navList).backgroundColor);
+                if (listBg && listBg.a > 0.01) {
+                  failures.push(
+                    `${currentRoute} [${currentMode}]: header nav container has non-transparent background (${getComputedStyle(navList).backgroundColor})`
+                  );
+                }
+              }
+            }
+
             // CHECK 1: Single-line vertical alignment on interactive controls & callouts/alerts
             const alignCandidates = document.querySelectorAll(
               '[role="switch"], [role="checkbox"], [role="radio"], [data-tone-callout-variant], [role="alert"], [role="status"]'
