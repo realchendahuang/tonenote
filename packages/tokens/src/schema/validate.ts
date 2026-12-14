@@ -100,10 +100,19 @@ export function validateToneTokenSchema(): { ok: true; checkedCanvases: number }
     }
   }
 
-  // 4. Dark shadow-xs/sm/md/lg must all carry 1px shadow-border ring
-  for (const key of ["shadowXs", "shadowSm", "shadowMd", "shadowLg"] as const) {
-    if (!TONE_ELEVATION_SCHEMA.dark[key].includes("0 0 0 1px")) {
-      errors.push(`Dark elevation.${key} is missing its 0 0 0 1px shadow-border ring`);
+  // 4. Swiss print-hairline discipline: shadow-xs/sm/md/lg/card must NEVER bake a 0 0 0 1px ring that doubles up with CSS border
+  for (const polarity of ["light", "dark"] as const) {
+    for (const key of ["shadowXs", "shadowSm", "shadowMd", "shadowLg", "shadowCard"] as const) {
+      if (TONE_ELEVATION_SCHEMA[polarity][key].includes("0 0 0 1px")) {
+        errors.push(
+          `${polarity} elevation.${key} must not contain a 0 0 0 1px ring (prevents muddy 2px double borders with CSS border)`
+        );
+      }
+    }
+    if (TONE_ELEVATION_SCHEMA[polarity].shadowCard !== "none") {
+      errors.push(
+        `${polarity} elevation.shadowCard must be "none" for crisp zero-halo Swiss print-hairline cards`
+      );
     }
   }
 

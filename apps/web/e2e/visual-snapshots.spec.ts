@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const GOLDEN_ROUTES: ReadonlyArray<{ slug: string; path: string }> = [
+  { slug: "home", path: "/en" },
   { slug: "components-index", path: "/en/components" },
   { slug: "button", path: "/en/components/button" },
   { slug: "radio-group", path: "/en/components/radio-group" },

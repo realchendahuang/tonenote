@@ -186,8 +186,8 @@ export function renderGeneratedTokensCss(): string {
   --tone-control-thumb-shadow:
     0 1px 2.5px rgba(26, 26, 23, 0.09), 0 0.5px 1px rgba(26, 26, 23, 0.05);
   --tone-control-accent: var(--tone-accent);
-  --tone-rail: rgba(26, 26, 23, 0.085);
-  --tone-rivet: rgba(26, 26, 23, 0.18);
+  --tone-rail: rgba(26, 26, 23, 0.068);
+  --tone-rivet: rgba(26, 26, 23, 0.14);
   --tone-optical-grid-line: rgba(26, 26, 23, 0.09);
   --tone-glass-blur-local: 18px;
   --tone-glass-saturate-local: 165%;
@@ -229,10 +229,10 @@ export function renderGeneratedTokensCss(): string {
 
   /* 6. Crisp Warm-Neutral Hairlines, Focus Rings & Top Specular Edge */
   --tone-border: ${sandL.border};
-  --tone-border-subtle: rgba(26, 26, 23, 0.06);
+  --tone-border-subtle: rgba(26, 26, 23, 0.055);
   --tone-border-control: ${sandL.borderStrong};
   --tone-border-strong: ${sandL.borderStrong};
-  --tone-border-hover: #c5c4be;
+  --tone-border-hover: #cfcec8;
   --tone-ring: ${accL.ring};
   --tone-ring-neutral: rgba(26, 26, 23, 0.14);
   --tone-specular-top: ${elL.specularTop};
@@ -678,8 +678,8 @@ ${DARK_SELECTORS} {
   --tone-control-thumb-shadow:
     0 1px 3px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.09);
   --tone-control-accent: var(--tone-accent);
-  --tone-rail: rgba(240, 240, 236, 0.09);
-  --tone-rivet: rgba(240, 240, 236, 0.22);
+  --tone-rail: rgba(240, 240, 236, 0.075);
+  --tone-rivet: rgba(240, 240, 236, 0.16);
   --tone-optical-grid-line: rgba(240, 240, 236, 0.09);
   --tone-scrim: rgba(0, 0, 0, 0.58);
 
@@ -715,10 +715,10 @@ ${DARK_SELECTORS} {
 
   /* Dark Warm-Neutral Hairlines & Top Specular Catchlight */
   --tone-border: ${sandD.border};
-  --tone-border-subtle: rgba(240, 240, 236, 0.075);
+  --tone-border-subtle: rgba(240, 240, 236, 0.06);
   --tone-border-control: ${sandD.borderStrong};
   --tone-border-strong: ${sandD.borderStrong};
-  --tone-border-hover: #52504b;
+  --tone-border-hover: #474641;
   --tone-ring: ${accD.ring};
   --tone-ring-neutral: rgba(240, 240, 236, 0.18);
   --tone-specular-top: ${elD.specularTop};

@@ -340,7 +340,7 @@ export function OverviewPage() {
             className="mt-12 grid grid-cols-1 gap-5 sm:mt-14 lg:grid-cols-3 lg:items-stretch"
           >
             {/* Column 1: Workspace Controls (Live Density + Tactile Inputs) */}
-            <div className="flex flex-col justify-between gap-6 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-6 shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
+            <div className="flex flex-col justify-between gap-6 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-6">
               <div className="space-y-5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
@@ -440,7 +440,7 @@ export function OverviewPage() {
             {/* Column 2: Live 90/9/1 Accent Palette + Restrained AI Approval */}
             <div className="flex flex-col gap-5">
               {/* Brand Accent Card */}
-              <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-6 shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
+              <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-6">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
                     {isZh ? "品牌强调色" : "Accent"}
@@ -507,7 +507,7 @@ export function OverviewPage() {
               </div>
 
               {/* AI Action Approval Card */}
-              <div className="flex flex-1 flex-col justify-between gap-5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-6 shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
+              <div className="flex flex-1 flex-col justify-between gap-5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-6">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-2 text-[15px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
@@ -623,7 +623,7 @@ export function OverviewPage() {
             {/* Column 3: Latency Metric Sparkline + Release Checklist */}
             <div className="flex flex-col gap-5">
               {/* Minimal KPI Card */}
-              <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-6 shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
+              <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-6">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="text-[14px] font-medium text-[var(--tone-ink-muted)]">
                     {isZh ? "边缘 P95 延迟" : "Edge P95 Latency"}
@@ -641,7 +641,7 @@ export function OverviewPage() {
               </div>
 
               {/* Release Checklist Card */}
-              <div className="flex flex-1 flex-col justify-between rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-6 shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
+              <div className="flex flex-1 flex-col justify-between rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-6">
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">

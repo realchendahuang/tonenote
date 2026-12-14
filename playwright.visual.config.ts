@@ -17,7 +17,7 @@ export default defineConfig({
     },
   },
   use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? "http://127.0.0.1:4173",
+    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? "http://127.0.0.1:4197",
     trace: "on-first-retry",
     viewport: { width: 1440, height: 900 },
     deviceScaleFactor: 1,
@@ -31,9 +31,9 @@ export default defineConfig({
   webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined
     : {
-        command: "pnpm --filter @tonenote/web preview --host 127.0.0.1 --port 4173 --strictPort",
-        url: "http://127.0.0.1:4173",
-        reuseExistingServer: !process.env.CI,
+        command: "pnpm --filter @tonenote/web preview --host 127.0.0.1 --port 4197 --strictPort",
+        url: "http://127.0.0.1:4197",
+        reuseExistingServer: false,
         timeout: 60_000,
       },
 });

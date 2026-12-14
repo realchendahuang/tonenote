@@ -1462,7 +1462,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                 params={{ name: prevEntry.slug }}
                 onPointerEnter={() => preloadComponentSlug(prevEntry.slug)}
                 onFocus={() => preloadComponentSlug(prevEntry.slug)}
-                className="tone-focus tone-hover-card flex flex-col gap-1 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] hover:bg-[var(--tone-bg-subtle)]"
+                className="tone-focus tone-hover-card flex flex-col gap-1 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 hover:bg-[var(--tone-bg-subtle)]"
               >
                 <span className="flex items-center gap-1 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
                   <ArrowLeft className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
@@ -1475,7 +1475,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
             ) : (
               <Link
                 to={indexRoute}
-                className="tone-focus tone-hover-card flex flex-col gap-1 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] hover:bg-[var(--tone-bg-subtle)]"
+                className="tone-focus tone-hover-card flex flex-col gap-1 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 hover:bg-[var(--tone-bg-subtle)]"
               >
                 <span className="flex items-center gap-1 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
                   <ArrowLeft className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
@@ -1493,7 +1493,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                 params={{ name: nextEntry.slug }}
                 onPointerEnter={() => preloadComponentSlug(nextEntry.slug)}
                 onFocus={() => preloadComponentSlug(nextEntry.slug)}
-                className="tone-focus tone-hover-card flex flex-col items-end gap-1 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 text-right shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] hover:bg-[var(--tone-bg-subtle)]"
+                className="tone-focus tone-hover-card flex flex-col items-end gap-1 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 text-right hover:bg-[var(--tone-bg-subtle)]"
               >
                 <span className="flex items-center gap-1 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
                   <span>{isZh ? "下一个" : "Next"}</span>

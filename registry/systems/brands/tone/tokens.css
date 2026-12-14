@@ -287,8 +287,8 @@
   --tone-control-thumb-shadow:
     0 1px 2.5px rgba(26, 26, 23, 0.09), 0 0.5px 1px rgba(26, 26, 23, 0.05);
   --tone-control-accent: var(--tone-accent);
-  --tone-rail: rgba(26, 26, 23, 0.085);
-  --tone-rivet: rgba(26, 26, 23, 0.18);
+  --tone-rail: rgba(26, 26, 23, 0.068);
+  --tone-rivet: rgba(26, 26, 23, 0.14);
   --tone-optical-grid-line: rgba(26, 26, 23, 0.09);
   --tone-glass-blur-local: 18px;
   --tone-glass-saturate-local: 165%;
@@ -329,14 +329,14 @@
   --tone-selection-ink: #1a1a17;
 
   /* 6. Crisp Warm-Neutral Hairlines, Focus Rings & Top Specular Edge */
-  --tone-border: #e3e3e0;
-  --tone-border-subtle: rgba(26, 26, 23, 0.06);
-  --tone-border-control: #d8d8d3;
-  --tone-border-strong: #d8d8d3;
-  --tone-border-hover: #c5c4be;
+  --tone-border: #ecece9;
+  --tone-border-subtle: rgba(26, 26, 23, 0.055);
+  --tone-border-control: #e0e0da;
+  --tone-border-strong: #e0e0da;
+  --tone-border-hover: #cfcec8;
   --tone-ring: rgba(204, 58, 29, 0.3);
   --tone-ring-neutral: rgba(26, 26, 23, 0.14);
-  --tone-specular-top: inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+  --tone-specular-top: none;
 
   /* 7. Five Semantic Status Groups (WCAG 2.1 AA >= 4.5:1 Verified) */
   --tone-success: #1a7e64;
@@ -466,15 +466,15 @@
   );
 
   /* 11. Layered Warm-Neutral Shadow-Borders, Polarity-Separated Bevels & Focus Halo */
-  --tone-shadow-border: 0 0 0 1px rgba(26, 26, 23, 0.075);
-  --tone-shadow-xs: 0 0 0 1px rgba(26, 26, 23, 0.055), 0 1px 2px rgba(26, 26, 23, 0.045);
-  --tone-shadow-sm: 0 0 0 1px rgba(26, 26, 23, 0.065), 0 2px 8px -2px rgba(26, 26, 23, 0.07), 0 1px 2px -1px rgba(26, 26, 23, 0.04);
-  --tone-shadow-md: 0 0 0 1px rgba(26, 26, 23, 0.07), 0 8px 24px -6px rgba(26, 26, 23, 0.1), 0 2px 6px -2px rgba(26, 26, 23, 0.045);
-  --tone-shadow-lg: 0 0 0 1px rgba(26, 26, 23, 0.08), 0 16px 38px -8px rgba(26, 26, 23, 0.14), 0 4px 12px -4px rgba(26, 26, 23, 0.06);
-  --tone-shadow-soft: 0 2px 12px -2px rgba(26, 26, 23, 0.048), 0 12px 32px -12px rgba(26, 26, 23, 0.085), inset 0 1px 0 0 rgba(255, 255, 255, 0.92);
-  --tone-input-trough: inset 0 1px 2px rgba(26, 26, 23, 0.045);
-  --tone-shadow-input-focus: inset 0 1px 1px rgba(26, 26, 23, 0.02), 0 0 0 3px color-mix(in srgb, var(--tone-accent) 16%, transparent);
-  --tone-shadow-danger-focus: inset 0 1px 1px rgba(26, 26, 23, 0.02), 0 0 0 3px color-mix(in srgb, var(--tone-danger) 18%, transparent);
+  --tone-shadow-border: 0 0 0 1px rgba(26, 26, 23, 0.068);
+  --tone-shadow-xs: 0 1px 2px rgba(26, 26, 23, 0.032);
+  --tone-shadow-sm: 0 2px 8px -2px rgba(26, 26, 23, 0.06), 0 1px 2px -1px rgba(26, 26, 23, 0.035);
+  --tone-shadow-md: 0 8px 24px -6px rgba(26, 26, 23, 0.09), 0 2px 6px -2px rgba(26, 26, 23, 0.04);
+  --tone-shadow-lg: 0 16px 38px -8px rgba(26, 26, 23, 0.13), 0 4px 12px -4px rgba(26, 26, 23, 0.055);
+  --tone-shadow-soft: 0 2px 12px -2px rgba(26, 26, 23, 0.042), 0 12px 32px -12px rgba(26, 26, 23, 0.075);
+  --tone-input-trough: none;
+  --tone-shadow-input-focus: 0 0 0 3px color-mix(in srgb, var(--tone-accent) 16%, transparent);
+  --tone-shadow-danger-focus: 0 0 0 3px color-mix(in srgb, var(--tone-danger) 18%, transparent);
   --tone-shadow-focus: 0 0 0 2px var(--tone-bg), 0 0 0 4px var(--tone-accent), 0 0 0 6px color-mix(in srgb, var(--tone-accent) 18%, transparent);
   --tone-bevel-sheen: none;
   --tone-bevel-primary: 0 1px 2px rgba(26, 26, 23, 0.08);
@@ -485,8 +485,8 @@
   --tone-spectrum-cool: #4385be;
   --tone-spectrum-mid: #e3e3e0;
   --tone-spectrum-warm: #da702c;
-  --tone-shadow-card: 0 1px 2px rgba(26, 26, 23, 0.04), 0 2px 8px -4px rgba(26, 26, 23, 0.05), 0 0 0 1px rgba(26, 26, 23, 0.07);
-  --tone-shadow-popover: 0 10px 28px -6px rgba(26, 26, 23, 0.12), 0 2px 6px -1px rgba(26, 26, 23, 0.045), 0 0 0 1px rgba(26, 26, 23, 0.08);
+  --tone-shadow-card: none;
+  --tone-shadow-popover: 0 10px 28px -6px rgba(26, 26, 23, 0.11), 0 2px 6px -1px rgba(26, 26, 23, 0.04);
 
   /* 12. Motion Duration Ladder & Cubic-Bezier Source of Truth */
   --tone-dur-instant: 75ms;
@@ -782,8 +782,8 @@
   --tone-control-thumb-shadow:
     0 1px 3px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.09);
   --tone-control-accent: var(--tone-accent);
-  --tone-rail: rgba(240, 240, 236, 0.09);
-  --tone-rivet: rgba(240, 240, 236, 0.22);
+  --tone-rail: rgba(240, 240, 236, 0.075);
+  --tone-rivet: rgba(240, 240, 236, 0.16);
   --tone-optical-grid-line: rgba(240, 240, 236, 0.09);
   --tone-scrim: rgba(0, 0, 0, 0.58);
 
@@ -818,14 +818,14 @@
   --tone-selection-ink: #f0f0ec;
 
   /* Dark Warm-Neutral Hairlines & Top Specular Catchlight */
-  --tone-border: #2e2d2a;
-  --tone-border-subtle: rgba(240, 240, 236, 0.075);
-  --tone-border-control: #3e3d39;
-  --tone-border-strong: #3e3d39;
-  --tone-border-hover: #52504b;
+  --tone-border: #252522;
+  --tone-border-subtle: rgba(240, 240, 236, 0.06);
+  --tone-border-control: #353430;
+  --tone-border-strong: #353430;
+  --tone-border-hover: #474641;
   --tone-ring: rgba(255, 151, 125, 0.38);
   --tone-ring-neutral: rgba(240, 240, 236, 0.18);
-  --tone-specular-top: inset 0 1px 0 0 rgba(255, 255, 255, 0.075);
+  --tone-specular-top: none;
 
   /* Dark Semantic Status Groups */
   --tone-success: #17785e;
@@ -887,15 +887,15 @@
   --tone-chart-div-pos: #29a383;
 
   /* Dark Elevation, 1px Shadow-Border Ring & Polarity-Separated Bevels */
-  --tone-shadow-border: 0 0 0 1px rgba(240, 240, 236, 0.09);
-  --tone-shadow-xs: 0 0 0 1px rgba(240, 240, 236, 0.08), inset 0 1px 0 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.36);
-  --tone-shadow-sm: 0 0 0 1px rgba(240, 240, 236, 0.09), inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 2px 8px rgba(0, 0, 0, 0.44);
-  --tone-shadow-md: 0 0 0 1px rgba(240, 240, 236, 0.1), inset 0 1px 0 0 rgba(255, 255, 255, 0.065), 0 8px 24px -4px rgba(0, 0, 0, 0.56);
-  --tone-shadow-lg: 0 0 0 1px rgba(240, 240, 236, 0.11), inset 0 1px 0 0 rgba(255, 255, 255, 0.07), 0 18px 42px -10px rgba(0, 0, 0, 0.72);
-  --tone-shadow-soft: 0 0 0 1px rgba(240, 240, 236, 0.08), 0 4px 18px -4px rgba(0, 0, 0, 0.44), 0 16px 40px -12px rgba(0, 0, 0, 0.62), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
-  --tone-input-trough: inset 0 1px 2px rgba(0, 0, 0, 0.32);
-  --tone-shadow-input-focus: inset 0 1px 1px rgba(0, 0, 0, 0.2), 0 0 0 3px color-mix(in srgb, var(--tone-accent) 22%, transparent);
-  --tone-shadow-danger-focus: inset 0 1px 1px rgba(0, 0, 0, 0.2), 0 0 0 3px color-mix(in srgb, var(--tone-danger) 24%, transparent);
+  --tone-shadow-border: 0 0 0 1px rgba(240, 240, 236, 0.075);
+  --tone-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --tone-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.36);
+  --tone-shadow-md: 0 8px 24px -4px rgba(0, 0, 0, 0.48);
+  --tone-shadow-lg: 0 18px 42px -10px rgba(0, 0, 0, 0.64);
+  --tone-shadow-soft: 0 4px 18px -4px rgba(0, 0, 0, 0.38), 0 16px 40px -12px rgba(0, 0, 0, 0.54);
+  --tone-input-trough: none;
+  --tone-shadow-input-focus: 0 0 0 3px color-mix(in srgb, var(--tone-accent) 22%, transparent);
+  --tone-shadow-danger-focus: 0 0 0 3px color-mix(in srgb, var(--tone-danger) 24%, transparent);
   --tone-shadow-focus: 0 0 0 2px var(--tone-bg), 0 0 0 4px var(--tone-accent), 0 0 0 6px color-mix(in srgb, var(--tone-accent) 22%, transparent);
   --tone-bevel-sheen: none;
   --tone-bevel-primary: 0 1px 2px rgba(0, 0, 0, 0.34);
@@ -906,8 +906,8 @@
   --tone-spectrum-cool: #66a0c8;
   --tone-spectrum-mid: #3e3d39;
   --tone-spectrum-warm: #da702c;
-  --tone-shadow-card: inset 0 1px 0 0 rgba(255, 255, 255, 0.075), 0 1px 3px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(240, 240, 236, 0.09);
-  --tone-shadow-popover: inset 0 1px 0 0 rgba(255, 255, 255, 0.085), 0 16px 38px -10px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(240, 240, 236, 0.11);
+  --tone-shadow-card: none;
+  --tone-shadow-popover: 0 16px 38px -10px rgba(0, 0, 0, 0.62);
 
   /* Dark Warm-Neutral Overlay Glass Tokens (Single-Source from glass.ts) */
   --tone-glass-tint-base: #151514;
