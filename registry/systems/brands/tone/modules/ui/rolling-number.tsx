@@ -5,7 +5,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { formatToneNumber, type ToneLocale } from "../format";
 import { TONE_DURATIONS } from "../motion-tokens";
-import { useToneLocale, useToneMotionMode } from "../portal";
+import { useToneLocale, useToneMotionMode } from "../runtime";
 
 export interface ToneRollingNumberProps {
   value: number | string;

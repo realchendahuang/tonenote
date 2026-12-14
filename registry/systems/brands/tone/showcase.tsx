@@ -7712,7 +7712,7 @@ function ToneShowcaseInner({
         fontFamily: "var(--tone-font-sans)",
         fontSize: "var(--tone-text-base)",
       }}
-      className="min-h-dvh w-full overflow-x-clip antialiased"
+      className="min-h-dvh w-full overflow-x-clip"
     >
       {/* Scroll-Aware Header — Flush at Rest, Floats into Overlay Glass on Scroll */}
       {showHeader ? (

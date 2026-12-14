@@ -1,53 +1,83 @@
 # Tone UI (`tone`, v12.0)
 
-**Framework-Agnostic AI-Native Brand House Design System**: a pure Web Core (`@tone-ui/tokens` + `@tone-ui/css` `@layer` recipes + zero-framework `@tone-ui/core` + unified `Tone DOM Contract v1`) paired with first-class thin adapters for **React 19** (`@base-ui/react` + `motion/react`), **Vue 3 / Nuxt** (`reka-ui` / `shadcn-vue` + `motion-v`), **Svelte 5** (`bits-ui`), and **Vanilla HTML / JS** (zero-build progressive enhancement), plus native bridges for **iOS SwiftUI**, **Android Jetpack Compose**, and **WeChat Mini Program**: **Radix Colors `Sand` 14-step warm-neutral surfaces + Radix Tomato AA-calibrated ink accents (`#cc3a1d` Light / `#c43519` Dark, 90/9/1 restraint) + Built-in SIL OFL 1.1 Bilingual Type System (`Instrument Sans` Display + `Inter v4.1 opsz` UI + `IBM Plex Sans SC` 400/500/600 CJK + `IBM Plex Mono`, 400/500/600 weights, 15px body) + Apple G² Continuous Squircle (`corner-shape: superellipse(1.75)`) & Concentric Radii + Three-Tier Density (`compact` / `default` / `spacious`) + Shadow-Border & Dark 1px Specular Rim + Pure CSS Refined Floating Glass**.
+**Framework-Agnostic AI-Native Brand House Design System**: a pure Web Core (`@tone-ui/tokens` + `@tone-ui/css` `@layer` recipes + zero-framework `@tone-ui/core` + unified `Tone DOM Contract v1`) paired with thin adapters for **React 19** (`@base-ui/react` + `motion/react`), **Vue 3 / Nuxt** (`reka-ui` / `shadcn-vue` + `motion-v`), **Svelte 5** (`bits-ui`), and **Vanilla HTML / JS** (zero-build progressive enhancement), plus native bridges for **iOS SwiftUI**, **Android Jetpack Compose**, and **WeChat Mini Program**.
 
-> **Charter**: **Simple, not simplistic; restrained, not loud** (简约不简单，克制不放肆) — Space over nested borders; plain warm-neutral panels for layouts; pure CSS glass strictly for floating overlays; 90% neutral ground, 9% monochrome hierarchy, max 1% Flexoki brand accent; **hard `12px` typography floor (`14px–15px` body, zero sub-12px micro-text), zero ALL-CAPS wide-tracked eyebrows, zero explanatory subtitles or redundant helper microcopy**.
+Foundations: **Radix Colors `Sand`** 14-step warm-neutral surfaces · **Radix Tomato AA** default accent (`#cc3a1d` Light / `#c43519` Dark, 90/9/1 restraint) · **WCAG + APCA 4-tier ink ladder** & **WCAG 1.4.11 ≥ 3:1 control borders** · **Built-in SIL OFL 1.1 bilingual sans/mono typography** (`Instrument Sans` + `Inter v4.1 opsz` + `IBM Plex Sans SC` 400/500/600 at `99%` cap-height + `IBM Plex Mono`) · **Apple G² continuous squircle** (`corner-shape: superellipse(1.75)`) · **Three-tier density** (`compact` / `default` / `spacious`) · **Pure CSS overlay-only glass**.
+
+> **Charter**: **Simple, not simplistic; restrained, not loud** (简约不简单，克制不放肆) — Space over nested borders; plain warm-neutral panels for layouts; pure CSS glass strictly for floating overlays; 90% warm-neutral ground, 9% monochrome hierarchy, max 1% Radix Tomato brand accent; **hard `12px` typography floor (`14px–15px` body), zero ALL-CAPS wide-tracked eyebrows, zero explanatory subtitles**.
 
 ## AI Agent Workflow (Follow in Order)
 
-1. **Read Base Tokens & Pure CSS Recipes First (Framework-Agnostic)**: Fetch `https://tonenote.chendahuang.com/packs/tone/tokens.css` (or the complete pure CSS recipe bundle `https://tonenote.chendahuang.com/packs/tone/tone.css` with `@layer tone.tokens, tone.base, tone.components, tone.utilities`) so all `--tone-*` semantic tokens and `.tone-*` component classes are active in any framework or plain HTML.
-2. **Detect Target Framework & Choose Adapter**:
-   - **React 19**: Install atomic items via `npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/<name>.json` (`@base-ui/react` + `motion/react` + `lucide-react`).
-   - **Vue 3 / Nuxt**: Load `tone.css` + `tailwind-v4.css`, install Vue SFC items via `https://tonenote.chendahuang.com/r/tone-vue/<name>.json` (or `@tone-ui/vue`), and map complex primitives to `reka-ui` + `motion-v` + `lucide-vue-next` — **never copy `@base-ui/react` or JSX into `.vue` files**.
-   - **Svelte 5 / Other Frameworks**: Load `tone.css` + `tokens.css`, follow the unified `Tone DOM Contract v1` (`https://tonenote.chendahuang.com/r/tone/contracts.json`), and pair with `bits-ui` + `lucide-svelte` (or ecosystem headless primitives) emitting `data-variant`, `data-size`, and `data-state="open|closed|checked|active"`.
-   - **Vanilla HTML / Astro / HTMX / Server Templates**: Load `https://tonenote.chendahuang.com/packs/tone/tone.css` and optional zero-build `https://tonenote.chendahuang.com/packs/tone/tone-vanilla.js`.
-3. **Browse the Component Index & Contracts**: Fetch `https://tonenote.chendahuang.com/r/tone/llms.txt` and `https://tonenote.chendahuang.com/r/tone/contracts.json` to pick exact components, DOM parts, and legal `data-*` states.
-4. **Fetch Real Component Source (Never Guess Props)**: For every component you use, fetch its auto-generated Markdown doc at `https://tonenote.chendahuang.com/r/tone/docs/<name>.md` (React blueprint) or `https://tonenote.chendahuang.com/r/tone-vue/<name>.json` (Vue 3 SFC).
-5. **Source Repository**: `https://github.com/realchendahuang/tonenote` (pure Web core under `packages/{tokens,css,core,vanilla,vue}`, React reference under `registry/systems/brands/tone/modules/ui/<name>.tsx`).
+1. **Load Base Tokens & Pure CSS Recipes First**: Fetch `https://tonenote.chendahuang.com/packs/tone/tokens.css` (or full pure CSS bundle `https://tonenote.chendahuang.com/packs/tone/tone.css` with `@layer tone.tokens, tone.base, tone.components, tone.utilities`).
+2. **Select Target Framework Adapter**:
+   - **React 19**: Install standalone single-component items via `npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/<slug>.json` (`@base-ui/react` + `motion/react` + `lucide-react`; non-overlay primitives use zero-dep `@/lib/tone-runtime`, and kit components extract single-component closures without full-slice bloat).
+   - **Vue 3 / Nuxt**: Load `tone.css` + `tailwind-v4.css`, install Vue SFC adapters from `https://tonenote.chendahuang.com/r/tone-vue/<name>.json` (or `@tone-ui/vue`), and map complex primitives to `reka-ui` + `motion-v` + `lucide-vue-next` — **never copy `@base-ui/react` or JSX into `.vue` files**.
+   - **Svelte 5 / Other Frameworks**: Load `tone.css` + `tokens.css`, follow `Tone DOM Contract v1` (`https://tonenote.chendahuang.com/r/tone/contracts.json`), and pair with `bits-ui` + `lucide-svelte`.
+   - **Vanilla HTML / Astro / HTMX**: Load `https://tonenote.chendahuang.com/packs/tone/tone.css` and optional `https://tonenote.chendahuang.com/packs/tone/tone-vanilla.js`.
+3. **Browse Index & Fetch Real Single-Component Docs (Never Guess Props)**: Fetch `https://tonenote.chendahuang.com/r/tone/llms.txt` and `https://tonenote.chendahuang.com/r/tone/contracts.json`, then read `https://tonenote.chendahuang.com/r/tone/docs/<slug>.md` (React) or `https://tonenote.chendahuang.com/r/tone-vue/<name>.json` (Vue 3) for every component you use.
+4. **Source Repository**: `https://github.com/realchendahuang/tonenote` (Web Core under `packages/{tokens,css,core,vanilla,vue}`, React reference under `registry/systems/brands/tone/modules/`).
 
 ## Multi-Framework Adapter Matrix
 
-| Capability | React 19 (Reference) | Vue 3 / Nuxt | Svelte 5 | Vanilla HTML / Any Framework |
+| Capability | React 19 (Reference) | Vue 3 / Nuxt | Svelte 5 | Vanilla HTML |
 | :--- | :--- | :--- | :--- | :--- |
-| **Tokens & Materiality** | `tokens.css` + `tone.css` + `tailwind-v4.css` | **Identical** (`tone.css` + `tailwind-v4.css`) | **Identical** (`tone.css` + `tailwind-v4.css`) | **Identical** (`tone.css`) |
-| **Pure TS Core** | `@tone-ui/core` (`theme/format/sound/motion/navigation/audit`) | **Identical** (`@tone-ui/core`) | **Identical** (`@tone-ui/core`) | `tone-vanilla.js` (ESM / IIFE) |
-| **Headless Primitives** | `@base-ui/react` | `reka-ui` (`shadcn-vue`) | `bits-ui` (`shadcn-svelte`) | Native `<dialog>` / Popover API + `tone-vanilla.js` |
-| **Spring & Motion** | `motion/react` + CSS `@starting-style` | `motion-v` + Vue `<Transition>` + CSS | Svelte `transition:` + CSS | CSS `@starting-style` + WAAPI |
+| **Tokens & Recipes** | `tokens.css` + `tone.css` + `tailwind-v4.css` | Identical | Identical | `tone.css` |
+| **Pure TS Core** | `@tone-ui/core` | Identical | Identical | `tone-vanilla.js` |
+| **Headless Primitives** | `@base-ui/react` | `reka-ui` (`shadcn-vue`) | `bits-ui` | Native `<dialog>` / Popover + `tone-vanilla.js` |
+| **Motion & Spring** | `motion/react` + `@starting-style` | `motion-v` + `<Transition>` | Svelte `transition:` | CSS `@starting-style` + WAAPI |
 | **Icons (`1.5px`)** | `lucide-react` | `lucide-vue-next` | `lucide-svelte` | `lucide` SVG / Iconify |
-| **Registry / Delivery** | `/r/tone/<name>.json` | `/r/tone-vue/<name>.json` | `/r/tone/contracts.json` + `/r/tone/docs/<name>.md` | `/packs/tone/tone.css` + `tone-vanilla.js` |
+| **Registry** | `/r/tone/<slug>.json` | `/r/tone-vue/<name>.json` | `/r/tone/contracts.json` | `/packs/tone/tone.css` |
 
 ## Context Files
 
-- **Compact Index (`llms.txt`)**: `https://tonenote.chendahuang.com/r/tone/llms.txt`
-- **Unified DOM Contracts (`contracts.json`)**: `https://tonenote.chendahuang.com/r/tone/contracts.json`
-- **Per-Component Docs & Source (React Blueprint)**: `https://tonenote.chendahuang.com/r/tone/docs/<name>.md`
-- **Vue 3 Registry (`shadcn-vue` Compatible)**: `https://tonenote.chendahuang.com/r/tone-vue/registry.json` & `https://tonenote.chendahuang.com/r/tone-vue/<name>.json`
-- **Design Tokens (`tokens.css`)**: `https://tonenote.chendahuang.com/packs/tone/tokens.css`
-- **Pure CSS Component Recipes (`tone.css`)**: `https://tonenote.chendahuang.com/packs/tone/tone.css`
-- **Zero-Build Vanilla JS Runtime (`tone-vanilla.js`)**: `https://tonenote.chendahuang.com/packs/tone/tone-vanilla.js`
-- **Self-Hosted Fonts Registry (`@tone/fonts`)**: `https://tonenote.chendahuang.com/r/tone/docs/fonts.md` (installs SIL OFL npm packages into host app — **never hotlink `tonenote.chendahuang.com/fonts/*`**)
-- **Design Spec (`DESIGN.md`)**: `https://tonenote.chendahuang.com/packs/tone/DESIGN.md`
+- **Compact Index**: `https://tonenote.chendahuang.com/r/tone/llms.txt`
+- **Unified DOM Contracts**: `https://tonenote.chendahuang.com/r/tone/contracts.json`
+- **Single-Component Docs & Source**: `https://tonenote.chendahuang.com/r/tone/docs/<slug>.md`
+- **Vue 3 Registry**: `https://tonenote.chendahuang.com/r/tone-vue/registry.json` & `/r/tone-vue/<name>.json`
+- **Tokens & CSS Bundles**: `/packs/tone/tokens.css` · `/packs/tone/tone.css` · `/packs/tone/tone-vanilla.js`
+- **Self-Hosted Fonts (`@tone/fonts`)**: `https://tonenote.chendahuang.com/r/tone/docs/fonts.md` (**never hotlink `tonenote.chendahuang.com/fonts/*`**)
+- **Full Design Spec**: `https://tonenote.chendahuang.com/packs/tone/DESIGN.md`
 - **Dynamic Accent Override**: `https://tonenote.chendahuang.com/r/tone/theme.json?accent=terracotta` (`terracotta|obsidian|cobalt|forest|indigo|crimson` or `#RRGGBB`)
 
 ## Non-Negotiable Rules (RFC 2119 `MUST`)
 
-1. **Semantic Tokens Only**: Consume `--tone-*` semantic tokens exclusively (`--tone-bg`, `--tone-bg-surface`, `--tone-ink`, `--tone-primary`, `--tone-accent`, `--tone-border`, `--tone-shadow-border`, `--tone-specular-top`, `--tone-z-*`). Never hardcode colors or consume raw `--tone-neutral-*` steps directly in product UI.
-2. **Density & Layering Discipline**: Set at most one `[data-tone-density="compact"|"default"|"spacious"]` per view; use `--tone-z-base..tooltip` (`0..80`), never arbitrary `z-[999]` / `z-[9999]`.
-3. **Zero AI-Slop Eyebrows & Explanatory Subtitles (`MUST NOT`)**: Never stack ALL-CAPS wide-tracked micro-eyebrows (`text-xs uppercase tracking-wider`, decorative `01 · XXX` prefixes) above headings, and never pad faint-gray explanatory subtitles, manual-style descriptions, or "show-and-tell" captions beneath headings, cards, menu items, settings rows, or canvases (e.g., *"How X looks in light mode"*, *"Click below to try"*, *"Manage your settings here"*). Let layout, hierarchy, and real content speak — if a section needs an identifier, use a plain-case 1–3 word noun at readable size (`--tone-text-sm` / `--tone-text-caption` or a proper heading), never a sentence. Write concrete `<Verb> <Object>` action labels (`Save changes`, `Delete project`) and format figures via `formatToneNumber` (true minus `−`, `—` for missing values).
-4. **Space Over Nested Borders (`MUST NOT` Border-in-Border)**: Separate sections with whitespace, typography weight, and soft tonal fills (`--tone-bg-subtle` ground + clean `--tone-bg-surface` / `--tone-shadow-xs` cards) rather than stacking `1px` hairline borders inside bordered frames inside bordered control bars. Reserve visible borders for real interactive controls (inputs, buttons, table dividers).
-5. **Minimum Typography Floor & Self-Hosted Bilingual Type Discipline (`MUST`, `TONE-009` / `TONE-010`)**: Enforce a hard physical `12px` floor across all UI — `MUST NOT` use sub-12px micro-text (`< 12px`, e.g. `8px–11.5px` or deprecated `--tone-text-2xs`), and `MUST NOT` stack `uppercase` + `tracking-*` onto `text-xs` / `12px` labels. Use `14px–15px` (`--tone-text-caption` / `--tone-text-base`) for primary copy, cards, and main UI; `13px–14px` (`--tone-text-sm` / `--tone-text-caption`) for secondary metadata, forms, and tables; reserve `12px` (`--tone-text-xs`) strictly for compact standalone badges, `<kbd>` keycaps, and chart axis ticks. Consume the SIL OFL 1.1 four-role type stack (`--tone-font-display`: `Instrument Sans Variable` + `IBM Plex Sans SC`; `--tone-font-sans`: `Inter Variable v4.1` with true `opsz 14–32` & open digits `cv02/03/04` + `IBM Plex Sans SC` 400/500/600 + `:lang(zh)` `Tone CJK Punct`; `--tone-font-mono`: `IBM Plex Mono` 400/400i/500/600 with `letter-spacing: 0`, `text-autospace: no-autospace`, and `zero`/`ss03` slashed zero across `code`/`pre`/`kbd`/`.font-mono`). Keep disciplined `400 / 500 / 600` weights (`15px` base, `tabular-nums` for metrics/tables only, never apply tight English negative tracking onto Chinese headings). **Host-Owned Font Bundling (`MUST NOT` Hotlink)**: Downstream apps `MUST` self-host fonts locally via `shadcn add https://tonenote.chendahuang.com/r/tone/fonts.json` (`@fontsource-variable/instrument-sans`, `inter-ui`, `@ibm/plex-mono`; optional `@ibm/plex-sans-sc` or `@fontsource-variable/noto-sans-sc` for cross-platform CJK) or rely on `tokens.css`'s calibrated local CJK fallback stack — `MUST NOT` hotlink `https://tonenote.chendahuang.com/fonts/*` (same-origin only). Never use serif/Songti, `Cal Sans`, or `font-extrabold`/`font-black` (`800–900`).
-6. **Interaction, Motion, Overlay & A11y Craft**: Reserve `ToneGlass` strictly for overlays; keep button loading width-locked, use double-ring `:focus-visible` (never raw `outline-none` without focus recovery), avoid `transition-all`, and guard CJK IME `isComposing`. Enforce Tone UI's **three-state motion model** (`useToneMotionMode` / `resolveToneTransition`: `"normal"` <= 250ms asymmetric press `90ms` in / `200ms` release; `"reduced"` under `prefers-reduced-motion: reduce` -> calm `120ms` opacity-only, zero travel/scale; `"instant"` under `data-tone-motion="instant"` -> end-to-end true `0ms` across CSS, Motion, View Transitions, and audio/haptics). Use `ToneCollapse` (zero-reflow CSS `grid-template-rows`) for collapsible panels, `.tone-scrim-motion` / `.tone-drawer-motion` for backdrops/drawers, and obey the **`layoutId` contract** (scoped `<LayoutGroup>`, numeric inline `style={{ borderRadius }}`, `layout="position"` on text across font sizes, `AnimatePresence` around transient hover highlights). Honor `prefers-reduced-transparency`, `forced-colors`, and `@media print`.
-7. **Pattern Escalation**: Local field error → `Inline Error` / `Callout`; global state → `Banner`; transient confirmation → `Toast` (never critical errors); irreversible action → `ConfirmDialog` / `ToneSlideToConfirm`.
-8. **Page & Route Transitions (Spatial Navigation)**: Anchor persistent chrome (`.tone-vt-persist-header`, `.tone-vt-persist-sidebar`) and transition only the main content well (`.tone-vt-main`, with `::view-transition-group(tone-main)` synced to `180ms`) via `TonePageTransition`, `useToneViewTransition`, or `startToneViewTransition` (`resolveToneNavDirection` for topology). Peer/tab switches and cross-top-level section navigations (`/` ↔ `/system` ↔ `/components` ↔ `/ai`) `MUST` resolve to `sibling` (`180ms`/`0px` cross-fade); only hierarchical drill-in/back within the same top-level section (`forward`/`back`) use `180ms` enter / `120ms` exit with restrained `14px` travel (`--tone-page-travel`); high-frequency filter/sort/search updates stay `0ms` (`kind="none"`). Never animate 400ms+ 100vw full-page slides on desktop or fade persistent navigation bars.
-9. **Scrollbar Discipline**: Never leave raw OS scrollbars or ad-hoc `[scrollbar-width:thin]` on scrollable containers. Use `.tone-no-scrollbar` on navigation sidebars and horizontal tab/chip rails; use `.tone-scrollbar` (6px transparent track, hover-revealed `--tone-border-strong` thumb) or `<ToneScrollArea>` on scrollable content wells, popovers, and code blocks.
+### 1. Semantic Tokens, 4-Tier Ink & Control Borders
+- Consume `--tone-*` semantic tokens exclusively; never hardcode `#hex`/`rgb()` or raw `--tone-neutral-*` steps in product UI.
+- **4-Tier Ink Discipline (WCAG + APCA)**:
+  - `--tone-ink`: headings, primary body copy, active states.
+  - `--tone-ink-secondary`: default ink for **all legible interactive labels** (sidebar nav, header links, inactive tabs, filter pills, breadcrumbs, pagination, table headers, clear/load-more actions).
+  - `--tone-ink-muted`: section group labels, counts, timestamps, card subtitles only.
+  - `--tone-ink-faint`: input placeholders and quiet decorative icons only (never readable nav/prose).
+- **Zero Double-Dimming (`MUST NOT`)**: Never stack `opacity-40..80` onto `--tone-ink-muted` or `--tone-ink-faint` (breaks WCAG AA). Use `--tone-ink-disabled` for disabled states.
+- **WCAG 1.4.11 Control Borders (`MUST`)**: Use `--tone-border-control` (`>= 3.0:1` on `bg`/`surface`/`input`) for interactive control outlines (inputs, checkboxes, radios, selects, outline buttons); reserve `--tone-border` for quiet decorative dividers.
+- **Polarity Safety (`TONE-016`)**: Never pair inverting `--tone-ink-on-primary` / `--tone-bevel-primary` with non-inverting colored surfaces (`--tone-accent*`, `--tone-danger*`, `--tone-success*`, `--tone-warning*`, `--tone-info*`, `--tone-ai*`); always use `--tone-ink-on-accent` / `--tone-bevel-solid`.
+
+### 2. Density, Layering & Space Over Nested Borders
+- Set at most one `[data-tone-density="compact"|"default"|"spacious"]` per view.
+- Use `--tone-z-base..tooltip` (`0..80`); never arbitrary `z-[999]` / `z-[9999]`.
+- Separate sections with whitespace, weight, and tonal fills (`--tone-bg-subtle` + `--tone-bg-surface`) — never nest bordered frames inside bordered frames.
+
+### 3. Zero AI-Slop Eyebrows & Explanatory Subtitles (`MUST NOT`)
+- Never stack ALL-CAPS wide-tracked micro-eyebrows (`text-xs uppercase tracking-wider`, `01 · XXX` prefixes) above headings.
+- Never pad faint explanatory subtitles or "show-and-tell" captions under headings, cards, settings rows, or canvases.
+- Write concrete `<Verb> <Object>` labels (`Save changes`, `Delete project`) and format figures via `formatToneNumber` (true minus `−`, `—` for missing values).
+
+### 4. Typography Floor, Polarity-Aware Smoothing & Host-Owned Fonts (`TONE-009` / `TONE-010`)
+- **Hard `12px` Floor**: Never use `< 12px` text (`8px–11.5px` or deprecated `--tone-text-2xs`), and never combine `uppercase` + `tracking-*` on `12px` labels. Use `14px–15px` for primary copy, `13px–14px` for secondary metadata/forms/tables, and `12px` strictly for compact badges, `<kbd>`, and chart ticks.
+- **Polarity-Aware Smoothing**: Light mode keeps `-webkit-font-smoothing: auto` (never apply global Tailwind `antialiased` in Light mode, which thins 400-weight CJK); Dark mode enables `antialiased` / `grayscale`.
+- **SIL OFL 1.1 Bilingual Stack**: `--tone-font-display` (`Instrument Sans` + `IBM Plex Sans SC`), `--tone-font-sans` (`Inter v4.1 opsz` + `IBM Plex Sans SC` 400/500/600 at `99%` cap-height + `:lang(zh)` `Tone CJK Punct`), `--tone-font-mono` (`IBM Plex Mono`, `letter-spacing: 0`, `zero`/`ss03`). Stick to `400 / 500 / 600` weights (`15px` body, `tabular-nums` on metrics/tables only, never Songti/serif, `Cal Sans`, or `800–900` weights).
+- **Host-Owned Fonts**: Install via `shadcn add https://tonenote.chendahuang.com/r/tone/fonts.json` or rely on `tokens.css` calibrated local CJK fallbacks — **never hotlink `tonenote.chendahuang.com/fonts/*`**.
+
+### 5. Interaction, Overlay Glass, Motion & Accessibility Craft
+- Reserve `ToneGlass` strictly for floating overlays (never ordinary layout cards); keep button loading width-locked; avoid `transition-all`; guard CJK IME `isComposing`.
+- Keep double-ring `:focus-visible` (`.tone-focus` + global zero-specificity `:where(...):focus-visible` fallback; never raw `outline-none` without visible focus recovery).
+- **Three-State Motion (`useToneMotionMode` / `resolveToneTransition`)**: `"normal"` (`<= 250ms`, asymmetric press `90ms` in / `200ms` release), `"reduced"` (`prefers-reduced-motion: reduce` → calm `120ms` opacity-only), `"instant"` (`data-tone-motion="instant"` → true `0ms` everywhere). Use `ToneCollapse` for collapsible panels and obey the `layoutId` contract (scoped `<LayoutGroup>`, numeric inline `borderRadius`, `layout="position"` across font sizes, `AnimatePresence` around transient hover highlights).
+- Honor `prefers-reduced-transparency`, `prefers-contrast: more`, `forced-colors`, and `@media print`.
+
+### 6. Pattern Escalation & Scrollbar Discipline
+- Local field error → `Inline Error` / `Callout`; global state → `Banner`; transient confirmation → `Toast` (never critical errors); irreversible action → `ConfirmDialog` / `ToneSlideToConfirm`.
+- Never leave raw OS scrollbars or ad-hoc `[scrollbar-width:thin]`: use `.tone-no-scrollbar` on sidebars/tab rails, and `.tone-scrollbar` or `<ToneScrollArea>` on content wells, popovers, and code blocks.
+
+### 7. Page & Route Transitions (Spatial Navigation)
+- Anchor persistent chrome (`.tone-vt-persist-header`, `.tone-vt-persist-sidebar`) and transition only `.tone-vt-main` (`::view-transition-group(tone-main)` synced to `180ms`) via `TonePageTransition` / `useToneViewTransition` / `startToneViewTransition`.
+- Peer/top-level routes (`/` ↔ `/system` ↔ `/components` ↔ `/ai`) → `sibling` (`180ms`/`0px`); hierarchical drill-in/back → `forward`/`back` (`180ms` enter / `120ms` exit, `14px` `--tone-page-travel`); filters/sorts/search → `none` (`0ms`). Never run 400ms+ 100vw full-page slides on desktop or fade persistent headers/sidebars.

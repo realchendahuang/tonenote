@@ -898,7 +898,7 @@ const FORCED_DARK_ELEVATION_VARS: React.CSSProperties = {
   ["--tone-ink" as string]: "#f0f0ec",
   ["--tone-ink-secondary" as string]: "#c4c3bd",
   ["--tone-ink-muted" as string]: "#8e8d87",
-  ["--tone-ink-faint" as string]: "#65645f",
+  ["--tone-ink-faint" as string]: "#666560",
   ["--tone-border" as string]: "#2e2d2a",
   ["--tone-border-subtle" as string]: "rgba(240, 240, 236, 0.07)",
   ["--tone-specular-top" as string]: "inset 0 1px 0 0 rgba(255, 255, 255, 0.085)",

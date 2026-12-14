@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { resolveToneTransition, TONE_EXIT_TRANSITION, TONE_SPRING_GENTLE } from "../motion-tokens";
-import { useToneMotionMode } from "../portal";
+import { useToneMotionMode } from "../runtime";
 
 /**
  * popLayout spring list container: siblings glide seamlessly into place when items enter or exit.

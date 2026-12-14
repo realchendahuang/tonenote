@@ -3,7 +3,7 @@
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
-import { triggerToneHaptic, useToneLocale } from "../portal";
+import { triggerToneHaptic, useToneLocale } from "../runtime";
 import { ToneButton } from "./button";
 
 export interface ToneStickyActionIcon {

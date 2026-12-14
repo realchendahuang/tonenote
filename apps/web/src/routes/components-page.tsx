@@ -453,7 +453,7 @@ const DOC_H2 =
   "scroll-mt-24 pt-6 text-[length:var(--tone-text-xl-plus)] font-semibold tracking-[-0.02em] text-[var(--tone-ink)]";
 
 const META_PILL_CLS =
-  "tone-touch-target tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2 text-[13.5px] font-medium text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]";
+  "tone-touch-target tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2 text-[13.5px] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]";
 
 const GITHUB_TONE_MODULES_URL =
   "https://github.com/realchendahuang/tonenote/tree/main/registry/systems/brands/tone/modules";
@@ -633,7 +633,7 @@ function ComponentIndexGallery() {
               <h1 className="tone-display-heading text-[36px] leading-[1.05] tracking-[-0.02em] text-[var(--tone-ink)] sm:text-[40px]">
                 {isZh ? "组件" : "Components"}
               </h1>
-              <span className="tone-tabular font-mono text-[14px] text-[var(--tone-ink-faint)]">
+              <span className="tone-tabular font-mono text-[14px] text-[var(--tone-ink-muted)]">
                 {matchedCount}
               </span>
             </div>
@@ -686,7 +686,7 @@ function ComponentIndexGallery() {
                         className={`tone-focus tone-pressable relative inline-flex h-[30px] cursor-pointer items-center gap-1.5 rounded-[calc(var(--tone-radius-md)-2px)] px-3 text-[14px] font-medium ${
                           active
                             ? "text-[var(--tone-ink)]"
-                            : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                            : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
                         }`}
                       >
                         {active ? (
@@ -729,7 +729,7 @@ function ComponentIndexGallery() {
               className={`tone-touch-target tone-focus tone-pressable inline-flex h-8 shrink-0 cursor-pointer items-center rounded-[var(--tone-radius-md)] border px-3 text-[14px] font-medium whitespace-nowrap ${
                 selectedCategory === "all"
                   ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                  : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                  : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
               }`}
             >
               {isZh ? "全部" : "All"}
@@ -747,11 +747,19 @@ function ComponentIndexGallery() {
                   className={`tone-touch-target tone-focus tone-pressable inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-3 text-[14px] font-medium whitespace-nowrap ${
                     active
                       ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                      : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                      : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
                   }`}
                 >
                   <span>{isZh ? category.labelZh : category.labelEn}</span>
-                  <span className="tone-tabular font-mono text-[13px] opacity-65">{total}</span>
+                  <span
+                    className={`tone-tabular font-mono text-[13px] ${
+                      active
+                        ? "text-[var(--tone-ink-on-primary)]/80"
+                        : "text-[var(--tone-ink-muted)]"
+                    }`}
+                  >
+                    {total}
+                  </span>
                 </button>
               );
             })}
@@ -760,7 +768,7 @@ function ComponentIndexGallery() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="tone-touch-target tone-focus tone-pressable ml-auto inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-3 text-[14px] font-medium whitespace-nowrap text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-touch-target tone-focus tone-pressable ml-auto inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-3 text-[14px] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
                 <X className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                 <span>{isZh ? "重置" : "Reset"}</span>
@@ -795,7 +803,7 @@ function ComponentIndexGallery() {
                       <h2 className="text-[16px] font-semibold text-[var(--tone-ink)]">
                         {isZh ? category.labelZh : category.labelEn}
                       </h2>
-                      <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                      <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-muted)]">
                         {items.length}
                       </span>
                     </div>
@@ -820,7 +828,7 @@ function ComponentIndexGallery() {
                                 {isZh ? item.nameZh : item.name}
                               </span>
                               {isZh && item.nameZh !== item.name ? (
-                                <span className="min-w-0 truncate font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                                <span className="min-w-0 truncate font-mono text-[13px] text-[var(--tone-ink-muted)]">
                                   {item.name}
                                 </span>
                               ) : null}
@@ -876,7 +884,7 @@ function ComponentIndexGallery() {
                                     {isZh ? item.nameZh : item.name}
                                   </span>
                                   {isZh && item.nameZh !== item.name ? (
-                                    <span className="min-w-0 truncate font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                                    <span className="min-w-0 truncate font-mono text-[13px] text-[var(--tone-ink-muted)]">
                                       {item.name}
                                     </span>
                                   ) : null}
@@ -1059,7 +1067,11 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
     );
   }, [indexEntry.exportName, indexEntry.slug, manifestData]);
 
-  const resolvedRegistryItem = indexEntry.registryItem;
+  const resolvedRegistryItem = manifestData?.items?.[indexEntry.slug]
+    ? indexEntry.slug
+    : AGGREGATE_REGISTRY_ITEMS.has(indexEntry.registryItem)
+      ? indexEntry.registryItem
+      : indexEntry.slug;
   const manifestItemMeta = manifestData?.items?.[resolvedRegistryItem];
   const verifiedDocPath: string | null = manifestData
     ? manifestItemMeta?.docUrl
@@ -1180,7 +1192,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                           className={`tone-focus flex items-center rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-[length:var(--tone-text-caption)] transition-colors duration-[var(--tone-dur-micro)] ${
                             active
                               ? "bg-[var(--tone-bg-stage)] font-medium text-[var(--tone-ink)]"
-                              : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                              : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                           }`}
                         >
                           <span className="truncate">{isZh ? item.nameZh : item.name}</span>
@@ -1404,7 +1416,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
               <div className="tone-scrollbar overflow-x-auto">
                 <table className="w-full min-w-[540px] border-collapse text-left">
                   <thead>
-                    <tr className="border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)]">
+                    <tr className="border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)]">
                       <th className="w-[44%] px-4 py-3 font-medium">{isZh ? "属性" : "Prop"}</th>
                       <th className="w-[34%] px-4 py-3 font-medium">{isZh ? "类型" : "Type"}</th>
                       <th className="px-4 py-3 font-medium">{isZh ? "默认值" : "Default"}</th>
@@ -1425,7 +1437,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                               ) : null}
                             </code>
                             {desc ? (
-                              <p className="mt-1 text-[14px] leading-relaxed text-[var(--tone-ink-muted)]">
+                              <p className="mt-1 text-[14px] leading-relaxed text-[var(--tone-ink-secondary)]">
                                 {desc}
                               </p>
                             ) : null}
@@ -1433,7 +1445,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                           <td className="px-4 py-3.5 font-mono text-[13.5px] [overflow-wrap:anywhere] text-[var(--tone-info-ink)]">
                             {prop.type}
                           </td>
-                          <td className="px-4 py-3.5 font-mono text-[13.5px] [overflow-wrap:anywhere] text-[var(--tone-ink-muted)]">
+                          <td className="px-4 py-3.5 font-mono text-[13.5px] [overflow-wrap:anywhere] text-[var(--tone-ink-secondary)]">
                             {prop.defaultValue ?? "—"}
                           </td>
                         </tr>
@@ -1448,7 +1460,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                   <button
                     type="button"
                     onClick={() => setShowAllProps((prev) => !prev)}
-                    className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] text-[14px] font-medium text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+                    className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] text-[14px] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
                   >
                     {showAllProps
                       ? isZh

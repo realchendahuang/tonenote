@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useAnimate } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { resolveToneTransition, TONE_ERROR_SHAKE, TONE_EXIT_TRANSITION } from "../motion-tokens";
-import { mergeRefs, useIsomorphicLayoutEffect, useToneLocale, useToneMotionMode } from "../portal";
+import { mergeRefs, useIsomorphicLayoutEffect, useToneLocale, useToneMotionMode } from "../runtime";
 import { useToneFieldContext, useToneFormError } from "./field";
 import { ToneCollapse } from "./presence";
 

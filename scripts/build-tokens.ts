@@ -132,8 +132,8 @@ export function renderGeneratedTokensCss(): string {
 
 :root {
   color-scheme: light;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
   font-optical-sizing: auto;
   font-kerning: normal;
   font-feature-settings:
@@ -196,11 +196,11 @@ export function renderGeneratedTokensCss(): string {
   --tone-glass-rim-local: 0.84;
   --tone-scrim: rgba(17, 17, 16, 0.24);
 
-  /* 3. Light Content Inks (WCAG 2.1 AA >= 4.5:1 Verified) */
+  /* 3. Light Content Inks (Single-Source from palettes.ts · WCAG 2.1 AA+ & APCA Calibrated) */
   --tone-ink: ${sandL.ink};
-  --tone-ink-secondary: #4e4d49;
-  --tone-ink-muted: #5b5a55;
-  --tone-ink-faint: #6e6d68;
+  --tone-ink-secondary: ${sandL.inkSecondary};
+  --tone-ink-muted: ${sandL.inkMuted};
+  --tone-ink-faint: ${sandL.inkFaint};
   --tone-ink-disabled: #a9a8a2;
   --tone-opacity-disabled: 0.45;
 
@@ -230,9 +230,9 @@ export function renderGeneratedTokensCss(): string {
   /* 6. Crisp Warm-Neutral Hairlines, Focus Rings & Top Specular Edge */
   --tone-border: ${sandL.border};
   --tone-border-subtle: rgba(26, 26, 23, 0.055);
-  --tone-border-control: ${sandL.borderStrong};
+  --tone-border-control: ${sandL.borderControl};
   --tone-border-strong: ${sandL.borderStrong};
-  --tone-border-hover: #b9b8b1;
+  --tone-border-hover: ${sandL.borderHover};
   --tone-ring: ${accL.ring};
   --tone-ring-neutral: rgba(26, 26, 23, 0.14);
   --tone-specular-top: ${elL.specularTop};
@@ -652,6 +652,8 @@ export function renderGeneratedTokensCss(): string {
 
 ${DARK_SELECTORS} {
   color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 
   /* Dark Radix Sand Canvas & Semantic Surfaces (Monotonic Elevation: bg < recessed <= subtle < surface/card < popover <= elevated) */
   --tone-bg: ${sandD.bg};
@@ -683,11 +685,11 @@ ${DARK_SELECTORS} {
   --tone-optical-grid-line: rgba(240, 240, 236, 0.09);
   --tone-scrim: rgba(0, 0, 0, 0.58);
 
-  /* Dark Content Inks (WCAG 2.1 AA >= 4.5:1 Verified) */
+  /* Dark Content Inks (Single-Source from palettes.ts · WCAG 2.1 AA+ & APCA Calibrated) */
   --tone-ink: ${sandD.ink};
-  --tone-ink-secondary: #cfcdc6;
-  --tone-ink-muted: #adaba3;
-  --tone-ink-faint: #8d8b83;
+  --tone-ink-secondary: ${sandD.inkSecondary};
+  --tone-ink-muted: ${sandD.inkMuted};
+  --tone-ink-faint: ${sandD.inkFaint};
   --tone-ink-disabled: #5c5b55;
 
   /* Inverted Warm-White Primary CTA */
@@ -716,9 +718,9 @@ ${DARK_SELECTORS} {
   /* Dark Warm-Neutral Hairlines & Top Specular Catchlight */
   --tone-border: ${sandD.border};
   --tone-border-subtle: rgba(240, 240, 236, 0.06);
-  --tone-border-control: ${sandD.borderStrong};
+  --tone-border-control: ${sandD.borderControl};
   --tone-border-strong: ${sandD.borderStrong};
-  --tone-border-hover: #55544e;
+  --tone-border-hover: ${sandD.borderHover};
   --tone-ring: ${accD.ring};
   --tone-ring-neutral: rgba(240, 240, 236, 0.18);
   --tone-specular-top: ${elD.specularTop};
@@ -976,6 +978,8 @@ export function assembleLayeredTokensCss(stylesDir: string): string {
   const mod01 = readMod("01-tokens.generated.css");
   const baseModules = [
     readMod("02-base-typography.css"),
+    readMod("02b-prose.css"),
+    readMod("02c-layout-utilities.css"),
     readMod("04-controls-tactile.css"),
     readMod("05-motion-transitions.css"),
     readMod("03-surfaces-glass.css"),

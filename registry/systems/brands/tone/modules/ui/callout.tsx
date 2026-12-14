@@ -20,7 +20,7 @@ import {
   TONE_EASE_DRAWER,
   TONE_EXIT_TRANSITION,
 } from "../motion-tokens";
-import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
 
 export type ToneCalloutVariant = "note" | "tip" | "important" | "warning" | "caution" | "quote";
 

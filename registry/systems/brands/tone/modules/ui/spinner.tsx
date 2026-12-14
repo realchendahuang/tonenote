@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { toneCn } from "../cn";
-import { useToneLocale } from "../portal";
+import { useToneLocale } from "../runtime";
 
 export type ToneSpinnerSize = "xs" | "sm" | "md" | "lg";
 

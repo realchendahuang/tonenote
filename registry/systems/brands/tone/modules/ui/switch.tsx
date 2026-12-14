@@ -4,7 +4,7 @@ import { Switch as BaseSwitch } from "@base-ui/react/switch";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
-import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
 import { useToneFieldContext, useToneFormError } from "./field";
 
 export interface ToneSwitchProps {

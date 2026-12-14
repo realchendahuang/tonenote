@@ -35,11 +35,13 @@ import {
   buildToneExtensionsCompatBarrel,
   buildToneModularSlicesFromModules,
   buildTonePrimitivesCompatBarrel,
+  buildToneSubcomponentItems,
   buildToneUiComponentItems,
   listToneModuleFiles,
   listToneUiComponentNames,
   type ToneArchitectureLayer,
   type ToneModularSliceName,
+  type ToneSubcomponentExtractSpec,
 } from "./tone-bundler.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -1142,7 +1144,8 @@ interface ToneDocItemInput {
   meta: { layer: string };
 }
 
-function resolveGitHubRepoRelPath(itemName: string): string {
+function resolveGitHubRepoRelPath(itemName: string, overrideRepoPath?: string): string {
+  if (overrideRepoPath) return overrideRepoPath;
   if (itemName === "base") return "registry/systems/brands/tone/tokens.css";
   if (itemName === "fonts") return "scripts/sync-fonts.ts";
   if (existsSync(join(TONE_MODULES_DIR, "ui", `${itemName}.tsx`))) {
@@ -1150,6 +1153,7 @@ function resolveGitHubRepoRelPath(itemName: string): string {
   }
   const specialMap: Record<string, string> = {
     utils: "registry/systems/brands/tone/modules/cn.ts",
+    runtime: "registry/systems/brands/tone/modules/runtime.tsx",
     portal: "registry/systems/brands/tone/modules/portal.tsx",
     motion: "registry/systems/brands/tone/modules/motion-tokens.ts",
     format: "registry/systems/brands/tone/modules/format.ts",
@@ -1170,12 +1174,12 @@ function escapeMdCell(raw: string): string {
 }
 
 function buildComponentDocMarkdown(
-  item: ToneDocItemInput,
+  item: ToneDocItemInput & { repoPath?: string },
   matchedSpecs: ParsedComponentSpec[],
   contentHash: string
 ): string {
   const displayVer = `v${TONE_UI_VERSION.split(".").slice(0, 2).join(".")}`;
-  const repoRelPath = resolveGitHubRepoRelPath(item.name);
+  const repoRelPath = resolveGitHubRepoRelPath(item.name, item.repoPath);
   const githubBlobUrl = `${GITHUB_REPO_BASE}/${repoRelPath}`;
   const githubRawUrl = `${GITHUB_RAW_BASE}/${repoRelPath}`;
   const docUrl = `${CANONICAL_ORIGIN}/r/tone/docs/${item.name}.md`;
@@ -1239,55 +1243,57 @@ function buildComponentDocMarkdown(
   return `${lines.join("\n").trimEnd()}\n`;
 }
 
+function discoverCatalogSubcomponentSpecs(
+  existingNames: ReadonlySet<string>,
+  sliceLayerMap: ReadonlyMap<
+    string,
+    { layer: ToneArchitectureLayer; type: "registry:ui" | "registry:component" | "registry:block" }
+  >
+): ToneSubcomponentExtractSpec[] {
+  const catalogDir = join(ROOT, "apps/web/src/components/docs/catalog");
+  if (!existsSync(catalogDir)) return [];
+  const specs: ToneSubcomponentExtractSpec[] = [];
+  const seenSlugs = new Set<string>();
+
+  for (const file of readdirSync(catalogDir).sort((a, b) => a.localeCompare(b))) {
+    if (!file.endsWith("-entries.tsx")) continue;
+    const src = readFileSync(join(catalogDir, file), "utf-8");
+    const blocks = src.split(/\n  \{\n    slug:/).slice(1);
+    for (const block of blocks) {
+      const slug = block.match(/^\s*"([^"]+)"/)?.[1];
+      const name = block.match(/\bname:\s*"([^"]+)"/)?.[1];
+      const exportName = block.match(/\bexportName:\s*"([^"]+)"/)?.[1];
+      const registryItem = block.match(/\bregistryItem:\s*"([^"]+)"/)?.[1];
+      if (!slug || !name || !exportName || !registryItem) continue;
+      if (existingNames.has(slug) || seenSlugs.has(slug)) continue;
+      seenSlugs.add(slug);
+      const sourceMeta = sliceLayerMap.get(registryItem) ?? {
+        layer: "L2" as ToneArchitectureLayer,
+        type: "registry:component" as const,
+      };
+      specs.push({
+        slug,
+        title: name,
+        exportName,
+        sourceItem: registryItem,
+        layer: sourceMeta.layer,
+        type: sourceMeta.type,
+      });
+    }
+  }
+  return specs;
+}
+
 function buildToneLlmsTxt(
   components: ParsedComponentSpec[],
   docItems: {
     base: ToneDocItemInput;
     modular: ToneDocItemInput[];
     ui: ToneDocItemInput[];
+    subcomponents: Array<ToneDocItemInput & { sourceItem: string }>;
   },
   stats: { uiComponentCount: number; modularSliceCount: number; blockCount: number }
 ): string {
-  const byCategory = new Map<string, string[]>();
-  for (const comp of components) {
-    const list = byCategory.get(comp.category) ?? [];
-    list.push(comp.name);
-    byCategory.set(comp.category, list);
-  }
-
-  const categoryOrder = [
-    "glass",
-    "fluid",
-    "shells",
-    "mobile",
-    "forms",
-    "navigation",
-    "overlays",
-    "feedback",
-    "data-display",
-    "patterns",
-    "charts",
-    "ai-workbench",
-    "editorial",
-    "blocks",
-    "motion",
-    "theming",
-    "icons",
-    "utilities",
-  ];
-  const categoryLines: string[] = [];
-  for (const cat of categoryOrder) {
-    const items = byCategory.get(cat);
-    if (items && items.length > 0) {
-      categoryLines.push(`- **${cat}** (${items.length}): ${items.join(", ")}`);
-    }
-  }
-  for (const [cat, items] of byCategory.entries()) {
-    if (!categoryOrder.includes(cat) && items.length > 0) {
-      categoryLines.push(`- **${cat}** (${items.length}): ${items.join(", ")}`);
-    }
-  }
-
   const displayVer = `v${TONE_UI_VERSION.split(".").slice(0, 2).join(".")}`;
   const l0LibDocs = docItems.ui
     .filter((item) => item.type === "registry:lib")
@@ -1307,35 +1313,50 @@ function buildToneLlmsTxt(
     (item) =>
       `- [${item.name}](${CANONICAL_ORIGIN}/r/tone/docs/${item.name}.md) (${item.meta.layer}): ${item.description}`
   );
+  const subByKit = new Map<string, Array<ToneDocItemInput & { sourceItem: string }>>();
+  for (const sub of docItems.subcomponents) {
+    const list = subByKit.get(sub.sourceItem) ?? [];
+    list.push(sub);
+    subByKit.set(sub.sourceItem, list);
+  }
+  const subcomponentDocLines = [...subByKit.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([kit, list]) => {
+      const links = list
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map((item) => `[${item.name}](${CANONICAL_ORIGIN}/r/tone/docs/${item.name}.md)`)
+        .join(" · ");
+      return `- **${kit}** (${list.length}): ${links}`;
+    });
 
   return `# Tone UI (${displayVer})
 
-> AI-Native **Brand House Design System** for React 19 + Tailwind CSS v4 + \`@base-ui/react\` (zero Radix UI, pure CSS refined glass): **Radix Colors Sand 14-step warm-neutral surfaces**, **Flexoki 600/400 ink-calibrated accents** (90/9/1 color restraint, WCAG 2.1 AA light & dark), **Apple G² continuous squircle geometry** (\`--tone-corner-shape: superellipse(1.75)\` + concentric radii), **Shadow-Border & dark 1px top specular catchlights**, **pure CSS refined glass strictly on overlays**, built-in SIL OFL 1.1 bilingual typography (\`Instrument Sans\` Display + \`Inter v4.1 opsz\` UI + \`IBM Plex Sans SC\` 400/500/600 CJK + \`IBM Plex Mono\`), **${stats.uiComponentCount}** atomic UI primitives, **${l0LibDocs.length}** L0 runtime helpers, **${stats.modularSliceCount}** modular kits across **5 layers (L0–L4)**, **${stats.blockCount}** business Blocks, and **${components.length}** reusable exports.
+> Framework-Agnostic AI-Native **Brand House Design System** (Pure Web Core \`@tone-ui/tokens\` + \`@tone-ui/css\` + \`@tone-ui/core\` + \`Tone DOM Contract v1\`, with thin adapters for **React 19** \`@base-ui/react\`, **Vue 3** \`reka-ui\`, **Svelte 5** \`bits-ui\`, **Vanilla HTML/JS**, plus native **SwiftUI / Jetpack Compose / WeChat Mini Program** bridges): **Radix Colors Sand** 14-step warm-neutral surfaces + **Radix Tomato AA** default accent (\`#cc3a1d\` Light / \`#c43519\` Dark, 90/9/1 color restraint) + WCAG 1.4.11 \`>= 3:1\` control borders + 4-tier WCAG/APCA ink ladder + **Apple G² continuous squircle geometry** (\`--tone-corner-shape: superellipse(1.75)\`) + built-in SIL OFL 1.1 bilingual typography (\`Instrument Sans\` + \`Inter v4.1 opsz\` + \`IBM Plex Sans SC\` at 99% scale + \`IBM Plex Mono\`). Ships **${stats.uiComponentCount}** atomic UI primitives, **${docItems.subcomponents.length}** standalone AST-extracted kit components/blocks, **${l0LibDocs.length}** L0 runtime helpers, **${stats.modularSliceCount}** full modular kits across **L0–L4**, and **${components.length}** typed exports.
 
 ## AI Agent Workflow (Read First)
 1. **Design Rules & Redlines**: Fetch [SKILL.md](${CANONICAL_ORIGIN}/packs/tone/SKILL.md) (append \`?cjk=1\` for CJK typography guardrails).
-2. **Base Design Tokens & Self-Hosted Fonts**: Fetch [tokens.css](${CANONICAL_ORIGIN}/packs/tone/tokens.css) or [base.md](${CANONICAL_ORIGIN}/r/tone/docs/base.md) and load into the app root stylesheet first. To bundle Tone UI's SIL OFL 1.1 fonts locally inside the host app, install [fonts.md](${CANONICAL_ORIGIN}/r/tone/docs/fonts.md) (\`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/fonts.json\`, which installs \`@fontsource-variable/instrument-sans\`, \`inter-ui\`, and \`@ibm/plex-mono\` via npm). **NEVER** hotlink \`${CANONICAL_ORIGIN}/fonts/*\` in external apps.
-3. **Fetch Exact Component Source**: Pick the components you need below and fetch their \`.md\` URL (\`${CANONICAL_ORIGIN}/r/tone/docs/<name>.md\`) to get exact AST-verified Props, dependencies, GitHub source links, and full TSX source code. Reuse the real component code instead of inventing ad-hoc styles.
+2. **Base Tokens, Pure CSS Recipes & Self-Hosted Fonts**: Load [tokens.css](${CANONICAL_ORIGIN}/packs/tone/tokens.css) or [tone.css](${CANONICAL_ORIGIN}/packs/tone/tone.css) (framework-agnostic \`@layer\` recipes). For Vue 3 / Svelte 5 / Vanilla, inspect [contracts.json](${CANONICAL_ORIGIN}/r/tone/contracts.json) and [tone-vue/registry.json](${CANONICAL_ORIGIN}/r/tone-vue/registry.json). Install local SIL OFL fonts via [fonts.md](${CANONICAL_ORIGIN}/r/tone/docs/fonts.md) — **NEVER** hotlink \`${CANONICAL_ORIGIN}/fonts/*\`.
+3. **Fetch Exact Single-Component Docs & Source (Zero Full-Slice Bloat)**: Pick the exact component below and fetch \`${CANONICAL_ORIGIN}/r/tone/docs/<name>.md\` (or install via \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/<name>.json\`) to get AST-verified Props, minimal dependencies, GitHub links, and standalone TSX source. For machine-readable export search, query [manifest.json](${CANONICAL_ORIGIN}/r/tone/manifest.json).
 4. **GitHub Repository**: https://github.com/realchendahuang/tonenote (source root: \`registry/systems/brands/tone/\`).
 
 ## 5 Core Architectural Principles ("简约不简单，克制不放肆")
-1. **90/9/1 Color Restraint (Radix Sand × Flexoki)**: Keep 90% of every layout calm warm-neutral (\`--tone-bg\`, \`--tone-bg-surface\`, \`--tone-border\`), 9% monochrome typographic/CTA hierarchy (\`--tone-primary\`), and max 1% functional Flexoki brand accent (\`terracotta\`, \`obsidian\`, \`cobalt\`, \`forest\`, \`indigo\`, \`crimson\`, or any \`#RRGGBB\` hex at \`/r/tone/theme.json\`).
+1. **90/9/1 Color Restraint (Radix Sand × Radix Tomato AA)**: Keep 90% of every layout calm warm-neutral (\`--tone-bg\`, \`--tone-bg-surface\`, \`--tone-border\`), 9% monochrome hierarchy (\`--tone-primary\`, 4-tier WCAG/APCA ink ladder, \`--tone-border-control\` ≥ 3:1), and max 1% functional accent (\`terracotta\`, \`obsidian\`, \`cobalt\`, \`forest\`, \`indigo\`, \`crimson\`, or any \`#RRGGBB\` hex at \`/r/tone/theme.json\`).
 2. **Apple G² Continuous Corners & Concentric Radii**: Rectangular surfaces default to \`--tone-corner-shape: superellipse(1.75)\` with nested radii obeying \`R_inner = max(2px, R_outer - pad)\`; pills and avatars stay true \`round\`.
-3. **Space Over Nested Borders; Pure CSS Glass Strictly on Overlays**: Separate layout sections with whitespace, typography weight, and soft tonal fills (\`--tone-bg-subtle\` ground + clean \`--tone-bg-surface\` / \`--tone-shadow-xs\` cards) — never stack bordered boxes inside bordered boxes. Reserve \`<ToneGlass>\` strictly for floating headers, dialogs, popovers, and docks with \`data-tone-surface="solid"\` degradation.
-4. **Zero Redundant Explanatory Copy, Subtitles & Captions (Show, Don't Tell)**: Built-in SIL OFL 1.1 typography pairs \`Instrument Sans\` (Display), \`Inter v4.1 opsz\` (UI), \`IBM Plex Sans SC\` (400/500/600 CJK slices), and \`IBM Plex Mono\` (\`400/500/600\` weights, \`15px\` default body, \`tabular-nums\`; never Songti/serif or \`Cal Sans\`). **MUST NOT** add explanatory subtitles under headings, "how-it-looks" captions around canvases/cards, or instructional helper microcopy explaining obvious controls. Use concise 1–3 word noun labels only when needed — never filler sentences.
-5. **Tactile Micro-Physics & Accessibility**: Width-locked button loading, tactile press feedback (\`active:scale-[0.98]\`), double-ring \`:focus-visible\` (\`--tone-shadow-focus\`), explicit transitions (never \`transition-all\`), IME \`isComposing\` guards, and full \`prefers-reduced-motion\` support.
+3. **Space Over Nested Borders; Pure CSS Glass Strictly on Overlays**: Separate layout sections with whitespace and tonal fills — never stack bordered boxes inside bordered boxes. Reserve \`<ToneGlass>\` strictly for floating headers, dialogs, popovers, and docks with \`data-tone-surface="solid"\` degradation.
+4. **Zero Redundant Explanatory Copy & 12px Floor**: Built-in SIL OFL 1.1 typography pairs \`Instrument Sans\` (Display), \`Inter v4.1 opsz\` (UI), \`IBM Plex Sans SC\` (400/500/600 CJK at 99% cap-height scale, Light \`auto\` / Dark \`antialiased\` smoothing), and \`IBM Plex Mono\` (\`400/500/600\` weights, \`15px\` body, \`tabular-nums\`; never sub-12px micro-text, Songti/serif, or \`Cal Sans\`). Never pad faint explanatory subtitles or micro ALL-CAPS eyebrows.
+5. **Tactile Micro-Physics & Accessibility**: Width-locked button loading, tactile press feedback (\`active:scale-[0.98]\`), double-ring \`:focus-visible\` (\`--tone-shadow-focus\`) with global fallback, explicit transitions (never \`transition-all\`), IME \`isComposing\` guards, and full three-state motion (\`normal\` / \`reduced\` / \`instant\`).
 
-## Foundations & Modular Kits (${modularDocLines.length} Markdown Docs + Full Source)
+## Foundations & Full Domain Kits (${modularDocLines.length} Docs)
 ${modularDocLines.join("\n")}
 
-## L0 Utilities & Runtime Helpers (${l0LibDocs.length} Markdown Docs + Full Source)
+## L0 Utilities & Runtime Helpers (${l0LibDocs.length} Docs)
 ${l0LibDocs.join("\n")}
 
-## Atomic UI Components (${uiDocLines.length} Markdown Docs + Full Source)
-${uiDocLines.join("\n")}
+## Standalone Atomic Kit Components & Blocks (${docItems.subcomponents.length} Single-Component Docs)
+${subcomponentDocLines.join("\n")}
 
-## Component Export Inventory (${components.length} Exports)
-${categoryLines.join("\n")}
+## Atomic UI Components (${uiDocLines.length} Docs)
+${uiDocLines.join("\n")}
 `;
 }
 
@@ -1509,7 +1530,7 @@ function buildToneShadcnRegistry(
     "/*",
     " * Optional: Self-hosted cross-platform Chinese CJK slices (zero Google Fonts).",
     " * Without this, tone-tokens.css automatically uses metric-calibrated local system CJK sans",
-    " * (PingFang SC / HarmonyOS Sans SC / MiSans / Microsoft YaHei UI at 95.5% scale).",
+    " * (PingFang SC / HarmonyOS Sans SC / MiSans / Microsoft YaHei UI at 99% scale).",
     " *",
     " * Option A (Brand-matched 400/500/600 splits — IBM Plex Sans SC):",
     " *   pnpm add @ibm/plex-sans-sc",
@@ -1657,6 +1678,65 @@ function buildToneShadcnRegistry(
     },
   }));
 
+  const existingItemNames = new Set<string>([
+    "base",
+    "fonts",
+    "primitives",
+    "extensions",
+    "all",
+    ...modularItems.map((i) => i.name),
+    ...uiComponentItems.map((i) => i.name),
+  ]);
+  const sliceLayerMap = new Map<
+    string,
+    { layer: ToneArchitectureLayer; type: "registry:ui" | "registry:component" | "registry:block" }
+  >();
+  for (const [name, spec] of Object.entries(modularSlices)) {
+    sliceLayerMap.set(name, {
+      layer: spec.layer,
+      type: spec.type === "registry:lib" ? "registry:component" : spec.type,
+    });
+  }
+  for (const [name, spec] of Object.entries(uiComponentSlices)) {
+    sliceLayerMap.set(name, {
+      layer: spec.layer,
+      type: spec.type === "registry:lib" ? "registry:ui" : spec.type,
+    });
+  }
+  const subcomponentSpecs = discoverCatalogSubcomponentSpecs(existingItemNames, sliceLayerMap);
+  const subcomponentSlices = buildToneSubcomponentItems(
+    TONE_MODULES_DIR,
+    CANONICAL_ORIGIN,
+    subcomponentSpecs
+  );
+  const subcomponentItems = Object.entries(subcomponentSlices).map(([name, spec]) => ({
+    $schema: "https://ui.shadcn.com/schema/registry-item.json",
+    name,
+    type: spec.type,
+    title: spec.title,
+    description: spec.description,
+    dependencies: spec.dependencies,
+    registryDependencies: spec.registryDependencies,
+    files: [
+      {
+        path: spec.path,
+        type: spec.fileType ?? (spec.type === "registry:block" ? "registry:component" : spec.type),
+        ...(spec.target ? { target: spec.target } : {}),
+        content: spec.content,
+      },
+    ],
+    sourceItem: spec.sourceItem,
+    repoPath: spec.repoPath,
+    meta: {
+      version: TONE_UI_VERSION,
+      slug: "tone",
+      layer: spec.layer,
+      extractedFrom: spec.sourceItem,
+      atomic: true,
+      contentHash,
+    },
+  }));
+
   const allLookup = new Map<string, { dependencies: string[]; registryDependencies?: string[] }>([
     ["base", baseItem],
     ["primitives", primitivesItem],
@@ -1665,6 +1745,9 @@ function buildToneShadcnRegistry(
       (i) => [i.name, i] as [string, { dependencies: string[]; registryDependencies?: string[] }]
     ),
     ...uiComponentItems.map(
+      (i) => [i.name, i] as [string, { dependencies: string[]; registryDependencies?: string[] }]
+    ),
+    ...subcomponentItems.map(
       (i) => [i.name, i] as [string, { dependencies: string[]; registryDependencies?: string[] }]
     ),
   ]);
@@ -1718,6 +1801,7 @@ function buildToneShadcnRegistry(
       allItem,
       ...modularItems,
       ...uiComponentItems,
+      ...subcomponentItems,
     ].map((item) => ({
       name: item.name,
       type: item.type,
@@ -1736,6 +1820,8 @@ function buildToneShadcnRegistry(
         layer: item.meta.layer,
         ...("modular" in item.meta ? { modular: item.meta.modular } : {}),
         ...("component" in item.meta ? { component: item.meta.component } : {}),
+        ...("extractedFrom" in item.meta ? { extractedFrom: item.meta.extractedFrom } : {}),
+        ...("atomic" in item.meta ? { atomic: item.meta.atomic } : {}),
         ...("atomicRegistryDependencies" in item.meta && item.meta.atomicRegistryDependencies
           ? { atomicRegistryDependencies: item.meta.atomicRegistryDependencies }
           : {}),
@@ -1754,6 +1840,14 @@ function buildToneShadcnRegistry(
   >) {
     for (const sym of extractExportedSymbolNames(sliceSpec.content, sliceSpec.path)) {
       modularExportMap.set(sym, sliceName);
+    }
+  }
+  // Map primary exports of AST-extracted standalone kit subcomponents to their exact single-component item
+  for (const spec of subcomponentSpecs) {
+    modularExportMap.set(spec.exportName, spec.slug);
+    const bare = spec.exportName.startsWith("Tone") ? spec.exportName.slice(4) : "";
+    if (bare && modularExportMap.get(bare) === spec.sourceItem) {
+      modularExportMap.set(bare, spec.slug);
     }
   }
 
@@ -1807,11 +1901,12 @@ function buildToneShadcnRegistry(
     miniprogram: `${baseUrl}/native/tone.wxss`,
   };
 
-  const docItemsList: ToneDocItemInput[] = [
+  const docItemsList: Array<ToneDocItemInput & { repoPath?: string }> = [
     baseItem,
     fontsItem,
     ...modularItems,
     ...uiComponentItems,
+    ...subcomponentItems,
   ];
   const manifestItems: Record<
     string,
@@ -1821,16 +1916,22 @@ function buildToneShadcnRegistry(
       docUrl: string;
       githubUrl: string;
       githubRawUrl: string;
+      extractedFrom?: string;
     }
   > = {};
   for (const docItem of docItemsList) {
-    const repoPath = resolveGitHubRepoRelPath(docItem.name);
+    const repoPath = resolveGitHubRepoRelPath(docItem.name, docItem.repoPath);
+    const extractedFrom =
+      "extractedFrom" in docItem.meta && typeof docItem.meta.extractedFrom === "string"
+        ? docItem.meta.extractedFrom
+        : undefined;
     manifestItems[docItem.name] = {
       layer: docItem.meta.layer,
       repoPath,
       docUrl: `${baseUrl}/docs/${docItem.name}.md`,
       githubUrl: `${GITHUB_REPO_BASE}/${repoPath}`,
       githubRawUrl: `${GITHUB_RAW_BASE}/${repoPath}`,
+      ...(extractedFrom ? { extractedFrom } : {}),
     };
   }
 
@@ -1899,6 +2000,7 @@ function buildToneShadcnRegistry(
       base: baseItem,
       modular: [fontsItem, ...modularItems],
       ui: uiComponentItems,
+      subcomponents: subcomponentItems,
     },
     {
       uiComponentCount,
@@ -1919,7 +2021,7 @@ function buildToneShadcnRegistry(
     specsByRegistryItem.set(spec.registryItem, list);
   }
 
-  for (const docItem of [baseItem, fontsItem, ...modularItems, ...uiComponentItems]) {
+  for (const docItem of docItemsList) {
     const matchedSpecs = specsByRegistryItem.get(docItem.name) ?? [];
     writeTextIfChanged(
       join(docsDir, `${docItem.name}.md`),
@@ -1947,6 +2049,13 @@ function buildToneShadcnRegistry(
   }
   for (const uiItem of uiComponentItems) {
     writeTextIfChanged(join(regDir, `${uiItem.name}.json`), `${JSON.stringify(uiItem, null, 2)}\n`);
+  }
+  for (const subItem of subcomponentItems) {
+    const { sourceItem: _src, repoPath: _rp, ...publicSubItem } = subItem;
+    writeTextIfChanged(
+      join(regDir, `${subItem.name}.json`),
+      `${JSON.stringify(publicSubItem, null, 2)}\n`
+    );
   }
   writeTextIfChanged(join(regDir, "manifest.json"), `${JSON.stringify(manifestDoc, null, 2)}\n`);
   writeTextIfChanged(join(regDir, "llms.txt"), llmsTxt);

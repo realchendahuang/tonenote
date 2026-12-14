@@ -5,7 +5,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { ToneEmptyIllustration, type ToneEmptyIllustrationVariant } from "../empty-state";
 import { TONE_ICON_STROKE, ToneIconCopy } from "../icons";
-import { useToneLocale } from "../portal";
+import { useToneLocale } from "../runtime";
 import { ToneButton } from "./button";
 
 export type ToneStatusKind = "empty" | "404" | "403" | "500" | "offline" | "rate-limited";

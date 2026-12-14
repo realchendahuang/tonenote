@@ -2,6 +2,7 @@ import { TONE_NATIVE_FALLBACKS } from "../generated/native-fallbacks.generated.t
 import { resolveCssVarValue } from "../token-extractor.ts";
 import {
   extractNativeTokenModel,
+  NATIVE_COLOR_SPECS,
   parsePxOrCalc,
   pickNativeVar,
   type NativeTokenExportMeta,
@@ -43,31 +44,13 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
     20
   );
 
-  // Ensure canonical core vars & mobile safe-area vars always exist even on minimal CSS inputs
+  // Spec-driven canonical color fallbacks (all 77+ NATIVE_COLOR_SPECS including 4-tier ink, on-accent, border-control & all semantic statuses)
+  const specLightFallbacks: Array<readonly [string, string]> = NATIVE_COLOR_SPECS.map((spec) => [
+    spec.cssVars[0],
+    model.colors[spec.key].lightRaw,
+  ]);
   const requiredLightFallbacks: ReadonlyArray<readonly [string, string]> = [
-    ["--tone-bg", model.colors.bg.lightRaw],
-    ["--tone-canvas-base", model.colors.canvasBase.lightRaw],
-    ["--tone-bg-stage", model.colors.stage.lightRaw],
-    ["--tone-bg-surface", model.colors.surface.lightRaw],
-    ["--tone-bg-card", model.colors.card.lightRaw],
-    ["--tone-bg-muted", model.colors.muted.lightRaw],
-    ["--tone-bg-popover", model.colors.popover.lightRaw],
-    ["--tone-switch-track", model.colors.switchTrack.lightRaw],
-    ["--tone-control-accent", model.colors.controlAccent.lightRaw],
-    ["--tone-rail", model.colors.rail.lightRaw],
-    ["--tone-rivet", model.colors.rivet.lightRaw],
-    ["--tone-optical-grid-line", model.colors.opticalGridLine.lightRaw],
-    ["--tone-ink", model.colors.ink.lightRaw],
-    ["--tone-ink-muted", model.colors.inkMuted.lightRaw],
-    ["--tone-primary", model.colors.primary.lightRaw],
-    ["--tone-ink-on-primary", model.colors.onPrimary.lightRaw],
-    ["--tone-secondary", model.colors.secondary.lightRaw],
-    ["--tone-ink-on-secondary", model.colors.onSecondary.lightRaw],
-    ["--tone-accent", model.colors.accent.lightRaw],
-    ["--tone-border", model.colors.border.lightRaw],
-    ["--tone-border-strong", model.colors.borderStrong.lightRaw],
-    ["--tone-danger-solid", model.colors.dangerSolid.lightRaw],
-    ["--tone-ink-on-danger", model.colors.onDanger.lightRaw],
+    ...specLightFallbacks,
     ["--tone-shadow-sm", "0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.04)"],
     ["--tone-ease-out", "cubic-bezier(0.23, 1, 0.32, 1)"],
     ["--tone-glass-bg", model.colors.glassBg.lightRaw],
@@ -251,6 +234,7 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
   for (const [k, v] of requiredLightFallbacks) {
     if (!emittedLight.has(k)) {
       lightVarLines.push(`  ${k}: ${v};`);
+      emittedLight.add(k);
     }
   }
 
@@ -266,33 +250,12 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
     emittedDark.add(k);
   }
 
+  const specDarkFallbacks: Array<readonly [string, string]> = NATIVE_COLOR_SPECS.map((spec) => [
+    spec.cssVars[0],
+    model.colors[spec.key].darkRaw,
+  ]);
   const requiredDarkFallbacks: ReadonlyArray<readonly [string, string]> = [
-    ["--tone-bg", model.colors.bg.darkRaw],
-    ["--tone-canvas-base", model.colors.canvasBase.darkRaw],
-    ["--tone-bg-stage", model.colors.stage.darkRaw],
-    ["--tone-bg-surface", model.colors.surface.darkRaw],
-    ["--tone-bg-card", model.colors.card.darkRaw],
-    ["--tone-bg-muted", model.colors.muted.darkRaw],
-    ["--tone-bg-popover", model.colors.popover.darkRaw],
-    ["--tone-switch-track", model.colors.switchTrack.darkRaw],
-    ["--tone-control-accent", model.colors.controlAccent.darkRaw],
-    ["--tone-rail", model.colors.rail.darkRaw],
-    ["--tone-rivet", model.colors.rivet.darkRaw],
-    ["--tone-optical-grid-line", model.colors.opticalGridLine.darkRaw],
-    ["--tone-ink", model.colors.ink.darkRaw],
-    ["--tone-ink-muted", model.colors.inkMuted.darkRaw],
-    ["--tone-primary", model.colors.primary.darkRaw],
-    ["--tone-ink-on-primary", model.colors.onPrimary.darkRaw],
-    ["--tone-secondary", model.colors.secondary.darkRaw],
-    ["--tone-ink-on-secondary", model.colors.onSecondary.darkRaw],
-    ["--tone-accent", model.colors.accent.darkRaw],
-    ["--tone-border", model.colors.border.darkRaw],
-    ["--tone-border-strong", model.colors.borderStrong.darkRaw],
-    ["--tone-danger-solid", model.colors.dangerSolid.darkRaw],
-    ["--tone-ink-on-danger", model.colors.onDanger.darkRaw],
-    ["--tone-glass-bg", model.colors.glassBg.darkRaw],
-    ["--tone-glass-bg-clear", model.colors.glassBgClear.darkRaw],
-    ["--tone-glass-bg-elevated", model.colors.glassBgElevated.darkRaw],
+    ...specDarkFallbacks,
     ["--tone-glass-bar-bg", "rgba(17, 17, 19, 0.72)"],
     ["--tone-glass-bar-border", "rgba(255, 255, 255, 0.09)"],
     ["--tone-glass-bar-shadow", "inset 0 -0.5px 0 rgba(255, 255, 255, 0.06)"],
@@ -350,6 +313,7 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
   for (const [k, v] of requiredDarkFallbacks) {
     if (!emittedDark.has(k)) {
       darkVarLines.push(`    ${k}: ${v};`);
+      emittedDark.add(k);
     }
   }
 
@@ -366,12 +330,13 @@ ${lightVarLines.join("\n")}
   background-color: var(--tone-bg);
   color: var(--tone-ink);
   font-size: var(--tone-text-base);
-  -webkit-font-smoothing: antialiased;
+  -webkit-font-smoothing: auto;
 }
 
 @media (prefers-color-scheme: dark) {
   page {
 ${darkVarLines.join("\n")}
+    -webkit-font-smoothing: antialiased;
   }
 }
 
@@ -380,6 +345,7 @@ ${darkVarLines.join("\n")}
 ${darkClassLines.join("\n")}
   background-color: var(--tone-bg);
   color: var(--tone-ink);
+  -webkit-font-smoothing: antialiased;
 }
 
 /* Monochrome Architectural Studio Canvas, Stage & Core Mini Program Surface Utilities */
@@ -624,7 +590,6 @@ ${darkClassLines.join("\n")}
     background-color 220ms var(--tone-ease-out),
     border-color 220ms var(--tone-ease-out),
     box-shadow 240ms var(--tone-ease-out);
-  -webkit-font-smoothing: antialiased;
 }
 
 .tone-scroll-header[data-scrolled="true"] {

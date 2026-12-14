@@ -20,7 +20,7 @@ import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { resolveToneTransition, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { useToneLocale, useToneMotionMode } from "../portal";
+import { useToneLocale, useToneMotionMode } from "../runtime";
 import { ToneCopyButton } from "./copy-button";
 import { ToneCollapse } from "./presence";
 import { ToneTransitionPanel } from "./transition-panel";
@@ -610,7 +610,7 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
               type="button"
               aria-expanded={expanded}
               onClick={() => setExpanded((v) => !v)}
-              className="tone-focus flex w-full cursor-pointer items-center justify-center gap-1.5 border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus flex w-full cursor-pointer items-center justify-center gap-1.5 border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               <ChevronDown
                 size={13}

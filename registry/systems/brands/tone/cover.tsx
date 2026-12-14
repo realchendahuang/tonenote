@@ -63,7 +63,7 @@ export default function Cover({
         color: ink,
         boxShadow: `inset 0 0 0 1px ${railColor}`,
       }}
-      className={`${shellClass} antialiased`}
+      className={shellClass}
     >
       {/* Top Architectural Rail Header */}
       <div className="relative z-10 flex items-center justify-between font-mono text-[13px]">

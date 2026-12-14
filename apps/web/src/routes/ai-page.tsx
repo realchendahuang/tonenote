@@ -306,7 +306,7 @@ export function AiPage() {
                         className={`tone-focus relative inline-flex h-12 cursor-pointer items-center text-[14px] whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] ${
                           active
                             ? "font-medium text-[var(--tone-ink)]"
-                            : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                            : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
                         }`}
                       >
                         <span>{modeLabels[mode]}</span>
@@ -329,7 +329,7 @@ export function AiPage() {
                 role="switch"
                 aria-checked={cjkEnabled}
                 onClick={() => setCjkEnabled(!cjkEnabled)}
-                className="tone-touch-target tone-focus tone-pressable inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-sm)] px-2 text-[14px] whitespace-nowrap text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] sm:px-2.5"
+                className="tone-touch-target tone-focus tone-pressable inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-sm)] px-2 text-[14px] whitespace-nowrap text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] sm:px-2.5"
               >
                 <span
                   aria-hidden="true"
@@ -372,7 +372,7 @@ export function AiPage() {
                               className={`tone-touch-target tone-focus tone-pressable relative inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-2.5 font-mono text-[13.5px] whitespace-nowrap ${
                                 active
                                   ? "font-medium text-[var(--tone-ink)]"
-                                  : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                                  : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                               }`}
                             >
                               {active ? (
@@ -632,7 +632,7 @@ export function AiPage() {
                         className={`tone-touch-target tone-focus tone-pressable relative inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-2.5 text-[14px] whitespace-nowrap ${
                           active
                             ? "font-medium text-[var(--tone-ink)]"
-                            : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                            : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                         }`}
                       >
                         {active ? (

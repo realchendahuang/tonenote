@@ -3,7 +3,7 @@
 import { AlertCircle, AlertTriangle, CheckCircle2, Info, Sparkles, X } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { useToneLocale } from "../portal";
+import { useToneLocale } from "../runtime";
 import { ToneCollapse } from "./presence";
 
 export type ToneAlertTone =
@@ -162,7 +162,7 @@ export const ToneAlert = React.forwardRef<HTMLDivElement, ToneAlertProps>(functi
               type="button"
               onClick={handleDismiss}
               aria-label={isZh ? "关闭提示" : "Dismiss"}
-              className="tone-focus tone-touch-target cursor-pointer rounded p-0.5 text-[var(--tone-ink-muted)] opacity-75 transition-opacity hover:opacity-100"
+              className="tone-focus tone-touch-target cursor-pointer rounded p-0.5 text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)]"
             >
               <X size={14} strokeWidth={1.5} absoluteStrokeWidth />
             </button>

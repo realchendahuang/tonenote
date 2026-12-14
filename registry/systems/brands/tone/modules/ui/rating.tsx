@@ -13,7 +13,7 @@ import {
   TONE_SPRING_TACTILE,
   type ToneMotionMode,
 } from "../motion-tokens";
-import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
 import { useToneFieldContext, useToneFormError } from "./field";
 import { ToneCollapse } from "./presence";
 

@@ -7,7 +7,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
 import { TONE_DURATIONS, TONE_EASE_OUT, TONE_ERROR_SHAKE } from "../motion-tokens";
-import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
 import { useToneFieldContext, useToneFormError } from "./field";
 import { ToneCollapse } from "./presence";
 
@@ -112,7 +112,9 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
           : "One-time verification code");
     const resolvedName = name ?? fieldCtx?.name;
     const formError = useToneFormError(resolvedName);
-    const effectiveId = idProp ?? fieldCtx?.controlId;
+    const fallbackId = React.useId();
+    const effectiveId = idProp ?? fieldCtx?.controlId ?? fallbackId;
+    const needsSrLabel = !resolvedLabelledBy && !fieldCtx?.hasLabel;
     const effectiveDisabled = Boolean(disabledProp ?? fieldCtx?.disabled);
     const inheritedError = fieldCtx ? null : formError;
     const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
@@ -212,6 +214,11 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
 
     return (
       <div className={toneCn("inline-flex min-w-0 flex-col", className)}>
+        {needsSrLabel && resolvedAriaLabel && (
+          <label htmlFor={effectiveId} className="sr-only">
+            {resolvedAriaLabel}
+          </label>
+        )}
         <div ref={shakeScope} className="inline-flex">
           <BaseOTPField.Root
             id={effectiveId}
@@ -245,12 +252,15 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
                   <BaseOTPField.Input
                     ref={idx === 0 ? forwardedRef : undefined}
                     autoFocus={autoFocus && idx === 0}
+                    aria-labelledby={idx === 0 ? resolvedLabelledBy : undefined}
                     aria-label={
-                      resolvedAriaLabel
-                        ? `${resolvedAriaLabel} ${idx + 1}`
-                        : isZh
-                          ? `第 ${idx + 1} 位验证码`
-                          : `Verification code digit ${idx + 1}`
+                      idx === 0
+                        ? undefined
+                        : resolvedAriaLabel
+                          ? `${resolvedAriaLabel} ${idx + 1}`
+                          : isZh
+                            ? `第 ${idx + 1} 位验证码`
+                            : `Verification code digit ${idx + 1}`
                     }
                     aria-invalid={hasError ? true : undefined}
                     style={{ fontFamily: "var(--tone-font-mono)" }}

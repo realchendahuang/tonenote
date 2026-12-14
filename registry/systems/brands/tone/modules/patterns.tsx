@@ -65,7 +65,7 @@ import {
   useToneIsMobile,
   useToneLocale,
   useToneMotionMode,
-} from "./portal";
+} from "./runtime";
 import { ToneBadge } from "./ui/badge";
 import { ToneButton } from "./ui/button";
 import { ToneCheckbox } from "./ui/checkbox";

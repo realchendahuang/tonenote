@@ -12,7 +12,7 @@ import {
   TONE_EASE_OUT,
   TONE_SPRING_SNAPPY,
 } from "../motion-tokens";
-import { useToneLocale, useToneMotionMode } from "../portal";
+import { useToneLocale, useToneMotionMode } from "../runtime";
 import { ToneInput } from "./input";
 import { TonePopover } from "./popover";
 import { ToneSlider } from "./slider";

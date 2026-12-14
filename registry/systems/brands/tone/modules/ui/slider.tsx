@@ -6,7 +6,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { resolveToneTransition, TONE_EXIT_TRANSITION, TONE_SPRING_TACTILE } from "../motion-tokens";
-import { useToneLocale, useToneMotionMode } from "../portal";
+import { useToneLocale, useToneMotionMode } from "../runtime";
 import { useToneFieldContext, useToneFormError } from "./field";
 
 export type ToneSliderValue = number | [number, number];

@@ -10,7 +10,7 @@ import {
   TONE_STAGGER,
   toneStaggerDelay,
 } from "../motion-tokens";
-import { useToneMotionMode } from "../portal";
+import { useToneMotionMode } from "../runtime";
 import { ToneAnimatedItem, ToneAnimatedList } from "./animated-list";
 
 export interface ToneTimelineItem {

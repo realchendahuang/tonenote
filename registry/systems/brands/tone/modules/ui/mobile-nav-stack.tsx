@@ -10,7 +10,7 @@ import {
   TONE_EASE_DRAWER,
   TONE_SPRING_FLUID,
 } from "../motion-tokens";
-import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
 
 export interface ToneMobileNavEntry {
   key: string;

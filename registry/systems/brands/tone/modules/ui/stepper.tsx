@@ -12,7 +12,7 @@ import {
   TONE_INSTANT_TRANSITION,
   TONE_SPRING_SNAPPY,
 } from "../motion-tokens";
-import { useToneMotionMode } from "../portal";
+import { useToneMotionMode } from "../runtime";
 
 export type ToneStepperStepStatus = "pending" | "active" | "done" | "error";
 

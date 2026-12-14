@@ -181,7 +181,7 @@ export const ToneTableHead = React.forwardRef<HTMLTableCellElement, ToneTableHea
         aria-sort={ariaSort}
         className={toneCn(
           padClass,
-          "text-left align-middle text-[length:var(--tone-text-sm)] font-medium whitespace-nowrap text-[var(--tone-ink-muted)]",
+          "text-left align-middle text-[length:var(--tone-text-sm)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)]",
           className
         )}
         {...rest}
@@ -208,7 +208,7 @@ export const ToneTableHead = React.forwardRef<HTMLTableCellElement, ToneTableHea
                 size={12}
                 strokeWidth={TONE_ICON_STROKE}
                 absoluteStrokeWidth
-                className="opacity-50"
+                className="text-[var(--tone-ink-muted)]"
               />
             )}
           </button>
@@ -253,7 +253,7 @@ export const ToneTableCaption = React.forwardRef<
     <caption
       ref={ref}
       className={toneCn(
-        "py-2.5 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]",
+        "py-2.5 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]",
         className
       )}
       {...rest}

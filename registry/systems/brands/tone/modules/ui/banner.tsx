@@ -4,7 +4,7 @@ import { AlertCircle, AlertTriangle, CheckCircle2, Info, Sparkles, X } from "luc
 import * as React from "react";
 import { toneCn } from "../cn";
 import { TONE_ICON_STROKE } from "../icons";
-import { useToneLocale } from "../portal";
+import { useToneLocale } from "../runtime";
 import { ToneCollapse } from "./presence";
 
 export type ToneBannerTone =

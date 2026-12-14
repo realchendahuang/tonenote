@@ -4,8 +4,14 @@ import { Select as BaseSelect } from "@base-ui/react/select";
 import { AlertCircle, Check, ChevronDown } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { ToneGlassSurfaceContext, useToneGlassContext } from "../glass";
-import { mergeRefs, useToneBasePortal, useToneIsMobile, useToneLocale } from "../portal";
+import { useToneBasePortal } from "../portal";
+import {
+  mergeRefs,
+  useToneIsMobile,
+  useToneLocale,
+  ToneGlassSurfaceContext,
+  useToneGlassContext,
+} from "../runtime";
 import { useToneFieldContext, useToneFormError } from "./field";
 import { ToneCollapse } from "./presence";
 import { ToneSheet } from "./sheet";
@@ -245,7 +251,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
               {groups.map(([groupName, groupOpts]) => (
                 <div key={groupName || "__default"} className="space-y-1">
                   {groupName && (
-                    <div className="px-2 pt-1 pb-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
+                    <div className="px-2 pt-1 pb-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
                       {groupName}
                     </div>
                   )}
@@ -368,7 +374,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
                               className="mb-1 last:mb-0"
                             >
                               {groupName && (
-                                <BaseSelect.GroupLabel className="px-2 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
+                                <BaseSelect.GroupLabel className="px-2 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
                                   {groupName}
                                 </BaseSelect.GroupLabel>
                               )}
@@ -394,7 +400,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
                                         {opt.label}
                                       </BaseSelect.ItemText>
                                       {opt.description && (
-                                        <span className="block truncate text-[length:var(--tone-text-sm)] font-normal text-[var(--tone-ink-faint)]">
+                                        <span className="block truncate text-[length:var(--tone-text-sm)] font-normal text-[var(--tone-ink-muted)]">
                                           {opt.description}
                                         </span>
                                       )}

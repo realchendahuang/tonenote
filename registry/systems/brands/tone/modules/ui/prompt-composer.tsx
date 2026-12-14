@@ -6,7 +6,6 @@ import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
-import { ToneGlassSurfaceContext } from "../glass";
 import { TONE_ICON_STROKE, ToneIconSend } from "../icons";
 import {
   resolveToneTransition,
@@ -19,7 +18,8 @@ import {
   useIsomorphicLayoutEffect,
   useToneLocale,
   useToneMotionMode,
-} from "../portal";
+  ToneGlassSurfaceContext,
+} from "../runtime";
 import { useToneVisualViewport } from "../visual-viewport";
 import { ToneModelSwitcher, type ToneModelOption, type ToneModelParams } from "./model-switcher";
 import { ToneCollapse } from "./presence";

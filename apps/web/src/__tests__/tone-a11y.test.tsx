@@ -4,11 +4,15 @@ import { ToneLocaleProvider } from "@registry/systems/brands/tone/modules/portal
 import { ToneAccordion } from "@registry/systems/brands/tone/modules/ui/accordion";
 import { ToneAlert } from "@registry/systems/brands/tone/modules/ui/alert";
 import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
+import { ToneBanner } from "@registry/systems/brands/tone/modules/ui/banner";
 import { ToneBreadcrumb } from "@registry/systems/brands/tone/modules/ui/breadcrumb";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
+import { ToneCallout } from "@registry/systems/brands/tone/modules/ui/callout";
 import { ToneCard } from "@registry/systems/brands/tone/modules/ui/card";
 import { ToneCheckbox } from "@registry/systems/brands/tone/modules/ui/checkbox";
 import { ToneCodeBlock } from "@registry/systems/brands/tone/modules/ui/code-block";
+import { ToneDataTable } from "@registry/systems/brands/tone/modules/ui/data-table";
+import { ToneDescriptions } from "@registry/systems/brands/tone/modules/ui/descriptions";
 import { ToneFileDropzone } from "@registry/systems/brands/tone/modules/ui/file-dropzone";
 import { ToneIndexBar } from "@registry/systems/brands/tone/modules/ui/index-bar";
 import { ToneInfiniteScroll } from "@registry/systems/brands/tone/modules/ui/infinite-scroll";
@@ -17,16 +21,34 @@ import { ToneListCell, ToneListGroup } from "@registry/systems/brands/tone/modul
 import { ToneMeter } from "@registry/systems/brands/tone/modules/ui/meter";
 import { ToneMobileNavStack } from "@registry/systems/brands/tone/modules/ui/mobile-nav-stack";
 import { ToneMobileSearchBar } from "@registry/systems/brands/tone/modules/ui/mobile-search-bar";
+import { ToneNumberField } from "@registry/systems/brands/tone/modules/ui/number-field";
 import { ToneNumberKeyboard } from "@registry/systems/brands/tone/modules/ui/number-keyboard";
+import { ToneOtpInput } from "@registry/systems/brands/tone/modules/ui/otp-input";
 import { TonePagination } from "@registry/systems/brands/tone/modules/ui/pagination";
 import { ToneProgress } from "@registry/systems/brands/tone/modules/ui/progress";
 import { ToneRadioGroup } from "@registry/systems/brands/tone/modules/ui/radio-group";
+import { ToneRating } from "@registry/systems/brands/tone/modules/ui/rating";
 import { ToneRichTextEditor } from "@registry/systems/brands/tone/modules/ui/rich-text-editor";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { ToneSlider } from "@registry/systems/brands/tone/modules/ui/slider";
+import { ToneStatusView } from "@registry/systems/brands/tone/modules/ui/status-view";
+import { ToneStepper } from "@registry/systems/brands/tone/modules/ui/stepper";
 import { ToneStickyActionBar } from "@registry/systems/brands/tone/modules/ui/sticky-action-bar";
 import { ToneSwitch } from "@registry/systems/brands/tone/modules/ui/switch";
+import {
+  ToneTable,
+  ToneTableBody,
+  ToneTableCell,
+  ToneTableHead,
+  ToneTableHeader,
+  ToneTableRow,
+} from "@registry/systems/brands/tone/modules/ui/table";
 import { ToneTabPanel, ToneTabs } from "@registry/systems/brands/tone/modules/ui/tabs";
+import { ToneTagInput } from "@registry/systems/brands/tone/modules/ui/tag-input";
+import { ToneTextarea } from "@registry/systems/brands/tone/modules/ui/textarea";
+import { ToneTimeline } from "@registry/systems/brands/tone/modules/ui/timeline";
+import { ToneToggle } from "@registry/systems/brands/tone/modules/ui/toggle";
+import { ToneToggleGroup } from "@registry/systems/brands/tone/modules/ui/toggle-group";
 import { ToneWheelPicker } from "@registry/systems/brands/tone/modules/ui/wheel-picker";
 import { cleanup, render } from "@testing-library/react";
 import * as React from "react";
@@ -201,6 +223,94 @@ describe("Tone UI automated WCAG accessibility gate (axe-core)", () => {
           <ToneNumberKeyboard open mode="sidebar" onInput={() => {}} onDelete={() => {}} />
           <ToneStickyActionBar
             position="static"
+            primaryAction={{ label: "Continue", onClick: () => {} }}
+          />
+        </main>
+      </ToneLocaleProvider>
+    );
+
+    const results = await axe(container, AXE_CONFIG);
+    expect(results.violations).toEqual([]);
+  });
+
+  it("reports zero axe violations across feedback, table, stepper, timeline, and specialized inputs", async () => {
+    const { container } = render(
+      <ToneLocaleProvider locale="en">
+        <main>
+          <h1>Extended Primitives Accessibility Gate</h1>
+          <h2>Feedback, Inputs &amp; Status</h2>
+          <ToneBanner tone="info" title="Release ready">
+            Edge workers synced cleanly.
+          </ToneBanner>
+          <ToneCallout variant="tip" title="Contrast note">
+            Control borders meet WCAG 1.4.11 3:1 contrast.
+          </ToneCallout>
+          <label htmlFor="a11y-notes">Release notes</label>
+          <ToneTextarea id="a11y-notes" defaultValue="All checks passed." />
+          <ToneToggle aria-label="Pin sidebar">Pin</ToneToggle>
+          <ToneToggleGroup
+            aria-label="Text alignment"
+            defaultValue={["left"]}
+            items={[
+              { value: "left", label: "Left" },
+              { value: "center", label: "Center" },
+            ]}
+          />
+          <ToneNumberField label="Max retries" defaultValue={3} min={0} max={10} />
+          <ToneTagInput value={["design", "tokens"]} onChange={() => {}} aria-label="Tags" />
+          <ToneOtpInput length={4} defaultValue="1234" />
+          <ToneRating value={4} onChange={() => {}} aria-label="Quality rating" />
+          <ToneStepper
+            currentIndex={1}
+            steps={[
+              { id: "s1", label: "Tokens" },
+              { id: "s2", label: "Verify" },
+              { id: "s3", label: "Deploy" },
+            ]}
+          />
+          <ToneTimeline
+            items={[
+              { id: "t1", title: "Schema validated", time: "19:40" },
+              { id: "t2", title: "Deployed live", time: "19:45" },
+            ]}
+          />
+          <ToneDescriptions
+            items={[
+              { label: "Version", value: "12.0.0" },
+              { label: "Status", value: "Live" },
+            ]}
+          />
+          <ToneTable>
+            <ToneTableHeader>
+              <ToneTableRow>
+                <ToneTableHead>Token</ToneTableHead>
+                <ToneTableHead>Contrast</ToneTableHead>
+              </ToneTableRow>
+            </ToneTableHeader>
+            <ToneTableBody>
+              <ToneTableRow>
+                <ToneTableCell>--tone-ink-secondary</ToneTableCell>
+                <ToneTableCell>11.7:1</ToneTableCell>
+              </ToneTableRow>
+            </ToneTableBody>
+          </ToneTable>
+          <ToneDataTable
+            data={[{ id: "r1", name: "Button", layer: "L1" }]}
+            getRowId={(r) => r.id}
+            columns={[
+              {
+                id: "name",
+                header: "Component",
+                cell: (r) => r.name,
+                sortable: true,
+                sortValue: (r) => r.name,
+              },
+              { id: "layer", header: "Layer", cell: (r) => r.layer },
+            ]}
+          />
+          <ToneStatusView
+            status="empty"
+            title="All checks passed"
             primaryAction={{ label: "Continue", onClick: () => {} }}
           />
         </main>

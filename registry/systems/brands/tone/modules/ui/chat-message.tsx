@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { resolveToneTransition, TONE_DURATIONS, TONE_EASE_OUT } from "../motion-tokens";
-import { useToneMotionMode } from "../portal";
+import { useToneMotionMode } from "../runtime";
 import { ToneCopyButton } from "./copy-button";
 
 export function ToneChatMessage({

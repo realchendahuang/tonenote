@@ -7,18 +7,16 @@ import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
-import { ToneGlassSurfaceContext } from "../glass";
 import { TONE_ICON_STROKE, ToneIconSearch } from "../icons";
 import { resolveToneTransition, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { TonePortal, useModalStack, useToneBasePortal } from "../portal";
 import {
   isImeComposing,
-  TonePortal,
   useIsomorphicLayoutEffect,
-  useModalStack,
-  useToneBasePortal,
   useToneLocale,
   useToneMotionMode,
-} from "../portal";
+  ToneGlassSurfaceContext,
+} from "../runtime";
 import { useToneVisualViewport } from "../visual-viewport";
 import { ToneKbd } from "./kbd";
 
@@ -400,7 +398,7 @@ export function ToneCommandDialog({
               fontFamily: "var(--tone-font-sans)",
               zIndex,
             }}
-            className="tone-modal-scrim fixed inset-0 flex items-start justify-center p-4 pt-[max(1rem,var(--tone-safe-top))] pb-[max(1rem,var(--tone-keyboard-inset))] antialiased sm:pt-24"
+            className="tone-modal-scrim fixed inset-0 flex items-start justify-center p-4 pt-[max(1rem,var(--tone-safe-top))] pb-[max(1rem,var(--tone-keyboard-inset))] sm:pt-24"
           >
             <div
               ref={panelRef}
@@ -469,7 +467,7 @@ export function ToneCommandDialog({
                 fontFamily: "var(--tone-font-sans)",
                 zIndex,
               }}
-              className="pointer-events-none fixed inset-0 flex items-start justify-center p-4 pt-[max(1rem,var(--tone-safe-top))] pb-[max(1rem,var(--tone-keyboard-inset))] antialiased sm:pt-24"
+              className="pointer-events-none fixed inset-0 flex items-start justify-center p-4 pt-[max(1rem,var(--tone-safe-top))] pb-[max(1rem,var(--tone-keyboard-inset))] sm:pt-24"
             >
               <BaseDialog.Popup
                 ref={panelRef}

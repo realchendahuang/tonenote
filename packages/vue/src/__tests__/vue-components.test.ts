@@ -6,22 +6,30 @@ import {
   ToneAlert,
   ToneBadge,
   ToneBanner,
+  ToneBreadcrumb,
   ToneButton,
   ToneCallout,
   ToneCard,
   ToneCheckbox,
   ToneCollapse,
   ToneDialog,
+  ToneDrawer,
+  ToneDropdownMenu,
   ToneField,
   ToneGlass,
   ToneInput,
   ToneMeter,
+  TonePagination,
   TonePopover,
   ToneProgress,
+  ToneSegmentedControl,
   ToneSelect,
+  ToneSheet,
+  ToneSlider,
   ToneSwitch,
   ToneTabs,
   ToneTextarea,
+  ToneToaster,
   ToneTooltip,
 } from "../index.ts";
 
@@ -170,9 +178,75 @@ describe("@tone-ui/vue SFC components (Tone DOM Contract v1)", () => {
 
     const tip = mount(ToneTooltip, {
       props: { content: "Help text" },
-      slots: { default: "<button>Hover</button>" },
+      slots: { default: "<button type='button'>Hover</button>" },
     });
     await tip.trigger("mouseenter");
     expect(tip.find('[role="tooltip"]').text()).toBe("Help text");
+  });
+
+  it("supports high-frequency navigation, form, and overlay Vue 3 adapters (Breadcrumb, Pagination, SegmentedControl, Slider, Sheet, Drawer, DropdownMenu, Toaster)", async () => {
+    const bc = mount(ToneBreadcrumb, {
+      props: { items: [{ label: "Home", href: "/" }, { label: "Components" }] },
+    });
+    expect(bc.find('[aria-current="page"]').text()).toBe("Components");
+
+    const pag = mount(TonePagination, { props: { page: 2, totalPages: 4 } });
+    expect(pag.find('[aria-current="page"]').text()).toBe("2");
+    await pag.findAll(".tone-pagination-item")[3]!.trigger("click");
+    expect(pag.emitted("update:page")?.[0]).toEqual([3]);
+
+    const seg = mount(ToneSegmentedControl, {
+      props: {
+        modelValue: "compact",
+        options: [
+          { value: "compact", label: "Compact" },
+          { value: "default", label: "Default" },
+        ],
+      },
+    });
+    await seg.findAll('[role="radio"]')[0]!.trigger("keydown", { key: "ArrowRight" });
+    expect(seg.emitted("update:modelValue")?.[0]).toEqual(["default"]);
+
+    const slider = mount(ToneSlider, { props: { modelValue: 40, min: 0, max: 100 } });
+    expect(slider.find('input[type="range"]').attributes("aria-valuenow")).toBe("40");
+
+    const menu = mount(ToneDropdownMenu, {
+      props: {
+        triggerLabel: "Actions",
+        items: [
+          { id: "copy", label: "Copy" },
+          { id: "delete", label: "Delete", tone: "danger" },
+        ],
+      },
+    });
+    await menu.find("button").trigger("click");
+    expect(menu.find('[role="menu"]').exists()).toBe(true);
+    await menu.findAll('[role="menuitem"]')[1]!.trigger("click");
+    expect(menu.emitted("select")?.[0]).toEqual(["delete"]);
+
+    const sheet = mount(ToneSheet, {
+      props: { open: true, title: "Inspector", side: "right" },
+      attachTo: document.body,
+    });
+    expect(document.body.querySelector('.tone-sheet-content[data-side="right"]')).not.toBeNull();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(sheet.emitted("update:open")?.[0]).toEqual([false]);
+    sheet.unmount();
+
+    const drawer = mount(ToneDrawer, {
+      props: { open: true, title: "Mobile Drawer" },
+      attachTo: document.body,
+    });
+    expect(document.body.querySelector(".tone-drawer-content")).not.toBeNull();
+    drawer.unmount();
+
+    const toaster = mount(ToneToaster, {
+      props: {
+        toasts: [{ id: "t1", title: "Deployed", description: "Version live", variant: "success" }],
+      },
+    });
+    expect(toaster.find('[role="status"]').attributes("data-variant")).toBe("success");
+    await toaster.find("button").trigger("click");
+    expect(toaster.emitted("dismiss")?.[0]).toEqual(["t1"]);
   });
 });

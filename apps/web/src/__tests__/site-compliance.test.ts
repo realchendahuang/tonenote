@@ -466,14 +466,14 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
     expect(sand.lightVars["--tone-bg-popover"]).toBe("#ffffff");
     expect(sand.lightVars["--tone-bg-input"]).toBe("#ffffff");
     expect(sand.lightVars["--tone-bg-sidebar"]).toBe("#f9f9f8");
-    expect(sand.lightVars["--tone-border-control"]).toBe("#cfcec7");
+    expect(sand.lightVars["--tone-border-control"]).toBe("#929089");
     expect(sand.darkVars["--tone-bg-surface"]).toBe("#191918");
     expect(sand.darkVars["--tone-bg-popover"]).toBe("#1e1e1c");
     expect(sand.darkVars["--tone-bg-input"]).toBe("#141413");
     expect(sand.darkVars["--tone-bg-recessed"]).toBe("#131312");
     expect(sand.darkVars["--tone-bg-sidebar"]).toBe("#141413");
     expect(sand.darkVars["--tone-bg-elevated"]).toBe("#222220");
-    expect(sand.darkVars["--tone-border-control"]).toBe("#43423d");
+    expect(sand.darkVars["--tone-border-control"]).toBe("#696760");
 
     const slate = deriveToneOklchTheme({ accent: "cobalt", canvas: "slate" });
     expect(slate.css).toContain("@media screen {");
@@ -734,5 +734,68 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
         (v) => v.ruleId === "TONE-016"
       )
     ).toHaveLength(0);
+
+    // 8. 4-tier ink zero-drift, polarity-aware font smoothing & 99% CJK cap-height scale
+    const generatedTokensCss = readFileSync(
+      resolve(repoRoot, "registry/systems/brands/tone/styles/01-tokens.generated.css"),
+      "utf-8"
+    );
+    expect(generatedTokensCss).toContain("--tone-ink-secondary: #383733;");
+    expect(generatedTokensCss).toContain("--tone-ink-muted: #52514c;");
+    expect(generatedTokensCss).toContain("--tone-ink-faint: #666560;");
+    expect(generatedTokensCss).toContain("--tone-ink-secondary: #d2d0c9;");
+    expect(generatedTokensCss).toContain("--tone-ink-muted: #b3b1a9;");
+    expect(generatedTokensCss).toContain("--tone-ink-faint: #929088;");
+    expect(generatedTokensCss).toMatch(/:root\s*\{[^}]*-webkit-font-smoothing:\s*auto;/);
+    expect(generatedTokensCss).toMatch(
+      /\.dark,[\s\S]*?\{[^}]*-webkit-font-smoothing:\s*antialiased;/
+    );
+
+    const layersCss = readFileSync(
+      resolve(repoRoot, "registry/systems/brands/tone/styles/00-layers.css"),
+      "utf-8"
+    );
+    expect(layersCss).toContain("size-adjust: 99%;");
+    expect(layersCss).not.toContain("size-adjust: 95.5%;");
+
+    const appShellSrc = readFileSync(
+      resolve(repoRoot, "apps/web/src/components/app-shell.tsx"),
+      "utf-8"
+    );
+    expect(appShellSrc).not.toMatch(/\bantialiased\b/);
+    expect(appShellSrc).toContain("text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]");
+
+    const docsShellSrc = readFileSync(
+      resolve(repoRoot, "apps/web/src/components/site/docs-shell.tsx"),
+      "utf-8"
+    );
+    expect(docsShellSrc).toContain(
+      '"text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"'
+    );
+
+    // 9. WCAG 1.4.11 control border contrast, global focus-visible fallback & zero ink*opacity double-dimming
+    expect(generatedTokensCss).toContain("--tone-border-control: #929089;");
+    expect(generatedTokensCss).toContain("--tone-border-control: #696760;");
+    const baseTypoCss = readFileSync(
+      resolve(repoRoot, "registry/systems/brands/tone/styles/02-base-typography.css"),
+      "utf-8"
+    );
+    expect(baseTypoCss).toContain(":focus-visible");
+    expect(baseTypoCss).toContain(":where(");
+
+    // Forbid stacking non-disabled opacity-40..80 onto muted/faint ink tokens in UI modules
+    const doubleDimRe =
+      /(?:text-\[var\(--tone-ink-(?:muted|faint)\)\][^"\n]*\b(?<!disabled:)opacity-(?:40|45|50|55|60|65|70|75|80)\b|\b(?<!disabled:)opacity-(?:40|45|50|55|60|65|70|75|80)\b[^"\n]*text-\[var\(--tone-ink-(?:muted|faint)\)\])/;
+    for (const file of readdirSync(uiDir)) {
+      if (!file.endsWith(".tsx")) continue;
+      const lines = readFileSync(resolve(uiDir, file), "utf-8").split("\n");
+      const badLines = lines
+        .map((l, idx) => ({ l, line: idx + 1 }))
+        .filter(({ l }) => !/disabled|cursor-not-allowed/.test(l) && doubleDimRe.test(l));
+      expect(
+        badLines.map((x) => `${file}:${x.line}`),
+        `Ink*opacity double-dimming forbidden in modules/ui/${file}`
+      ).toEqual([]);
+    }
   });
 });

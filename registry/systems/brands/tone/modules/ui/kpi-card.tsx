@@ -10,7 +10,7 @@ import {
   TONE_EASE_OUT,
   TONE_INSTANT_TRANSITION,
 } from "../motion-tokens";
-import { useToneLocale, useToneMotionMode } from "../portal";
+import { useToneLocale, useToneMotionMode } from "../runtime";
 import { ToneCard, type ToneCardVariant } from "./card";
 import { ToneRollingNumber } from "./rolling-number";
 import { ToneSkeleton } from "./skeleton";

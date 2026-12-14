@@ -71,7 +71,7 @@ import {
   TONE_SPRING_SNAPPY,
   TONE_SPRING_TACTILE,
 } from "./motion-tokens";
-import { isImeComposing, triggerToneHaptic, useToneLocale, useToneMotionMode } from "./portal";
+import { isImeComposing, triggerToneHaptic, useToneLocale, useToneMotionMode } from "./runtime";
 import { ToneBadge } from "./ui/badge";
 import { ToneButton } from "./ui/button";
 import { ToneCodeBlock, type ToneCodeLanguage } from "./ui/code-block";

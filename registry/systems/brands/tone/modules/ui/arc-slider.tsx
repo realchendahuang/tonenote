@@ -5,7 +5,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
 import { resolveToneTransition, TONE_EXIT_TRANSITION, TONE_SPRING_TACTILE } from "../motion-tokens";
-import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
 import { useToneFieldContext, useToneFormError } from "./field";
 
 export interface ToneArcSliderProps {

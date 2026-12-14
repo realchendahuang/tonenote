@@ -9,7 +9,7 @@ import {
   TONE_PAGE_TRAVEL,
   TONE_REDUCED_TRANSITION,
 } from "../motion-tokens";
-import { useReducedMotion, useToneInstantMotion } from "../portal";
+import { useReducedMotion, useToneInstantMotion } from "../runtime";
 
 export type TonePageTransitionKind = "sibling" | "forward" | "back" | "fade" | "none";
 

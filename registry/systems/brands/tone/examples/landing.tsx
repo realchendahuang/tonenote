@@ -358,7 +358,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
         fontFamily: "var(--tone-font-sans)",
         fontSize: "var(--tone-text-base)",
       }}
-      className="@container flex min-h-full w-full flex-col overflow-x-clip antialiased"
+      className="@container flex min-h-full w-full flex-col overflow-x-clip"
     >
       {/* Minimal Sticky Overlay Glass Top Navbar */}
       <ToneScrollHeader className="z-[var(--tone-z-header)]">

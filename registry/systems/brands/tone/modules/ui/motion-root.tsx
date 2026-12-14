@@ -3,7 +3,7 @@
 import { MotionConfig } from "motion/react";
 import * as React from "react";
 import { TONE_INSTANT_TRANSITION, TONE_REDUCED_TRANSITION } from "../motion-tokens";
-import { useToneMotionMode } from "../portal";
+import { useToneMotionMode } from "../runtime";
 
 /* ==========================================================================
  * 0.1 Brand Marks, Motion Physics Engine & Silky Presence Primitives

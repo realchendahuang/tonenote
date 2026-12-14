@@ -331,13 +331,18 @@ export function SiteInstallCommand({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setFw(item.id)}
-                    className={`tone-focus relative inline-flex h-10 cursor-pointer items-center px-2 font-mono text-[12.5px] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
+                    className={`tone-focus relative inline-flex h-10 cursor-pointer items-center gap-1.5 px-2 font-mono text-[12.5px] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
                       active
                         ? "text-[var(--tone-ink)]"
-                        : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                        : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
                     }`}
                   >
                     <span className="relative z-10">{item.label}</span>
+                    {item.id === "vue" && !hasVueAdapter ? (
+                      <span className="relative z-10 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 font-sans text-[12px] font-normal text-[var(--tone-ink-muted)]">
+                        CSS Recipe
+                      </span>
+                    ) : null}
                     {active ? (
                       <motion.span
                         layoutId="site-install-fw-underline"
@@ -376,7 +381,7 @@ export function SiteInstallCommand({
                     className={`tone-focus relative inline-flex h-10 cursor-pointer items-center px-1.5 font-mono text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
                       active
                         ? "text-[var(--tone-ink)]"
-                        : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                        : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
                     }`}
                   >
                     <span className="relative z-10">{item}</span>

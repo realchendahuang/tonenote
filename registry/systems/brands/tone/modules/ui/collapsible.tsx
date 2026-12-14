@@ -7,7 +7,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { TONE_ICON_STROKE } from "../icons";
 import { TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { useToneMotionTransition } from "../portal";
+import { useToneMotionTransition } from "../runtime";
 
 export interface ToneCollapsibleProps {
   open?: boolean;

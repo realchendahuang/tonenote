@@ -19,8 +19,8 @@
     "en": "Restrained Design System"
   },
   "tagline": {
-    "zh": "简约不简单，克制不放肆。Radix Sand 暖中性基底、Flexoki 强调色、现代中英无衬线排印与 Apple G² 连续圆角设计系统。",
-    "en": "Simple, not simplistic; restrained, not loud. Radix Sand neutrals, Flexoki ink accents, bilingual sans typography, and Apple G² continuous corners."
+    "zh": "简约不简单，克制不放肆。Radix Sand 暖中性基底、Radix Tomato AA 强调色、现代中英无衬线排印与 Apple G² 连续圆角设计系统。",
+    "en": "Simple, not simplistic; restrained, not loud. Radix Sand neutrals, Radix Tomato AA accents, bilingual sans typography, and Apple G² continuous corners."
   },
   "tags": [
     "tone",
@@ -62,12 +62,12 @@
     "zh": [
       "90/9/1 色彩克制（Radix Sand × Radix Tomato AA 校准）：暖中性基底配合 6 套开源人工校准双套色阶与任意自定义 HEX OKLCH 推导，全链路通过亮暗 WCAG 2.1 AA",
       "框架无关纯 Web 底座（@tone-ui/tokens + @tone-ui/css + @tone-ui/core）：纯 CSS @layer 视觉配方、统一 Tone DOM Contract v1（data-variant / data-size / data-state）与零框架核心，原生覆盖 React 19、Vue 3 / Nuxt、Svelte 5 与纯 HTML/JS",
-      "现代双语无衬线与微触感工程：内置 SIL OFL 1.1 四角色字族（Instrument Sans 展示 + Inter v4.1 opsz 正文 + IBM Plex Sans SC 400/500/600 切片中文 + IBM Plex Mono 等宽，95.5% 指标校准与中文标点路由、400/500/600 字重、15px 正文）、按钮 Loading 锁宽防抖、双层键盘焦点环、110 个独立原子 UI 与多端原生桥接"
+      "现代双语无衬线与微触感工程：内置 SIL OFL 1.1 四角色字族（Instrument Sans 展示 + Inter v4.1 opsz 正文 + IBM Plex Sans SC 400/500/600 切片中文 + IBM Plex Mono 等宽，99% 指标校准与中文标点路由、400/500/600 字重、15px 正文）、按钮 Loading 锁宽防抖、双层键盘焦点环、110 个独立原子 UI 与多端原生桥接"
     ],
     "en": [
       "90/9/1 color restraint (Radix Sand × Radix Tomato AA): warm-neutral canvas paired with 6 calibrated open-source ink accents plus WCAG-verified OKLCH custom HEX derivation",
       "Framework-agnostic pure Web core (@tone-ui/tokens + @tone-ui/css + @tone-ui/core): pure CSS @layer component recipes, unified Tone DOM Contract v1 (data-variant / data-size / data-state), and zero-framework logic serving React 19, Vue 3 / Nuxt, Svelte 5, and vanilla HTML/JS",
-      "Modern bilingual sans & micro-interaction craft: built-in SIL OFL 1.1 4-role typeface system (Instrument Sans Display + Inter v4.1 opsz UI + IBM Plex Sans SC 400/500/600 sliced CJK + IBM Plex Mono, 95.5% metric-calibrated CJK & punctuation routing, 400/500/600 weights, 15px body), width-locked loading buttons, double-ring keyboard focus, 110 atomic primitives, and native bridges"
+      "Modern bilingual sans & micro-interaction craft: built-in SIL OFL 1.1 4-role typeface system (Instrument Sans Display + Inter v4.1 opsz UI + IBM Plex Sans SC 400/500/600 sliced CJK + IBM Plex Mono, 99% metric-calibrated CJK & punctuation routing, 400/500/600 weights, 15px body), width-locked loading buttons, double-ring keyboard focus, 110 atomic primitives, and native bridges"
     ]
   },
   "swatches": [
@@ -135,7 +135,7 @@
       {
         "reference": "Tone Display (Instrument Sans Variable) + Tone CJK Sans (IBM Plex Sans SC 400/500/600)",
         "implementation": "\"Tone CJK Sans\", \"Tone Display\", \"Instrument Sans Variable\", \"Instrument Sans\", \"Tone Sans\", \"InterVariable\", \"Inter Variable\", \"Inter\", \"IBM Plex Sans SC\", \"Tone CJK Local\", \"Tone CJK Fallback\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"HarmonyOS Sans SC\", \"MiSans\", \"Hiragino Sans GB\", \"Microsoft YaHei UI\", sans-serif",
-        "rationale": "Architectural neo-grotesque display headings paired with metric-calibrated 95.5% CJK sans (self-hosted locally in each host app via @tone/fonts npm packages — never hotlinked from tonenote.chendahuang.com)."
+        "rationale": "Architectural neo-grotesque display headings paired with metric-calibrated 99% CJK sans (self-hosted locally in each host app via @tone/fonts npm packages — never hotlinked from tonenote.chendahuang.com)."
       },
       {
         "reference": "Tone Sans (Inter Variable v4.1 with opsz 14–32 + True Italic) + Tone CJK Sans (IBM Plex Sans SC) + Tone CJK Punct Web",

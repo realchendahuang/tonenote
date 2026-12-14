@@ -284,31 +284,31 @@
   display: none !important;
 }
 
-/* Reduced Transparency Accessibility Fallback (Clean Opaque Surface) */
-@media (prefers-reduced-transparency: reduce) {
+/* Reduced Transparency & High-Contrast Shared Opaque Glass / Progressive Blur Fallback
+ * Single selector list prevents drift across reduced-transparency and prefers-contrast modes. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .tone-liquid-canvas,
   .tone-liquid-canvas-local {
     background-color: var(--tone-bg) !important;
     background-image: none !important;
   }
 
-  .tone-glass-substrate,
-  .tone-glass-vessel,
-  .tone-glass-lens,
-  .tone-glass-floating,
-  .tone-glass-bar,
-  .tone-card,
-  .tone-code-surface,
-  .tone-dropzone,
-  .tone-glass,
-  .tone-glass-clear,
-  .tone-glass-elevated,
-  .tone-glass-btn,
-  .tone-chrome-glass,
-  .tone-chrome-glass-bar,
-  .tone-scroll-header[data-scrolled="true"],
-  .tone-floating-bar,
-  [data-tone-glass-optics="true"] {
+  :is(
+    .tone-glass-substrate,
+    .tone-glass-vessel,
+    .tone-glass-lens,
+    .tone-glass-floating,
+    .tone-card,
+    .tone-code-surface,
+    .tone-dropzone,
+    .tone-glass,
+    .tone-glass-clear,
+    .tone-glass-elevated,
+    .tone-glass-btn,
+    .tone-chrome-glass,
+    .tone-floating-bar,
+    [data-tone-glass-optics="true"]
+  ) {
     background-color: var(--tone-bg-popover) !important;
     background-image: none !important;
     border-color: var(--tone-border-strong) !important;
@@ -317,26 +317,30 @@
     backdrop-filter: none !important;
   }
 
-  .tone-switch:active:not(:disabled) .tone-switch-thumb,
-  .tone-slider-thumb[data-dragging="true"],
-  .tone-slider-thumb[data-dragging=""] {
-    background-color: var(--tone-bg-surface) !important;
+  /* Full-width architectural glass bars stay flat without synthetic drop-shadows */
+  :is(.tone-glass-bar, .tone-chrome-glass-bar, .tone-scroll-header[data-scrolled="true"]) {
+    background-color: var(--tone-bg-popover) !important;
+    background-image: none !important;
+    border-color: var(--tone-border-strong) !important;
+    box-shadow: none !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
 
-  .tone-glass-substrate::before,
-  .tone-glass-vessel::before,
-  .tone-glass-lens::before,
-  .tone-glass-floating::before,
-  .tone-card::before,
-  .tone-glass::before,
-  .tone-glass-clear::before,
-  .tone-glass-elevated::before,
-  .tone-glass-btn::before,
-  .tone-chrome-glass::before,
-  .tone-floating-bar::before,
-  [data-tone-glass-optics="true"]::before,
+  :is(
+    .tone-glass-substrate,
+    .tone-glass-vessel,
+    .tone-glass-lens,
+    .tone-glass-floating,
+    .tone-card,
+    .tone-glass,
+    .tone-glass-clear,
+    .tone-glass-elevated,
+    .tone-glass-btn,
+    .tone-chrome-glass,
+    .tone-floating-bar,
+    [data-tone-glass-optics="true"]
+  )::before,
   .tone-glass-interactive:not(.tone-touch-target)::after,
   [data-tone-progressive-blur-layer="true"],
   .tone-edge-blur-slice,
@@ -398,6 +402,16 @@
   }
 }
 
+@media (prefers-reduced-transparency: reduce) {
+  .tone-switch:active:not(:disabled) .tone-switch-thumb,
+  .tone-slider-thumb[data-dragging="true"],
+  .tone-slider-thumb[data-dragging=""] {
+    background-color: var(--tone-bg-surface) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
 /* Apple Continuous Superellipse Corners (G² Curvature — Scoped to Tone & Rounded Components; True Circular Micro-Elements Stay Round) */
 @supports (corner-shape: squircle) {
   :where([class*="tone-"], [class*="rounded-"], button, input, select, textarea, dialog),
@@ -438,22 +452,23 @@
   }
 }
 
-/* High-Contrast Accessibility Mode (Stronger Hairlines, Higher Ink & Semantic Contrast, Opaque Chrome) */
+/* High-Contrast Accessibility Mode (Single-Source Sand Neutral Ladder + Stronger Hairlines) */
 @media (prefers-contrast: more) {
   :root {
-    --tone-ink-secondary: #1a1a17;
-    --tone-ink-muted: #2e2d2a;
-    --tone-ink-faint: #494844;
+    --tone-ink-secondary: var(--tone-neutral-900);
+    --tone-ink-muted: var(--tone-neutral-800);
+    --tone-ink-faint: var(--tone-neutral-700);
     --tone-accent-ink: #99220a;
     --tone-success-ink: #105543;
     --tone-warning-ink: #733f00;
     --tone-danger-ink: #991b1f;
     --tone-info-ink: #054d91;
     --tone-ai-ink: #3c38a8;
-    --tone-border: #706f6c;
-    --tone-border-subtle: #a1a09a;
-    --tone-border-strong: #494844;
-    --tone-border-hover: #111110;
+    --tone-border: var(--tone-neutral-500);
+    --tone-border-subtle: var(--tone-neutral-400);
+    --tone-border-control: var(--tone-neutral-800);
+    --tone-border-strong: var(--tone-neutral-700);
+    --tone-border-hover: var(--tone-neutral-950);
     --tone-ring: rgba(204, 58, 29, 0.55);
     --tone-shadow-focus: 0 0 0 3px var(--tone-accent);
   }
@@ -462,10 +477,10 @@
   [data-theme="dark"],
   [data-tn-mode="dark"],
   [data-tone-mode="dark"] {
-    --tone-ink: #ffffff;
-    --tone-ink-secondary: #f3f3f2;
-    --tone-ink-muted: #e3e3e0;
-    --tone-ink-faint: #d8d8d3;
+    --tone-ink: var(--tone-neutral-0);
+    --tone-ink-secondary: var(--tone-neutral-150);
+    --tone-ink-muted: var(--tone-neutral-200);
+    --tone-ink-faint: var(--tone-neutral-300);
     --tone-accent-ink: #ffb39e;
     --tone-success-ink: #6ee7c4;
     --tone-warning-ink: #fde68a;
@@ -474,116 +489,17 @@
     --tone-ai-ink: #ddd6fe;
     --tone-border: rgba(255, 255, 255, 0.36);
     --tone-border-subtle: rgba(255, 255, 255, 0.24);
+    --tone-border-control: var(--tone-neutral-0);
     --tone-border-strong: rgba(255, 255, 255, 0.56);
-    --tone-border-hover: #ffffff;
+    --tone-border-hover: var(--tone-neutral-0);
     --tone-ring: rgba(255, 151, 125, 0.72);
     --tone-shadow-focus: 0 0 0 3px var(--tone-accent-ink);
-  }
-
-  .tone-liquid-canvas,
-  .tone-liquid-canvas-local {
-    background-color: var(--tone-bg) !important;
-    background-image: none !important;
-  }
-
-  .tone-glass-substrate,
-  .tone-glass-vessel,
-  .tone-glass-lens,
-  .tone-glass-floating,
-  .tone-glass-bar,
-  .tone-card,
-  .tone-code-surface,
-  .tone-dropzone,
-  .tone-glass,
-  .tone-glass-clear,
-  .tone-glass-elevated,
-  .tone-glass-btn,
-  .tone-chrome-glass,
-  .tone-chrome-glass-bar,
-  .tone-scroll-header[data-scrolled="true"],
-  .tone-floating-bar,
-  [data-tone-glass-optics="true"] {
-    background-color: var(--tone-bg-popover) !important;
-    background-image: none !important;
-    border-color: var(--tone-border-strong) !important;
-    box-shadow: var(--tone-shadow-sm) !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-  }
-
-  .tone-glass-substrate::before,
-  .tone-glass-vessel::before,
-  .tone-glass-lens::before,
-  .tone-glass-floating::before,
-  .tone-card::before,
-  .tone-glass::before,
-  .tone-glass-clear::before,
-  .tone-glass-elevated::before,
-  .tone-glass-btn::before,
-  .tone-chrome-glass::before,
-  .tone-floating-bar::before,
-  [data-tone-glass-optics="true"]::before {
-    display: none !important;
   }
 
   .tone-focus:focus-visible,
   .tone-prose a:focus-visible {
     outline: 2px solid var(--tone-accent);
     outline-offset: 2px;
-  }
-
-  [data-tone-progressive-blur-layer="true"] {
-    display: none !important;
-  }
-
-  .tone-progressive-blur-top,
-  [data-tone-progressive-blur="top"] {
-    background-image: linear-gradient(
-      to bottom,
-      var(--tone-bg) 0%,
-      color-mix(in srgb, var(--tone-bg) 0%, transparent) 100%
-    ) !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    -webkit-mask-image: none !important;
-    mask-image: none !important;
-  }
-
-  .tone-progressive-blur-bottom,
-  [data-tone-progressive-blur="bottom"] {
-    background-image: linear-gradient(
-      to top,
-      var(--tone-bg) 0%,
-      color-mix(in srgb, var(--tone-bg) 0%, transparent) 100%
-    ) !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    -webkit-mask-image: none !important;
-    mask-image: none !important;
-  }
-
-  [data-tone-progressive-blur="left"] {
-    background-image: linear-gradient(
-      to right,
-      var(--tone-bg) 0%,
-      color-mix(in srgb, var(--tone-bg) 0%, transparent) 100%
-    ) !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    -webkit-mask-image: none !important;
-    mask-image: none !important;
-  }
-
-  [data-tone-progressive-blur="right"] {
-    background-image: linear-gradient(
-      to left,
-      var(--tone-bg) 0%,
-      color-mix(in srgb, var(--tone-bg) 0%, transparent) 100%
-    ) !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    -webkit-mask-image: none !important;
-    mask-image: none !important;
   }
 }
 
@@ -596,28 +512,38 @@
     color: CanvasText !important;
   }
 
-  .tone-surface,
-  .tone-card,
-  .tone-code-surface,
-  .tone-dropzone,
-  .tone-glass-substrate,
-  .tone-glass-vessel,
-  .tone-glass-lens,
-  .tone-glass-floating,
-  .tone-glass-bar,
-  .tone-glass,
-  .tone-glass-clear,
-  .tone-glass-elevated,
-  .tone-glass-btn,
-  .tone-chrome-glass,
-  .tone-chrome-glass-bar,
-  .tone-scroll-header[data-scrolled="true"],
-  .tone-floating-bar,
-  [data-tone-glass-optics="true"] {
+  :is(
+    .tone-surface,
+    .tone-card,
+    .tone-code-surface,
+    .tone-dropzone,
+    .tone-glass-substrate,
+    .tone-glass-vessel,
+    .tone-glass-lens,
+    .tone-glass-floating,
+    .tone-glass,
+    .tone-glass-clear,
+    .tone-glass-elevated,
+    .tone-glass-btn,
+    .tone-chrome-glass,
+    .tone-floating-bar,
+    [data-tone-glass-optics="true"]
+  ) {
     background-color: Canvas !important;
     background-image: none !important;
     color: CanvasText !important;
     border: 1px solid CanvasText !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  /* Glass bars keep their host border edges (e.g., border-b / border-0) instead of forcing 4-sided borders */
+  :is(.tone-glass-bar, .tone-chrome-glass-bar, .tone-scroll-header[data-scrolled="true"]) {
+    background-color: Canvas !important;
+    background-image: none !important;
+    color: CanvasText !important;
+    border-color: CanvasText !important;
     box-shadow: none !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
@@ -673,7 +599,7 @@
   }
 }
 
-/* Clean White-Paper Print Stylesheet (Hides Floating Chrome/Glass & Strips Shadows) */
+/* Clean White-Paper Print Stylesheet (Single-Source Sand Neutral Ladder · Zero Zinc Drift) */
 @media print {
   :root,
   .dark,
@@ -681,25 +607,26 @@
   [data-tn-mode="dark"],
   [data-tone-mode="dark"] {
     color-scheme: light;
-    --tone-bg: #ffffff;
-    --tone-bg-surface: #ffffff;
-    --tone-bg-card: #ffffff;
-    --tone-bg-recessed: #ffffff;
-    --tone-bg-subtle: #ffffff;
-    --tone-bg-muted: #f4f4f5;
+    --tone-bg: var(--tone-neutral-0);
+    --tone-bg-surface: var(--tone-neutral-0);
+    --tone-bg-card: var(--tone-neutral-0);
+    --tone-bg-recessed: var(--tone-neutral-0);
+    --tone-bg-subtle: var(--tone-neutral-0);
+    --tone-bg-muted: var(--tone-neutral-150);
     --tone-ink: #000000;
-    --tone-ink-secondary: #27272a;
-    --tone-ink-muted: #3f3f46;
-    --tone-ink-faint: #52525b;
-    --tone-border: #d4d4d8;
-    --tone-border-strong: #a1a1aa;
+    --tone-ink-secondary: var(--tone-neutral-800);
+    --tone-ink-muted: var(--tone-neutral-700);
+    --tone-ink-faint: var(--tone-neutral-600);
+    --tone-border: var(--tone-neutral-300);
+    --tone-border-control: var(--tone-neutral-500);
+    --tone-border-strong: var(--tone-neutral-400);
   }
 
   .tone-liquid-canvas,
   .tone-liquid-canvas-local {
-    background-color: #ffffff !important;
+    background-color: var(--tone-bg) !important;
     background-image: none !important;
-    color: #000000 !important;
+    color: var(--tone-ink) !important;
   }
 
   .tone-floating-bar,
@@ -719,45 +646,49 @@
     display: none !important;
   }
 
-  .tone-surface,
-  .tone-card,
-  .tone-code-surface,
-  .tone-dropzone,
-  .tone-glass-substrate,
-  .tone-glass-vessel,
-  .tone-glass-lens,
-  .tone-glass-floating,
-  .tone-glass,
-  .tone-glass-clear,
-  .tone-glass-elevated,
-  .tone-chrome-glass,
-  [data-tone-glass-optics="true"] {
-    background-color: #ffffff !important;
+  :is(
+    .tone-surface,
+    .tone-card,
+    .tone-code-surface,
+    .tone-dropzone,
+    .tone-glass-substrate,
+    .tone-glass-vessel,
+    .tone-glass-lens,
+    .tone-glass-floating,
+    .tone-glass,
+    .tone-glass-clear,
+    .tone-glass-elevated,
+    .tone-chrome-glass,
+    [data-tone-glass-optics="true"]
+  ) {
+    background-color: var(--tone-bg) !important;
     background-image: none !important;
-    color: #000000 !important;
-    border: 1px solid #d4d4d8 !important;
+    color: var(--tone-ink) !important;
+    border: 1px solid var(--tone-border) !important;
     box-shadow: none !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
     break-inside: avoid;
   }
 
-  .tone-glass-substrate::before,
-  .tone-glass-vessel::before,
-  .tone-glass-lens::before,
-  .tone-glass-floating::before,
-  .tone-card::before,
-  .tone-glass::before,
-  .tone-glass-clear::before,
-  .tone-glass-elevated::before,
-  .tone-chrome-glass::before,
-  [data-tone-glass-optics="true"]::before {
+  :is(
+    .tone-glass-substrate,
+    .tone-glass-vessel,
+    .tone-glass-lens,
+    .tone-glass-floating,
+    .tone-card,
+    .tone-glass,
+    .tone-glass-clear,
+    .tone-glass-elevated,
+    .tone-chrome-glass,
+    [data-tone-glass-optics="true"]
+  )::before {
     display: none !important;
   }
 
   .tone-prose {
     max-width: none !important;
-    color: #000000 !important;
+    color: var(--tone-ink) !important;
   }
 
   .tone-prose :is(h1, h2, h3, h4, h5, h6) {
@@ -774,7 +705,7 @@
   }
 
   .tone-prose a {
-    color: #000000;
+    color: var(--tone-ink);
     text-decoration: underline;
   }
 

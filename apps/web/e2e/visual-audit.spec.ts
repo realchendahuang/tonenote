@@ -271,6 +271,44 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
               }
             }
 
+            // CHECK 4F: Polarity-aware font smoothing (auto in Light, antialiased in Dark) & primary nav legibility (>= 8:1 WCAG)
+            const htmlSmoothing = getComputedStyle(document.documentElement).getPropertyValue(
+              "-webkit-font-smoothing"
+            );
+            const appWrapper = document.querySelector("#content")?.parentElement;
+            const wrapperSmoothing = appWrapper
+              ? getComputedStyle(appWrapper).getPropertyValue("-webkit-font-smoothing")
+              : htmlSmoothing;
+            if (
+              !isDark &&
+              (htmlSmoothing === "antialiased" || wrapperSmoothing === "antialiased")
+            ) {
+              failures.push(
+                `${currentRoute} [light]: -webkit-font-smoothing must not be forced to antialiased in light mode (html=${htmlSmoothing}, wrapper=${wrapperSmoothing})`
+              );
+            }
+            if (isDark && htmlSmoothing && htmlSmoothing !== "antialiased") {
+              failures.push(
+                `${currentRoute} [dark]: -webkit-font-smoothing should be antialiased in dark mode (got ${htmlSmoothing})`
+              );
+            }
+            const primaryNavItems = document.querySelectorAll(
+              "header [data-nav-section], aside nav a"
+            );
+            for (const link of primaryNavItems) {
+              const r = link.getBoundingClientRect();
+              if (r.width === 0 || r.height === 0) continue;
+              const fg = parseColor(getComputedStyle(link).color);
+              if (!fg) continue;
+              const bg = resolveEffectiveBg(link);
+              const ratio = contrastRatio(fg, bg);
+              if (ratio < 8.0) {
+                failures.push(
+                  `${currentRoute} [${currentMode}]: primary nav link "${(link.textContent || "").trim().slice(0, 24)}" contrast ${ratio.toFixed(2)}:1 < 8.0:1`
+                );
+              }
+            }
+
             // CHECK 1: Single-line vertical alignment on interactive controls & callouts/alerts
             const alignCandidates = document.querySelectorAll(
               '[role="switch"], [role="checkbox"], [role="radio"], [data-tone-callout-variant], [role="alert"], [role="status"]'

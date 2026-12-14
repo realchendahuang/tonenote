@@ -7,19 +7,18 @@ import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
-import { ToneGlassSurfaceContext } from "../glass";
 import { TONE_ICON_STROKE } from "../icons";
 import { resolveToneTransition, TONE_EXIT_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { useModalStack, useToneBasePortal } from "../portal";
 import {
   isImeComposing,
   mergeRefs,
   useIsomorphicLayoutEffect,
-  useModalStack,
-  useToneBasePortal,
   useToneIsMobile,
   useToneLocale,
   useToneMotionMode,
-} from "../portal";
+  ToneGlassSurfaceContext,
+} from "../runtime";
 import { ToneBadge } from "./badge";
 import { useToneFieldContext, useToneFormError } from "./field";
 import { ToneKbd } from "./kbd";
@@ -791,7 +790,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                   <button
                     type="button"
                     onClick={() => commitValue([])}
-                    className="tone-focus min-h-[44px] w-full cursor-pointer rounded-[var(--tone-radius-md)] py-2 text-center text-[length:var(--tone-text-base)] font-medium text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)] active:bg-[var(--tone-bg-hover)]"
+                    className="tone-focus min-h-[44px] w-full cursor-pointer rounded-[var(--tone-radius-md)] py-2 text-center text-[length:var(--tone-text-base)] font-medium text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)] active:bg-[var(--tone-bg-hover)]"
                   >
                     {isZh ? "清除" : "Clear"}
                   </button>
@@ -1059,7 +1058,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                           <button
                             type="button"
                             onClick={() => commitValue([])}
-                            className="tone-focus w-full cursor-pointer rounded-[var(--tone-radius-sm)] py-1 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                            className="tone-focus w-full cursor-pointer rounded-[var(--tone-radius-sm)] py-1 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                           >
                             {isZh ? "清除" : "Clear"}
                           </button>

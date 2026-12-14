@@ -3,8 +3,13 @@
 import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { ToneGlassSurfaceContext } from "../glass";
-import { triggerToneHaptic, useToneBasePortal, useToneIsMobile, useToneLocale } from "../portal";
+import { useToneBasePortal } from "../portal";
+import {
+  triggerToneHaptic,
+  useToneIsMobile,
+  useToneLocale,
+  ToneGlassSurfaceContext,
+} from "../runtime";
 import {
   renderToneBaseMenuItems,
   renderToneMobileMenuSheetItems,

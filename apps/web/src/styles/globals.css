@@ -155,9 +155,14 @@
     font-synthesis-weight: none;
     text-autospace: normal;
     text-spacing-trim: trim-start;
+    -webkit-font-smoothing: auto;
+    -moz-osx-font-smoothing: auto;
+    text-rendering: optimizeLegibility;
+  }
+
+  html:where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"]) {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
   }
 
   body {

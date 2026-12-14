@@ -7,7 +7,7 @@ import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { resolveToneTransition, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { triggerToneHaptic, useToneIsMobile, useToneLocale, useToneMotionMode } from "../portal";
+import { triggerToneHaptic, useToneIsMobile, useToneLocale, useToneMotionMode } from "../runtime";
 import { ToneSheet } from "./sheet";
 
 export type ToneTocVariant = "rail" | "floating";
@@ -308,12 +308,12 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
                     : "py-1.5 text-[length:var(--tone-text-sm)]",
                   isActive
                     ? "font-semibold text-[var(--tone-ink)]"
-                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                    : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
                 )}
               >
                 <span className="truncate">{item.title}</span>
                 {item.badge && (
-                  <span className="inline-flex shrink-0 items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]">
+                  <span className="inline-flex shrink-0 items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
                     {item.badge}
                   </span>
                 )}
@@ -353,7 +353,7 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
               absoluteStrokeWidth
               className="shrink-0 text-[var(--tone-ink-muted)]"
             />
-            <span className="shrink-0 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
+            <span className="shrink-0 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
               {resolvedTitle ?? (isZh ? "目录" : "Contents")}
             </span>
             {activeItem && (
@@ -406,7 +406,7 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
       {...rest}
     >
       {resolvedTitle !== null && (
-        <div className="mb-2 flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
+        <div className="mb-2 flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
           <List size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
           <span>{resolvedTitle}</span>
         </div>

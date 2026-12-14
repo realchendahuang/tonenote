@@ -1,7 +1,7 @@
 "use client";
 
 import type { ToneLocale } from "../format";
-import { useToneLocale } from "../portal";
+import { useToneLocale } from "../runtime";
 import { ToneSegmentedControl } from "./segmented-control";
 
 export type ToneFontSizeStep = 13 | 14 | 15 | 16;

@@ -13,7 +13,7 @@ import {
   TONE_PRESS,
   TONE_SPRING_TACTILE,
 } from "../motion-tokens";
-import { triggerToneHaptic, useToneMotionMode } from "../portal";
+import { triggerToneHaptic, useToneMotionMode } from "../runtime";
 
 export type ToneToggleVariant = "default" | "outline" | "ghost";
 export type ToneToggleSize = "sm" | "md" | "lg" | "icon" | "icon-sm";

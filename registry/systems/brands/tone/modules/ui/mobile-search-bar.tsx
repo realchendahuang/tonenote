@@ -12,7 +12,7 @@ import {
   TONE_EXIT_TRANSITION,
   TONE_SPRING_SNAPPY,
 } from "../motion-tokens";
-import { isImeComposing, triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
+import { isImeComposing, triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
 
 export interface ToneMobileSearchBarProps {
   value?: string;

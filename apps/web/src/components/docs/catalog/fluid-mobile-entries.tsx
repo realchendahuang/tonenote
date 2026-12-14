@@ -3302,11 +3302,11 @@ export function Example() {
     renderDemo: (locale) => <WheelPickerDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-1 text-center font-mono text-[13px]">
-        <div className="text-[var(--tone-ink-faint)] opacity-45">12:00</div>
+        <div className="text-[var(--tone-ink-faint)]">12:00</div>
         <div className="tone-tabular rounded bg-[var(--tone-bg-subtle)] py-0.5 font-medium text-[var(--tone-ink)]">
           14:00
         </div>
-        <div className="text-[var(--tone-ink-faint)] opacity-45">16:30</div>
+        <div className="text-[var(--tone-ink-faint)]">16:30</div>
       </div>
     ),
   },

@@ -13,7 +13,7 @@ import {
   TONE_EXIT_TRANSITION,
   TONE_SPRING_SNAPPY,
 } from "../motion-tokens";
-import { useToneLocale, useToneMotionMode } from "../portal";
+import { useToneLocale, useToneMotionMode } from "../runtime";
 import { TonePopover } from "./popover";
 import { ToneTooltip, ToneTooltipProvider } from "./tooltip";
 
@@ -71,7 +71,7 @@ export function ToneSidebarNav({
         {groups.map((grp, gIdx) => (
           <div key={grp.label ?? gIdx} className="space-y-1">
             {grp.label && !collapsed && (
-              <div className="px-2.5 pb-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
+              <div className="px-2.5 pb-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
                 {grp.label}
               </div>
             )}
@@ -169,7 +169,7 @@ export function ToneSidebarNav({
                           trigger={buttonEl}
                         >
                           <div className="space-y-0.5">
-                            <div className="px-2 py-1 text-[length:var(--tone-text-sm)] font-semibold text-[var(--tone-ink-faint)]">
+                            <div className="px-2 py-1 text-[length:var(--tone-text-sm)] font-semibold text-[var(--tone-ink-muted)]">
                               {item.label}
                             </div>
                             {item.children!.map((sub) => {
@@ -191,7 +191,7 @@ export function ToneSidebarNav({
                                 >
                                   <span className="truncate">{sub.label}</span>
                                   {sub.badge !== undefined && (
-                                    <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                                    <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                                       {sub.badge}
                                     </span>
                                   )}
@@ -239,12 +239,12 @@ export function ToneSidebarNav({
                                     "tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-[calc(var(--tone-row-py)*0.45)] text-left text-[length:var(--tone-text-sm)] transition-colors",
                                     subActive
                                       ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
-                                      : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                                      : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                                   )}
                                 >
                                   <span className="truncate">{sub.label}</span>
                                   {sub.badge !== undefined && (
-                                    <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                                    <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                                       {sub.badge}
                                     </span>
                                   )}

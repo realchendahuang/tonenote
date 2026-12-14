@@ -938,7 +938,8 @@ async function executeMcpTool(
     const exact =
       manifest.components.find((comp) => comp.name === compName) ??
       manifest.components.find((comp) => comp.name.toLowerCase() === lowerTarget) ??
-      manifest.components.find((comp) => comp.name.toLowerCase() === tonePrefixedTarget);
+      manifest.components.find((comp) => comp.name.toLowerCase() === tonePrefixedTarget) ??
+      manifest.components.find((comp) => comp.registryItem.toLowerCase() === lowerTarget);
 
     if (!exact) {
       const suggestions = manifest.components

@@ -1459,7 +1459,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
         fontFamily: "var(--tone-font-sans)",
         fontSize: "var(--tone-text-base)",
       }}
-      className="@container flex min-h-dvh w-full overflow-x-clip antialiased"
+      className="@container flex min-h-dvh w-full overflow-x-clip"
     >
       {/* Architectural Neutral Collapsible Sidebar */}
       <aside

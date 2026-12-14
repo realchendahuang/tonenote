@@ -6,7 +6,6 @@ import { AnimatePresence, motion, useDragControls } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
-import { ToneGlassSurfaceContext } from "../glass";
 import { TONE_ICON_STROKE } from "../icons";
 import {
   resolveToneTransition,
@@ -18,13 +17,16 @@ import {
 import {
   TonePortal,
   TonePortalContext,
-  triggerToneHaptic,
   useDialogA11y,
   useModalStack,
   useToneBasePortal,
+} from "../portal";
+import {
+  triggerToneHaptic,
   useToneLocale,
   useToneMotionMode,
-} from "../portal";
+  ToneGlassSurfaceContext,
+} from "../runtime";
 import { useToneVisualViewport } from "../visual-viewport";
 import { ToneButton } from "./button";
 
@@ -508,7 +510,7 @@ export function ToneSheet({
                   fontFamily: "var(--tone-font-sans)",
                   zIndex,
                 }}
-                className={`pointer-events-none fixed inset-0 flex antialiased ${layoutClass}`}
+                className={`pointer-events-none fixed inset-0 flex ${layoutClass}`}
               >
                 <BaseDrawer.Popup
                   ref={panelRef}
@@ -621,7 +623,7 @@ export function ToneSheet({
             fontFamily: "var(--tone-font-sans)",
             zIndex: contained ? 40 : zIndex,
           }}
-          className={`tone-modal-scrim ${contained ? "absolute" : "fixed"} inset-0 flex antialiased ${layoutClass}`}
+          className={`tone-modal-scrim ${contained ? "absolute" : "fixed"} inset-0 flex ${layoutClass}`}
         >
           <motion.div
             ref={panelRef}

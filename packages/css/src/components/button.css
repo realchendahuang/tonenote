@@ -86,7 +86,7 @@
 .tone-btn[data-variant="secondary"] {
   background-color: var(--tone-secondary);
   color: var(--tone-ink-on-secondary);
-  border-color: transparent;
+  border-color: var(--tone-border-strong);
   box-shadow: none;
 }
 

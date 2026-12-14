@@ -30,7 +30,6 @@
   color: var(--tone-ink);
   border-color: var(--tone-border);
   box-shadow: var(--tone-shadow-xs);
-  -webkit-font-smoothing: antialiased;
 }
 
 .tone-glass-vessel {
@@ -39,7 +38,6 @@
   color: var(--tone-ink);
   border-color: var(--tone-border);
   box-shadow: var(--tone-shadow-card);
-  -webkit-font-smoothing: antialiased;
 }
 
 .tone-glass-lens,
@@ -49,12 +47,17 @@
   color: var(--tone-ink);
   border-color: var(--tone-border-strong);
   box-shadow: var(--tone-shadow-sm);
-  -webkit-font-smoothing: antialiased;
 }
 
 .tone-glass-btn {
   border-width: 1px;
   border-style: solid;
+}
+
+.tone-floating-bar {
+  border-width: 1px;
+  border-style: solid;
+  border-radius: var(--tone-radius-lg);
 }
 
 .tone-glass-floating,
@@ -68,7 +71,6 @@
   color: var(--tone-ink);
   border-color: var(--tone-border-strong);
   box-shadow: var(--tone-shadow-popover);
-  -webkit-font-smoothing: antialiased;
 }
 
 .tone-glass-bar,
@@ -78,7 +80,6 @@
   color: var(--tone-ink);
   border-color: var(--tone-border-strong);
   box-shadow: var(--tone-shadow-sm);
-  -webkit-font-smoothing: antialiased;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -99,7 +100,6 @@
     background-color 220ms var(--tone-ease-out),
     border-color 220ms var(--tone-ease-out),
     box-shadow 240ms var(--tone-ease-out);
-  -webkit-font-smoothing: antialiased;
 }
 
 .tone-scroll-header[data-scrolled="true"] {
@@ -752,12 +752,6 @@
 .tone-modal-scrim {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-}
-
-.tone-floating-bar {
-  border-width: 1px;
-  border-style: solid;
-  border-radius: var(--tone-radius-lg);
 }
 
 /* Crystalline Nested Glass Layering & GPU Compositor Backdrop-Filter Deduplication:

@@ -5,7 +5,6 @@ import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
-import { ToneGlassSurfaceContext } from "../glass";
 import { TONE_ICON_STROKE } from "../icons";
 import {
   resolveToneTransition,
@@ -17,7 +16,8 @@ import {
   TONE_SPRING_GENTLE,
   TONE_STAGGER,
 } from "../motion-tokens";
-import { TonePortal, useDialogA11y, useToneLocale, useToneMotionMode } from "../portal";
+import { TonePortal, useDialogA11y } from "../portal";
+import { useToneLocale, useToneMotionMode, ToneGlassSurfaceContext } from "../runtime";
 
 /**
  * Shared-element Morphing Card (Motion Primitives MorphingDialog pattern).

@@ -20,7 +20,7 @@ import {
   useToneIsMobile,
   useToneLocale,
   useToneMotionMode,
-} from "../portal";
+} from "../runtime";
 import { useToneFieldContext, useToneFormError } from "./field";
 import { TonePopover } from "./popover";
 import { ToneCollapse } from "./presence";

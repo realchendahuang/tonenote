@@ -3,8 +3,8 @@
 import { PreviewCard as BasePreviewCard } from "@base-ui/react/preview-card";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { ToneGlassSurfaceContext } from "../glass";
 import { useToneBasePortal } from "../portal";
+import { ToneGlassSurfaceContext } from "../runtime";
 
 /**
  * 9. ToneHoverCard — Rich hover preview card backed by `@base-ui/react/preview-card`.

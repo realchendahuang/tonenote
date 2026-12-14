@@ -5,7 +5,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
 import { resolveToneTransition, TONE_PRESS, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
 
 export interface ToneSegmentedOption<T extends string> {
   value: T;
@@ -170,7 +170,7 @@ export function ToneSegmentedControl<T extends string>({
             ? isSolid
               ? "text-[var(--tone-ink-on-primary)]"
               : "text-[var(--tone-ink)]"
-            : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+            : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
           opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
           padClass
         )}

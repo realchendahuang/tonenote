@@ -23,7 +23,7 @@ import {
   TONE_STAGGER,
   toneStaggerDelay,
 } from "./motion-tokens";
-import { useToneLocale, useToneMotionMode } from "./portal";
+import { useToneLocale, useToneMotionMode } from "./runtime";
 import { ToneRollingNumber } from "./ui/rolling-number";
 
 /* ==========================================================================

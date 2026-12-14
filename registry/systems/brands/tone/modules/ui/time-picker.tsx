@@ -8,7 +8,7 @@ import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { resolveToneTransition, TONE_EXIT_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { triggerToneHaptic, useToneIsMobile, useToneLocale, useToneMotionMode } from "../portal";
+import { triggerToneHaptic, useToneIsMobile, useToneLocale, useToneMotionMode } from "../runtime";
 import { ToneButton } from "./button";
 import { ToneCalendar } from "./calendar";
 import { useToneFieldContext, useToneFormError } from "./field";

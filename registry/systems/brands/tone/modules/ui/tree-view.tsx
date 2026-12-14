@@ -15,7 +15,7 @@ import {
   TONE_EXIT_TRANSITION,
   TONE_SPRING_SNAPPY,
 } from "../motion-tokens";
-import { useToneLocale, useToneMotionMode } from "../portal";
+import { useToneLocale, useToneMotionMode } from "../runtime";
 
 /**
  * 6. ToneTreeView — General-purpose & IDE file tree with custom icons, controlled expansion,

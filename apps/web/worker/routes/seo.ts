@@ -882,7 +882,7 @@ function rewriteHtmlFallback(html: string, meta: PageMeta, origin: string): stri
   let out = html;
   const cjkStylesheetLink =
     meta.htmlLang === "zh-CN"
-      ? '\n    <link id="tone-cjk-webfont" rel="stylesheet" href="/fonts/tone-fonts-cjk.css" />'
+      ? '\n    <link id="tone-cjk-webfont" rel="preload" as="style" href="/fonts/tone-fonts-cjk.css" />\n    <noscript><link rel="stylesheet" href="/fonts/tone-fonts-cjk.css" /></noscript>'
       : "";
   const hreflangLinks = `\n    <link rel="alternate" hreflang="en" href="${escapeXml(meta.enAlternateUrl)}" />\n    <link rel="alternate" hreflang="zh-CN" href="${escapeXml(meta.zhAlternateUrl)}" />\n    <link rel="alternate" hreflang="x-default" href="${escapeXml(meta.enAlternateUrl)}" />${cjkStylesheetLink}`;
 
@@ -1204,7 +1204,7 @@ seoRouter.get("*", async (c) => {
 
   const cjkStylesheetLink =
     meta.htmlLang === "zh-CN"
-      ? '\n    <link id="tone-cjk-webfont" rel="stylesheet" href="/fonts/tone-fonts-cjk.css" />'
+      ? '\n    <link id="tone-cjk-webfont" rel="preload" as="style" href="/fonts/tone-fonts-cjk.css" />\n    <noscript><link rel="stylesheet" href="/fonts/tone-fonts-cjk.css" /></noscript>'
       : "";
   const hreflangLinks = `\n    <link rel="alternate" hreflang="en" href="${escapeXml(meta.enAlternateUrl)}" />\n    <link rel="alternate" hreflang="zh-CN" href="${escapeXml(meta.zhAlternateUrl)}" />\n    <link rel="alternate" hreflang="x-default" href="${escapeXml(meta.enAlternateUrl)}" />${cjkStylesheetLink}`;
   const jsonLdPayload = buildWebSiteJsonLd(meta, origin);

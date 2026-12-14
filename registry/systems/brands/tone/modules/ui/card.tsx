@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { toneCn } from "../cn";
-import { ToneGlassTierContext } from "../glass";
+import { ToneGlassTierContext } from "../runtime";
 
 export type ToneCardVariant = "default" | "subtle" | "outline" | "glass" | "soft";
 export type ToneCardRadius = "xl" | "2xl" | "3xl";

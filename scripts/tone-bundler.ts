@@ -76,6 +76,7 @@ const PRIMITIVES_CORE_PREFIX: ReadonlyArray<BundleModuleEntry> = [
   { file: "format.ts" },
   { file: "motion-tokens.ts" },
   { file: "visual-viewport.ts" },
+  { file: "runtime.tsx" },
   { file: "glass.tsx" },
   { file: "icons.tsx" },
   { file: "avatar.tsx" },
@@ -196,6 +197,7 @@ function isPrimitiveSubmoduleImport(specifier: string): boolean {
     specifier === "./format" ||
     specifier === "./motion-tokens" ||
     specifier === "./visual-viewport" ||
+    specifier === "./runtime" ||
     specifier === "./glass" ||
     specifier === "./icons" ||
     specifier === "./avatar" ||
@@ -1287,6 +1289,7 @@ function buildAtomicSymbolMap(modulesDir: string): Map<string, AtomicSymbolTarge
   };
 
   registerFile("cn.ts", "utils", "@/lib/tone-cn");
+  registerFile("runtime.tsx", "runtime", "@/lib/tone-runtime");
   registerFile("portal.tsx", "portal", "@/lib/tone-portal");
   registerFile("format.ts", "format", "@/lib/tone-format");
   registerFile("motion-tokens.ts", "motion", "@/lib/tone-motion");
@@ -1304,6 +1307,9 @@ function buildAtomicSymbolMap(modulesDir: string): Map<string, AtomicSymbolTarge
 function resolveDirectLocalImportTarget(specifier: string): AtomicSymbolTarget | null {
   if (specifier === "./cn" || specifier === "../cn") {
     return { item: "utils", importPath: "@/lib/tone-cn" };
+  }
+  if (specifier === "./runtime" || specifier === "../runtime") {
+    return { item: "runtime", importPath: "@/lib/tone-runtime" };
   }
   if (specifier === "./portal" || specifier === "../portal") {
     return { item: "portal", importPath: "@/lib/tone-portal" };
@@ -1544,6 +1550,7 @@ export function buildTonePrimitivesCompatBarrel(
     { item: "utils", importPath: "@/lib/tone-cn" },
     { item: "format", importPath: "@/lib/tone-format" },
     { item: "motion", importPath: "@/lib/tone-motion" },
+    { item: "runtime", importPath: "@/lib/tone-runtime" },
     { item: "portal", importPath: "@/lib/tone-portal" },
     { item: "visual-viewport", importPath: "@/lib/tone-visual-viewport" },
     { item: "avatar", importPath: "@/components/tone/avatar" },
@@ -2420,21 +2427,48 @@ export function buildToneUiComponentItems(
     };
   }
 
-  const portalPath = join(modulesDir, "portal.tsx");
-  if (existsSync(portalPath)) {
-    const rawPortalSource = readFileSync(portalPath, "utf-8");
-    const portalSource = rawPortalSource.replace(
+  const runtimePath = join(modulesDir, "runtime.tsx");
+  if (existsSync(runtimePath)) {
+    const rawRuntimeSource = readFileSync(runtimePath, "utf-8");
+    const runtimeSource = rawRuntimeSource.replace(
       /from\s+["']\.\/motion-tokens["']/g,
       'from "@/lib/tone-motion"'
     );
+    const runtimeRegDeps: string[] = [];
+    if (runtimeSource !== rawRuntimeSource) {
+      runtimeRegDeps.push(`${baseUrl}/motion.json`);
+    }
+    items.runtime = {
+      title: "Tone UI Zero-Dependency Runtime Hooks",
+      description:
+        "Zero-external-dependency locale, breakpoint, container-width, three-state motion (`useToneMotionMode`, `useToneMotionTransition`, `useReducedMotion`), haptic, ref-merging, and CJK IME hooks for Tone UI components.",
+      layer: "L0",
+      type: "registry:lib",
+      fileType: "registry:lib",
+      path: "lib/tone-runtime.tsx",
+      dependencies: collectExternalPackageDeps(runtimeSource, "runtime.tsx"),
+      registryDependencies: runtimeRegDeps,
+      content: runtimeSource,
+    };
+  }
+
+  const portalPath = join(modulesDir, "portal.tsx");
+  if (existsSync(portalPath)) {
+    const rawPortalSource = readFileSync(portalPath, "utf-8");
+    const portalSource = rawPortalSource
+      .replace(/from\s+["']\.\/motion-tokens["']/g, 'from "@/lib/tone-motion"')
+      .replace(/from\s+["']\.\/runtime["']/g, 'from "@/lib/tone-runtime"');
     const portalRegDeps = [`${baseUrl}/base.json`];
-    if (portalSource !== rawPortalSource) {
+    if (portalSource.includes("@/lib/tone-motion")) {
       portalRegDeps.push(`${baseUrl}/motion.json`);
     }
+    if (portalSource.includes("@/lib/tone-runtime")) {
+      portalRegDeps.push(`${baseUrl}/runtime.json`);
+    }
     items.portal = {
-      title: "Tone UI Scoped Portal, Locale & A11y Helpers",
+      title: "Tone UI Scoped Portal, Floating & Hotkey Helpers",
       description:
-        "Shared scope-aware portal, locale/direction provider, Floating UI positioning, three-state motion hooks (`useToneMotionMode`, `useToneMotionTransition`, `useReducedMotion`), haptic, and dialog accessibility hooks for Tone UI components.",
+        "Shared scope-aware portal, locale/direction provider, Floating UI positioning, dialog accessibility, and hotkey helpers for Tone UI overlay components (re-exports `@/lib/tone-runtime` for compatibility).",
       layer: "L0",
       type: "registry:lib",
       fileType: "registry:lib",
@@ -2519,6 +2553,9 @@ export function buildToneUiComponentItems(
       if (spec === "../cn") {
         rewritten = "@/lib/tone-cn";
         regDeps.add(`${baseUrl}/utils.json`);
+      } else if (spec === "../runtime") {
+        rewritten = "@/lib/tone-runtime";
+        regDeps.add(`${baseUrl}/runtime.json`);
       } else if (spec === "../portal") {
         rewritten = "@/lib/tone-portal";
         regDeps.add(`${baseUrl}/portal.json`);
@@ -2584,6 +2621,443 @@ export function buildToneUiComponentItems(
         a.endsWith("/base.json") ? -1 : b.endsWith("/base.json") ? 1 : a.localeCompare(b)
       ),
       content,
+    };
+  }
+
+  return items;
+}
+
+export interface ToneSubcomponentExtractSpec {
+  slug: string;
+  title: string;
+  exportName: string;
+  sourceItem: string;
+  layer: ToneArchitectureLayer;
+  type: "registry:ui" | "registry:component" | "registry:block";
+}
+
+function collectIdentifiersInNode(node: ts.Node, out: Set<string>): void {
+  if (ts.isIdentifier(node)) {
+    out.add(node.text);
+    return;
+  }
+  if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node) || ts.isJsxFragment(node)) {
+    out.add("React");
+  }
+  ts.forEachChild(node, (child) => collectIdentifiersInNode(child, out));
+}
+
+function getRootAssignmentOwner(stmt: ts.Statement): string | null {
+  if (!ts.isExpressionStatement(stmt)) return null;
+  const expr = stmt.expression;
+  if (!ts.isBinaryExpression(expr)) return null;
+  let lhs: ts.Expression = expr.left;
+  while (ts.isPropertyAccessExpression(lhs)) {
+    lhs = lhs.expression;
+  }
+  return ts.isIdentifier(lhs) ? lhs.text : null;
+}
+
+function resolveAnyLocalImportTarget(
+  specifier: string,
+  fromUiSubdir: boolean
+): AtomicSymbolTarget | null {
+  if (fromUiSubdir) {
+    if (specifier === "../cn") return { item: "utils", importPath: "@/lib/tone-cn" };
+    if (specifier === "../runtime") return { item: "runtime", importPath: "@/lib/tone-runtime" };
+    if (specifier === "../portal") return { item: "portal", importPath: "@/lib/tone-portal" };
+    if (specifier === "../format") return { item: "format", importPath: "@/lib/tone-format" };
+    if (specifier === "../motion-tokens")
+      return { item: "motion", importPath: "@/lib/tone-motion" };
+    if (specifier === "../visual-viewport") {
+      return { item: "visual-viewport", importPath: "@/lib/tone-visual-viewport" };
+    }
+    if (specifier === "../glass") return { item: "glass", importPath: "@/components/tone/glass" };
+    if (specifier === "../icons") return { item: "icons", importPath: "@/components/tone/icons" };
+    if (specifier === "../avatar")
+      return { item: "avatar", importPath: "@/components/tone/avatar" };
+    if (specifier === "../empty-state") {
+      return { item: "empty-state", importPath: "@/components/tone/empty-state" };
+    }
+    if (specifier.startsWith("./")) {
+      const sibling = specifier.slice(2).replace(/\.(?:tsx?|mts|cts)$/, "");
+      return { item: sibling, importPath: `@/components/ui/${sibling}` };
+    }
+    return null;
+  }
+  return resolveDirectLocalImportTarget(specifier);
+}
+
+/**
+ * Extracts standalone per-component atomic registry items from multi-component slices
+ * (ai.tsx, patterns.tsx, blocks.tsx, charts.tsx, editorial.tsx, mobile.tsx, glass.tsx, etc.)
+ * via fixed-point TypeScript AST symbol closure and dead-import pruning.
+ */
+export function buildToneSubcomponentItems(
+  modulesDir: string,
+  canonicalOrigin: string,
+  specs: ReadonlyArray<ToneSubcomponentExtractSpec>
+): Record<string, ToneModularSliceArtifact & { sourceItem: string; repoPath: string }> {
+  const baseUrl = `${canonicalOrigin}/r/tone`;
+  const symbolMap = buildAtomicSymbolMap(modulesDir);
+  const parsedCache = new Map<
+    string,
+    {
+      source: string;
+      sf: ts.SourceFile;
+      fromUiSubdir: boolean;
+      repoPath: string;
+      importStmts: ts.ImportDeclaration[];
+      bodyStmts: ts.Statement[];
+      stmtDecls: string[][];
+      stmtAttachOwner: Array<string | null>;
+      stmtIds: Set<string>[];
+      declOwners: Map<string, number[]>;
+      attachOwners: Map<string, number[]>;
+      exportedNames: Set<string>;
+    }
+  >();
+
+  const loadSource = (sourceItem: string) => {
+    const cached = parsedCache.get(sourceItem);
+    if (cached) return cached;
+
+    const slicePath = join(modulesDir, `${sourceItem}.tsx`);
+    const uiPath = join(modulesDir, "ui", `${sourceItem}.tsx`);
+    const fromUiSubdir = !existsSync(slicePath) && existsSync(uiPath);
+    const fullPath = fromUiSubdir ? uiPath : slicePath;
+    if (!existsSync(fullPath)) {
+      throw new Error(
+        `[tone-bundler] Cannot extract subcomponent from missing source "${sourceItem}"`
+      );
+    }
+    const repoPath = fromUiSubdir
+      ? `registry/systems/brands/tone/modules/ui/${sourceItem}.tsx`
+      : `registry/systems/brands/tone/modules/${sourceItem}.tsx`;
+
+    const source = readFileSync(fullPath, "utf-8");
+    const sf = ts.createSourceFile(
+      `${sourceItem}.tsx`,
+      source,
+      ts.ScriptTarget.Latest,
+      true,
+      ts.ScriptKind.TSX
+    );
+
+    const importStmts: ts.ImportDeclaration[] = [];
+    const bodyStmts: ts.Statement[] = [];
+    for (const stmt of sf.statements) {
+      if (isUseClientDirective(stmt)) continue;
+      if (ts.isImportDeclaration(stmt) && ts.isStringLiteral(stmt.moduleSpecifier)) {
+        importStmts.push(stmt);
+        continue;
+      }
+      bodyStmts.push(stmt);
+    }
+
+    const stmtDecls: string[][] = [];
+    const stmtAttachOwner: Array<string | null> = [];
+    const stmtIds: Set<string>[] = [];
+    const declOwners = new Map<string, number[]>();
+    const attachOwners = new Map<string, number[]>();
+    const exportedNames = new Set<string>();
+
+    bodyStmts.forEach((stmt, idx) => {
+      const decls: string[] = [];
+      if (ts.isVariableStatement(stmt)) {
+        const ids: ts.Identifier[] = [];
+        for (const d of stmt.declarationList.declarations) {
+          collectBindingIdNodes(d.name, ids);
+        }
+        for (const id of ids) decls.push(id.text);
+      } else {
+        decls.push(...getStatementDeclaredNames(stmt));
+      }
+      if (
+        ts.isExportDeclaration(stmt) &&
+        !stmt.moduleSpecifier &&
+        stmt.exportClause &&
+        ts.isNamedExports(stmt.exportClause)
+      ) {
+        for (const el of stmt.exportClause.elements) {
+          decls.push(el.name.text);
+          exportedNames.add(el.name.text);
+        }
+      }
+
+      const hasExport =
+        ts.canHaveModifiers(stmt) &&
+        Boolean(ts.getModifiers(stmt)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword));
+      if (hasExport) {
+        for (const d of decls) exportedNames.add(d);
+      }
+
+      stmtDecls.push(decls);
+      for (const d of decls) {
+        const list = declOwners.get(d) ?? [];
+        list.push(idx);
+        declOwners.set(d, list);
+      }
+
+      const attach = getRootAssignmentOwner(stmt);
+      stmtAttachOwner.push(attach);
+      if (attach) {
+        const list = attachOwners.get(attach) ?? [];
+        list.push(idx);
+        attachOwners.set(attach, list);
+      }
+
+      const ids = new Set<string>();
+      collectIdentifiersInNode(stmt, ids);
+      stmtIds.push(ids);
+    });
+
+    const parsed = {
+      source,
+      sf,
+      fromUiSubdir,
+      repoPath,
+      importStmts,
+      bodyStmts,
+      stmtDecls,
+      stmtAttachOwner,
+      stmtIds,
+      declOwners,
+      attachOwners,
+      exportedNames,
+    };
+    parsedCache.set(sourceItem, parsed);
+    return parsed;
+  };
+
+  const items: Record<string, ToneModularSliceArtifact & { sourceItem: string; repoPath: string }> =
+    {};
+
+  for (const spec of specs) {
+    const parsed = loadSource(spec.sourceItem);
+    const {
+      source,
+      sf,
+      fromUiSubdir,
+      repoPath,
+      importStmts,
+      bodyStmts,
+      stmtDecls,
+      stmtIds,
+      declOwners,
+      attachOwners,
+      exportedNames,
+    } = parsed;
+
+    const bareName = spec.exportName.startsWith("Tone")
+      ? spec.exportName.slice(4)
+      : spec.exportName;
+    const seedSymbols = new Set<string>([spec.exportName]);
+    if (bareName && declOwners.has(bareName)) {
+      seedSymbols.add(bareName);
+    }
+    // Include exported types/interfaces/sub-helpers prefixed with the component export name (e.g. ToneDiffViewerProps)
+    for (const expName of exportedNames) {
+      if (
+        expName === spec.exportName ||
+        expName.startsWith(`${spec.exportName}Props`) ||
+        expName.startsWith(`${spec.exportName}Item`) ||
+        expName.startsWith(`${spec.exportName}Option`) ||
+        expName.startsWith(`${spec.exportName}Ref`) ||
+        expName.startsWith(`${spec.exportName}Handle`) ||
+        expName.startsWith(`${spec.exportName}Context`) ||
+        expName.startsWith(`${spec.exportName}Series`) ||
+        expName.startsWith(`${spec.exportName}Point`) ||
+        expName.startsWith(`${spec.exportName}Data`) ||
+        expName.startsWith(`${spec.exportName}Column`) ||
+        expName.startsWith(`${spec.exportName}Section`) ||
+        expName.startsWith(`${spec.exportName}Tab`) ||
+        expName.startsWith(`${spec.exportName}Step`) ||
+        expName.startsWith(`${spec.exportName}Node`) ||
+        expName.startsWith(`${spec.exportName}Edge`) ||
+        expName.startsWith(`${spec.exportName}Event`) ||
+        expName.startsWith(`${spec.exportName}Action`) ||
+        expName.startsWith(`${spec.exportName}Line`) ||
+        expName.startsWith(`${spec.exportName}Field`) ||
+        expName.startsWith(`${spec.exportName}Filter`) ||
+        expName.startsWith(`${spec.exportName}Plan`) ||
+        expName.startsWith(`${spec.exportName}Tier`) ||
+        expName.startsWith(`${spec.exportName}Key`) ||
+        expName.startsWith(`${spec.exportName}Role`)
+      ) {
+        seedSymbols.add(expName);
+      }
+    }
+
+    const kept = new Set<number>();
+    const queue: number[] = [];
+    const enqueueStmt = (idx: number) => {
+      if (!kept.has(idx)) {
+        kept.add(idx);
+        queue.push(idx);
+      }
+    };
+
+    for (const sym of seedSymbols) {
+      for (const idx of declOwners.get(sym) ?? []) enqueueStmt(idx);
+      for (const idx of attachOwners.get(sym) ?? []) enqueueStmt(idx);
+    }
+    // Also capture bare local re-export statements referencing any seed symbol (e.g. `export { ToneFoo as Foo }`)
+    bodyStmts.forEach((stmt, idx) => {
+      if (
+        ts.isExportDeclaration(stmt) &&
+        !stmt.moduleSpecifier &&
+        stmt.exportClause &&
+        ts.isNamedExports(stmt.exportClause)
+      ) {
+        for (const el of stmt.exportClause.elements) {
+          const orig = (el.propertyName ?? el.name).text;
+          if (seedSymbols.has(orig) || seedSymbols.has(el.name.text)) {
+            enqueueStmt(idx);
+          }
+        }
+      }
+    });
+
+    if (kept.size === 0) {
+      throw new Error(
+        `[tone-bundler] Failed to locate export "${spec.exportName}" in "${spec.sourceItem}.tsx" for slug "${spec.slug}"`
+      );
+    }
+
+    // Fixed-point dependency closure within the source module
+    while (queue.length > 0) {
+      const idx = queue.shift()!;
+      const ids = stmtIds[idx]!;
+      for (const decl of stmtDecls[idx]!) {
+        for (const attachIdx of attachOwners.get(decl) ?? []) enqueueStmt(attachIdx);
+      }
+      for (const id of ids) {
+        for (const ownerIdx of declOwners.get(id) ?? []) enqueueStmt(ownerIdx);
+      }
+    }
+
+    const orderedIndices = [...kept].sort((a, b) => a - b);
+    const usedIds = new Set<string>();
+    const bodyChunks: string[] = [];
+    const regItems = new Set<string>(["base"]);
+    const importBuckets = new Map<string, ModuleImportBucket>();
+
+    for (const idx of orderedIndices) {
+      const stmt = bodyStmts[idx]!;
+      for (const id of stmtIds[idx]!) usedIds.add(id);
+      // Rewrite re-export declarations if kept
+      if (
+        ts.isExportDeclaration(stmt) &&
+        stmt.moduleSpecifier &&
+        ts.isStringLiteral(stmt.moduleSpecifier)
+      ) {
+        const direct = resolveAnyLocalImportTarget(stmt.moduleSpecifier.text, fromUiSubdir);
+        if (direct) {
+          regItems.add(direct.item);
+          const text = source.slice(stmt.getStart(sf), stmt.getEnd());
+          const replaced = text.replace(
+            stmt.moduleSpecifier.getText(sf),
+            JSON.stringify(direct.importPath)
+          );
+          bodyChunks.push(replaced);
+          continue;
+        }
+      }
+      bodyChunks.push(source.slice(stmt.getStart(sf), stmt.getEnd()));
+    }
+
+    // Prune imports to only identifiers actually referenced by the extracted closure
+    for (const stmt of importStmts) {
+      const rawSpec = (stmt.moduleSpecifier as ts.StringLiteral).text;
+      const clause = stmt.importClause;
+      if (!clause) continue;
+
+      if (rawSpec === "../primitives") {
+        const bindings = clause.namedBindings;
+        if (!bindings || !ts.isNamedImports(bindings)) continue;
+        for (const el of bindings.elements) {
+          const local = el.name.text;
+          if (!usedIds.has(local)) continue;
+          const imported = (el.propertyName ?? el.name).text;
+          const target = symbolMap.get(imported);
+          if (!target) continue;
+          regItems.add(target.item);
+          const bucket = getOrCreateBucket(importBuckets, target.importPath);
+          addNamedSpec(bucket, {
+            imported,
+            local,
+            isTypeOnly: clause.isTypeOnly || el.isTypeOnly,
+          });
+        }
+        continue;
+      }
+
+      const directTarget = resolveAnyLocalImportTarget(rawSpec, fromUiSubdir);
+      const targetSpec = directTarget ? directTarget.importPath : rawSpec;
+      let usedAny = false;
+      const keptNamed: NamedImportSpec[] = [];
+      let keptDefault: string | undefined;
+      let keptNs: string | undefined;
+
+      if (clause.name && usedIds.has(clause.name.text)) {
+        keptDefault = clause.name.text;
+        usedAny = true;
+      }
+      const bindings = clause.namedBindings;
+      if (bindings) {
+        if (ts.isNamespaceImport(bindings)) {
+          if (usedIds.has(bindings.name.text)) {
+            keptNs = bindings.name.text;
+            usedAny = true;
+          }
+        } else if (ts.isNamedImports(bindings)) {
+          for (const el of bindings.elements) {
+            if (!usedIds.has(el.name.text)) continue;
+            usedAny = true;
+            keptNamed.push({
+              imported: (el.propertyName ?? el.name).text,
+              local: el.name.text,
+              isTypeOnly: clause.isTypeOnly || el.isTypeOnly,
+            });
+          }
+        }
+      }
+
+      if (!usedAny) continue;
+      if (directTarget) {
+        regItems.add(directTarget.item);
+      }
+      const bucket = getOrCreateBucket(importBuckets, targetSpec);
+      if (keptDefault) bucket.defaultName = keptDefault;
+      if (keptNs) bucket.namespaceName = keptNs;
+      for (const ns of keptNamed) addNamedSpec(bucket, ns);
+    }
+
+    const parts: string[] = ['"use client";'];
+    const importBlock = formatMergedImports(importBuckets);
+    if (importBlock) parts.push(importBlock);
+    parts.push(bodyChunks.join("\n\n"));
+
+    const content = `${parts.join("\n\n")}\n`;
+    const dependencies = collectExternalPackageDeps(content, `${spec.slug}.tsx`);
+    const registryDependencies = [...regItems]
+      .sort((a, b) => (a === "base" ? -1 : b === "base" ? 1 : a.localeCompare(b)))
+      .map((item) => `${baseUrl}/${item}.json`);
+
+    items[spec.slug] = {
+      title: `Tone UI ${spec.title}`,
+      description: `Standalone ${spec.exportName} component extracted via AST symbol closure from Tone UI's ${spec.sourceItem} kit (minimal dependencies, zero full-slice bloat).`,
+      layer: spec.layer,
+      type: spec.type,
+      fileType: spec.type === "registry:block" ? "registry:component" : spec.type,
+      path: `components/tone/${spec.slug}.tsx`,
+      dependencies,
+      registryDependencies,
+      atomicRegistryDependencies: registryDependencies,
+      content,
+      sourceItem: spec.sourceItem,
+      repoPath,
     };
   }
 

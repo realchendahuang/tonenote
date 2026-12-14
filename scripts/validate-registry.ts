@@ -1216,6 +1216,30 @@ function main() {
               `Registry "_r/tone/manifest.json": ${symNames.length} component export(s) reference missing registryItem/doc "${missingItem}" (${symNames.slice(0, 6).join(", ")}${symNames.length > 6 ? ", ..." : ""})`
             );
           }
+
+          // Catalog slug completeness gate: every documented component slug must resolve to its own single-component JSON + docs/<slug>.md (zero 404s)
+          const catalogDir = join(ROOT, "apps/web/src/components/docs/catalog");
+          if (existsSync(catalogDir)) {
+            const missingCatalogDocs: string[] = [];
+            for (const f of readdirSync(catalogDir)) {
+              if (!f.endsWith("-entries.tsx")) continue;
+              const src = readFileSync(join(catalogDir, f), "utf-8");
+              for (const m of src.matchAll(/\n  \{\n    slug:\s*"([^"]+)"/g)) {
+                const catSlug = m[1]!;
+                if (
+                  !existsSync(join(toneRegDir, `${catSlug}.json`)) ||
+                  !existsSync(join(toneDocsDir, `${catSlug}.md`))
+                ) {
+                  missingCatalogDocs.push(catSlug);
+                }
+              }
+            }
+            if (missingCatalogDocs.length > 0) {
+              fail(
+                `Registry "_r/tone": ${missingCatalogDocs.length} catalog slug(s) missing standalone JSON/doc (${missingCatalogDocs.slice(0, 8).join(", ")}${missingCatalogDocs.length > 8 ? ", ..." : ""})`
+              );
+            }
+          }
         } catch (err) {
           fail(`Registry "_r/tone/manifest.json": invalid JSON (${String(err)})`);
         }

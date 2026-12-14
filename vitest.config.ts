@@ -13,5 +13,15 @@ export default defineConfig({
   },
   test: {
     exclude: ["**/node_modules/**", "**/dist/**", "**/e2e/**"],
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "lcov"],
+      include: [
+        "packages/tokens/src/**/*.ts",
+        "packages/core/src/**/*.ts",
+        "packages/vanilla/src/**/*.ts",
+      ],
+      exclude: ["**/__tests__/**", "**/generated/**", "**/*.d.ts"],
+    },
   },
 });

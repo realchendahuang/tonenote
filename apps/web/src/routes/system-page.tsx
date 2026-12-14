@@ -238,7 +238,7 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
           <Link
             to={getLocalizedSystemRoute(locale)}
             hash={`group-${topic.group}`}
-            className="tone-focus inline-flex items-center text-[14px] font-medium text-[var(--tone-ink-muted)] transition-colors hover:text-[var(--tone-ink)]"
+            className="tone-focus inline-flex items-center text-[14px] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)]"
           >
             {group ? (isZh ? group.titleZh : group.titleEn) : topic.group}
           </Link>

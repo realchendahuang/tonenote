@@ -16,7 +16,7 @@ import {
   TONE_REDUCED_TRANSITION,
   TONE_SPRING_SNAPPY,
 } from "./motion-tokens";
-import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "./portal";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "./runtime";
 import { ToneBadge } from "./ui/badge";
 import { ToneButton } from "./ui/button";
 import { ToneHoverCard } from "./ui/hover-card";

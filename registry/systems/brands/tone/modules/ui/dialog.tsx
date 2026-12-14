@@ -6,14 +6,8 @@ import { Loader2, X } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { triggerToneSound } from "../format";
-import { ToneGlassSurfaceContext } from "../glass";
-import {
-  TonePortal,
-  useModalStack,
-  useToneBasePortal,
-  useToneIsMobile,
-  useToneLocale,
-} from "../portal";
+import { TonePortal, useModalStack, useToneBasePortal } from "../portal";
+import { useToneIsMobile, useToneLocale, ToneGlassSurfaceContext } from "../runtime";
 import { useToneVisualViewport } from "../visual-viewport";
 import { ToneButton } from "./button";
 import { ToneSheet } from "./sheet";
@@ -445,7 +439,7 @@ export function ToneDialog({
               fontFamily: "var(--tone-font-sans)",
               zIndex,
             }}
-            className="tone-modal-scrim fixed inset-0 flex items-center justify-center p-4 pb-[max(1rem,calc(1rem+var(--tone-keyboard-inset)))] antialiased"
+            className="tone-modal-scrim fixed inset-0 flex items-center justify-center p-4 pb-[max(1rem,calc(1rem+var(--tone-keyboard-inset)))]"
           >
             <div
               ref={panelRef}
@@ -510,7 +504,7 @@ export function ToneDialog({
                   fontFamily: "var(--tone-font-sans)",
                   zIndex,
                 }}
-                className="pointer-events-none fixed inset-0 flex items-center justify-center p-4 pb-[max(1rem,calc(1rem+var(--tone-keyboard-inset)))] antialiased"
+                className="pointer-events-none fixed inset-0 flex items-center justify-center p-4 pb-[max(1rem,calc(1rem+var(--tone-keyboard-inset)))]"
               >
                 <AlertDialog.Popup
                   ref={panelRef}
@@ -581,7 +575,7 @@ export function ToneDialog({
                 fontFamily: "var(--tone-font-sans)",
                 zIndex,
               }}
-              className="pointer-events-none fixed inset-0 flex items-center justify-center p-4 antialiased"
+              className="pointer-events-none fixed inset-0 flex items-center justify-center p-4"
             >
               <BaseDialog.Popup
                 ref={panelRef}

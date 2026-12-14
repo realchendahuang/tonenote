@@ -6,7 +6,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
 import { TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { triggerToneHaptic, useToneLocale, useToneMotionTransition } from "../portal";
+import { triggerToneHaptic, useToneLocale, useToneMotionTransition } from "../runtime";
 
 export interface ToneTabItem<T extends string> {
   value: T;
@@ -267,7 +267,7 @@ export function ToneTabs<T extends string>({
                     ? isSolid
                       ? "text-[var(--tone-ink-on-primary)]"
                       : "text-[var(--tone-ink)]"
-                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                    : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
                   item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
                   padClass
                 )}
@@ -304,7 +304,14 @@ export function ToneTabs<T extends string>({
                   {item.icon}
                   <span>{item.label}</span>
                   {item.badge !== undefined && (
-                    <span className="tone-tabular text-[length:var(--tone-text-sm)] opacity-65">
+                    <span
+                      className={toneCn(
+                        "tone-tabular text-[length:var(--tone-text-sm)]",
+                        active && isSolid
+                          ? "text-[var(--tone-ink-on-primary)]/80"
+                          : "text-[var(--tone-ink-muted)]"
+                      )}
+                    >
                       {item.badge}
                     </span>
                   )}

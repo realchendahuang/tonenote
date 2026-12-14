@@ -4,9 +4,9 @@ import { Popover as BasePopover } from "@base-ui/react/popover";
 import { X } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { ToneGlassSurfaceContext } from "../glass";
 import { TONE_ICON_STROKE } from "../icons";
-import { resolveBaseUiButtonTrigger, useToneBasePortal, useToneLocale } from "../portal";
+import { resolveBaseUiButtonTrigger, useToneBasePortal } from "../portal";
+import { useToneLocale, ToneGlassSurfaceContext } from "../runtime";
 
 export function TonePopoverHeader({
   className = "",

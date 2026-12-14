@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import type { ToneLocale } from "../format";
-import { useToneLocale } from "../portal";
+import { useToneLocale } from "../runtime";
 import { ToneButton } from "./button";
 import { ToneDialog } from "./dialog";
 

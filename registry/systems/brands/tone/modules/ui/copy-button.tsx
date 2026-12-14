@@ -9,7 +9,7 @@ import {
   TONE_ENTER_TRANSITION,
   TONE_EXIT_TRANSITION,
 } from "../motion-tokens";
-import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
 import { ToneButton, type ToneButtonSize, type ToneButtonVariant } from "./button";
 
 export function ToneCopyButton({

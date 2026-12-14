@@ -13,7 +13,7 @@ import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { useToneLocale, useToneMotionTransition } from "../portal";
+import { useToneLocale, useToneMotionTransition } from "../runtime";
 import { ToneButton } from "./button";
 import { ToneRollingNumber } from "./rolling-number";
 import { ToneSelect } from "./select";
@@ -95,7 +95,7 @@ export function TonePagination({
     <nav
       aria-label={isZh ? "分页导航" : "Pagination"}
       className={toneCn(
-        "flex flex-wrap items-center justify-between gap-3 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]",
+        "flex flex-wrap items-center justify-between gap-3 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)]",
         className
       )}
     >
@@ -124,7 +124,7 @@ export function TonePagination({
       <div className="flex flex-wrap items-center gap-1">
         <span
           aria-label={`${safePage} / ${safeCount}`}
-          className="tone-tabular inline-flex items-center px-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]"
+          className="tone-tabular inline-flex items-center px-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]"
         >
           <ToneRollingNumber value={safePage} decimals={0} locale={locale} />
           <span>&nbsp;/ {safeCount}</span>
@@ -184,7 +184,7 @@ export function TonePagination({
                       "tone-focus tone-tabular relative inline-flex h-[calc(var(--tone-control-h-sm)-4px)] min-w-[calc(var(--tone-control-h-sm)-4px)] cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] px-2 text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                       active
                         ? "font-semibold text-[var(--tone-ink)]"
-                        : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                        : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
                     )}
                   >
                     {hovered && (

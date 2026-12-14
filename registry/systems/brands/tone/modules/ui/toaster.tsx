@@ -6,7 +6,8 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
-import { TonePortal, useIsomorphicLayoutEffect, useToneLocale } from "../portal";
+import { TonePortal } from "../portal";
+import { useIsomorphicLayoutEffect, useToneLocale } from "../runtime";
 
 export type ToneToastPosition =
   | "bottom-right"

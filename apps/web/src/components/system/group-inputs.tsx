@@ -512,7 +512,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
                   />
                 </td>
                 <td className="px-3 py-2.5">
-                  <div className="cursor-not-allowed rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-[13.5px] text-[var(--tone-ink-faint)] opacity-50">
+                  <div className="cursor-not-allowed rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-[13.5px] text-[var(--tone-ink-disabled)]">
                     {isZh ? "无权限查看" : "Restricted item"}
                   </div>
                 </td>

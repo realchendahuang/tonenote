@@ -5,7 +5,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
-import { useToneLocale } from "../portal";
+import { useToneLocale } from "../runtime";
 import { ToneSpinner } from "./spinner";
 
 export interface ToneInfiniteScrollProps {
@@ -146,7 +146,7 @@ export const ToneInfiniteScroll = React.forwardRef<HTMLDivElement, ToneInfiniteS
           <button
             type="button"
             onClick={() => void triggerLoad()}
-            className="tone-focus tone-touch-target tone-tap-highlight-none inline-flex min-h-[36px] cursor-pointer items-center rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)] transition-colors hover:text-[var(--tone-ink)]"
+            className="tone-focus tone-touch-target tone-tap-highlight-none inline-flex min-h-[36px] cursor-pointer items-center rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)]"
           >
             {loadMoreLabel ?? (isZh ? "加载更多" : "Load more")}
           </button>

@@ -5,7 +5,6 @@ import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
-import { ToneGlassSurfaceContext } from "../glass";
 import { TONE_ICON_STROKE } from "../icons";
 import {
   resolveToneTransition,
@@ -14,17 +13,16 @@ import {
   TONE_EXIT_TRANSITION,
   TONE_SPRING_SNAPPY,
 } from "../motion-tokens";
+import { TonePortal, useFloatingPosition, useModalStack } from "../portal";
 import {
   isImeComposing,
   mergeRefs,
-  TonePortal,
   triggerToneHaptic,
-  useFloatingPosition,
-  useModalStack,
   useToneIsMobile,
   useToneLocale,
   useToneMotionMode,
-} from "../portal";
+  ToneGlassSurfaceContext,
+} from "../runtime";
 import { ToneBadge } from "./badge";
 import { useToneFieldContext, useToneFormError } from "./field";
 import { ToneCollapse } from "./presence";
@@ -650,13 +648,13 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
 
         {multiple && selectedValues.length > 0 && (
           <div className="flex items-center justify-between border-t border-[var(--tone-border)] px-2.5 py-1.5">
-            <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+            <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
               {isZh ? `已选 ${selectedValues.length} 项` : `${selectedValues.length} selected`}
             </span>
             <button
               type="button"
               onClick={() => clearSelection()}
-              className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               {isZh ? "清除" : "Clear"}
             </button>

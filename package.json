@@ -40,6 +40,7 @@
     "@vitejs/plugin-vue": "^5.2.3",
     "@vue/test-utils": "^2.4.6",
     "axe-core": "^4.14.1",
+    "cn-font-split": "^8.0.0",
     "esbuild": "^0.25.0",
     "happy-dom": "^21.0.4",
     "inter-ui": "^4.1.1",

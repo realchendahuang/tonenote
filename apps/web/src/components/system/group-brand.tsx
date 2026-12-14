@@ -360,7 +360,7 @@ const BACKDROP_STYLES: Record<
     labelEn: "Light",
     bg: "#fdfdfc",
     fg: "#1a1a17",
-    muted: "#65645f",
+    muted: "#52514c",
     border: "#e3e3e0",
     markSrc: "/logo.svg",
     markMode: "light",
@@ -370,7 +370,7 @@ const BACKDROP_STYLES: Record<
     labelEn: "Stage",
     bg: "#f3f3f2",
     fg: "#1a1a17",
-    muted: "#65645f",
+    muted: "#52514c",
     border: "#d8d8d3",
     markSrc: "/logo.svg",
     markMode: "light",
@@ -380,7 +380,7 @@ const BACKDROP_STYLES: Record<
     labelEn: "Dark",
     bg: "#111110",
     fg: "#f0f0ec",
-    muted: "#a8a69e",
+    muted: "#b3b1a9",
     border: "#2e2d2a",
     markSrc: "/logo-dark.svg",
     markMode: "dark",
@@ -805,7 +805,7 @@ function GraphicsTopic({ locale }: { locale: Locale }) {
                   <span className="size-2 rounded-full bg-[#d8d8d3]" />
                   <span className="size-2 rounded-full bg-[#d8d8d3]" />
                 </div>
-                <span className="font-mono text-[13px] text-[#7c7b75]">tonenote.app/workspace</span>
+                <span className="font-mono text-[13px] text-[#52514c]">tonenote.app/workspace</span>
                 <span className="size-2 rounded-full bg-[#bc5215]" />
               </div>
 
@@ -824,19 +824,19 @@ function GraphicsTopic({ locale }: { locale: Locale }) {
                   </div>
                   <div className="grid grid-cols-3 gap-2">
                     <div className="rounded-[6px] border border-[#e3e3e0] p-2">
-                      <div className="text-[13.5px] text-[#7c7b75]">{isZh ? "文档" : "Docs"}</div>
+                      <div className="text-[13.5px] text-[#52514c]">{isZh ? "文档" : "Docs"}</div>
                       <div className="tone-tabular font-mono text-[14px] font-semibold text-[#1a1a17]">
                         12
                       </div>
                     </div>
                     <div className="rounded-[6px] border border-[#e3e3e0] p-2">
-                      <div className="text-[13.5px] text-[#7c7b75]">{isZh ? "已完成" : "Done"}</div>
+                      <div className="text-[13.5px] text-[#52514c]">{isZh ? "已完成" : "Done"}</div>
                       <div className="tone-tabular font-mono text-[14px] font-semibold text-[#24837b]">
                         86%
                       </div>
                     </div>
                     <div className="rounded-[6px] border border-[#e3e3e0] p-2">
-                      <div className="text-[13.5px] text-[#7c7b75]">
+                      <div className="text-[13.5px] text-[#52514c]">
                         {isZh ? "本周" : "This week"}
                       </div>
                       <div className="tone-tabular font-mono text-[14px] font-semibold text-[#1a1a17]">

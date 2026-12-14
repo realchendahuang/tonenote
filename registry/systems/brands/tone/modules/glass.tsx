@@ -2,6 +2,23 @@
 
 import * as React from "react";
 import { toneCn } from "./cn";
+import {
+  ToneGlassSurfaceContext,
+  ToneGlassSwap,
+  ToneGlassTierContext,
+  type ToneGlassTier,
+} from "./runtime";
+
+export {
+  ToneGlassSurfaceContext,
+  ToneGlassSwap,
+  ToneGlassTierContext,
+  useToneGlassContext,
+  type ToneGlassContextState,
+  type ToneGlassSurfaceLevel,
+  type ToneGlassSwapProps,
+  type ToneGlassTier,
+} from "./runtime";
 import { TONE_SPRING_FLUID, TONE_SPRING_GENTLE, TONE_SPRING_SNAPPY } from "./motion-tokens";
 
 /* ==========================================================================
@@ -172,40 +189,6 @@ export function useToneGlassGlint(enabled = true, options: { mode?: ToneGlassGli
     onKeyDown,
     onKeyUp,
     onBlur,
-  };
-}
-
-/**
- * Tracks whether the current subtree sits inside an elevated translucent overlay
- * (`ToneDialog`, `ToneSheet`, `TonePopover`, `ToneGlass` floating) so child controls
- * adapt their surface contrast cleanly.
- */
-export const ToneGlassSurfaceContext = React.createContext<boolean>(false);
-
-export type ToneGlassTier = "substrate" | "vessel" | "lens" | "floating";
-export type ToneGlassSurfaceLevel = ToneGlassTier | "none";
-
-export const ToneGlassTierContext = React.createContext<ToneGlassSurfaceLevel>("none");
-
-export interface ToneGlassContextState {
-  tier: ToneGlassSurfaceLevel;
-  insideGlass: boolean;
-  isInsideContainer: boolean;
-  isInsideFloating: boolean;
-  isInsideLens: boolean;
-}
-
-export function useToneGlassContext(): ToneGlassContextState {
-  const legacyFloating = React.useContext(ToneGlassSurfaceContext);
-  const tier = React.useContext(ToneGlassTierContext);
-  const resolvedTier: ToneGlassSurfaceLevel =
-    tier !== "none" ? tier : legacyFloating ? "floating" : "none";
-  return {
-    tier: resolvedTier,
-    insideGlass: resolvedTier !== "none",
-    isInsideContainer: resolvedTier === "substrate" || resolvedTier === "vessel",
-    isInsideFloating: resolvedTier === "floating",
-    isInsideLens: resolvedTier === "lens",
   };
 }
 
@@ -611,26 +594,6 @@ export function ToneScrollHeader({
       {progressiveBlur && scrolled && <div aria-hidden="true" className="tone-edge-blur-top" />}
       {children}
     </header>
-  );
-}
-
-export interface ToneGlassSwapProps {
-  children: React.ReactNode;
-  swapKey: string | number;
-  className?: string;
-}
-
-export function ToneGlassSwap({ children, swapKey, className = "" }: ToneGlassSwapProps) {
-  return (
-    <span
-      key={swapKey}
-      className={toneCn(
-        "tone-glass-swap inline-flex items-center justify-center animate-[tone-swap-in_var(--tone-dur-page-enter)_var(--tone-ease-out)_both]",
-        className
-      )}
-    >
-      {children}
-    </span>
   );
 }
 

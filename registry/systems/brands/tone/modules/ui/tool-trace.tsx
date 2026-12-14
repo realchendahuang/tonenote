@@ -15,7 +15,7 @@ import {
   TONE_STAGGER,
   toneStaggerDelay,
 } from "../motion-tokens";
-import { useToneLocale, useToneMotionMode } from "../portal";
+import { useToneLocale, useToneMotionMode } from "../runtime";
 import { ToneCollapse } from "./presence";
 import { ToneThinkingShimmer } from "./thinking-shimmer";
 
@@ -96,7 +96,7 @@ export function ToneToolTrace({
         <motion.span
           animate={{ rotate: open ? 90 : 0 }}
           transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
-          className="inline-flex shrink-0 text-[var(--tone-ink-faint)] opacity-70 group-hover:opacity-100"
+          className="inline-flex shrink-0 text-[var(--tone-ink-muted)] transition-colors group-hover:text-[var(--tone-ink)]"
         >
           <ChevronRight size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
         </motion.span>

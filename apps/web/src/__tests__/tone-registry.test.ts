@@ -74,7 +74,14 @@ const NEW_WAVE1_UI_COMPONENT_ITEMS = [
   "carousel",
 ] as const;
 
-const SINGLE_UI_LIB_ITEMS = ["utils", "portal", "format", "motion", "visual-viewport"] as const;
+const SINGLE_UI_LIB_ITEMS = [
+  "utils",
+  "runtime",
+  "portal",
+  "format",
+  "motion",
+  "visual-viewport",
+] as const;
 
 const MODULAR_SLICE_ITEMS = [
   "glass",
@@ -456,54 +463,54 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
 
     const expectedModularMap: ReadonlyArray<[string, string]> = [
       ["ToneGlass", "glass.json"],
-      ["ToneProgressiveBlur", "glass.json"],
-      ["ToneActionButton", "glass.json"],
-      ["ToneSlideToConfirm", "glass.json"],
+      ["ToneProgressiveBlur", "progressive-blur.json"],
+      ["ToneActionButton", "liquid-action-button.json"],
+      ["ToneSlideToConfirm", "slide-to-confirm.json"],
       ["ToneAvatar", "avatar.json"],
       ["ToneEmptyState", "empty-state.json"],
-      ["ToneAnimatedIcon", "icons.json"],
-      ["ToneLineAreaChart", "charts.json"],
-      ["ToneBreakdownBar", "charts.json"],
-      ["ToneComboChart", "charts.json"],
-      ["ToneChartCard", "charts.json"],
-      ["ToneDesktopTitlebar", "mobile.json"],
-      ["ToneAppShell", "shells.json"],
-      ["TonePageHeader", "shells.json"],
-      ["ToneSettingsSection", "shells.json"],
-      ["ToneFilterBar", "patterns.json"],
-      ["ToneSplitPane", "patterns.json"],
-      ["TonePropertyInspector", "patterns.json"],
-      ["ToneKanbanBoard", "patterns.json"],
-      ["ToneDiffViewer", "ai.json"],
-      ["ToneArtifactCanvas", "ai.json"],
-      ["ToneAgentGraph", "ai.json"],
-      ["ToneFluidTray", "fluid.json"],
-      ["ToneDynamicPill", "fluid.json"],
-      ["ToneSelectionToolbar", "fluid.json"],
-      ["ToneEditorialHero", "editorial.json"],
-      ["ToneEditorialSection", "editorial.json"],
-      ["ToneIndexedList", "editorial.json"],
-      ["ToneFeatureStage", "editorial.json"],
-      ["ToneDirectoryHeader", "editorial.json"],
-      ["ToneDirectoryBar", "editorial.json"],
-      ["ToneShowcaseCard", "editorial.json"],
-      ["ToneActionTile", "editorial.json"],
-      ["ToneMarquee", "editorial.json"],
-      ["ToneSlashMenu", "editorial.json"],
-      ["ToneAnnotationThread", "editorial.json"],
-      ["ToneStreamMarkdown", "ai-stream.json"],
-      ["ToneInlineReview", "ai-stream.json"],
-      ["ToneVirtualDataGrid", "data-grid.json"],
-      ["ToneAuthGlassBlock", "blocks.json"],
-      ["ToneSettingsWorkspaceBlock", "blocks.json"],
-      ["ToneAiWorkspaceBlock", "blocks.json"],
-      ["ToneAnalyticsDashboardBlock", "blocks.json"],
-      ["ToneEditorialPortalBlock", "blocks.json"],
-      ["ToneAgentStudioBlock", "blocks.json"],
-      ["ToneIssueWorkspaceBlock", "blocks.json"],
-      ["ToneBillingTeamBlock", "blocks.json"],
-      ["ToneOnboardingWizardBlock", "blocks.json"],
-      ["ToneKnowledgeDocsBlock", "blocks.json"],
+      ["ToneAnimatedIcon", "animated-icon.json"],
+      ["ToneLineAreaChart", "line-area-chart.json"],
+      ["ToneBreakdownBar", "breakdown-bar.json"],
+      ["ToneComboChart", "combo-chart.json"],
+      ["ToneChartCard", "chart-card.json"],
+      ["ToneDesktopTitlebar", "desktop-titlebar.json"],
+      ["ToneAppShell", "app-shell.json"],
+      ["TonePageHeader", "page-header.json"],
+      ["ToneSettingsSection", "settings-section.json"],
+      ["ToneFilterBar", "filter-bar.json"],
+      ["ToneSplitPane", "split-pane.json"],
+      ["TonePropertyInspector", "property-inspector.json"],
+      ["ToneKanbanBoard", "kanban-board.json"],
+      ["ToneDiffViewer", "diff-viewer.json"],
+      ["ToneArtifactCanvas", "artifact-canvas.json"],
+      ["ToneAgentGraph", "agent-graph.json"],
+      ["ToneFluidTray", "fluid-tray.json"],
+      ["ToneDynamicPill", "dynamic-pill.json"],
+      ["ToneSelectionToolbar", "selection-toolbar.json"],
+      ["ToneEditorialHero", "editorial-hero.json"],
+      ["ToneEditorialSection", "editorial-section.json"],
+      ["ToneIndexedList", "indexed-list.json"],
+      ["ToneFeatureStage", "feature-stage.json"],
+      ["ToneDirectoryHeader", "directory-header.json"],
+      ["ToneDirectoryBar", "directory-bar.json"],
+      ["ToneShowcaseCard", "showcase-card.json"],
+      ["ToneActionTile", "action-tile.json"],
+      ["ToneMarquee", "marquee.json"],
+      ["ToneSlashMenu", "slash-menu.json"],
+      ["ToneAnnotationThread", "annotation-thread.json"],
+      ["ToneStreamMarkdown", "stream-markdown.json"],
+      ["ToneInlineReview", "inline-review.json"],
+      ["ToneVirtualDataGrid", "virtual-data-grid.json"],
+      ["ToneAuthGlassBlock", "auth-glass-block.json"],
+      ["ToneSettingsWorkspaceBlock", "settings-workspace-block.json"],
+      ["ToneAiWorkspaceBlock", "ai-workspace-block.json"],
+      ["ToneAnalyticsDashboardBlock", "analytics-dashboard-block.json"],
+      ["ToneEditorialPortalBlock", "editorial-portal-block.json"],
+      ["ToneAgentStudioBlock", "agent-studio-block.json"],
+      ["ToneIssueWorkspaceBlock", "issue-workspace-block.json"],
+      ["ToneBillingTeamBlock", "billing-team-block.json"],
+      ["ToneOnboardingWizardBlock", "onboarding-wizard-block.json"],
+      ["ToneKnowledgeDocsBlock", "knowledge-docs-block.json"],
       ["ToneSplitButton", "split-button.json"],
       ["ToneInlineEdit", "inline-edit.json"],
       ["ToneTimePicker", "time-picker.json"],
@@ -597,11 +604,16 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
     expect(swift).toContain("public static let concentricDefault");
     expect(swift).toContain("public static func concentricRadius");
     expect(swift).toContain("public static let blurEdgeLg");
+    expect(swift).toContain("public static let onAccent");
+    expect(swift).toContain("public static let borderControl");
     expect(swift).toContain("public enum Craft");
     expect(swift).toContain("public enum ToneSound");
 
     const compose = readRegistryText("native/ToneTheme.kt");
     expect(compose).toContain("LocalToneColors");
+    expect(compose).toContain("val onAccent: Color");
+    expect(compose).toContain("val borderControl: Color");
+    expect(compose).toContain("onTertiary = ToneTokens.LightColors.onAccent");
     expect(compose).toContain("ToneTypography");
     expect(compose).toContain("toneGlassSurface");
     expect(compose).toContain("enum class ToneGlassTier");
@@ -616,6 +628,12 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
 
     const wxss = readRegistryText("native/tone.wxss");
     expect(wxss).toContain("@supports");
+    expect(wxss).toContain("--tone-ink-secondary:");
+    expect(wxss).toContain("--tone-ink-faint:");
+    expect(wxss).toContain("--tone-ink-on-accent:");
+    expect(wxss).toContain("--tone-border-control:");
+    expect(wxss).toContain("--tone-success-ink:");
+    expect(wxss).toContain("--tone-danger-ink:");
     expect(wxss).toContain("--tone-glass-fill");
     expect(wxss).toContain(".tone-liquid-canvas");
     expect(wxss).toContain(".tone-stage");
@@ -834,5 +852,51 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
       .files.map((f) => f.content)
       .join("\n");
     expect(splitBtnCode).not.toMatch(/\brounded-[trblxy]{1,2}-full\b/);
+  });
+
+  it("keeps runtime.json zero-dependency and decouples button/card from portal & glass bloat", () => {
+    const runtimeItem = readRegistryJson<RegistryItemDoc>("runtime.json");
+    expect(runtimeItem.dependencies ?? []).toEqual([]);
+
+    const collectTransitive = (start: string) => {
+      const items = new Set<string>();
+      const npmDeps = new Set<string>();
+      const stack = [start];
+      while (stack.length > 0) {
+        const cur = stack.pop()!;
+        if (items.has(cur)) continue;
+        items.add(cur);
+        const doc = readRegistryJson<RegistryItemDoc>(`${cur}.json`);
+        for (const d of doc.dependencies ?? []) npmDeps.add(d);
+        for (const rd of doc.registryDependencies ?? []) {
+          const m = rd.match(/\/([^/]+)\.json$/);
+          if (m?.[1]) stack.push(m[1]);
+        }
+      }
+      return { items, npmDeps };
+    };
+
+    const btn = collectTransitive("button");
+    expect(btn.items.has("runtime")).toBe(true);
+    expect(btn.items.has("portal")).toBe(false);
+    expect(btn.items.has("glass")).toBe(false);
+    expect(btn.npmDeps.has("@floating-ui/react")).toBe(false);
+    expect(btn.npmDeps.has("tinykeys")).toBe(false);
+    expect(btn.npmDeps.has("@base-ui/react")).toBe(false);
+
+    const card = collectTransitive("card");
+    expect(card.items.has("portal")).toBe(false);
+    expect(card.items.has("glass")).toBe(false);
+    expect([...card.npmDeps].sort()).toEqual(["clsx", "tailwind-merge"]);
+
+    // AST-extracted standalone kit components never pull full-slice heavy deps
+    const diffViewer = collectTransitive("diff-viewer");
+    expect(diffViewer.items.has("ai")).toBe(false);
+    expect(diffViewer.npmDeps.has("@xyflow/react")).toBe(false);
+    expect(diffViewer.npmDeps.has("shiki")).toBe(false);
+
+    const lineChart = collectTransitive("line-area-chart");
+    expect(lineChart.items.has("charts")).toBe(false);
+    expect(lineChart.npmDeps.has("@number-flow/react")).toBe(false);
   });
 });

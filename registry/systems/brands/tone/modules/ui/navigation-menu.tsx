@@ -6,10 +6,10 @@ import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
-import { ToneGlassSurfaceContext } from "../glass";
 import { TONE_ICON_STROKE } from "../icons";
 import { TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { useToneBasePortal, useToneLocale, useToneMotionTransition } from "../portal";
+import { useToneBasePortal } from "../portal";
+import { useToneLocale, useToneMotionTransition, ToneGlassSurfaceContext } from "../runtime";
 
 export interface ToneNavigationLinkItem {
   title: string;

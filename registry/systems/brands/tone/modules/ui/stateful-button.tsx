@@ -4,7 +4,6 @@ import { Loader2, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
-import { useToneGlassContext } from "../glass";
 import { TONE_ICON_STROKE, ToneIconCheck } from "../icons";
 import {
   resolveToneTransition,
@@ -16,7 +15,7 @@ import {
   TONE_PRESS,
   TONE_SPRING_SNAPPY,
 } from "../motion-tokens";
-import { useToneLocale, useToneMotionMode } from "../portal";
+import { useToneLocale, useToneMotionMode, useToneGlassContext } from "../runtime";
 import { ToneTextMorph } from "./presence";
 
 export type ToneStatefulButtonStatus = "idle" | "loading" | "success" | "error";

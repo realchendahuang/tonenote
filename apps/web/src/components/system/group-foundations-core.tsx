@@ -131,9 +131,9 @@ const LIGHT_SCOPE_VARS: Record<string, string> = {
   "--tone-switch-track": "#d0cfc9",
   "--tone-rail": "rgba(26, 26, 23, 0.085)",
   "--tone-ink": "#1a1a17",
-  "--tone-ink-secondary": "#4e4d49",
-  "--tone-ink-muted": "#5b5a55",
-  "--tone-ink-faint": "#6e6d68",
+  "--tone-ink-secondary": "#383733",
+  "--tone-ink-muted": "#52514c",
+  "--tone-ink-faint": "#666560",
   "--tone-ink-disabled": "#a9a8a2",
   "--tone-primary": "#1a1a17",
   "--tone-primary-hover": "#2e2e2a",
@@ -144,7 +144,7 @@ const LIGHT_SCOPE_VARS: Record<string, string> = {
   "--tone-ink-on-secondary": "#1a1a17",
   "--tone-border": "#e3e3e0",
   "--tone-border-subtle": "rgba(26, 26, 23, 0.06)",
-  "--tone-border-control": "#d8d8d3",
+  "--tone-border-control": "#929089",
   "--tone-border-strong": "#d8d8d3",
   "--tone-border-hover": "#c5c4be",
   "--tone-ring-neutral": "rgba(26, 26, 23, 0.14)",
@@ -205,9 +205,9 @@ const DARK_SCOPE_VARS: Record<string, string> = {
   "--tone-switch-track": "#3a3935",
   "--tone-rail": "rgba(240, 240, 236, 0.09)",
   "--tone-ink": "#f0f0ec",
-  "--tone-ink-secondary": "#cfcdc6",
-  "--tone-ink-muted": "#adaba3",
-  "--tone-ink-faint": "#8d8b83",
+  "--tone-ink-secondary": "#d2d0c9",
+  "--tone-ink-muted": "#b3b1a9",
+  "--tone-ink-faint": "#929088",
   "--tone-ink-disabled": "#5c5b55",
   "--tone-primary": "#f0f0ec",
   "--tone-primary-hover": "#deded8",
@@ -218,7 +218,7 @@ const DARK_SCOPE_VARS: Record<string, string> = {
   "--tone-ink-on-secondary": "#f0f0ec",
   "--tone-border": "#2e2d2a",
   "--tone-border-subtle": "rgba(240, 240, 236, 0.075)",
-  "--tone-border-control": "#3e3d39",
+  "--tone-border-control": "#696760",
   "--tone-border-strong": "#3e3d39",
   "--tone-border-hover": "#52504b",
   "--tone-ring-neutral": "rgba(240, 240, 236, 0.18)",
@@ -724,10 +724,22 @@ const SURFACE_LAYERS = [
 ] as const;
 
 const INK_TOKENS = [
-  { token: "--tone-ink", roleZh: "主文字", roleEn: "Primary ink" },
-  { token: "--tone-ink-secondary", roleZh: "次级文字", roleEn: "Secondary" },
-  { token: "--tone-ink-muted", roleZh: "弱化文字", roleEn: "Muted" },
-  { token: "--tone-ink-faint", roleZh: "最弱文字", roleEn: "Faint" },
+  { token: "--tone-ink", roleZh: "主文字 · 标题与激活态", roleEn: "Primary · Titles & Active" },
+  {
+    token: "--tone-ink-secondary",
+    roleZh: "次级文字 · 导航与交互",
+    roleEn: "Secondary · Nav & Controls",
+  },
+  {
+    token: "--tone-ink-muted",
+    roleZh: "弱化文字 · 分组与副标",
+    roleEn: "Muted · Groups & Meta",
+  },
+  {
+    token: "--tone-ink-faint",
+    roleZh: "最弱文字 · 占位与图标",
+    roleEn: "Faint · Placeholders & Icons",
+  },
 ] as const;
 
 const BORDER_TOKENS = [
@@ -942,8 +954,8 @@ function ColorTopic({ locale }: { locale: Locale }) {
     },
     {
       token: "--tone-ai-solid",
-      value: resolvedColors["--tone-ai-solid"] || (isDark ? "#8B7EC8" : "#5E409D"),
-      note: isZh ? "AI 专用紫靛色（Flexoki）" : "Dedicated Flexoki AI purple semantic",
+      value: resolvedColors["--tone-ai-solid"] || "#5B5BD6",
+      note: isZh ? "AI 专用靛紫色（Radix Iris）" : "Dedicated Radix Iris AI semantic",
       swatch: "var(--tone-ai-solid)",
     },
   ];
@@ -1574,7 +1586,7 @@ function DarkModeTopic({ locale }: { locale: Locale }) {
     {
       token: "--tone-accent (dark)",
       value: derived.darkVars["--tone-accent"].toUpperCase(),
-      note: isZh ? "按 Flexoki 400 降低饱和度并提亮" : "Calibrated Flexoki 400 luminance lift",
+      note: isZh ? "暗色模式 OKLCH 亮度与 AA 对比校准" : "Dark-mode OKLCH luminance & AA lift",
       swatch: derived.darkVars["--tone-accent"],
     },
   ];
@@ -1771,8 +1783,10 @@ function TypographyTopic({ locale }: { locale: Locale }) {
     },
     {
       token: "--tone-font-sans",
-      value: "Inter v4.1 (opsz) + IBM Plex Sans SC (95.5%)",
-      note: isZh ? "光学字号正文与 400/500/600 中文切片" : "Optical UI sans + sliced CJK",
+      value: "Inter v4.1 (opsz) + IBM Plex Sans SC (99%)",
+      note: isZh
+        ? "光学字号正文、99% 齐高中文切片与极性抗锯齿"
+        : "Optical UI sans, 99% CJK cap-align & polarity smoothing",
     },
     {
       token: "--tone-font-mono",
@@ -1860,9 +1874,9 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                 roleZh: "内置中文切片",
                 roleEn: "Built-in CJK",
                 family: "IBM Plex Sans SC",
-                token: "400 / 500 / 600 · 95.5%",
+                token: "400 / 500 / 600 · 99%",
                 sampleZh: "克制清晰、舒展耐读",
-                sampleEn: "简体中文 · 95.5% 光学对齐",
+                sampleEn: "简体中文 · 99% 齐高对齐",
                 style: {
                   fontFamily: "var(--tone-font-sans)",
                   fontWeight: 500,
@@ -1957,7 +1971,8 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                         正文基准为<code>{fontScale}px</code>，英文用<code>Inter v4.1</code>（含{" "}
                         <code>opsz</code> 光学字号、行高<code>1.62</code>），标题用{" "}
                         <code>Instrument Sans</code>，中文内置<code>IBM Plex Sans SC</code>（
-                        <code>95.5%</code>光学缩放、<code>400/500/600</code>真字重、行高
+                        <code>99%</code>齐高缩放、<code>400/500/600</code>
+                        真字重、浅色原生渲染防发虚、行高
                         <code>1.76</code>），“引号”与《书名号》自动匹配中文标点。
                       </p>
                     </>
@@ -1968,8 +1983,9 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                         Body copy sits at <code>{fontScale}px</code>. Latin pairs{" "}
                         <code>Instrument Sans</code> for headings with <code>Inter v4.1</code> (
                         <code>opsz 14–32</code>, <code>1.62</code> leading) for UI copy, while CJK
-                        ships built-in <code>IBM Plex Sans SC</code> slices at <code>95.5%</code>{" "}
-                        optical scale and <code>1.76</code> leading with aligned punctuation.
+                        ships built-in <code>IBM Plex Sans SC</code> slices at <code>99%</code>{" "}
+                        cap-height scale (native smoothing in Light, antialiased in Dark) and{" "}
+                        <code>1.76</code> leading with aligned punctuation.
                       </p>
                     </>
                   )}

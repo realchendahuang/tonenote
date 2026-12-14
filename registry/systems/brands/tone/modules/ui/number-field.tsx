@@ -5,7 +5,7 @@ import { AlertCircle, ChevronDown, ChevronUp, Minus, MoveHorizontal, Plus } from
 import * as React from "react";
 import { toneCn } from "../cn";
 import { TONE_ICON_STROKE } from "../icons";
-import { triggerToneHaptic, useToneLocale } from "../portal";
+import { triggerToneHaptic, useToneLocale } from "../runtime";
 import { useToneFieldContext, useToneFormError } from "./field";
 import { ToneCollapse } from "./presence";
 
@@ -180,7 +180,7 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
                   strokeWidth={TONE_ICON_STROKE}
                   absoluteStrokeWidth
                   aria-hidden="true"
-                  className="text-[var(--tone-ink-faint)] opacity-70"
+                  className="text-[var(--tone-ink-muted)]"
                 />
                 <BaseNumberField.ScrubAreaCursor className="tone-glass-floating pointer-events-none flex h-6 w-6 items-center justify-center rounded-full border text-[var(--tone-ink)]">
                   <MoveHorizontal size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />

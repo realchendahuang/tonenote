@@ -3,7 +3,7 @@
 import { ChevronLeft, Loader2, Minus, RefreshCw, Search, Square, X } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion, useMotionValue, useTransform } from "motion/react";
 import * as React from "react";
-import { resolveToneGlassOptics, ToneGlass, ToneGlassSurfaceContext } from "./glass";
+import { resolveToneGlassOptics, ToneGlass } from "./glass";
 import { TONE_ICON_STROKE } from "./icons";
 import {
   resolveToneTransition,
@@ -12,7 +12,12 @@ import {
   TONE_SPRING_SNAPPY,
   TONE_SPRING_TACTILE,
 } from "./motion-tokens";
-import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "./portal";
+import {
+  triggerToneHaptic,
+  useToneLocale,
+  useToneMotionMode,
+  ToneGlassSurfaceContext,
+} from "./runtime";
 import { ToneButton } from "./ui/button";
 import { ToneKbd } from "./ui/kbd";
 import { ToneSheet } from "./ui/sheet";

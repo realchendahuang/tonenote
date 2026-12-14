@@ -11,7 +11,7 @@ import {
   TONE_ENTER_TRANSITION,
   TONE_EXIT_TRANSITION,
 } from "../motion-tokens";
-import { isImeComposing, triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
+import { isImeComposing, triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
 
 export type ToneInlineEditSize = "sm" | "md" | "lg" | "display";
 

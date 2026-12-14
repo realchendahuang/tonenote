@@ -5,10 +5,10 @@ import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
-import { ToneGlassSurfaceContext } from "../glass";
 import { TONE_ICON_STROKE } from "../icons";
 import { resolveToneTransition, TONE_EXIT_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { TonePortal, useToneLocale, useToneMotionMode } from "../portal";
+import { TonePortal } from "../portal";
+import { useToneLocale, useToneMotionMode, ToneGlassSurfaceContext } from "../runtime";
 import { ToneRollingNumber } from "./rolling-number";
 
 /**

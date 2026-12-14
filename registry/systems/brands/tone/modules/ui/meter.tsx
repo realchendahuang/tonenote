@@ -4,7 +4,7 @@ import { Meter as BaseMeter } from "@base-ui/react/meter";
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
-import { useReducedMotion, useToneLocale } from "../portal";
+import { useReducedMotion, useToneLocale } from "../runtime";
 import { ToneRollingNumber } from "./rolling-number";
 
 export type ToneMeterTone = "neutral" | "accent" | "success" | "warning" | "danger" | "auto";

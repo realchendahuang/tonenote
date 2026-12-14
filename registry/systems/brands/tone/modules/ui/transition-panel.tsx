@@ -10,7 +10,7 @@ import {
   TONE_EXIT_TRANSITION,
   TONE_SPRING_GENTLE,
 } from "../motion-tokens";
-import { useIsomorphicLayoutEffect, useToneMotionMode } from "../portal";
+import { useIsomorphicLayoutEffect, useToneMotionMode } from "../runtime";
 
 /**
  * Family Drawer / Motion Primitives style height-morphing view transition panel.

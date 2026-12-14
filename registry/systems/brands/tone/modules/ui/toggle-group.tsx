@@ -15,7 +15,7 @@ import {
   TONE_SPRING_SNAPPY,
   TONE_SPRING_TACTILE,
 } from "../motion-tokens";
-import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
 
 export interface ToneToggleGroupOption<T extends string = string> {
   value: T;
@@ -168,8 +168,8 @@ export function ToneToggleGroup<T extends string = string>({
                       ? "duration-[var(--tone-dur-press-in)] ease-[var(--tone-ease-out)]"
                       : "duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)]",
                     isSolid
-                      ? "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)] data-[pressed]:text-[var(--tone-ink-on-primary)]"
-                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)] data-[pressed]:text-[var(--tone-ink)]",
+                      ? "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)] data-[pressed]:text-[var(--tone-ink-on-primary)]"
+                      : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)] data-[pressed]:text-[var(--tone-ink)]",
                     isItemDisabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
                     itemSizeClass
                   )}

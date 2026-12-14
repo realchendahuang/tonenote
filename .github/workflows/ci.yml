@@ -41,22 +41,33 @@ jobs:
           pnpm run build:tokens
 
       - name: Verify committed assembled artifacts are up to date
-        run: git diff --exit-code registry/systems/brands/tone/primitives.tsx registry/systems/brands/tone/extensions.tsx
+        run: |
+          git diff --exit-code -- \
+            registry/systems/brands/tone/primitives.tsx \
+            registry/systems/brands/tone/extensions.tsx \
+            registry/systems/brands/tone/tokens.css \
+            registry/systems/brands/tone/styles/01-tokens.generated.css
 
       - name: Validate registry (strict)
         run: pnpm run validate:registry -- --strict
 
-      - name: Typecheck scripts, registry & packages (tsrs strict)
+      - name: Typecheck scripts, registry & all workspace packages (tsrs strict)
         run: |
           pnpm run typecheck:scripts
           pnpm run typecheck:registry
           pnpm --filter @tonenote/core typecheck:strict
+          pnpm --filter @tone-ui/tokens typecheck:strict
+          pnpm --filter @tone-ui/vanilla typecheck:strict
+          pnpm --filter @tone-ui/vue typecheck:strict
           pnpm --filter @tonenote/cli typecheck:strict
           pnpm --filter @tonenote/web typecheck:strict
 
-      - name: Typecheck packages (tsc strict)
+      - name: Typecheck all workspace packages (tsc strict)
         run: |
           pnpm --filter @tonenote/core typecheck:tsc
+          pnpm --filter @tone-ui/tokens typecheck:tsc
+          pnpm --filter @tone-ui/vanilla typecheck:tsc
+          pnpm --filter @tone-ui/vue typecheck:tsc
           pnpm --filter @tonenote/cli typecheck:tsc
           pnpm --filter @tonenote/web typecheck:tsc
 
@@ -113,6 +124,9 @@ jobs:
 
       - name: Run Playwright E2E & design-system compliance suite
         run: pnpm run test:e2e
+
+      - name: Run real-browser physical visual rendering gate (Light + Dark × Desktop + Mobile)
+        run: pnpm run verify:visual
 
       - name: Run production preview route & a11y smoke checks
         run: node scripts/smoke-preview.mjs --site-routes --a11y

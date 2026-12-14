@@ -154,9 +154,9 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
       };
     });
     expect(slateTokens.bg).toBe("#0d1117");
-    expect(slateTokens.popover).toBe("#141923");
+    expect(slateTokens.popover).toBe("#1b2230");
     expect(slateTokens.input).toBe("#111620");
-    expect(slateTokens.borderControl).toBe("#364359");
+    expect(slateTokens.borderControl).toBe("#606f85");
     expect(slateTokens.glassBarBg).toBe("rgba(13, 17, 23, 0.82)");
     expect(slateTokens.inlineStyles).toBe(0);
     expect(slateTokens.themeColor).toBe("#0d1117");
@@ -491,9 +491,9 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
       await studio.getByRole("button", { name: "Copy CSS" }).click();
 
       const copiedCss = await page.evaluate(() => navigator.clipboard.readText());
-      expect(copiedCss).toContain("--tone-bg-popover: #141923;");
+      expect(copiedCss).toContain("--tone-bg-popover: #1b2230;");
       expect(copiedCss).toContain("--tone-bg-input: #111620;");
-      expect(copiedCss).toContain("--tone-border-control: #364359;");
+      expect(copiedCss).toContain("--tone-border-control: #606f85;");
       expect(copiedCss).toContain("--tone-glass-bar-bg: rgba(13, 17, 23, 0.82);");
 
       // Compare every dark-mode declaration in copied CSS against live documentElement computed style
@@ -534,9 +534,9 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
       });
       expect(screenTokens).toEqual({
         bg: "#0d1117",
-        popover: "#141923",
+        popover: "#1b2230",
         input: "#111620",
-        borderControl: "#364359",
+        borderControl: "#606f85",
         glassBarBg: "rgba(13, 17, 23, 0.82)",
       });
 

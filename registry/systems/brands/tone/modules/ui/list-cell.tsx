@@ -4,7 +4,7 @@ import { ChevronRight } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { TONE_ICON_STROKE } from "../icons";
-import { triggerToneHaptic } from "../portal";
+import { triggerToneHaptic } from "../runtime";
 
 export interface ToneListGroupProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   /** Optional concise group header label. */

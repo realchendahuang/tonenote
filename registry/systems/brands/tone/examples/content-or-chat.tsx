@@ -578,7 +578,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
         fontFamily: "var(--tone-font-sans)",
         fontSize: "var(--tone-text-base)",
       }}
-      className="@container flex min-h-full w-full flex-col overflow-x-clip antialiased"
+      className="@container flex min-h-full w-full flex-col overflow-x-clip"
     >
       {/* Mobile Header (< @3xl) */}
       <ToneMobileHeader

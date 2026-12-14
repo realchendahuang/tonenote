@@ -1,0 +1,323 @@
+/* ==========================================================================
+ * Tone UI · Modular CSS Part 02b: Long-Form Prose & Markdown Typography
+ * ========================================================================== */
+
+/* Refined Long-Form Markdown & AI Response Typography */
+.tone-prose {
+  --tone-prose-leading: var(--tone-leading-relaxed);
+  max-width: var(--tone-measure-prose);
+  color: var(--tone-ink);
+  font-family: var(--tone-font-sans);
+  font-size: var(--tone-text-base);
+  line-height: var(--tone-prose-leading);
+  font-optical-sizing: auto;
+  font-feature-settings:
+    "cv02" 1,
+    "cv03" 1,
+    "cv04" 1;
+  text-autospace: normal;
+  text-spacing-trim: trim-start;
+  overflow-wrap: break-word;
+  word-break: normal;
+  line-break: strict;
+  text-wrap: pretty;
+}
+
+.tone-prose:lang(zh) {
+  --tone-prose-leading: 1.82;
+  line-height: var(--tone-prose-leading);
+  letter-spacing: 0.012em;
+  line-break: strict;
+  max-width: 40ic;
+}
+
+.tone-callout-quote:lang(zh) {
+  font-style: normal;
+}
+
+.tone-prose > :first-child {
+  margin-top: 0;
+}
+
+.tone-prose > :last-child {
+  margin-bottom: 0;
+}
+
+.tone-prose :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--tone-font-display);
+  color: var(--tone-ink);
+  font-weight: var(--tone-weight-semibold);
+  text-wrap: balance;
+}
+
+.tone-prose h1 {
+  font-size: var(--tone-text-2xl);
+  line-height: var(--tone-leading-tight);
+  letter-spacing: var(--tone-tracking-tighter);
+  margin-top: var(--tone-space-8);
+  margin-bottom: var(--tone-space-3);
+}
+
+.tone-prose h2 {
+  font-size: var(--tone-text-xl-plus);
+  line-height: var(--tone-leading-tight);
+  letter-spacing: var(--tone-tracking-tight);
+  margin-top: var(--tone-space-6);
+  margin-bottom: var(--tone-space-2);
+  padding-bottom: var(--tone-space-1-5);
+  border-bottom: 1px solid var(--tone-border-subtle);
+}
+
+.tone-prose h3 {
+  font-size: var(--tone-text-lg);
+  line-height: var(--tone-leading-snug);
+  letter-spacing: var(--tone-tracking-tight);
+  margin-top: var(--tone-space-5);
+  margin-bottom: var(--tone-space-2);
+}
+
+.tone-prose h4 {
+  font-size: var(--tone-text-base);
+  line-height: var(--tone-leading-snug);
+  letter-spacing: var(--tone-tracking-normal);
+  margin-top: var(--tone-space-4);
+  margin-bottom: var(--tone-space-1-5);
+}
+
+.tone-prose h5 {
+  font-size: var(--tone-text-caption);
+  line-height: var(--tone-leading-snug);
+  letter-spacing: var(--tone-tracking-normal);
+  color: var(--tone-ink-secondary);
+  margin-top: var(--tone-space-4);
+  margin-bottom: var(--tone-space-1);
+}
+
+.tone-prose h6 {
+  font-size: var(--tone-text-sm);
+  line-height: var(--tone-leading-snug);
+  letter-spacing: var(--tone-tracking-normal);
+  text-transform: none;
+  color: var(--tone-ink-muted);
+  margin-top: var(--tone-space-3);
+  margin-bottom: var(--tone-space-1);
+}
+
+.tone-prose h6:lang(zh) {
+  text-transform: none;
+  letter-spacing: 0.01em;
+}
+
+.tone-prose :is(h1, h2, h3, h4, h5, h6):lang(zh) {
+  letter-spacing: -0.005em;
+}
+
+.tone-prose p {
+  margin-top: 0;
+  margin-bottom: var(--tone-space-3);
+}
+
+.tone-prose strong {
+  font-weight: var(--tone-weight-semibold);
+  color: var(--tone-ink);
+}
+
+.tone-prose a {
+  color: var(--tone-accent-ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 38%, transparent);
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+  transition:
+    color var(--tone-dur-micro) var(--tone-ease-out),
+    text-decoration-color var(--tone-dur-micro) var(--tone-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tone-prose a:hover {
+    color: var(--tone-accent-hover);
+    text-decoration-color: currentColor;
+  }
+}
+
+.tone-prose a:focus-visible {
+  outline: none;
+  border-radius: var(--tone-radius-sm);
+  box-shadow: var(--tone-shadow-focus);
+}
+
+.tone-prose :is(ul, ol) {
+  margin-top: 0;
+  margin-bottom: var(--tone-space-3);
+  padding-left: var(--tone-space-5);
+}
+
+.tone-prose ul {
+  list-style-type: disc;
+}
+
+.tone-prose ol {
+  list-style-type: decimal;
+}
+
+.tone-prose li {
+  margin-bottom: var(--tone-space-1-5);
+  padding-left: var(--tone-space-0-5);
+}
+
+.tone-prose li::marker {
+  color: var(--tone-ink-faint);
+}
+
+.tone-prose li > :is(ul, ol) {
+  margin-top: var(--tone-space-1-5);
+  margin-bottom: 0;
+}
+
+.tone-prose blockquote {
+  margin: var(--tone-space-4) 0;
+  padding: var(--tone-space-2) var(--tone-space-4);
+  border-left: 2px solid var(--tone-border-strong);
+  background-color: var(--tone-bg-recessed);
+  border-radius: 0 var(--tone-radius-md) var(--tone-radius-md) 0;
+  color: var(--tone-ink-secondary);
+}
+
+.tone-prose blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.tone-prose :not(pre) > code {
+  font-family: var(--tone-font-mono);
+  font-size: max(0.875em, var(--tone-text-sm));
+  letter-spacing: 0;
+  text-autospace: no-autospace;
+  text-spacing-trim: space-all;
+  font-feature-settings:
+    "zero" 1,
+    "ss03" 1;
+  font-variant-numeric: slashed-zero;
+  font-variant-ligatures: none;
+  background-color: var(--tone-bg-muted);
+  color: var(--tone-ink);
+  border: 1px solid var(--tone-border-subtle);
+  border-radius: var(--tone-radius-sm);
+  padding: 0.1em 0.38em;
+}
+
+.tone-prose pre {
+  margin: var(--tone-space-4) 0;
+  padding: var(--tone-space-3) var(--tone-space-4);
+  background-color: var(--tone-bg-subtle);
+  color: var(--tone-ink);
+  border: 1px solid var(--tone-border);
+  border-radius: var(--tone-radius-xl);
+  font-family: var(--tone-font-mono);
+  font-size: var(--tone-text-sm);
+  line-height: var(--tone-leading-normal);
+  letter-spacing: 0;
+  text-autospace: no-autospace;
+  text-spacing-trim: space-all;
+  font-feature-settings:
+    "zero" 1,
+    "ss03" 1;
+  font-variant-numeric: slashed-zero;
+  font-variant-ligatures: none;
+  overflow-x: auto;
+}
+
+.tone-prose pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+  color: inherit;
+}
+
+.tone-prose kbd {
+  font-family: var(--tone-font-kbd);
+  font-size: max(0.82em, var(--tone-text-xs));
+  line-height: 1;
+  letter-spacing: 0;
+  text-autospace: no-autospace;
+  text-spacing-trim: space-all;
+  padding: 0.15em 0.4em;
+  border-radius: var(--tone-radius-sm);
+  border: 1px solid var(--tone-border-control);
+  background-color: var(--tone-bg-subtle);
+  color: var(--tone-ink-secondary);
+  box-shadow: inset 0 -1px 0 var(--tone-border);
+}
+
+.tone-prose mark {
+  background-color: var(--tone-warning-soft);
+  color: var(--tone-ink);
+  border-radius: 3px;
+  padding: 0.05em 0.25em;
+}
+
+.tone-prose del {
+  color: var(--tone-ink-muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--tone-border-hover);
+}
+
+.tone-prose figure {
+  margin: var(--tone-space-5) 0;
+}
+
+.tone-prose figure > img,
+.tone-prose > img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--tone-radius-lg);
+  border: 1px solid var(--tone-border);
+}
+
+.tone-prose figcaption {
+  margin-top: var(--tone-space-2);
+  font-size: var(--tone-text-sm);
+  line-height: var(--tone-leading-normal);
+  color: var(--tone-ink-muted);
+  text-align: center;
+}
+
+.tone-prose table {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: var(--tone-space-4) 0;
+  border-collapse: collapse;
+  font-size: var(--tone-text-caption);
+  line-height: var(--tone-leading-normal);
+  font-variant-numeric: tabular-nums;
+}
+
+.tone-prose th,
+.tone-prose td {
+  padding: var(--tone-space-2) var(--tone-space-3);
+  text-align: left;
+  border-bottom: 1px solid var(--tone-border);
+  vertical-align: top;
+}
+
+.tone-prose th {
+  font-weight: var(--tone-weight-medium);
+  color: var(--tone-ink-secondary);
+  background-color: var(--tone-bg-recessed);
+  border-bottom-color: var(--tone-border-strong);
+}
+
+.tone-prose tr:last-child td {
+  border-bottom-color: transparent;
+}
+
+.tone-prose hr {
+  border: 0;
+  border-top: 1px solid var(--tone-border);
+  margin: var(--tone-space-6) 0;
+}

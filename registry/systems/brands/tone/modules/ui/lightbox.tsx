@@ -15,7 +15,6 @@ import { animate, AnimatePresence, motion, useMotionValue, useTransform } from "
 import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
-import { ToneGlassSurfaceContext } from "../glass";
 import { TONE_ICON_STROKE } from "../icons";
 import {
   resolveToneTransition,
@@ -25,13 +24,13 @@ import {
   TONE_EXIT_TRANSITION,
   TONE_SPRING_FLUID,
 } from "../motion-tokens";
+import { TonePortal, useDialogA11y } from "../portal";
 import {
-  TonePortal,
   triggerToneHaptic,
-  useDialogA11y,
   useToneLocale,
   useToneMotionMode,
-} from "../portal";
+  ToneGlassSurfaceContext,
+} from "../runtime";
 
 /* ==========================================================================
  * 1. ToneLightbox — Fullscreen Portal Image Lightbox with Overlay Glass Capsule

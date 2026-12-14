@@ -11,7 +11,7 @@ import {
   TONE_EXIT_TRANSITION,
   TONE_SPRING_TACTILE,
 } from "../motion-tokens";
-import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
 
 const TonePresetTileGroupContext = React.createContext<string | null>(null);
 

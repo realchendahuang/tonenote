@@ -33,7 +33,7 @@ const SIDEBAR_ROW = (active: boolean) =>
   `tone-focus relative flex h-8 items-center gap-2 rounded-[var(--tone-radius-sm)] pr-2 pl-3 transition-colors duration-[var(--tone-dur-micro)] ${
     active
       ? "font-medium text-[var(--tone-ink)] before:pointer-events-none before:absolute before:inset-y-1.5 before:left-0 before:w-[2px] before:rounded-full before:bg-[var(--tone-accent)]"
-      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+      : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
   }`;
 
 const FLAGSHIP_SLUGS = new Set(LIQUID_GLASS_SHOWCASE.map((item) => item.slug));
@@ -92,9 +92,9 @@ export function DocsSidebar({
       >
         {/* Group 1: Get Started */}
         <div className="flex flex-col gap-0.5">
-          <p className="pb-2 pl-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)]">
+          <div className="pb-1.5 pl-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
             {isZh ? "起步" : "Get started"}
-          </p>
+          </div>
           <Link to={getLocalizedComponentsRoute(locale)} className={SIDEBAR_ROW(onIndex)}>
             <span className="truncate">{isZh ? "介绍与总览" : "Introduction"}</span>
           </Link>
@@ -112,9 +112,9 @@ export function DocsSidebar({
 
         {/* Group 2: Core Interactive Components */}
         <div className="flex flex-col gap-0.5">
-          <p className="pb-2 pl-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)]">
+          <div className="pb-1.5 pl-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
             {isZh ? "核心组件" : "Components"}
-          </p>
+          </div>
           {LIQUID_GLASS_SHOWCASE.map((item) => {
             const active = activeSlug === item.slug;
             return (
@@ -134,9 +134,9 @@ export function DocsSidebar({
 
         {/* Group 3: Full Tone System Catalog (Collapsible per category so sidebar stays calm) */}
         <div className="flex flex-col gap-1">
-          <p className="pb-1 pl-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)]">
+          <div className="pb-1 pl-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
             {isZh ? "全部组件" : "Full system"}
-          </p>
+          </div>
           {systemGroups.map(({ cat, items }) => {
             const isOpen = openCategories[cat.id] ?? false;
             const panelId = `docs-sidebar-cat-${cat.id}`;
@@ -147,7 +147,7 @@ export function DocsSidebar({
                   aria-expanded={isOpen}
                   aria-controls={panelId}
                   onClick={() => toggleCategory(cat.id)}
-                  className="tone-focus flex h-8 w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-md)] pr-2 pl-3 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                  className="tone-focus flex h-8 w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-md)] pr-2 pl-3 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                 >
                   <span className="truncate">{isZh ? cat.labelZh : cat.labelEn}</span>
                   <ChevronRight
@@ -182,9 +182,9 @@ export function DocsSidebar({
 
         {/* Group 4: Resources */}
         <div className="flex flex-col gap-0.5">
-          <p className="pb-2 pl-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)]">
+          <div className="pb-1.5 pl-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
             {isZh ? "资源" : "Resources"}
-          </p>
+          </div>
           <a href="/r/tone/llms.txt" className={SIDEBAR_ROW(false)}>
             <span className="font-mono text-[length:var(--tone-text-sm)]">llms.txt</span>
           </a>
@@ -271,9 +271,9 @@ export function DocsToc({
 
   return (
     <aside className="tone-no-scrollbar tone-no-print sticky top-[calc(4rem+var(--tone-safe-top))] -mx-1 hidden h-fit max-h-[calc(100dvh-4rem-var(--tone-safe-top))] w-[208px] shrink-0 overflow-y-auto overscroll-contain px-1 py-10 md:py-14 xl:block">
-      <p className="pb-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-faint)]">
+      <div className="pb-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
         {locale === "zh" ? "本页导航" : "On this page"}
-      </p>
+      </div>
       <ul
         ref={listRef}
         className="relative flex flex-col border-l border-[var(--tone-border)] text-[length:var(--tone-text-caption)]"
@@ -294,7 +294,7 @@ export function DocsToc({
               className={`tone-focus block rounded-r-[var(--tone-radius-sm)] py-1 pl-3 transition-colors duration-[var(--tone-dur-micro)] ${
                 active === item.id
                   ? "font-medium text-[var(--tone-ink)]"
-                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                  : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
               }`}
             >
               {item.label}
@@ -304,7 +304,7 @@ export function DocsToc({
       </ul>
       <a
         href="#content"
-        className="tone-focus mt-5 inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-caption)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+        className="tone-focus mt-5 inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
       >
         <ArrowUp aria-hidden="true" className="size-3" strokeWidth={1.5} absoluteStrokeWidth />
         <span>{locale === "zh" ? "返回顶部" : "Back to top"}</span>
@@ -358,7 +358,7 @@ export function DocPreviewFrame({
                   className={`tone-focus relative inline-flex h-11 cursor-pointer items-center px-2.5 text-[length:var(--tone-text-caption)] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
                     active
                       ? "text-[var(--tone-ink)]"
-                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                      : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
                   }`}
                 >
                   <span className="relative z-10">{item.label}</span>

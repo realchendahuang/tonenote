@@ -115,7 +115,9 @@ const NAV_ITEMS: ReadonlyArray<{
 
 function dockTriggerCls(active: boolean): string {
   return `tone-focus relative z-10 inline-flex h-16 cursor-pointer items-center px-3.5 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] select-none ${
-    active ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+    active
+      ? "text-[var(--tone-ink)]"
+      : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
   }`;
 }
 
@@ -208,7 +210,7 @@ function HeaderLangSwitch() {
                   className={`tone-focus tone-pressable relative inline-flex h-7 cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-1.5 text-[length:var(--tone-text-caption)] leading-none font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] ${
                     active
                       ? "text-[var(--tone-ink)]"
-                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                      : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
                   }`}
                 >
                   <span className="relative z-10">{item.label}</span>
@@ -269,7 +271,7 @@ function MobileMenu() {
   const rowCls =
     "tone-focus flex h-11 items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-base)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]";
   const groupCls =
-    "px-3 pb-2 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)]";
+    "px-3 pb-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]";
 
   const drawerEnterTransition =
     motionMode === "instant"
@@ -415,7 +417,7 @@ function MobileMenu() {
                             className={`tone-focus tone-pressable relative inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-2 text-[length:var(--tone-text-caption)] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
                               active
                                 ? "text-[var(--tone-ink)]"
-                                : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                                : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
                             }`}
                           >
                             {item.label}
@@ -533,7 +535,7 @@ function FooterLangSwitch() {
                 className={`tone-touch-target tone-focus tone-pressable relative flex h-7 cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-2 text-[length:var(--tone-text-caption)] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
                   active
                     ? "text-[var(--tone-ink)]"
-                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                    : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
                 }`}
               >
                 <span className="relative z-10">{item.label}</span>
@@ -665,10 +667,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const solidHeader = scrolled || !home;
   const footHead = "pb-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]";
   const footLink =
-    "tone-focus rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]";
+    "tone-focus rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-caption)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]";
 
   return (
-    <div className="flex min-h-dvh flex-col overflow-x-clip bg-[var(--tone-bg)] font-sans text-[var(--tone-ink)] antialiased">
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-[var(--tone-bg)] font-sans text-[var(--tone-ink)]">
       {/* Sticky Architectural Header */}
       <header className="tone-vt-persist-header tone-no-print tone-pt-safe tone-px-safe sticky top-0 z-[var(--tone-z-header)] w-full border-b border-[var(--tone-rail)]">
         {/* Independent -z-10 Tone Glass Bar backdrop (auto-degrades under reduced-transparency / high-contrast / forced-colors) */}
@@ -707,7 +709,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onFocus={() => void loadGlobalCommandMenu()}
               aria-label={isZh ? "快捷搜索 (⌘K)" : "Search (⌘K)"}
               title={isZh ? "搜索 (⌘K)" : "Search (⌘K)"}
-              className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               <Search className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
             </button>
@@ -753,7 +755,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     ? "切换到深色模式"
                     : "Switch to dark mode"
               }
-              className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               <span aria-hidden="true" className="icon-swap" data-spin="true">
                 <Sun
@@ -777,7 +779,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               rel="noreferrer"
               aria-label="GitHub"
               title="GitHub"
-              className="tone-focus tone-pressable hidden size-8 items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] lg:inline-flex"
+              className="tone-focus tone-pressable hidden size-8 items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] lg:inline-flex"
             >
               <GitHubMark />
             </a>
@@ -899,7 +901,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Bottom Bar */}
         <div className="border-t border-[var(--tone-rail)]">
           <div
-            className={`${column} flex flex-wrap items-center justify-between gap-3 px-6 py-5 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-faint)] sm:px-10`}
+            className={`${column} flex flex-wrap items-center justify-between gap-3 px-6 py-5 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)] sm:px-10`}
           >
             <FrameRivets at={["tl", "tr"]} />
             <p>

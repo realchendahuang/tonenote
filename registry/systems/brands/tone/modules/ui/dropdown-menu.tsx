@@ -4,14 +4,13 @@ import { Menu } from "@base-ui/react/menu";
 import { Check, ChevronRight } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { ToneGlassSurfaceContext } from "../glass";
+import { resolveBaseUiButtonTrigger, useToneBasePortal } from "../portal";
 import {
-  resolveBaseUiButtonTrigger,
   triggerToneHaptic,
-  useToneBasePortal,
   useToneIsMobile,
   useToneLocale,
-} from "../portal";
+  ToneGlassSurfaceContext,
+} from "../runtime";
 import { ToneButton } from "./button";
 import { ToneKbd } from "./kbd";
 import { ToneSheet } from "./sheet";
@@ -63,7 +62,7 @@ export function renderToneMobileMenuSheetItems(
         return (
           <div
             key={item.id ?? `mlbl-${depth}-${idx}`}
-            className="bg-[var(--tone-bg-subtle)] px-4 py-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]"
+            className="bg-[var(--tone-bg-subtle)] px-4 py-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]"
           >
             {item.label}
           </div>
@@ -107,7 +106,7 @@ export function renderToneMobileMenuSheetItems(
             className="divide-y divide-[var(--tone-border-subtle)]"
           >
             {item.label && (
-              <div className="bg-[var(--tone-bg-subtle)] px-4 py-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
+              <div className="bg-[var(--tone-bg-subtle)] px-4 py-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
                 {item.label}
               </div>
             )}
@@ -151,7 +150,7 @@ export function renderToneMobileMenuSheetItems(
             className="divide-y divide-[var(--tone-border-subtle)]"
           >
             {item.label && (
-              <div className="bg-[var(--tone-bg-subtle)] px-4 py-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
+              <div className="bg-[var(--tone-bg-subtle)] px-4 py-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
                 {item.label}
               </div>
             )}
@@ -225,7 +224,7 @@ export function renderToneBaseMenuItems(
       return (
         <div
           key={item.id ?? `lbl-${idx}`}
-          className="px-2.5 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]"
+          className="px-2.5 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]"
         >
           {item.label}
         </div>
@@ -265,7 +264,7 @@ export function renderToneBaseMenuItems(
       return (
         <Menu.Group key={item.id ?? `rg-${idx}`}>
           {item.label && (
-            <Menu.GroupLabel className="px-2.5 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
+            <Menu.GroupLabel className="px-2.5 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
               {item.label}
             </Menu.GroupLabel>
           )}

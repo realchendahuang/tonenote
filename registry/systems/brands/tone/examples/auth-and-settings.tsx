@@ -380,7 +380,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
         fontFamily: "var(--tone-font-sans)",
         fontSize: "var(--tone-text-base)",
       }}
-      className="@container flex min-h-full w-full flex-col overflow-x-clip antialiased"
+      className="@container flex min-h-full w-full flex-col overflow-x-clip"
     >
       {/* Clear Scroll-Aware Top Bar with Immediate Auth <-> Settings Switcher */}
       <ToneScrollHeader className="z-20 px-4 py-2.5 @3xl:px-6">

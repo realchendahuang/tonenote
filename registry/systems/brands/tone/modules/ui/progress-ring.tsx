@@ -10,7 +10,7 @@ import {
   TONE_EASE_DRAWER,
   TONE_INSTANT_TRANSITION,
 } from "../motion-tokens";
-import { useToneLocale, useToneMotionMode } from "../portal";
+import { useToneLocale, useToneMotionMode } from "../runtime";
 import { ToneRollingNumber } from "./rolling-number";
 
 export type ToneProgressRingSize = "xs" | "sm" | "md" | "lg";

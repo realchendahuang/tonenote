@@ -5,7 +5,7 @@ import * as React from "react";
 import { ToneScrollHeader } from "./glass";
 import { TONE_ICON_STROKE } from "./icons";
 import { ToneBottomTabBar, type ToneBottomTabItem, ToneMobileHeader } from "./mobile";
-import { TONE_BREAKPOINTS, useToneIsMobile, useToneLocale } from "./portal";
+import { TONE_BREAKPOINTS, useToneIsMobile, useToneLocale } from "./runtime";
 import { ToneSheet } from "./ui/sheet";
 
 /* Re-export lightweight helper icons used across AI/composite widgets */

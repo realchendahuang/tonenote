@@ -37,6 +37,8 @@ export interface ToneCanvasPolarity {
   recessed?: string;
   border: string;
   borderStrong: string;
+  borderControl?: string;
+  borderHover?: string;
   ink: string;
   inkSecondary: string;
   inkMuted: string;
@@ -2003,8 +2005,11 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     "--tone-bg-input": canvasPreset.light.input ?? lightSurface,
     "--tone-glass-bar-bg": hexWithAlpha(lightBg, 0.86),
     "--tone-border": canvasPreset.light.border,
-    "--tone-border-control": canvasPreset.light.borderStrong,
+    "--tone-border-control": canvasPreset.light.borderControl ?? canvasPreset.light.borderStrong,
     "--tone-border-strong": canvasPreset.light.borderStrong,
+    ...(canvasPreset.light.borderHover
+      ? { "--tone-border-hover": canvasPreset.light.borderHover }
+      : {}),
     "--tone-ink": canvasPreset.light.ink,
     "--tone-ink-secondary": canvasPreset.light.inkSecondary,
     "--tone-ink-muted": canvasPreset.light.inkMuted,
@@ -2053,8 +2058,11 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     "--tone-bg-input": canvasPreset.dark.input ?? darkSubtle,
     "--tone-glass-bar-bg": hexWithAlpha(darkBg, 0.82),
     "--tone-border": canvasPreset.dark.border,
-    "--tone-border-control": canvasPreset.dark.borderStrong,
+    "--tone-border-control": canvasPreset.dark.borderControl ?? canvasPreset.dark.borderStrong,
     "--tone-border-strong": canvasPreset.dark.borderStrong,
+    ...(canvasPreset.dark.borderHover
+      ? { "--tone-border-hover": canvasPreset.dark.borderHover }
+      : {}),
     "--tone-ink": canvasPreset.dark.ink,
     "--tone-ink-secondary": canvasPreset.dark.inkSecondary,
     "--tone-ink-muted": canvasPreset.dark.inkMuted,

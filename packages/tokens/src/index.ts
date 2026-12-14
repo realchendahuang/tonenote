@@ -10,7 +10,7 @@ export {
   type ToneSchemaCanvasPolarity,
   type ToneSchemaCanvasPreset,
 } from "./schema/palettes.ts";
-export { validateToneTokenSchema } from "./schema/validate.ts";
+export { apcaContrast, contrastRatio, validateToneTokenSchema } from "./schema/validate.ts";
 
 export const TONE_TOKENS_VERSION = "12.0.0";
 

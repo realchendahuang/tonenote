@@ -7,7 +7,7 @@ import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { resolveToneTransition, TONE_DURATIONS, TONE_EASE_DRAWER } from "../motion-tokens";
-import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
 import { ToneCollapse } from "./presence";
 
 export type ToneNumberKeyboardMode = "default" | "sidebar";
@@ -277,7 +277,7 @@ export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKey
                 }}
                 className={toneCn(
                   keyCls,
-                  "bg-transparent text-[var(--tone-ink-muted)] shadow-none hover:bg-[var(--tone-bg-hover)]"
+                  "bg-transparent text-[var(--tone-ink-secondary)] shadow-none hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                 )}
               >
                 <ChevronDown size={19} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />

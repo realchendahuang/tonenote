@@ -7,7 +7,7 @@ import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { resolveToneTransition, TONE_DURATIONS, TONE_EASE_OUT } from "../motion-tokens";
-import { isImeComposing, useToneLocale, useToneMotionMode } from "../portal";
+import { isImeComposing, useToneLocale, useToneMotionMode } from "../runtime";
 import { ToneBadge } from "./badge";
 import { ToneButton } from "./button";
 import { ToneCheckbox } from "./checkbox";

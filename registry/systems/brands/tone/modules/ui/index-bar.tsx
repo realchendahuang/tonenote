@@ -5,7 +5,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { resolveToneTransition, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
 
 export interface ToneIndexItem {
   id: string;
@@ -248,7 +248,7 @@ export function ToneIndexBar<T extends ToneIndexItem = ToneIndexItem>({
                 "tone-focus tone-tap-highlight-none inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full font-mono text-[length:var(--tone-text-xs)] font-semibold transition-colors",
                 isCurrent
                   ? "bg-[var(--tone-accent)] text-[var(--tone-ink-on-accent)]"
-                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                  : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
               )}
             >
               {sec.index}

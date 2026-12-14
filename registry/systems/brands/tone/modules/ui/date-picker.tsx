@@ -7,7 +7,7 @@ import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { resolveToneTransition, TONE_DURATIONS, TONE_EXIT_TRANSITION } from "../motion-tokens";
-import { useToneIsMobile, useToneLocale, useToneMotionMode } from "../portal";
+import { useToneIsMobile, useToneLocale, useToneMotionMode } from "../runtime";
 import { ToneCalendar } from "./calendar";
 import { useToneFieldContext, useToneFormError } from "./field";
 import { TonePopover } from "./popover";

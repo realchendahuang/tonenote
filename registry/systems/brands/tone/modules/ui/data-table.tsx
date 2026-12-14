@@ -25,7 +25,7 @@ import { toneCn } from "../cn";
 import { ToneEmptyState } from "../empty-state";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
-import { useToneContainerBelow, useToneIsMobile, useToneLocale } from "../portal";
+import { useToneContainerBelow, useToneIsMobile, useToneLocale } from "../runtime";
 import { ToneButton } from "./button";
 import { ToneCheckbox } from "./checkbox";
 import { ToneCombobox } from "./combobox";
@@ -685,7 +685,7 @@ export function ToneDataTable<T extends RowData>({
         <div className="tone-scrollbar overflow-x-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
           <table className="w-full border-collapse text-left text-[length:var(--tone-text-caption)]">
             <thead>
-              <tr className="h-9 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
+              <tr className="h-9 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]">
                 {selectable && (
                   <th className="w-11 px-3">
                     <ToneCheckbox

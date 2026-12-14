@@ -316,12 +316,16 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.lang = locale === "zh" ? "zh-CN" : "en";
     setCjkEnabled(locale === "zh");
 
-    // Load self-hosted IBM Plex Sans SC unicode-range slices (400/500/600) from our own
-    // Cloudflare Worker Static Assets when viewing Chinese so English pays 0 KB / 0 requests
-    // and every platform (macOS, Windows, Linux, mobile) renders unified built-in CJK with zero Google Fonts.
+    // Activate non-blocking preloaded CJK stylesheet (or inject dynamically on en->zh switch)
+    // so /zh/* first paint is never blocked by tone-fonts-cjk.css while English pays 0 KB.
     if (locale === "zh" && typeof document !== "undefined") {
       const linkId = "tone-cjk-webfont";
-      if (!document.getElementById(linkId)) {
+      const existing = document.getElementById(linkId) as HTMLLinkElement | null;
+      if (existing) {
+        if (existing.rel !== "stylesheet") {
+          existing.rel = "stylesheet";
+        }
+      } else {
         const link = document.createElement("link");
         link.id = linkId;
         link.rel = "stylesheet";

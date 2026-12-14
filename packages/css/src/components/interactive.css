@@ -48,7 +48,7 @@
   border: 0;
   border-radius: calc(var(--tone-radius-md) - 3px);
   background-color: transparent;
-  color: var(--tone-ink-muted);
+  color: var(--tone-ink-secondary);
   font-family: var(--tone-font-sans);
   font-size: var(--tone-text-sm, 0.8125rem);
   font-weight: 500;
@@ -185,7 +185,7 @@
   height: var(--tone-switch-thumb, 20px);
   border-radius: 9999px;
   corner-shape: round;
-  background-color: var(--tone-neutral-0, #ffffff);
+  background-color: var(--tone-control-thumb, var(--tone-neutral-0));
   box-shadow: var(--tone-control-thumb-shadow, var(--tone-shadow-xs));
   transform: translate3d(0, 0, 0);
   transition: transform var(--tone-dur-control) var(--tone-ease-out);
@@ -194,7 +194,7 @@
 .tone-switch[data-state="checked"] .tone-switch-thumb,
 .tone-switch[data-checked="true"] .tone-switch-thumb,
 .tone-switch[aria-checked="true"] .tone-switch-thumb {
-  background-color: var(--tone-ink-on-accent, #ffffff);
+  background-color: var(--tone-ink-on-accent);
   transform: translate3d(var(--tone-switch-travel, 18px), 0, 0);
 }
 

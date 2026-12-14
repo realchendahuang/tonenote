@@ -88,7 +88,7 @@ import {
   type ToneNotificationItem,
   type TonePermissionMap,
 } from "./patterns";
-import { triggerToneHaptic, useToneLocale } from "./portal";
+import { triggerToneHaptic, useToneLocale } from "./runtime";
 import { ToneAppShell, TonePageHeader, ToneSettingsSection } from "./shells";
 import { ToneAlert } from "./ui/alert";
 import { ToneApprovalCard } from "./ui/approval-card";

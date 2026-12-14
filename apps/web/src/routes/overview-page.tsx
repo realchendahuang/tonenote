@@ -172,7 +172,7 @@ function AiSkillCommandCard({ locale }: { locale: Locale }) {
                   className={`tone-focus tone-pressable relative h-7 cursor-pointer rounded-[var(--tone-radius-sm)] px-2 font-mono text-[length:var(--tone-text-sm)] ${
                     active
                       ? "text-[var(--tone-ink)]"
-                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                      : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
                   }`}
                 >
                   {active ? (
@@ -609,7 +609,7 @@ export function OverviewPage() {
                         <button
                           type="button"
                           onClick={() => setApproval("pending")}
-                          className="tone-touch-target tone-focus tone-pressable cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 font-medium text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                          className="tone-touch-target tone-focus tone-pressable cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 font-medium text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                         >
                           {isZh ? "撤销" : "Undo"}
                         </button>

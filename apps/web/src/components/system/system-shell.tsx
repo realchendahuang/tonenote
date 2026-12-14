@@ -271,14 +271,14 @@ function SidebarTree({
               "tone-focus relative flex h-8 items-center gap-2 rounded-[var(--tone-radius-sm)] px-2.5 text-[14px] transition-colors duration-[var(--tone-dur-micro)]",
               !activeTopic
                 ? "font-medium text-[var(--tone-ink)] before:pointer-events-none before:absolute before:inset-y-1.5 before:left-0 before:w-[2px] before:rounded-full before:bg-[var(--tone-accent)]"
-                : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
             ].join(" ")}
           >
             <LayoutGrid
               aria-hidden="true"
               className={[
                 "size-3.5 shrink-0",
-                !activeTopic ? "text-[var(--tone-accent)]" : "text-[var(--tone-ink-faint)]",
+                !activeTopic ? "text-[var(--tone-accent)]" : "text-[var(--tone-ink-muted)]",
               ].join(" ")}
               strokeWidth={1.5}
               absoluteStrokeWidth
@@ -307,9 +307,9 @@ function SidebarTree({
                     aria-expanded={expanded}
                     onClick={() => onToggleGroup(group.id)}
                     className={[
-                      "tone-focus flex h-8 w-full cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2 text-left text-[13.5px] transition-colors duration-[var(--tone-dur-micro)]",
+                      "tone-focus flex h-8 w-full cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2 text-left text-[13px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                       hasActive
-                        ? "font-medium text-[var(--tone-ink)]"
+                        ? "text-[var(--tone-ink)]"
                         : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
                     ].join(" ")}
                   >
@@ -344,7 +344,7 @@ function SidebarTree({
                               "tone-focus relative flex h-8 items-center gap-2 rounded-[var(--tone-radius-sm)] px-2 text-[13.5px] transition-colors duration-[var(--tone-dur-micro)]",
                               active
                                 ? "font-medium text-[var(--tone-ink)] before:pointer-events-none before:absolute before:inset-y-1.5 before:-left-[9px] before:w-[2px] before:rounded-full before:bg-[var(--tone-accent)]"
-                                : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                                : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
                             ].join(" ")}
                           >
                             <SystemTopicIcon
@@ -353,7 +353,7 @@ function SidebarTree({
                                 "size-3.5 shrink-0",
                                 active
                                   ? "text-[var(--tone-accent)]"
-                                  : "text-[var(--tone-ink-faint)]",
+                                  : "text-[var(--tone-ink-muted)]",
                               ].join(" ")}
                             />
                             <span className="min-w-0 flex-1 truncate">
@@ -576,14 +576,14 @@ export function SystemShell({
                       "tone-focus tone-touch-target inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 text-[13.5px] whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
                       isCurrent
                         ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-stage)] font-medium text-[var(--tone-ink)]"
-                        : "border-transparent text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                        : "border-transparent text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
                     ].join(" ")}
                   >
                     <SystemTopicIcon
                       name={sibling.iconName}
                       className={[
                         "size-3 shrink-0",
-                        isCurrent ? "text-[var(--tone-accent)]" : "text-[var(--tone-ink-faint)]",
+                        isCurrent ? "text-[var(--tone-accent)]" : "text-[var(--tone-ink-muted)]",
                       ].join(" ")}
                     />
                     <span>{isZh ? sibling.titleZh : sibling.titleEn}</span>
@@ -602,7 +602,7 @@ export function SystemShell({
                   <a
                     key={group.id}
                     href={`#group-${group.id}`}
-                    className="tone-focus tone-touch-target inline-flex h-8 shrink-0 items-center rounded-[var(--tone-radius-md)] px-2.5 text-[13.5px] whitespace-nowrap text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                    className="tone-focus tone-touch-target inline-flex h-8 shrink-0 items-center rounded-[var(--tone-radius-md)] px-2.5 text-[13.5px] whitespace-nowrap text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
                   >
                     {isZh ? group.shortZh : group.shortEn}
                   </a>
@@ -750,10 +750,10 @@ export function SystemShell({
                       absoluteStrokeWidth
                     />
                     <span className="min-w-0">
-                      <span className="block text-[13.5px] text-[var(--tone-ink-faint)]">
+                      <span className="block text-[13px] text-[var(--tone-ink-muted)]">
                         {isZh ? "上一篇" : "Previous"}
                       </span>
-                      <span className="block truncate text-[14.5px] font-medium text-[var(--tone-ink-muted)] transition-colors group-hover:text-[var(--tone-ink)]">
+                      <span className="block truncate text-[14.5px] font-medium text-[var(--tone-ink-secondary)] transition-colors group-hover:text-[var(--tone-ink)]">
                         {isZh ? prev.titleZh : prev.titleEn}
                       </span>
                     </span>
@@ -770,10 +770,10 @@ export function SystemShell({
                       absoluteStrokeWidth
                     />
                     <span className="min-w-0">
-                      <span className="block text-[13.5px] text-[var(--tone-ink-faint)]">
+                      <span className="block text-[13px] text-[var(--tone-ink-muted)]">
                         {isZh ? "返回" : "Back"}
                       </span>
-                      <span className="block truncate text-[14.5px] font-medium text-[var(--tone-ink-muted)] transition-colors group-hover:text-[var(--tone-ink)]">
+                      <span className="block truncate text-[14.5px] font-medium text-[var(--tone-ink-secondary)] transition-colors group-hover:text-[var(--tone-ink)]">
                         {isZh ? "设计系统总览" : "Overview"}
                       </span>
                     </span>
@@ -790,10 +790,10 @@ export function SystemShell({
                     className="tone-focus group flex min-w-0 items-center justify-end gap-2.5 rounded-[var(--tone-radius-md)] py-1.5 pl-3 text-right transition-colors"
                   >
                     <span className="min-w-0">
-                      <span className="block text-[13.5px] text-[var(--tone-ink-faint)]">
+                      <span className="block text-[13px] text-[var(--tone-ink-muted)]">
                         {isZh ? "下一篇" : "Next"}
                       </span>
-                      <span className="block truncate text-[14.5px] font-medium text-[var(--tone-ink-muted)] transition-colors group-hover:text-[var(--tone-ink)]">
+                      <span className="block truncate text-[14.5px] font-medium text-[var(--tone-ink-secondary)] transition-colors group-hover:text-[var(--tone-ink)]">
                         {isZh ? next.titleZh : next.titleEn}
                       </span>
                     </span>
@@ -810,10 +810,10 @@ export function SystemShell({
                     className="tone-focus group flex min-w-0 items-center justify-end gap-2.5 rounded-[var(--tone-radius-md)] py-1.5 pl-3 text-right transition-colors"
                   >
                     <span className="min-w-0">
-                      <span className="block text-[13.5px] text-[var(--tone-ink-faint)]">
+                      <span className="block text-[13px] text-[var(--tone-ink-muted)]">
                         {isZh ? "完成" : "Done"}
                       </span>
-                      <span className="block truncate text-[14.5px] font-medium text-[var(--tone-ink-muted)] transition-colors group-hover:text-[var(--tone-ink)]">
+                      <span className="block truncate text-[14.5px] font-medium text-[var(--tone-ink-secondary)] transition-colors group-hover:text-[var(--tone-ink)]">
                         {isZh ? "返回总览" : "Overview"}
                       </span>
                     </span>

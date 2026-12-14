@@ -12,7 +12,7 @@ import {
   TONE_SPRING_GENTLE,
   TONE_SPRING_TACTILE,
 } from "../motion-tokens";
-import { useIsomorphicLayoutEffect, useToneMotionMode } from "../portal";
+import { useIsomorphicLayoutEffect, useToneMotionMode } from "../runtime";
 
 export type TonePresenceState = "entering" | "open" | "exiting";
 

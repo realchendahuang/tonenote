@@ -15,12 +15,7 @@ import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "./cn";
 import { triggerToneSound } from "./format";
-import {
-  ToneGlass,
-  ToneGlassSurfaceContext,
-  ToneGlassTierContext,
-  useToneGlassContext,
-} from "./glass";
+import { ToneGlass } from "./glass";
 import { TONE_ICON_STROKE } from "./icons";
 import {
   resolveToneTransition,
@@ -32,14 +27,16 @@ import {
   TONE_SPRING_FLUID,
   TONE_SPRING_SNAPPY,
 } from "./motion-tokens";
+import { TonePortal, useDialogA11y } from "./portal";
 import {
   isImeComposing,
-  TonePortal,
   triggerToneHaptic,
-  useDialogA11y,
   useToneLocale,
   useToneMotionMode,
-} from "./portal";
+  ToneGlassSurfaceContext,
+  ToneGlassTierContext,
+  useToneGlassContext,
+} from "./runtime";
 
 /* ==========================================================================
  * Tone UI v12.0 — Fluid Single-Surface Interactions
