@@ -15,8 +15,9 @@
       "motion/react": ["../../apps/web/node_modules/motion/dist/react.d.ts"],
       "@base-ui/react": ["../../apps/web/node_modules/@base-ui/react"],
       "@base-ui/react/*": ["../../apps/web/node_modules/@base-ui/react/*"],
+      "@number-flow/react": ["../../apps/web/node_modules/@number-flow/react"],
       "tinykeys": ["../../apps/web/node_modules/tinykeys"]
     }
   },
-  "include": ["./**/*.ts", "./**/*.tsx"]
+  "include": ["src/**/*.ts", "src/**/*.tsx"]
 }

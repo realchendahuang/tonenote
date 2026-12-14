@@ -1,6 +1,7 @@
 import * as React from "react";
 import {
   findForbiddenPropViolation,
+  type ToneActionRisk,
   type ToneCatalog,
   type ToneValidationCode,
 } from "./catalog.ts";
@@ -9,6 +10,7 @@ import {
   applySpecPatch,
   applySpecPatches,
   deepEqual,
+  escapePointerSegment,
   evaluateVisibility,
   getByPointer,
   isBindStateRef,
@@ -38,6 +40,24 @@ export interface ToneStateChange {
   readonly value: unknown;
 }
 
+export interface ToneApprovalRequest {
+  readonly action: string;
+  readonly risk: ToneActionRisk;
+  readonly params: Readonly<Record<string, unknown>>;
+  readonly description: string;
+  readonly elementKey?: string;
+  readonly eventName?: string;
+  readonly state: Readonly<Record<string, unknown>>;
+}
+
+export type ToneApprovalDecision =
+  | boolean
+  | { readonly approved: boolean; readonly reason?: string };
+
+export type ToneApprovalHandler = (
+  request: ToneApprovalRequest
+) => ToneApprovalDecision | Promise<ToneApprovalDecision>;
+
 export interface ToneActionContext {
   readonly state: Readonly<Record<string, unknown>>;
   getState: (pointer?: string) => unknown;
@@ -59,8 +79,24 @@ export interface ToneSpecRendererProps<TCatalog extends ToneCatalog = ToneCatalo
     changes: readonly ToneStateChange[]
   ) => void;
   readonly actionHandlers?: Readonly<Record<string, ToneActionHandler>>;
+  /**
+   * Async or synchronous human-in-the-loop approval gate invoked whenever a
+   * catalog action marked `risk: "destructive"` is triggered from generated UI.
+   * Destructive actions fail closed unless approved here (or explicitly opted out).
+   */
+  readonly onApprovalRequired?: ToneApprovalHandler;
+  /**
+   * Opt-out escape hatch for automated/sandboxed environments only.
+   * Defaults to `false` so destructive actions never execute silently without `onApprovalRequired`.
+   */
+  readonly allowDestructiveWithoutApproval?: boolean;
   readonly onValidationError?: (violation: ToneValidationViolation) => void;
   readonly renderBlocked?: (violation: ToneValidationViolation) => React.ReactNode;
+}
+
+interface ActionOrigin {
+  readonly elementKey?: string;
+  readonly eventName?: string;
 }
 
 const MAX_WATCH_CASCADE_DEPTH = 10;
@@ -107,10 +143,6 @@ function clonePlainValue(value: unknown): unknown {
     return out;
   }
   return value;
-}
-
-function escapePointerSegment(segment: string): string {
-  return segment.replace(/~/g, "~0").replace(/\//g, "~1");
 }
 
 interface StateDiffOp {
@@ -195,6 +227,22 @@ function collectVisibleWatchers(
   return result;
 }
 
+function normalizeApprovalDecision(decision: ToneApprovalDecision): {
+  readonly approved: boolean;
+  readonly reason?: string;
+} {
+  if (typeof decision === "boolean") {
+    return { approved: decision };
+  }
+  if (isPlainObject(decision)) {
+    return {
+      approved: decision.approved,
+      reason: typeof decision.reason === "string" ? decision.reason : undefined,
+    };
+  }
+  return { approved: false };
+}
+
 interface BlockedElementNoticeProps {
   readonly violation: ToneValidationViolation;
   readonly onValidationError?: (violation: ToneValidationViolation) => void;
@@ -229,7 +277,8 @@ interface SpecElementNodeProps {
   readonly updateStatePath: (statePath: string, nextValue: unknown) => void;
   readonly dispatchAction: (
     binding: ActionBinding,
-    eventPayload?: Record<string, unknown>
+    eventPayload?: Record<string, unknown>,
+    origin?: ActionOrigin
   ) => Promise<void>;
   readonly onValidationError?: (violation: ToneValidationViolation) => void;
   readonly renderBlocked?: (violation: ToneValidationViolation) => React.ReactNode;
@@ -418,7 +467,7 @@ function SpecElementNode({
     const trigger = element.on?.[eventName];
     const actionBindings = normalizeActionTrigger(trigger);
     for (const binding of actionBindings) {
-      void dispatchAction(binding, eventPayload);
+      void dispatchAction(binding, eventPayload, { elementKey, eventName });
     }
   };
 
@@ -432,7 +481,8 @@ function SpecElementNode({
 /**
  * Executable Generative UI renderer that mounts a flat declarative `ToneSpec`
  * onto Tone UI's real React components with strict catalog enforcement, reactive
- * `$state` / `$bindState` bindings, `visible` evaluation, `on` actions, and `watch` listeners.
+ * `$state` / `$bindState` bindings, `visible` evaluation, `on` actions, `watch`
+ * listeners, and human-in-the-loop `onApprovalRequired` gating for destructive actions.
  */
 export function ToneSpecRenderer<TCatalog extends ToneCatalog = ToneCatalog>({
   spec,
@@ -440,6 +490,8 @@ export function ToneSpecRenderer<TCatalog extends ToneCatalog = ToneCatalog>({
   state: initialState,
   onStateChange,
   actionHandlers,
+  onApprovalRequired,
+  allowDestructiveWithoutApproval = false,
   onValidationError,
   renderBlocked,
 }: ToneSpecRendererProps<TCatalog>) {
@@ -463,6 +515,12 @@ export function ToneSpecRenderer<TCatalog extends ToneCatalog = ToneCatalog>({
   const actionHandlersRef = React.useRef(actionHandlers);
   actionHandlersRef.current = actionHandlers;
 
+  const onApprovalRequiredRef = React.useRef(onApprovalRequired);
+  onApprovalRequiredRef.current = onApprovalRequired;
+
+  const allowDestructiveRef = React.useRef(allowDestructiveWithoutApproval);
+  allowDestructiveRef.current = allowDestructiveWithoutApproval;
+
   const onValidationErrorRef = React.useRef(onValidationError);
   onValidationErrorRef.current = onValidationError;
 
@@ -470,7 +528,8 @@ export function ToneSpecRenderer<TCatalog extends ToneCatalog = ToneCatalog>({
     (
       binding: ActionBinding,
       eventPayload?: Record<string, unknown>,
-      cascadeDepth?: number
+      cascadeDepth?: number,
+      origin?: ActionOrigin
     ) => Promise<void>
   >(async () => {});
 
@@ -519,7 +578,10 @@ export function ToneSpecRenderer<TCatalog extends ToneCatalog = ToneCatalog>({
           previousValue: prevVal,
         };
         for (const binding of watcher.bindings) {
-          void dispatchActionRef.current(binding, watchPayload, cascadeDepth + 1);
+          void dispatchActionRef.current(binding, watchPayload, cascadeDepth + 1, {
+            elementKey: watcher.elementKey,
+            eventName: `watch:${watcher.watchPath}`,
+          });
         }
       }
     },
@@ -555,13 +617,15 @@ export function ToneSpecRenderer<TCatalog extends ToneCatalog = ToneCatalog>({
     async (
       binding: ActionBinding,
       eventPayload?: Record<string, unknown>,
-      cascadeDepth = 0
+      cascadeDepth = 0,
+      origin?: ActionOrigin
     ): Promise<void> => {
       const { catalog } = registry;
       if (!catalog.hasAction(binding.action)) {
         onValidationErrorRef.current?.({
           code: "UNKNOWN_ACTION",
           actionName: binding.action,
+          elementKey: origin?.elementKey,
           message: `Action "${binding.action}" is not declared in catalog "${catalog.name}".`,
         });
         return;
@@ -573,6 +637,7 @@ export function ToneSpecRenderer<TCatalog extends ToneCatalog = ToneCatalog>({
         onValidationErrorRef.current?.({
           code: "FORBIDDEN_PROP",
           actionName: binding.action,
+          elementKey: origin?.elementKey,
           message: forbidden,
         });
         return;
@@ -585,6 +650,7 @@ export function ToneSpecRenderer<TCatalog extends ToneCatalog = ToneCatalog>({
         onValidationErrorRef.current?.({
           code: "FORBIDDEN_PROP",
           actionName: binding.action,
+          elementKey: origin?.elementKey,
           message: err instanceof Error ? err.message : "Failed to resolve action params.",
         });
         return;
@@ -595,10 +661,66 @@ export function ToneSpecRenderer<TCatalog extends ToneCatalog = ToneCatalog>({
         onValidationErrorRef.current?.({
           code: validated.code,
           actionName: binding.action,
+          elementKey: origin?.elementKey,
           message: validated.message,
           issues: validated.issues,
         });
         return;
+      }
+
+      const risk = catalog.getActionRisk(binding.action) ?? "write";
+      if (risk === "destructive") {
+        const approvalHandler = onApprovalRequiredRef.current;
+        if (!approvalHandler) {
+          if (!allowDestructiveRef.current) {
+            onValidationErrorRef.current?.({
+              code: "APPROVAL_REQUIRED",
+              actionName: binding.action,
+              elementKey: origin?.elementKey,
+              message: `Destructive action "${binding.action}" was blocked because no onApprovalRequired handler is configured.`,
+            });
+            return;
+          }
+        } else {
+          const approvalRequest: ToneApprovalRequest = {
+            action: binding.action,
+            risk,
+            params: validated.data,
+            description: catalog.actions[binding.action]?.description ?? "",
+            elementKey: origin?.elementKey,
+            eventName: origin?.eventName,
+            state: stateRef.current,
+          };
+
+          let decision: { readonly approved: boolean; readonly reason?: string };
+          try {
+            const rawDecision = await approvalHandler(approvalRequest);
+            decision = normalizeApprovalDecision(rawDecision);
+          } catch (err) {
+            onValidationErrorRef.current?.({
+              code: "APPROVAL_REJECTED",
+              actionName: binding.action,
+              elementKey: origin?.elementKey,
+              message:
+                err instanceof Error
+                  ? `Approval gate threw for destructive action "${binding.action}": ${err.message}`
+                  : `Approval gate failed for destructive action "${binding.action}".`,
+            });
+            return;
+          }
+
+          if (!decision.approved) {
+            onValidationErrorRef.current?.({
+              code: "APPROVAL_REJECTED",
+              actionName: binding.action,
+              elementKey: origin?.elementKey,
+              message: decision.reason
+                ? `Destructive action "${binding.action}" rejected: ${decision.reason}`
+                : `Destructive action "${binding.action}" was rejected by approval gate.`,
+            });
+            return;
+          }
+        }
       }
 
       const context: ToneActionContext = {
@@ -613,7 +735,7 @@ export function ToneSpecRenderer<TCatalog extends ToneCatalog = ToneCatalog>({
           updateStatePath(statePath, value, cascadeDepth);
         },
         dispatch(nextBinding: ActionBinding, nextEventPayload?: Record<string, unknown>) {
-          return dispatchActionRef.current(nextBinding, nextEventPayload, cascadeDepth + 1);
+          return dispatchActionRef.current(nextBinding, nextEventPayload, cascadeDepth + 1, origin);
         },
       };
 
@@ -704,8 +826,8 @@ export function ToneSpecRenderer<TCatalog extends ToneCatalog = ToneCatalog>({
   );
 
   const stableDispatchAction = React.useCallback(
-    (binding: ActionBinding, eventPayload?: Record<string, unknown>) => {
-      return dispatchAction(binding, eventPayload, 0);
+    (binding: ActionBinding, eventPayload?: Record<string, unknown>, origin?: ActionOrigin) => {
+      return dispatchAction(binding, eventPayload, 0, origin);
     },
     [dispatchAction]
   );

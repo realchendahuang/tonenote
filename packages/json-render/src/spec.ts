@@ -132,6 +132,10 @@ export function isDynamicExpression(value: unknown): boolean {
   );
 }
 
+export function escapePointerSegment(segment: string): string {
+  return segment.replace(/~/g, "~0").replace(/\//g, "~1");
+}
+
 function unescapePointerSegment(segment: string): string {
   return segment.replace(/~1/g, "/").replace(/~0/g, "~");
 }
@@ -560,7 +564,8 @@ export function parseSpecPatchLines(jsonl: string): ToneSpecPatch[] {
     if (
       !isPlainObject(parsed) ||
       typeof parsed.path !== "string" ||
-      (parsed.op !== "add" && parsed.op !== "replace" && parsed.op !== "remove")
+      (parsed.op !== "add" && parsed.op !== "replace" && parsed.op !== "remove") ||
+      ((parsed.op === "add" || parsed.op === "replace") && !("value" in parsed))
     ) {
       throw new Error(`Invalid JSON Patch line: ${line}`);
     }
