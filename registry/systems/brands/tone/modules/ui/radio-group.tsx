@@ -159,7 +159,7 @@ function ToneRadioGroupInner<T extends string = string>(
                   hasError
                     ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
                     : checked
-                      ? "border-[var(--tone-primary)] bg-[var(--tone-bg-selected)] shadow-[var(--tone-shadow-xs)]"
+                      ? "border-[var(--tone-accent-border)] bg-[var(--tone-bg-selected)]"
                       : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] hover:border-[var(--tone-border-hover)]",
                   itemDisabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                 )}
@@ -205,7 +205,7 @@ function ToneRadioGroupInner<T extends string = string>(
                         ? "border-[var(--tone-control-accent,var(--tone-accent))] bg-[var(--tone-control-accent,var(--tone-accent))]"
                         : hasError
                           ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
-                          : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)]"
+                          : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)]"
                     )}
                   >
                     <Radio.Indicator
@@ -250,7 +250,7 @@ function ToneRadioGroupInner<T extends string = string>(
                     ? "border-[var(--tone-control-accent,var(--tone-accent))] bg-[var(--tone-control-accent,var(--tone-accent))]"
                     : hasError
                       ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
-                      : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)]"
+                      : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)]"
                 )}
               >
                 <Radio.Indicator keepMounted className="inline-flex items-center justify-center">

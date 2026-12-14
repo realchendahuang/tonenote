@@ -734,22 +734,18 @@
   }
 }
 
-/* Crisp Solid Resting Pill Indicator inside Glass Tab Bars & Segmented Controls */
+/* Crisp Matte Resting Pill Indicator inside Tab Bars & Segmented Controls */
 .tone-glass-pill-active {
   background: var(--tone-glass-pill-bg);
   border: 1px solid var(--tone-glass-pill-border);
-  box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.08),
-    0 1px 1px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 1px 2px rgba(26, 26, 23, 0.05);
 }
 
 .dark .tone-glass-pill-active,
 [data-theme="dark"] .tone-glass-pill-active,
 [data-tn-mode="dark"] .tone-glass-pill-active,
 [data-tone-mode="dark"] .tone-glass-pill-active {
-  box-shadow:
-    0 2px 6px rgba(0, 0, 0, 0.34),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.32);
 }
 
 /* Prevent Glass-on-Glass Muddy Double-Blur on Modal Scrims */

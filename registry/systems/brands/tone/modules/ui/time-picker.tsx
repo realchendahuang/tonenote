@@ -743,7 +743,7 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
             animate={{ opacity: 1, scale: 1 }}
             exit={motionMode === "normal" ? { opacity: 0, scale: 0.85 } : { opacity: 0 }}
             transition={resolveToneTransition(TONE_EXIT_TRANSITION, motionMode)}
-            className="tone-field-trigger-trailing border-l border-[var(--tone-border-subtle)] pr-1.5 pl-1"
+            className="tone-field-trigger-trailing pr-2 pl-0.5"
           >
             <button
               type="button"
@@ -1028,7 +1028,7 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
             animate={{ opacity: 1, scale: 1 }}
             exit={motionMode === "normal" ? { opacity: 0, scale: 0.85 } : { opacity: 0 }}
             transition={resolveToneTransition(TONE_EXIT_TRANSITION, motionMode)}
-            className="tone-field-trigger-trailing border-l border-[var(--tone-border-subtle)] pr-1.5 pl-1"
+            className="tone-field-trigger-trailing pr-2 pl-0.5"
           >
             <button
               type="button"

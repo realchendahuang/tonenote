@@ -60,7 +60,7 @@ const CALLOUT_VARIANT_MAP: Record<ToneCalloutVariant, CalloutVariantMeta> = {
   note: {
     icon: Info,
     surfaceClass: "border-[var(--tone-info-border)] bg-[var(--tone-info-soft)]",
-    accentBarClass: "border-l-[var(--tone-info)]",
+    accentBarClass: "bg-[var(--tone-info)]",
     iconClass: "text-[var(--tone-info)]",
     titleClass: "text-[var(--tone-info-ink)]",
     zhLabel: "备注",
@@ -69,7 +69,7 @@ const CALLOUT_VARIANT_MAP: Record<ToneCalloutVariant, CalloutVariantMeta> = {
   tip: {
     icon: Lightbulb,
     surfaceClass: "border-[var(--tone-success-border)] bg-[var(--tone-success-soft)]",
-    accentBarClass: "border-l-[var(--tone-success)]",
+    accentBarClass: "bg-[var(--tone-success)]",
     iconClass: "text-[var(--tone-success)]",
     titleClass: "text-[var(--tone-success-ink)]",
     zhLabel: "提示",
@@ -78,7 +78,7 @@ const CALLOUT_VARIANT_MAP: Record<ToneCalloutVariant, CalloutVariantMeta> = {
   important: {
     icon: Sparkles,
     surfaceClass: "border-[var(--tone-ai-border)] bg-[var(--tone-ai-soft)]",
-    accentBarClass: "border-l-[var(--tone-ai)]",
+    accentBarClass: "bg-[var(--tone-ai)]",
     iconClass: "text-[var(--tone-ai)]",
     titleClass: "text-[var(--tone-ai-ink)]",
     zhLabel: "重要",
@@ -87,7 +87,7 @@ const CALLOUT_VARIANT_MAP: Record<ToneCalloutVariant, CalloutVariantMeta> = {
   warning: {
     icon: AlertTriangle,
     surfaceClass: "border-[var(--tone-warning-border)] bg-[var(--tone-warning-soft)]",
-    accentBarClass: "border-l-[var(--tone-warning)]",
+    accentBarClass: "bg-[var(--tone-warning)]",
     iconClass: "text-[var(--tone-warning)]",
     titleClass: "text-[var(--tone-warning-ink)]",
     zhLabel: "警告",
@@ -96,7 +96,7 @@ const CALLOUT_VARIANT_MAP: Record<ToneCalloutVariant, CalloutVariantMeta> = {
   caution: {
     icon: AlertOctagon,
     surfaceClass: "border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)]",
-    accentBarClass: "border-l-[var(--tone-danger)]",
+    accentBarClass: "bg-[var(--tone-danger)]",
     iconClass: "text-[var(--tone-danger)]",
     titleClass: "text-[var(--tone-danger-ink)]",
     zhLabel: "注意",
@@ -105,7 +105,7 @@ const CALLOUT_VARIANT_MAP: Record<ToneCalloutVariant, CalloutVariantMeta> = {
   quote: {
     icon: Quote,
     surfaceClass: "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]",
-    accentBarClass: "border-l-[var(--tone-border-strong)]",
+    accentBarClass: "bg-[var(--tone-border-strong)]",
     iconClass: "text-[var(--tone-ink-muted)]",
     titleClass: "text-[var(--tone-ink)]",
     zhLabel: "引用",
@@ -203,13 +203,19 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
       data-tone-callout-variant={variant}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
-        "rounded-[var(--tone-radius-lg)] border border-s-[3px] px-4 py-3 text-[var(--tone-ink)]",
+        "relative rounded-[var(--tone-radius-lg)] border py-3 pr-4 pl-5.5 text-[var(--tone-ink)]",
         meta.surfaceClass,
-        meta.accentBarClass,
         className
       )}
       {...rest}
     >
+      <span
+        aria-hidden="true"
+        className={toneCn(
+          "pointer-events-none absolute inset-y-3 left-3 w-[2px] rounded-full",
+          meta.accentBarClass
+        )}
+      />
       {resolvedTitle !== null ? (
         <div className="flex items-center justify-between gap-2">
           {collapsible ? (

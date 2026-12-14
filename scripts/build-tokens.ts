@@ -175,11 +175,11 @@ export function renderGeneratedTokensCss(): string {
   --tone-bg-popover: ${sandL.popover};
   --tone-bg-input: ${sandL.input};
   --tone-bg-hover: rgba(26, 26, 23, 0.045);
-  --tone-bg-selected: rgba(204, 58, 29, 0.09);
+  --tone-bg-selected: rgba(204, 58, 29, 0.055);
   --tone-bg-active: rgba(26, 26, 23, 0.08);
   --tone-bg-bubble: #f3f3f2;
   --tone-bg-disabled: rgba(26, 26, 23, 0.045);
-  --tone-switch-track: #d0cfc9;
+  --tone-switch-track: #c9c8c2;
   --tone-control-track: rgba(26, 26, 23, 0.055);
   --tone-control-thumb: #ffffff;
   --tone-control-thumb-border: rgba(26, 26, 23, 0.08);
@@ -232,50 +232,50 @@ export function renderGeneratedTokensCss(): string {
   --tone-border-subtle: rgba(26, 26, 23, 0.055);
   --tone-border-control: ${sandL.borderStrong};
   --tone-border-strong: ${sandL.borderStrong};
-  --tone-border-hover: #cfcec8;
+  --tone-border-hover: #b9b8b1;
   --tone-ring: ${accL.ring};
   --tone-ring-neutral: rgba(26, 26, 23, 0.14);
   --tone-specular-top: ${elL.specularTop};
 
-  /* 7. Five Semantic Status Groups (WCAG 2.1 AA >= 4.5:1 Verified) */
+  /* 7. Five Semantic Status Groups (WCAG 2.1 AA >= 4.5:1 Verified · Restrained Archival Tints) */
   --tone-success: #1a7e64;
   --tone-success-solid: #1a7e64;
   --tone-success-solid-hover: #146b54;
   --tone-success-ink: #156f57;
-  --tone-success-soft: #e6f7ed;
-  --tone-success-border: #b1dec8;
+  --tone-success-soft: #eef8f3;
+  --tone-success-border: #cde8db;
   --tone-ink-on-success: #ffffff;
 
-  --tone-warning: #ffc53d;
+  --tone-warning: #d99b18;
   --tone-warning-solid: #ffc53d;
   --tone-warning-solid-hover: #ffba18;
-  --tone-warning-ink: #945400;
-  --tone-warning-soft: #fff7c2;
-  --tone-warning-border: #f3d673;
+  --tone-warning-ink: #8a4f00;
+  --tone-warning-soft: #fcf8e3;
+  --tone-warning-border: #eedfa4;
   --tone-ink-on-warning: #1a1a17;
 
   --tone-danger: #ce2d32;
   --tone-danger-solid: #ce2d32;
   --tone-danger-solid-hover: #b82328;
   --tone-danger-ink: #bf2328;
-  --tone-danger-soft: #feebec;
-  --tone-danger-border: #f9c6c6;
+  --tone-danger-soft: #fdf1f2;
+  --tone-danger-border: #f4d1d2;
   --tone-ink-on-danger: #ffffff;
 
-  --tone-info: #006fca;
+  --tone-info: #2563a8;
   --tone-info-solid: #006fca;
   --tone-info-solid-hover: #005eb0;
-  --tone-info-ink: #0863b5;
-  --tone-info-soft: #e6f4fe;
-  --tone-info-border: #acd8fc;
+  --tone-info-ink: #1d5796;
+  --tone-info-soft: #f2f6fb;
+  --tone-info-border: #d7e4f2;
   --tone-ink-on-info: #ffffff;
 
   --tone-ai: #5b5bd6;
   --tone-ai-solid: #5b5bd6;
   --tone-ai-solid-hover: #5151cd;
-  --tone-ai-ink: #5753c6;
-  --tone-ai-soft: #f0f1fe;
-  --tone-ai-border: #cbd1fb;
+  --tone-ai-ink: #524ec2;
+  --tone-ai-soft: #f4f4fd;
+  --tone-ai-border: #dcdef9;
   --tone-ink-on-ai: #ffffff;
 
   /* 8. 8-Step Neutral-Harmonious Data Visualization Scale */
@@ -667,11 +667,11 @@ ${DARK_SELECTORS} {
   --tone-bg-popover: ${sandD.popover};
   --tone-bg-input: ${sandD.input};
   --tone-bg-hover: rgba(240, 240, 236, 0.065);
-  --tone-bg-selected: rgba(229, 77, 46, 0.16);
+  --tone-bg-selected: rgba(229, 77, 46, 0.11);
   --tone-bg-active: rgba(240, 240, 236, 0.11);
   --tone-bg-bubble: #1b1b19;
   --tone-bg-disabled: rgba(240, 240, 236, 0.045);
-  --tone-switch-track: #3a3935;
+  --tone-switch-track: #3d3c37;
   --tone-control-track: rgba(240, 240, 236, 0.08);
   --tone-control-thumb: #2b2b29;
   --tone-control-thumb-border: rgba(240, 240, 236, 0.14);
@@ -718,7 +718,7 @@ ${DARK_SELECTORS} {
   --tone-border-subtle: rgba(240, 240, 236, 0.06);
   --tone-border-control: ${sandD.borderStrong};
   --tone-border-strong: ${sandD.borderStrong};
-  --tone-border-hover: #474641;
+  --tone-border-hover: #55544e;
   --tone-ring: ${accD.ring};
   --tone-ring-neutral: rgba(240, 240, 236, 0.18);
   --tone-specular-top: ${elD.specularTop};

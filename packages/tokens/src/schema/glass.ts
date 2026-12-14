@@ -157,8 +157,8 @@ export const TONE_GLASS_SCHEMA = {
     glint: "rgba(255, 255, 255, 0.12)",
     pressGlow: "rgba(255, 255, 255, 0.16)",
     edgeOuter: "rgba(0, 0, 0, 0.28)",
-    pillBg: "#2e2d2a",
-    pillBorder: "rgba(240, 240, 236, 0.12)",
+    pillBg: "#272724",
+    pillBorder: "rgba(240, 240, 236, 0.06)",
     cardShadow: "0 16px 36px rgba(0, 0, 0, 0.28), 0 24px 52px rgba(0, 0, 0, 0.18)",
     dialogShadow: "0 20px 48px rgba(0, 0, 0, 0.38), 0 4px 12px rgba(0, 0, 0, 0.22)",
     shadow:

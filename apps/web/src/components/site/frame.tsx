@@ -66,7 +66,7 @@ export function Stage({
   return (
     <div
       data-tone-liquid-stage=""
-      className={`relative flex items-center justify-center bg-[var(--tone-bg-stage)] ${className}`}
+      className={`relative flex items-center justify-center bg-[var(--tone-bg-recessed)] ${className}`}
     >
       {children}
     </div>

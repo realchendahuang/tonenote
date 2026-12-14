@@ -466,14 +466,14 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
     expect(sand.lightVars["--tone-bg-popover"]).toBe("#ffffff");
     expect(sand.lightVars["--tone-bg-input"]).toBe("#ffffff");
     expect(sand.lightVars["--tone-bg-sidebar"]).toBe("#f9f9f8");
-    expect(sand.lightVars["--tone-border-control"]).toBe("#e0e0da");
+    expect(sand.lightVars["--tone-border-control"]).toBe("#cfcec7");
     expect(sand.darkVars["--tone-bg-surface"]).toBe("#191918");
     expect(sand.darkVars["--tone-bg-popover"]).toBe("#1e1e1c");
     expect(sand.darkVars["--tone-bg-input"]).toBe("#141413");
     expect(sand.darkVars["--tone-bg-recessed"]).toBe("#131312");
     expect(sand.darkVars["--tone-bg-sidebar"]).toBe("#141413");
     expect(sand.darkVars["--tone-bg-elevated"]).toBe("#222220");
-    expect(sand.darkVars["--tone-border-control"]).toBe("#353430");
+    expect(sand.darkVars["--tone-border-control"]).toBe("#43423d");
 
     const slate = deriveToneOklchTheme({ accent: "cobalt", canvas: "slate" });
     expect(slate.css).toContain("@media screen {");

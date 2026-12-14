@@ -314,13 +314,13 @@ export function SiteInstallCommand({
     <div
       className={`min-w-0 overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] ${className}`}
     >
-      <div className="flex min-h-10 flex-wrap items-center gap-2 border-b border-[var(--tone-border)] px-2 py-1">
+      <div className="flex min-h-10 flex-wrap items-stretch gap-2 border-b border-[var(--tone-border)] px-3">
         {showFrameworkTabs ? (
           <LayoutGroup id={`site-install-fw-${groupId}`}>
             <div
               role="tablist"
               aria-label={locale === "zh" ? "目标框架" : "Framework"}
-              className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] p-0.5"
+              className="inline-flex items-stretch gap-1"
             >
               {FRAMEWORKS.map((item) => {
                 const active = item.id === effectiveFw;
@@ -331,22 +331,21 @@ export function SiteInstallCommand({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setFw(item.id)}
-                    className={`tone-focus tone-pressable relative h-6 cursor-pointer rounded-[4px] px-2 font-mono text-[12px] font-medium ${
+                    className={`tone-focus relative inline-flex h-10 cursor-pointer items-center px-2 font-mono text-[12.5px] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
                       active
                         ? "text-[var(--tone-ink)]"
                         : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
                     }`}
                   >
+                    <span className="relative z-10">{item.label}</span>
                     {active ? (
                       <motion.span
-                        layoutId="site-install-fw-pill"
+                        layoutId="site-install-fw-underline"
                         transition={pillTransition}
-                        style={{ borderRadius: 4 }}
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 bg-[var(--tone-bg-stage)]"
+                        className="pointer-events-none absolute right-2 bottom-0 left-2 h-[2px] rounded-full bg-[var(--tone-ink)]"
                       />
                     ) : null}
-                    <span className="relative z-10">{item.label}</span>
                   </button>
                 );
               })}
@@ -354,12 +353,16 @@ export function SiteInstallCommand({
           </LayoutGroup>
         ) : null}
 
+        {showFrameworkTabs && isTerminalCmd ? (
+          <span aria-hidden="true" className="mx-1 my-auto h-3.5 w-px bg-[var(--tone-border)]" />
+        ) : null}
+
         {isTerminalCmd ? (
           <LayoutGroup id={`site-install-${groupId}`}>
             <div
               role="tablist"
               aria-label={locale === "zh" ? "包管理器" : "Package manager"}
-              className="inline-flex items-center gap-0.5"
+              className="inline-flex items-stretch gap-1"
             >
               {PACKAGE_MANAGERS.map((item) => {
                 const active = item === pm;
@@ -370,22 +373,21 @@ export function SiteInstallCommand({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setPm(item)}
-                    className={`tone-focus tone-pressable relative h-7 cursor-pointer rounded-[var(--tone-radius-sm)] px-2 font-mono text-[length:var(--tone-text-sm)] ${
+                    className={`tone-focus relative inline-flex h-10 cursor-pointer items-center px-1.5 font-mono text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
                       active
                         ? "text-[var(--tone-ink)]"
                         : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
                     }`}
                   >
+                    <span className="relative z-10">{item}</span>
                     {active ? (
                       <motion.span
-                        layoutId="site-install-pm-pill"
+                        layoutId="site-install-pm-underline"
                         transition={pillTransition}
-                        style={{ borderRadius: 6 }}
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 bg-[var(--tone-bg-stage)]"
+                        className="pointer-events-none absolute right-1.5 bottom-0 left-1.5 h-[2px] rounded-full bg-[var(--tone-ink)]"
                       />
                     ) : null}
-                    <span className="relative z-10">{item}</span>
                   </button>
                 );
               })}
@@ -393,7 +395,7 @@ export function SiteInstallCommand({
           </LayoutGroup>
         ) : null}
 
-        <SiteCopyButton text={cmd} locale={locale} className="ml-auto" />
+        <SiteCopyButton text={cmd} locale={locale} className="my-auto ml-auto" />
       </div>
       <div className="flex min-w-0 items-baseline gap-3 px-4 py-3">
         {isTerminalCmd ? (

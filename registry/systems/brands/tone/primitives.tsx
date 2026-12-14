@@ -6676,10 +6676,10 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
         accent:
           "tone-pressable tone-bevel-cta border-transparent bg-[var(--tone-accent-solid)] text-[var(--tone-ink-on-accent)] shadow-[var(--tone-bevel-solid)] hover:bg-[var(--tone-accent-solid-hover)] active:bg-[var(--tone-accent-active)] active:shadow-[var(--tone-bevel-pressed)]",
         secondary: isFloatingSecondary
-          ? "tone-pressable border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
-          : "tone-pressable border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-subtle)] active:shadow-[var(--tone-input-trough)]",
+          ? "tone-pressable border-transparent bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+          : "tone-pressable border-transparent bg-[var(--tone-secondary)] text-[var(--tone-ink-on-secondary)] hover:bg-[var(--tone-secondary-hover)] active:bg-[var(--tone-bg-active)]",
         outline: isFloatingSecondary
-          ? "tone-pressable border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+          ? "tone-pressable border-[var(--tone-border)] bg-transparent text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
           : "tone-pressable border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
         ghost:
           "tone-pressable bg-transparent text-[var(--tone-ink-secondary)] border-transparent hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
@@ -8575,7 +8575,7 @@ const CALLOUT_VARIANT_MAP: Record<ToneCalloutVariant, CalloutVariantMeta> = {
   note: {
     icon: Info,
     surfaceClass: "border-[var(--tone-info-border)] bg-[var(--tone-info-soft)]",
-    accentBarClass: "border-l-[var(--tone-info)]",
+    accentBarClass: "bg-[var(--tone-info)]",
     iconClass: "text-[var(--tone-info)]",
     titleClass: "text-[var(--tone-info-ink)]",
     zhLabel: "备注",
@@ -8584,7 +8584,7 @@ const CALLOUT_VARIANT_MAP: Record<ToneCalloutVariant, CalloutVariantMeta> = {
   tip: {
     icon: Lightbulb,
     surfaceClass: "border-[var(--tone-success-border)] bg-[var(--tone-success-soft)]",
-    accentBarClass: "border-l-[var(--tone-success)]",
+    accentBarClass: "bg-[var(--tone-success)]",
     iconClass: "text-[var(--tone-success)]",
     titleClass: "text-[var(--tone-success-ink)]",
     zhLabel: "提示",
@@ -8593,7 +8593,7 @@ const CALLOUT_VARIANT_MAP: Record<ToneCalloutVariant, CalloutVariantMeta> = {
   important: {
     icon: Sparkles,
     surfaceClass: "border-[var(--tone-ai-border)] bg-[var(--tone-ai-soft)]",
-    accentBarClass: "border-l-[var(--tone-ai)]",
+    accentBarClass: "bg-[var(--tone-ai)]",
     iconClass: "text-[var(--tone-ai)]",
     titleClass: "text-[var(--tone-ai-ink)]",
     zhLabel: "重要",
@@ -8602,7 +8602,7 @@ const CALLOUT_VARIANT_MAP: Record<ToneCalloutVariant, CalloutVariantMeta> = {
   warning: {
     icon: AlertTriangle,
     surfaceClass: "border-[var(--tone-warning-border)] bg-[var(--tone-warning-soft)]",
-    accentBarClass: "border-l-[var(--tone-warning)]",
+    accentBarClass: "bg-[var(--tone-warning)]",
     iconClass: "text-[var(--tone-warning)]",
     titleClass: "text-[var(--tone-warning-ink)]",
     zhLabel: "警告",
@@ -8611,7 +8611,7 @@ const CALLOUT_VARIANT_MAP: Record<ToneCalloutVariant, CalloutVariantMeta> = {
   caution: {
     icon: AlertOctagon,
     surfaceClass: "border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)]",
-    accentBarClass: "border-l-[var(--tone-danger)]",
+    accentBarClass: "bg-[var(--tone-danger)]",
     iconClass: "text-[var(--tone-danger)]",
     titleClass: "text-[var(--tone-danger-ink)]",
     zhLabel: "注意",
@@ -8620,7 +8620,7 @@ const CALLOUT_VARIANT_MAP: Record<ToneCalloutVariant, CalloutVariantMeta> = {
   quote: {
     icon: Quote,
     surfaceClass: "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]",
-    accentBarClass: "border-l-[var(--tone-border-strong)]",
+    accentBarClass: "bg-[var(--tone-border-strong)]",
     iconClass: "text-[var(--tone-ink-muted)]",
     titleClass: "text-[var(--tone-ink)]",
     zhLabel: "引用",
@@ -8718,13 +8718,19 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
       data-tone-callout-variant={variant}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
-        "rounded-[var(--tone-radius-lg)] border border-s-[3px] px-4 py-3 text-[var(--tone-ink)]",
+        "relative rounded-[var(--tone-radius-lg)] border py-3 pr-4 pl-5.5 text-[var(--tone-ink)]",
         meta.surfaceClass,
-        meta.accentBarClass,
         className
       )}
       {...rest}
     >
+      <span
+        aria-hidden="true"
+        className={toneCn(
+          "pointer-events-none absolute inset-y-3 left-3 w-[2px] rounded-full",
+          meta.accentBarClass
+        )}
+      />
       {resolvedTitle !== null ? (
         <div className="flex items-center justify-between gap-2">
           {collapsible ? (
@@ -10351,8 +10357,8 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
             ? "shadow-[var(--tone-bevel-solid)]"
             : hasError
               ? "border-[var(--tone-danger-solid)] bg-[var(--tone-bg-surface)]"
-              : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)]",
-          effectiveDisabled && "cursor-not-allowed opacity-45",
+              : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] hover:border-[var(--tone-border-hover)]",
+          effectiveDisabled && (label ? "cursor-not-allowed" : "cursor-not-allowed opacity-55"),
           !label && className
         )}
       >
@@ -10864,7 +10870,7 @@ function ToneRadioGroupInner<T extends string = string>(
                   hasError
                     ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
                     : checked
-                      ? "border-[var(--tone-primary)] bg-[var(--tone-bg-selected)] shadow-[var(--tone-shadow-xs)]"
+                      ? "border-[var(--tone-accent-border)] bg-[var(--tone-bg-selected)]"
                       : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] hover:border-[var(--tone-border-hover)]",
                   itemDisabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                 )}
@@ -10910,7 +10916,7 @@ function ToneRadioGroupInner<T extends string = string>(
                         ? "border-[var(--tone-control-accent,var(--tone-accent))] bg-[var(--tone-control-accent,var(--tone-accent))]"
                         : hasError
                           ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
-                          : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)]"
+                          : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)]"
                     )}
                   >
                     <Radio.Indicator
@@ -10955,7 +10961,7 @@ function ToneRadioGroupInner<T extends string = string>(
                     ? "border-[var(--tone-control-accent,var(--tone-accent))] bg-[var(--tone-control-accent,var(--tone-accent))]"
                     : hasError
                       ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
-                      : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)]"
+                      : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)]"
                 )}
               >
                 <Radio.Indicator keepMounted className="inline-flex items-center justify-center">
@@ -11218,7 +11224,7 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
       className={toneCn(
         "tone-switch tone-focus relative inline-flex h-[26px] w-[44px] shrink-0 cursor-pointer touch-none items-center rounded-full p-[3px] select-none",
         "shadow-[var(--tone-input-trough)]",
-        effectiveDisabled && "cursor-not-allowed opacity-45",
+        effectiveDisabled && (label ? "cursor-not-allowed" : "cursor-not-allowed opacity-55"),
         !label && className
       )}
     >
@@ -23387,7 +23393,7 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
             animate={{ opacity: 1, scale: 1 }}
             exit={motionMode === "normal" ? { opacity: 0, scale: 0.85 } : { opacity: 0 }}
             transition={resolveToneTransition(TONE_EXIT_TRANSITION, motionMode)}
-            className="tone-field-trigger-trailing border-l border-[var(--tone-border-subtle)] pr-1.5 pl-1"
+            className="tone-field-trigger-trailing pr-2 pl-0.5"
           >
             <button
               type="button"
@@ -24214,7 +24220,7 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
             animate={{ opacity: 1, scale: 1 }}
             exit={motionMode === "normal" ? { opacity: 0, scale: 0.85 } : { opacity: 0 }}
             transition={resolveToneTransition(TONE_EXIT_TRANSITION, motionMode)}
-            className="tone-field-trigger-trailing border-l border-[var(--tone-border-subtle)] pr-1.5 pl-1"
+            className="tone-field-trigger-trailing pr-2 pl-0.5"
           >
             <button
               type="button"
@@ -24499,7 +24505,7 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
             animate={{ opacity: 1, scale: 1 }}
             exit={motionMode === "normal" ? { opacity: 0, scale: 0.85 } : { opacity: 0 }}
             transition={resolveToneTransition(TONE_EXIT_TRANSITION, motionMode)}
-            className="tone-field-trigger-trailing border-l border-[var(--tone-border-subtle)] pr-1.5 pl-1"
+            className="tone-field-trigger-trailing pr-2 pl-0.5"
           >
             <button
               type="button"
@@ -39085,11 +39091,11 @@ export function ToneStatefulButton({
         ? "tone-bevel-cta border-transparent bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)] shadow-[var(--tone-bevel-solid)] hover:bg-[var(--tone-danger-solid-hover)] active:shadow-[var(--tone-bevel-pressed)]"
         : "tone-bevel-cta border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-primary-hover)] active:bg-[var(--tone-primary-active)] active:shadow-[var(--tone-bevel-pressed)]",
     outline: isFloatingSecondary
-      ? "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+      ? "border-[var(--tone-border)] bg-transparent text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
       : "border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
     secondary: isFloatingSecondary
-      ? "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
-      : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-subtle)] active:shadow-[var(--tone-input-trough)]",
+      ? "border-transparent bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+      : "border-transparent bg-[var(--tone-secondary)] text-[var(--tone-ink-on-secondary)] hover:bg-[var(--tone-secondary-hover)] active:bg-[var(--tone-bg-active)]",
   }[variant];
 
   const sizeCls =

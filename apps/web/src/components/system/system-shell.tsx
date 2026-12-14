@@ -268,10 +268,10 @@ function SidebarTree({
             to={getLocalizedSystemRoute(locale)}
             onClick={onNavigate}
             className={[
-              "tone-focus flex h-8 items-center gap-2 rounded-[var(--tone-radius-md)] px-2.5 text-[14px] transition-colors duration-[var(--tone-dur-micro)]",
+              "tone-focus relative flex h-8 items-center gap-2 rounded-[var(--tone-radius-sm)] px-2.5 text-[14px] transition-colors duration-[var(--tone-dur-micro)]",
               !activeTopic
-                ? "bg-[var(--tone-bg-stage)] font-medium text-[var(--tone-ink)]"
-                : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                ? "font-medium text-[var(--tone-ink)] before:pointer-events-none before:absolute before:inset-y-1.5 before:left-0 before:w-[2px] before:rounded-full before:bg-[var(--tone-accent)]"
+                : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
             ].join(" ")}
           >
             <LayoutGrid
@@ -341,10 +341,10 @@ function SidebarTree({
                             onFocus={() => onPreloadTopic?.(topic)}
                             aria-current={active ? "page" : undefined}
                             className={[
-                              "tone-focus flex h-8 items-center gap-2 rounded-[var(--tone-radius-md)] px-2 text-[13.5px] transition-colors duration-[var(--tone-dur-micro)]",
+                              "tone-focus relative flex h-8 items-center gap-2 rounded-[var(--tone-radius-sm)] px-2 text-[13.5px] transition-colors duration-[var(--tone-dur-micro)]",
                               active
-                                ? "bg-[var(--tone-bg-stage)] font-medium text-[var(--tone-ink)]"
-                                : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                                ? "font-medium text-[var(--tone-ink)] before:pointer-events-none before:absolute before:inset-y-1.5 before:-left-[9px] before:w-[2px] before:rounded-full before:bg-[var(--tone-accent)]"
+                                : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
                             ].join(" ")}
                           >
                             <SystemTopicIcon

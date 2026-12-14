@@ -217,7 +217,7 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
       className={toneCn(
         "tone-switch tone-focus relative inline-flex h-[26px] w-[44px] shrink-0 cursor-pointer touch-none items-center rounded-full p-[3px] select-none",
         "shadow-[var(--tone-input-trough)]",
-        effectiveDisabled && "cursor-not-allowed opacity-45",
+        effectiveDisabled && (label ? "cursor-not-allowed" : "cursor-not-allowed opacity-55"),
         !label && className
       )}
     >

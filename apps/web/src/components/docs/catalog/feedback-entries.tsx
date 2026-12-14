@@ -501,13 +501,13 @@ function CalloutDemo({ locale }: { locale: Locale }) {
   const [variant, setVariant] = React.useState<ToneCalloutVariant>("note");
   const [collapsible, setCollapsible] = React.useState(false);
 
-  const variants: ReadonlyArray<ToneCalloutVariant> = [
-    "note",
-    "tip",
-    "important",
-    "warning",
-    "caution",
-    "quote",
+  const variants: ReadonlyArray<{ id: ToneCalloutVariant; en: string; zh: string }> = [
+    { id: "note", en: "Note", zh: "备注" },
+    { id: "tip", en: "Tip", zh: "提示" },
+    { id: "important", en: "Important", zh: "重要" },
+    { id: "warning", en: "Warning", zh: "警告" },
+    { id: "caution", en: "Caution", zh: "注意" },
+    { id: "quote", en: "Quote", zh: "引用" },
   ];
 
   const copyMap: Record<ToneCalloutVariant, { body: string; cite?: string }> = {
@@ -545,39 +545,54 @@ function CalloutDemo({ locale }: { locale: Locale }) {
   };
 
   return (
-    <div className="w-full max-w-lg space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex flex-wrap items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
-          {variants.map((v) => (
-            <button
-              key={v}
-              type="button"
-              onClick={() => setVariant(v)}
-              className={[
-                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 font-mono text-[13px] transition-colors",
-                variant === v
-                  ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-              ].join(" ")}
-            >
-              {v}
-            </button>
-          ))}
+    <div className="w-full max-w-lg rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] pb-2.5">
+        <div
+          role="tablist"
+          aria-label={isZh ? "提示块类型" : "Callout variant"}
+          className="inline-flex flex-wrap items-center gap-1"
+        >
+          {variants.map((item) => {
+            const active = variant === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setVariant(item.id)}
+                className={[
+                  "tone-focus relative cursor-pointer px-2 py-1 text-[13px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                  active
+                    ? "text-[var(--tone-ink)] after:absolute after:right-2 after:-bottom-2.5 after:left-2 after:h-[2px] after:rounded-full after:bg-[var(--tone-ink)]"
+                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                ].join(" ")}
+              >
+                {isZh ? item.zh : item.en}
+              </button>
+            );
+          })}
         </div>
 
         <button
           type="button"
+          aria-pressed={collapsible}
           onClick={() => setCollapsible((c) => !c)}
           className={[
-            "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border px-2.5 py-1 text-[14px] transition-colors",
+            "tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2 py-1 text-[13px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
             collapsible
-              ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
-              : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+              ? "bg-[var(--tone-bg-selected)] text-[var(--tone-accent-ink)]"
+              : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
           ].join(" ")}
         >
-          {isZh
-            ? `可折叠: ${collapsible ? "开" : "关"}`
-            : `collapsible: ${collapsible ? "on" : "off"}`}
+          <span
+            aria-hidden="true"
+            className="size-1.5 rounded-full"
+            style={{
+              backgroundColor: collapsible ? "var(--tone-accent)" : "var(--tone-border-strong)",
+            }}
+          />
+          <span>{isZh ? "可折叠" : "Collapsible"}</span>
         </button>
       </div>
 

@@ -143,8 +143,8 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
             ? "shadow-[var(--tone-bevel-solid)]"
             : hasError
               ? "border-[var(--tone-danger-solid)] bg-[var(--tone-bg-surface)]"
-              : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)]",
-          effectiveDisabled && "cursor-not-allowed opacity-45",
+              : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] hover:border-[var(--tone-border-hover)]",
+          effectiveDisabled && (label ? "cursor-not-allowed" : "cursor-not-allowed opacity-55"),
           !label && className
         )}
       >

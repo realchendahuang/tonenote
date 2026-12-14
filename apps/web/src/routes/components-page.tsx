@@ -453,7 +453,7 @@ const DOC_H2 =
   "scroll-mt-24 pt-6 text-[length:var(--tone-text-xl-plus)] font-semibold tracking-[-0.02em] text-[var(--tone-ink)]";
 
 const META_PILL_CLS =
-  "tone-touch-target tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 text-[14px] font-medium text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]";
+  "tone-touch-target tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2 text-[13.5px] font-medium text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]";
 
 const GITHUB_TONE_MODULES_URL =
   "https://github.com/realchendahuang/tonenote/tree/main/registry/systems/brands/tone/modules";
@@ -1255,7 +1255,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                 {indexEntry.name}
               </h1>
 
-              <div className="tone-no-print flex shrink-0 items-center gap-1.5">
+              <div className="tone-no-print flex shrink-0 items-center gap-1">
                 {prevEntry && (
                   <Link
                     to={detailRoute}
@@ -1263,9 +1263,9 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                     onPointerEnter={() => preloadComponentSlug(prevEntry.slug)}
                     onFocus={() => preloadComponentSlug(prevEntry.slug)}
                     aria-label={`${isZh ? "上一个" : "Previous"}: ${prevEntry.name}`}
-                    className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                    className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   >
-                    <ArrowLeft className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+                    <ArrowLeft className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
                   </Link>
                 )}
                 {nextEntry && (
@@ -1275,15 +1275,15 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                     onPointerEnter={() => preloadComponentSlug(nextEntry.slug)}
                     onFocus={() => preloadComponentSlug(nextEntry.slug)}
                     aria-label={`${isZh ? "下一个" : "Next"}: ${nextEntry.name}`}
-                    className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                    className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   >
-                    <ArrowRight className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+                    <ArrowRight className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
                   </Link>
                 )}
               </div>
             </div>
 
-            <div className="tone-no-print flex flex-wrap items-center gap-2">
+            <div className="tone-no-print -ml-2 flex flex-wrap items-center gap-0.5">
               <CopyAiSourcePill
                 componentName={indexEntry.name}
                 exportName={indexEntry.exportName}
@@ -1293,22 +1293,34 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                 isZh={isZh}
               />
               {verifiedDocPath ? (
-                <a
-                  href={verifiedDocPath}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={META_PILL_CLS}
-                >
-                  <FileText
-                    aria-hidden="true"
-                    className="size-3.5 shrink-0"
-                    strokeWidth={1.5}
-                    absoluteStrokeWidth
-                  />
-                  <span className="font-mono">{resolvedRegistryItem}.md</span>
-                  <ArrowUpRight className="size-3" strokeWidth={1.5} absoluteStrokeWidth />
-                </a>
+                <>
+                  <span aria-hidden="true" className="text-[var(--tone-border-strong)] select-none">
+                    ·
+                  </span>
+                  <a
+                    href={verifiedDocPath}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={META_PILL_CLS}
+                  >
+                    <FileText
+                      aria-hidden="true"
+                      className="size-3.5 shrink-0"
+                      strokeWidth={1.5}
+                      absoluteStrokeWidth
+                    />
+                    <span>{resolvedRegistryItem}.md</span>
+                    <ArrowUpRight
+                      className="size-3 opacity-70"
+                      strokeWidth={1.5}
+                      absoluteStrokeWidth
+                    />
+                  </a>
+                </>
               ) : null}
+              <span aria-hidden="true" className="text-[var(--tone-border-strong)] select-none">
+                ·
+              </span>
               <a
                 href={manifestItemMeta?.githubUrl ?? GITHUB_TONE_MODULES_URL}
                 target="_blank"
@@ -1317,7 +1329,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
               >
                 <Code2 className="size-3.5 shrink-0" strokeWidth={1.5} absoluteStrokeWidth />
                 <span>{isZh ? "GitHub 源码" : "GitHub"}</span>
-                <ArrowUpRight className="size-3" strokeWidth={1.5} absoluteStrokeWidth />
+                <ArrowUpRight className="size-3 opacity-70" strokeWidth={1.5} absoluteStrokeWidth />
               </a>
             </div>
           </header>

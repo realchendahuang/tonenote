@@ -30,10 +30,10 @@ import { useGallery } from "@/state/gallery-store";
  * ========================================================================== */
 
 const SIDEBAR_ROW = (active: boolean) =>
-  `tone-focus relative flex h-8 items-center gap-2 rounded-[var(--tone-radius-md)] pr-2 pl-3 transition-colors duration-[var(--tone-dur-micro)] ${
+  `tone-focus relative flex h-8 items-center gap-2 rounded-[var(--tone-radius-sm)] pr-2 pl-3 transition-colors duration-[var(--tone-dur-micro)] ${
     active
-      ? "bg-[var(--tone-bg-stage)] font-medium text-[var(--tone-ink)]"
-      : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+      ? "font-medium text-[var(--tone-ink)] before:pointer-events-none before:absolute before:inset-y-1.5 before:left-0 before:w-[2px] before:rounded-full before:bg-[var(--tone-accent)]"
+      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
   }`;
 
 const FLAGSHIP_SLUGS = new Set(LIQUID_GLASS_SHOWCASE.map((item) => item.slug));
@@ -337,10 +337,10 @@ export function DocPreviewFrame({
   const groupId = React.useId();
 
   return (
-    <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
-      <div className="flex h-11 items-center gap-1 border-b border-[var(--tone-border)] px-2">
+    <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
+      <div className="flex h-11 items-stretch border-b border-[var(--tone-border)] px-3">
         <LayoutGroup id={`doc-preview-${groupId}`}>
-          <div role="tablist" aria-label={filename} className="inline-flex items-center gap-0.5">
+          <div role="tablist" aria-label={filename} className="inline-flex items-stretch gap-1">
             {(
               [
                 { id: "preview", label: isZh ? "预览" : "Preview" },
@@ -355,22 +355,21 @@ export function DocPreviewFrame({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setTab(item.id)}
-                  className={`tone-focus tone-pressable relative h-7 cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 text-[length:var(--tone-text-caption)] font-medium ${
+                  className={`tone-focus relative inline-flex h-11 cursor-pointer items-center px-2.5 text-[length:var(--tone-text-caption)] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
                     active
                       ? "text-[var(--tone-ink)]"
                       : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
                   }`}
                 >
+                  <span className="relative z-10">{item.label}</span>
                   {active ? (
                     <motion.span
-                      layoutId="doc-preview-tab-pill"
+                      layoutId="doc-preview-tab-underline"
                       transition={pillTransition}
-                      style={{ borderRadius: 6 }}
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 bg-[var(--tone-bg-stage)]"
+                      className="pointer-events-none absolute right-2.5 bottom-0 left-2.5 h-[2px] rounded-full bg-[var(--tone-ink)]"
                     />
                   ) : null}
-                  <span className="relative z-10">{item.label}</span>
                 </button>
               );
             })}
