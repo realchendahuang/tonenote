@@ -20,6 +20,8 @@ const AUDIT_ROUTES = [
   "/en/components/select",
   "/en/components/accordion",
   "/zh/system",
+  "/en/system/component-architecture",
+  "/zh/system/component-architecture",
 ] as const;
 
 const MOBILE_SPOT_ROUTES = [
@@ -31,6 +33,8 @@ const MOBILE_SPOT_ROUTES = [
   "/en/components/radio-group",
   "/en/components/input",
   "/zh/system",
+  "/en/system/component-architecture",
+  "/zh/system/component-architecture",
 ] as const;
 
 async function applyThemeMode(page: Page, mode: "light" | "dark"): Promise<void> {

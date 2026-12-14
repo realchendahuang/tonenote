@@ -209,7 +209,7 @@ describe("Tone UI Hono Edge Worker", () => {
     expect(redirectRes.headers.get("location")).toBe("/r/tone/native/ToneTokens.swift");
   });
 
-  it("serves /api/systems, unified /llms.txt, clean /sitemap.xml, and accurate resolvePageMeta for /system & 39 topics (404 on removed routes)", async () => {
+  it("serves /api/systems, unified /llms.txt, clean /sitemap.xml, and accurate resolvePageMeta for /system & 40 topics (404 on removed routes)", async () => {
     const systemsRes = await app.request("https://tonenote.chendahuang.com/api/systems.json");
     expect(systemsRes.status).toBe(200);
     const systemsJson = (await systemsRes.json()) as {
@@ -245,6 +245,8 @@ describe("Tone UI Hono Edge Worker", () => {
     expect(sitemap).toContain("/en/system/materials</loc>");
     expect(sitemap).toContain("/zh/system/accessibility</loc>");
     expect(sitemap).toContain("/en/system/platforms</loc>");
+    expect(sitemap).toContain("/en/system/component-architecture</loc>");
+    expect(sitemap).toContain("/zh/system/component-architecture</loc>");
     expect(sitemap).toContain("/en/ai</loc>");
     expect(sitemap).toContain("/zh/ai</loc>");
     expect(sitemap).toContain("/zh/components</loc>");
@@ -293,7 +295,25 @@ describe("Tone UI Hono Edge Worker", () => {
       "https://tonenote.chendahuang.com/zh/system/materials"
     );
 
-    expect(SYSTEM_TOPIC_SEO).toHaveLength(39);
+    const componentArchEnMeta = resolvePageMeta(
+      new URL("https://tonenote.chendahuang.com/en/system/component-architecture")
+    );
+    expect(componentArchEnMeta.status).toBe(200);
+    expect(componentArchEnMeta.title).toContain("Component Architecture");
+    expect(componentArchEnMeta.zhAlternateUrl).toBe(
+      "https://tonenote.chendahuang.com/zh/system/component-architecture"
+    );
+
+    const componentArchZhMeta = resolvePageMeta(
+      new URL("https://tonenote.chendahuang.com/zh/system/component-architecture")
+    );
+    expect(componentArchZhMeta.status).toBe(200);
+    expect(componentArchZhMeta.title).toContain("组件架构");
+    expect(componentArchZhMeta.enAlternateUrl).toBe(
+      "https://tonenote.chendahuang.com/en/system/component-architecture"
+    );
+
+    expect(SYSTEM_TOPIC_SEO).toHaveLength(40);
     for (const topic of SYSTEM_TOPIC_SEO) {
       expect(sitemap).toContain(`/zh/system/${topic.slug}</loc>`);
       expect(sitemap).toContain(`/en/system/${topic.slug}</loc>`);
