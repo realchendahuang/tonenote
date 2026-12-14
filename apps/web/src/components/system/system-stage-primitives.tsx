@@ -150,7 +150,7 @@ export function SystemTokenGrid({
           <span className="text-[14px] font-medium text-[var(--tone-ink-secondary)] transition-colors group-hover:text-[var(--tone-ink)]">
             {title}
           </span>
-          <span className="tone-tabular text-[13px] text-[var(--tone-ink-faint)]">
+          <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
             {items.length}
           </span>
         </span>

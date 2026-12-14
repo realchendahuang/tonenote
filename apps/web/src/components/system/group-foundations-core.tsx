@@ -467,7 +467,7 @@ function TokensTopic({ locale }: { locale: Locale }) {
               );
             })}
           </div>
-          <span className="font-mono text-[13px] text-[var(--tone-ink-faint)]">
+          <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">
             {activeFamily.repo}
           </span>
         </div>
@@ -572,7 +572,7 @@ function TokensTopic({ locale }: { locale: Locale }) {
                 <div
                   key={tier.id}
                   className={[
-                    "relative flex min-w-0 flex-col justify-between gap-2.5 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-3.5 transition-shadow",
+                    "relative flex min-w-0 flex-col justify-between gap-2.5 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-3 transition-shadow",
                     selected
                       ? "shadow-[var(--tone-shadow-sm)] ring-1 ring-[var(--tone-accent)]"
                       : "shadow-[var(--tone-shadow-xs)] hover:shadow-[var(--tone-shadow-sm)]",
@@ -610,19 +610,19 @@ function TokensTopic({ locale }: { locale: Locale }) {
                             setActiveTier(tier.id);
                             copy(key, row.k.startsWith("--") ? `var(${row.k})` : row.v);
                           }}
-                          className="tone-focus flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 px-2.5 py-2 text-left hover:bg-[var(--tone-bg-hover)]"
+                          className="tone-focus flex w-full min-w-0 cursor-pointer items-center gap-2 px-2 py-2 text-left hover:bg-[var(--tone-bg-hover)]"
                         >
-                          <span className="flex min-w-0 items-center gap-1.5">
-                            <span
-                              style={{ backgroundColor: row.sw }}
-                              className="size-2.5 shrink-0 rounded-[3px] ring-1 ring-[var(--tone-border-strong)] ring-inset"
-                            />
-                            <code className="truncate font-mono text-[13px] text-[var(--tone-ink)]">
+                          <span
+                            style={{ backgroundColor: row.sw }}
+                            className="size-2.5 shrink-0 rounded-[3px] ring-1 ring-[var(--tone-border-strong)] ring-inset"
+                          />
+                          <span className="min-w-0 flex-1">
+                            <code className="block truncate font-mono text-[12px] text-[var(--tone-ink)]">
                               {row.k}
                             </code>
-                          </span>
-                          <span className="tone-tabular shrink-0 font-mono text-[13px] text-[var(--tone-ink-muted)]">
-                            {copied ? "✓" : row.v}
+                            <span className="tone-tabular block truncate font-mono text-[12px] text-[var(--tone-ink-muted)]">
+                              {copied ? (isZh ? "已复制" : "Copied") : row.v}
+                            </span>
                           </span>
                         </button>
                       );
@@ -1006,7 +1006,7 @@ function ColorTopic({ locale }: { locale: Locale }) {
             {/* Sidebar (90% neutral ground + 1% selected state) */}
             <aside className="flex flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-sidebar)] p-3 md:col-span-4">
               <div className="space-y-1">
-                <div className="px-2 pb-1 text-[14px] font-medium text-[var(--tone-ink-faint)]">
+                <div className="px-2 pb-1 text-[13px] font-medium text-[var(--tone-ink-muted)]">
                   {isZh ? "侧栏" : "Sidebar"}
                 </div>
                 {(
@@ -1030,14 +1030,19 @@ function ColorTopic({ locale }: { locale: Locale }) {
                       ].join(" ")}
                     >
                       <span className="truncate">{isZh ? item.zh : item.en}</span>
-                      <span className="tone-tabular font-mono text-[13px] opacity-75">
+                      <span
+                        className={[
+                          "tone-tabular text-[13px]",
+                          active ? "text-[var(--tone-accent-ink)]" : "text-[var(--tone-ink-muted)]",
+                        ].join(" ")}
+                      >
                         {item.count}
                       </span>
                     </button>
                   );
                 })}
               </div>
-              <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-recessed)] px-2.5 py-2 font-mono text-[13px] text-[var(--tone-ink-muted)]">
+              <div className="tone-tabular rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-recessed)] px-2.5 py-2 text-[13px] text-[var(--tone-ink-muted)]">
                 90% Sand · 9% Ink · 1% Accent
               </div>
             </aside>
@@ -1148,9 +1153,9 @@ function ColorTopic({ locale }: { locale: Locale }) {
           </div>
 
           {/* Interactive Surface Elevation Hierarchy + Ink & Border Matrix */}
-          <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="space-y-4">
             {/* Nested Surface Diagram */}
-            <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)] p-4 lg:col-span-6">
+            <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)] p-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
                   {isZh ? "层级关系" : "Surface layers"}
@@ -1163,10 +1168,10 @@ function ColorTopic({ locale }: { locale: Locale }) {
               <div
                 onMouseEnter={() => setActiveSurfaceLayer("--tone-bg")}
                 className={[
-                  "grid grid-cols-12 gap-2.5 rounded-[var(--tone-radius-lg)] border bg-[var(--tone-bg)] p-3 transition-colors",
+                  "grid grid-cols-12 gap-2.5 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg)] p-3 ring-1 transition-[box-shadow]",
                   activeSurfaceLayer === "--tone-bg"
-                    ? "border-[var(--tone-accent)]"
-                    : "border-[var(--tone-border)]",
+                    ? "ring-[var(--tone-accent)]"
+                    : "ring-transparent",
                 ].join(" ")}
               >
                 <div
@@ -1175,14 +1180,14 @@ function ColorTopic({ locale }: { locale: Locale }) {
                     setActiveSurfaceLayer("--tone-bg-sidebar");
                   }}
                   className={[
-                    "col-span-4 flex flex-col justify-between rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-sidebar)] p-2.5 transition-colors",
+                    "col-span-4 flex flex-col justify-between rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-sidebar)] p-2.5 ring-1 transition-[box-shadow]",
                     activeSurfaceLayer === "--tone-bg-sidebar"
-                      ? "border-[var(--tone-accent)]"
-                      : "border-[var(--tone-border-subtle)]",
+                      ? "ring-[var(--tone-accent)]"
+                      : "ring-transparent",
                   ].join(" ")}
                 >
-                  <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">
-                    sidebar
+                  <span className="text-[13px] font-medium text-[var(--tone-ink-muted)]">
+                    {isZh ? "侧栏" : "Sidebar"}
                   </span>
                   <div
                     onMouseEnter={(e) => {
@@ -1190,13 +1195,13 @@ function ColorTopic({ locale }: { locale: Locale }) {
                       setActiveSurfaceLayer("--tone-bg-recessed");
                     }}
                     className={[
-                      "mt-3 rounded-[var(--tone-radius-sm)] border bg-[var(--tone-bg-recessed)] px-2 py-1 font-mono text-[13px] text-[var(--tone-ink-muted)] transition-colors",
+                      "mt-3 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-recessed)] px-2 py-1 text-[13px] text-[var(--tone-ink-muted)] ring-1 transition-[box-shadow]",
                       activeSurfaceLayer === "--tone-bg-recessed"
-                        ? "border-[var(--tone-accent)]"
-                        : "border-transparent",
+                        ? "ring-[var(--tone-accent)]"
+                        : "ring-transparent",
                     ].join(" ")}
                   >
-                    recessed
+                    {isZh ? "凹槽" : "Recessed"}
                   </div>
                 </div>
 
@@ -1206,15 +1211,15 @@ function ColorTopic({ locale }: { locale: Locale }) {
                     setActiveSurfaceLayer("--tone-bg-surface");
                   }}
                   className={[
-                    "col-span-8 space-y-2 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] p-2.5 shadow-[var(--tone-shadow-xs)] transition-colors",
+                    "col-span-8 space-y-2 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] p-2.5 shadow-[var(--tone-shadow-xs)] ring-1 transition-[box-shadow]",
                     activeSurfaceLayer === "--tone-bg-surface"
-                      ? "border-[var(--tone-accent)]"
-                      : "border-[var(--tone-border)]",
+                      ? "ring-[var(--tone-accent)]"
+                      : "ring-transparent",
                   ].join(" ")}
                 >
-                  <div className="flex items-center justify-between font-mono text-[13px] text-[var(--tone-ink)]">
-                    <span>surface</span>
-                    <span className="text-[var(--tone-ink-faint)]">
+                  <div className="flex items-center justify-between gap-2 text-[13px] text-[var(--tone-ink)]">
+                    <span className="font-medium">{isZh ? "卡片表面" : "Surface"}</span>
+                    <span className="tone-tabular font-mono text-[var(--tone-ink-muted)]">
                       {resolvedColors["--tone-bg-surface"] || "#FFFFFF"}
                     </span>
                   </div>
@@ -1224,14 +1229,16 @@ function ColorTopic({ locale }: { locale: Locale }) {
                       setActiveSurfaceLayer("--tone-bg-elevated");
                     }}
                     className={[
-                      "flex items-center justify-between rounded-[var(--tone-radius-sm)] border bg-[var(--tone-bg-elevated)] px-2.5 py-2 font-mono text-[13px] text-[var(--tone-ink)] shadow-[var(--tone-shadow-sm)] transition-colors",
+                      "flex items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-elevated)] px-2.5 py-2 text-[13px] text-[var(--tone-ink)] shadow-[var(--tone-shadow-sm)] ring-1 transition-[box-shadow]",
                       activeSurfaceLayer === "--tone-bg-elevated"
-                        ? "border-[var(--tone-accent)]"
-                        : "border-[var(--tone-border)]",
+                        ? "ring-[var(--tone-accent)]"
+                        : "ring-transparent",
                     ].join(" ")}
                   >
-                    <span>elevated</span>
-                    <span className="text-[var(--tone-ink-faint)]">shadow-sm</span>
+                    <span className="font-medium">{isZh ? "浮起层" : "Elevated"}</span>
+                    <span className="text-[var(--tone-ink-muted)]">
+                      {isZh ? "轻阴影" : "Shadow"}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -1247,16 +1254,16 @@ function ColorTopic({ locale }: { locale: Locale }) {
                       onMouseEnter={() => setActiveSurfaceLayer(layer.token)}
                       onClick={() => copy(layer.token, resolvedColors[layer.token] || layer.token)}
                       className={[
-                        "tone-focus cursor-pointer rounded-[var(--tone-radius-md)] border px-2 py-1.5 text-left transition-colors",
+                        "tone-focus cursor-pointer rounded-[var(--tone-radius-md)] px-2.5 py-2 text-left ring-1 transition-colors",
                         active
-                          ? "border-[var(--tone-accent)] bg-[var(--tone-bg-surface)]"
-                          : "border-[var(--tone-border-subtle)] bg-[var(--tone-bg)] hover:border-[var(--tone-border-hover)]",
+                          ? "bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] ring-[var(--tone-accent)]"
+                          : "bg-[var(--tone-bg)] ring-transparent hover:bg-[var(--tone-bg-surface)]",
                       ].join(" ")}
                     >
                       <div className="truncate text-[13.5px] font-medium text-[var(--tone-ink)]">
                         {copied ? (isZh ? "已复制" : "Copied") : isZh ? layer.roleZh : layer.roleEn}
                       </div>
-                      <div className="tone-tabular truncate font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                      <div className="tone-tabular truncate font-mono text-[13px] text-[var(--tone-ink-muted)]">
                         {resolvedColors[layer.token] || "—"}
                       </div>
                     </button>
@@ -1266,7 +1273,7 @@ function ColorTopic({ locale }: { locale: Locale }) {
             </div>
 
             {/* Ink & Border 4-Step Compact Matrix */}
-            <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-6">
+            <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)] p-4">
                 <span className="block text-[14px] font-semibold text-[var(--tone-ink)]">
                   {isZh ? "文字层级" : "Text layers"}
@@ -1280,7 +1287,7 @@ function ColorTopic({ locale }: { locale: Locale }) {
                         key={sw.token}
                         type="button"
                         onClick={() => copy(sw.token, val)}
-                        className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 py-2 text-left hover:opacity-80"
+                        className="tone-focus -mx-1.5 flex w-[calc(100%+12px)] cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-1.5 py-2 text-left transition-colors hover:bg-[var(--tone-bg-hover)]"
                       >
                         <span className="flex min-w-0 items-center gap-2">
                           <span
@@ -1291,7 +1298,7 @@ function ColorTopic({ locale }: { locale: Locale }) {
                             {copied ? (isZh ? "已复制" : "Copied") : isZh ? sw.roleZh : sw.roleEn}
                           </span>
                         </span>
-                        <span className="tone-tabular shrink-0 font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                        <span className="tone-tabular shrink-0 font-mono text-[13px] text-[var(--tone-ink-muted)]">
                           {val}
                         </span>
                       </button>
@@ -1313,7 +1320,7 @@ function ColorTopic({ locale }: { locale: Locale }) {
                         key={sw.token}
                         type="button"
                         onClick={() => copy(sw.token, val)}
-                        className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 py-2 text-left hover:opacity-80"
+                        className="tone-focus -mx-1.5 flex w-[calc(100%+12px)] cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-1.5 py-2 text-left transition-colors hover:bg-[var(--tone-bg-hover)]"
                       >
                         <span className="flex min-w-0 items-center gap-2">
                           <span
@@ -1324,7 +1331,7 @@ function ColorTopic({ locale }: { locale: Locale }) {
                             {copied ? (isZh ? "已复制" : "Copied") : isZh ? sw.roleZh : sw.roleEn}
                           </span>
                         </span>
-                        <span className="tone-tabular shrink-0 font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                        <span className="tone-tabular shrink-0 font-mono text-[13px] text-[var(--tone-ink-muted)]">
                           {val}
                         </span>
                       </button>
@@ -1341,7 +1348,7 @@ function ColorTopic({ locale }: { locale: Locale }) {
               <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
                 {isZh ? "14 阶中性色" : "14-step neutral scale"}
               </span>
-              <span className="font-mono text-[13px] text-[var(--tone-ink-faint)]">
+              <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">
                 --tone-neutral-0 .. 950
               </span>
             </div>
@@ -1361,7 +1368,7 @@ function ColorTopic({ locale }: { locale: Locale }) {
                       style={{ backgroundColor: n.hex }}
                       className="h-9 w-full rounded-[var(--tone-radius-sm)] ring-1 ring-[var(--tone-border-strong)] transition-transform duration-[var(--tone-dur-micro)] ring-inset group-hover:-translate-y-0.5"
                     />
-                    <div className="tone-tabular truncate font-mono text-[13px] font-medium text-[var(--tone-ink)]">
+                    <div className="tone-tabular truncate text-[13px] font-medium text-[var(--tone-ink)]">
                       {copied ? "✓" : n.step}
                     </div>
                   </button>
@@ -1476,41 +1483,46 @@ function DualPolarityPane({
 
         {/* Synced Compact Table Showing Elevated / Surface Layers */}
         <div className="overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg)]">
-          <div className="grid grid-cols-12 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-2.5 py-2 text-[13.5px] font-medium text-[var(--tone-ink-faint)]">
+          <div className="grid grid-cols-12 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-2.5 py-2 text-[13px] font-medium text-[var(--tone-ink-secondary)]">
             <span className="col-span-5">{isZh ? "面板层级" : "Surface"}</span>
             <span className="col-span-4">{isZh ? "色值" : "HEX"}</span>
-            <span className="col-span-3 text-right">{isZh ? "状态" : "State"}</span>
+            <span className="col-span-3 text-right">{isZh ? "层级" : "Level"}</span>
           </div>
           {[
             {
-              role: "canvas",
+              roleZh: "画布",
+              roleEn: "Canvas",
               hex: isDark ? "#111110" : "#F7F7F5",
               tone: "neutral" as const,
               tag: "L0",
             },
             {
-              role: "surface",
+              roleZh: "卡片",
+              roleEn: "Surface",
               hex: isDark ? "#151514" : "#FFFFFF",
               tone: "info" as const,
               tag: "L1",
             },
             {
-              role: "elevated",
+              roleZh: "浮起",
+              roleEn: "Elevated",
               hex: isDark ? "#222220" : "#FFFFFF",
               tone: "warning" as const,
               tag: "L2",
             },
           ].map((row) => (
             <div
-              key={row.role}
-              className="grid grid-cols-12 items-center border-b border-[var(--tone-border-subtle)] px-2.5 py-2 text-[13px] last:border-b-0"
+              key={row.roleEn}
+              className="grid grid-cols-12 items-center border-b border-[var(--tone-border-subtle)] px-2.5 py-2 text-[13.5px] last:border-b-0"
             >
-              <span className="col-span-5 font-mono text-[var(--tone-ink)]">{row.role}</span>
+              <span className="col-span-5 font-medium text-[var(--tone-ink)]">
+                {isZh ? row.roleZh : row.roleEn}
+              </span>
               <span className="tone-tabular col-span-4 font-mono text-[13px] text-[var(--tone-ink-muted)]">
                 {row.hex}
               </span>
               <span className="col-span-3 text-right">
-                <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
                   {row.tag}
                 </span>
               </span>
@@ -1665,16 +1677,26 @@ function DarkModeTopic({ locale }: { locale: Locale }) {
           {/* Calibration Comparison Strip */}
           <div className="grid grid-cols-2 gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-3.5 sm:grid-cols-4">
             {[
-              { labelZh: "画布底色", labelEn: "Canvas", pair: "#F7F7F5 ↔ #111110" },
-              { labelZh: "卡片底色", labelEn: "Surface", pair: "#FFFFFF ↔ #151514" },
-              { labelZh: "浮起层", labelEn: "Elevated", pair: "#FFFFFF ↔ #222220" },
-              { labelZh: "边缘高光", labelEn: "Edge Cue", pair: "Shadow ↔ 1px Rim" },
+              { labelZh: "画布底色", labelEn: "Canvas", pair: "#F7F7F5 ↔ #111110", mono: true },
+              { labelZh: "卡片底色", labelEn: "Surface", pair: "#FFFFFF ↔ #151514", mono: true },
+              { labelZh: "浮起层", labelEn: "Elevated", pair: "#FFFFFF ↔ #222220", mono: true },
+              {
+                labelZh: "边缘高光",
+                labelEn: "Edge Cue",
+                pair: isZh ? "阴影 ↔ 1px 高光" : "Shadow ↔ 1px Rim",
+                mono: false,
+              },
             ].map((item) => (
               <div key={item.labelEn} className="min-w-0 space-y-0.5">
-                <div className="text-[14px] text-[var(--tone-ink-muted)]">
+                <div className="text-[13px] text-[var(--tone-ink-muted)]">
                   {isZh ? item.labelZh : item.labelEn}
                 </div>
-                <div className="tone-tabular truncate font-mono text-[13px] font-medium text-[var(--tone-ink)]">
+                <div
+                  className={[
+                    "tone-tabular truncate text-[13.5px] font-medium text-[var(--tone-ink)]",
+                    item.mono ? "font-mono" : "",
+                  ].join(" ")}
+                >
                   {item.pair}
                 </div>
               </div>
@@ -1911,7 +1933,7 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                 key={card.family}
                 className="flex min-w-0 flex-col justify-between gap-2.5 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] px-4 py-3.5 shadow-[var(--tone-shadow-xs)]"
               >
-                <div className="flex items-center justify-between gap-2 text-[13px] text-[var(--tone-ink-faint)]">
+                <div className="flex items-center justify-between gap-2 text-[13px] text-[var(--tone-ink-muted)]">
                   <span className="shrink-0">{isZh ? card.roleZh : card.roleEn}</span>
                   <span className="truncate font-mono text-[12px]">{card.token}</span>
                 </div>
@@ -1939,14 +1961,14 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                   className="grid grid-cols-1 items-center gap-2 px-4 py-3 sm:grid-cols-12"
                 >
                   <div className="flex items-center gap-2 sm:col-span-5">
-                    <span className="tone-tabular w-11 shrink-0 font-mono text-[14px] font-semibold text-[var(--tone-ink)]">
+                    <span className="tone-tabular w-11 shrink-0 text-[14px] font-semibold text-[var(--tone-ink)]">
                       {step.px}px
                     </span>
                     <span className="min-w-0">
                       <span className="block truncate text-[13.5px] font-medium text-[var(--tone-ink)]">
                         {isZh ? step.roleZh : step.roleEn}
                       </span>
-                      <code className="block truncate font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                      <code className="block truncate font-mono text-[13px] text-[var(--tone-ink-muted)]">
                         {step.token}
                       </code>
                     </span>
@@ -1978,45 +2000,40 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                     <>
                       <h3>中英混排</h3>
                       <p>
-                        正文基准为<code>{fontScale}px</code>，英文用<code>Inter v4.1</code>（含{" "}
-                        <code>opsz</code> 光学字号、行高<code>1.62</code>），展示标题用{" "}
-                        <code>Instrument Sans</code>，中文默认内置小米<code>MiSans VF</code>
-                        可变字库，可在顶部外观调色台与<code>/r/tone/fonts.json?preset=</code>
-                        一键切换华为<code>HarmonyOS Sans</code>、<code>OPPO Sans 4.0</code>
-                        与系统原生苹方（<code>100%</code>自然比例、<code>400/500/600</code>
-                        三档字重宪章、全局<code>antialiased</code>防笔画发胖、语言感知{" "}
-                        <code>0em</code>字距与行高<code>1.72</code>），现代前端工程走 npm（
-                        <code>/r/tone/fonts.json?preset=</code>），纯 HTML 与离线项目可直接拉取{" "}
+                        正文基准为 {fontScale}px，英文采用 Inter v4.1（含光学字号与 1.62 行高），
+                        展示标题采用 Instrument Sans；中文默认内置小米 MiSans VF
+                        可变字库，可在顶部外观调色台切换华为 HarmonyOS Sans、OPPO Sans 4.0
+                        或系统原生字体。统一遵循 400 / 500 / 600 三档字重、1.72
+                        中文行高与全局抗锯齿，纯 HTML 或离线项目亦可直接获取{" "}
                         <a
                           href="https://github.com/realchendahuang/tonenote/releases/tag/fonts-v1"
                           target="_blank"
                           rel="noreferrer"
                           className="underline decoration-[var(--tone-border-strong)] underline-offset-4 hover:text-[var(--tone-ink)]"
                         >
-                          GitHub Releases <code>fonts-v1</code>
-                        </a>{" "}
-                        完整离线包，跨 macOS / Windows / Linux 视觉统一。
+                          GitHub Releases 离线字体包
+                        </a>
+                        ，确保跨 macOS、Windows 与 Linux 观感一致。
                       </p>
                     </>
                   ) : (
                     <>
                       <h3>Latin and CJK</h3>
                       <p>
-                        Body copy sits at <code>{fontScale}px</code>. Latin pairs{" "}
-                        <code>Instrument Sans</code> for display headings with{" "}
-                        <code>Inter v4.1</code> (<code>opsz 14–32</code>, <code>1.62</code> leading)
-                        for UI copy, while CJK defaults to self-hosted Xiaomi <code>MiSans VF</code>{" "}
-                        variable slices at natural <code>100%</code> scale — switchable live in
-                        Theme Studio, via npm (<code>/r/tone/fonts.json?preset=</code>), or via{" "}
+                        Body copy sits at {fontScale}px. Latin pairs Instrument Sans for display
+                        headings with Inter v4.1 (optical sizing 14–32, 1.62 leading) for UI copy,
+                        while CJK defaults to self-hosted Xiaomi MiSans VF at 100% natural scale —
+                        switchable live in Theme Studio to HarmonyOS Sans, OPPO Sans 4.0, or system
+                        native fonts, with{" "}
                         <a
                           href="https://github.com/realchendahuang/tonenote/releases/tag/fonts-v1"
                           target="_blank"
                           rel="noreferrer"
                           className="underline decoration-[var(--tone-border-strong)] underline-offset-4 hover:text-[var(--tone-ink)]"
                         >
-                          GitHub Releases <code>fonts-v1</code>
+                          GitHub Releases offline bundles
                         </a>{" "}
-                        offline tarballs for static HTML and non-npm projects.
+                        for static HTML and non-npm projects.
                       </p>
                     </>
                   )}
@@ -2025,8 +2042,8 @@ function TypographyTopic({ locale }: { locale: Locale }) {
 
               {/* CLI Mono Line & Kbd Strip */}
               <div className="space-y-2.5 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)] p-4">
-                <div className="flex items-center justify-between gap-2 text-[13px] text-[var(--tone-ink-faint)]">
-                  <span className="font-mono">--tone-font-mono · zero / ss03</span>
+                <div className="flex items-center justify-between gap-2 text-[13px] text-[var(--tone-ink-muted)]">
+                  <span className="font-mono">--tone-font-mono</span>
                   <span className="font-mono">0123456789</span>
                 </div>
                 <div className="tone-no-scrollbar overflow-x-auto rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3 py-2">
@@ -2034,7 +2051,7 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                     style={{ fontSize: "var(--tone-text-sm)", fontFamily: "var(--tone-font-mono)" }}
                     className="whitespace-nowrap text-[var(--tone-ink)]"
                   >
-                    pnpm dlx shadcn@latest add @tone/button
+                    npx shadcn add @tone/button
                   </code>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[13.5px] text-[var(--tone-ink-secondary)]">
@@ -2099,9 +2116,10 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                         <span
                           style={{
                             fontVariantNumeric: tabularOn ? "tabular-nums" : "proportional-nums",
+                            fontFamily: tabularOn ? "var(--tone-font-sans)" : "Georgia, sans-serif",
                           }}
                           className={[
-                            "w-16 text-right font-mono text-[length:var(--tone-text-sm)] font-medium",
+                            "w-16 text-right text-[length:var(--tone-text-sm)] font-medium",
                             row.val < 0
                               ? "text-[var(--tone-danger-ink)]"
                               : "text-[var(--tone-success-ink)]",
@@ -2147,9 +2165,9 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                   },
                 ].map((w) => (
                   <div key={w.weight} className="space-y-1 px-4 py-3">
-                    <div className="flex items-center justify-between gap-2 text-[var(--tone-ink-faint)]">
-                      <span className="font-mono text-[13px]">{w.name}</span>
-                      <span className="text-[14px]">{isZh ? w.roleZh : w.roleEn}</span>
+                    <div className="flex items-center justify-between gap-2 text-[13px] text-[var(--tone-ink-muted)]">
+                      <span className="tone-tabular font-medium">{w.name}</span>
+                      <span>{isZh ? w.roleZh : w.roleEn}</span>
                     </div>
                     <div
                       style={{
@@ -2263,9 +2281,9 @@ const SPACING_RULER = [
 
 function SpacingGuideBadge({ px, label }: { px: number; label?: string }) {
   return (
-    <span className="tone-tabular inline-flex items-center gap-1 rounded-[4px] border border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] px-1.5 py-0.5 font-mono text-[13px] font-semibold text-[var(--tone-accent-ink)]">
+    <span className="tone-tabular inline-flex items-center gap-1 rounded-[4px] border border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] px-1.5 py-0.5 text-[12px] font-medium text-[var(--tone-accent-ink)]">
       <span>{px}px</span>
-      {label ? <span className="opacity-75">{label}</span> : null}
+      {label ? <span className="text-[var(--tone-ink-muted)]">{label}</span> : null}
     </span>
   );
 }
@@ -2422,7 +2440,7 @@ function LayoutTopic({ locale }: { locale: Locale }) {
                       </span>
                       {showGuides ? <SpacingGuideBadge px={20} /> : null}
                     </div>
-                    <div className="tone-tabular mt-2 font-mono text-[13px] text-[var(--tone-ink-muted)]">
+                    <div className="tone-tabular mt-2 text-[13px] text-[var(--tone-ink-muted)]">
                       {card.metric}
                     </div>
                   </div>
@@ -2501,7 +2519,7 @@ function LayoutTopic({ locale }: { locale: Locale }) {
               <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
                 {isZh ? "间距刻度" : "Spacing scale"}
               </span>
-              <span className="font-mono text-[13px] text-[var(--tone-ink-faint)]">
+              <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">
                 --tone-space-1 .. 16
               </span>
             </div>
@@ -2515,16 +2533,16 @@ function LayoutTopic({ locale }: { locale: Locale }) {
                     onClick={() => copy(sp.token, `var(${sp.token})`)}
                     className="tone-focus flex w-full cursor-pointer items-center gap-3 rounded-[var(--tone-radius-sm)] px-1.5 py-1.5 text-left hover:bg-[var(--tone-bg-hover)]"
                   >
-                    <code className="tone-tabular w-12 shrink-0 font-mono text-[13px] text-[var(--tone-ink)]">
+                    <span className="tone-tabular w-12 shrink-0 text-[13px] font-medium text-[var(--tone-ink)]">
                       {copied ? "✓" : `${sp.px}px`}
-                    </code>
+                    </span>
                     <div className="min-w-0 flex-1">
                       <div
                         style={{ width: `${Math.max(6, Math.min(100, (sp.px / 64) * 100))}%` }}
                         className="h-2 rounded-full bg-[var(--tone-primary)]/80"
                       />
                     </div>
-                    <code className="shrink-0 font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                    <code className="shrink-0 font-mono text-[13px] text-[var(--tone-ink-muted)]">
                       space-{sp.name}
                     </code>
                   </button>
@@ -2694,12 +2712,12 @@ function DensityTopic({ locale }: { locale: Locale }) {
                 key={item.k}
                 type="button"
                 onClick={() => copy(item.k, `var(${item.k})`)}
-                className="tone-focus cursor-pointer rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-2 text-left transition-colors hover:border-[var(--tone-border-hover)]"
+                className="tone-focus cursor-pointer rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3 py-2 text-left shadow-[var(--tone-shadow-xs)] transition-colors hover:bg-[var(--tone-bg-hover)]"
               >
-                <div className="truncate font-mono text-[13px] text-[var(--tone-ink-faint)]">
-                  {copiedKey === item.k ? "✓ copied" : item.k}
+                <div className="truncate font-mono text-[13px] text-[var(--tone-ink-muted)]">
+                  {copiedKey === item.k ? (isZh ? "已复制" : "Copied") : item.k}
                 </div>
-                <div className="tone-tabular font-mono text-[15px] font-semibold text-[var(--tone-ink)]">
+                <div className="tone-tabular text-[15px] font-semibold text-[var(--tone-ink)]">
                   {item.v}
                 </div>
               </button>
@@ -2768,7 +2786,7 @@ function DensityTopic({ locale }: { locale: Locale }) {
                           ].join(" ")}
                         >
                           <span className="flex min-w-0 items-center gap-2">
-                            <span className="tone-tabular shrink-0 font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                            <span className="tone-tabular shrink-0 text-[13px] text-[var(--tone-ink-muted)]">
                               {row.id}
                             </span>
                             <span className="truncate font-medium text-[var(--tone-ink)]">
@@ -2779,7 +2797,7 @@ function DensityTopic({ locale }: { locale: Locale }) {
                             <ToneBadge tone={row.tone} variant="soft">
                               {isZh ? row.tagZh : row.tagEn}
                             </ToneBadge>
-                            <span className="tone-tabular hidden font-mono text-[13px] text-[var(--tone-ink-muted)] sm:inline">
+                            <span className="tone-tabular hidden text-[13px] text-[var(--tone-ink-muted)] sm:inline">
                               {row.ms}
                             </span>
                           </span>

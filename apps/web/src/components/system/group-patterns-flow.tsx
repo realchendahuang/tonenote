@@ -176,7 +176,7 @@ function SettingsTopic({ locale }: { locale: Locale }) {
             title={isZh ? "偏好开关" : "Preferences"}
             status={
               instantSavedAt ? (
-                <ToneBadge variant="soft" tone="success" className="tone-tabular font-mono">
+                <ToneBadge variant="soft" tone="success" className="tone-tabular">
                   <Check size={11} strokeWidth={2} absoluteStrokeWidth />
                   <span>{isZh ? `已保存 · ${instantSavedAt}` : `Saved · ${instantSavedAt}`}</span>
                 </ToneBadge>
@@ -234,7 +234,7 @@ function SettingsTopic({ locale }: { locale: Locale }) {
                   {isZh ? `${dirtyCount} 项未保存` : `${dirtyCount} unsaved`}
                 </ToneBadge>
               ) : explicitReceipt ? (
-                <ToneBadge variant="soft" tone="success" className="tone-tabular font-mono">
+                <ToneBadge variant="soft" tone="success" className="tone-tabular">
                   {isZh ? `已更新 ${explicitReceipt}` : `Saved ${explicitReceipt}`}
                 </ToneBadge>
               ) : null
@@ -533,7 +533,7 @@ function UndoDestructiveTopic({ locale }: { locale: Locale }) {
                     {isZh ? "已归档「Q4 设计评审纪要」" : 'Archived "Q4 Design Review Notes"'}
                   </span>
                   {undoSeconds > 0 && (
-                    <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-muted)]">
+                    <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
                       ({undoSeconds}s)
                     </span>
                   )}
@@ -886,12 +886,12 @@ function OnboardingTopic({ locale }: { locale: Locale }) {
                           aria-hidden="true"
                           className="h-3.5 w-3.5 shrink-0"
                         />
-                        <span className="truncate font-mono text-[13.5px] font-medium text-[var(--tone-ink)]">
+                        <span className="truncate text-[14px] font-medium text-[var(--tone-ink)]">
                           {doc.name}
                         </span>
                       </div>
                       <div className="flex items-center gap-2.5">
-                        <span className="tone-tabular text-[14px] text-[var(--tone-ink-faint)]">
+                        <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
                           {isZh ? doc.updatedZh : doc.updatedEn}
                         </span>
                         <ToneBadge
@@ -1114,7 +1114,7 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
                     <ToneAvatar name={isZh ? m.nameZh : m.nameEn} size="sm" status={m.status} />
                   </div>
                 ))}
-                <span className="tone-tabular inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--tone-bg-subtle)] font-mono text-[13px] font-medium text-[var(--tone-ink-muted)] ring-2 ring-[var(--tone-bg-surface)]">
+                <span className="tone-tabular inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--tone-bg-subtle)] text-[13px] font-medium text-[var(--tone-ink-muted)] ring-2 ring-[var(--tone-bg-surface)]">
                   +2
                 </span>
               </div>
@@ -1157,14 +1157,14 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
                       />
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5">
+                  <div className="flex items-center gap-2 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5">
                     <Link2
                       size={13}
                       strokeWidth={TONE_ICON_STROKE}
                       absoluteStrokeWidth
                       className="shrink-0 text-[var(--tone-ink-faint)]"
                     />
-                    <span className="min-w-0 flex-1 truncate font-mono text-[13px] text-[var(--tone-ink-secondary)]">
+                    <span className="min-w-0 flex-1 truncate text-[13px] text-[var(--tone-ink-secondary)]">
                       {shareUrl}
                     </span>
                   </div>
@@ -1213,7 +1213,7 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
                         <div className="truncate text-[14px] font-medium text-[var(--tone-ink)]">
                           {isZh ? m.nameZh : m.nameEn}
                         </div>
-                        <div className="truncate font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                        <div className="truncate text-[13px] text-[var(--tone-ink-muted)]">
                           {m.email}
                         </div>
                       </div>
@@ -1272,17 +1272,15 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
-                    <div className="truncate font-mono text-[13.5px] font-medium text-[var(--tone-ink)]">
-                      tone-brand-kit-v12.zip
+                    <div className="truncate text-[14px] font-medium text-[var(--tone-ink)]">
+                      {isZh ? "Tone 品牌与 Token 资源包" : "Tone Brand & Token Kit"}
                     </div>
-                    <div className="tone-tabular text-[14px] text-[var(--tone-ink-muted)]">
+                    <div className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
                       {fileState === "exporting"
                         ? isZh
                           ? `正在导出 ${filePct}% · 预计剩余 2s`
                           : `Exporting ${filePct}% · ~2s left`
-                        : isZh
-                          ? "4.8 MB · SVG / DTCG / SwiftUI"
-                          : "4.8 MB · SVG / DTCG / SwiftUI"}
+                        : "ZIP · 4.8 MB · SVG / DTCG / SwiftUI"}
                     </div>
                   </div>
                 </div>
@@ -1492,7 +1490,7 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
                 />
               )}
             </div>
-            <span className="tone-tabular text-[14px] text-[var(--tone-ink-faint)]">
+            <span className="tone-tabular text-[13.5px] text-[var(--tone-ink-muted)]">
               {isZh ? "深色模式 · WCAG AA" : "Dark mode · WCAG AA"}
             </span>
           </div>

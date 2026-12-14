@@ -177,6 +177,16 @@ describe("Tone UI OKLCH Theme Engine", () => {
 
   it("supports 4 curated bilingual font presets and emits language-aware font overrides", () => {
     expect(TONE_FONT_PRESETS.map((p) => p.id)).toEqual(["misans", "harmony", "oppo", "system"]);
+    // Each preset exposes an isolated self-rendering previewStack for the Font Studio
+    expect(TONE_FONT_PRESETS[0]?.previewStack).toContain("Tone CJK Sans");
+    expect(TONE_FONT_PRESETS[0]?.previewStack).toContain("Tone Specimen MiSans");
+    expect(TONE_FONT_PRESETS[1]?.previewStack).toContain("Tone CJK Harmony");
+    expect(TONE_FONT_PRESETS[1]?.previewStack).toContain("Tone Specimen Harmony");
+    expect(TONE_FONT_PRESETS[2]?.previewStack).toContain("Tone CJK OPPO");
+    expect(TONE_FONT_PRESETS[2]?.previewStack).toContain("Tone Specimen OPPO");
+    expect(TONE_FONT_PRESETS[3]?.previewStack).toContain("PingFang SC");
+    expect(TONE_FONT_PRESETS[3]?.previewStack).not.toContain("Tone CJK");
+
     const defaultTheme = deriveToneOklchTheme({ accent: "obsidian" });
     expect(defaultTheme.fontId).toBe("misans");
     expect(defaultTheme.css).not.toContain("--tone-font-sans:");

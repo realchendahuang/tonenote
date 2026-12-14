@@ -13,7 +13,7 @@ import {
   useToneMotionTransition,
 } from "@registry/systems/brands/tone/modules/portal";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { TONE_ALL_ACCENT_PRESETS, TONE_BRAND_HOUSE } from "@tonenote/core";
+import { resolveToneFontPreset, TONE_ALL_ACCENT_PRESETS, TONE_BRAND_HOUSE } from "@tonenote/core";
 import { Menu, Moon, Search, Sparkles, Sun, X } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
@@ -30,7 +30,11 @@ import {
   stripLocalePrefix,
 } from "@/lib/locale-url";
 import { preloadRouteSection, schedulePrimaryRoutePreload } from "@/routes/route-loaders";
-import { useGallery } from "@/state/gallery-store";
+import {
+  DEFAULT_TONE_THEME_CONFIG,
+  preloadFontPresetStylesheets,
+  useGallery,
+} from "@/state/gallery-store";
 
 const REPO_URL = "https://github.com/realchendahuang/tonenote";
 
@@ -62,6 +66,7 @@ function isHomePath(pathname: string): boolean {
 
 const OPEN_COMMAND_EVENT = "tonenote:open-command";
 const OPEN_THEME_STUDIO_EVENT = "tonenote:open-theme-studio";
+const OPEN_FONT_STUDIO_EVENT = "tonenote:open-font-studio";
 
 const loadGlobalCommandMenu = () => import("@/components/global-command-menu");
 const loadGlobalThemeStudio = () => import("@/components/global-theme-studio");
@@ -83,6 +88,55 @@ function dispatchOpenThemeStudio() {
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent(OPEN_THEME_STUDIO_EVENT));
   }
+}
+
+function dispatchOpenFontStudio() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(OPEN_FONT_STUDIO_EVENT));
+  }
+}
+
+function FontStudioIcon({ className = "size-4" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.4}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M1.45 12.75 L4.65 3.25 L7.85 12.75" />
+      <path d="M2.65 9.75 H6.65" />
+      <path d="M10.45 7.35 C10.9 6.65 11.65 6.25 12.55 6.25 C13.78 6.25 14.55 7 14.55 8.25 V12.75" />
+      <path d="M14.55 9.6 H12.2 C10.88 9.6 10.05 10.25 10.05 11.2 C10.05 12.18 10.88 12.8 12.05 12.8 C13.18 12.8 14.08 12.2 14.55 11.35" />
+    </svg>
+  );
+}
+
+function ColorStudioIcon({ className = "size-4" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className={`transition-transform duration-[var(--tone-dur-micro)] group-hover:scale-105 ${className}`}
+    >
+      <path
+        d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"
+        stroke="currentColor"
+        strokeWidth={1.5}
+        vectorEffect="non-scaling-stroke"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="9.2" cy="8.2" r="1.25" fill="currentColor" opacity="0.72" />
+      <circle cx="7.2" cy="13.2" r="1.25" fill="currentColor" opacity="0.72" />
+      <circle cx="15.3" cy="9.2" r="2.35" style={{ fill: "var(--tone-accent)" }} />
+    </svg>
+  );
 }
 
 function GitHubMark({ className = "size-4" }: { className?: string }) {
@@ -561,8 +615,10 @@ function FooterLangSwitch() {
  * ========================================================================== */
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { locale, mode, toggleMode } = useGallery();
+  const { locale, mode, toggleMode, themeConfig } = useGallery();
   const isZh = locale === "zh";
+  const activeFontPreset = resolveToneFontPreset(themeConfig.font);
+  const isFontCustomized = themeConfig.font !== DEFAULT_TONE_THEME_CONFIG.font;
   const motionMode = useToneMotionMode();
   const sectionSettleTransition = useToneMotionTransition({
     duration: TONE_DURATIONS.control,
@@ -600,6 +656,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     "pointer"
   );
   const [themeStudioMounted, setThemeStudioMounted] = React.useState(false);
+  const [studioInitialPanel, setStudioInitialPanel] = React.useState<"color" | "font">("color");
 
   React.useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -636,15 +693,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "t" && !e.isComposing) {
         e.preventDefault();
+        setStudioInitialPanel("color");
         setThemeStudioMounted(true);
       }
     };
-    const onOpenEvent = () => setThemeStudioMounted(true);
+    const onOpenColorEvent = () => {
+      setStudioInitialPanel("color");
+      setThemeStudioMounted(true);
+    };
+    const onOpenFontEvent = () => {
+      preloadFontPresetStylesheets();
+      setStudioInitialPanel("font");
+      setThemeStudioMounted(true);
+    };
     window.addEventListener("keydown", onKeyDown);
-    window.addEventListener(OPEN_THEME_STUDIO_EVENT, onOpenEvent);
+    window.addEventListener(OPEN_THEME_STUDIO_EVENT, onOpenColorEvent);
+    window.addEventListener(OPEN_FONT_STUDIO_EVENT, onOpenFontEvent);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener(OPEN_THEME_STUDIO_EVENT, onOpenEvent);
+      window.removeEventListener(OPEN_THEME_STUDIO_EVENT, onOpenColorEvent);
+      window.removeEventListener(OPEN_FONT_STUDIO_EVENT, onOpenFontEvent);
     };
   }, [themeStudioMounted]);
 
@@ -658,9 +726,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const handleOpenThemeStudio = React.useCallback(() => {
     if (!themeStudioMounted) {
+      setStudioInitialPanel("color");
       setThemeStudioMounted(true);
     } else {
       dispatchOpenThemeStudio();
+    }
+  }, [themeStudioMounted]);
+
+  const handleOpenFontStudio = React.useCallback(() => {
+    preloadFontPresetStylesheets();
+    if (!themeStudioMounted) {
+      setStudioInitialPanel("font");
+      setThemeStudioMounted(true);
+    } else {
+      dispatchOpenFontStudio();
     }
   }, [themeStudioMounted]);
 
@@ -680,7 +759,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             solidHeader ? "tone-glass-bar opacity-100" : "opacity-0"
           }`}
         />
-        <div className={`${column} flex h-16 items-center gap-4 px-4 sm:px-6`}>
+        <div className={`${column} flex h-16 items-center gap-2 px-4 sm:gap-4 sm:px-6`}>
           <FrameRivets at={["bl", "br"]} />
 
           {/* Left: Architectural Mark + Wordmark */}
@@ -700,8 +779,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <HeaderDock section={section} />
           </div>
 
-          {/* Right: Utilities (Search · Theme · Language · Mode · GitHub) + Right-Aligned For AI CTA */}
-          <div className="ml-auto flex items-center gap-1.5">
+          {/* Right: Utilities (Search · Font · Color · Language · Mode · GitHub) + Right-Aligned For AI CTA */}
+          <div className="ml-auto flex items-center gap-0.5 sm:gap-1.5">
             <button
               type="button"
               onClick={handleOpenCommand}
@@ -716,28 +795,44 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             <button
               type="button"
+              data-font-studio-trigger=""
+              onClick={handleOpenFontStudio}
+              onPointerEnter={() => {
+                void loadGlobalThemeStudio();
+                preloadFontPresetStylesheets();
+              }}
+              onFocus={() => {
+                void loadGlobalThemeStudio();
+                preloadFontPresetStylesheets();
+              }}
+              aria-label={isZh ? "字体选择" : "Typography"}
+              title={
+                isZh
+                  ? `字体 · ${activeFontPreset.labelZh}`
+                  : `Typography · ${activeFontPreset.labelEn}`
+              }
+              className={`tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[open=true]:bg-[var(--tone-bg-stage)] data-[open=true]:text-[var(--tone-ink)] ${
+                isFontCustomized ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-secondary)]"
+              }`}
+            >
+              <FontStudioIcon />
+            </button>
+
+            <button
+              type="button"
               data-theme-studio-trigger=""
               onClick={handleOpenThemeStudio}
               onPointerEnter={() => void loadGlobalThemeStudio()}
               onFocus={() => void loadGlobalThemeStudio()}
-              aria-label={isZh ? "外观与字体 (⌘⇧T)" : "Global Theme Studio (⌘⇧T)"}
+              aria-label={isZh ? "配色与画布 (⌘⇧T)" : "Theme Studio (⌘⇧T)"}
               title={
                 isZh
-                  ? `外观与字体 · 4 套精选字体 · ${TONE_ALL_ACCENT_PRESETS.length} 套配色 (⌘⇧T)`
-                  : `Theme Studio · 4 Fonts · ${TONE_ALL_ACCENT_PRESETS.length} Palettes (⌘⇧T)`
+                  ? `配色与画布 · ${TONE_ALL_ACCENT_PRESETS.length} 套配色 (⌘⇧T)`
+                  : `Theme Studio · ${TONE_ALL_ACCENT_PRESETS.length} Palettes (⌘⇧T)`
               }
-              className="group tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[open=true]:bg-[var(--tone-bg-stage)]"
+              className="group tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[open=true]:bg-[var(--tone-bg-stage)] data-[open=true]:text-[var(--tone-ink)]"
             >
-              <span
-                aria-hidden="true"
-                className="relative flex size-4 items-center justify-center rounded-full ring-1 ring-[var(--tone-border-strong)] transition-transform duration-[var(--tone-dur-micro)] group-hover:scale-105 group-data-[open=true]:ring-[var(--tone-ink)]/40"
-                style={{ backgroundColor: "var(--tone-bg)" }}
-              >
-                <span
-                  className="size-2.5 rounded-full ring-1 ring-[var(--tone-border-subtle)] ring-inset"
-                  style={{ backgroundColor: "var(--tone-accent)" }}
-                />
-              </span>
+              <ColorStudioIcon />
             </button>
 
             <HeaderLangSwitch />
@@ -921,7 +1016,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {themeStudioMounted ? (
         <React.Suspense fallback={null}>
-          <GlobalThemeStudio defaultOpen />
+          <GlobalThemeStudio defaultOpen initialPanel={studioInitialPanel} />
         </React.Suspense>
       ) : null}
     </div>

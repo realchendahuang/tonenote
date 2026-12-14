@@ -840,4 +840,38 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
     expect(fontsRegistry.dependencies).toContain("@luzixu/mi-sans");
     expect(fontsRegistry.files[0]?.content).toContain('@import "@luzixu/mi-sans/wght.css";');
   });
+
+  it("keeps /system specs free of leaked brand filenames, mono bloat on brand/chart specimens, and faint-ink readable copy", () => {
+    const systemDir = resolve(repoRoot, "apps/web/src/components/system");
+    const brandSrc = readFileSync(resolve(systemDir, "group-brand.tsx"), "utf-8");
+    const patternsCoreSrc = readFileSync(resolve(systemDir, "group-patterns-core.tsx"), "utf-8");
+
+    // Brand & Charting specs keep ordinary UI dimensions, metrics, and brand kit labels in sans + tone-tabular.
+    expect(brandSrc).not.toContain("font-mono");
+    expect(brandSrc).not.toMatch(/(?<!(?:href|src)=)\{(?:v|asset)\.file\}/);
+    expect(brandSrc).not.toContain("text-[var(--tone-ink-faint)]");
+    expect(patternsCoreSrc).not.toContain("font-mono");
+
+    // Across all /system modules, readable text elements must never use --tone-ink-faint (icons & placeholders only).
+    const faintTextViolations: string[] = [];
+    for (const file of readdirSync(systemDir)) {
+      if (!file.endsWith(".tsx")) continue;
+      const src = readFileSync(resolve(systemDir, file), "utf-8");
+      for (const { tag, index } of findJsxOpeningTags(src, [
+        "div",
+        "span",
+        "p",
+        "code",
+        "td",
+        "th",
+      ])) {
+        if (!/text-\[var\(--tone-ink-faint\)\]/.test(tag)) continue;
+        // Allow copy-icon wrapper in SystemTokenGrid and icon cell in IconsTopic mapping table.
+        if (/icon-swap|w-10|text-right text-\[var\(--tone-ink-faint\)\]/.test(tag)) continue;
+        const lineNum = src.slice(0, index).split("\n").length;
+        faintTextViolations.push(`${file}:${lineNum}`);
+      }
+    }
+    expect(faintTextViolations).toEqual([]);
+  });
 });

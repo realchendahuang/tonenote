@@ -189,7 +189,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
         id="charting-stage"
         tocLabel={isZh ? "图表色阶与双编码" : "Chart palettes & dual encoding"}
         actions={
-          <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-muted)]">
+          <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
             {isZh ? activePoint.zh : activePoint.en} ·{" "}
             <strong className="font-semibold text-[var(--tone-ink)]">{activePoint.current}k</strong>
           </span>
@@ -207,7 +207,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-0.5 w-4 rounded-full bg-[var(--tone-chart-4)]" />
                     <span>{isZh ? "当期" : "Current"}</span>
-                    <span className="font-mono text-[13.5px] font-medium text-[var(--tone-ink)]">
+                    <span className="tone-tabular text-[13.5px] font-medium text-[var(--tone-ink)]">
                       {activePoint.current}k
                     </span>
                   </span>
@@ -219,7 +219,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                       ].join(" ")}
                     />
                     <span>{isZh ? "原生端" : "Native"}</span>
-                    <span className="font-mono text-[13.5px] font-medium text-[var(--tone-ink)]">
+                    <span className="tone-tabular text-[13.5px] font-medium text-[var(--tone-ink)]">
                       {activePoint.secondary}k
                     </span>
                   </span>
@@ -231,13 +231,13 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                       ].join(" ")}
                     />
                     <span>{isZh ? "对比基线" : "Baseline"}</span>
-                    <span className="font-mono text-[13.5px] font-medium text-[var(--tone-ink)]">
+                    <span className="tone-tabular text-[13.5px] font-medium text-[var(--tone-ink)]">
                       {activePoint.baseline}k
                     </span>
                   </span>
                 </div>
               </div>
-              <ToneBadge variant="soft" tone="success" className="tone-tabular font-mono">
+              <ToneBadge variant="soft" tone="success" className="tone-tabular">
                 {dualEncoded ? "+14.2% ▲" : "14.2%"}
               </ToneBadge>
             </div>
@@ -266,9 +266,9 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                         x={26}
                         y={y + 4}
                         textAnchor="end"
-                        fill="var(--tone-ink-faint)"
+                        fill="var(--tone-ink-muted)"
                         fontSize={12}
-                        className="tone-tabular font-mono"
+                        className="tone-tabular"
                       >
                         {tick}
                       </text>
@@ -375,10 +375,10 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                         x={cx}
                         y={156}
                         textAnchor="middle"
-                        fill={isActive ? "var(--tone-ink)" : "var(--tone-ink-faint)"}
+                        fill={isActive ? "var(--tone-ink)" : "var(--tone-ink-muted)"}
                         fontSize={12}
                         fontWeight={isActive ? 600 : 400}
-                        className="tone-tabular font-mono"
+                        className="tone-tabular"
                       >
                         {isZh ? pt.zh : pt.en}
                       </text>
@@ -407,7 +407,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                         style={{ backgroundColor: `var(${sw.token})` }}
                         className="h-6 w-full rounded-[var(--tone-radius-sm)] ring-1 ring-[var(--tone-border-strong)] transition-transform duration-[var(--tone-dur-micro)] ring-inset group-hover:-translate-y-0.5"
                       />
-                      <span className="tone-tabular block truncate font-mono text-[13px] text-[var(--tone-ink-muted)]">
+                      <span className="tone-tabular block truncate text-[13px] text-[var(--tone-ink-muted)]">
                         {copied ? "✓" : `c-${sw.step}`}
                       </span>
                     </button>
@@ -426,14 +426,14 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                   {isZh ? "每周活跃度" : "Weekly activity"}
                 </span>
                 {hoveredCell ? (
-                  <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-muted)]">
+                  <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
                     {`${isZh ? "第" : "W"}${hoveredCell.week + 1}${isZh ? "周" : ""} · ${hoveredCell.level}/5`}
                   </span>
                 ) : null}
               </div>
 
               <div className="space-y-1.5">
-                <div className="grid grid-cols-7 gap-1.5 text-center font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                <div className="grid grid-cols-7 gap-1.5 text-center text-[13px] text-[var(--tone-ink-muted)]">
                   {(isZh ? HEATMAP_DAYS_ZH : HEATMAP_DAYS_EN).map((d, i) => (
                     <span key={`${d}-${i}`}>{d}</span>
                   ))}
@@ -455,7 +455,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                           {dualEncoded && (
                             <span
                               className={[
-                                "tone-tabular font-mono text-[13px] font-medium",
+                                "tone-tabular text-[13px] font-medium",
                                 level >= 4
                                   ? "text-[var(--tone-ink-on-accent)]"
                                   : "text-[var(--tone-ink)]",
@@ -472,7 +472,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
               </div>
 
               <div className="flex items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] pt-2.5">
-                <span className="text-[13.5px] text-[var(--tone-ink-faint)]">
+                <span className="text-[13px] text-[var(--tone-ink-muted)]">
                   {isZh ? "低" : "Low"}
                 </span>
                 <div className="flex items-center gap-1">
@@ -487,7 +487,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                     />
                   ))}
                 </div>
-                <span className="text-[13.5px] text-[var(--tone-ink-faint)]">
+                <span className="text-[13px] text-[var(--tone-ink-muted)]">
                   {isZh ? "高" : "High"}
                 </span>
               </div>
@@ -517,7 +517,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                         </span>
                         <span
                           className={[
-                            "tone-tabular inline-flex shrink-0 items-center gap-1 font-mono text-[13px] font-semibold",
+                            "tone-tabular inline-flex shrink-0 items-center gap-1 text-[13.5px] font-semibold",
                             isPos
                               ? "text-[var(--tone-success-ink)]"
                               : "text-[var(--tone-danger-ink)]",
@@ -903,7 +903,7 @@ function EnteringDataTopic({ locale }: { locale: Locale }) {
                   absoluteStrokeWidth
                   className="shrink-0"
                 />
-                <span className="truncate font-mono text-[13px]">
+                <span className="truncate text-[13.5px]">
                   {submitted.slug} · {submitted.email}
                 </span>
               </span>
@@ -1509,7 +1509,7 @@ function LoadingTopic({ locale }: { locale: Locale }) {
                   absoluteStrokeWidth
                   fill={starred ? "currentColor" : "none"}
                 />
-                <span className="tone-tabular font-mono">{starCount}</span>
+                <span className="tone-tabular">{starCount}</span>
               </ToneButton>
             </div>
 
@@ -1612,7 +1612,7 @@ function LoadingTopic({ locale }: { locale: Locale }) {
               <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
                 {isZh ? "具体进度 · > 3s" : "Determinate · > 3s"}
               </span>
-              <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-muted)]">
+              <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
                 {progress}%
               </span>
             </div>
@@ -2370,7 +2370,7 @@ function SearchingTopic({ locale }: { locale: Locale }) {
 
             {!query && (
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[13.5px] text-[var(--tone-ink-faint)]">
+                <span className="text-[13px] text-[var(--tone-ink-muted)]">
                   {isZh ? "最近：" : "Recent:"}
                 </span>
                 {recentQueries.map((rq) => (
@@ -2381,7 +2381,7 @@ function SearchingTopic({ locale }: { locale: Locale }) {
                       setQuery(rq);
                       inputRef.current?.focus();
                     }}
-                    className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 font-mono text-[13px] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-strong)] hover:text-[var(--tone-ink)]"
+                    className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 text-[13px] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-strong)] hover:text-[var(--tone-ink)]"
                   >
                     {rq}
                   </button>
@@ -2429,7 +2429,7 @@ function SearchingTopic({ locale }: { locale: Locale }) {
                             <span className="block truncate text-[14px] font-medium">
                               <HighlightMatch text={title} query={query} />
                             </span>
-                            <span className="block truncate font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                            <span className="block truncate text-[13px] text-[var(--tone-ink-muted)]">
                               <HighlightMatch text={item.meta} query={query} />
                             </span>
                           </span>

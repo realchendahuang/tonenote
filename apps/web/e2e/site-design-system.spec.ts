@@ -92,23 +92,42 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     expect(codeScrollbar.scrollbarWidth).toBe("thin");
   });
 
-  test("Theme Studio uses --tone-z-popover, updates --tone-accent dynamically, and closes via Escape", async ({
+  test("Theme Studio and Font Studio open from separate header buttons, render authentic self-styled single-column font rows, and close via Escape", async ({
     page,
   }) => {
     await page.goto("/en", { waitUntil: "networkidle" });
+
+    // Header exposes two distinct, non-overlapping buttons for Font and Color studios
+    const fontTrigger = page.locator("[data-font-studio-trigger]");
+    const colorTrigger = page.locator("[data-theme-studio-trigger]");
+    await expect(fontTrigger).toBeVisible();
+    await expect(colorTrigger).toBeVisible();
+    const triggerCheck = await page.evaluate(() => {
+      const f = document.querySelector("[data-font-studio-trigger]");
+      const c = document.querySelector("[data-theme-studio-trigger]");
+      if (!f || !c) return null;
+      const fr = f.getBoundingClientRect();
+      const cr = c.getBoundingClientRect();
+      return {
+        distinctSvg: f.innerHTML !== c.innerHTML,
+        nonOverlapping: fr.right <= cr.left + 0.5,
+      };
+    });
+    expect(triggerCheck?.distinctSvg).toBe(true);
+    expect(triggerCheck?.nonOverlapping).toBe(true);
 
     const beforeAccent = await page.evaluate(() =>
       getComputedStyle(document.documentElement).getPropertyValue("--tone-accent").trim()
     );
 
-    await page.locator("[data-theme-studio-trigger]").click();
+    await colorTrigger.click();
     const studioDialog = page.getByRole("dialog", { name: "Theme Studio" });
     await expect(studioDialog).toBeVisible();
 
     const studioZ = await studioDialog.evaluate((el) => Number(getComputedStyle(el).zIndex));
     expect(studioZ).toBeGreaterThanOrEqual(60);
 
-    // Click a non-default accent swatch inside the studio
+    // Click a non-default accent swatch inside Color Studio
     const cobaltBtn = studioDialog.getByRole("button", { name: /Blue|Cobalt|Indigo/i }).first();
     await cobaltBtn.click();
 
@@ -117,8 +136,56 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     );
     expect(afterAccent).not.toBe(beforeAccent);
 
-    // Switch curated typography preset inside Theme Studio (HarmonyOS Sans -> System Native -> Reset)
-    const harmonyBtn = studioDialog.getByRole("button", { name: /HarmonyOS/i });
+    await page.keyboard.press("Escape");
+    await expect(studioDialog).not.toBeVisible();
+    await expect(colorTrigger).toBeFocused();
+
+    // Open dedicated Font Studio from the separate header Font button
+    await fontTrigger.click();
+    const fontDialog = page.getByRole("dialog", { name: "Typography" });
+    await expect(fontDialog).toBeVisible();
+    await expect(studioDialog).not.toBeVisible();
+
+    // Verify all 4 font options stack 1-per-row, render in their own typeface, and preload stylesheets
+    const fontAudit = await fontDialog.evaluate((dialog) => {
+      const buttons = Array.from(dialog.querySelectorAll<HTMLButtonElement>("[data-font-preset]"));
+      const rows = buttons.map((btn) => {
+        const r = btn.getBoundingClientRect();
+        return {
+          id: btn.dataset.fontPreset ?? "",
+          top: Math.round(r.top),
+          left: Math.round(r.left),
+          width: Math.round(r.width),
+          fontFamily: getComputedStyle(btn).fontFamily,
+          lineCount: btn.querySelectorAll("span.truncate").length,
+        };
+      });
+      const loadedSheets = Array.from(
+        document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')
+      ).map((l) => l.getAttribute("href") ?? "");
+      return { rows, loadedSheets };
+    });
+
+    expect(fontAudit.rows.map((r) => r.id)).toEqual(["misans", "harmony", "oppo", "system"]);
+    for (let i = 1; i < fontAudit.rows.length; i++) {
+      expect(fontAudit.rows[i]!.top).toBeGreaterThan(fontAudit.rows[i - 1]!.top + 24);
+      expect(Math.abs(fontAudit.rows[i]!.left - fontAudit.rows[0]!.left)).toBeLessThanOrEqual(1);
+    }
+    expect(fontAudit.rows[0]!.fontFamily).toContain("Tone CJK Sans");
+    expect(fontAudit.rows[0]!.fontFamily).toContain("Tone Specimen MiSans");
+    expect(fontAudit.rows[1]!.fontFamily).toContain("Tone CJK Harmony");
+    expect(fontAudit.rows[1]!.fontFamily).toContain("Tone Specimen Harmony");
+    expect(fontAudit.rows[2]!.fontFamily).toContain("Tone CJK OPPO");
+    expect(fontAudit.rows[2]!.fontFamily).toContain("Tone Specimen OPPO");
+    expect(fontAudit.rows[3]!.fontFamily).toContain("PingFang SC");
+    expect(fontAudit.rows[3]!.fontFamily).not.toContain("Tone CJK");
+    expect(fontAudit.loadedSheets).toContain("/fonts/tone-fonts-cjk-misans.css");
+    expect(fontAudit.loadedSheets).toContain("/fonts/tone-fonts-cjk-harmony.css");
+    expect(fontAudit.loadedSheets).toContain("/fonts/tone-fonts-cjk-oppo.css");
+    expect(fontAudit.loadedSheets).toContain("/fonts/tone-fonts-specimen-latin.css");
+
+    // Switch curated typography preset inside Font Studio (HarmonyOS -> Reset font without losing accent)
+    const harmonyBtn = fontDialog.getByRole("button", { name: /HarmonyOS/i });
     await harmonyBtn.click();
     await expect(harmonyBtn).toHaveAttribute("aria-pressed", "true");
     const harmonyFont = await page.evaluate(() =>
@@ -126,15 +193,20 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     );
     expect(harmonyFont).toContain("Tone CJK Harmony");
 
-    await studioDialog.getByRole("button", { name: "Reset" }).click();
-    const resetFont = await page.evaluate(() =>
-      getComputedStyle(document.documentElement).getPropertyValue("--tone-font-sans").trim()
-    );
-    expect(resetFont).toContain("Tone CJK Sans");
+    await fontDialog.getByRole("button", { name: "Reset font" }).click();
+    const resetState = await page.evaluate(() => {
+      const cs = getComputedStyle(document.documentElement);
+      return {
+        font: cs.getPropertyValue("--tone-font-sans").trim(),
+        accent: cs.getPropertyValue("--tone-accent").trim(),
+      };
+    });
+    expect(resetState.font).toContain("Tone CJK Sans");
+    expect(resetState.accent).toBe(afterAccent);
 
     await page.keyboard.press("Escape");
-    await expect(studioDialog).not.toBeVisible();
-    await expect(page.locator("[data-theme-studio-trigger]")).toBeFocused();
+    await expect(fontDialog).not.toBeVisible();
+    await expect(fontTrigger).toBeFocused();
   });
 
   test("custom canvas/accent preserves @media print white-paper, prefers-contrast:more escalation, and slate popover/input tokens", async ({
@@ -253,12 +325,15 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/en/components", { waitUntil: "networkidle" });
     const mobileAudit = await page.evaluate(() => {
-      const headerBtns = ["Search (⌘K)", "Global Theme Studio (⌘⇧T)", "Switch to dark mode"].map(
-        (label) => {
-          const btn = document.querySelector<HTMLElement>(`header button[aria-label='${label}']`);
-          return Boolean(btn?.classList.contains("tone-touch-target"));
-        }
-      );
+      const headerBtns = [
+        "Search (⌘K)",
+        "Typography",
+        "Theme Studio (⌘⇧T)",
+        "Switch to dark mode",
+      ].map((label) => {
+        const btn = document.querySelector<HTMLElement>(`header button[aria-label='${label}']`);
+        return Boolean(btn?.classList.contains("tone-touch-target"));
+      });
       const catStrip = document.querySelector<HTMLElement>("article .tone-no-scrollbar");
       const cs = catStrip ? getComputedStyle(catStrip) : null;
       return {
@@ -266,7 +341,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
         catPadY: cs ? [parseFloat(cs.paddingTop), parseFloat(cs.paddingBottom)] : [0, 0],
       };
     });
-    expect(mobileAudit.headerTouchTargets).toEqual([true, true, true]);
+    expect(mobileAudit.headerTouchTargets).toEqual([true, true, true, true]);
     expect(mobileAudit.catPadY[0]).toBeGreaterThanOrEqual(4);
     expect(mobileAudit.catPadY[1]).toBeGreaterThanOrEqual(4);
   });

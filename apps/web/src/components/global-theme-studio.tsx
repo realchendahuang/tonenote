@@ -12,14 +12,12 @@ import {
 import {
   deriveToneOklchTheme,
   findPaletteFamilyForPreset,
-  resolveToneFontPreset,
   TONE_ALL_ACCENT_PRESETS,
   TONE_BRAND_HOUSE,
   TONE_CANVAS_PRESETS,
   TONE_FONT_PRESETS,
   TONE_PALETTE_FAMILIES,
   type ToneAccentPreset,
-  type ToneFontPreset,
   type TonePaletteFamilyId,
 } from "@tonenote/core";
 import {
@@ -35,13 +33,26 @@ import {
 } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
-import { useGallery } from "@/state/gallery-store";
+import {
+  DEFAULT_TONE_THEME_CONFIG,
+  preloadFontPresetStylesheets,
+  useGallery,
+} from "@/state/gallery-store";
+
+export type StudioPanelKind = "color" | "font";
 
 export const OPEN_THEME_STUDIO_EVENT = "tonenote:open-theme-studio";
+export const OPEN_FONT_STUDIO_EVENT = "tonenote:open-font-studio";
 
 export function dispatchOpenThemeStudio() {
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent(OPEN_THEME_STUDIO_EVENT));
+  }
+}
+
+export function dispatchOpenFontStudio() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(OPEN_FONT_STUDIO_EVENT));
   }
 }
 
@@ -64,31 +75,52 @@ function getEyeDropperCtor(): EyeDropperCtor | null {
   return typeof ctor === "function" ? ctor : null;
 }
 
-export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boolean }) {
-  const {
-    locale,
-    mode,
-    themeConfig,
-    derivedTheme,
-    isThemeCustomized,
-    updateThemeConfig,
-    previewThemeConfig,
-    resetThemeConfig,
-  } = useGallery();
+function computeAnchoredRight(panel: StudioPanelKind): number | null {
+  if (typeof window === "undefined" || window.innerWidth < 640) return null;
+  const selector = panel === "font" ? "[data-font-studio-trigger]" : "[data-theme-studio-trigger]";
+  const trigger = document.querySelector<HTMLElement>(selector);
+  if (!trigger) return null;
+  const rect = trigger.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return null;
+  const panelMaxWidth = panel === "font" ? 316 : 368;
+  const triggerCenter = rect.left + rect.width / 2;
+  const idealRight = Math.round(window.innerWidth - (triggerCenter + panelMaxWidth / 2));
+  const maxRight = Math.max(16, window.innerWidth - panelMaxWidth - 16);
+  return Math.max(16, Math.min(idealRight, maxRight));
+}
+
+export function GlobalThemeStudio({
+  defaultOpen = false,
+  initialPanel = "color",
+}: {
+  defaultOpen?: boolean;
+  initialPanel?: StudioPanelKind;
+}) {
+  const { locale, mode, themeConfig, derivedTheme, updateThemeConfig, previewThemeConfig } =
+    useGallery();
   const isZh = locale === "zh";
   const isDark = mode === "dark";
 
-  const [open, setOpen] = React.useState(defaultOpen);
+  const [activePanel, setActivePanel] = React.useState<StudioPanelKind | null>(() =>
+    defaultOpen ? initialPanel : null
+  );
+  const [anchoredRight, setAnchoredRight] = React.useState<number | null>(() =>
+    defaultOpen ? computeAnchoredRight(initialPanel) : null
+  );
   const [activeFamilyId, setActiveFamilyId] = React.useState<TonePaletteFamilyId>(() =>
     findPaletteFamilyForPreset(derivedTheme.presetId)
   );
   const [hoveredPreset, setHoveredPreset] = React.useState<ToneAccentPreset | null>(null);
-  const [hoveredFont, setHoveredFont] = React.useState<ToneFontPreset | null>(null);
   const [customHex, setCustomHex] = React.useState(derivedTheme.accentHex);
   const [copiedType, setCopiedType] = React.useState<"css" | "cli" | "link" | null>(null);
   const [hasEyeDropper, setHasEyeDropper] = React.useState(false);
   const panelRef = React.useRef<HTMLDivElement | null>(null);
   const hoverTimerRef = React.useRef<number | null>(null);
+
+  const isColorCustomized =
+    themeConfig.accent !== DEFAULT_TONE_THEME_CONFIG.accent ||
+    themeConfig.canvas !== DEFAULT_TONE_THEME_CONFIG.canvas;
+  const isFontCustomized = themeConfig.font !== DEFAULT_TONE_THEME_CONFIG.font;
 
   React.useEffect(() => {
     setHasEyeDropper(Boolean(getEyeDropperCtor()));
@@ -104,20 +136,48 @@ export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boole
     }
   }, [derivedTheme.presetId]);
 
-  // Sync open state onto header trigger button for crisp active feedback.
+  // Preload all font stylesheets + native Latin specimen sheet whenever Font Studio opens.
   React.useEffect(() => {
-    const triggers = document.querySelectorAll<HTMLElement>("[data-theme-studio-trigger]");
-    for (const el of triggers) {
-      el.dataset.open = open ? "true" : "false";
-      el.setAttribute("aria-expanded", open ? "true" : "false");
+    if (activePanel === "font") {
+      preloadFontPresetStylesheets();
+    }
+  }, [activePanel]);
+
+  // Keep panel right edge optically anchored under whichever header button opened it.
+  React.useLayoutEffect(() => {
+    if (!activePanel) return;
+    const syncPosition = () => setAnchoredRight(computeAnchoredRight(activePanel));
+    syncPosition();
+    window.addEventListener("resize", syncPosition, { passive: true });
+    return () => window.removeEventListener("resize", syncPosition);
+  }, [activePanel]);
+
+  // Sync open state onto each dedicated header trigger button for crisp active feedback.
+  React.useEffect(() => {
+    const colorTriggers = document.querySelectorAll<HTMLElement>("[data-theme-studio-trigger]");
+    const fontTriggers = document.querySelectorAll<HTMLElement>("[data-font-studio-trigger]");
+    const colorOpen = activePanel === "color";
+    const fontOpen = activePanel === "font";
+
+    for (const el of colorTriggers) {
+      el.dataset.open = colorOpen ? "true" : "false";
+      el.setAttribute("aria-expanded", colorOpen ? "true" : "false");
+    }
+    for (const el of fontTriggers) {
+      el.dataset.open = fontOpen ? "true" : "false";
+      el.setAttribute("aria-expanded", fontOpen ? "true" : "false");
     }
     return () => {
-      for (const el of triggers) {
+      for (const el of colorTriggers) {
+        el.dataset.open = "false";
+        el.setAttribute("aria-expanded", "false");
+      }
+      for (const el of fontTriggers) {
         el.dataset.open = "false";
         el.setAttribute("aria-expanded", "false");
       }
     };
-  }, [open]);
+  }, [activePanel]);
 
   React.useEffect(() => {
     return () => {
@@ -133,7 +193,6 @@ export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boole
       hoverTimerRef.current = null;
     }
     setHoveredPreset(null);
-    setHoveredFont(null);
     previewThemeConfig(null);
   }, [previewThemeConfig]);
 
@@ -160,36 +219,42 @@ export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boole
   }, [clearHoverPreview, updateThemeConfig]);
 
   const closeStudio = React.useCallback(() => {
+    const closingPanel = activePanel;
     const shouldRestoreFocus =
       typeof document !== "undefined" &&
       Boolean(panelRef.current?.contains(document.activeElement));
     clearHoverPreview();
-    setOpen(false);
-    if (shouldRestoreFocus) {
+    setActivePanel(null);
+    if (shouldRestoreFocus && closingPanel) {
       window.requestAnimationFrame(() => {
-        const trigger = document.querySelector<HTMLElement>("[data-theme-studio-trigger]");
+        const selector =
+          closingPanel === "font" ? "[data-font-studio-trigger]" : "[data-theme-studio-trigger]";
+        const trigger = document.querySelector<HTMLElement>(selector);
         trigger?.focus();
       });
     }
-  }, [clearHoverPreview]);
+  }, [activePanel, clearHoverPreview]);
 
-  const { zIndex: studioZIndex } = useModalStack(open, closeStudio, "floating");
+  const { zIndex: studioZIndex } = useModalStack(activePanel !== null, closeStudio, "floating");
 
   React.useEffect(() => {
-    const handleToggle = () => {
-      setOpen((prev) => {
-        if (prev) clearHoverPreview();
-        return !prev;
-      });
+    const togglePanel = (kind: StudioPanelKind) => {
+      if (kind === "font") {
+        preloadFontPresetStylesheets();
+      }
+      clearHoverPreview();
+      setActivePanel((prev) => (prev === kind ? null : kind));
     };
+    const handleToggleColor = () => togglePanel("color");
+    const handleToggleFont = () => togglePanel("font");
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.isComposing) return;
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "t") {
         e.preventDefault();
-        handleToggle();
+        togglePanel("color");
         return;
       }
-      if (!open) return;
+      if (activePanel !== "color") return;
       if (
         e.key.toLowerCase() === "r" &&
         !e.metaKey &&
@@ -201,28 +266,30 @@ export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boole
         handleRandomize();
       }
     };
-    window.addEventListener(OPEN_THEME_STUDIO_EVENT, handleToggle);
+    window.addEventListener(OPEN_THEME_STUDIO_EVENT, handleToggleColor);
+    window.addEventListener(OPEN_FONT_STUDIO_EVENT, handleToggleFont);
     window.addEventListener("keydown", handleKeyDown);
     return () => {
-      window.removeEventListener(OPEN_THEME_STUDIO_EVENT, handleToggle);
+      window.removeEventListener(OPEN_THEME_STUDIO_EVENT, handleToggleColor);
+      window.removeEventListener(OPEN_FONT_STUDIO_EVENT, handleToggleFont);
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [clearHoverPreview, handleRandomize, open]);
+  }, [activePanel, clearHoverPreview, handleRandomize]);
 
   // Close when clicking outside the floating popover (no full-screen dim overlay)
   React.useEffect(() => {
-    if (!open) return;
+    if (!activePanel) return;
     const handlePointerDown = (e: PointerEvent) => {
       const target = e.target as HTMLElement | null;
       if (!target) return;
       if (panelRef.current?.contains(target)) return;
-      if (target.closest("[data-theme-studio-trigger]")) return;
+      if (target.closest("[data-theme-studio-trigger], [data-font-studio-trigger]")) return;
       clearHoverPreview();
-      setOpen(false);
+      setActivePanel(null);
     };
     document.addEventListener("pointerdown", handlePointerDown);
     return () => document.removeEventListener("pointerdown", handlePointerDown);
-  }, [clearHoverPreview, open]);
+  }, [activePanel, clearHoverPreview]);
 
   const activeFamily = React.useMemo(
     () => TONE_PALETTE_FAMILIES.find((f) => f.id === activeFamilyId) ?? TONE_PALETTE_FAMILIES[0],
@@ -237,30 +304,17 @@ export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boole
     [derivedTheme.presetId]
   );
 
-  const activeFontPreset = React.useMemo(
-    () => resolveToneFontPreset(themeConfig.font),
-    [themeConfig.font]
-  );
-  const displayFontPreset = hoveredFont ?? activeFontPreset;
-
   const displayPreset = hoveredPreset ?? activePreset;
   const displayDerived = React.useMemo(
     () =>
-      hoveredPreset || hoveredFont
+      hoveredPreset
         ? deriveToneOklchTheme({
-            accent: hoveredPreset?.id ?? themeConfig.accent,
+            accent: hoveredPreset.id,
             canvas: themeConfig.canvas,
-            font: hoveredFont?.id ?? themeConfig.font,
+            font: themeConfig.font,
           })
         : derivedTheme,
-    [
-      derivedTheme,
-      hoveredFont,
-      hoveredPreset,
-      themeConfig.accent,
-      themeConfig.canvas,
-      themeConfig.font,
-    ]
+    [derivedTheme, hoveredPreset, themeConfig.canvas, themeConfig.font]
   );
   const displayInkWcag = isDark ? displayDerived.wcag.darkInk : displayDerived.wcag.lightInk;
   const displayInkLc = isDark ? displayDerived.apca.darkInkLc : displayDerived.apca.lightInkLc;
@@ -348,19 +402,149 @@ export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boole
   const iconBtnCls =
     "tone-focus tone-pressable tone-press-icon inline-flex size-6.5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] pointer-coarse:size-11 pointer-coarse:rounded-[var(--tone-radius-md)]";
 
+  const anchoredStyle: React.CSSProperties =
+    anchoredRight !== null
+      ? { zIndex: studioZIndex, right: anchoredRight }
+      : { zIndex: studioZIndex };
+
   return (
-    <AnimatePresence>
-      {open ? (
+    <AnimatePresence mode="wait">
+      {activePanel === "font" ? (
         <motion.div
+          key="font-studio"
           ref={panelRef}
           role="dialog"
-          aria-label={isZh ? "外观与字体" : "Theme Studio"}
+          aria-label={isZh ? "字体选择" : "Typography"}
           initial={motionMode === "normal" ? { opacity: 0, y: -6, scale: 0.98 } : { opacity: 0 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={motionMode === "normal" ? { opacity: 0, y: -6, scale: 0.98 } : { opacity: 0 }}
           transition={panelTransition}
-          style={{ zIndex: studioZIndex }}
-          className="tone-no-print fixed top-[calc(70px+var(--tone-safe-top))] right-[max(1rem,var(--tone-safe-right))] max-h-[calc(100dvh-86px-var(--tone-safe-top)-var(--tone-safe-bottom))] w-[calc(100vw-32px)] max-w-[368px] origin-top-right sm:right-[max(1.5rem,var(--tone-safe-right))] pointer-coarse:right-[max(0.75rem,var(--tone-safe-right))] pointer-coarse:w-[calc(100vw-24px)] pointer-coarse:max-w-[368px]"
+          style={anchoredStyle}
+          className="tone-no-print fixed top-[calc(70px+var(--tone-safe-top))] right-[max(1rem,var(--tone-safe-right))] max-h-[calc(100dvh-86px-var(--tone-safe-top)-var(--tone-safe-bottom))] w-[calc(100vw-32px)] max-w-[316px] origin-top sm:right-[max(1.5rem,var(--tone-safe-right))] pointer-coarse:right-[max(0.75rem,var(--tone-safe-right))] pointer-coarse:w-[calc(100vw-24px)] pointer-coarse:max-w-[316px]"
+        >
+          <ToneGlass
+            tier="floating"
+            rounded="xl"
+            frost={95}
+            className="tone-scrollbar flex max-h-[calc(100dvh-86px-var(--tone-safe-top)-var(--tone-safe-bottom))] flex-col overflow-y-auto overscroll-contain text-[var(--tone-ink)]"
+          >
+            {/* Header · Clean Typography Title + Quiet Reset / Close */}
+            <div className="flex items-center justify-between gap-2 px-3.5 pt-3 pb-2 pointer-coarse:gap-1.5 pointer-coarse:px-2.5 pointer-coarse:pt-2 pointer-coarse:pb-1.5">
+              <span className="truncate text-[14px] leading-tight font-medium tracking-[-0.01em] text-[var(--tone-ink)]">
+                {isZh ? "字体" : "Typography"}
+              </span>
+
+              <div className="flex shrink-0 items-center gap-0.5 pointer-coarse:gap-0">
+                <AnimatePresence initial={false}>
+                  {isFontCustomized ? (
+                    <motion.button
+                      key="font-studio-reset"
+                      type="button"
+                      initial={
+                        motionMode === "normal" ? { opacity: 0, scale: 0.82 } : { opacity: 0 }
+                      }
+                      animate={{ opacity: 1, scale: 1, transition: resetEnterTransition }}
+                      exit={
+                        motionMode === "normal"
+                          ? { opacity: 0, scale: 0.82, transition: resetExitTransition }
+                          : { opacity: 0, transition: resetExitTransition }
+                      }
+                      onClick={() => {
+                        clearHoverPreview();
+                        updateThemeConfig({ font: DEFAULT_TONE_THEME_CONFIG.font });
+                      }}
+                      aria-label={isZh ? "恢复默认字体" : "Reset font"}
+                      title={isZh ? "恢复默认字体" : "Reset font"}
+                      className={iconBtnCls}
+                    >
+                      <RotateCcw className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+                    </motion.button>
+                  ) : null}
+                </AnimatePresence>
+                <button
+                  type="button"
+                  onClick={closeStudio}
+                  aria-label={isZh ? "关闭" : "Close"}
+                  className={iconBtnCls}
+                >
+                  <X className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+                </button>
+              </div>
+            </div>
+
+            {/* Single-Column Authentic Typeface Rows — One Font Per Row, Zero Redundant Subtitles */}
+            <div
+              onMouseLeave={() => previewThemeConfig(null)}
+              className="flex flex-col gap-1 px-2.5 pb-2.5"
+            >
+              {TONE_FONT_PRESETS.map((preset) => {
+                const selected = themeConfig.font === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-font-preset={preset.id}
+                    onClick={() => updateThemeConfig({ font: preset.id })}
+                    onMouseEnter={() => previewThemeConfig({ font: preset.id })}
+                    onFocus={() => previewThemeConfig({ font: preset.id })}
+                    onBlur={() => previewThemeConfig(null)}
+                    aria-pressed={selected}
+                    style={{
+                      fontFamily: preset.previewStack,
+                      fontFeatureSettings: "normal",
+                      letterSpacing: "0em",
+                    }}
+                    className={`tone-focus tone-pressable flex min-h-[46px] w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-3 py-2.5 text-left transition-colors duration-[var(--tone-dur-micro)] pointer-coarse:min-h-12 ${
+                      selected
+                        ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] ring-1 ring-[var(--tone-ink)]/30"
+                        : "bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)]"
+                    }`}
+                  >
+                    <span className="min-w-0 truncate text-[15px] leading-snug font-medium text-[var(--tone-ink)]">
+                      {isZh ? preset.labelZh : preset.labelEn}
+                    </span>
+                    <span className="flex shrink-0 items-center gap-2.5">
+                      <span
+                        aria-hidden="true"
+                        className={`text-[15px] leading-snug font-normal whitespace-nowrap ${
+                          selected
+                            ? "text-[var(--tone-ink-secondary)]"
+                            : "text-[var(--tone-ink-muted)]"
+                        }`}
+                      >
+                        {isZh ? "清风明月" : "Aa 清风"}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="inline-flex size-4 shrink-0 items-center justify-center"
+                      >
+                        {selected ? (
+                          <Check
+                            className="size-4 text-[var(--tone-ink)]"
+                            strokeWidth={1.75}
+                            absoluteStrokeWidth
+                          />
+                        ) : null}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </ToneGlass>
+        </motion.div>
+      ) : activePanel === "color" ? (
+        <motion.div
+          key="color-studio"
+          ref={panelRef}
+          role="dialog"
+          aria-label={isZh ? "配色与画布" : "Theme Studio"}
+          initial={motionMode === "normal" ? { opacity: 0, y: -6, scale: 0.98 } : { opacity: 0 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={motionMode === "normal" ? { opacity: 0, y: -6, scale: 0.98 } : { opacity: 0 }}
+          transition={panelTransition}
+          style={anchoredStyle}
+          className="tone-no-print fixed top-[calc(70px+var(--tone-safe-top))] right-[max(1rem,var(--tone-safe-right))] max-h-[calc(100dvh-86px-var(--tone-safe-top)-var(--tone-safe-bottom))] w-[calc(100vw-32px)] max-w-[368px] origin-top sm:right-[max(1.5rem,var(--tone-safe-right))] pointer-coarse:right-[max(0.75rem,var(--tone-safe-right))] pointer-coarse:w-[calc(100vw-24px)] pointer-coarse:max-w-[368px]"
         >
           <ToneGlass
             tier="floating"
@@ -375,30 +559,25 @@ export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boole
                   className="size-3 shrink-0 rounded-[4px] ring-1 ring-[var(--tone-border-strong)] transition-colors duration-[var(--tone-dur-micro)] ring-inset"
                   style={{ backgroundColor: displayVars["--tone-accent"] }}
                 />
-                <div className="flex min-w-0 flex-1 items-baseline gap-1.5 pointer-coarse:flex-col pointer-coarse:items-start pointer-coarse:gap-0.5">
-                  <div className="flex max-w-full min-w-0 shrink-0 items-center gap-1">
-                    <span className="truncate text-[14px] leading-tight font-medium tracking-[-0.01em] text-[var(--tone-ink)]">
-                      {displayPreset
-                        ? isZh
-                          ? displayPreset.labelZh
-                          : displayPreset.labelEn
-                        : isZh
-                          ? "自定义色"
-                          : "Custom"}
-                    </span>
-                    {collisionHint ? (
-                      <span
-                        title={collisionHint}
-                        aria-label={collisionHint}
-                        className="inline-flex shrink-0 items-center text-[var(--tone-warning-ink)]"
-                      >
-                        <AlertTriangle className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-                      </span>
-                    ) : null}
-                  </div>
-                  <span className="w-full min-w-0 truncate text-[13px] leading-tight text-[var(--tone-ink-faint)]">
-                    {isZh ? displayFontPreset.labelZh : displayFontPreset.labelEn}
+                <div className="flex max-w-full min-w-0 items-center gap-1">
+                  <span className="truncate text-[14px] leading-tight font-medium tracking-[-0.01em] text-[var(--tone-ink)]">
+                    {displayPreset
+                      ? isZh
+                        ? displayPreset.labelZh
+                        : displayPreset.labelEn
+                      : isZh
+                        ? "自定义色"
+                        : "Custom"}
                   </span>
+                  {collisionHint ? (
+                    <span
+                      title={collisionHint}
+                      aria-label={collisionHint}
+                      className="inline-flex shrink-0 items-center text-[var(--tone-warning-ink)]"
+                    >
+                      <AlertTriangle className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+                    </span>
+                  ) : null}
                 </div>
               </div>
 
@@ -435,7 +614,7 @@ export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boole
                   </span>
                 </button>
                 <AnimatePresence initial={false}>
-                  {isThemeCustomized ? (
+                  {isColorCustomized ? (
                     <motion.button
                       key="theme-studio-reset"
                       type="button"
@@ -450,10 +629,13 @@ export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boole
                       }
                       onClick={() => {
                         clearHoverPreview();
-                        resetThemeConfig();
+                        updateThemeConfig({
+                          accent: DEFAULT_TONE_THEME_CONFIG.accent,
+                          canvas: DEFAULT_TONE_THEME_CONFIG.canvas,
+                        });
                       }}
-                      aria-label={isZh ? "恢复默认" : "Reset"}
-                      title={isZh ? "恢复默认" : "Reset"}
+                      aria-label={isZh ? "恢复默认配色" : "Reset"}
+                      title={isZh ? "恢复默认配色" : "Reset"}
                       className={iconBtnCls}
                     >
                       <RotateCcw className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
@@ -471,72 +653,7 @@ export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boole
               </div>
             </div>
 
-            {/* Section 1 · Curated Bilingual Typography Presets (4 Big-Tech & Native Options) */}
-            <div className="px-3.5 pb-3">
-              <div className="mb-2 flex items-center justify-between text-[13px] font-medium text-[var(--tone-ink-muted)]">
-                <span>{isZh ? "字体方案" : "Typography"}</span>
-                <span className="truncate text-[12px] font-normal text-[var(--tone-ink-faint)]">
-                  {isZh ? displayFontPreset.vendorZh : displayFontPreset.vendorEn}
-                </span>
-              </div>
-              <div
-                onMouseLeave={() => {
-                  setHoveredFont(null);
-                  previewThemeConfig(null);
-                }}
-                className="grid grid-cols-2 gap-1.5"
-              >
-                {TONE_FONT_PRESETS.map((preset) => {
-                  const selected = themeConfig.font === preset.id;
-                  return (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      onClick={() => {
-                        setHoveredFont(null);
-                        updateThemeConfig({ font: preset.id });
-                      }}
-                      onMouseEnter={() => {
-                        setHoveredFont(preset);
-                        previewThemeConfig({ font: preset.id });
-                      }}
-                      onFocus={() => {
-                        setHoveredFont(preset);
-                        previewThemeConfig({ font: preset.id });
-                      }}
-                      onBlur={() => {
-                        setHoveredFont(null);
-                        previewThemeConfig(null);
-                      }}
-                      aria-pressed={selected}
-                      className={`tone-focus tone-pressable flex cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-left transition-colors duration-[var(--tone-dur-micro)] pointer-coarse:min-h-11 ${
-                        selected
-                          ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] ring-1 ring-[var(--tone-ink)]/30"
-                          : "bg-[var(--tone-bg-subtle)]/70 text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)]"
-                      }`}
-                    >
-                      <span className="flex min-w-0 flex-col gap-0.5">
-                        <span className="truncate text-[13px] leading-tight font-medium text-[var(--tone-ink)]">
-                          {isZh ? preset.labelZh : preset.labelEn}
-                        </span>
-                        <span className="truncate text-[12px] leading-tight text-[var(--tone-ink-muted)]">
-                          {isZh ? preset.tagZh : preset.tagEn}
-                        </span>
-                      </span>
-                      {selected ? (
-                        <Check
-                          className="size-3.5 shrink-0 text-[var(--tone-ink)]"
-                          strokeWidth={1.75}
-                          absoluteStrokeWidth
-                        />
-                      ) : null}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Section 2 · 90% Neutral Canvas (4 Paper Swatch Chips) */}
+            {/* Section 1 · 90% Neutral Canvas (4 Paper Swatch Chips) */}
             <div className="border-t border-[var(--tone-border-subtle)] px-3.5 pt-2.5 pb-3">
               <div className="mb-2 flex items-center justify-between text-[13px] font-medium text-[var(--tone-ink-muted)]">
                 <span>{isZh ? "画布底色" : "Canvas"}</span>

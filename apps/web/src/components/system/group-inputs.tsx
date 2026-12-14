@@ -553,11 +553,11 @@ function StatesTopic({ locale }: { locale: Locale }) {
                       ? "bg-[var(--tone-bg-selected)] ring-1 ring-[var(--tone-accent)]/40"
                       : on
                         ? "bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]"
-                        : "bg-[var(--tone-bg-subtle)] opacity-60 hover:opacity-100",
+                        : "bg-[var(--tone-bg-subtle)] hover:bg-[var(--tone-bg-hover)]",
                   ].join(" ")}
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="tone-tabular font-mono text-[13px] font-semibold text-[var(--tone-ink-muted)]">
+                    <span className="tone-tabular text-[13px] font-medium text-[var(--tone-ink-muted)]">
                       P{st.rank}
                     </span>
                     <span
@@ -571,7 +571,12 @@ function StatesTopic({ locale }: { locale: Locale }) {
                       ].join(" ")}
                     />
                   </div>
-                  <div className="truncate text-[13.5px] font-medium text-[var(--tone-ink)]">
+                  <div
+                    className={[
+                      "truncate text-[13.5px] font-medium",
+                      isWinner || on ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-muted)]",
+                    ].join(" ")}
+                  >
                     {isZh ? st.zh : st.en}
                   </div>
                 </button>
@@ -919,7 +924,7 @@ function FocusPointerTopic({ locale }: { locale: Locale }) {
                       </span>
                       <span className="truncate">{isZh ? doc.zh : doc.en}</span>
                     </span>
-                    <span className="shrink-0 font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                    <span className="shrink-0 text-[13px] text-[var(--tone-ink-muted)]">
                       {doc.tag}
                     </span>
                   </button>
@@ -1008,10 +1013,10 @@ function FocusPointerTopic({ locale }: { locale: Locale }) {
                       c.cursor,
                     ].join(" ")}
                   >
-                    <code className="block font-mono text-[13px] font-semibold text-[var(--tone-ink)]">
+                    <code className="block font-mono text-[13.5px] font-medium text-[var(--tone-ink)]">
                       {c.name}
                     </code>
-                    <span className="block truncate text-[14px] text-[var(--tone-ink-muted)]">
+                    <span className="block truncate text-[13px] text-[var(--tone-ink-muted)]">
                       {isZh ? c.zh : c.en}
                     </span>
                   </div>
@@ -1328,7 +1333,7 @@ function KeyboardsTopic({ locale }: { locale: Locale }) {
                   ✓ {executedItem}
                 </ToneBadge>
               ) : (
-                <span className="tone-tabular text-[13px] text-[var(--tone-ink-faint)]">
+                <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
                   {cursorIndex + 1}/{COMMAND_ITEMS.length}
                 </span>
               )}
@@ -1474,7 +1479,7 @@ function TouchGesturesTopic({ locale }: { locale: Locale }) {
                       aria-hidden="true"
                       className="pointer-events-none absolute top-1/2 left-1/2 size-[44px] -translate-x-1/2 -translate-y-1/2 rounded-[var(--tone-radius-md)] border border-dashed border-[var(--tone-accent)] bg-[var(--tone-accent-soft)]/50"
                     >
-                      <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded bg-[var(--tone-accent)] px-1 font-mono text-[13px] leading-tight font-semibold text-[var(--tone-ink-on-accent)]">
+                      <span className="tone-tabular absolute -top-3 left-1/2 -translate-x-1/2 rounded-[4px] bg-[var(--tone-accent)] px-1.5 py-0.5 text-[12px] leading-none font-medium text-[var(--tone-ink-on-accent)]">
                         44
                       </span>
                     </span>
@@ -1670,7 +1675,7 @@ function MotionTopic({ locale }: { locale: Locale }) {
             { value: "instant", label: isZh ? "瞬时 0ms" : "Instant" },
           ]}
         />
-        <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-muted)]">
+        <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
           {motionMode === "instant"
             ? "0ms · instant"
             : motionMode === "reduced"
@@ -1694,7 +1699,7 @@ function MotionTopic({ locale }: { locale: Locale }) {
                   <div className="text-[14.5px] font-semibold text-[var(--tone-ink)]">
                     {isZh ? "分段切换" : "Segmented switch"}
                   </div>
-                  <div className="tone-tabular text-[13px] text-[var(--tone-ink-faint)]">
+                  <div className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
                     stiffness 520 · damping 38
                   </div>
                 </div>
@@ -1729,7 +1734,7 @@ function MotionTopic({ locale }: { locale: Locale }) {
                   <div className="text-[14.5px] font-semibold text-[var(--tone-ink)]">
                     {isZh ? "开关与滑块" : "Switch & slider"}
                   </div>
-                  <div className="tone-tabular text-[13px] text-[var(--tone-ink-faint)]">
+                  <div className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
                     stiffness 500 · damping 30
                   </div>
                 </div>
@@ -1750,9 +1755,9 @@ function MotionTopic({ locale }: { locale: Locale }) {
                             }
                       }
                       transition={resolveToneTransition(TONE_SPRING_TACTILE, motionMode)}
-                      className="font-mono text-[13px] font-medium text-[var(--tone-accent-ink)]"
+                      className="text-[13px] font-medium text-[var(--tone-accent-ink)]"
                     >
-                      {tactileOn ? "ON" : "OFF"}
+                      {tactileOn ? (isZh ? "开启" : "ON") : isZh ? "关闭" : "OFF"}
                     </motion.span>
                   </div>
                   <ToneSlider
@@ -1775,7 +1780,7 @@ function MotionTopic({ locale }: { locale: Locale }) {
                     <div className="text-[14.5px] font-semibold text-[var(--tone-ink)]">
                       {isZh ? "折叠面板" : "Disclosure panel"}
                     </div>
-                    <div className="tone-tabular text-[13px] text-[var(--tone-ink-faint)]">
+                    <div className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
                       stiffness 420 · damping 34 · ToneCollapse
                     </div>
                   </div>
@@ -1793,7 +1798,7 @@ function MotionTopic({ locale }: { locale: Locale }) {
                   </ToneButton>
                 </div>
                 <ToneCollapse open={fluidOpen}>
-                  <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3 font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                  <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3 font-mono text-[13px] text-[var(--tone-ink-muted)]">
                     TONE_SPRING_FLUID · grid-template-rows
                   </div>
                 </ToneCollapse>
@@ -1806,7 +1811,7 @@ function MotionTopic({ locale }: { locale: Locale }) {
                     <div className="text-[14.5px] font-semibold text-[var(--tone-ink)]">
                       {isZh ? "底部抽屉" : "Bottom drawer"}
                     </div>
-                    <div className="tone-tabular text-[13px] text-[var(--tone-ink-faint)]">
+                    <div className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
                       stiffness 320 · damping 34
                     </div>
                   </div>
@@ -1815,7 +1820,9 @@ function MotionTopic({ locale }: { locale: Locale }) {
                   </ToneButton>
                 </div>
                 <div className="relative h-24 overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-stage)] p-2.5">
-                  <div className="font-mono text-[13px] text-[var(--tone-ink-faint)]">main</div>
+                  <div className="text-[13px] text-[var(--tone-ink-muted)]">
+                    {isZh ? "主内容区" : "Main view"}
+                  </div>
                   <AnimatePresence>
                     {drawerOpen ? (
                       <motion.div
@@ -2258,7 +2265,7 @@ function SoundHapticsTopic({ locale }: { locale: Locale }) {
                       }
                     />
                   </div>
-                  <div className="tone-tabular truncate font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                  <div className="tone-tabular truncate text-[13px] text-[var(--tone-ink-muted)]">
                     {pad.wave}
                   </div>
                 </button>
@@ -2268,7 +2275,7 @@ function SoundHapticsTopic({ locale }: { locale: Locale }) {
 
           <div className="tone-scrollbar overflow-x-auto rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
             <table className="w-full min-w-[520px] border-collapse text-left text-[13.5px]">
-              <thead className="bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]">
+              <thead className="bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]">
                 <tr className="border-b border-[var(--tone-border-subtle)]">
                   <th className="px-3 py-2.5 font-medium">Tone Cue</th>
                   <th className="px-3 py-2.5 font-medium">Web Audio</th>
@@ -2509,7 +2516,7 @@ function TransitionsTopic({ locale }: { locale: Locale }) {
             { value: "instant", label: isZh ? "瞬时 0ms" : "Instant" },
           ]}
         />
-        <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-muted)]">
+        <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
           {motionMode === "instant"
             ? "0ms · 0px"
             : motionMode === "reduced"
@@ -2528,14 +2535,14 @@ function TransitionsTopic({ locale }: { locale: Locale }) {
             id="page-transitions"
             label={isZh ? "页面转场" : "Page transitions"}
             actions={
-              <span className="font-mono text-[13px] text-[var(--tone-ink-faint)]">
-                kind=&quot;{effectiveKind}&quot; · travel={travelX}px
+              <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
+                {effectiveKind} · {travelX}px
               </span>
             }
           >
-            <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)]">
+            <div className="overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg)] shadow-[var(--tone-shadow-xs)]">
               {/* Anchored Persistent Header */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] px-4 py-2.5">
                 <LayoutGroup id={`transitions-sandbox-${navGroupId}`}>
                   <div className="flex items-center gap-1">
                     {(
@@ -2593,11 +2600,11 @@ function TransitionsTopic({ locale }: { locale: Locale }) {
                           <ArrowLeft size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                           <span>{isZh ? "返回项目" : "Back to Projects"}</span>
                         </ToneButton>
-                        <span className="font-mono text-[13px] text-[var(--tone-ink-faint)]">
-                          /projects/{selectedItem.id}
+                        <span className="text-[13px] text-[var(--tone-ink-muted)]">
+                          {isZh ? "项目" : "Projects"} / {selectedItem.name}
                         </span>
                       </div>
-                      <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
+                      <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-[15px] font-semibold text-[var(--tone-ink)]">
                             {selectedItem.name}
@@ -2606,9 +2613,13 @@ function TransitionsTopic({ locale }: { locale: Locale }) {
                             {isZh ? selectedItem.statusZh : selectedItem.statusEn}
                           </ToneBadge>
                         </div>
-                        <div className="mt-3 flex items-center gap-4 font-mono text-[13px] text-[var(--tone-ink-faint)]">
-                          <span>owner: {selectedItem.owner}</span>
-                          <span>updated: {selectedItem.updated}</span>
+                        <div className="tone-tabular mt-3 flex items-center gap-4 text-[13px] text-[var(--tone-ink-muted)]">
+                          <span>
+                            {isZh ? "负责团队" : "Owner"}: {selectedItem.owner}
+                          </span>
+                          <span>
+                            {isZh ? "更新于" : "Updated"} {selectedItem.updated}
+                          </span>
                         </div>
                       </div>
                     </>
@@ -2628,7 +2639,7 @@ function TransitionsTopic({ locale }: { locale: Locale }) {
                               : "Published only"}
                         </ToneButton>
                       </div>
-                      <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
+                      <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
                         {visibleProjects.map((item) => (
                           <button
                             key={item.id}
@@ -2640,11 +2651,11 @@ function TransitionsTopic({ locale }: { locale: Locale }) {
                               <div className="text-[14px] font-medium text-[var(--tone-ink)]">
                                 {item.name}
                               </div>
-                              <div className="font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                              <div className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
                                 {item.owner} · {item.updated}
                               </div>
                             </div>
-                            <span className="inline-flex items-center gap-1.5 text-[14px] text-[var(--tone-ink-muted)]">
+                            <span className="inline-flex items-center gap-1.5 text-[13.5px] text-[var(--tone-ink-muted)]">
                               <span>{isZh ? item.statusZh : item.statusEn}</span>
                               <ArrowRight
                                 size={13}
@@ -2657,20 +2668,20 @@ function TransitionsTopic({ locale }: { locale: Locale }) {
                       </div>
                     </>
                   ) : tab === "docs" ? (
-                    <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
+                    <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
                       <div className="text-[14px] font-semibold text-[var(--tone-ink)]">
                         {isZh ? "同级切换" : "Sibling switch"}
                       </div>
-                      <div className="mt-1.5 font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                      <div className="tone-tabular mt-1.5 text-[13px] text-[var(--tone-ink-muted)]">
                         180ms · 0px
                       </div>
                     </div>
                   ) : (
-                    <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
+                    <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
                       <div className="text-[14px] font-semibold text-[var(--tone-ink)]">
                         {isZh ? "偏好设置" : "Preferences"}
                       </div>
-                      <div className="mt-1.5 font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                      <div className="mt-1.5 font-mono text-[13px] text-[var(--tone-ink-muted)]">
                         view-transition-name: tone-header
                       </div>
                     </div>
@@ -2684,29 +2695,43 @@ function TransitionsTopic({ locale }: { locale: Locale }) {
 
       {/* Cross-Platform Spatial Transition Matrix */}
       <SystemStageFrame id="transition-mapping" label={isZh ? "转场映射" : "Transition mapping"}>
-        <div className="tone-scrollbar overflow-x-auto rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg)]">
+        <div className="tone-scrollbar overflow-x-auto rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
           <table className="w-full min-w-[680px] border-collapse text-left text-[13.5px]">
             <thead>
-              <tr className="border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[14px] text-[var(--tone-ink-muted)]">
-                <th className="px-3 py-2.5 font-medium">{isZh ? "关系" : "Relation"}</th>
-                <th className="px-3 py-2.5 font-medium">{isZh ? "预算" : "Budget"}</th>
-                <th className="px-3 py-2.5 font-medium">Web</th>
-                <th className="px-3 py-2.5 font-medium">iOS (SwiftUI)</th>
-                <th className="px-3 py-2.5 font-medium">Android (Compose)</th>
-                <th className="px-3 py-2.5 font-medium">{isZh ? "小程序" : "MiniProgram"}</th>
+              <tr className="border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] text-[13px] text-[var(--tone-ink-secondary)]">
+                <th className="px-3 py-2.5 font-medium whitespace-nowrap">
+                  {isZh ? "关系" : "Relation"}
+                </th>
+                <th className="px-3 py-2.5 font-medium whitespace-nowrap">
+                  {isZh ? "预算" : "Budget"}
+                </th>
+                <th className="px-3 py-2.5 font-medium whitespace-nowrap">Web</th>
+                <th className="px-3 py-2.5 font-medium whitespace-nowrap">iOS (SwiftUI)</th>
+                <th className="px-3 py-2.5 font-medium whitespace-nowrap">Android (Compose)</th>
+                <th className="px-3 py-2.5 font-medium whitespace-nowrap">
+                  {isZh ? "小程序" : "MiniProgram"}
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--tone-border-subtle)] font-mono text-[13px]">
+            <tbody className="divide-y divide-[var(--tone-border-subtle)] text-[13px]">
               {TRANSITION_TOPOLOGY.map((row) => (
                 <tr key={row.kind} className="hover:bg-[var(--tone-bg-hover)]">
-                  <td className="px-3 py-2.5 font-sans text-[14px] font-semibold text-[var(--tone-ink)]">
+                  <td className="px-3 py-2.5 text-[14px] font-medium whitespace-nowrap text-[var(--tone-ink)]">
                     {isZh ? row.nameZh : row.nameEn}
                   </td>
-                  <td className="px-3 py-2.5 text-[var(--tone-accent-ink)]">{row.budget}</td>
-                  <td className="px-3 py-2.5 text-[var(--tone-ink-secondary)]">{row.web}</td>
-                  <td className="px-3 py-2.5 text-[var(--tone-ink-secondary)]">{row.ios}</td>
-                  <td className="px-3 py-2.5 text-[var(--tone-ink-secondary)]">{row.android}</td>
-                  <td className="px-3 py-2.5 font-sans text-[13.5px] text-[var(--tone-ink-muted)]">
+                  <td className="tone-tabular px-3 py-2.5 font-medium whitespace-nowrap text-[var(--tone-accent-ink)]">
+                    {row.budget}
+                  </td>
+                  <td className="px-3 py-2.5 font-mono text-[var(--tone-ink-secondary)]">
+                    {row.web}
+                  </td>
+                  <td className="px-3 py-2.5 font-mono text-[var(--tone-ink-secondary)]">
+                    {row.ios}
+                  </td>
+                  <td className="px-3 py-2.5 font-mono text-[var(--tone-ink-secondary)]">
+                    {row.android}
+                  </td>
+                  <td className="px-3 py-2.5 text-[13.5px] text-[var(--tone-ink-muted)]">
                     {isZh ? row.miniZh : row.miniEn}
                   </td>
                 </tr>

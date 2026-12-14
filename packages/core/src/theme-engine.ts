@@ -29,6 +29,8 @@ export type ToneCanvasId = "sand" | "neutral" | "slate" | "paper";
 
 export type ToneFontPresetId = "misans" | "harmony" | "oppo" | "system";
 
+export const TONE_SPECIMEN_LATIN_CSS_HREF = "/fonts/tone-fonts-specimen-latin.css";
+
 export interface ToneFontPreset {
   id: ToneFontPresetId;
   labelZh: string;
@@ -42,6 +44,8 @@ export interface ToneFontPreset {
   license: string;
   attribution: string | null;
   cssHref: string | null;
+  /** Authentic self-rendering stack for the Font Picker (native CJK + native Latin glyphs, zero cross-contamination). */
+  previewStack: string;
   zhSansStack: string;
   zhDisplayStack: string;
   enSansStack: string;
@@ -53,9 +57,11 @@ const TONE_LATIN_DISPLAY_CORE =
   '"Tone Display", "Instrument Sans Variable", "Instrument Sans", "Tone Sans", "InterVariable", "Inter Variable", "Inter"';
 const TONE_OS_CJK_FALLBACK =
   '-apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif';
+const TONE_SYSTEM_NATIVE_PREVIEW_STACK =
+  '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif';
 
 /**
- * Curated Flagship CJK + Modern Latin Font Presets (selectable live in Theme Studio & via `?font=`).
+ * Curated Flagship CJK + Modern Latin Font Presets (selectable live in Font Studio & via `?font=`).
  * Default: `misans` (Xiaomi HyperOS MiSans VF — crisp geometric modern proportions, free commercial use).
  */
 export const TONE_FONT_PRESETS: readonly ToneFontPreset[] = [
@@ -72,6 +78,7 @@ export const TONE_FONT_PRESETS: readonly ToneFontPreset[] = [
     license: "Free Commercial (MiSans License)",
     attribution: "Xiaomi Inc.",
     cssHref: "/fonts/tone-fonts-cjk-misans.css",
+    previewStack: '"Tone CJK Sans", "Tone Specimen MiSans", "MiSans VF", "MiSans", sans-serif',
     zhSansStack: `"Tone CJK Punct Web", "Tone CJK Punct", "Tone CJK Sans", ${TONE_LATIN_SANS_CORE}, "MiSans VF", "MiSans", "Tone CJK Local", "Tone CJK Fallback", ${TONE_OS_CJK_FALLBACK}`,
     zhDisplayStack: `"Tone CJK Punct Web", "Tone CJK Punct", "Tone CJK Sans", ${TONE_LATIN_DISPLAY_CORE}, "MiSans VF", "MiSans", "Tone CJK Local", "Tone CJK Fallback", ${TONE_OS_CJK_FALLBACK}`,
     enSansStack: `"Tone CJK Sans", ${TONE_LATIN_SANS_CORE}, "MiSans VF", "MiSans", "Tone CJK Local", "Tone CJK Fallback", ${TONE_OS_CJK_FALLBACK}`,
@@ -90,6 +97,8 @@ export const TONE_FONT_PRESETS: readonly ToneFontPreset[] = [
     license: "Free Commercial (HarmonyOS Sans License)",
     attribution: "Huawei Device Co., Ltd.",
     cssHref: "/fonts/tone-fonts-cjk-harmony.css",
+    previewStack:
+      '"Tone CJK Harmony", "Tone Specimen Harmony", "HarmonyOS Sans", "HarmonyOS Sans SC", sans-serif',
     zhSansStack: `"Tone CJK Punct Harmony", "Tone CJK Punct", "Tone CJK Harmony", ${TONE_LATIN_SANS_CORE}, "HarmonyOS Sans", "HarmonyOS Sans SC", "Tone CJK Local", "Tone CJK Fallback", ${TONE_OS_CJK_FALLBACK}`,
     zhDisplayStack: `"Tone CJK Punct Harmony", "Tone CJK Punct", "Tone CJK Harmony", ${TONE_LATIN_DISPLAY_CORE}, "HarmonyOS Sans", "HarmonyOS Sans SC", "Tone CJK Local", "Tone CJK Fallback", ${TONE_OS_CJK_FALLBACK}`,
     enSansStack: `"Tone CJK Harmony", ${TONE_LATIN_SANS_CORE}, "HarmonyOS Sans", "HarmonyOS Sans SC", "Tone CJK Local", "Tone CJK Fallback", ${TONE_OS_CJK_FALLBACK}`,
@@ -108,6 +117,7 @@ export const TONE_FONT_PRESETS: readonly ToneFontPreset[] = [
     license: "Free Commercial (OPPO Sans License)",
     attribution: "Guangdong OPPO Mobile Telecommunications Corp., Ltd.",
     cssHref: "/fonts/tone-fonts-cjk-oppo.css",
+    previewStack: '"Tone CJK OPPO", "Tone Specimen OPPO", "OPPO Sans 4.0", "OPPO Sans", sans-serif',
     zhSansStack: `"Tone CJK Punct OPPO", "Tone CJK Punct", "Tone CJK OPPO", ${TONE_LATIN_SANS_CORE}, "OPPO Sans 4.0", "OPPO Sans", "Tone CJK Local", "Tone CJK Fallback", ${TONE_OS_CJK_FALLBACK}`,
     zhDisplayStack: `"Tone CJK Punct OPPO", "Tone CJK Punct", "Tone CJK OPPO", ${TONE_LATIN_DISPLAY_CORE}, "OPPO Sans 4.0", "OPPO Sans", "Tone CJK Local", "Tone CJK Fallback", ${TONE_OS_CJK_FALLBACK}`,
     enSansStack: `"Tone CJK OPPO", ${TONE_LATIN_SANS_CORE}, "OPPO Sans 4.0", "OPPO Sans", "Tone CJK Local", "Tone CJK Fallback", ${TONE_OS_CJK_FALLBACK}`,
@@ -126,6 +136,7 @@ export const TONE_FONT_PRESETS: readonly ToneFontPreset[] = [
     license: "OS Built-in",
     attribution: null,
     cssHref: null,
+    previewStack: TONE_SYSTEM_NATIVE_PREVIEW_STACK,
     zhSansStack: `${TONE_LATIN_SANS_CORE}, ${TONE_OS_CJK_FALLBACK}`,
     zhDisplayStack: `${TONE_LATIN_DISPLAY_CORE}, ${TONE_OS_CJK_FALLBACK}`,
     enSansStack: `${TONE_LATIN_SANS_CORE}, ${TONE_OS_CJK_FALLBACK}`,

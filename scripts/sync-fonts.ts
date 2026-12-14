@@ -135,6 +135,7 @@ interface CjkPresetBuildSpec {
   readonly license: string;
   readonly cssFamily: string;
   readonly punctFamily: string;
+  readonly specimenLatinFamily: string;
   readonly weightRange: string;
   readonly outCssName: string;
   readonly aliasDefaultCss?: boolean;
@@ -150,6 +151,7 @@ const CJK_PRESET_BUILDS: readonly CjkPresetBuildSpec[] = [
     license: "Free Commercial (MiSans License)",
     cssFamily: "Tone CJK Sans",
     punctFamily: "Tone CJK Punct Web",
+    specimenLatinFamily: "Tone Specimen MiSans",
     weightRange: "150 700",
     outCssName: "tone-fonts-cjk-misans.css",
     aliasDefaultCss: true,
@@ -163,6 +165,7 @@ const CJK_PRESET_BUILDS: readonly CjkPresetBuildSpec[] = [
     license: "Free Commercial (HarmonyOS Sans License)",
     cssFamily: "Tone CJK Harmony",
     punctFamily: "Tone CJK Punct Harmony",
+    specimenLatinFamily: "Tone Specimen Harmony",
     weightRange: "40 900",
     outCssName: "tone-fonts-cjk-harmony.css",
     skipExtraChunks: true,
@@ -175,6 +178,7 @@ const CJK_PRESET_BUILDS: readonly CjkPresetBuildSpec[] = [
     license: "Free Commercial (OPPO Sans License)",
     cssFamily: "Tone CJK OPPO",
     punctFamily: "Tone CJK Punct OPPO",
+    specimenLatinFamily: "Tone Specimen OPPO",
     weightRange: "100 700",
     outCssName: "tone-fonts-cjk-oppo.css",
     skipExtraChunks: true,
@@ -364,11 +368,14 @@ interface BuiltCjkPresetStats {
   readonly cssBytes: number;
   readonly punctFaces: number;
   readonly css: string;
+  readonly specimenLatinRule: string | null;
+  readonly specimenLatinFileName: string | null;
 }
 
 function buildCjkPreset(
   spec: CjkPresetBuildSpec,
   cjkRootDir: string,
+  specimenDir: string,
   metricDecls: string
 ): BuiltCjkPresetStats {
   const pkgDir = join(NODE_MODULES, spec.pkgName);
@@ -388,6 +395,8 @@ function buildCjkPreset(
   const copiedFiles = new Set<string>();
   let totalBytes = 0;
   let punctFaces = 0;
+  let specimenLatinRule: string | null = null;
+  let specimenLatinFileName: string | null = null;
 
   const rawCss = readFileSync(wghtCssPath, "utf-8");
   const blocks = rawCss.split("@font-face").slice(1);
@@ -402,6 +411,22 @@ function buildCjkPreset(
     if (spec.skipExtraChunks && fileName.includes("extra")) continue;
 
     const parsedRanges = parseUnicodeRangeString(urMatch[1]);
+
+    // Capture the native Basic Latin slice once per preset for authentic font-picker specimen rendering
+    // (kept strictly in an isolated opt-in stylesheet so page copy stays 100% on Inter v4.1).
+    if (
+      !specimenLatinRule &&
+      parsedRanges.some(([lo, hi]) => 0x41 >= lo && 0x41 <= hi) &&
+      parsedRanges.some(([lo, hi]) => 0x61 >= lo && 0x61 <= hi)
+    ) {
+      const srcFile = join(srcFilesDir, fileName);
+      if (existsSync(srcFile)) {
+        const destFileName = `${spec.id}-${fileName}`;
+        copyIfChanged(srcFile, join(specimenDir, destFileName));
+        specimenLatinFileName = destFileName;
+        specimenLatinRule = `@font-face{font-family:"${spec.specimenLatinFamily}";font-style:normal;font-weight:${spec.weightRange};font-display:swap;unicode-range:U+0020-007E;src:url("./specimen/${destFileName}") format("woff2")}`;
+      }
+    }
 
     for (const cp of CJK_SHARED_PUNCT_CODEPOINTS) {
       if (parsedRanges.some(([lo, hi]) => cp >= lo && cp <= hi)) {
@@ -471,6 +496,8 @@ function buildCjkPreset(
     cssBytes: Buffer.byteLength(css, "utf-8"),
     punctFaces,
     css,
+    specimenLatinRule,
+    specimenLatinFileName,
   };
 }
 
@@ -519,7 +546,9 @@ export async function syncToneFonts(): Promise<SyncFontsSummary> {
   }
 
   const cjkDestDir = join(FONTS_OUT_DIR, "cjk");
+  const specimenDestDir = join(FONTS_OUT_DIR, "specimen");
   mkdirSync(cjkDestDir, { recursive: true });
+  mkdirSync(specimenDestDir, { recursive: true });
 
   const metricDecls = `size-adjust:${TONE_CJK_METRICS.sizeAdjust};ascent-override:${TONE_CJK_METRICS.ascentOverride};descent-override:${TONE_CJK_METRICS.descentOverride};line-gap-override:${TONE_CJK_METRICS.lineGapOverride}`;
 
@@ -527,8 +556,26 @@ export async function syncToneFonts(): Promise<SyncFontsSummary> {
   const activePresetIds = new Set<string>(CJK_PRESET_BUILDS.map((p) => p.id));
 
   for (const spec of CJK_PRESET_BUILDS) {
-    builtPresets.push(buildCjkPreset(spec, cjkDestDir, metricDecls));
+    builtPresets.push(buildCjkPreset(spec, cjkDestDir, specimenDestDir, metricDecls));
   }
+
+  // Clean stale specimen Latin slices and emit isolated font-picker specimen stylesheet
+  const activeSpecimenFiles = new Set(
+    builtPresets.map((p) => p.specimenLatinFileName).filter((f): f is string => Boolean(f))
+  );
+  for (const existing of readdirSync(specimenDestDir)) {
+    if (!activeSpecimenFiles.has(existing)) {
+      rmSync(join(specimenDestDir, existing), { force: true });
+    }
+  }
+  const specimenLatinRules = [
+    "/* Tone UI Font-Picker Native Latin Specimen Slices (loaded strictly on demand when Font Studio opens) */",
+    ...builtPresets.map((p) => p.specimenLatinRule).filter((r): r is string => Boolean(r)),
+  ];
+  writeTextIfChanged(
+    join(FONTS_OUT_DIR, "tone-fonts-specimen-latin.css"),
+    `${specimenLatinRules.join("\n")}\n`
+  );
 
   // Remove any stale flat CJK files (e.g., previous Noto Sans SC / IBM Plex Sans SC chunks)
   for (const entry of readdirSync(cjkDestDir)) {

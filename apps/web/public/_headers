@@ -11,7 +11,15 @@
   Cache-Control: public, max-age=31536000, immutable
   Cross-Origin-Resource-Policy: same-origin
 
+/fonts/specimen/*
+  Cache-Control: public, max-age=31536000, immutable
+  Cross-Origin-Resource-Policy: same-origin
+
 /fonts/tone-fonts.css
+  Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=86400
+  Cross-Origin-Resource-Policy: same-origin
+
+/fonts/tone-fonts-specimen-latin.css
   Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=86400
   Cross-Origin-Resource-Policy: same-origin
 

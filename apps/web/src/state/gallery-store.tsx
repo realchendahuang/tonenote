@@ -3,6 +3,8 @@ import { useRouter, useRouterState } from "@tanstack/react-router";
 import {
   deriveToneOklchTheme,
   resolveToneFontPreset,
+  TONE_FONT_PRESETS,
+  TONE_SPECIMEN_LATIN_CSS_HREF,
   type DerivedToneTheme,
   type Locale,
   type SystemSceneId,
@@ -38,11 +40,8 @@ function isFontPresetId(v: string | null | undefined): v is ToneFontPresetId {
   return v === "misans" || v === "harmony" || v === "oppo" || v === "system";
 }
 
-function ensureCjkFontStylesheet(fontId: ToneFontPresetId) {
+function ensureStylesheetLink(linkId: string, href: string) {
   if (typeof document === "undefined") return;
-  const preset = resolveToneFontPreset(fontId);
-  if (!preset.cssHref) return;
-  const linkId = preset.id === "misans" ? "tone-cjk-webfont" : `tone-cjk-webfont-${preset.id}`;
   const existing = document.getElementById(linkId) as HTMLLinkElement | null;
   if (existing) {
     if (existing.rel !== "stylesheet") {
@@ -53,8 +52,30 @@ function ensureCjkFontStylesheet(fontId: ToneFontPresetId) {
   const link = document.createElement("link");
   link.id = linkId;
   link.rel = "stylesheet";
-  link.href = preset.cssHref;
+  link.href = href;
   document.head.appendChild(link);
+}
+
+function ensureCjkFontStylesheet(fontId: ToneFontPresetId) {
+  const preset = resolveToneFontPreset(fontId);
+  if (!preset.cssHref) return;
+  const linkId = preset.id === "misans" ? "tone-cjk-webfont" : `tone-cjk-webfont-${preset.id}`;
+  ensureStylesheetLink(linkId, preset.cssHref);
+}
+
+/**
+ * Loads every curated CJK stylesheet plus the isolated native-Latin specimen sheet on demand so
+ * each row in the Font Studio renders authentically in its own typeface (browsers only download
+ * the small unicode-range woff2 slices actually used by the preview glyphs).
+ */
+export function preloadFontPresetStylesheets() {
+  if (typeof document === "undefined") return;
+  for (const preset of TONE_FONT_PRESETS) {
+    if (preset.cssHref) {
+      ensureCjkFontStylesheet(preset.id);
+    }
+  }
+  ensureStylesheetLink("tone-specimen-latin-webfont", TONE_SPECIMEN_LATIN_CSS_HREF);
 }
 
 function readModeFromUrl(): SiteColorMode | null {
@@ -386,7 +407,15 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
         ensureCjkFontStylesheet(next.font);
       }
       try {
-        window.localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(next));
+        const isDefault =
+          next.accent === DEFAULT_TONE_THEME_CONFIG.accent &&
+          next.canvas === DEFAULT_TONE_THEME_CONFIG.canvas &&
+          next.font === DEFAULT_TONE_THEME_CONFIG.font;
+        if (isDefault) {
+          window.localStorage.removeItem(THEME_STORAGE_KEY);
+        } else {
+          window.localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(next));
+        }
       } catch {
         // Ignore storage write failures.
       }

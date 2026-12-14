@@ -155,7 +155,7 @@ function UnknownSystemTopic({ slug, locale }: { slug: string; locale: Locale }) 
   const isZh = locale === "zh";
   return (
     <div className="flex flex-col items-center justify-center rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)]/70 px-6 py-20 text-center">
-      <p className="font-mono text-[14px] font-medium text-[var(--tone-ink-faint)]">404</p>
+      <p className="tone-tabular text-[14px] font-medium text-[var(--tone-ink-muted)]">404</p>
       <h1 className="tone-display-heading mt-2 text-[28px] leading-[1.15] text-[var(--tone-ink)] sm:text-[34px]">
         {isZh ? "页面不存在" : "Page not found"}
       </h1>

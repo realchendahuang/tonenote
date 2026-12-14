@@ -286,7 +286,7 @@ function SidebarTree({
             <span className="truncate">{isZh ? "总览" : "Overview"}</span>
           </Link>
         ) : (
-          <div className="flex items-center justify-between px-2.5 font-mono text-[13px] text-[var(--tone-ink-faint)]">
+          <div className="flex items-center justify-between px-2.5 text-[13px] text-[var(--tone-ink-muted)]">
             <span>{isZh ? "匹配结果" : "Matches"}</span>
             <span className="tone-tabular">
               {totalMatches} / {SYSTEM_TOPICS.length}

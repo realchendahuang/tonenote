@@ -611,7 +611,7 @@ function RtlI18nTopic({ locale }: { locale: Locale }) {
                   </p>
                 </div>
               </div>
-              <span className="tone-tabular inline-flex shrink-0 items-center gap-1 text-[13.5px] text-[var(--tone-ink-faint)]">
+              <span className="tone-tabular inline-flex shrink-0 items-center gap-1 text-[13px] text-[var(--tone-ink-muted)]">
                 <Clock size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 <span>{copy.time}</span>
               </span>
@@ -870,7 +870,7 @@ function PrintingOfflineTopic({ locale }: { locale: Locale }) {
               <span>
                 {isZh ? "Tone UI 质量月报 · 2026 年 11 月" : "Tone UI Quality Report · Nov 2026"}
               </span>
-              <span className="tone-tabular font-mono text-[13px]">
+              <span className="tone-tabular text-[13px]">
                 {isZh ? "第 1 页 / 共 1 页" : "Page 1 of 1"}
               </span>
             </div>
@@ -898,8 +898,8 @@ function PrintingOfflineTopic({ locale }: { locale: Locale }) {
                 </div>
                 <div
                   className={[
-                    "font-mono text-[13px]",
-                    isPrint ? "text-[#52525b]" : "text-[var(--tone-ink-faint)]",
+                    "tone-tabular text-[13px]",
+                    isPrint ? "text-[#52525b]" : "text-[var(--tone-ink-muted)]",
                   ].join(" ")}
                 >
                   {isZh ? "统计区间：2026-11-01 — 2026-11-30" : "Period: 2026-11-01 — 2026-11-30"}
@@ -907,7 +907,7 @@ function PrintingOfflineTopic({ locale }: { locale: Locale }) {
               </div>
               <span
                 className={[
-                  "font-mono text-[13.5px] font-medium",
+                  "text-[13.5px] font-medium",
                   isPrint ? "text-[#000000]" : "text-[var(--tone-ink-secondary)]",
                 ].join(" ")}
               >
@@ -933,7 +933,7 @@ function PrintingOfflineTopic({ locale }: { locale: Locale }) {
                       "border-b text-start",
                       isPrint
                         ? "border-[#a1a1aa] text-[#3f3f46]"
-                        : "border-[var(--tone-border-subtle)] text-[var(--tone-ink-muted)]",
+                        : "border-[var(--tone-border-subtle)] text-[var(--tone-ink-secondary)]",
                     ].join(" ")}
                   >
                     <th className="py-2 pe-3 text-start font-medium">{isZh ? "指标" : "Metric"}</th>
@@ -961,7 +961,7 @@ function PrintingOfflineTopic({ locale }: { locale: Locale }) {
                       </td>
                       <td
                         className={[
-                          "tone-tabular py-2.5 pe-3 text-end font-mono",
+                          "tone-tabular py-2.5 pe-3 text-end",
                           isPrint ? "text-[#000000]" : "text-[var(--tone-ink)]",
                         ].join(" ")}
                       >
@@ -969,7 +969,7 @@ function PrintingOfflineTopic({ locale }: { locale: Locale }) {
                       </td>
                       <td
                         className={[
-                          "tone-tabular py-2.5 text-end font-mono",
+                          "tone-tabular py-2.5 text-end",
                           isPrint
                             ? "text-[#27272a]"
                             : row.delta < 0
@@ -1092,7 +1092,7 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
             </ToneButton>
           )}
         </div>
-        <span className="tone-tabular text-[14px] text-[var(--tone-ink-faint)]">
+        <span className="tone-tabular text-[13.5px] text-[var(--tone-ink-muted)]">
           {[crashDiag, aiContext, webhookSync].filter(Boolean).length} / 3{" "}
           {isZh ? "项已开启" : "enabled"}
         </span>
@@ -1109,7 +1109,7 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
               </div>
               {keyRevealed ? (
                 <ToneBadge tone="warning" variant="soft">
-                  <span className="tone-tabular font-mono">
+                  <span className="tone-tabular">
                     {isZh ? `${remaskLeft}s 后自动打码` : `Auto-mask in ${remaskLeft}s`}
                   </span>
                 </ToneBadge>
@@ -1121,15 +1121,9 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
             </div>
 
             {/* API Key Row */}
-            <div className="space-y-1.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3">
-              <div className="flex items-center justify-between gap-2 text-[14px] text-[var(--tone-ink-muted)]">
-                <span>{isZh ? "正式环境密钥" : "Production key"}</span>
-                <span className="text-[13.5px]">{isZh ? "只读" : "Read-only"}</span>
-              </div>
-              <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-                <code className="min-w-0 flex-1 truncate font-mono text-[13.5px] text-[var(--tone-ink)]">
-                  {keyRevealed ? DEMO_API_KEY : MASKED_API_KEY}
-                </code>
+            <div className="space-y-2 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[13.5px] text-[var(--tone-ink-muted)]">
+                <span>{isZh ? "正式环境密钥 · 只读" : "Production key · Read-only"}</span>
                 <div className="flex shrink-0 items-center gap-1.5">
                   <ToneButton
                     variant="outline"
@@ -1179,6 +1173,9 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
                   </ToneButton>
                 </div>
               </div>
+              <code className="block truncate font-mono text-[13.5px] text-[var(--tone-ink)]">
+                {keyRevealed ? DEMO_API_KEY : MASKED_API_KEY}
+              </code>
             </div>
 
             {/* Phone Row with Hold-to-Reveal */}
@@ -1187,7 +1184,7 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
                 <div className="text-[14px] text-[var(--tone-ink-muted)]">
                   {isZh ? "备用手机号" : "Recovery phone"}
                 </div>
-                <div className="tone-tabular font-mono text-[13.5px] font-medium text-[var(--tone-ink)]">
+                <div className="tone-tabular text-[14px] font-medium text-[var(--tone-ink)]">
                   {phoneHolding ? DEMO_PHONE : MASKED_PHONE}
                 </div>
               </div>
@@ -1345,7 +1342,7 @@ interface PlatformSpec {
   fileName: string;
   rulesZh: readonly string[];
   rulesEn: readonly string[];
-  endpoints: ReadonlyArray<{ label: string; href: string }>;
+  endpoints: ReadonlyArray<{ labelZh: string; labelEn: string; href: string }>;
   snippet: string;
 }
 
@@ -1368,10 +1365,11 @@ const PLATFORM_SPECS: ReadonlyArray<PlatformSpec> = [
       "Built on @base-ui/react with keyboard & ARIA semantics",
     ],
     endpoints: [
-      { label: "/r/tone/registry.json", href: "/r/tone/registry.json" },
-      { label: "/r/tone/base.json", href: "/r/tone/base.json" },
+      { labelZh: "Registry 清单", labelEn: "Registry Index", href: "/r/tone/registry.json" },
+      { labelZh: "基础 Token 包", labelEn: "Base Tokens", href: "/r/tone/base.json" },
       {
-        label: "/r/tone/theme.json?accent=terracotta",
+        labelZh: "主题派生接口",
+        labelEn: "Theme API",
         href: "/r/tone/theme.json?accent=terracotta",
       },
     ],
@@ -1403,7 +1401,8 @@ pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/button.json`,
     ],
     endpoints: [
       {
-        label: "/r/tone/native/ToneTokens.swift",
+        labelZh: "SwiftUI Token 文件",
+        labelEn: "SwiftUI Tokens",
         href: "/r/tone/native/ToneTokens.swift",
       },
     ],
@@ -1439,7 +1438,8 @@ VStack(alignment: .leading, spacing: ToneTokens.Spacing.space3) {
     ],
     endpoints: [
       {
-        label: "/r/tone/native/ToneTheme.kt",
+        labelZh: "Compose 主题文件",
+        labelEn: "Compose Theme",
         href: "/r/tone/native/ToneTheme.kt",
       },
     ],
@@ -1473,7 +1473,9 @@ fun ToneActionCard(onSave: () -> Unit) {
       "Ships .tone-card, .tone-optical-grid & safe-area tokens",
       "Single @import in app.wxss with zero build plugins",
     ],
-    endpoints: [{ label: "/r/tone/native/tone.wxss", href: "/r/tone/native/tone.wxss" }],
+    endpoints: [
+      { labelZh: "小程序样式表", labelEn: "WXSS Styles", href: "/r/tone/native/tone.wxss" },
+    ],
     snippet: `/* app.wxss */
 @import "./styles/tone.wxss";
 
@@ -1489,27 +1491,28 @@ fun ToneActionCard(onSave: () -> Unit) {
     id: "dtcg-mcp",
     tabZh: "DTCG · Figma + MCP",
     tabEn: "DTCG · Figma + MCP",
-    fileName: "tokens.json · figma-variables.json · /mcp",
+    fileName: "tokens.json",
     rulesZh: [
-      "tokens.json 遵循 W3C DTCG 2025.10，支持 Style Dictionary",
-      "figma-variables.json 含双 Mode 与 WEB codeSyntax",
-      "/r/tone/llms.txt 为 AI Agent 提供低占用索引",
-      "/mcp 提供组件检索、变量读取和代码检查工具",
+      "遵循 W3C DTCG 2025.10 规范，可直接接入 Style Dictionary",
+      "Figma 变量包内置浅/深双模式与 Web codeSyntax",
+      "提供低占用 AI 索引文档，方便 Agent 检索组件规范",
+      "内置 Remote MCP 服务，支持组件检索、变量读取与合规检查",
     ],
     rulesEn: [
-      "tokens.json follows W3C DTCG 2025.10 for Style Dictionary",
-      "figma-variables.json ships Light/Dark modes & codeSyntax",
-      "/r/tone/llms.txt delivers a compact index for AI agents",
-      "/mcp exposes component search, tokens & compliance audit",
+      "Follows W3C DTCG 2025.10 for Style Dictionary pipelines",
+      "Figma variables bundle ships Light/Dark modes & codeSyntax",
+      "Compact AI index delivers low-overhead component docs",
+      "Remote MCP exposes component search, tokens & compliance audit",
     ],
     endpoints: [
-      { label: "/packs/tone/tokens.json", href: "/packs/tone/tokens.json" },
+      { labelZh: "W3C DTCG 变量", labelEn: "W3C DTCG JSON", href: "/packs/tone/tokens.json" },
       {
-        label: "/packs/tone/figma-variables.json",
+        labelZh: "Figma 变量文件",
+        labelEn: "Figma Variables",
         href: "/packs/tone/figma-variables.json",
       },
-      { label: "/r/tone/llms.txt", href: "/r/tone/llms.txt" },
-      { label: "/mcp", href: "/mcp" },
+      { labelZh: "AI 索引文档", labelEn: "AI Index", href: "/r/tone/llms.txt" },
+      { labelZh: "Remote MCP", labelEn: "Remote MCP", href: "/mcp" },
     ],
     snippet: `{
   "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
@@ -1524,16 +1527,6 @@ fun ToneActionCard(onSave: () -> Unit) {
 }`,
   },
 ];
-
-const ALL_DELIVERY_ENDPOINTS = [
-  { label: "ToneTokens.swift", href: "/r/tone/native/ToneTokens.swift" },
-  { label: "ToneTheme.kt", href: "/r/tone/native/ToneTheme.kt" },
-  { label: "tone.wxss", href: "/r/tone/native/tone.wxss" },
-  { label: "tokens.json", href: "/packs/tone/tokens.json" },
-  { label: "figma-variables.json", href: "/packs/tone/figma-variables.json" },
-  { label: "llms.txt", href: "/r/tone/llms.txt" },
-  { label: "/mcp", href: "/mcp" },
-] as const;
 
 function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
@@ -1650,8 +1643,8 @@ function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
               </div>
 
               <div className="space-y-2 border-t border-[var(--tone-border-subtle)] pt-3">
-                <div className="text-[14px] font-medium text-[var(--tone-ink-muted)]">
-                  {isZh ? "文件地址" : "Endpoints"}
+                <div className="text-[13px] font-medium text-[var(--tone-ink-muted)]">
+                  {isZh ? "直接访问" : "Resources"}
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {current.endpoints.map((ep) => (
@@ -1660,9 +1653,10 @@ function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
                       href={ep.href}
                       target="_blank"
                       rel="noreferrer"
-                      className="tone-focus inline-flex max-w-full items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 font-mono text-[13px] text-[var(--tone-ink)] transition-colors hover:border-[var(--tone-accent-border)] hover:bg-[var(--tone-accent-soft)] hover:text-[var(--tone-accent-ink)]"
+                      title={ep.href}
+                      className="tone-focus inline-flex max-w-full items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 text-[13px] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-accent-border)] hover:bg-[var(--tone-accent-soft)] hover:text-[var(--tone-accent-ink)]"
                     >
-                      <span className="truncate">{ep.label}</span>
+                      <span className="truncate">{isZh ? ep.labelZh : ep.labelEn}</span>
                       <ExternalLink
                         size={12}
                         strokeWidth={TONE_ICON_STROKE}
@@ -1717,25 +1711,6 @@ function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
                 <code>{current.snippet}</code>
               </pre>
             </div>
-          </div>
-
-          {/* All Canonical Delivery Endpoints Quick Strip */}
-          <div className="flex flex-wrap items-center gap-2 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] px-3.5 py-3">
-            <span className="me-1 text-[14px] font-medium text-[var(--tone-ink-muted)]">
-              {isZh ? "全部文件" : "All files"}
-            </span>
-            {ALL_DELIVERY_ENDPOINTS.map((ep) => (
-              <a
-                key={ep.href}
-                href={ep.href}
-                target="_blank"
-                rel="noreferrer"
-                className="tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 font-mono text-[13px] text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-accent-ink)]"
-              >
-                <span>{ep.label}</span>
-                <ExternalLink size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-              </a>
-            ))}
           </div>
         </div>
       </SystemStageFrame>
