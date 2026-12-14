@@ -1964,6 +1964,8 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
               "inline-handler-btn",
               "proto-card",
               "js-url-avatar",
+              "data-html-avatar",
+              "data-html-crumb",
               "dynamic-js-crumb",
               "bad-enum-alert",
               "unknown-prop-card",
@@ -1999,6 +2001,22 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
           "js-url-avatar": {
             type: "Avatar",
             props: { name: "Evil", src: "javascript:alert(1)" },
+          },
+          "data-html-avatar": {
+            type: "Avatar",
+            props: {
+              name: "DataHtml",
+              src: "data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==",
+            },
+          },
+          "data-html-crumb": {
+            type: "Breadcrumb",
+            props: {
+              items: [
+                { label: "Inject", href: "data:text/html,<script>alert(1)</script>" },
+                { label: "Now" },
+              ],
+            },
           },
           "dynamic-js-crumb": {
             type: "Breadcrumb",
@@ -2055,6 +2073,8 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
       expect(container.querySelector('[data-spec-key="inline-handler-btn"]')).toBeNull();
       expect(container.querySelector('[data-spec-key="proto-card"]')).toBeNull();
       expect(container.querySelector('[data-spec-key="js-url-avatar"]')).toBeNull();
+      expect(container.querySelector('[data-spec-key="data-html-avatar"]')).toBeNull();
+      expect(container.querySelector('[data-spec-key="data-html-crumb"]')).toBeNull();
       expect(container.querySelector('[data-spec-key="dynamic-js-crumb"]')).toBeNull();
       expect(container.querySelector('[data-spec-key="bad-enum-alert"]')).toBeNull();
       expect(container.querySelector('[data-spec-key="unknown-prop-card"]')).toBeNull();
@@ -2075,6 +2095,8 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
       expect(byElementOrAction.get("inline-handler-btn")?.code).toBe("FORBIDDEN_PROP");
       expect(byElementOrAction.get("proto-card")?.code).toBe("FORBIDDEN_PROP");
       expect(byElementOrAction.get("js-url-avatar")?.code).toBe("FORBIDDEN_PROP");
+      expect(byElementOrAction.get("data-html-avatar")?.code).toBe("FORBIDDEN_PROP");
+      expect(byElementOrAction.get("data-html-crumb")?.code).toBe("FORBIDDEN_PROP");
       expect(byElementOrAction.get("dynamic-js-crumb")?.code).toBe("FORBIDDEN_PROP");
       expect(byElementOrAction.get("bad-enum-alert")?.code).toBe("INVALID_PROPS");
       expect(byElementOrAction.get("unknown-prop-card")?.code).toBe("INVALID_PROPS");

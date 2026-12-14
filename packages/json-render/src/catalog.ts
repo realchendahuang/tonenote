@@ -201,7 +201,7 @@ const FORBIDDEN_PROP_KEYS = new Set([
 
 const EVENT_HANDLER_PROP_RE = /^on[A-Z]/;
 const URL_PROP_KEYS = new Set(["href", "src", "action", "formAction", "to", "url"]);
-const DANGEROUS_URL_RE = /^\s*(?:javascript|vbscript|data\s*:\s*text\/html)\s*:/i;
+const DANGEROUS_URL_RE = /^\s*(?:(?:javascript|vbscript)\s*:|data\s*:\s*text\/html\b)/i;
 
 /**
  * Recursively scans a raw JSON prop object for forbidden/unsafe keys
