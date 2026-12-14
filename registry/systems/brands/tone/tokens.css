@@ -2183,14 +2183,14 @@ html::-webkit-scrollbar-thumb:hover {
   }
 }
 
-/* 2. Switch Directional Stretch-on-Press (40x22 Apple/Linear Proportion, Pure White Orb) */
+/* 2. Switch Directional Stretch-on-Press (44x26 Symmetrical 3px Inset, 20px Orb, 18px Travel) */
 .tone-switch {
   position: relative;
   display: inline-flex;
   align-items: center;
-  width: 40px;
-  height: 22px;
-  padding: 2px;
+  width: 44px;
+  height: 26px;
+  padding: 3px;
   border-radius: var(--tone-radius-pill);
   transition:
     background-color var(--tone-dur-control) var(--tone-ease-out),
@@ -2206,8 +2206,8 @@ html::-webkit-scrollbar-thumb:hover {
 
 .tone-switch-thumb {
   display: block;
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
   border-radius: var(--tone-radius-pill);
   background-color: var(--tone-neutral-0);
   box-shadow:

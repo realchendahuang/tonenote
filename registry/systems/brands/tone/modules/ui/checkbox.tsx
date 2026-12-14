@@ -180,12 +180,13 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
       <label
         htmlFor={id}
         className={toneCn(
-          "inline-flex items-start gap-2.5 select-none",
+          "inline-flex gap-2.5 select-none",
+          description ? "items-start" : "items-center",
           effectiveDisabled ? "cursor-not-allowed opacity-55" : "cursor-pointer",
           className
         )}
       >
-        <span className="mt-0.5 flex shrink-0">{box}</span>
+        <span className={toneCn("flex shrink-0", description && "mt-0.5")}>{box}</span>
         <span className="flex flex-col gap-0.5">
           <span className="text-[length:var(--tone-text-caption)] leading-snug font-medium text-[var(--tone-ink)]">
             {label}

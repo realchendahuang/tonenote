@@ -246,8 +246,16 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
             }
 
             return (
-              <div key={opt.value} className="inline-flex min-w-0 items-start gap-2">
-                <span className="mt-0.5 inline-flex">{checkboxBox}</span>
+              <div
+                key={opt.value}
+                className={toneCn(
+                  "inline-flex min-w-0 gap-2",
+                  opt.description ? "items-start" : "items-center"
+                )}
+              >
+                <span className={toneCn("inline-flex shrink-0", opt.description && "mt-0.5")}>
+                  {checkboxBox}
+                </span>
                 <label
                   htmlFor={itemId}
                   className={toneCn(

@@ -237,13 +237,14 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
     <label
       htmlFor={switchId}
       className={toneCn(
-        "inline-flex items-start gap-2.5 select-none",
+        "inline-flex gap-2.5 select-none",
+        description ? "items-start" : "items-center",
         effectiveDisabled ? "cursor-not-allowed opacity-55" : "cursor-pointer",
         className
       )}
     >
       {control}
-      <span className="flex flex-col gap-0.5 pt-0.5">
+      <span className={toneCn("flex flex-col gap-0.5", description && "pt-[3px]")}>
         <span className="text-[length:var(--tone-text-caption)] leading-snug font-medium text-[var(--tone-ink)]">
           {label}
         </span>

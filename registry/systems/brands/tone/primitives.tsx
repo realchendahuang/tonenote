@@ -10372,12 +10372,13 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
       <label
         htmlFor={id}
         className={toneCn(
-          "inline-flex items-start gap-2.5 select-none",
+          "inline-flex gap-2.5 select-none",
+          description ? "items-start" : "items-center",
           effectiveDisabled ? "cursor-not-allowed opacity-55" : "cursor-pointer",
           className
         )}
       >
-        <span className="mt-0.5 flex shrink-0">{box}</span>
+        <span className={toneCn("flex shrink-0", description && "mt-0.5")}>{box}</span>
         <span className="flex flex-col gap-0.5">
           <span className="text-[length:var(--tone-text-caption)] leading-snug font-medium text-[var(--tone-ink)]">
             {label}
@@ -10629,8 +10630,16 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
             }
 
             return (
-              <div key={opt.value} className="inline-flex min-w-0 items-start gap-2">
-                <span className="mt-0.5 inline-flex">{checkboxBox}</span>
+              <div
+                key={opt.value}
+                className={toneCn(
+                  "inline-flex min-w-0 gap-2",
+                  opt.description ? "items-start" : "items-center"
+                )}
+              >
+                <span className={toneCn("inline-flex shrink-0", opt.description && "mt-0.5")}>
+                  {checkboxBox}
+                </span>
                 <label
                   htmlFor={itemId}
                   className={toneCn(
@@ -11184,13 +11193,14 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
     <label
       htmlFor={switchId}
       className={toneCn(
-        "inline-flex items-start gap-2.5 select-none",
+        "inline-flex gap-2.5 select-none",
+        description ? "items-start" : "items-center",
         effectiveDisabled ? "cursor-not-allowed opacity-55" : "cursor-pointer",
         className
       )}
     >
       {control}
-      <span className="flex flex-col gap-0.5 pt-0.5">
+      <span className={toneCn("flex flex-col gap-0.5", description && "pt-[3px]")}>
         <span className="text-[length:var(--tone-text-caption)] leading-snug font-medium text-[var(--tone-ink)]">
           {label}
         </span>
