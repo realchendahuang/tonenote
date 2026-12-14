@@ -165,7 +165,10 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
 
   const leadingIcon =
     icon !== undefined ? (
-      <span className={toneCn("mt-0.5 shrink-0", meta.iconClass)} aria-hidden="true">
+      <span
+        className={toneCn("tone-control-row-leading inline-flex shrink-0", meta.iconClass)}
+        aria-hidden="true"
+      >
         {icon}
       </span>
     ) : (
@@ -173,7 +176,7 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
         icon={meta.icon}
         size={15}
         strokeWidth={TONE_ICON_STROKE}
-        className={toneCn("shrink-0", resolvedTitle === null && "mt-0.5", meta.iconClass)}
+        className={toneCn("tone-control-row-leading shrink-0", meta.iconClass)}
       />
     );
 
@@ -252,9 +255,13 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
           {action && <div className="shrink-0">{action}</div>}
         </div>
       ) : (
-        <div className="flex items-start gap-2.5">
+        <div
+          data-multiline="true"
+          style={{ "--tone-control-size": "15px" } as React.CSSProperties}
+          className="tone-control-row flex w-full"
+        >
           {leadingIcon}
-          <div className="min-w-0 flex-1">{bodyNode}</div>
+          <div className="tone-control-row-body min-w-0 flex-1">{bodyNode}</div>
           {action && <div className="shrink-0">{action}</div>}
         </div>
       )}

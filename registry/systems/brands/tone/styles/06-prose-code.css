@@ -1,0 +1,219 @@
+/* ==========================================================================
+ * Module 06: ScrollArea Fade Masks, Architectural Grid, Code Surface & Dropzone
+ * ========================================================================== */
+
+/* ScrollArea Edge Overflow Fade Masks (Smooth @property Length Interpolation) */
+@property --tone-scroll-fade-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --tone-scroll-fade-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.tone-scroll-viewport-fade {
+  --tone-scroll-fade-top: 0px;
+  --tone-scroll-fade-bottom: 0px;
+  transition:
+    --tone-scroll-fade-top var(--tone-dur-control) var(--tone-ease-out),
+    --tone-scroll-fade-bottom var(--tone-dur-control) var(--tone-ease-out);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 var(--tone-scroll-fade-top),
+    #000 calc(100% - var(--tone-scroll-fade-bottom)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 var(--tone-scroll-fade-top),
+    #000 calc(100% - var(--tone-scroll-fade-bottom)),
+    transparent 100%
+  );
+}
+
+.tone-scroll-viewport-fade[data-overflow-y-start] {
+  --tone-scroll-fade-top: 18px;
+}
+
+.tone-scroll-viewport-fade[data-overflow-y-end] {
+  --tone-scroll-fade-bottom: 18px;
+}
+
+/* Concentric Nested Radius Geometry (Inner = max(Outer - Padding, 2px)) */
+.tone-radius-inner {
+  border-radius: calc(var(--tone-radius-xl) - 4px);
+}
+
+.tone-concentric-host {
+  --tone-radius-concentric: max(
+    calc(var(--tone-parent-radius, var(--tone-radius-lg)) - var(--tone-parent-pad, 6px)),
+    2px
+  );
+  border-radius: var(--tone-parent-radius);
+  padding: var(--tone-parent-pad);
+}
+
+.tone-radius-concentric {
+  border-radius: max(
+    calc(var(--tone-parent-radius, var(--tone-radius-lg)) - var(--tone-parent-pad, 6px)),
+    2px
+  );
+}
+
+/* Swiss Precision Architectural Grid, Corner Registration Crosshairs & Micro-Tactile Bevel */
+.tone-precision-grid {
+  --tone-grid-size: 24px;
+  background-image:
+    linear-gradient(to right, var(--tone-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--tone-grid-line) 1px, transparent 1px);
+  background-size: var(--tone-grid-size) var(--tone-grid-size);
+  background-position: -0.5px -0.5px;
+}
+
+.tone-crosshair-corners {
+  position: relative;
+}
+
+.tone-crosshair-corners::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    linear-gradient(var(--tone-border-hover), var(--tone-border-hover)) top left / 7px 1px no-repeat,
+    linear-gradient(var(--tone-border-hover), var(--tone-border-hover)) top left / 1px 7px no-repeat,
+    linear-gradient(var(--tone-border-hover), var(--tone-border-hover)) top right / 7px 1px
+      no-repeat,
+    linear-gradient(var(--tone-border-hover), var(--tone-border-hover)) top right / 1px 7px
+      no-repeat,
+    linear-gradient(var(--tone-border-hover), var(--tone-border-hover)) bottom left / 7px 1px
+      no-repeat,
+    linear-gradient(var(--tone-border-hover), var(--tone-border-hover)) bottom left / 1px 7px
+      no-repeat,
+    linear-gradient(var(--tone-border-hover), var(--tone-border-hover)) bottom right / 7px 1px
+      no-repeat,
+    linear-gradient(var(--tone-border-hover), var(--tone-border-hover)) bottom right / 1px 7px
+      no-repeat;
+}
+
+/* Spatial Stage Architectural Corner Registration Marks (ToneSpatialStage) */
+.tone-stage-frame {
+  position: relative;
+}
+
+.tone-stage-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    linear-gradient(var(--tone-stage-frame-mark), var(--tone-stage-frame-mark)) top left / 11px 1px
+      no-repeat,
+    linear-gradient(var(--tone-stage-frame-mark), var(--tone-stage-frame-mark)) top left / 1px 11px
+      no-repeat,
+    linear-gradient(var(--tone-stage-frame-mark), var(--tone-stage-frame-mark)) top right / 11px 1px
+      no-repeat,
+    linear-gradient(var(--tone-stage-frame-mark), var(--tone-stage-frame-mark)) top right / 1px 11px
+      no-repeat,
+    linear-gradient(var(--tone-stage-frame-mark), var(--tone-stage-frame-mark)) bottom left / 11px
+      1px no-repeat,
+    linear-gradient(var(--tone-stage-frame-mark), var(--tone-stage-frame-mark)) bottom left / 1px
+      11px no-repeat,
+    linear-gradient(var(--tone-stage-frame-mark), var(--tone-stage-frame-mark)) bottom right / 11px
+      1px no-repeat,
+    linear-gradient(var(--tone-stage-frame-mark), var(--tone-stage-frame-mark)) bottom right / 1px
+      11px no-repeat;
+}
+
+.tone-tactile-bevel {
+  box-shadow: var(--tone-bevel-primary);
+  transition:
+    transform var(--tone-dur-press-out) var(--tone-ease-press-release),
+    box-shadow var(--tone-dur-press-in) var(--tone-ease-out),
+    background-color var(--tone-dur-micro) var(--tone-ease-out),
+    border-color var(--tone-dur-micro) var(--tone-ease-out);
+}
+
+.tone-tactile-bevel:active:not(:disabled),
+.tone-tactile-bevel[data-pressed="true"]:not(:disabled),
+.tone-tactile-bevel[data-pressed=""]:not(:disabled) {
+  box-shadow: var(--tone-bevel-pressed);
+  transform: translate3d(0, 0.5px, 0) scale(var(--tone-press-scale, 0.98));
+  transition:
+    transform var(--tone-dur-press-in) var(--tone-ease-out),
+    box-shadow var(--tone-dur-instant) var(--tone-ease-out),
+    background-color var(--tone-dur-instant) var(--tone-ease-out),
+    border-color var(--tone-dur-instant) var(--tone-ease-out);
+}
+
+/* Modern CSS Auto-Sizing Textarea / Prompt Composer */
+.tone-field-autosize {
+  min-height: var(--tone-control-h);
+}
+
+@supports (field-sizing: content) {
+  .tone-field-autosize {
+    field-sizing: content;
+  }
+}
+
+.tone-code-surface {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--tone-bg-subtle);
+  color: var(--tone-ink);
+  border: 1px solid var(--tone-border);
+  border-radius: var(--tone-radius-xl);
+  font-family: var(--tone-font-mono);
+  letter-spacing: 0;
+  text-autospace: no-autospace;
+  text-spacing-trim: space-all;
+  font-feature-settings:
+    "zero" 1,
+    "ss03" 1;
+  font-variant-numeric: slashed-zero;
+}
+
+.tone-code-literal {
+  font-family: var(--tone-font-mono);
+  letter-spacing: 0;
+  text-autospace: no-autospace;
+  text-spacing-trim: space-all;
+  font-feature-settings:
+    "zero" 1,
+    "ss03" 1;
+  font-variant-numeric: slashed-zero;
+  font-variant-ligatures: none;
+}
+
+.tone-drawer-handle {
+  width: var(--tone-sheet-handle-w);
+  height: var(--tone-sheet-handle-h);
+  border-radius: var(--tone-radius-pill);
+  background-color: var(--tone-border-strong);
+}
+
+.tone-dropzone {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--tone-bg-card);
+  border: 1.5px dashed var(--tone-border-strong);
+  border-radius: var(--tone-radius-xl);
+  transition:
+    border-color var(--tone-dur-control) var(--tone-ease-out),
+    background-color var(--tone-dur-control) var(--tone-ease-out),
+    box-shadow var(--tone-dur-control) var(--tone-ease-out);
+}
+
+.tone-dropzone[data-dragging="true"] {
+  border-color: var(--tone-control-accent);
+  background-color: var(--tone-accent-soft);
+}

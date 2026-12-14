@@ -673,14 +673,15 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
     expect(radioSrc).toContain("bg-[var(--tone-ink-on-accent)]");
     expect(radioSrc).not.toContain("bg-[var(--tone-ink-on-primary)]");
 
-    // 4. DatePicker & TimePicker clear buttons never overlap the trailing chevron (pr-11 + right-8)
+    // 4. DatePicker & TimePicker clear buttons use flex trailing slots (never absolute top-1/2 overlap hacks)
     for (const picker of ["date-picker.tsx", "time-picker.tsx"]) {
       const src = readFileSync(
         resolve(repoRoot, "registry/systems/brands/tone/modules/ui", picker),
         "utf-8"
       );
+      expect(src).toContain("tone-field-trigger-trailing");
       expect(src).not.toContain('showClear && "pr-11"');
-      expect(src).not.toContain("top-1/2 right-8");
+      expect(src).not.toContain("absolute top-1/2 right-");
     }
 
     // 5. Pure CSS recipes: no SVG spinner collision, no misspelled press-scale vars, no dark-black switch thumb
@@ -705,12 +706,29 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
     expect(cardCss).not.toContain("--tone-press-card-scale");
     expect(interactiveCss).not.toMatch(/\.tone-switch-thumb\s*\{[^}]*var\(--tone-bg-surface\)/);
 
-    // 6. ToneButton inner label must inherit button justify-content so full-width justify-between triggers (DatePicker/TimePicker) anchor chevrons to the trailing edge
+    // 6. ToneButton inner label must inherit button justify-content so full-width justify-between triggers anchor chevrons to the trailing edge
     const buttonTsx = readFileSync(
       resolve(repoRoot, "registry/systems/brands/tone/modules/ui/button.tsx"),
       "utf-8"
     );
     expect(buttonTsx).toContain("w-full min-w-0 items-center [justify-content:inherit]");
     expect(buttonCss).toContain("justify-content: inherit;");
+
+    // 7. Zero TONE-016 polarity token mismatches across every Tone UI component module & CSS recipe
+    const uiDir = resolve(repoRoot, "registry/systems/brands/tone/modules/ui");
+    for (const file of readdirSync(uiDir)) {
+      if (!file.endsWith(".tsx")) continue;
+      const src = readFileSync(resolve(uiDir, file), "utf-8");
+      const res = auditBrandComplianceRules({ slug: "tone", code: src });
+      const polarityViolations = res.violations.filter((v) => v.ruleId === "TONE-016");
+      expect(polarityViolations, `TONE-016 polarity mismatch in modules/ui/${file}`).toHaveLength(
+        0
+      );
+    }
+    expect(
+      auditBrandComplianceRules({ slug: "tone", css: buttonCss }).violations.filter(
+        (v) => v.ruleId === "TONE-016"
+      )
+    ).toHaveLength(0);
   });
 });

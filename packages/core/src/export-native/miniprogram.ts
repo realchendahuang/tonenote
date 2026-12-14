@@ -1,3 +1,4 @@
+import { TONE_NATIVE_FALLBACKS } from "../generated/native-fallbacks.generated.ts";
 import { resolveCssVarValue } from "../token-extractor.ts";
 import {
   extractNativeTokenModel,
@@ -238,10 +239,8 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
     ["--tone-blur-edge-sm", `${model.blurEdge.sm}px`],
     ["--tone-blur-edge-md", `${model.blurEdge.md}px`],
     ["--tone-blur-edge-lg", `${model.blurEdge.lg}px`],
-    [
-      "--tone-bevel-primary",
-      "inset 0 1px 0 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 0 rgba(0, 0, 0, 0.24), 0 1px 2px rgba(9, 9, 11, 0.14)",
-    ],
+    ["--tone-bevel-primary", TONE_NATIVE_FALLBACKS.bevel.lightPrimaryCss],
+    ["--tone-bevel-solid", TONE_NATIVE_FALLBACKS.bevel.lightSolidCss],
     [
       "--tone-bevel-pressed",
       "inset 0 1px 2px rgba(0, 0, 0, 0.28), inset 0 -0.5px 0 rgba(255, 255, 255, 0.12)",
@@ -297,18 +296,9 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
     ["--tone-glass-bar-bg", "rgba(17, 17, 19, 0.72)"],
     ["--tone-glass-bar-border", "rgba(255, 255, 255, 0.09)"],
     ["--tone-glass-bar-shadow", "inset 0 -0.5px 0 rgba(255, 255, 255, 0.06)"],
-    [
-      "--tone-glass-fill",
-      "linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0.008) 38%, rgba(255, 255, 255, 0) 100%)",
-    ],
-    [
-      "--tone-glass-fill-clear",
-      "linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.01) 38%, rgba(255, 255, 255, 0) 100%)",
-    ],
-    [
-      "--tone-glass-fill-elevated",
-      "linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.012) 38%, rgba(255, 255, 255, 0) 100%)",
-    ],
+    ["--tone-glass-fill", TONE_NATIVE_FALLBACKS.darkGlass.fill],
+    ["--tone-glass-fill-clear", TONE_NATIVE_FALLBACKS.darkGlass.fillClear],
+    ["--tone-glass-fill-elevated", TONE_NATIVE_FALLBACKS.darkGlass.fillElevated],
     ["--tone-glass-border", model.colors.glassBorder.darkRaw],
     ["--tone-glass-specular", model.colors.glassSpecular.darkRaw],
     ["--tone-glass-specular-mid", "rgba(255, 255, 255, 0.08)"],
@@ -337,7 +327,7 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
     ["--tone-glass-nested-bg", model.colors.glassNestedBg.darkRaw],
     ["--tone-glass-nested-recessed-bg", model.colors.glassNestedRecessedBg.darkRaw],
     ["--tone-glass-nested-border", model.colors.glassNestedBorder.darkRaw],
-    ["--tone-glass-brightness", "1"],
+    ["--tone-glass-brightness", TONE_NATIVE_FALLBACKS.darkGlass.brightness],
     ["--tone-glass-contrast", "1.02"],
     ["--tone-ink-disabled", model.colors.inkDisabled.darkRaw],
     ["--tone-bg-disabled", model.colors.bgDisabled.darkRaw],
@@ -349,10 +339,8 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
     ["--tone-chart-6", model.colors.chart6.darkRaw],
     ["--tone-chart-7", model.colors.chart7.darkRaw],
     ["--tone-chart-8", model.colors.chart8.darkRaw],
-    [
-      "--tone-bevel-primary",
-      "inset 0 1px 0 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 0 rgba(17, 17, 16, 0.24), 0 1px 2px rgba(0, 0, 0, 0.42)",
-    ],
+    ["--tone-bevel-primary", TONE_NATIVE_FALLBACKS.bevel.darkPrimaryCss],
+    ["--tone-bevel-solid", TONE_NATIVE_FALLBACKS.bevel.darkSolidCss],
     [
       "--tone-bevel-pressed",
       "inset 0 1px 2px rgba(9, 9, 11, 0.34), inset 0 -0.5px 0 rgba(255, 255, 255, 0.35)",

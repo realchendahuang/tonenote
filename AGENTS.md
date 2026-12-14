@@ -2,10 +2,13 @@
 
 This repository hosts **Tone UI (`TN-BRAND-111`, v12.0)** and its official documentation / registry / MCP site (`tonenote.chendahuang.com`).
 
-## 1. Source-of-Truth Boundaries
+## 1. Source-of-Truth Boundaries (Zero-Drift Architecture)
 
-- **Component source**: `registry/systems/brands/tone/modules/` (`ui/*.tsx`, `tokens.css`, `motion-tokens.ts`, `glass.tsx`, `shells.tsx`, etc.).
-- **Generated artifacts (never hand-edit)**: `registry/systems/brands/tone/primitives.tsx`, `extensions.tsx`, `apps/web/public/_r/tone/*`, and `apps/web/public/_packs/*`. Always regenerate via `pnpm run build:registry`.
+- **Design Token Schema (sole token source)**: `packages/tokens/src/schema/` (`palettes.ts`, `elevation.ts`, `glass.ts`, `geometry.ts`, `validate.ts`). Never hand-edit hexes, elevation steps, or bevel values inside `tokens.css`, `theme-engine.ts`, or `export-native/*`.
+- **Modular CSS Source**: `registry/systems/brands/tone/styles/00-layers.css` through `07-a11y-print.css` (Light + Dark overrides kept side-by-side inside each module, assembled into `tokens.css` by `pnpm run build:registry`).
+- **Component source**: `registry/systems/brands/tone/modules/` (`ui/*.tsx`, `motion-tokens.ts`, `glass.tsx`, `shells.tsx`, etc.) and `packages/css/src/components/*.css` / `packages/vue/src/components/*.vue`.
+- **Generated artifacts (never hand-edit)**: `registry/systems/brands/tone/tokens.css`, `registry/systems/brands/tone/styles/01-tokens.generated.css`, `packages/core/src/generated/*`, `registry/systems/brands/tone/primitives.tsx`, `extensions.tsx`, `apps/web/public/_r/tone/*`, and `apps/web/public/_packs/*`. Always regenerate via `pnpm run build:registry`.
+- **Polarity discipline**: Never pair inverting `--tone-ink-on-primary` or `--tone-bevel-primary` with non-inverting colored surfaces (`--tone-accent*`, `--tone-danger*`, `--tone-success*`, `--tone-warning*`, `--tone-info*`, `--tone-ai*`); use `--tone-ink-on-accent` / `--tone-bevel-solid`.
 - **AI delivery source of truth**:
   - `registry/systems/brands/tone/SKILL.md` & `DESIGN.md`: **invariant design constitution & workflow only** (no hardcoded component lists or counts — never needs edits when adding components).
   - `apps/web/public/_r/tone/llms.txt`, `manifest.json` (`items` with `docUrl` & `githubUrl`), and `docs/*.md`: **100% auto-generated from source AST** by `pnpm run build:registry` and enforced by `pnpm run validate:registry`.
@@ -38,9 +41,11 @@ Update all four places together — missing `seo.ts` causes the Cloudflare Worke
   - Use `TonePageTransition`, `useToneViewTransition`, `startToneViewTransition`, and `resolveToneNavDirection` (or TanStack Router `defaultViewTransition` in `apps/web/src/router.tsx`).
   - Never animate 400ms+ 100vw full-viewport desktop page slides or fade persistent headers/sidebars. Always honor `prefers-reduced-motion: reduce` and `data-tone-motion="instant"`.
 
-## 4. Verification & Deployment
+## 4. Verification & Deployment (Mandatory Real-Browser Gate)
 
 - Format, typecheck, and lint: `pnpm fmt && pnpm typecheck && pnpm lint`
-- Targeted tests: `pnpm vitest run apps/web/src/__tests__/tone-components.test.tsx apps/web/worker/index.test.ts`
-- Build & deploy to Cloudflare: `pnpm deploy`
+- Unit & compliance tests: `pnpm test`
+- **Mandatory real-browser physical rendering gate (Light + Dark × Desktop + Mobile)**: `pnpm run build && pnpm run verify:visual` (verifies alignment ≤ 2px, zero trigger overlap, real WCAG contrast, monotonic dark elevation, zero dark glare/brightness lift, zero dead Tailwind v4 arbitrary classes, focus & collapse safety)
+- Golden visual screenshot regression: `pnpm run verify:snapshots` (refresh intentional UI diffs with `pnpm run verify:snapshots:update`)
+- Build, gate & deploy to Cloudflare: `pnpm deploy` (runs `build && validate:registry && verify:visual && wrangler deploy`)
 - After deploying, verify HTTP `200` on newly added routes, `/r/tone/*.json`, `/r/tone/docs/*.md`, and `/packs/tone/SKILL.md`.

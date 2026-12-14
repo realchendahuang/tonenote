@@ -46,6 +46,7 @@ const AUDIT_RULES_CATALOG = [
   { id: "TONE-007", level: "SHOULD", pattern: "layout-glass-spam" },
   { id: "TONE-008", level: "MUST", pattern: "deprecated-webgl2-glass" },
   { id: "TONE-009", level: "MUST", pattern: "micro-typography-floor" },
+  { id: "TONE-016", level: "MUST", pattern: "polarity-token-mismatch" },
 ] as const;
 
 async function readLimitedJsonBody(

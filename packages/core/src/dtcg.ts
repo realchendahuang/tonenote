@@ -514,11 +514,15 @@ export function extractCssVariablesByMode(tokensCss: string): ParsedCssModes {
     }
 
     const body = clean.slice(headerEnd + 1, blockEnd - 1);
-    if (!header.startsWith("@")) {
+    if (/^@layer\b/i.test(header)) {
+      const nested = extractCssVariablesByMode(body);
+      for (const [k, v] of nested.light) light.set(k, v);
+      for (const [k, v] of nested.dark) dark.set(k, v);
+    } else if (!header.startsWith("@")) {
       const selectors = header.split(",").map((s) => s.trim());
       const isLightRoot = selectors.some((s) => /^(:root|html|body)$/.test(s));
       const isDarkRoot = selectors.some((s) =>
-        /^(:root\.dark|html\.dark|body\.dark|\.dark:root|\.dark|\[data-(?:theme|tn-mode)=["']dark["']\])$/.test(
+        /^(:root\.dark|html\.dark|body\.dark|\.dark:root|\.dark|\[data-(?:theme|tn-mode|tone-mode)=["']dark["']\])$/.test(
           s
         )
       );

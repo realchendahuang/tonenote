@@ -1,5 +1,6 @@
 import { normalizeColorOutput, parseColor, type RgbaColor } from "../color.ts";
 import { extractCssVariablesByMode } from "../dtcg.ts";
+import { TONE_NATIVE_FALLBACKS } from "../generated/native-fallbacks.generated.ts";
 import { resolveCssVarValue } from "../token-extractor.ts";
 
 export interface NativeTokenExportMeta {
@@ -346,44 +347,44 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "bg",
     cssVars: ["--tone-bg", "--dh-bg", "--background"],
-    fallbackLight: "#fdfdfc",
-    fallbackDark: "#111110",
+    fallbackLight: TONE_NATIVE_FALLBACKS.canvas.light.bg,
+    fallbackDark: TONE_NATIVE_FALLBACKS.canvas.dark.bg,
   },
   {
     key: "canvasBase",
     cssVars: ["--tone-canvas-base", "--tone-bg"],
-    fallbackLight: "#fdfdfc",
-    fallbackDark: "#111110",
+    fallbackLight: TONE_NATIVE_FALLBACKS.canvas.light.bg,
+    fallbackDark: TONE_NATIVE_FALLBACKS.canvas.dark.bg,
   },
   {
     key: "stage",
     cssVars: ["--tone-bg-stage", "--tone-bg-recessed"],
-    fallbackLight: "#f3f3f2",
-    fallbackDark: "#222220",
+    fallbackLight: TONE_NATIVE_FALLBACKS.canvas.light.stage,
+    fallbackDark: TONE_NATIVE_FALLBACKS.canvas.dark.stage,
   },
   {
     key: "surface",
     cssVars: ["--tone-bg-surface", "--tone-bg-card", "--dh-bg-surface", "--card"],
-    fallbackLight: "#ffffff",
-    fallbackDark: "#191918",
+    fallbackLight: TONE_NATIVE_FALLBACKS.canvas.light.surface,
+    fallbackDark: TONE_NATIVE_FALLBACKS.canvas.dark.surface,
   },
   {
     key: "card",
     cssVars: ["--tone-bg-card", "--dh-bg-card", "--card"],
-    fallbackLight: "#ffffff",
-    fallbackDark: "#191918",
+    fallbackLight: TONE_NATIVE_FALLBACKS.canvas.light.surface,
+    fallbackDark: TONE_NATIVE_FALLBACKS.canvas.dark.surface,
   },
   {
     key: "sidebar",
     cssVars: ["--tone-bg-sidebar", "--dh-bg-sidebar", "--sidebar"],
-    fallbackLight: "#f9f9f8",
-    fallbackDark: "#141413",
+    fallbackLight: TONE_NATIVE_FALLBACKS.canvas.light.subtle,
+    fallbackDark: TONE_NATIVE_FALLBACKS.canvas.dark.subtle,
   },
   {
     key: "subtle",
     cssVars: ["--tone-bg-subtle", "--tone-bg-recessed", "--dh-bg-subtle"],
-    fallbackLight: "#f9f9f8",
-    fallbackDark: "#141413",
+    fallbackLight: TONE_NATIVE_FALLBACKS.canvas.light.subtle,
+    fallbackDark: TONE_NATIVE_FALLBACKS.canvas.dark.subtle,
   },
   {
     key: "muted",
@@ -394,14 +395,14 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "elevated",
     cssVars: ["--tone-bg-elevated", "--tone-bg-popover", "--dh-bg-elevated", "--popover"],
-    fallbackLight: "#ffffff",
-    fallbackDark: "#222220",
+    fallbackLight: TONE_NATIVE_FALLBACKS.canvas.light.surface,
+    fallbackDark: TONE_NATIVE_FALLBACKS.canvas.dark.stage,
   },
   {
     key: "popover",
     cssVars: ["--tone-bg-popover", "--dh-bg-popover", "--popover"],
-    fallbackLight: "#ffffff",
-    fallbackDark: "#1e1e1c",
+    fallbackLight: TONE_NATIVE_FALLBACKS.canvas.light.popover,
+    fallbackDark: TONE_NATIVE_FALLBACKS.canvas.dark.popover,
   },
   {
     key: "bgHover",
@@ -418,8 +419,8 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "controlAccent",
     cssVars: ["--tone-control-accent", "--tone-accent"],
-    fallbackLight: "#cc3a1d",
-    fallbackDark: "#c43519",
+    fallbackLight: TONE_NATIVE_FALLBACKS.accent.light.accent,
+    fallbackDark: TONE_NATIVE_FALLBACKS.accent.dark.accent,
   },
   {
     key: "rail",
@@ -442,26 +443,26 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "ink",
     cssVars: ["--tone-ink", "--dh-ink", "--foreground"],
-    fallbackLight: "#09090b",
-    fallbackDark: "#fafafa",
+    fallbackLight: TONE_NATIVE_FALLBACKS.canvas.light.ink,
+    fallbackDark: TONE_NATIVE_FALLBACKS.canvas.dark.ink,
   },
   {
     key: "inkSecondary",
     cssVars: ["--tone-ink-secondary", "--dh-ink-secondary"],
-    fallbackLight: "#3f3f46",
-    fallbackDark: "#d4d4d8",
+    fallbackLight: TONE_NATIVE_FALLBACKS.canvas.light.inkSecondary,
+    fallbackDark: TONE_NATIVE_FALLBACKS.canvas.dark.inkSecondary,
   },
   {
     key: "inkMuted",
     cssVars: ["--tone-ink-muted", "--dh-ink-muted", "--muted-foreground"],
-    fallbackLight: "#52525b",
-    fallbackDark: "#a1a1aa",
+    fallbackLight: TONE_NATIVE_FALLBACKS.canvas.light.inkMuted,
+    fallbackDark: TONE_NATIVE_FALLBACKS.canvas.dark.inkMuted,
   },
   {
     key: "inkFaint",
     cssVars: ["--tone-ink-faint", "--dh-ink-faint"],
-    fallbackLight: "#63636b",
-    fallbackDark: "#8e8e96",
+    fallbackLight: TONE_NATIVE_FALLBACKS.canvas.light.inkFaint,
+    fallbackDark: TONE_NATIVE_FALLBACKS.canvas.dark.inkFaint,
   },
   {
     key: "inkDisabled",
@@ -478,14 +479,14 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "primary",
     cssVars: ["--tone-primary", "--dh-primary", "--primary"],
-    fallbackLight: "#09090b",
-    fallbackDark: "#fafafa",
+    fallbackLight: TONE_NATIVE_FALLBACKS.canvas.light.primary,
+    fallbackDark: TONE_NATIVE_FALLBACKS.canvas.dark.primary,
   },
   {
     key: "onPrimary",
     cssVars: ["--tone-ink-on-primary", "--dh-ink-on-primary", "--primary-foreground"],
-    fallbackLight: "#ffffff",
-    fallbackDark: "#09090b",
+    fallbackLight: TONE_NATIVE_FALLBACKS.canvas.light.onPrimary,
+    fallbackDark: TONE_NATIVE_FALLBACKS.canvas.dark.onPrimary,
   },
   {
     key: "secondary",
@@ -502,26 +503,26 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "accent",
     cssVars: ["--tone-accent", "--dh-accent", "--accent"],
-    fallbackLight: "#0b7fff",
-    fallbackDark: "#4099ff",
+    fallbackLight: TONE_NATIVE_FALLBACKS.accent.light.accent,
+    fallbackDark: TONE_NATIVE_FALLBACKS.accent.dark.accent,
   },
   {
     key: "accentHover",
     cssVars: ["--tone-accent-hover", "--dh-accent-hover"],
-    fallbackLight: "#0066dd",
-    fallbackDark: "#60aaff",
+    fallbackLight: TONE_NATIVE_FALLBACKS.accent.light.hover,
+    fallbackDark: TONE_NATIVE_FALLBACKS.accent.dark.hover,
   },
   {
     key: "accentInk",
     cssVars: ["--tone-accent-ink", "--dh-accent-ink"],
-    fallbackLight: "#0066dd",
-    fallbackDark: "#7dc0ff",
+    fallbackLight: TONE_NATIVE_FALLBACKS.accent.light.ink,
+    fallbackDark: TONE_NATIVE_FALLBACKS.accent.dark.ink,
   },
   {
     key: "accentSoft",
     cssVars: ["--tone-accent-soft", "--dh-accent-soft"],
-    fallbackLight: "#eff6ff",
-    fallbackDark: "rgba(64, 153, 255, 0.14)",
+    fallbackLight: TONE_NATIVE_FALLBACKS.accent.light.soft,
+    fallbackDark: TONE_NATIVE_FALLBACKS.accent.dark.soft,
   },
   {
     key: "border",
@@ -784,14 +785,14 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "bevelHighlight",
     cssVars: ["--tone-bevel-highlight"],
-    fallbackLight: "rgba(255, 255, 255, 0.22)",
-    fallbackDark: "rgba(255, 255, 255, 0.22)",
+    fallbackLight: TONE_NATIVE_FALLBACKS.bevel.lightHighlight,
+    fallbackDark: TONE_NATIVE_FALLBACKS.bevel.darkHighlight,
   },
   {
     key: "bevelShadow",
     cssVars: ["--tone-bevel-shadow"],
-    fallbackLight: "rgba(0, 0, 0, 0.24)",
-    fallbackDark: "rgba(9, 9, 11, 0.18)",
+    fallbackLight: TONE_NATIVE_FALLBACKS.bevel.lightShadow,
+    fallbackDark: TONE_NATIVE_FALLBACKS.bevel.darkShadow,
   },
 ];
 

@@ -615,4 +615,48 @@ describe("@tonenote/core system pack engine", () => {
       "--tone-text-caption: max(calc(var(--tone-ui-font-size) - 1px), 14px);"
     );
   });
+
+  it("enforces TONE-016 polarity token isolation (bans pairing colored surfaces with --tone-ink-on-primary or --tone-bevel-primary)", () => {
+    const violatingSnippets: Array<{ code?: string; css?: string }> = [
+      {
+        code: `<button className="bg-[var(--tone-accent-solid)] text-[var(--tone-ink-on-primary)]">Publish</button>`,
+      },
+      {
+        code: `<button className="bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)] shadow-[var(--tone-bevel-primary)]">Delete</button>`,
+      },
+      {
+        code: `<span style={{ backgroundColor: "var(--tone-accent)", color: "var(--tone-ink-on-primary)" }} />`,
+      },
+      {
+        css: `.bad-cta { background-color: var(--tone-accent-solid); box-shadow: var(--tone-bevel-primary); }`,
+      },
+    ];
+    for (const input of violatingSnippets) {
+      const res = auditBrandComplianceRules({ slug: "tone", ...input });
+      expect(res.passed).toBe(false);
+      expect(res.violations.map((v) => v.ruleId)).toContain("TONE-016");
+    }
+
+    const validSnippets: Array<{ code?: string; css?: string }> = [
+      {
+        code: `<button className="bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-bevel-primary)]">Primary</button>`,
+      },
+      {
+        code: `<button className="bg-[var(--tone-accent-solid)] text-[var(--tone-ink-on-accent)] shadow-[var(--tone-bevel-solid)]">Accent</button>`,
+      },
+      {
+        code: `<button className={isPrimary ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]" : "bg-[var(--tone-accent-solid)] text-[var(--tone-ink-on-accent)]"}>Switch</button>`,
+      },
+      {
+        code: '<Link className={`btn ${isAi ? "bg-[var(--tone-accent)] text-[var(--tone-ink-on-accent)]" : "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"}`}>AI</Link>',
+      },
+      {
+        css: `.good-cta { background-color: var(--tone-accent-solid); color: var(--tone-ink-on-accent); box-shadow: var(--tone-bevel-solid); }`,
+      },
+    ];
+    for (const input of validSnippets) {
+      const res = auditBrandComplianceRules({ slug: "tone", ...input });
+      expect(res.violations.filter((v) => v.ruleId === "TONE-016")).toHaveLength(0);
+    }
+  });
 });

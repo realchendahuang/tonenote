@@ -37,7 +37,7 @@ function kebabFromVueFile(fileName: string): string {
  */
 function hoistPropertyRules(css: string): { hoisted: string; rest: string } {
   const hoistedBlocks: string[] = [];
-  const rest = css.replace(/@property\s+[^{]+\{[\s\S]*?\}\s*/g, (match) => {
+  const rest = css.replace(/^[ \t]*@property\s+--[a-zA-Z0-9_-]+\s*\{[\s\S]*?\}\s*/gm, (match) => {
     hoistedBlocks.push(match.trim());
     return "";
   });
@@ -118,6 +118,10 @@ export function buildFrameworkAgnosticCore(opts: BuildFrameworkCoreOptions): voi
 
   const builtTokensCss = readFileSync(join(tonePackDir, "tokens.css"), "utf-8");
   const { hoisted, rest: tokensBody } = hoistPropertyRules(builtTokensCss);
+  const alreadyLayered = /@layer\s+tone\.tokens\b/.test(tokensBody);
+  const normalizedTokensBody = alreadyLayered
+    ? tokensBody.replace(/@layer\s+tone\.tokens[^;]*;\s*/g, "").trim()
+    : `@layer tone.tokens {\n${tokensBody}\n}`;
   const fullToneCss = [
     `/* ==========================================================================`,
     ` * Tone UI v${TONE_UI_VERSION} — Framework-Agnostic Pure CSS Core (tone.css)`,
@@ -126,7 +130,7 @@ export function buildFrameworkAgnosticCore(opts: BuildFrameworkCoreOptions): voi
     ` * ========================================================================== */`,
     `@layer tone.tokens, tone.base, tone.components, tone.utilities;`,
     hoisted,
-    `@layer tone.tokens {\n${tokensBody}\n}`,
+    normalizedTokensBody,
     `@layer tone.components {\n${componentChunks.join("\n\n")}\n}`,
   ]
     .filter(Boolean)

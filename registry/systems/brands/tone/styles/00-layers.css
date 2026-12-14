@@ -1,0 +1,209 @@
+/* ==========================================================================
+ * Tone UI — Radix Sand 12-Step Neutrals · Modern Bilingual Sans · 90/9/1 Restraint
+ * - Crisp warm-neutral Radix Sand ground (#fdfdfc Light, #111110 Dark)
+ * - Pure CSS overlay glass reserved strictly for floating controls & navigation
+ * - SIL OFL 1.1 Bilingual Type Stack: Instrument Sans (Display) + Inter v4.1 opsz (UI)
+ *   + IBM Plex Sans SC 400/500/600 (CJK) + IBM Plex Mono (Code), 400/500/600 weights
+ * - Zero remote font URLs in tokens.css: host apps bundle fonts locally via @tone/fonts (npm)
+ * ========================================================================== */
+
+@layer tone.tokens, tone.base, tone.components, tone.utilities;
+
+/* Metric-Calibrated Zero-CLS Local CJK Stack (95.5% optical scale matched to IBM Plex Sans SC & Inter v4.1) */
+@font-face {
+  font-family: "Tone CJK Local";
+  font-style: normal;
+  font-weight: 100 400;
+  size-adjust: 95.5%;
+  ascent-override: 97%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+2E80-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE6F, U+FF00-FFEF,
+    U+20000-2A6DF;
+  src:
+    local("IBM Plex Sans SC"), local("IBMPlexSansSC-Regular"), local("PingFangSC-Regular"),
+    local("PingFang SC Regular"), local("PingFang SC"), local("HarmonyOS_Sans_SC_Regular"),
+    local("HarmonyOS Sans SC Regular"), local("HarmonyOS Sans SC"), local("MiSans-Regular"),
+    local("MiSans Regular"), local("MiSans"), local("SourceHanSansSC-Regular"),
+    local("Source Han Sans SC Regular"), local("NotoSansCJKsc-Regular"),
+    local("Noto Sans CJK SC Regular"), local("NotoSansSC-Regular"), local("Noto Sans SC Regular"),
+    local("Noto Sans SC"), local("HiraginoSansGB-W3"), local("Hiragino Sans GB W3"),
+    local("Hiragino Sans GB");
+}
+
+@font-face {
+  font-family: "Tone CJK Local";
+  font-style: normal;
+  font-weight: 500;
+  size-adjust: 95.5%;
+  ascent-override: 97%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+2E80-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE6F, U+FF00-FFEF,
+    U+20000-2A6DF;
+  src:
+    local("IBM Plex Sans SC Medium"), local("IBMPlexSansSC-Medium"), local("PingFangSC-Medium"),
+    local("PingFang SC Medium"), local("HarmonyOS_Sans_SC_Medium"),
+    local("HarmonyOS Sans SC Medium"), local("MiSans-Medium"), local("MiSans Medium"),
+    local("SourceHanSansSC-Medium"), local("Source Han Sans SC Medium"),
+    local("NotoSansCJKsc-Medium"), local("Noto Sans CJK SC Medium"), local("NotoSansSC-Medium"),
+    local("Noto Sans SC Medium"), local("HiraginoSansGB-W3"), local("Hiragino Sans GB W3");
+}
+
+@font-face {
+  font-family: "Tone CJK Local";
+  font-style: normal;
+  font-weight: 600;
+  size-adjust: 95.5%;
+  ascent-override: 97%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+2E80-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE6F, U+FF00-FFEF,
+    U+20000-2A6DF;
+  src:
+    local("IBM Plex Sans SC SemiBold"), local("IBMPlexSansSC-SemiBold"),
+    local("PingFangSC-Semibold"), local("PingFang SC Semibold"),
+    local("HarmonyOS_Sans_SC_SemiBold"), local("HarmonyOS Sans SC SemiBold"),
+    local("HarmonyOS_Sans_SC_Bold"), local("HarmonyOS Sans SC Bold"), local("MiSans-Demibold"),
+    local("MiSans Demibold"), local("MiSans-Semibold"), local("MiSans Semibold"),
+    local("NotoSansSC-SemiBold"), local("Noto Sans SC SemiBold"), local("SourceHanSansSC-Bold"),
+    local("Source Han Sans SC Bold"), local("NotoSansCJKsc-Bold"), local("Noto Sans CJK SC Bold"),
+    local("NotoSansSC-Bold"), local("Noto Sans SC Bold"), local("HiraginoSansGB-W6"),
+    local("Hiragino Sans GB W6");
+}
+
+@font-face {
+  font-family: "Tone CJK Local";
+  font-style: normal;
+  font-weight: 700 900;
+  size-adjust: 95.5%;
+  ascent-override: 97%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+2E80-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE6F, U+FF00-FFEF,
+    U+20000-2A6DF;
+  src:
+    local("IBM Plex Sans SC SemiBold"), local("IBMPlexSansSC-SemiBold"),
+    local("PingFangSC-Semibold"), local("PingFang SC Semibold"), local("HarmonyOS_Sans_SC_Bold"),
+    local("HarmonyOS Sans SC Bold"), local("MiSans-Bold"), local("MiSans Bold"),
+    local("SourceHanSansSC-Bold"), local("Source Han Sans SC Bold"), local("NotoSansCJKsc-Bold"),
+    local("Noto Sans CJK SC Bold"), local("NotoSansSC-Bold"), local("Noto Sans SC Bold"),
+    local("HiraginoSansGB-W6"), local("Hiragino Sans GB W6");
+}
+
+/* Metric-Calibrated Windows Offline Fallback (placed after Tone CJK Sans / Tone CJK Local) */
+@font-face {
+  font-family: "Tone CJK Fallback";
+  font-style: normal;
+  font-weight: 100 500;
+  size-adjust: 95.5%;
+  ascent-override: 97%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+2E80-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE6F, U+FF00-FFEF,
+    U+20000-2A6DF;
+  src:
+    local("Microsoft YaHei UI"), local("MicrosoftYaHeiUI"), local("Microsoft YaHei"),
+    local("MicrosoftYaHei");
+}
+
+@font-face {
+  font-family: "Tone CJK Fallback";
+  font-style: normal;
+  font-weight: 600 900;
+  size-adjust: 95.5%;
+  ascent-override: 97%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+2E80-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE6F, U+FF00-FFEF,
+    U+20000-2A6DF;
+  src:
+    local("Microsoft YaHei UI Bold"), local("MicrosoftYaHeiUI-Bold"), local("Microsoft YaHei Bold"),
+    local("MicrosoftYaHei-Bold");
+}
+
+/* Locale-Scoped CJK Shared Punctuation Fallback (— ‘ ’ “ ” …) — paired behind Tone CJK Punct Web under :lang(zh) */
+@font-face {
+  font-family: "Tone CJK Punct";
+  font-style: normal;
+  font-weight: 100 400;
+  size-adjust: 95.5%;
+  ascent-override: 97%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+  unicode-range: U+2014, U+2018-2019, U+201C-201D, U+2026;
+  src:
+    local("IBM Plex Sans SC"), local("IBMPlexSansSC-Regular"), local("PingFangSC-Regular"),
+    local("PingFang SC Regular"), local("PingFang SC"), local("HarmonyOS_Sans_SC_Regular"),
+    local("HarmonyOS Sans SC Regular"), local("HarmonyOS Sans SC"), local("MiSans-Regular"),
+    local("MiSans Regular"), local("MiSans"), local("SourceHanSansSC-Regular"),
+    local("Source Han Sans SC Regular"), local("NotoSansCJKsc-Regular"),
+    local("Noto Sans CJK SC Regular"), local("NotoSansSC-Regular"), local("Noto Sans SC Regular"),
+    local("Noto Sans SC"), local("HiraginoSansGB-W3"), local("Hiragino Sans GB W3"),
+    local("Microsoft YaHei UI"), local("Microsoft YaHei");
+}
+
+@font-face {
+  font-family: "Tone CJK Punct";
+  font-style: normal;
+  font-weight: 500;
+  size-adjust: 95.5%;
+  ascent-override: 97%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+  unicode-range: U+2014, U+2018-2019, U+201C-201D, U+2026;
+  src:
+    local("IBM Plex Sans SC Medium"), local("IBMPlexSansSC-Medium"), local("PingFangSC-Medium"),
+    local("PingFang SC Medium"), local("HarmonyOS_Sans_SC_Medium"),
+    local("HarmonyOS Sans SC Medium"), local("MiSans-Medium"), local("MiSans Medium"),
+    local("SourceHanSansSC-Medium"), local("Source Han Sans SC Medium"),
+    local("NotoSansCJKsc-Medium"), local("Noto Sans CJK SC Medium"), local("NotoSansSC-Medium"),
+    local("Noto Sans SC Medium"), local("HiraginoSansGB-W3"), local("Hiragino Sans GB W3"),
+    local("Microsoft YaHei UI"), local("Microsoft YaHei");
+}
+
+@font-face {
+  font-family: "Tone CJK Punct";
+  font-style: normal;
+  font-weight: 600;
+  size-adjust: 95.5%;
+  ascent-override: 97%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+  unicode-range: U+2014, U+2018-2019, U+201C-201D, U+2026;
+  src:
+    local("IBM Plex Sans SC SemiBold"), local("IBMPlexSansSC-SemiBold"),
+    local("PingFangSC-Semibold"), local("PingFang SC Semibold"),
+    local("HarmonyOS_Sans_SC_SemiBold"), local("HarmonyOS Sans SC SemiBold"),
+    local("HarmonyOS_Sans_SC_Bold"), local("HarmonyOS Sans SC Bold"), local("MiSans-Demibold"),
+    local("MiSans Demibold"), local("MiSans-Semibold"), local("MiSans Semibold"),
+    local("NotoSansSC-SemiBold"), local("Noto Sans SC SemiBold"), local("SourceHanSansSC-Bold"),
+    local("Source Han Sans SC Bold"), local("NotoSansCJKsc-Bold"), local("Noto Sans CJK SC Bold"),
+    local("NotoSansSC-Bold"), local("Noto Sans SC Bold"), local("HiraginoSansGB-W6"),
+    local("Hiragino Sans GB W6"), local("Microsoft YaHei UI Bold"), local("Microsoft YaHei Bold");
+}
+
+@font-face {
+  font-family: "Tone CJK Punct";
+  font-style: normal;
+  font-weight: 700 900;
+  size-adjust: 95.5%;
+  ascent-override: 97%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+  unicode-range: U+2014, U+2018-2019, U+201C-201D, U+2026;
+  src:
+    local("IBM Plex Sans SC SemiBold"), local("IBMPlexSansSC-SemiBold"),
+    local("PingFangSC-Semibold"), local("PingFang SC Semibold"), local("HarmonyOS_Sans_SC_Bold"),
+    local("HarmonyOS Sans SC Bold"), local("MiSans-Bold"), local("MiSans Bold"),
+    local("SourceHanSansSC-Bold"), local("Source Han Sans SC Bold"), local("NotoSansCJKsc-Bold"),
+    local("Noto Sans CJK SC Bold"), local("NotoSansSC-Bold"), local("Noto Sans SC Bold"),
+    local("HiraginoSansGB-W6"), local("Hiragino Sans GB W6"), local("Microsoft YaHei UI Bold"),
+    local("Microsoft YaHei Bold");
+}

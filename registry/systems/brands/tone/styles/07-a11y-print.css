@@ -1,0 +1,796 @@
+/* ==========================================================================
+ * Module 07: Accessibility Degradation, Continuous Squircle & Print
+ * ========================================================================== */
+
+/* ==========================================================================
+ * Graceful Accessibility Degradation (Keep Calm 120ms Opacity, Remove Motion)
+ * ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --tone-dur-instant: 1ms;
+    --tone-dur-press-in: 1ms;
+    --tone-dur-micro: 1ms;
+    --tone-dur-control: 1ms;
+    --tone-dur-press-out: 1ms;
+    --tone-dur-surface: 120ms;
+    --tone-dur-panel: 120ms;
+    --tone-dur-sheet: 120ms;
+    --tone-dur-spring: 1ms;
+    --tone-dur-spring-snappy: 1ms;
+    --tone-dur-spring-tactile: 1ms;
+    --tone-dur-spring-fluid: 1ms;
+    --tone-dur-spring-gentle: 1ms;
+    --tone-dur-roll: 1ms;
+    --tone-dur-page-exit: 100ms;
+    --tone-dur-page-enter: 120ms;
+    --tone-page-travel: 0px;
+    --tone-ease-press-release: ease;
+    --tone-ease-spring: ease;
+    --tone-ease-spring-snappy: ease;
+    --tone-ease-spring-tactile: ease;
+    --tone-ease-spring-soft: ease;
+  }
+
+  :root:not([data-tone-motion="instant"])::view-transition-group(tone-main) {
+    animation-duration: 120ms !important;
+  }
+
+  :root:not([data-tone-motion="instant"])::view-transition-old(tone-main) {
+    animation: tone-vt-fade-out 100ms ease-out both !important;
+  }
+
+  :root:not([data-tone-motion="instant"])::view-transition-new(tone-main) {
+    animation: tone-vt-fade-in 120ms ease-out both !important;
+  }
+
+  .tone-press:active:not(:disabled),
+  .tone-pressable:active:not(:disabled),
+  .tone-glass-interactive:active:not(:disabled),
+  .tone-tactile-bevel:active:not(:disabled),
+  .tone-tactile-bevel[data-pressed="true"]:not(:disabled),
+  .tone-tactile-bevel[data-pressed=""]:not(:disabled) {
+    transform: none !important;
+  }
+
+  /* Clear slider thumb scale without wiping ArcSlider's inline translate/rotate positioning transform */
+  .tone-slider-thumb,
+  .tone-slider-thumb:hover,
+  .tone-slider-thumb[data-dragging="true"],
+  .tone-slider-thumb[data-dragging=""] {
+    scale: none !important;
+  }
+
+  .tone-switch:active:not(:disabled) .tone-switch-thumb {
+    transform: translate3d(0, 0, 0) !important;
+  }
+
+  .tone-switch[data-checked="true"]:active:not(:disabled) .tone-switch-thumb,
+  .tone-switch[data-checked=""]:active:not(:disabled) .tone-switch-thumb,
+  .tone-switch[aria-checked="true"]:active:not(:disabled) .tone-switch-thumb {
+    transform: translate3d(18px, 0, 0) !important;
+  }
+
+  .tone-popup-motion,
+  .tone-dialog-motion,
+  .tone-nav-popup,
+  .tone-nav-content {
+    transform: none !important;
+    transition: opacity 120ms ease !important;
+    animation: none !important;
+  }
+
+  /* Preserve snap-point offset & live swipe tracking while replacing 100% slide travel with 120ms opacity */
+  .tone-drawer-motion {
+    transform: translate3d(
+      var(--drawer-swipe-movement-x, 0px),
+      calc(var(--drawer-snap-point-offset, 0px) + var(--drawer-swipe-movement-y, 0px)),
+      0
+    ) !important;
+    transition: opacity 120ms ease !important;
+    animation: none !important;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  .tone-drawer-motion[data-starting-style],
+  .tone-drawer-motion[data-ending-style],
+  .tone-drawer-motion[data-state="closed"] {
+    opacity: 0;
+  }
+
+  .tone-scrim-motion,
+  .tone-drawer-scrim-motion {
+    transition: opacity 120ms ease !important;
+    animation: none !important;
+  }
+
+  /* Preserve .tone-toast translate3d stacking/expansion coordinates while degrading to calm 120ms opacity */
+  .tone-toast {
+    transition: opacity 120ms ease !important;
+    animation: none !important;
+  }
+
+  .tone-collapse,
+  .tone-collapse[data-open="true"],
+  .tone-collapse[data-state="open"] {
+    transition: opacity 120ms ease !important;
+  }
+
+  .tone-scroll-viewport-fade {
+    transition: none !important;
+  }
+
+  .tone-shimmer-text,
+  .tone-skeleton::after,
+  .tone-stream-caret,
+  .tone-spinner,
+  .tone-marquee-track,
+  .tone-glass-swap,
+  .tone-scroll-linked-chrome {
+    animation: none !important;
+  }
+
+  .tone-marquee-track {
+    transform: none !important;
+    width: auto !important;
+    flex-wrap: wrap !important;
+    will-change: auto !important;
+  }
+
+  .tone-marquee-fade {
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+
+  [data-tone-marquee-clone="true"] {
+    display: none !important;
+  }
+
+  .tone-shimmer-text {
+    color: var(--tone-ink-muted) !important;
+    -webkit-text-fill-color: currentColor !important;
+    background: none !important;
+  }
+
+  .tone-glass-interactive:not(.tone-touch-target)::after {
+    display: none !important;
+  }
+}
+
+/* Explicit Zero-Latency Instant Motion Mode (`[data-tone-motion="instant"]`) */
+[data-tone-motion="instant"] {
+  --tone-dur-instant: 0ms;
+  --tone-dur-press-in: 0ms;
+  --tone-dur-micro: 0ms;
+  --tone-dur-control: 0ms;
+  --tone-dur-press-out: 0ms;
+  --tone-dur-surface: 0ms;
+  --tone-dur-panel: 0ms;
+  --tone-dur-sheet: 0ms;
+  --tone-dur-spring: 0ms;
+  --tone-dur-spring-snappy: 0ms;
+  --tone-dur-spring-tactile: 0ms;
+  --tone-dur-spring-fluid: 0ms;
+  --tone-dur-spring-gentle: 0ms;
+  --tone-dur-roll: 0ms;
+  --tone-dur-page-exit: 0ms;
+  --tone-dur-page-enter: 0ms;
+  --tone-page-travel: 0px;
+  --tone-ease-press-release: linear;
+  --tone-ease-spring: linear;
+  --tone-ease-spring-snappy: linear;
+  --tone-ease-spring-tactile: linear;
+  --tone-ease-spring-soft: linear;
+}
+
+/* Universal 0ms cut across all CSS & Tailwind utilities (never sets transform: none on * or positioned elements) */
+[data-tone-motion="instant"],
+[data-tone-motion="instant"] *,
+[data-tone-motion="instant"] *::before,
+[data-tone-motion="instant"] *::after {
+  transition-duration: 0ms !important;
+  transition-delay: 0ms !important;
+  animation-duration: 0ms !important;
+  animation-delay: 0ms !important;
+  scroll-behavior: auto !important;
+}
+
+[data-tone-motion="instant"] .tone-press:active:not(:disabled),
+[data-tone-motion="instant"] .tone-pressable:active:not(:disabled),
+[data-tone-motion="instant"] .tone-glass-interactive:active:not(:disabled),
+[data-tone-motion="instant"] .tone-tactile-bevel:active:not(:disabled),
+[data-tone-motion="instant"] .tone-tactile-bevel[data-pressed="true"]:not(:disabled),
+[data-tone-motion="instant"] .tone-tactile-bevel[data-pressed=""]:not(:disabled),
+[data-tone-motion="instant"] .tone-popup-motion,
+[data-tone-motion="instant"] .tone-dialog-motion,
+[data-tone-motion="instant"] .tone-nav-popup,
+[data-tone-motion="instant"] .tone-nav-content {
+  transform: none !important;
+  animation: none !important;
+}
+
+/* Preserve snap-point offset & live swipe tracking while cutting 100% slide travel to 0ms */
+[data-tone-motion="instant"] .tone-drawer-motion {
+  transform: translate3d(
+    var(--drawer-swipe-movement-x, 0px),
+    calc(var(--drawer-snap-point-offset, 0px) + var(--drawer-swipe-movement-y, 0px)),
+    0
+  ) !important;
+  animation: none !important;
+}
+
+[data-tone-motion="instant"] .tone-drawer-motion[data-starting-style],
+[data-tone-motion="instant"] .tone-drawer-motion[data-ending-style],
+[data-tone-motion="instant"] .tone-drawer-motion[data-state="closed"] {
+  opacity: 0;
+}
+
+[data-tone-motion="instant"] .tone-slider-thumb,
+[data-tone-motion="instant"] .tone-slider-thumb:hover,
+[data-tone-motion="instant"] .tone-slider-thumb[data-dragging="true"],
+[data-tone-motion="instant"] .tone-slider-thumb[data-dragging=""] {
+  scale: none !important;
+}
+
+[data-tone-motion="instant"] .tone-switch:active:not(:disabled) .tone-switch-thumb {
+  transform: translate3d(0, 0, 0) !important;
+}
+
+[data-tone-motion="instant"]
+  .tone-switch[data-checked="true"]:active:not(:disabled)
+  .tone-switch-thumb,
+[data-tone-motion="instant"] .tone-switch[data-checked=""]:active:not(:disabled) .tone-switch-thumb,
+[data-tone-motion="instant"]
+  .tone-switch[aria-checked="true"]:active:not(:disabled)
+  .tone-switch-thumb {
+  transform: translate3d(18px, 0, 0) !important;
+}
+
+[data-tone-motion="instant"] .tone-shimmer-text,
+[data-tone-motion="instant"] .tone-skeleton::after,
+[data-tone-motion="instant"] .tone-stream-caret,
+[data-tone-motion="instant"] .tone-spinner,
+[data-tone-motion="instant"] .tone-marquee-track,
+[data-tone-motion="instant"] .tone-glass-swap,
+[data-tone-motion="instant"] .tone-scroll-linked-chrome {
+  animation: none !important;
+}
+
+[data-tone-motion="instant"] .tone-marquee-track {
+  transform: none !important;
+  width: auto !important;
+  flex-wrap: wrap !important;
+  will-change: auto !important;
+}
+
+[data-tone-motion="instant"] .tone-marquee-fade {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+
+[data-tone-motion="instant"] [data-tone-marquee-clone="true"] {
+  display: none !important;
+}
+
+[data-tone-motion="instant"] .tone-shimmer-text {
+  color: var(--tone-ink-muted) !important;
+  -webkit-text-fill-color: currentColor !important;
+  background: none !important;
+}
+
+[data-tone-motion="instant"] .tone-glass-interactive:not(.tone-touch-target)::after {
+  display: none !important;
+}
+
+/* Reduced Transparency Accessibility Fallback (Clean Opaque Surface) */
+@media (prefers-reduced-transparency: reduce) {
+  .tone-liquid-canvas,
+  .tone-liquid-canvas-local {
+    background-color: var(--tone-bg) !important;
+    background-image: none !important;
+  }
+
+  .tone-glass-substrate,
+  .tone-glass-vessel,
+  .tone-glass-lens,
+  .tone-glass-floating,
+  .tone-glass-bar,
+  .tone-card,
+  .tone-code-surface,
+  .tone-dropzone,
+  .tone-glass,
+  .tone-glass-clear,
+  .tone-glass-elevated,
+  .tone-glass-btn,
+  .tone-chrome-glass,
+  .tone-chrome-glass-bar,
+  .tone-scroll-header[data-scrolled="true"],
+  .tone-floating-bar,
+  [data-tone-glass-optics="true"] {
+    background-color: var(--tone-bg-popover) !important;
+    background-image: none !important;
+    border-color: var(--tone-border-strong) !important;
+    box-shadow: var(--tone-shadow-sm) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .tone-switch:active:not(:disabled) .tone-switch-thumb,
+  .tone-slider-thumb[data-dragging="true"],
+  .tone-slider-thumb[data-dragging=""] {
+    background-color: var(--tone-bg-surface) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .tone-glass-substrate::before,
+  .tone-glass-vessel::before,
+  .tone-glass-lens::before,
+  .tone-glass-floating::before,
+  .tone-card::before,
+  .tone-glass::before,
+  .tone-glass-clear::before,
+  .tone-glass-elevated::before,
+  .tone-glass-btn::before,
+  .tone-chrome-glass::before,
+  .tone-floating-bar::before,
+  [data-tone-glass-optics="true"]::before,
+  .tone-glass-interactive:not(.tone-touch-target)::after,
+  [data-tone-progressive-blur-layer="true"],
+  .tone-edge-blur-slice,
+  .tone-edge-blur-top::before,
+  .tone-edge-blur-top::after,
+  .tone-edge-blur-bottom::before,
+  .tone-edge-blur-bottom::after {
+    display: none !important;
+  }
+
+  .tone-progressive-blur-top,
+  [data-tone-progressive-blur="top"] {
+    background-image: linear-gradient(
+      to bottom,
+      var(--tone-bg) 0%,
+      color-mix(in srgb, var(--tone-bg) 0%, transparent) 100%
+    ) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+
+  .tone-progressive-blur-bottom,
+  [data-tone-progressive-blur="bottom"] {
+    background-image: linear-gradient(
+      to top,
+      var(--tone-bg) 0%,
+      color-mix(in srgb, var(--tone-bg) 0%, transparent) 100%
+    ) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+
+  [data-tone-progressive-blur="left"] {
+    background-image: linear-gradient(
+      to right,
+      var(--tone-bg) 0%,
+      color-mix(in srgb, var(--tone-bg) 0%, transparent) 100%
+    ) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+
+  [data-tone-progressive-blur="right"] {
+    background-image: linear-gradient(
+      to left,
+      var(--tone-bg) 0%,
+      color-mix(in srgb, var(--tone-bg) 0%, transparent) 100%
+    ) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+}
+
+/* Apple Continuous Superellipse Corners (G² Curvature — Scoped to Tone & Rounded Components; True Circular Micro-Elements Stay Round) */
+@supports (corner-shape: squircle) {
+  :where([class*="tone-"], [class*="rounded-"], button, input, select, textarea, dialog),
+  :where([class*="tone-"], [class*="rounded-"])::before,
+  :where([class*="tone-"], [class*="rounded-"])::after {
+    corner-shape: var(--tone-corner-shape, superellipse(1.75));
+  }
+
+  .tone-corner-apple {
+    corner-shape: superellipse(1.75) !important;
+  }
+
+  .tone-corner-squircle {
+    corner-shape: squircle !important;
+  }
+
+  .tone-corner-round {
+    corner-shape: round !important;
+  }
+
+  /* Strictly circular micro-elements (avatars, switches, slider thumbs, tracks, drawer handles, status dots) keep true round arcs */
+  .tone-avatar,
+  .tone-avatar::before,
+  .tone-avatar::after,
+  [data-tone-avatar="true"],
+  [data-tone-glass-radius="pill"],
+  .tone-switch,
+  .tone-switch-thumb,
+  .tone-slider-thumb,
+  .tone-drawer-handle,
+  .rounded-full,
+  .rounded-full::before,
+  .rounded-full::after,
+  [class*="tone-radius-pill"],
+  [class*="tone-radius-pill"]::before,
+  [class*="tone-radius-pill"]::after {
+    corner-shape: round;
+  }
+}
+
+/* High-Contrast Accessibility Mode (Stronger Hairlines, Higher Ink & Semantic Contrast, Opaque Chrome) */
+@media (prefers-contrast: more) {
+  :root {
+    --tone-ink-secondary: #1a1a17;
+    --tone-ink-muted: #2e2d2a;
+    --tone-ink-faint: #494844;
+    --tone-accent-ink: #99220a;
+    --tone-success-ink: #105543;
+    --tone-warning-ink: #733f00;
+    --tone-danger-ink: #991b1f;
+    --tone-info-ink: #054d91;
+    --tone-ai-ink: #3c38a8;
+    --tone-border: #706f6c;
+    --tone-border-subtle: #a1a09a;
+    --tone-border-strong: #494844;
+    --tone-border-hover: #111110;
+    --tone-ring: rgba(204, 58, 29, 0.55);
+    --tone-shadow-focus: 0 0 0 3px var(--tone-accent);
+  }
+
+  .dark,
+  [data-theme="dark"],
+  [data-tn-mode="dark"],
+  [data-tone-mode="dark"] {
+    --tone-ink: #ffffff;
+    --tone-ink-secondary: #f3f3f2;
+    --tone-ink-muted: #e3e3e0;
+    --tone-ink-faint: #d8d8d3;
+    --tone-accent-ink: #ffb39e;
+    --tone-success-ink: #6ee7c4;
+    --tone-warning-ink: #fde68a;
+    --tone-danger-ink: #fecaca;
+    --tone-info-ink: #bfdbfe;
+    --tone-ai-ink: #ddd6fe;
+    --tone-border: rgba(255, 255, 255, 0.36);
+    --tone-border-subtle: rgba(255, 255, 255, 0.24);
+    --tone-border-strong: rgba(255, 255, 255, 0.56);
+    --tone-border-hover: #ffffff;
+    --tone-ring: rgba(255, 151, 125, 0.72);
+    --tone-shadow-focus: 0 0 0 3px var(--tone-accent-ink);
+  }
+
+  .tone-liquid-canvas,
+  .tone-liquid-canvas-local {
+    background-color: var(--tone-bg) !important;
+    background-image: none !important;
+  }
+
+  .tone-glass-substrate,
+  .tone-glass-vessel,
+  .tone-glass-lens,
+  .tone-glass-floating,
+  .tone-glass-bar,
+  .tone-card,
+  .tone-code-surface,
+  .tone-dropzone,
+  .tone-glass,
+  .tone-glass-clear,
+  .tone-glass-elevated,
+  .tone-glass-btn,
+  .tone-chrome-glass,
+  .tone-chrome-glass-bar,
+  .tone-scroll-header[data-scrolled="true"],
+  .tone-floating-bar,
+  [data-tone-glass-optics="true"] {
+    background-color: var(--tone-bg-popover) !important;
+    background-image: none !important;
+    border-color: var(--tone-border-strong) !important;
+    box-shadow: var(--tone-shadow-sm) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .tone-glass-substrate::before,
+  .tone-glass-vessel::before,
+  .tone-glass-lens::before,
+  .tone-glass-floating::before,
+  .tone-card::before,
+  .tone-glass::before,
+  .tone-glass-clear::before,
+  .tone-glass-elevated::before,
+  .tone-glass-btn::before,
+  .tone-chrome-glass::before,
+  .tone-floating-bar::before,
+  [data-tone-glass-optics="true"]::before {
+    display: none !important;
+  }
+
+  .tone-focus:focus-visible,
+  .tone-prose a:focus-visible {
+    outline: 2px solid var(--tone-accent);
+    outline-offset: 2px;
+  }
+
+  [data-tone-progressive-blur-layer="true"] {
+    display: none !important;
+  }
+
+  .tone-progressive-blur-top,
+  [data-tone-progressive-blur="top"] {
+    background-image: linear-gradient(
+      to bottom,
+      var(--tone-bg) 0%,
+      color-mix(in srgb, var(--tone-bg) 0%, transparent) 100%
+    ) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+
+  .tone-progressive-blur-bottom,
+  [data-tone-progressive-blur="bottom"] {
+    background-image: linear-gradient(
+      to top,
+      var(--tone-bg) 0%,
+      color-mix(in srgb, var(--tone-bg) 0%, transparent) 100%
+    ) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+
+  [data-tone-progressive-blur="left"] {
+    background-image: linear-gradient(
+      to right,
+      var(--tone-bg) 0%,
+      color-mix(in srgb, var(--tone-bg) 0%, transparent) 100%
+    ) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+
+  [data-tone-progressive-blur="right"] {
+    background-image: linear-gradient(
+      to left,
+      var(--tone-bg) 0%,
+      color-mix(in srgb, var(--tone-bg) 0%, transparent) 100%
+    ) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+}
+
+/* Windows Forced-Colors / High-Contrast System Mode */
+@media (forced-colors: active) {
+  .tone-liquid-canvas,
+  .tone-liquid-canvas-local {
+    background-color: Canvas !important;
+    background-image: none !important;
+    color: CanvasText !important;
+  }
+
+  .tone-surface,
+  .tone-card,
+  .tone-code-surface,
+  .tone-dropzone,
+  .tone-glass-substrate,
+  .tone-glass-vessel,
+  .tone-glass-lens,
+  .tone-glass-floating,
+  .tone-glass-bar,
+  .tone-glass,
+  .tone-glass-clear,
+  .tone-glass-elevated,
+  .tone-glass-btn,
+  .tone-chrome-glass,
+  .tone-chrome-glass-bar,
+  .tone-scroll-header[data-scrolled="true"],
+  .tone-floating-bar,
+  [data-tone-glass-optics="true"] {
+    background-color: Canvas !important;
+    background-image: none !important;
+    color: CanvasText !important;
+    border: 1px solid CanvasText !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .tone-glass-substrate::before,
+  .tone-glass-vessel::before,
+  .tone-glass-lens::before,
+  .tone-glass-floating::before,
+  .tone-card::before,
+  .tone-glass::before,
+  .tone-glass-clear::before,
+  .tone-glass-elevated::before,
+  .tone-glass-btn::before,
+  .tone-chrome-glass::before,
+  .tone-floating-bar::before,
+  [data-tone-glass-optics="true"]::before,
+  .tone-glass-interactive:not(.tone-touch-target)::after,
+  .tone-progressive-blur-top,
+  .tone-progressive-blur-bottom,
+  [data-tone-progressive-blur] {
+    display: none !important;
+  }
+
+  .tone-focus:focus-visible,
+  .tone-prose a:focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px;
+  }
+
+  .tone-prose a {
+    color: LinkText;
+  }
+
+  .tone-switch {
+    border: 1px solid ButtonText;
+  }
+
+  .tone-switch-thumb {
+    background-color: ButtonText;
+  }
+
+  .tone-switch[data-checked="true"] .tone-switch-thumb,
+  .tone-switch[aria-checked="true"] .tone-switch-thumb {
+    background-color: Highlight;
+  }
+
+  .tone-shimmer-text {
+    color: CanvasText !important;
+    -webkit-text-fill-color: CanvasText !important;
+    background: none !important;
+    animation: none !important;
+  }
+}
+
+/* Clean White-Paper Print Stylesheet (Hides Floating Chrome/Glass & Strips Shadows) */
+@media print {
+  :root,
+  .dark,
+  [data-theme="dark"],
+  [data-tn-mode="dark"],
+  [data-tone-mode="dark"] {
+    color-scheme: light;
+    --tone-bg: #ffffff;
+    --tone-bg-surface: #ffffff;
+    --tone-bg-card: #ffffff;
+    --tone-bg-recessed: #ffffff;
+    --tone-bg-subtle: #ffffff;
+    --tone-bg-muted: #f4f4f5;
+    --tone-ink: #000000;
+    --tone-ink-secondary: #27272a;
+    --tone-ink-muted: #3f3f46;
+    --tone-ink-faint: #52525b;
+    --tone-border: #d4d4d8;
+    --tone-border-strong: #a1a1aa;
+  }
+
+  .tone-liquid-canvas,
+  .tone-liquid-canvas-local {
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
+  }
+
+  .tone-floating-bar,
+  .tone-glass-bar,
+  .tone-chrome-glass-bar,
+  .tone-scroll-header,
+  .tone-progressive-blur-top,
+  .tone-progressive-blur-bottom,
+  [data-tone-progressive-blur],
+  .tone-toast-stack,
+  .tone-toast,
+  .tone-modal-scrim,
+  .tone-drawer-handle,
+  .tone-stream-caret,
+  .tone-spinner,
+  .tone-no-print {
+    display: none !important;
+  }
+
+  .tone-surface,
+  .tone-card,
+  .tone-code-surface,
+  .tone-dropzone,
+  .tone-glass-substrate,
+  .tone-glass-vessel,
+  .tone-glass-lens,
+  .tone-glass-floating,
+  .tone-glass,
+  .tone-glass-clear,
+  .tone-glass-elevated,
+  .tone-chrome-glass,
+  [data-tone-glass-optics="true"] {
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
+    border: 1px solid #d4d4d8 !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    break-inside: avoid;
+  }
+
+  .tone-glass-substrate::before,
+  .tone-glass-vessel::before,
+  .tone-glass-lens::before,
+  .tone-glass-floating::before,
+  .tone-card::before,
+  .tone-glass::before,
+  .tone-glass-clear::before,
+  .tone-glass-elevated::before,
+  .tone-chrome-glass::before,
+  [data-tone-glass-optics="true"]::before {
+    display: none !important;
+  }
+
+  .tone-prose {
+    max-width: none !important;
+    color: #000000 !important;
+  }
+
+  .tone-prose :is(h1, h2, h3, h4, h5, h6) {
+    break-after: avoid;
+  }
+
+  .tone-prose :is(pre, blockquote, table) {
+    break-inside: avoid;
+  }
+
+  .tone-prose pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .tone-prose a {
+    color: #000000;
+    text-decoration: underline;
+  }
+
+  .tone-marquee-track {
+    animation: none !important;
+    transform: none !important;
+    width: auto !important;
+    flex-wrap: wrap !important;
+  }
+
+  .tone-marquee-fade {
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+
+  [data-tone-marquee-clone="true"] {
+    display: none !important;
+  }
+}

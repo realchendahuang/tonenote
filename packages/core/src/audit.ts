@@ -452,6 +452,141 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
     }
   }
 
+  // TONE-016 (MUST, Tone UI): Polarity token isolation — never pair inverting `--tone-ink-on-primary`
+  // or `--tone-bevel-primary` with non-inverting colored surfaces (`--tone-accent*`, `--tone-danger*`, etc.)
+  if (isTone) {
+    const coloredSurfaceCssRe =
+      /background(?:-color)?\s*:[^;{}]*var\(\s*(?:--tone-control-accent|--tone-(?:accent|danger|success|warning|info|ai)(?:-solid|-active|-hover)?)\b/i;
+    const coloredSurfaceTwRe =
+      /\bbg-\[var\(\s*(?:--tone-control-accent|--tone-(?:accent|danger|success|warning|info|ai)(?:-solid|-active|-hover)?)(?:\s*,|\s*\))/i;
+    const invertingPrimaryTokenRe = /--tone-(?:ink-on-primary|bevel-primary)\b/;
+
+    // 1. Check CSS leaf rule blocks (blocks with no nested `{`)
+    let hasPolarityMismatch = false;
+    for (const block of cssClean.matchAll(/\{([^{}]+)\}/g)) {
+      const body = block[1] ?? "";
+      if (coloredSurfaceCssRe.test(body) && invertingPrimaryTokenRe.test(body)) {
+        hasPolarityMismatch = true;
+        break;
+      }
+    }
+
+    // 2. Check individual string literals in code (strip ${...} from template literals so
+    //    opposite ternary branches inside template expressions never cross-contaminate)
+    if (!hasPolarityMismatch && codeClean) {
+      const staticLiteralChunks: string[] = [];
+      let i = 0;
+      const len = codeClean.length;
+      while (i < len) {
+        const ch = codeClean[i]!;
+        if (ch === '"' || ch === "'") {
+          const quote = ch;
+          const start = i;
+          i++;
+          while (i < len) {
+            if (codeClean[i] === "\\") {
+              i += 2;
+              continue;
+            }
+            if (codeClean[i] === quote) {
+              i++;
+              break;
+            }
+            i++;
+          }
+          staticLiteralChunks.push(codeClean.slice(start, i));
+          continue;
+        }
+        if (ch === "`") {
+          let staticParts = "";
+          i++;
+          while (i < len) {
+            if (codeClean[i] === "\\") {
+              staticParts += codeClean.slice(i, i + 2);
+              i += 2;
+              continue;
+            }
+            if (codeClean[i] === "`") {
+              i++;
+              break;
+            }
+            if (codeClean[i] === "$" && codeClean[i + 1] === "{") {
+              // Skip past ${...} while still harvesting nested quoted strings inside it
+              i += 2;
+              let depth = 1;
+              let innerQuote: '"' | "'" | null = null;
+              let innerStart = -1;
+              while (i < len && depth > 0) {
+                const c = codeClean[i]!;
+                if (innerQuote) {
+                  if (c === "\\") {
+                    i += 2;
+                    continue;
+                  }
+                  if (c === innerQuote) {
+                    staticLiteralChunks.push(codeClean.slice(innerStart, i + 1));
+                    innerQuote = null;
+                  }
+                } else if (c === '"' || c === "'") {
+                  innerQuote = c;
+                  innerStart = i;
+                } else if (c === "{") {
+                  depth++;
+                } else if (c === "}") {
+                  depth--;
+                }
+                i++;
+              }
+              staticParts += " ";
+              continue;
+            }
+            staticParts += codeClean[i]!;
+            i++;
+          }
+          if (staticParts) staticLiteralChunks.push(staticParts);
+          continue;
+        }
+        i++;
+      }
+
+      for (const literal of staticLiteralChunks) {
+        if (
+          (coloredSurfaceTwRe.test(literal) || coloredSurfaceCssRe.test(literal)) &&
+          invertingPrimaryTokenRe.test(literal)
+        ) {
+          hasPolarityMismatch = true;
+          break;
+        }
+      }
+    }
+
+    // 3. Check inline style objects `{ backgroundColor: "var(--tone-accent...)", color: "var(--tone-ink-on-primary)" }`
+    if (!hasPolarityMismatch && codeClean) {
+      for (const objMatch of codeClean.matchAll(/\{[^{}]+\}/g)) {
+        const obj = objMatch[0];
+        if (
+          /background(?:Color)?\s*:\s*["']var\(\s*(?:--tone-control-accent|--tone-(?:accent|danger|success|warning|info|ai)(?:-solid|-active|-hover)?)\b/.test(
+            obj
+          ) &&
+          invertingPrimaryTokenRe.test(obj)
+        ) {
+          hasPolarityMismatch = true;
+          break;
+        }
+      }
+    }
+
+    if (hasPolarityMismatch) {
+      violations.push({
+        ruleId: "TONE-016",
+        level: "MUST",
+        pattern: "polarity-token-mismatch",
+        message:
+          "MUST NOT pair inverting `--tone-ink-on-primary` or `--tone-bevel-primary` with non-inverting colored surfaces (`--tone-accent*`, `--tone-danger*`, `--tone-success*`, `--tone-warning*`, `--tone-info*`, `--tone-ai*`); use `--tone-ink-on-accent` / `--tone-ink-on-danger` and `--tone-bevel-solid` instead.",
+      });
+    }
+  }
+
   const mustCount = violations.filter((v) => v.level === "MUST").length;
   const shouldCount = violations.filter((v) => v.level === "SHOULD").length;
 

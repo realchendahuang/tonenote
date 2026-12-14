@@ -63,18 +63,18 @@
 
 .tone-input {
   min-height: var(--tone-control-h, 36px);
-  padding: 0 0.875rem;
+  padding: 0 var(--tone-input-px-md, 14px);
 }
 
 .tone-input[data-size="sm"] {
   min-height: var(--tone-control-h-sm, 32px);
-  padding: 0 0.75rem;
+  padding: 0 var(--tone-input-px-sm, 12px);
   border-radius: var(--tone-radius-sm);
 }
 
 .tone-input[data-size="lg"] {
   min-height: var(--tone-control-h-lg, 42px);
-  padding: 0 0.875rem;
+  padding: 0 var(--tone-input-px-lg, 14px);
 }
 
 .tone-textarea {

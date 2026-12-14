@@ -103,7 +103,7 @@ const SPLIT_BUTTON_SHELL_VARIANT: Record<SplitButtonResolvedVariant, string> = {
     "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]",
   outline: "border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink)]",
   destructive:
-    "tone-bevel-cta border-transparent bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)] shadow-[var(--tone-bevel-primary)]",
+    "tone-bevel-cta border-transparent bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)] shadow-[var(--tone-bevel-solid)]",
   glass: "tone-glass-lens tone-glass-btn text-[var(--tone-ink)]",
 };
 

@@ -8,7 +8,6 @@ import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { resolveToneTransition, TONE_DURATIONS, TONE_EXIT_TRANSITION } from "../motion-tokens";
 import { useToneIsMobile, useToneLocale, useToneMotionMode } from "../portal";
-import { ToneButton } from "./button";
 import { ToneCalendar } from "./calendar";
 import { useToneFieldContext, useToneFormError } from "./field";
 import { TonePopover } from "./popover";
@@ -155,9 +154,10 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
     const resolvedLabelledBy = ariaLabelledbyProp ?? fieldCtx?.labelId;
 
     const triggerButton = (
-      <ToneButton
+      <button
         ref={forwardedRef}
         id={effectiveId}
+        type="button"
         disabled={effectiveDisabled}
         aria-expanded={open}
         aria-haspopup="dialog"
@@ -172,15 +172,12 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
               }
             : undefined
         }
-        variant="outline"
-        size="md"
         className={toneCn(
-          "w-full justify-between gap-2 font-normal",
-          hasError && "border-[var(--tone-danger)]",
-          className
+          "tone-focus flex h-full min-w-0 flex-1 items-center justify-between gap-2 rounded-[inherit] pl-3.5 pr-3 text-left font-normal select-none",
+          effectiveDisabled ? "cursor-not-allowed" : "cursor-pointer"
         )}
       >
-        <span className={toneCn("inline-flex min-w-0 items-center gap-2", showClear && "pr-7")}>
+        <span className="inline-flex min-w-0 items-center gap-2">
           <CalendarIcon
             size={14}
             strokeWidth={TONE_ICON_STROKE}
@@ -202,35 +199,37 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
           absoluteStrokeWidth
           className={`shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] ${open ? "rotate-180" : ""}`}
         />
-      </ToneButton>
+      </button>
     );
 
     const clearButton = (
-      <div className="pointer-events-none absolute top-1/2 right-9 z-10 -translate-y-1/2">
-        <AnimatePresence initial={false}>
-          {showClear && (
-            <motion.button
-              key="clear-date"
+      <AnimatePresence initial={false}>
+        {showClear && (
+          <motion.div
+            key="clear-date"
+            initial={
+              motionMode === "normal"
+                ? { opacity: 0, scale: 0.85 }
+                : motionMode === "reduced"
+                  ? { opacity: 0 }
+                  : false
+            }
+            animate={{ opacity: 1, scale: 1 }}
+            exit={motionMode === "normal" ? { opacity: 0, scale: 0.85 } : { opacity: 0 }}
+            transition={resolveToneTransition(TONE_EXIT_TRANSITION, motionMode)}
+            className="tone-field-trigger-trailing border-l border-[var(--tone-border-subtle)] pr-1.5 pl-1"
+          >
+            <button
               type="button"
               aria-label={isZh ? "清除日期" : "Clear date"}
               onClick={handleClear}
-              initial={
-                motionMode === "normal"
-                  ? { opacity: 0, scale: 0.85 }
-                  : motionMode === "reduced"
-                    ? { opacity: 0 }
-                    : false
-              }
-              animate={{ opacity: 1, scale: 1 }}
-              exit={motionMode === "normal" ? { opacity: 0, scale: 0.85 } : { opacity: 0 }}
-              transition={resolveToneTransition(TONE_EXIT_TRANSITION, motionMode)}
-              className="tone-focus pointer-events-auto inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            </motion.button>
-          )}
-        </AnimatePresence>
-      </div>
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     );
 
     const calendarBody = (
@@ -259,7 +258,17 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
             required={effectiveRequired}
           />
         )}
-        <div className="relative w-full min-w-0">
+        <div
+          className={toneCn(
+            "tone-field-trigger h-[var(--tone-control-h-md)] border border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+            hasError
+              ? "border-[var(--tone-danger)]"
+              : !effectiveDisabled &&
+                  "hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
+            effectiveDisabled && "cursor-not-allowed opacity-45",
+            className
+          )}
+        >
           {useSheet ? (
             <>
               {triggerButton}

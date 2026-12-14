@@ -28,6 +28,7 @@ import {
   buildFrameworkAgnosticCore,
   frameworkCoreOutputsComplete,
 } from "./build-framework-core.ts";
+import { buildSingleSourceTokens } from "./build-tokens.ts";
 import {
   assembleToneExtensions,
   assembleTonePrimitives,
@@ -260,7 +261,7 @@ function collectSourceFilesRecursive(dir: string, skipDirNames: ReadonlySet<stri
     const full = join(dir, entry.name);
     if (entry.isDirectory()) {
       results.push(...collectSourceFilesRecursive(full, skipDirNames));
-    } else if (entry.isFile() && /\.(?:tsx?|mts|cts)$/.test(entry.name)) {
+    } else if (entry.isFile() && /\.(?:tsx?|mts|cts|css|vue)$/.test(entry.name)) {
       results.push(full);
     }
   }
@@ -271,6 +272,7 @@ function computeGeneratorHash(): string {
   const hash = createHash("sha256");
   const sourcePaths: string[] = [
     join(ROOT, "scripts/build-registry.ts"),
+    join(ROOT, "scripts/build-tokens.ts"),
     join(ROOT, "scripts/build-framework-core.ts"),
     join(ROOT, "scripts/tone-bundler.ts"),
     ...collectSourceFilesRecursive(
@@ -281,6 +283,7 @@ function computeGeneratorHash(): string {
     ...collectSourceFilesRecursive(join(ROOT, "packages/css/src"), new Set(["__tests__"])),
     ...collectSourceFilesRecursive(join(ROOT, "packages/vanilla/src"), new Set(["__tests__"])),
     ...collectSourceFilesRecursive(join(ROOT, "packages/vue/src"), new Set(["__tests__"])),
+    ...collectSourceFilesRecursive(join(TONE_DIR, "styles"), new Set()),
   ];
 
   for (const fullPath of sourcePaths) {
@@ -2014,7 +2017,10 @@ function writePublicPackFiles(loaded: LoadedSystemPack): void {
 }
 
 function main() {
-  // 0. Deterministically assemble Tone UI single-file entrypoints from modular sources
+  // 0a. Compile & validate single-source tokens (schema -> 01-tokens.generated.css, tokens.css, TS presets/fallbacks)
+  buildSingleSourceTokens(ROOT);
+
+  // 0b. Deterministically assemble Tone UI single-file entrypoints from modular sources
   syncToneAssembledEntrypoints();
 
   const loadedSystems = listSystemDirs().map(readSystemPack);

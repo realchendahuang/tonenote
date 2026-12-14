@@ -152,14 +152,14 @@
   color: var(--tone-ink-secondary);
 }
 
-/* Switch (44x26 symmetrical 3px inset, 20px orb, 18px travel) */
+/* Switch (44x26 symmetrical 3px inset, 20px orb, 18px travel — single-source geometry.ts tokens) */
 .tone-switch {
   position: relative;
   display: inline-flex;
   align-items: center;
-  width: 44px;
-  height: 26px;
-  padding: 3px;
+  width: var(--tone-switch-w, 44px);
+  height: var(--tone-switch-h, 26px);
+  padding: var(--tone-switch-pad, 3px);
   border: 0;
   border-radius: var(--tone-radius-pill, 9999px);
   corner-shape: round;
@@ -181,8 +181,8 @@
 
 .tone-switch-thumb {
   display: block;
-  width: 20px;
-  height: 20px;
+  width: var(--tone-switch-thumb, 20px);
+  height: var(--tone-switch-thumb, 20px);
   border-radius: 9999px;
   corner-shape: round;
   background-color: var(--tone-neutral-0, #ffffff);
@@ -195,7 +195,7 @@
 .tone-switch[data-checked="true"] .tone-switch-thumb,
 .tone-switch[aria-checked="true"] .tone-switch-thumb {
   background-color: var(--tone-ink-on-accent, #ffffff);
-  transform: translate3d(18px, 0, 0);
+  transform: translate3d(var(--tone-switch-travel, 18px), 0, 0);
 }
 
 .tone-switch[data-tone="primary"][data-state="checked"] .tone-switch-thumb,
@@ -212,9 +212,10 @@
 
 /* Checkbox */
 .tone-checkbox {
+  --tone-control-size: var(--tone-checkbox-size, 18px);
   display: inline-flex;
   align-items: center;
-  gap: 0.625rem;
+  gap: var(--tone-control-gap, 10px);
   font-size: var(--tone-text-caption, 0.875rem);
   color: var(--tone-ink);
   cursor: pointer;
@@ -225,15 +226,15 @@
 }
 
 .tone-checkbox[data-multiline="true"] .tone-checkbox-box {
-  margin-top: 2px;
+  margin-block-start: max(0px, calc((1.375em - var(--tone-control-size, 18px)) / 2));
 }
 
 .tone-checkbox-box {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.125rem;
-  height: 1.125rem;
+  width: var(--tone-checkbox-size, 18px);
+  height: var(--tone-checkbox-size, 18px);
   flex-shrink: 0;
   border: 1px solid var(--tone-border-control, var(--tone-border-strong));
   border-radius: var(--tone-radius-sm, 6px);
@@ -256,6 +257,7 @@
 .tone-checkbox-box[aria-checked="true"] {
   background-color: var(--tone-control-accent, var(--tone-accent-solid));
   border-color: var(--tone-control-accent, var(--tone-accent-solid));
+  box-shadow: var(--tone-bevel-solid, var(--tone-shadow-xs));
 }
 
 /* Select */
@@ -340,4 +342,31 @@
 .tone-scroll-area {
   position: relative;
   overflow: auto;
+}
+
+/* Shared Control-Row & Field-Trigger Primitives (1:1 parity with React styles/04-controls-tactile.css) */
+.tone-control-row {
+  --tone-control-size: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tone-control-gap, 10px);
+}
+
+.tone-control-row[data-multiline="true"] {
+  align-items: flex-start;
+}
+
+.tone-control-row[data-multiline="true"] > .tone-control-row-leading {
+  margin-block-start: max(0px, calc((1.375em - var(--tone-control-size, 18px)) / 2));
+}
+
+.tone-control-row[data-multiline="true"] > .tone-control-row-body {
+  margin-block-start: max(0px, calc((var(--tone-control-size, 18px) - 1.375em) / 2));
+}
+
+.tone-field-trigger-trailing {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.25rem;
 }

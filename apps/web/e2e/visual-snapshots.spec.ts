@@ -1,0 +1,80 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const GOLDEN_ROUTES: ReadonlyArray<{ slug: string; path: string }> = [
+  { slug: "components-index", path: "/en/components" },
+  { slug: "button", path: "/en/components/button" },
+  { slug: "radio-group", path: "/en/components/radio-group" },
+  { slug: "checkbox", path: "/en/components/checkbox" },
+  { slug: "switch", path: "/en/components/switch" },
+  { slug: "number-keyboard", path: "/en/components/number-keyboard" },
+  { slug: "date-picker", path: "/en/components/date-picker" },
+  { slug: "time-picker", path: "/en/components/time-picker" },
+  { slug: "callout", path: "/en/components/callout" },
+  { slug: "tabs", path: "/en/components/tabs" },
+  { slug: "glass", path: "/en/components/glass" },
+];
+
+const FIXED_TIME = new Date("2026-12-14T09:30:00Z");
+
+async function prepareDeterministicPage(page: Page, mode: "dark" | "light"): Promise<void> {
+  await page.clock.install({ time: FIXED_TIME });
+  await page.emulateMedia({ colorScheme: mode, reducedMotion: "reduce" });
+  await page.addInitScript((m) => {
+    window.localStorage.setItem("tonenote-theme-mode", m);
+    window.localStorage.setItem("tonenote-locale", "en");
+    document.documentElement.setAttribute("data-tone-motion", "instant");
+    document.documentElement.classList.toggle("dark", m === "dark");
+    document.documentElement.setAttribute("data-theme", m);
+    document.documentElement.setAttribute("data-tone-mode", m);
+  }, mode);
+}
+
+async function settleAndStabilize(page: Page, mode: "dark" | "light"): Promise<void> {
+  await page.evaluate(async (m) => {
+    document.documentElement.classList.toggle("dark", m === "dark");
+    document.documentElement.setAttribute("data-theme", m);
+    document.documentElement.setAttribute("data-tone-mode", m);
+    document.documentElement.setAttribute("data-tone-motion", "instant");
+
+    const styleId = "__tone_snapshot_stabilizer__";
+    if (!document.getElementById(styleId)) {
+      const style = document.createElement("style");
+      style.id = styleId;
+      style.textContent = `
+        *, *::before, *::after {
+          animation: none !important;
+          transition: none !important;
+          caret-color: transparent !important;
+        }
+      `;
+      document.head.appendChild(style);
+    }
+
+    if (document.fonts) {
+      await document.fonts.ready;
+    }
+    await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
+  }, mode);
+}
+
+for (const mode of ["dark", "light"] as const) {
+  test.describe(`Golden Visual Snapshots (${mode.toUpperCase()} · 1440×900)`, () => {
+    test(`matches golden baselines across ${GOLDEN_ROUTES.length} core routes (${mode})`, async ({
+      page,
+    }) => {
+      test.setTimeout(180_000);
+      await prepareDeterministicPage(page, mode);
+
+      for (const route of GOLDEN_ROUTES) {
+        await page.goto(route.path, { waitUntil: "networkidle" });
+        await settleAndStabilize(page, mode);
+
+        await expect(page).toHaveScreenshot(`${route.slug}-${mode}.png`, {
+          fullPage: false,
+          animations: "disabled",
+          maxDiffPixelRatio: 0.01,
+        });
+      }
+    });
+  });
+}

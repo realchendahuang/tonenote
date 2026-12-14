@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "build:fonts": "tsx scripts/sync-fonts.ts",
-    "build:registry": "tsx scripts/sync-fonts.ts && tsx scripts/build-registry.ts",
+    "build:tokens:schema": "tsx scripts/build-tokens.ts",
+    "build:registry": "tsx scripts/sync-fonts.ts && tsx scripts/build-tokens.ts && tsx scripts/build-registry.ts",
     "build:tokens": "tsx scripts/build-native-tokens.ts",
     "validate:registry": "tsx scripts/validate-registry.ts",
     "generate:assets": "node scripts/generate-brand-assets.mjs",
@@ -13,6 +14,9 @@
     "build": "pnpm run build:registry && pnpm --filter @tonenote/web build",
     "test": "pnpm run build:registry && vitest run",
     "test:e2e": "playwright test",
+    "verify:visual": "playwright test --config=playwright.visual.config.ts apps/web/e2e/visual-audit.spec.ts",
+    "verify:snapshots": "playwright test --config=playwright.visual.config.ts apps/web/e2e/visual-snapshots.spec.ts",
+    "verify:snapshots:update": "playwright test --config=playwright.visual.config.ts apps/web/e2e/visual-snapshots.spec.ts --update-snapshots",
     "typecheck:scripts": "tsc -p tsconfig.scripts.json --noEmit",
     "typecheck:registry": "tsc -p registry/tsconfig.json --noEmit",
     "typecheck": "pnpm run build:registry && pnpm run typecheck:scripts && pnpm run typecheck:registry && pnpm --filter @tonenote/core typecheck && pnpm --filter @tone-ui/tokens typecheck && pnpm --filter @tone-ui/vanilla typecheck && pnpm --filter @tone-ui/vue typecheck && pnpm --filter @tonenote/cli typecheck && pnpm --filter @tonenote/web typecheck",
@@ -23,7 +27,9 @@
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "check": "pnpm typecheck && pnpm lint && pnpm fmt:check && pnpm test",
-    "deploy": "pnpm run build && pnpm --filter @tonenote/web deploy"
+    "check:full": "pnpm check && pnpm run build && pnpm run validate:registry && pnpm run verify:visual && pnpm run verify:snapshots",
+    "deploy": "pnpm run build && pnpm run validate:registry && pnpm run verify:visual && pnpm --filter @tonenote/web deploy",
+    "deploy:raw": "pnpm run build && pnpm --filter @tonenote/web deploy"
   },
   "devDependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.1",

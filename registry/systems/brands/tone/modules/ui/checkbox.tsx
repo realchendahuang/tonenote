@@ -140,7 +140,7 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
         className={toneCn(
           "tone-focus tone-pressable tone-press-icon relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border",
           isActive
-            ? "shadow-[var(--tone-bevel-primary)]"
+            ? "shadow-[var(--tone-bevel-solid)]"
             : hasError
               ? "border-[var(--tone-danger-solid)] bg-[var(--tone-bg-surface)]"
               : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)]",
@@ -179,15 +179,16 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
     return (
       <label
         htmlFor={id}
+        data-multiline={description ? "true" : undefined}
+        style={{ "--tone-control-size": `${boxSize}px` } as React.CSSProperties}
         className={toneCn(
-          "inline-flex gap-2.5 select-none",
-          description ? "items-start" : "items-center",
+          "tone-control-row select-none",
           effectiveDisabled ? "cursor-not-allowed opacity-55" : "cursor-pointer",
           className
         )}
       >
-        <span className={toneCn("flex shrink-0", description && "mt-0.5")}>{box}</span>
-        <span className="flex flex-col gap-0.5">
+        <span className="tone-control-row-leading flex shrink-0">{box}</span>
+        <span className="tone-control-row-body flex flex-col gap-0.5">
           <span className="text-[length:var(--tone-text-caption)] leading-snug font-medium text-[var(--tone-ink)]">
             {label}
           </span>

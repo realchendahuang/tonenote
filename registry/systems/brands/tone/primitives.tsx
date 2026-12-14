@@ -6674,7 +6674,7 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
         primary:
           "tone-pressable tone-bevel-cta border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-primary-hover)] active:bg-[var(--tone-primary-active)] active:shadow-[var(--tone-bevel-pressed)]",
         accent:
-          "tone-pressable tone-bevel-cta border-transparent bg-[var(--tone-accent-solid)] text-[var(--tone-ink-on-accent)] shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-accent-solid-hover)] active:bg-[var(--tone-accent-active)] active:shadow-[var(--tone-bevel-pressed)]",
+          "tone-pressable tone-bevel-cta border-transparent bg-[var(--tone-accent-solid)] text-[var(--tone-ink-on-accent)] shadow-[var(--tone-bevel-solid)] hover:bg-[var(--tone-accent-solid-hover)] active:bg-[var(--tone-accent-active)] active:shadow-[var(--tone-bevel-pressed)]",
         secondary: isFloatingSecondary
           ? "tone-pressable border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
           : "tone-pressable border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-subtle)] active:shadow-[var(--tone-input-trough)]",
@@ -6689,7 +6689,7 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
         "soft-danger":
           "tone-pressable border border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)] text-[var(--tone-danger-ink)] hover:brightness-[0.97]",
         destructive:
-          "tone-pressable tone-bevel-cta border-transparent bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)] shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-danger-solid-hover)] active:shadow-[var(--tone-bevel-pressed)]",
+          "tone-pressable tone-bevel-cta border-transparent bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)] shadow-[var(--tone-bevel-solid)] hover:bg-[var(--tone-danger-solid-hover)] active:shadow-[var(--tone-bevel-pressed)]",
         link: "tone-link bg-transparent text-[var(--tone-accent-ink)] border-transparent px-1 transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
         glass:
           "tone-glass-lens tone-pressable text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)]",
@@ -8198,7 +8198,6 @@ export const ToneAlert = React.forwardRef<HTMLDivElement, ToneAlertProps>(functi
 
   const resolvedTone = tone === "danger" ? "destructive" : tone;
   const hasMultiBlock = Boolean(title && children);
-  const iconOffsetClass = hasMultiBlock ? "mt-0.5" : undefined;
   const toneMap = {
     neutral: {
       surfaceClass: "border-[var(--tone-border)] bg-[var(--tone-bg-surface)]",
@@ -8208,7 +8207,7 @@ export const ToneAlert = React.forwardRef<HTMLDivElement, ToneAlertProps>(functi
           size={15}
           strokeWidth={1.5}
           absoluteStrokeWidth
-          className={toneCn("shrink-0 text-[var(--tone-ink-muted)]", iconOffsetClass)}
+          className="tone-control-row-leading shrink-0 text-[var(--tone-ink-muted)]"
         />
       ),
     },
@@ -8220,7 +8219,7 @@ export const ToneAlert = React.forwardRef<HTMLDivElement, ToneAlertProps>(functi
           size={15}
           strokeWidth={1.5}
           absoluteStrokeWidth
-          className={toneCn("shrink-0 text-[var(--tone-info)]", iconOffsetClass)}
+          className="tone-control-row-leading shrink-0 text-[var(--tone-info)]"
         />
       ),
     },
@@ -8232,7 +8231,7 @@ export const ToneAlert = React.forwardRef<HTMLDivElement, ToneAlertProps>(functi
           size={15}
           strokeWidth={1.5}
           absoluteStrokeWidth
-          className={toneCn("shrink-0 text-[var(--tone-success)]", iconOffsetClass)}
+          className="tone-control-row-leading shrink-0 text-[var(--tone-success)]"
         />
       ),
     },
@@ -8244,7 +8243,7 @@ export const ToneAlert = React.forwardRef<HTMLDivElement, ToneAlertProps>(functi
           size={15}
           strokeWidth={1.5}
           absoluteStrokeWidth
-          className={toneCn("shrink-0 text-[var(--tone-warning)]", iconOffsetClass)}
+          className="tone-control-row-leading shrink-0 text-[var(--tone-warning)]"
         />
       ),
     },
@@ -8256,7 +8255,7 @@ export const ToneAlert = React.forwardRef<HTMLDivElement, ToneAlertProps>(functi
           size={15}
           strokeWidth={1.5}
           absoluteStrokeWidth
-          className={toneCn("shrink-0 text-[var(--tone-danger)]", iconOffsetClass)}
+          className="tone-control-row-leading shrink-0 text-[var(--tone-danger)]"
         />
       ),
     },
@@ -8268,7 +8267,7 @@ export const ToneAlert = React.forwardRef<HTMLDivElement, ToneAlertProps>(functi
           size={15}
           strokeWidth={1.5}
           absoluteStrokeWidth
-          className={toneCn("shrink-0 text-[var(--tone-ai)]", iconOffsetClass)}
+          className="tone-control-row-leading shrink-0 text-[var(--tone-ai)]"
         />
       ),
     },
@@ -8294,10 +8293,12 @@ export const ToneAlert = React.forwardRef<HTMLDivElement, ToneAlertProps>(functi
       {...rest}
     >
       <div
-        className={toneCn("flex min-w-0 gap-2.5", hasMultiBlock ? "items-start" : "items-center")}
+        data-multiline={hasMultiBlock ? "true" : undefined}
+        style={{ "--tone-control-size": "15px" } as React.CSSProperties}
+        className="tone-control-row min-w-0 flex-1"
       >
         {toneMap.icon}
-        <div className="min-w-0 space-y-0.5">
+        <div className="tone-control-row-body min-w-0 space-y-0.5">
           {title && (
             <div style={{ color: toneMap.titleInk }} className="font-semibold">
               {title}
@@ -8679,7 +8680,10 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
 
   const leadingIcon =
     icon !== undefined ? (
-      <span className={toneCn("mt-0.5 shrink-0", meta.iconClass)} aria-hidden="true">
+      <span
+        className={toneCn("tone-control-row-leading inline-flex shrink-0", meta.iconClass)}
+        aria-hidden="true"
+      >
         {icon}
       </span>
     ) : (
@@ -8687,7 +8691,7 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
         icon={meta.icon}
         size={15}
         strokeWidth={TONE_ICON_STROKE}
-        className={toneCn("shrink-0", resolvedTitle === null && "mt-0.5", meta.iconClass)}
+        className={toneCn("tone-control-row-leading shrink-0", meta.iconClass)}
       />
     );
 
@@ -8766,9 +8770,13 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
           {action && <div className="shrink-0">{action}</div>}
         </div>
       ) : (
-        <div className="flex items-start gap-2.5">
+        <div
+          data-multiline="true"
+          style={{ "--tone-control-size": "15px" } as React.CSSProperties}
+          className="tone-control-row flex w-full"
+        >
           {leadingIcon}
-          <div className="min-w-0 flex-1">{bodyNode}</div>
+          <div className="tone-control-row-body min-w-0 flex-1">{bodyNode}</div>
           {action && <div className="shrink-0">{action}</div>}
         </div>
       )}
@@ -10340,7 +10348,7 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
         className={toneCn(
           "tone-focus tone-pressable tone-press-icon relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border",
           isActive
-            ? "shadow-[var(--tone-bevel-primary)]"
+            ? "shadow-[var(--tone-bevel-solid)]"
             : hasError
               ? "border-[var(--tone-danger-solid)] bg-[var(--tone-bg-surface)]"
               : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)]",
@@ -10379,15 +10387,16 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
     return (
       <label
         htmlFor={id}
+        data-multiline={description ? "true" : undefined}
+        style={{ "--tone-control-size": `${boxSize}px` } as React.CSSProperties}
         className={toneCn(
-          "inline-flex gap-2.5 select-none",
-          description ? "items-start" : "items-center",
+          "tone-control-row select-none",
           effectiveDisabled ? "cursor-not-allowed opacity-55" : "cursor-pointer",
           className
         )}
       >
-        <span className={toneCn("flex shrink-0", description && "mt-0.5")}>{box}</span>
-        <span className="flex flex-col gap-0.5">
+        <span className="tone-control-row-leading flex shrink-0">{box}</span>
+        <span className="tone-control-row-body flex flex-col gap-0.5">
           <span className="text-[length:var(--tone-text-caption)] leading-snug font-medium text-[var(--tone-ink)]">
             {label}
           </span>
@@ -10568,7 +10577,7 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                 className={toneCn(
                   "tone-pressable tone-press-icon tone-focus tone-touch-target inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] border",
                   checked
-                    ? "border-[var(--tone-control-accent,var(--tone-accent))] bg-[var(--tone-control-accent,var(--tone-accent))] text-[var(--tone-ink-on-accent)] shadow-[var(--tone-bevel-primary)]"
+                    ? "border-[var(--tone-control-accent,var(--tone-accent))] bg-[var(--tone-control-accent,var(--tone-accent))] text-[var(--tone-ink-on-accent)] shadow-[var(--tone-bevel-solid)]"
                     : hasError
                       ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
                       : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)]",
@@ -10612,25 +10621,23 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                   )}
                 >
                   <span
-                    className={toneCn(
-                      "flex min-w-0 gap-2.5",
-                      opt.description ? "items-start" : "items-center"
-                    )}
+                    data-multiline={opt.description ? "true" : undefined}
+                    style={
+                      {
+                        "--tone-control-size": "var(--tone-checkbox-size, 18px)",
+                      } as React.CSSProperties
+                    }
+                    className="tone-control-row min-w-0"
                   >
-                    <span className={toneCn("inline-flex shrink-0", opt.description && "mt-0.5")}>
+                    <span className="tone-control-row-leading inline-flex shrink-0">
                       {checkboxBox}
                     </span>
                     {opt.icon && (
-                      <span
-                        className={toneCn(
-                          "inline-flex shrink-0 text-[var(--tone-ink-muted)]",
-                          opt.description && "mt-0.5"
-                        )}
-                      >
+                      <span className="tone-control-row-leading inline-flex shrink-0 text-[var(--tone-ink-muted)]">
                         {opt.icon}
                       </span>
                     )}
-                    <span className="min-w-0 space-y-0.5">
+                    <span className="tone-control-row-body min-w-0 space-y-0.5">
                       <span className="block text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
                         {opt.label}
                       </span>
@@ -10653,18 +10660,19 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
             return (
               <div
                 key={opt.value}
-                className={toneCn(
-                  "inline-flex min-w-0 gap-2.5",
-                  opt.description ? "items-start" : "items-center"
-                )}
+                data-multiline={opt.description ? "true" : undefined}
+                style={
+                  {
+                    "--tone-control-size": "var(--tone-checkbox-size, 18px)",
+                  } as React.CSSProperties
+                }
+                className="tone-control-row min-w-0"
               >
-                <span className={toneCn("inline-flex shrink-0", opt.description && "mt-0.5")}>
-                  {checkboxBox}
-                </span>
+                <span className="tone-control-row-leading inline-flex shrink-0">{checkboxBox}</span>
                 <label
                   htmlFor={itemId}
                   className={toneCn(
-                    "min-w-0 select-none",
+                    "tone-control-row-body min-w-0 select-none",
                     itemDisabled
                       ? "cursor-not-allowed text-[var(--tone-ink-faint)]"
                       : "cursor-pointer text-[var(--tone-ink)]"
@@ -10862,22 +10870,18 @@ function ToneRadioGroupInner<T extends string = string>(
                 )}
               >
                 <span
-                  className={toneCn(
-                    "flex min-w-0 gap-2",
-                    opt.description ? "items-start" : "items-center"
-                  )}
+                  data-multiline={opt.description ? "true" : undefined}
+                  style={
+                    { "--tone-control-size": "var(--tone-radio-size, 16px)" } as React.CSSProperties
+                  }
+                  className="tone-control-row min-w-0 gap-2"
                 >
                   {opt.icon && (
-                    <span
-                      className={toneCn(
-                        "inline-flex shrink-0 text-[var(--tone-ink-muted)]",
-                        opt.description && "mt-0.5"
-                      )}
-                    >
+                    <span className="tone-control-row-leading inline-flex shrink-0 text-[var(--tone-ink-muted)]">
                       {opt.icon}
                     </span>
                   )}
-                  <span className="min-w-0 space-y-0.5">
+                  <span className="tone-control-row-body min-w-0 space-y-0.5">
                     <span className="block truncate text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
                       {opt.label}
                     </span>
@@ -10931,11 +10935,14 @@ function ToneRadioGroupInner<T extends string = string>(
               key={opt.value}
               value={opt.value}
               disabled={itemDisabled}
+              data-multiline={opt.description ? "true" : undefined}
+              style={
+                { "--tone-control-size": "var(--tone-radio-size, 16px)" } as React.CSSProperties
+              }
               render={<button type="button" />}
               nativeButton={true}
               className={toneCn(
-                "tone-pressable tone-focus inline-flex gap-2.5 rounded-[var(--tone-radius-sm)] text-left text-[length:var(--tone-text-caption)] font-medium",
-                opt.description ? "items-start" : "items-center",
+                "tone-control-row tone-pressable tone-focus rounded-[var(--tone-radius-sm)] text-left text-[length:var(--tone-text-caption)] font-medium",
                 itemDisabled
                   ? "cursor-not-allowed text-[var(--tone-ink-faint)] opacity-50"
                   : "cursor-pointer text-[var(--tone-ink)]"
@@ -10943,8 +10950,7 @@ function ToneRadioGroupInner<T extends string = string>(
             >
               <span
                 className={toneCn(
-                  "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
-                  opt.description && "mt-0.5",
+                  "tone-control-row-leading inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                   checked
                     ? "border-[var(--tone-control-accent,var(--tone-accent))] bg-[var(--tone-control-accent,var(--tone-accent))]"
                     : hasError
@@ -10961,7 +10967,7 @@ function ToneRadioGroupInner<T extends string = string>(
                   />
                 </Radio.Indicator>
               </span>
-              <span className="min-w-0">
+              <span className="tone-control-row-body min-w-0">
                 <span className="flex items-center gap-1.5">
                   {opt.icon && (
                     <span className="inline-flex shrink-0 text-[var(--tone-ink-muted)]">
@@ -11231,15 +11237,16 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
   return (
     <label
       htmlFor={switchId}
+      data-multiline={description ? "true" : undefined}
+      style={{ "--tone-control-size": "var(--tone-switch-h, 26px)" } as React.CSSProperties}
       className={toneCn(
-        "inline-flex gap-2.5 select-none",
-        description ? "items-start" : "items-center",
+        "tone-control-row select-none",
         effectiveDisabled ? "cursor-not-allowed opacity-55" : "cursor-pointer",
         className
       )}
     >
-      {control}
-      <span className={toneCn("flex flex-col gap-0.5", description && "pt-[3px]")}>
+      <span className="tone-control-row-leading inline-flex shrink-0">{control}</span>
+      <span className="tone-control-row-body flex flex-col gap-0.5">
         <span className="text-[length:var(--tone-text-caption)] leading-snug font-medium text-[var(--tone-ink)]">
           {label}
         </span>
@@ -14339,7 +14346,7 @@ export const ToneDialogAction = React.forwardRef<HTMLButtonElement, ToneDialogAc
       default:
         "border border-[var(--tone-border-control)] bg-[var(--tone-secondary)] text-[var(--tone-ink-on-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-secondary-hover)]",
       primary:
-        "tone-bevel-cta border border-transparent bg-[var(--tone-accent-solid)] text-[var(--tone-ink-on-accent)] shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-accent-solid-hover)] active:bg-[var(--tone-accent-active)] active:shadow-[var(--tone-bevel-pressed)]",
+        "tone-bevel-cta border border-transparent bg-[var(--tone-accent-solid)] text-[var(--tone-ink-on-accent)] shadow-[var(--tone-bevel-solid)] hover:bg-[var(--tone-accent-solid-hover)] active:bg-[var(--tone-accent-active)] active:shadow-[var(--tone-bevel-pressed)]",
       destructive:
         "border border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)] text-[var(--tone-danger-ink)] hover:brightness-[0.97]",
     };
@@ -21134,7 +21141,7 @@ const SPLIT_BUTTON_SHELL_VARIANT: Record<SplitButtonResolvedVariant, string> = {
     "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]",
   outline: "border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink)]",
   destructive:
-    "tone-bevel-cta border-transparent bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)] shadow-[var(--tone-bevel-primary)]",
+    "tone-bevel-cta border-transparent bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)] shadow-[var(--tone-bevel-solid)]",
   glass: "tone-glass-lens tone-glass-btn text-[var(--tone-ink)]",
 };
 
@@ -23317,9 +23324,10 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
     const resolvedLabelledBy = ariaLabelledbyProp ?? fieldCtx?.labelId;
 
     const triggerButton = (
-      <ToneButton
+      <button
         ref={forwardedRef}
         id={effectiveId}
+        type="button"
         disabled={effectiveDisabled}
         aria-expanded={open}
         aria-haspopup="dialog"
@@ -23334,15 +23342,12 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
               }
             : undefined
         }
-        variant="outline"
-        size="md"
         className={toneCn(
-          "w-full justify-between gap-2 font-normal",
-          hasError && "border-[var(--tone-danger)]",
-          className
+          "tone-focus flex h-full min-w-0 flex-1 items-center justify-between gap-2 rounded-[inherit] pl-3.5 pr-3 text-left font-normal select-none",
+          effectiveDisabled ? "cursor-not-allowed" : "cursor-pointer"
         )}
       >
-        <span className={toneCn("inline-flex min-w-0 items-center gap-2", showClear && "pr-7")}>
+        <span className="inline-flex min-w-0 items-center gap-2">
           <CalendarIcon
             size={14}
             strokeWidth={TONE_ICON_STROKE}
@@ -23364,35 +23369,37 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
           absoluteStrokeWidth
           className={`shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] ${open ? "rotate-180" : ""}`}
         />
-      </ToneButton>
+      </button>
     );
 
     const clearButton = (
-      <div className="pointer-events-none absolute top-1/2 right-9 z-10 -translate-y-1/2">
-        <AnimatePresence initial={false}>
-          {showClear && (
-            <motion.button
-              key="clear-date"
+      <AnimatePresence initial={false}>
+        {showClear && (
+          <motion.div
+            key="clear-date"
+            initial={
+              motionMode === "normal"
+                ? { opacity: 0, scale: 0.85 }
+                : motionMode === "reduced"
+                  ? { opacity: 0 }
+                  : false
+            }
+            animate={{ opacity: 1, scale: 1 }}
+            exit={motionMode === "normal" ? { opacity: 0, scale: 0.85 } : { opacity: 0 }}
+            transition={resolveToneTransition(TONE_EXIT_TRANSITION, motionMode)}
+            className="tone-field-trigger-trailing border-l border-[var(--tone-border-subtle)] pr-1.5 pl-1"
+          >
+            <button
               type="button"
               aria-label={isZh ? "清除日期" : "Clear date"}
               onClick={handleClear}
-              initial={
-                motionMode === "normal"
-                  ? { opacity: 0, scale: 0.85 }
-                  : motionMode === "reduced"
-                    ? { opacity: 0 }
-                    : false
-              }
-              animate={{ opacity: 1, scale: 1 }}
-              exit={motionMode === "normal" ? { opacity: 0, scale: 0.85 } : { opacity: 0 }}
-              transition={resolveToneTransition(TONE_EXIT_TRANSITION, motionMode)}
-              className="tone-focus pointer-events-auto inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            </motion.button>
-          )}
-        </AnimatePresence>
-      </div>
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     );
 
     const calendarBody = (
@@ -23421,7 +23428,17 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
             required={effectiveRequired}
           />
         )}
-        <div className="relative w-full min-w-0">
+        <div
+          className={toneCn(
+            "tone-field-trigger h-[var(--tone-control-h-md)] border border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+            hasError
+              ? "border-[var(--tone-danger)]"
+              : !effectiveDisabled &&
+                  "hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
+            effectiveDisabled && "cursor-not-allowed opacity-45",
+            className
+          )}
+        >
           {useSheet ? (
             <>
               {triggerButton}
@@ -24131,9 +24148,10 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
     const resolvedLabelledBy = ariaLabelledbyProp ?? field?.labelId;
 
     const triggerButton = (
-      <ToneButton
+      <button
         ref={forwardedRef}
         id={id}
+        type="button"
         disabled={disabled}
         aria-expanded={open}
         aria-haspopup="dialog"
@@ -24148,15 +24166,12 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
               }
             : undefined
         }
-        variant="outline"
-        size="md"
         className={toneCn(
-          "w-full justify-between gap-2 font-normal",
-          hasError && "border-[var(--tone-danger)]",
-          className
+          "tone-focus flex h-full min-w-0 flex-1 items-center justify-between gap-2 rounded-[inherit] pl-3.5 pr-3 text-left font-normal select-none",
+          disabled ? "cursor-not-allowed" : "cursor-pointer"
         )}
       >
-        <span className={toneCn("inline-flex min-w-0 items-center gap-2", showClear && "pr-7")}>
+        <span className="inline-flex min-w-0 items-center gap-2">
           <Clock
             size={14}
             strokeWidth={TONE_ICON_STROKE}
@@ -24181,35 +24196,37 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
             open && "rotate-180"
           )}
         />
-      </ToneButton>
+      </button>
     );
 
     const clearButton = (
-      <div className="pointer-events-none absolute top-1/2 right-9 z-10 -translate-y-1/2">
-        <AnimatePresence initial={false}>
-          {showClear && (
-            <motion.button
-              key="clear-time"
+      <AnimatePresence initial={false}>
+        {showClear && (
+          <motion.div
+            key="clear-time"
+            initial={
+              motionMode === "normal"
+                ? { opacity: 0, scale: 0.85 }
+                : motionMode === "reduced"
+                  ? { opacity: 0 }
+                  : false
+            }
+            animate={{ opacity: 1, scale: 1 }}
+            exit={motionMode === "normal" ? { opacity: 0, scale: 0.85 } : { opacity: 0 }}
+            transition={resolveToneTransition(TONE_EXIT_TRANSITION, motionMode)}
+            className="tone-field-trigger-trailing border-l border-[var(--tone-border-subtle)] pr-1.5 pl-1"
+          >
+            <button
               type="button"
               aria-label={isZh ? "清除时间" : "Clear time"}
               onClick={handleClear}
-              initial={
-                motionMode === "normal"
-                  ? { opacity: 0, scale: 0.85 }
-                  : motionMode === "reduced"
-                    ? { opacity: 0 }
-                    : false
-              }
-              animate={{ opacity: 1, scale: 1 }}
-              exit={motionMode === "normal" ? { opacity: 0, scale: 0.85 } : { opacity: 0 }}
-              transition={resolveToneTransition(TONE_EXIT_TRANSITION, motionMode)}
-              className="tone-focus pointer-events-auto inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            </motion.button>
-          )}
-        </AnimatePresence>
-      </div>
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     );
 
     const panelBody = (
@@ -24241,7 +24258,17 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
             required={required}
           />
         )}
-        <div className="relative w-full min-w-0">
+        <div
+          className={toneCn(
+            "tone-field-trigger h-[var(--tone-control-h-md)] border border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+            hasError
+              ? "border-[var(--tone-danger)]"
+              : !disabled &&
+                  "hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
+            disabled && "cursor-not-allowed opacity-45",
+            className
+          )}
+        >
           {useSheet ? (
             <>
               {triggerButton}
@@ -24406,9 +24433,10 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
     const resolvedLabelledBy = ariaLabelledbyProp ?? field?.labelId;
 
     const triggerButton = (
-      <ToneButton
+      <button
         ref={forwardedRef}
         id={id}
+        type="button"
         disabled={disabled}
         aria-expanded={open}
         aria-haspopup="dialog"
@@ -24423,15 +24451,12 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
               }
             : undefined
         }
-        variant="outline"
-        size="md"
         className={toneCn(
-          "w-full justify-between gap-2 font-normal",
-          hasError && "border-[var(--tone-danger)]",
-          className
+          "tone-focus flex h-full min-w-0 flex-1 items-center justify-between gap-2 rounded-[inherit] pl-3.5 pr-3 text-left font-normal select-none",
+          disabled ? "cursor-not-allowed" : "cursor-pointer"
         )}
       >
-        <span className={toneCn("inline-flex min-w-0 items-center gap-2", showClear && "pr-7")}>
+        <span className="inline-flex min-w-0 items-center gap-2">
           <CalendarIcon
             size={14}
             strokeWidth={TONE_ICON_STROKE}
@@ -24456,35 +24481,37 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
             open && "rotate-180"
           )}
         />
-      </ToneButton>
+      </button>
     );
 
     const clearButton = (
-      <div className="pointer-events-none absolute top-1/2 right-9 z-10 -translate-y-1/2">
-        <AnimatePresence initial={false}>
-          {showClear && (
-            <motion.button
-              key="clear-datetime"
+      <AnimatePresence initial={false}>
+        {showClear && (
+          <motion.div
+            key="clear-datetime"
+            initial={
+              motionMode === "normal"
+                ? { opacity: 0, scale: 0.85 }
+                : motionMode === "reduced"
+                  ? { opacity: 0 }
+                  : false
+            }
+            animate={{ opacity: 1, scale: 1 }}
+            exit={motionMode === "normal" ? { opacity: 0, scale: 0.85 } : { opacity: 0 }}
+            transition={resolveToneTransition(TONE_EXIT_TRANSITION, motionMode)}
+            className="tone-field-trigger-trailing border-l border-[var(--tone-border-subtle)] pr-1.5 pl-1"
+          >
+            <button
               type="button"
               aria-label={isZh ? "清除日期时间" : "Clear date and time"}
               onClick={handleClear}
-              initial={
-                motionMode === "normal"
-                  ? { opacity: 0, scale: 0.85 }
-                  : motionMode === "reduced"
-                    ? { opacity: 0 }
-                    : false
-              }
-              animate={{ opacity: 1, scale: 1 }}
-              exit={motionMode === "normal" ? { opacity: 0, scale: 0.85 } : { opacity: 0 }}
-              transition={resolveToneTransition(TONE_EXIT_TRANSITION, motionMode)}
-              className="tone-focus pointer-events-auto inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            </motion.button>
-          )}
-        </AnimatePresence>
-      </div>
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     );
 
     const desktopContent = (
@@ -24675,7 +24702,17 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
             required={required}
           />
         )}
-        <div className="relative w-full min-w-0">
+        <div
+          className={toneCn(
+            "tone-field-trigger h-[var(--tone-control-h-md)] border border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+            hasError
+              ? "border-[var(--tone-danger)]"
+              : !disabled &&
+                  "hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
+            disabled && "cursor-not-allowed opacity-45",
+            className
+          )}
+        >
           {useSheet ? (
             <>
               {triggerButton}
@@ -39045,7 +39082,7 @@ export function ToneStatefulButton({
   const variantCls = {
     primary:
       status === "error"
-        ? "tone-bevel-cta border-transparent bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)] shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-danger-solid-hover)] active:shadow-[var(--tone-bevel-pressed)]"
+        ? "tone-bevel-cta border-transparent bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)] shadow-[var(--tone-bevel-solid)] hover:bg-[var(--tone-danger-solid-hover)] active:shadow-[var(--tone-bevel-pressed)]"
         : "tone-bevel-cta border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-primary-hover)] active:bg-[var(--tone-primary-active)] active:shadow-[var(--tone-bevel-pressed)]",
     outline: isFloatingSecondary
       ? "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"

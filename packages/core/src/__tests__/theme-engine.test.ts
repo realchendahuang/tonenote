@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { validateToneTokenSchema } from "../../../tokens/src/index.ts";
 import { computeConcentricRadius, getAppleSquirclePath } from "../squircle.ts";
 import {
   deriveToneOklchTheme,
@@ -149,5 +150,11 @@ describe("Tone UI OKLCH Theme Engine", () => {
     expect(squirclePath).toContain(" C ");
     expect(computeConcentricRadius(22, 8)).toBe(14);
     expect(computeConcentricRadius(6, 10)).toBe(2);
+  });
+
+  it("enforces compile-time token schema invariants (monotonic dark elevation, zero glare, contrast, geometry)", () => {
+    const result = validateToneTokenSchema();
+    expect(result.ok).toBe(true);
+    expect(result.checkedCanvases).toBe(4);
   });
 });

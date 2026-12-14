@@ -176,7 +176,7 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                 className={toneCn(
                   "tone-pressable tone-press-icon tone-focus tone-touch-target inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] border",
                   checked
-                    ? "border-[var(--tone-control-accent,var(--tone-accent))] bg-[var(--tone-control-accent,var(--tone-accent))] text-[var(--tone-ink-on-accent)] shadow-[var(--tone-bevel-primary)]"
+                    ? "border-[var(--tone-control-accent,var(--tone-accent))] bg-[var(--tone-control-accent,var(--tone-accent))] text-[var(--tone-ink-on-accent)] shadow-[var(--tone-bevel-solid)]"
                     : hasError
                       ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
                       : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)]",
@@ -220,25 +220,23 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                   )}
                 >
                   <span
-                    className={toneCn(
-                      "flex min-w-0 gap-2.5",
-                      opt.description ? "items-start" : "items-center"
-                    )}
+                    data-multiline={opt.description ? "true" : undefined}
+                    style={
+                      {
+                        "--tone-control-size": "var(--tone-checkbox-size, 18px)",
+                      } as React.CSSProperties
+                    }
+                    className="tone-control-row min-w-0"
                   >
-                    <span className={toneCn("inline-flex shrink-0", opt.description && "mt-0.5")}>
+                    <span className="tone-control-row-leading inline-flex shrink-0">
                       {checkboxBox}
                     </span>
                     {opt.icon && (
-                      <span
-                        className={toneCn(
-                          "inline-flex shrink-0 text-[var(--tone-ink-muted)]",
-                          opt.description && "mt-0.5"
-                        )}
-                      >
+                      <span className="tone-control-row-leading inline-flex shrink-0 text-[var(--tone-ink-muted)]">
                         {opt.icon}
                       </span>
                     )}
-                    <span className="min-w-0 space-y-0.5">
+                    <span className="tone-control-row-body min-w-0 space-y-0.5">
                       <span className="block text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
                         {opt.label}
                       </span>
@@ -261,18 +259,19 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
             return (
               <div
                 key={opt.value}
-                className={toneCn(
-                  "inline-flex min-w-0 gap-2.5",
-                  opt.description ? "items-start" : "items-center"
-                )}
+                data-multiline={opt.description ? "true" : undefined}
+                style={
+                  {
+                    "--tone-control-size": "var(--tone-checkbox-size, 18px)",
+                  } as React.CSSProperties
+                }
+                className="tone-control-row min-w-0"
               >
-                <span className={toneCn("inline-flex shrink-0", opt.description && "mt-0.5")}>
-                  {checkboxBox}
-                </span>
+                <span className="tone-control-row-leading inline-flex shrink-0">{checkboxBox}</span>
                 <label
                   htmlFor={itemId}
                   className={toneCn(
-                    "min-w-0 select-none",
+                    "tone-control-row-body min-w-0 select-none",
                     itemDisabled
                       ? "cursor-not-allowed text-[var(--tone-ink-faint)]"
                       : "cursor-pointer text-[var(--tone-ink)]"

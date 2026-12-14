@@ -45,7 +45,6 @@ export const ToneAlert = React.forwardRef<HTMLDivElement, ToneAlertProps>(functi
 
   const resolvedTone = tone === "danger" ? "destructive" : tone;
   const hasMultiBlock = Boolean(title && children);
-  const iconOffsetClass = hasMultiBlock ? "mt-0.5" : undefined;
   const toneMap = {
     neutral: {
       surfaceClass: "border-[var(--tone-border)] bg-[var(--tone-bg-surface)]",
@@ -55,7 +54,7 @@ export const ToneAlert = React.forwardRef<HTMLDivElement, ToneAlertProps>(functi
           size={15}
           strokeWidth={1.5}
           absoluteStrokeWidth
-          className={toneCn("shrink-0 text-[var(--tone-ink-muted)]", iconOffsetClass)}
+          className="tone-control-row-leading shrink-0 text-[var(--tone-ink-muted)]"
         />
       ),
     },
@@ -67,7 +66,7 @@ export const ToneAlert = React.forwardRef<HTMLDivElement, ToneAlertProps>(functi
           size={15}
           strokeWidth={1.5}
           absoluteStrokeWidth
-          className={toneCn("shrink-0 text-[var(--tone-info)]", iconOffsetClass)}
+          className="tone-control-row-leading shrink-0 text-[var(--tone-info)]"
         />
       ),
     },
@@ -79,7 +78,7 @@ export const ToneAlert = React.forwardRef<HTMLDivElement, ToneAlertProps>(functi
           size={15}
           strokeWidth={1.5}
           absoluteStrokeWidth
-          className={toneCn("shrink-0 text-[var(--tone-success)]", iconOffsetClass)}
+          className="tone-control-row-leading shrink-0 text-[var(--tone-success)]"
         />
       ),
     },
@@ -91,7 +90,7 @@ export const ToneAlert = React.forwardRef<HTMLDivElement, ToneAlertProps>(functi
           size={15}
           strokeWidth={1.5}
           absoluteStrokeWidth
-          className={toneCn("shrink-0 text-[var(--tone-warning)]", iconOffsetClass)}
+          className="tone-control-row-leading shrink-0 text-[var(--tone-warning)]"
         />
       ),
     },
@@ -103,7 +102,7 @@ export const ToneAlert = React.forwardRef<HTMLDivElement, ToneAlertProps>(functi
           size={15}
           strokeWidth={1.5}
           absoluteStrokeWidth
-          className={toneCn("shrink-0 text-[var(--tone-danger)]", iconOffsetClass)}
+          className="tone-control-row-leading shrink-0 text-[var(--tone-danger)]"
         />
       ),
     },
@@ -115,7 +114,7 @@ export const ToneAlert = React.forwardRef<HTMLDivElement, ToneAlertProps>(functi
           size={15}
           strokeWidth={1.5}
           absoluteStrokeWidth
-          className={toneCn("shrink-0 text-[var(--tone-ai)]", iconOffsetClass)}
+          className="tone-control-row-leading shrink-0 text-[var(--tone-ai)]"
         />
       ),
     },
@@ -141,10 +140,12 @@ export const ToneAlert = React.forwardRef<HTMLDivElement, ToneAlertProps>(functi
       {...rest}
     >
       <div
-        className={toneCn("flex min-w-0 gap-2.5", hasMultiBlock ? "items-start" : "items-center")}
+        data-multiline={hasMultiBlock ? "true" : undefined}
+        style={{ "--tone-control-size": "15px" } as React.CSSProperties}
+        className="tone-control-row min-w-0 flex-1"
       >
         {toneMap.icon}
-        <div className="min-w-0 space-y-0.5">
+        <div className="tone-control-row-body min-w-0 space-y-0.5">
           {title && (
             <div style={{ color: toneMap.titleInk }} className="font-semibold">
               {title}

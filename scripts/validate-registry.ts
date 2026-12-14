@@ -10,6 +10,13 @@ import {
 import { TONE_ACCENT_PRESETS } from "../packages/core/src/theme-engine.ts";
 import type { SystemKind, SystemManifest } from "../packages/core/src/types.ts";
 import { TONE_DEFAULT_ACCENT } from "../packages/core/src/web/contracts.ts";
+import { validateToneTokenSchema } from "../packages/tokens/src/index.ts";
+import {
+  assembleLayeredTokensCss,
+  renderGeneratedTokensCss,
+  renderNativeFallbacksGeneratedTs,
+  renderThemePresetsGeneratedTs,
+} from "./build-tokens.ts";
 import {
   assembleToneExtensions,
   assembleTonePrimitives,
@@ -1303,6 +1310,35 @@ function main() {
         if (!cssAudit.passed) {
           fail(
             `Pure CSS recipes "packages/css/dist/components.css" failed RFC 2119 compliance: ${cssAudit.violations.map((v) => `${v.ruleId}: ${v.message}`).join("; ")}`
+          );
+        }
+      }
+
+      // 5. Single-source token schema invariants & zero-drift sync check
+      try {
+        validateToneTokenSchema();
+      } catch (err) {
+        fail(`Token schema validation failed: ${String(err)}`);
+      }
+      const stylesDir = join(ROOT, "registry/systems/brands/tone/styles");
+      const tokenSyncTargets: ReadonlyArray<readonly [string, string]> = [
+        ["registry/systems/brands/tone/styles/01-tokens.generated.css", renderGeneratedTokensCss()],
+        ["packages/core/src/generated/theme-presets.generated.ts", renderThemePresetsGeneratedTs()],
+        [
+          "packages/core/src/generated/native-fallbacks.generated.ts",
+          renderNativeFallbacksGeneratedTs(),
+        ],
+        ["registry/systems/brands/tone/tokens.css", assembleLayeredTokensCss(stylesDir)],
+      ];
+      for (const [relPath, expectedContent] of tokenSyncTargets) {
+        const absPath = join(ROOT, relPath);
+        if (!existsSync(absPath)) {
+          fail(
+            `Missing single-source generated artifact "${relPath}" (run pnpm run build:registry)`
+          );
+        } else if (readFileSync(absPath, "utf-8") !== expectedContent) {
+          fail(
+            `Zero-drift violation: "${relPath}" is out of sync with packages/tokens/src/schema/* or styles/* (run pnpm run build:registry)`
           );
         }
       }

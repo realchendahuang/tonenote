@@ -1,3 +1,17 @@
+export { TONE_ELEVATION_SCHEMA, type ToneElevationTokens } from "./schema/elevation.ts";
+export { TONE_GEOMETRY_SCHEMA } from "./schema/geometry.ts";
+export { type ToneGlassClarityPreset, TONE_GLASS_SCHEMA } from "./schema/glass.ts";
+export {
+  TONE_CANVAS_PRESETS_SCHEMA,
+  TONE_DEFAULT_ACCENT_SCHEMA,
+  TONE_NEUTRAL_LADDER,
+  TONE_SAND_CANVAS_SCHEMA,
+  type ToneSchemaCanvasId,
+  type ToneSchemaCanvasPolarity,
+  type ToneSchemaCanvasPreset,
+} from "./schema/palettes.ts";
+export { validateToneTokenSchema } from "./schema/validate.ts";
+
 export const TONE_TOKENS_VERSION = "12.0.0";
 
 /** Canonical Tone UI default accent single source of truth (Radix Tomato AA >= 4.5:1). */

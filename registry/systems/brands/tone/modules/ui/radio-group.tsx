@@ -165,22 +165,18 @@ function ToneRadioGroupInner<T extends string = string>(
                 )}
               >
                 <span
-                  className={toneCn(
-                    "flex min-w-0 gap-2",
-                    opt.description ? "items-start" : "items-center"
-                  )}
+                  data-multiline={opt.description ? "true" : undefined}
+                  style={
+                    { "--tone-control-size": "var(--tone-radio-size, 16px)" } as React.CSSProperties
+                  }
+                  className="tone-control-row min-w-0 gap-2"
                 >
                   {opt.icon && (
-                    <span
-                      className={toneCn(
-                        "inline-flex shrink-0 text-[var(--tone-ink-muted)]",
-                        opt.description && "mt-0.5"
-                      )}
-                    >
+                    <span className="tone-control-row-leading inline-flex shrink-0 text-[var(--tone-ink-muted)]">
                       {opt.icon}
                     </span>
                   )}
-                  <span className="min-w-0 space-y-0.5">
+                  <span className="tone-control-row-body min-w-0 space-y-0.5">
                     <span className="block truncate text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
                       {opt.label}
                     </span>
@@ -234,11 +230,14 @@ function ToneRadioGroupInner<T extends string = string>(
               key={opt.value}
               value={opt.value}
               disabled={itemDisabled}
+              data-multiline={opt.description ? "true" : undefined}
+              style={
+                { "--tone-control-size": "var(--tone-radio-size, 16px)" } as React.CSSProperties
+              }
               render={<button type="button" />}
               nativeButton={true}
               className={toneCn(
-                "tone-pressable tone-focus inline-flex gap-2.5 rounded-[var(--tone-radius-sm)] text-left text-[length:var(--tone-text-caption)] font-medium",
-                opt.description ? "items-start" : "items-center",
+                "tone-control-row tone-pressable tone-focus rounded-[var(--tone-radius-sm)] text-left text-[length:var(--tone-text-caption)] font-medium",
                 itemDisabled
                   ? "cursor-not-allowed text-[var(--tone-ink-faint)] opacity-50"
                   : "cursor-pointer text-[var(--tone-ink)]"
@@ -246,8 +245,7 @@ function ToneRadioGroupInner<T extends string = string>(
             >
               <span
                 className={toneCn(
-                  "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
-                  opt.description && "mt-0.5",
+                  "tone-control-row-leading inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                   checked
                     ? "border-[var(--tone-control-accent,var(--tone-accent))] bg-[var(--tone-control-accent,var(--tone-accent))]"
                     : hasError
@@ -264,7 +262,7 @@ function ToneRadioGroupInner<T extends string = string>(
                   />
                 </Radio.Indicator>
               </span>
-              <span className="min-w-0">
+              <span className="tone-control-row-body min-w-0">
                 <span className="flex items-center gap-1.5">
                   {opt.icon && (
                     <span className="inline-flex shrink-0 text-[var(--tone-ink-muted)]">

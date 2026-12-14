@@ -50,7 +50,7 @@
   ],
   "overrides": [
     {
-      "files": ["**/*.test.ts", "**/*.test.tsx"],
+      "files": ["**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts"],
       "rules": {
         "vitest/no-conditional-tests": "off",
         "vitest/no-conditional-expect": "off",

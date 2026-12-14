@@ -61,7 +61,11 @@ function extractTopLevelBlockVars(
     const body = clean.slice(braceIdx + 1, cursor - 1);
     i = cursor;
 
-    // Skip @-rules (@media, @supports, @keyframes, @font-face, etc.)
+    // Recurse into @layer blocks; skip @media/@supports/@keyframes/@font-face
+    if (/^@layer\b/i.test(rawHeader)) {
+      Object.assign(vars, extractTopLevelBlockVars(body, selectorMatches));
+      continue;
+    }
     if (rawHeader.startsWith("@")) continue;
 
     if (selectorMatches(rawHeader)) {
