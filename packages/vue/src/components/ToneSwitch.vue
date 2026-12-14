@@ -5,11 +5,13 @@ const props = withDefaults(
   defineProps<{
     modelValue?: boolean;
     disabled?: boolean;
+    tone?: "accent" | "primary";
     label?: string;
   }>(),
   {
     modelValue: false,
     disabled: false,
+    tone: "accent",
   }
 );
 
@@ -33,6 +35,7 @@ function toggle() {
     :disabled="disabled"
     :aria-checked="modelValue ? 'true' : 'false'"
     :aria-label="label"
+    :data-tone="tone"
     :data-state="modelValue ? 'checked' : 'unchecked'"
     :data-disabled="disabled ? 'true' : undefined"
     @click="toggle"

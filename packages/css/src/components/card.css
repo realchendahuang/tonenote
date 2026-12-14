@@ -42,7 +42,7 @@
   -webkit-backdrop-filter: blur(var(--tone-glass-blur, 20px))
     saturate(var(--tone-glass-saturate, 180%));
   backdrop-filter: blur(var(--tone-glass-blur, 20px)) saturate(var(--tone-glass-saturate, 180%));
-  box-shadow: var(--tone-specular-top), var(--tone-shadow-card);
+  box-shadow: var(--tone-shadow-card);
 }
 
 .tone-card[data-elevated="true"] {
@@ -77,7 +77,7 @@
 }
 
 .tone-card[data-interactive="true"]:active {
-  transform: scale(var(--tone-press-card-scale, 0.99));
+  transform: scale(var(--tone-press-scale-card, 0.99));
   transition-duration: var(--tone-dur-press-in, 90ms);
 }
 

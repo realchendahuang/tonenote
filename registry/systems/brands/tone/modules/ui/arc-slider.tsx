@@ -450,7 +450,7 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
           >
             <span
               data-dragging={dragging ? "true" : undefined}
-              className="tone-slider-thumb block h-full w-full rounded-full bg-[var(--tone-neutral-0)] shadow-[var(--tone-control-thumb-shadow)] dark:bg-[var(--tone-neutral-100)]"
+              className="tone-slider-thumb block h-full w-full rounded-full bg-[var(--tone-neutral-0)] shadow-[var(--tone-control-thumb-shadow)]"
             />
           </span>
         </div>

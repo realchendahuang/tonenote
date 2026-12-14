@@ -625,10 +625,10 @@ export function ToneDataTable<T extends RowData>({
                   )}
                 >
                   {/* Card Title Row */}
-                  <div className="flex items-start justify-between gap-2.5">
-                    <div className="flex min-w-0 flex-1 items-start gap-2.5">
+                  <div className="flex items-center justify-between gap-2.5">
+                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
                       {selectable && (
-                        <div className="pt-0.5" onClick={(e) => e.stopPropagation()}>
+                        <div className="inline-flex shrink-0" onClick={(e) => e.stopPropagation()}>
                           <ToneCheckbox
                             ariaLabel={isZh ? `选择 ${rowId}` : `Select ${rowId}`}
                             checked={isSelected}
@@ -687,7 +687,7 @@ export function ToneDataTable<T extends RowData>({
             <thead>
               <tr className="h-9 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
                 {selectable && (
-                  <th className="w-9 px-3">
+                  <th className="w-11 px-3">
                     <ToneCheckbox
                       ariaLabel={isZh ? "全选本页" : "Select all"}
                       disabled={loading}

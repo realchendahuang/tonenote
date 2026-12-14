@@ -176,12 +176,11 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
         size="md"
         className={toneCn(
           "w-full justify-between gap-2 font-normal",
-          showClear && "pr-11",
           hasError && "border-[var(--tone-danger)]",
           className
         )}
       >
-        <span className="inline-flex min-w-0 items-center gap-2">
+        <span className={toneCn("inline-flex min-w-0 items-center gap-2", showClear && "pr-7")}>
           <CalendarIcon
             size={14}
             strokeWidth={TONE_ICON_STROKE}
@@ -207,7 +206,7 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
     );
 
     const clearButton = (
-      <div className="pointer-events-none absolute top-1/2 right-8 z-10 -translate-y-1/2">
+      <div className="pointer-events-none absolute top-1/2 right-9 z-10 -translate-y-1/2">
         <AnimatePresence initial={false}>
           {showClear && (
             <motion.button

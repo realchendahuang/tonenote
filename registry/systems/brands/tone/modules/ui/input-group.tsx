@@ -44,7 +44,7 @@ export const ToneInputGroup = React.forwardRef<HTMLDivElement, ToneInputGroupPro
         data-disabled={disabled ? "true" : undefined}
         style={{ fontFamily: "var(--tone-font-sans)", ...style }}
         className={toneCn(
-          "flex w-full min-w-0 items-stretch overflow-hidden rounded-[var(--tone-radius-md)] border transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-focus)]",
+          "flex w-full min-w-0 items-stretch overflow-hidden rounded-[var(--tone-radius-md)] border transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] focus-within:border-[var(--tone-control-accent)] focus-within:shadow-[var(--tone-shadow-input-focus)]",
           "[&>[data-tone-input-root]]:h-full [&>[data-tone-input-root]]:min-w-0 [&>[data-tone-input-root]]:flex-1 [&>[data-tone-input-root]]:space-y-0",
           "[&_input]:h-full [&_input]:min-w-0 [&_input]:flex-1 [&_input]:rounded-none [&_input]:border-0 [&_input]:bg-transparent [&_input]:bg-none [&_input]:shadow-none [&_input]:backdrop-blur-none [&_input]:focus-visible:shadow-none",
           size === "sm"

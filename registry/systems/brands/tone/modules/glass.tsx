@@ -534,6 +534,7 @@ export function ToneProgressiveBlur({
   const blurPx = intensity === "subtle" ? 8 : intensity === "strong" ? 20 : 14;
   const isHorizontal = edge === "left" || edge === "right";
   const mask = `linear-gradient(${PROGRESSIVE_DIR[edge]}, black 0%, rgba(0,0,0,0.65) 45%, transparent 100%)`;
+  const edgeTint = `linear-gradient(${PROGRESSIVE_DIR[edge]}, color-mix(in srgb, var(--tone-bg) 52%, transparent) 0%, transparent 100%)`;
 
   return (
     <div
@@ -542,8 +543,9 @@ export function ToneProgressiveBlur({
       className={toneCn("pointer-events-none absolute z-10", PROGRESSIVE_POS[edge], className)}
       style={{
         ...(isHorizontal ? { width: height } : { height }),
-        backdropFilter: `blur(${blurPx}px) saturate(140%)`,
-        WebkitBackdropFilter: `blur(${blurPx}px) saturate(140%)`,
+        backgroundImage: edgeTint,
+        backdropFilter: `blur(${blurPx}px) saturate(var(--tone-glass-substrate-saturate, 140%))`,
+        WebkitBackdropFilter: `blur(${blurPx}px) saturate(var(--tone-glass-substrate-saturate, 140%))`,
         maskImage: mask,
         WebkitMaskImage: mask,
         ...style,
@@ -592,13 +594,14 @@ export function ToneScrollHeader({
     <header
       data-scrolled={scrolled ? "true" : "false"}
       data-progressive-blur={progressiveBlur ? "true" : undefined}
+      data-tone-glass-edge="bar"
       className={toneCn(
         "tone-scroll-header",
         sticky ? "sticky top-0 z-[var(--tone-z-header)]" : "relative",
         "flex w-full items-center transition-[background-color,border-color,box-shadow] duration-[var(--tone-dur-surface)]",
         scrolled
           ? blur
-            ? "tone-glass-floating border-b border-[var(--tone-border)]"
+            ? "tone-glass-bar border-b border-[var(--tone-border)]"
             : "border-b border-[var(--tone-border)] bg-[var(--tone-bg)]"
           : "border-b border-transparent bg-transparent",
         className

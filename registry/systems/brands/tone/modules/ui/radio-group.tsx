@@ -154,7 +154,8 @@ function ToneRadioGroupInner<T extends string = string>(
                 render={<button type="button" />}
                 nativeButton={true}
                 className={toneCn(
-                  "tone-pressable tone-press-card tone-focus flex w-full items-start justify-between gap-3 rounded-[var(--tone-radius-lg)] border px-3 py-[var(--tone-row-py)] text-left",
+                  "tone-pressable tone-press-card tone-focus flex w-full justify-between gap-3 rounded-[var(--tone-radius-lg)] border px-3 py-[var(--tone-row-py)] text-left",
+                  opt.description ? "items-start" : "items-center",
                   hasError
                     ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
                     : checked
@@ -163,9 +164,21 @@ function ToneRadioGroupInner<T extends string = string>(
                   itemDisabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                 )}
               >
-                <span className="flex min-w-0 items-start gap-2">
+                <span
+                  className={toneCn(
+                    "flex min-w-0 gap-2",
+                    opt.description ? "items-start" : "items-center"
+                  )}
+                >
                   {opt.icon && (
-                    <span className="mt-0.5 shrink-0 text-[var(--tone-ink-muted)]">{opt.icon}</span>
+                    <span
+                      className={toneCn(
+                        "inline-flex shrink-0 text-[var(--tone-ink-muted)]",
+                        opt.description && "mt-0.5"
+                      )}
+                    >
+                      {opt.icon}
+                    </span>
                   )}
                   <span className="min-w-0 space-y-0.5">
                     <span className="block truncate text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
@@ -178,7 +191,12 @@ function ToneRadioGroupInner<T extends string = string>(
                     )}
                   </span>
                 </span>
-                <span className="mt-0.5 flex shrink-0 items-center gap-2">
+                <span
+                  className={toneCn(
+                    "flex shrink-0 items-center gap-2",
+                    opt.description && "mt-0.5"
+                  )}
+                >
                   {opt.meta && (
                     <span className="tone-tabular text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
                       {opt.meta}
@@ -202,7 +220,7 @@ function ToneRadioGroupInner<T extends string = string>(
                         initial={false}
                         animate={{ scale: checked ? 1 : 0, opacity: checked ? 1 : 0 }}
                         transition={dotTx}
-                        className="h-1.5 w-1.5 rounded-full bg-[var(--tone-ink-on-primary)]"
+                        className="h-1.5 w-1.5 rounded-full bg-[var(--tone-ink-on-accent)]"
                       />
                     </Radio.Indicator>
                   </span>
@@ -219,7 +237,7 @@ function ToneRadioGroupInner<T extends string = string>(
               render={<button type="button" />}
               nativeButton={true}
               className={toneCn(
-                "tone-pressable tone-focus inline-flex gap-2 rounded-[var(--tone-radius-sm)] text-left text-[length:var(--tone-text-caption)] font-medium",
+                "tone-pressable tone-focus inline-flex gap-2.5 rounded-[var(--tone-radius-sm)] text-left text-[length:var(--tone-text-caption)] font-medium",
                 opt.description ? "items-start" : "items-center",
                 itemDisabled
                   ? "cursor-not-allowed text-[var(--tone-ink-faint)] opacity-50"
@@ -242,7 +260,7 @@ function ToneRadioGroupInner<T extends string = string>(
                     initial={false}
                     animate={{ scale: checked ? 1 : 0, opacity: checked ? 1 : 0 }}
                     transition={dotTx}
-                    className="h-1.5 w-1.5 rounded-full bg-[var(--tone-ink-on-primary)]"
+                    className="h-1.5 w-1.5 rounded-full bg-[var(--tone-ink-on-accent)]"
                   />
                 </Radio.Indicator>
               </span>

@@ -186,10 +186,8 @@ export function AppleGlassSlider({
             data-dragging={dragging && !disabled ? "true" : undefined}
             aria-hidden="true"
             className={[
-              "tone-slider-thumb pointer-events-none absolute top-1/2 h-[18px] w-[26px] -translate-y-1/2 rounded-full border transition-transform duration-[var(--tone-dur-micro)]",
-              dragging && !disabled
-                ? "scale-110 border-[var(--tone-accent)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-sm)]"
-                : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]",
+              "tone-slider-thumb pointer-events-none absolute top-1/2 h-[18px] w-[26px] -translate-y-1/2 rounded-full transition-transform duration-[var(--tone-dur-micro)]",
+              dragging && !disabled ? "scale-110 border-[var(--tone-accent)]" : "",
             ].join(" ")}
           />
         </div>

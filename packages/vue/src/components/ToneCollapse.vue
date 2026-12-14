@@ -15,6 +15,7 @@ withDefaults(
     :data-open="open ? 'true' : 'false'"
     :data-state="open ? 'open' : 'closed'"
     :aria-hidden="!open ? 'true' : undefined"
+    :inert="!open ? true : undefined"
   >
     <div class="tone-collapse-inner">
       <slot />

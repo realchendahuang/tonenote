@@ -298,8 +298,17 @@ function renderSplitButtonMenuItems(
           item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
         )}
       >
-        <span className="flex min-w-0 items-start gap-2">
-          {item.icon && <span className="mt-0.5 shrink-0 opacity-75">{item.icon}</span>}
+        <span
+          className={toneCn(
+            "flex min-w-0 gap-2",
+            item.description ? "items-start" : "items-center"
+          )}
+        >
+          {item.icon && (
+            <span className={toneCn("shrink-0 opacity-75", item.description && "mt-0.5")}>
+              {item.icon}
+            </span>
+          )}
           <span className="min-w-0">
             <span className="block truncate">{item.label}</span>
             {item.description && (

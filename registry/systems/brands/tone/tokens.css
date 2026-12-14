@@ -881,19 +881,19 @@
 [data-tone-mode="dark"] {
   color-scheme: dark;
 
-  /* Dark Radix Sand Canvas & Semantic Surfaces (Deep Warm Obsidian — Zero Muddy Soup) */
+  /* Dark Radix Sand Canvas & Semantic Surfaces (Monotonic Elevation: bg < recessed < subtle < surface/card < popover < elevated) */
   --tone-bg: #111110;
   --tone-canvas-base: #111110;
   --tone-bg-stage: #222220;
-  --tone-bg-surface: #151514;
-  --tone-bg-card: #151514;
-  --tone-bg-sidebar: #181817;
-  --tone-bg-recessed: #1c1c1a;
-  --tone-bg-subtle: #181817;
+  --tone-bg-surface: #191918;
+  --tone-bg-card: #191918;
+  --tone-bg-sidebar: #141413;
+  --tone-bg-recessed: #131312;
+  --tone-bg-subtle: #141413;
   --tone-bg-muted: rgba(240, 240, 236, 0.08);
   --tone-bg-elevated: #222220;
-  --tone-bg-popover: #191918;
-  --tone-bg-input: #161615;
+  --tone-bg-popover: #1e1e1c;
+  --tone-bg-input: #141413;
   --tone-bg-hover: rgba(240, 240, 236, 0.065);
   --tone-bg-selected: rgba(229, 77, 46, 0.16);
   --tone-bg-active: rgba(240, 240, 236, 0.11);
@@ -1010,16 +1010,23 @@
   --tone-chart-div-mid: #2e2d2a;
   --tone-chart-div-pos: #29a383;
 
-  /* Dark Elevation, 1px Top Specular Catchlight & Double-Ring Focus Halo */
+  /* Dark Elevation, 1px Shadow-Border Ring, Subtle Top Catchlight & Double-Ring Focus Halo */
   --tone-shadow-border: 0 0 0 1px rgba(240, 240, 236, 0.09);
-  --tone-shadow-xs: inset 0 1px 0 0 rgba(255, 255, 255, 0.055), 0 1px 2px rgba(0, 0, 0, 0.36);
-  --tone-shadow-sm: inset 0 1px 0 0 rgba(255, 255, 255, 0.065), 0 2px 8px rgba(0, 0, 0, 0.44);
-  --tone-shadow-md: inset 0 1px 0 0 rgba(255, 255, 255, 0.075), 0 8px 24px -4px rgba(0, 0, 0, 0.56);
+  --tone-shadow-xs:
+    0 0 0 1px rgba(240, 240, 236, 0.08), inset 0 1px 0 0 rgba(255, 255, 255, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.36);
+  --tone-shadow-sm:
+    0 0 0 1px rgba(240, 240, 236, 0.09), inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
+    0 2px 8px rgba(0, 0, 0, 0.44);
+  --tone-shadow-md:
+    0 0 0 1px rgba(240, 240, 236, 0.1), inset 0 1px 0 0 rgba(255, 255, 255, 0.065),
+    0 8px 24px -4px rgba(0, 0, 0, 0.56);
   --tone-shadow-lg:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.08), 0 18px 42px -10px rgba(0, 0, 0, 0.72);
+    0 0 0 1px rgba(240, 240, 236, 0.11), inset 0 1px 0 0 rgba(255, 255, 255, 0.07),
+    0 18px 42px -10px rgba(0, 0, 0, 0.72);
   --tone-shadow-soft:
-    0 4px 18px -4px rgba(0, 0, 0, 0.44), 0 16px 40px -12px rgba(0, 0, 0, 0.62),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.075);
+    0 0 0 1px rgba(240, 240, 236, 0.08), 0 4px 18px -4px rgba(0, 0, 0, 0.44),
+    0 16px 40px -12px rgba(0, 0, 0, 0.62), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
   --tone-input-trough: inset 0 1px 2px rgba(0, 0, 0, 0.32);
   --tone-shadow-input-focus:
     inset 0 1px 1px rgba(0, 0, 0, 0.2),
@@ -1032,15 +1039,15 @@
     0 0 0 6px color-mix(in srgb, var(--tone-accent) 22%, transparent);
   --tone-bevel-sheen: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0.06) 0%,
     rgba(255, 255, 255, 0) 56%,
     rgba(0, 0, 0, 0.08) 100%
   );
   --tone-bevel-primary:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 0 rgba(17, 17, 16, 0.18),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 0 rgba(17, 17, 16, 0.24),
     0 1px 2px rgba(0, 0, 0, 0.42);
   --tone-bevel-pressed:
-    inset 0 1.5px 2.5px rgba(17, 17, 16, 0.36), inset 0 -0.5px 0 rgba(255, 255, 255, 0.35);
+    inset 0 1.5px 2.5px rgba(17, 17, 16, 0.36), inset 0 -0.5px 0 rgba(255, 255, 255, 0.14);
   --tone-grid-line: rgba(240, 240, 236, 0.055);
   --tone-stage-frame-mark: rgba(240, 240, 236, 0.2);
   --tone-spectrum-cool: #66a0c8;
@@ -1086,14 +1093,14 @@
   --tone-glass-saturate: 140%;
   --tone-glass-brightness: 1;
   --tone-glass-contrast: 1.01;
-  --tone-glass-border: rgba(255, 255, 255, 0.14);
-  --tone-glass-specular: rgba(255, 255, 255, 0.42);
-  --tone-glass-specular-mid: rgba(255, 255, 255, 0.08);
-  --tone-glass-specular-bottom: rgba(255, 255, 255, 0.2);
-  --tone-glass-caustic: rgba(255, 255, 255, 0.1);
-  --tone-glass-sheen: rgba(255, 255, 255, 0.16);
-  --tone-glass-glint: rgba(255, 255, 255, 0.24);
-  --tone-glass-press-glow: rgba(255, 255, 255, 0.36);
+  --tone-glass-border: rgba(255, 255, 255, 0.13);
+  --tone-glass-specular: rgba(255, 255, 255, 0.24);
+  --tone-glass-specular-mid: rgba(255, 255, 255, 0.06);
+  --tone-glass-specular-bottom: rgba(255, 255, 255, 0.1);
+  --tone-glass-caustic: rgba(255, 255, 255, 0.07);
+  --tone-glass-sheen: rgba(255, 255, 255, 0.1);
+  --tone-glass-glint: rgba(255, 255, 255, 0.12);
+  --tone-glass-press-glow: rgba(255, 255, 255, 0.16);
   --tone-glass-edge-outer: rgba(0, 0, 0, 0.28);
   --tone-glass-pill-bg: #2e2d2a;
   --tone-glass-pill-border: rgba(240, 240, 236, 0.12);
@@ -1101,10 +1108,10 @@
   --tone-glass-dialog-shadow: 0 20px 48px rgba(0, 0, 0, 0.38), 0 4px 12px rgba(0, 0, 0, 0.22);
   --tone-glass-shadow:
     0 20px 48px -10px rgba(0, 0, 0, 0.62), 0 4px 12px -2px rgba(0, 0, 0, 0.34),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
   --tone-glass-shadow-sm:
     0 6px 18px -5px rgba(0, 0, 0, 0.48), 0 1.5px 4px rgba(0, 0, 0, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
 
   /* Dark Tier 1 — Substrate (Warm Radix Sand Dark) */
   --tone-glass-substrate-bg: rgba(17, 17, 16, 0.88);
@@ -1118,29 +1125,29 @@
   --tone-glass-vessel-bg: rgba(34, 34, 32, 0.64);
   --tone-glass-vessel-fill: none;
   --tone-glass-vessel-blur: 10px;
-  --tone-glass-vessel-saturate: 165%;
-  --tone-glass-vessel-border: rgba(240, 240, 236, 0.16);
+  --tone-glass-vessel-saturate: 145%;
+  --tone-glass-vessel-border: rgba(240, 240, 236, 0.14);
   --tone-glass-vessel-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.14), var(--tone-glass-card-shadow);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.1), var(--tone-glass-card-shadow);
 
   /* Dark Tier 3 — Lens */
   --tone-glass-lens-bg: rgba(30, 30, 28, 0.5);
   --tone-glass-lens-fill: var(--tone-glass-fill-clear);
   --tone-glass-lens-blur: 8px;
-  --tone-glass-lens-saturate: 175%;
-  --tone-glass-lens-border: rgba(240, 240, 236, 0.15);
+  --tone-glass-lens-saturate: 145%;
+  --tone-glass-lens-border: rgba(240, 240, 236, 0.14);
   --tone-glass-lens-shadow:
     0 8px 20px -6px rgba(0, 0, 0, 0.52), 0 2px 5px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
 
   /* Dark Tier 4 — Floating */
   --tone-glass-floating-bg: rgba(21, 21, 20, 0.74);
   --tone-glass-floating-fill: var(--tone-glass-fill);
   --tone-glass-floating-blur: 18px;
-  --tone-glass-floating-saturate: 170%;
-  --tone-glass-floating-border: rgba(240, 240, 236, 0.16);
+  --tone-glass-floating-saturate: 145%;
+  --tone-glass-floating-border: rgba(240, 240, 236, 0.14);
   --tone-glass-floating-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.05),
     var(--tone-glass-dialog-shadow);
 
   /* Dark Clean Nested Glass Steps */
@@ -1464,7 +1471,7 @@ textarea,
   color: var(--tone-ink);
   border: 1px solid var(--tone-border);
   border-radius: var(--tone-radius-xl);
-  box-shadow: var(--tone-specular-top), var(--tone-shadow-xs);
+  box-shadow: var(--tone-shadow-xs);
   font-feature-settings:
     "cv02" 1,
     "cv03" 1,
@@ -2198,7 +2205,7 @@ html::-webkit-scrollbar-thumb:hover {
 .tone-switch:not([data-checked="true"]):not([data-checked=""]):not([aria-checked="true"]) {
   box-shadow:
     inset 0 0 0 1px var(--tone-border-control),
-    inset 0 1px 2px rgba(26, 26, 23, 0.08);
+    var(--tone-input-trough);
 }
 
 .tone-switch-thumb {
@@ -2234,15 +2241,15 @@ html::-webkit-scrollbar-thumb:hover {
 .tone-switch[data-checked="true"] .tone-switch-thumb,
 .tone-switch[data-checked=""] .tone-switch-thumb,
 .tone-switch[aria-checked="true"] .tone-switch-thumb {
-  background-color: var(--tone-ink-on-primary);
+  background-color: var(--tone-ink-on-accent);
   transform-origin: right center;
   transform: translate3d(18px, 0, 0);
 }
 
-.tone-switch[data-tone="accent"][data-checked="true"] .tone-switch-thumb,
-.tone-switch[data-tone="accent"][data-checked=""] .tone-switch-thumb,
-.tone-switch[data-tone="accent"][aria-checked="true"] .tone-switch-thumb {
-  background-color: var(--tone-ink-on-accent);
+.tone-switch[data-tone="primary"][data-checked="true"] .tone-switch-thumb,
+.tone-switch[data-tone="primary"][data-checked=""] .tone-switch-thumb,
+.tone-switch[data-tone="primary"][aria-checked="true"] .tone-switch-thumb {
+  background-color: var(--tone-ink-on-primary);
 }
 
 .tone-switch:active:not(:disabled) .tone-switch-thumb {
@@ -2291,6 +2298,19 @@ html::-webkit-scrollbar-thumb:hover {
     0 2px 6px rgba(0, 0, 0, 0.52),
     0 0.5px 1.5px rgba(0, 0, 0, 0.36),
     inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dark .tone-slider-thumb:hover,
+  [data-theme="dark"] .tone-slider-thumb:hover,
+  [data-tn-mode="dark"] .tone-slider-thumb:hover,
+  [data-tone-mode="dark"] .tone-slider-thumb:hover {
+    border-color: rgba(255, 255, 255, 0.38);
+    box-shadow:
+      0 3px 8px rgba(0, 0, 0, 0.6),
+      0 1px 2px rgba(0, 0, 0, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
 }
 
 .tone-slider-thumb:focus-visible {
@@ -2854,9 +2874,9 @@ html::-webkit-scrollbar-thumb:hover {
       0 14px 32px -10px rgba(0, 0, 0, 0.56),
       0 2px 8px -2px rgba(0, 0, 0, 0.36);
     -webkit-backdrop-filter: blur(var(--tone-glass-blur-local, 10px))
-      saturate(var(--tone-glass-saturate-local, 1.5)) brightness(1.01) contrast(1.02);
+      saturate(var(--tone-glass-saturate-local, 1.4)) brightness(1) contrast(1.01);
     backdrop-filter: blur(var(--tone-glass-blur-local, 10px))
-      saturate(var(--tone-glass-saturate-local, 1.5)) brightness(1.01) contrast(1.02);
+      saturate(var(--tone-glass-saturate-local, 1.4)) brightness(1) contrast(1.01);
   }
 
   [data-tone-glass-surface="true"][data-tone-glass-optics="true"]:where(
@@ -2881,9 +2901,9 @@ html::-webkit-scrollbar-thumb:hover {
       0 14px 32px -10px rgba(0, 0, 0, 0.56),
       0 2px 8px -2px rgba(0, 0, 0, 0.36);
     -webkit-backdrop-filter: blur(var(--tone-glass-blur-local, 10px))
-      saturate(var(--tone-glass-saturate-local, 1.5)) brightness(1.01) contrast(1.02);
+      saturate(var(--tone-glass-saturate-local, 1.4)) brightness(1) contrast(1.01);
     backdrop-filter: blur(var(--tone-glass-blur-local, 10px))
-      saturate(var(--tone-glass-saturate-local, 1.5)) brightness(1.01) contrast(1.02);
+      saturate(var(--tone-glass-saturate-local, 1.4)) brightness(1) contrast(1.01);
   }
 
   /* Achromatic Crystal Droplet Magnifying Lens on Switch & Slider Drag */
@@ -2907,11 +2927,13 @@ html::-webkit-scrollbar-thumb:hover {
       .tone-slider-thumb[data-dragging="true"],
       .tone-slider-thumb[data-dragging=""]
     ) {
-    background-color: rgba(255, 255, 255, 0.16);
-    border-color: rgba(255, 255, 255, 0.48);
+    background-color: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.28);
     box-shadow:
       0 6px 16px -3px rgba(0, 0, 0, 0.56),
-      inset 0 1px 1px rgba(255, 255, 255, 0.65);
+      inset 0 1px 1px rgba(255, 255, 255, 0.28);
+    -webkit-backdrop-filter: blur(2px) saturate(135%);
+    backdrop-filter: blur(2px) saturate(135%);
   }
 
   /* Pure Achromatic Fresnel Hairline Rim */
@@ -3636,6 +3658,10 @@ html::-webkit-scrollbar-thumb:hover {
   --tone-glass-lens-bg: rgba(30, 30, 28, 0.22);
   --tone-glass-floating-bg: rgba(21, 21, 20, 0.26);
   --tone-glass-bar-bg: rgba(17, 17, 16, 0.38);
+  --tone-glass-saturate: 130%;
+  --tone-glass-vessel-saturate: 130%;
+  --tone-glass-lens-saturate: 130%;
+  --tone-glass-floating-saturate: 130%;
 }
 
 :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
@@ -3653,6 +3679,10 @@ html::-webkit-scrollbar-thumb:hover {
   --tone-glass-lens-bg: rgba(30, 30, 28, 0.58);
   --tone-glass-floating-bg: rgba(21, 21, 20, 0.66);
   --tone-glass-bar-bg: rgba(17, 17, 16, 0.76);
+  --tone-glass-saturate: 145%;
+  --tone-glass-vessel-saturate: 145%;
+  --tone-glass-lens-saturate: 145%;
+  --tone-glass-floating-saturate: 145%;
 }
 
 :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
@@ -3670,6 +3700,10 @@ html::-webkit-scrollbar-thumb:hover {
   --tone-glass-lens-bg: rgba(30, 30, 28, 0.76);
   --tone-glass-floating-bg: rgba(21, 21, 20, 0.84);
   --tone-glass-bar-bg: rgba(17, 17, 16, 0.9);
+  --tone-glass-saturate: 135%;
+  --tone-glass-vessel-saturate: 135%;
+  --tone-glass-lens-saturate: 135%;
+  --tone-glass-floating-saturate: 135%;
 }
 
 /* ScrollArea Edge Overflow Fade Masks (Smooth @property Length Interpolation) */
@@ -4169,18 +4203,22 @@ html::-webkit-scrollbar-thumb:hover {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
+  visibility: hidden;
   transition:
-    grid-template-rows var(--tone-dur-page-exit) var(--tone-ease-out),
-    opacity var(--tone-dur-page-exit) var(--tone-ease-out);
+    grid-template-rows var(--tone-dur-control) var(--tone-ease-out),
+    opacity var(--tone-dur-control) var(--tone-ease-out),
+    visibility 0s linear var(--tone-dur-control);
 }
 
 .tone-collapse[data-open="true"],
 .tone-collapse[data-state="open"] {
   grid-template-rows: 1fr;
   opacity: 1;
+  visibility: visible;
   transition:
-    grid-template-rows var(--tone-dur-page-enter) var(--tone-ease-out),
-    opacity var(--tone-dur-page-enter) var(--tone-ease-out);
+    grid-template-rows var(--tone-dur-control) var(--tone-ease-out),
+    opacity var(--tone-dur-control) var(--tone-ease-out),
+    visibility 0s linear 0s;
 }
 
 .tone-collapse-inner {

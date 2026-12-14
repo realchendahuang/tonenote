@@ -12,7 +12,7 @@ const props = withDefaults(
   defineProps<{
     modelValue: string;
     items: readonly ToneTabItem[];
-    variant?: "pill" | "line";
+    variant?: "pill" | "line" | "underline";
   }>(),
   {
     variant: "pill",

@@ -148,7 +148,7 @@ export const ToneListCell = React.forwardRef<HTMLElement, ToneListCellProps>(fun
                 "tone-rtl-flip shrink-0 text-[var(--tone-ink-faint)]",
                 interactive &&
                   !disabled &&
-                  "transition-[color,transform] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] group-hover/cell:translate-x-0.5 group-hover/cell:text-[var(--tone-ink-secondary)]"
+                  "transition-[color,transform] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] group-hover/cell:translate-x-0.5 group-hover/cell:text-[var(--tone-ink-secondary)] rtl:group-hover/cell:-translate-x-0.5"
               )}
             />
           )}
@@ -158,7 +158,7 @@ export const ToneListCell = React.forwardRef<HTMLElement, ToneListCellProps>(fun
   );
 
   const rowClass = toneCn(
-    "group/cell tone-focus tone-tap-highlight-none flex min-h-[48px] w-full items-center gap-3 px-4 py-2.5 transition-colors duration-[var(--tone-dur-micro)]",
+    "group/cell tone-focus tone-tap-highlight-none flex min-h-[52px] w-full items-center gap-3 px-4 py-2.5 transition-colors duration-[var(--tone-dur-micro)]",
     interactive &&
       "cursor-pointer hover:bg-[var(--tone-bg-hover)] active:bg-[var(--tone-bg-active)]",
     disabled && "cursor-not-allowed opacity-45",

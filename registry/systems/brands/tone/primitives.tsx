@@ -1332,6 +1332,7 @@ export function ToneProgressiveBlur({
   const blurPx = intensity === "subtle" ? 8 : intensity === "strong" ? 20 : 14;
   const isHorizontal = edge === "left" || edge === "right";
   const mask = `linear-gradient(${PROGRESSIVE_DIR[edge]}, black 0%, rgba(0,0,0,0.65) 45%, transparent 100%)`;
+  const edgeTint = `linear-gradient(${PROGRESSIVE_DIR[edge]}, color-mix(in srgb, var(--tone-bg) 52%, transparent) 0%, transparent 100%)`;
 
   return (
     <div
@@ -1340,8 +1341,9 @@ export function ToneProgressiveBlur({
       className={toneCn("pointer-events-none absolute z-10", PROGRESSIVE_POS[edge], className)}
       style={{
         ...(isHorizontal ? { width: height } : { height }),
-        backdropFilter: `blur(${blurPx}px) saturate(140%)`,
-        WebkitBackdropFilter: `blur(${blurPx}px) saturate(140%)`,
+        backgroundImage: edgeTint,
+        backdropFilter: `blur(${blurPx}px) saturate(var(--tone-glass-substrate-saturate, 140%))`,
+        WebkitBackdropFilter: `blur(${blurPx}px) saturate(var(--tone-glass-substrate-saturate, 140%))`,
         maskImage: mask,
         WebkitMaskImage: mask,
         ...style,
@@ -1390,13 +1392,14 @@ export function ToneScrollHeader({
     <header
       data-scrolled={scrolled ? "true" : "false"}
       data-progressive-blur={progressiveBlur ? "true" : undefined}
+      data-tone-glass-edge="bar"
       className={toneCn(
         "tone-scroll-header",
         sticky ? "sticky top-0 z-[var(--tone-z-header)]" : "relative",
         "flex w-full items-center transition-[background-color,border-color,box-shadow] duration-[var(--tone-dur-surface)]",
         scrolled
           ? blur
-            ? "tone-glass-floating border-b border-[var(--tone-border)]"
+            ? "tone-glass-bar border-b border-[var(--tone-border)]"
             : "border-b border-[var(--tone-border)] bg-[var(--tone-bg)]"
           : "border-b border-transparent bg-transparent",
         className
@@ -8194,6 +8197,8 @@ export const ToneAlert = React.forwardRef<HTMLDivElement, ToneAlertProps>(functi
   const [dismissed, setDismissed] = React.useState(false);
 
   const resolvedTone = tone === "danger" ? "destructive" : tone;
+  const hasMultiBlock = Boolean(title && children);
+  const iconOffsetClass = hasMultiBlock ? "mt-0.5" : undefined;
   const toneMap = {
     neutral: {
       surfaceClass: "border-[var(--tone-border)] bg-[var(--tone-bg-surface)]",
@@ -8203,7 +8208,7 @@ export const ToneAlert = React.forwardRef<HTMLDivElement, ToneAlertProps>(functi
           size={15}
           strokeWidth={1.5}
           absoluteStrokeWidth
-          className="mt-0.5 shrink-0 text-[var(--tone-ink-muted)]"
+          className={toneCn("shrink-0 text-[var(--tone-ink-muted)]", iconOffsetClass)}
         />
       ),
     },
@@ -8215,7 +8220,7 @@ export const ToneAlert = React.forwardRef<HTMLDivElement, ToneAlertProps>(functi
           size={15}
           strokeWidth={1.5}
           absoluteStrokeWidth
-          className="mt-0.5 shrink-0 text-[var(--tone-info)]"
+          className={toneCn("shrink-0 text-[var(--tone-info)]", iconOffsetClass)}
         />
       ),
     },
@@ -8227,7 +8232,7 @@ export const ToneAlert = React.forwardRef<HTMLDivElement, ToneAlertProps>(functi
           size={15}
           strokeWidth={1.5}
           absoluteStrokeWidth
-          className="mt-0.5 shrink-0 text-[var(--tone-success)]"
+          className={toneCn("shrink-0 text-[var(--tone-success)]", iconOffsetClass)}
         />
       ),
     },
@@ -8239,7 +8244,7 @@ export const ToneAlert = React.forwardRef<HTMLDivElement, ToneAlertProps>(functi
           size={15}
           strokeWidth={1.5}
           absoluteStrokeWidth
-          className="mt-0.5 shrink-0 text-[var(--tone-warning)]"
+          className={toneCn("shrink-0 text-[var(--tone-warning)]", iconOffsetClass)}
         />
       ),
     },
@@ -8251,7 +8256,7 @@ export const ToneAlert = React.forwardRef<HTMLDivElement, ToneAlertProps>(functi
           size={15}
           strokeWidth={1.5}
           absoluteStrokeWidth
-          className="mt-0.5 shrink-0 text-[var(--tone-danger)]"
+          className={toneCn("shrink-0 text-[var(--tone-danger)]", iconOffsetClass)}
         />
       ),
     },
@@ -8263,7 +8268,7 @@ export const ToneAlert = React.forwardRef<HTMLDivElement, ToneAlertProps>(functi
           size={15}
           strokeWidth={1.5}
           absoluteStrokeWidth
-          className="mt-0.5 shrink-0 text-[var(--tone-ai)]"
+          className={toneCn("shrink-0 text-[var(--tone-ai)]", iconOffsetClass)}
         />
       ),
     },
@@ -8281,13 +8286,16 @@ export const ToneAlert = React.forwardRef<HTMLDivElement, ToneAlertProps>(functi
       data-variant={resolvedTone}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
-        "flex items-start justify-between gap-3 rounded-[var(--tone-radius-lg)] border px-3.5 py-2.5 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-secondary)]",
+        "flex justify-between gap-3 rounded-[var(--tone-radius-lg)] border px-3.5 py-2.5 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-secondary)]",
+        hasMultiBlock ? "items-start" : "items-center",
         toneMap.surfaceClass,
         className
       )}
       {...rest}
     >
-      <div className="flex min-w-0 items-start gap-2.5">
+      <div
+        className={toneCn("flex min-w-0 gap-2.5", hasMultiBlock ? "items-start" : "items-center")}
+      >
         {toneMap.icon}
         <div className="min-w-0 space-y-0.5">
           {title && (
@@ -8679,7 +8687,7 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
         icon={meta.icon}
         size={15}
         strokeWidth={TONE_ICON_STROKE}
-        className={toneCn("mt-0.5 shrink-0", meta.iconClass)}
+        className={toneCn("shrink-0", resolvedTitle === null && "mt-0.5", meta.iconClass)}
       />
     );
 
@@ -8706,7 +8714,7 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
       data-tone-callout-variant={variant}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
-        "rounded-[var(--tone-radius-lg)] border border-l-2 px-4 py-3 text-[var(--tone-ink)]",
+        "rounded-[var(--tone-radius-lg)] border border-s-[3px] px-4 py-3 text-[var(--tone-ink)]",
         meta.surfaceClass,
         meta.accentBarClass,
         className
@@ -8714,7 +8722,7 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
       {...rest}
     >
       {resolvedTitle !== null ? (
-        <div className="flex items-start justify-between gap-2">
+        <div className="flex items-center justify-between gap-2">
           {collapsible ? (
             <button
               type="button"
@@ -8743,7 +8751,7 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
               />
             </button>
           ) : (
-            <div className="flex min-w-0 flex-1 items-start gap-2">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
               {leadingIcon}
               <div
                 className={toneCn(
@@ -10593,7 +10601,8 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                   key={opt.value}
                   htmlFor={itemId}
                   className={toneCn(
-                    "tone-pressable tone-press-card flex items-start justify-between gap-2.5 rounded-[var(--tone-radius-lg)] border px-3 py-2.5 select-none",
+                    "tone-pressable tone-press-card flex justify-between gap-2.5 rounded-[var(--tone-radius-lg)] border px-3 py-2.5 select-none",
+                    opt.description ? "items-start" : "items-center",
                     hasError
                       ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
                       : checked
@@ -10602,10 +10611,22 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                     itemDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
                   )}
                 >
-                  <span className="flex min-w-0 items-start gap-2.5">
-                    <span className="mt-0.5 inline-flex">{checkboxBox}</span>
+                  <span
+                    className={toneCn(
+                      "flex min-w-0 gap-2.5",
+                      opt.description ? "items-start" : "items-center"
+                    )}
+                  >
+                    <span className={toneCn("inline-flex shrink-0", opt.description && "mt-0.5")}>
+                      {checkboxBox}
+                    </span>
                     {opt.icon && (
-                      <span className="mt-0.5 inline-flex shrink-0 text-[var(--tone-ink-muted)]">
+                      <span
+                        className={toneCn(
+                          "inline-flex shrink-0 text-[var(--tone-ink-muted)]",
+                          opt.description && "mt-0.5"
+                        )}
+                      >
                         {opt.icon}
                       </span>
                     )}
@@ -10633,7 +10654,7 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
               <div
                 key={opt.value}
                 className={toneCn(
-                  "inline-flex min-w-0 gap-2",
+                  "inline-flex min-w-0 gap-2.5",
                   opt.description ? "items-start" : "items-center"
                 )}
               >
@@ -10830,7 +10851,8 @@ function ToneRadioGroupInner<T extends string = string>(
                 render={<button type="button" />}
                 nativeButton={true}
                 className={toneCn(
-                  "tone-pressable tone-press-card tone-focus flex w-full items-start justify-between gap-3 rounded-[var(--tone-radius-lg)] border px-3 py-[var(--tone-row-py)] text-left",
+                  "tone-pressable tone-press-card tone-focus flex w-full justify-between gap-3 rounded-[var(--tone-radius-lg)] border px-3 py-[var(--tone-row-py)] text-left",
+                  opt.description ? "items-start" : "items-center",
                   hasError
                     ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
                     : checked
@@ -10839,9 +10861,21 @@ function ToneRadioGroupInner<T extends string = string>(
                   itemDisabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                 )}
               >
-                <span className="flex min-w-0 items-start gap-2">
+                <span
+                  className={toneCn(
+                    "flex min-w-0 gap-2",
+                    opt.description ? "items-start" : "items-center"
+                  )}
+                >
                   {opt.icon && (
-                    <span className="mt-0.5 shrink-0 text-[var(--tone-ink-muted)]">{opt.icon}</span>
+                    <span
+                      className={toneCn(
+                        "inline-flex shrink-0 text-[var(--tone-ink-muted)]",
+                        opt.description && "mt-0.5"
+                      )}
+                    >
+                      {opt.icon}
+                    </span>
                   )}
                   <span className="min-w-0 space-y-0.5">
                     <span className="block truncate text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
@@ -10854,7 +10888,12 @@ function ToneRadioGroupInner<T extends string = string>(
                     )}
                   </span>
                 </span>
-                <span className="mt-0.5 flex shrink-0 items-center gap-2">
+                <span
+                  className={toneCn(
+                    "flex shrink-0 items-center gap-2",
+                    opt.description && "mt-0.5"
+                  )}
+                >
                   {opt.meta && (
                     <span className="tone-tabular text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
                       {opt.meta}
@@ -10878,7 +10917,7 @@ function ToneRadioGroupInner<T extends string = string>(
                         initial={false}
                         animate={{ scale: checked ? 1 : 0, opacity: checked ? 1 : 0 }}
                         transition={dotTx}
-                        className="h-1.5 w-1.5 rounded-full bg-[var(--tone-ink-on-primary)]"
+                        className="h-1.5 w-1.5 rounded-full bg-[var(--tone-ink-on-accent)]"
                       />
                     </Radio.Indicator>
                   </span>
@@ -10895,7 +10934,7 @@ function ToneRadioGroupInner<T extends string = string>(
               render={<button type="button" />}
               nativeButton={true}
               className={toneCn(
-                "tone-pressable tone-focus inline-flex gap-2 rounded-[var(--tone-radius-sm)] text-left text-[length:var(--tone-text-caption)] font-medium",
+                "tone-pressable tone-focus inline-flex gap-2.5 rounded-[var(--tone-radius-sm)] text-left text-[length:var(--tone-text-caption)] font-medium",
                 opt.description ? "items-start" : "items-center",
                 itemDisabled
                   ? "cursor-not-allowed text-[var(--tone-ink-faint)] opacity-50"
@@ -10918,7 +10957,7 @@ function ToneRadioGroupInner<T extends string = string>(
                     initial={false}
                     animate={{ scale: checked ? 1 : 0, opacity: checked ? 1 : 0 }}
                     transition={dotTx}
-                    className="h-1.5 w-1.5 rounded-full bg-[var(--tone-ink-on-primary)]"
+                    className="h-1.5 w-1.5 rounded-full bg-[var(--tone-ink-on-accent)]"
                   />
                 </Radio.Indicator>
               </span>
@@ -12023,7 +12062,7 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
           >
             <span
               data-dragging={dragging ? "true" : undefined}
-              className="tone-slider-thumb block h-full w-full rounded-full bg-[var(--tone-neutral-0)] shadow-[var(--tone-control-thumb-shadow)] dark:bg-[var(--tone-neutral-100)]"
+              className="tone-slider-thumb block h-full w-full rounded-full bg-[var(--tone-neutral-0)] shadow-[var(--tone-control-thumb-shadow)]"
             />
           </span>
         </div>
@@ -13218,7 +13257,7 @@ export function ToneTabs<T extends string>({
                       layoutDependency={value}
                       transition={springTx}
                       className={toneCn(
-                        "pointer-events-none absolute rounded-full bg-[var(--tone-primary)] shadow-[0_0_8px_color-mix(in_srgb,var(--tone-primary)_35%,transparent)]",
+                        "pointer-events-none absolute rounded-full bg-[var(--tone-primary)]",
                         isVertical
                           ? "top-1.5 right-[-5px] bottom-1.5 w-[2px]"
                           : "right-1 bottom-0 left-1 h-[2px]"
@@ -20637,7 +20676,7 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
           ) : (
             <BaseNumberField.Group
               className={toneCn(
-                "inline-flex w-full min-w-0 items-stretch overflow-hidden rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-focus)]",
+                "inline-flex w-full min-w-0 items-stretch overflow-hidden rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] focus-within:border-[var(--tone-control-accent)] focus-within:shadow-[var(--tone-shadow-input-focus)]",
                 heightClass,
                 hasError
                   ? "border-[var(--tone-danger)]"
@@ -20649,7 +20688,7 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
                 <BaseNumberField.Decrement
                   aria-label={isZh ? "减少数值" : "Decrease value"}
                   className={toneCn(
-                    "tone-pressable tone-press-icon tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center border-r border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] active:bg-[var(--tone-bg-active)] disabled:cursor-not-allowed disabled:opacity-40",
+                    "tone-pressable tone-press-icon inline-flex shrink-0 cursor-pointer items-center justify-center border-r border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] outline-none hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] focus-visible:shadow-[inset_0_0_0_2px_var(--tone-accent)] active:bg-[var(--tone-bg-active)] disabled:cursor-not-allowed disabled:opacity-40",
                     btnWidthClass
                   )}
                 >
@@ -20685,13 +20724,13 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
                 <div className="flex w-7 shrink-0 flex-col divide-y divide-[var(--tone-border)] border-l border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
                   <BaseNumberField.Increment
                     aria-label={isZh ? "增加数值" : "Increase value"}
-                    className="tone-pressable tone-press-icon tone-focus flex flex-1 cursor-pointer items-center justify-center text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] active:bg-[var(--tone-bg-active)] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="tone-pressable tone-press-icon flex flex-1 cursor-pointer items-center justify-center text-[var(--tone-ink-secondary)] outline-none hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] focus-visible:shadow-[inset_0_0_0_2px_var(--tone-accent)] active:bg-[var(--tone-bg-active)] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <ChevronUp size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </BaseNumberField.Increment>
                   <BaseNumberField.Decrement
                     aria-label={isZh ? "减少数值" : "Decrease value"}
-                    className="tone-pressable tone-press-icon tone-focus flex flex-1 cursor-pointer items-center justify-center text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] active:bg-[var(--tone-bg-active)] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="tone-pressable tone-press-icon flex flex-1 cursor-pointer items-center justify-center text-[var(--tone-ink-secondary)] outline-none hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] focus-visible:shadow-[inset_0_0_0_2px_var(--tone-accent)] active:bg-[var(--tone-bg-active)] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <ChevronDown size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </BaseNumberField.Decrement>
@@ -20700,7 +20739,7 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
                 <BaseNumberField.Increment
                   aria-label={isZh ? "增加数值" : "Increase value"}
                   className={toneCn(
-                    "tone-pressable tone-press-icon tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center border-l border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] active:bg-[var(--tone-bg-active)] disabled:cursor-not-allowed disabled:opacity-40",
+                    "tone-pressable tone-press-icon inline-flex shrink-0 cursor-pointer items-center justify-center border-l border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] outline-none hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] focus-visible:shadow-[inset_0_0_0_2px_var(--tone-accent)] active:bg-[var(--tone-bg-active)] disabled:cursor-not-allowed disabled:opacity-40",
                     btnWidthClass
                   )}
                 >
@@ -20770,7 +20809,7 @@ export const ToneInputGroup = React.forwardRef<HTMLDivElement, ToneInputGroupPro
         data-disabled={disabled ? "true" : undefined}
         style={{ fontFamily: "var(--tone-font-sans)", ...style }}
         className={toneCn(
-          "flex w-full min-w-0 items-stretch overflow-hidden rounded-[var(--tone-radius-md)] border transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-focus)]",
+          "flex w-full min-w-0 items-stretch overflow-hidden rounded-[var(--tone-radius-md)] border transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] focus-within:border-[var(--tone-control-accent)] focus-within:shadow-[var(--tone-shadow-input-focus)]",
           "[&>[data-tone-input-root]]:h-full [&>[data-tone-input-root]]:min-w-0 [&>[data-tone-input-root]]:flex-1 [&>[data-tone-input-root]]:space-y-0",
           "[&_input]:h-full [&_input]:min-w-0 [&_input]:flex-1 [&_input]:rounded-none [&_input]:border-0 [&_input]:bg-transparent [&_input]:bg-none [&_input]:shadow-none [&_input]:backdrop-blur-none [&_input]:focus-visible:shadow-none",
           size === "sm"
@@ -21290,8 +21329,17 @@ function renderSplitButtonMenuItems(
           item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
         )}
       >
-        <span className="flex min-w-0 items-start gap-2">
-          {item.icon && <span className="mt-0.5 shrink-0 opacity-75">{item.icon}</span>}
+        <span
+          className={toneCn(
+            "flex min-w-0 gap-2",
+            item.description ? "items-start" : "items-center"
+          )}
+        >
+          {item.icon && (
+            <span className={toneCn("shrink-0 opacity-75", item.description && "mt-0.5")}>
+              {item.icon}
+            </span>
+          )}
           <span className="min-w-0">
             <span className="block truncate">{item.label}</span>
             {item.description && (
@@ -23290,12 +23338,11 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
         size="md"
         className={toneCn(
           "w-full justify-between gap-2 font-normal",
-          showClear && "pr-11",
           hasError && "border-[var(--tone-danger)]",
           className
         )}
       >
-        <span className="inline-flex min-w-0 items-center gap-2">
+        <span className={toneCn("inline-flex min-w-0 items-center gap-2", showClear && "pr-7")}>
           <CalendarIcon
             size={14}
             strokeWidth={TONE_ICON_STROKE}
@@ -23321,7 +23368,7 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
     );
 
     const clearButton = (
-      <div className="pointer-events-none absolute top-1/2 right-8 z-10 -translate-y-1/2">
+      <div className="pointer-events-none absolute top-1/2 right-9 z-10 -translate-y-1/2">
         <AnimatePresence initial={false}>
           {showClear && (
             <motion.button
@@ -24105,12 +24152,11 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
         size="md"
         className={toneCn(
           "w-full justify-between gap-2 font-normal",
-          showClear && "pr-11",
           hasError && "border-[var(--tone-danger)]",
           className
         )}
       >
-        <span className="inline-flex min-w-0 items-center gap-2">
+        <span className={toneCn("inline-flex min-w-0 items-center gap-2", showClear && "pr-7")}>
           <Clock
             size={14}
             strokeWidth={TONE_ICON_STROKE}
@@ -24139,7 +24185,7 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
     );
 
     const clearButton = (
-      <div className="pointer-events-none absolute top-1/2 right-8 z-10 -translate-y-1/2">
+      <div className="pointer-events-none absolute top-1/2 right-9 z-10 -translate-y-1/2">
         <AnimatePresence initial={false}>
           {showClear && (
             <motion.button
@@ -24381,12 +24427,11 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
         size="md"
         className={toneCn(
           "w-full justify-between gap-2 font-normal",
-          showClear && "pr-11",
           hasError && "border-[var(--tone-danger)]",
           className
         )}
       >
-        <span className="inline-flex min-w-0 items-center gap-2">
+        <span className={toneCn("inline-flex min-w-0 items-center gap-2", showClear && "pr-7")}>
           <CalendarIcon
             size={14}
             strokeWidth={TONE_ICON_STROKE}
@@ -24415,7 +24460,7 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
     );
 
     const clearButton = (
-      <div className="pointer-events-none absolute top-1/2 right-8 z-10 -translate-y-1/2">
+      <div className="pointer-events-none absolute top-1/2 right-9 z-10 -translate-y-1/2">
         <AnimatePresence initial={false}>
           {showClear && (
             <motion.button
@@ -35546,7 +35591,7 @@ export const ToneListCell = React.forwardRef<HTMLElement, ToneListCellProps>(fun
                 "tone-rtl-flip shrink-0 text-[var(--tone-ink-faint)]",
                 interactive &&
                   !disabled &&
-                  "transition-[color,transform] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] group-hover/cell:translate-x-0.5 group-hover/cell:text-[var(--tone-ink-secondary)]"
+                  "transition-[color,transform] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] group-hover/cell:translate-x-0.5 group-hover/cell:text-[var(--tone-ink-secondary)] rtl:group-hover/cell:-translate-x-0.5"
               )}
             />
           )}
@@ -35556,7 +35601,7 @@ export const ToneListCell = React.forwardRef<HTMLElement, ToneListCellProps>(fun
   );
 
   const rowClass = toneCn(
-    "group/cell tone-focus tone-tap-highlight-none flex min-h-[48px] w-full items-center gap-3 px-4 py-2.5 transition-colors duration-[var(--tone-dur-micro)]",
+    "group/cell tone-focus tone-tap-highlight-none flex min-h-[52px] w-full items-center gap-3 px-4 py-2.5 transition-colors duration-[var(--tone-dur-micro)]",
     interactive &&
       "cursor-pointer hover:bg-[var(--tone-bg-hover)] active:bg-[var(--tone-bg-active)]",
     disabled && "cursor-not-allowed opacity-45",
@@ -36928,10 +36973,10 @@ export function ToneDataTable<T extends RowData>({
                   )}
                 >
                   {/* Card Title Row */}
-                  <div className="flex items-start justify-between gap-2.5">
-                    <div className="flex min-w-0 flex-1 items-start gap-2.5">
+                  <div className="flex items-center justify-between gap-2.5">
+                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
                       {selectable && (
-                        <div className="pt-0.5" onClick={(e) => e.stopPropagation()}>
+                        <div className="inline-flex shrink-0" onClick={(e) => e.stopPropagation()}>
                           <ToneCheckbox
                             ariaLabel={isZh ? `选择 ${rowId}` : `Select ${rowId}`}
                             checked={isSelected}
@@ -36990,7 +37035,7 @@ export function ToneDataTable<T extends RowData>({
             <thead>
               <tr className="h-9 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
                 {selectable && (
-                  <th className="w-9 px-3">
+                  <th className="w-11 px-3">
                     <ToneCheckbox
                       ariaLabel={isZh ? "全选本页" : "Select all"}
                       disabled={loading}

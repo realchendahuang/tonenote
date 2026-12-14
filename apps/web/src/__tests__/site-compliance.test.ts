@@ -467,10 +467,11 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
     expect(sand.lightVars["--tone-bg-input"]).toBe("#ffffff");
     expect(sand.lightVars["--tone-bg-sidebar"]).toBe("#f9f9f8");
     expect(sand.lightVars["--tone-border-control"]).toBe("#d8d8d3");
-    expect(sand.darkVars["--tone-bg-popover"]).toBe("#191918");
-    expect(sand.darkVars["--tone-bg-input"]).toBe("#161615");
-    expect(sand.darkVars["--tone-bg-recessed"]).toBe("#1c1c1a");
-    expect(sand.darkVars["--tone-bg-sidebar"]).toBe("#181817");
+    expect(sand.darkVars["--tone-bg-surface"]).toBe("#191918");
+    expect(sand.darkVars["--tone-bg-popover"]).toBe("#1e1e1c");
+    expect(sand.darkVars["--tone-bg-input"]).toBe("#141413");
+    expect(sand.darkVars["--tone-bg-recessed"]).toBe("#131312");
+    expect(sand.darkVars["--tone-bg-sidebar"]).toBe("#141413");
     expect(sand.darkVars["--tone-bg-elevated"]).toBe("#222220");
     expect(sand.darkVars["--tone-border-control"]).toBe("#3e3d39");
 
@@ -628,5 +629,80 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
     expect(darkGlassSection).toContain("--tone-glass-brightness: 1;");
     expect(darkGlassFill).toContain("rgba(255, 255, 255, 0.035)");
     expect(darkGlassFill).not.toContain("rgba(255, 255, 255, 0.1)");
+  });
+
+  it("enforces monotonic dark elevation, bevel restraint, control contrast, and pure-CSS parity invariants", () => {
+    const hexLum = (hex: string): number => {
+      const m = hex.replace("#", "");
+      const [r, g, b] = [0, 2, 4].map((i) => Number.parseInt(m.slice(i, i + 2), 16));
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+    };
+
+    // 1. Dark canvas surface elevation must stay strictly monotonic (canvas < subtle < surface < popover <= elevated)
+    for (const canvas of ["sand", "neutral", "slate", "paper"] as const) {
+      const t = deriveToneOklchTheme({ accent: "terracotta", canvas });
+      expect(hexLum(t.darkVars["--tone-bg"]!)).toBeLessThan(
+        hexLum(t.darkVars["--tone-bg-subtle"]!)
+      );
+      expect(hexLum(t.darkVars["--tone-bg-subtle"]!)).toBeLessThan(
+        hexLum(t.darkVars["--tone-bg-surface"]!)
+      );
+      expect(hexLum(t.darkVars["--tone-bg-surface"]!)).toBeLessThan(
+        hexLum(t.darkVars["--tone-bg-popover"]!)
+      );
+      expect(hexLum(t.darkVars["--tone-bg-popover"]!)).toBeLessThanOrEqual(
+        hexLum(t.darkVars["--tone-bg-elevated"]!)
+      );
+    }
+
+    // 2. Dark bevel must never paint a glaring 0.9+ white top neon bar over accent/danger buttons or checkboxes
+    const darkElevationSection = tokensCss.slice(
+      tokensCss.indexOf("/* Dark Elevation,"),
+      tokensCss.indexOf("/* Dark Warm-Neutral Overlay Glass Tokens")
+    );
+    expect(darkElevationSection).toContain("0 0 0 1px rgba(240, 240, 236, 0.08)");
+    expect(darkElevationSection).not.toMatch(
+      /--tone-bevel-primary:[^;]*rgba\(255,\s*255,\s*255,\s*0\.[5-9]/
+    );
+
+    // 3. Dark radio indicator uses --tone-ink-on-accent (white on accent), never dark --tone-ink-on-primary
+    const radioSrc = readFileSync(
+      resolve(repoRoot, "registry/systems/brands/tone/modules/ui/radio-group.tsx"),
+      "utf-8"
+    );
+    expect(radioSrc).toContain("bg-[var(--tone-ink-on-accent)]");
+    expect(radioSrc).not.toContain("bg-[var(--tone-ink-on-primary)]");
+
+    // 4. DatePicker & TimePicker clear buttons never overlap the trailing chevron (pr-11 + right-8)
+    for (const picker of ["date-picker.tsx", "time-picker.tsx"]) {
+      const src = readFileSync(
+        resolve(repoRoot, "registry/systems/brands/tone/modules/ui", picker),
+        "utf-8"
+      );
+      expect(src).not.toContain('showClear && "pr-11"');
+      expect(src).not.toContain("top-1/2 right-8");
+    }
+
+    // 5. Pure CSS recipes: no SVG spinner collision, no misspelled press-scale vars, no dark-black switch thumb
+    const feedbackCss = readFileSync(
+      resolve(repoRoot, "packages/css/src/components/feedback.css"),
+      "utf-8"
+    );
+    const buttonCss = readFileSync(
+      resolve(repoRoot, "packages/css/src/components/button.css"),
+      "utf-8"
+    );
+    const cardCss = readFileSync(
+      resolve(repoRoot, "packages/css/src/components/card.css"),
+      "utf-8"
+    );
+    const interactiveCss = readFileSync(
+      resolve(repoRoot, "packages/css/src/components/interactive.css"),
+      "utf-8"
+    );
+    expect(feedbackCss).toContain(".tone-spinner:not(svg)");
+    expect(buttonCss).not.toContain("--tone-press-icon-scale");
+    expect(cardCss).not.toContain("--tone-press-card-scale");
+    expect(interactiveCss).not.toMatch(/\.tone-switch-thumb\s*\{[^}]*var\(--tone-bg-surface\)/);
   });
 });

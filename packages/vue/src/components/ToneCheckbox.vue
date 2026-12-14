@@ -39,8 +39,34 @@ function toggle() {
       :data-disabled="disabled ? 'true' : undefined"
       @click="toggle"
     >
-      <span v-if="indeterminate" aria-hidden="true">−</span>
-      <span v-else-if="modelValue" aria-hidden="true">✓</span>
+      <svg
+        v-if="indeterminate"
+        width="12"
+        height="12"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.25"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M5 12h14" />
+      </svg>
+      <svg
+        v-else-if="modelValue"
+        width="12"
+        height="12"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.25"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M20 6 9 17l-5-5" />
+      </svg>
     </button>
     <span v-if="label || $slots.default">
       <slot>{{ label }}</slot>

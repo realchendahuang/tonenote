@@ -351,7 +351,7 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
     ["--tone-chart-8", model.colors.chart8.darkRaw],
     [
       "--tone-bevel-primary",
-      "inset 0 1px 0 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 0 rgba(9, 9, 11, 0.18), 0 1px 2px rgba(0, 0, 0, 0.42)",
+      "inset 0 1px 0 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 0 rgba(17, 17, 16, 0.24), 0 1px 2px rgba(0, 0, 0, 0.42)",
     ],
     [
       "--tone-bevel-pressed",

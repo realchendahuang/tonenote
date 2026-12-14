@@ -173,7 +173,7 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
         icon={meta.icon}
         size={15}
         strokeWidth={TONE_ICON_STROKE}
-        className={toneCn("mt-0.5 shrink-0", meta.iconClass)}
+        className={toneCn("shrink-0", resolvedTitle === null && "mt-0.5", meta.iconClass)}
       />
     );
 
@@ -200,7 +200,7 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
       data-tone-callout-variant={variant}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
-        "rounded-[var(--tone-radius-lg)] border border-l-2 px-4 py-3 text-[var(--tone-ink)]",
+        "rounded-[var(--tone-radius-lg)] border border-s-[3px] px-4 py-3 text-[var(--tone-ink)]",
         meta.surfaceClass,
         meta.accentBarClass,
         className
@@ -208,7 +208,7 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
       {...rest}
     >
       {resolvedTitle !== null ? (
-        <div className="flex items-start justify-between gap-2">
+        <div className="flex items-center justify-between gap-2">
           {collapsible ? (
             <button
               type="button"
@@ -237,7 +237,7 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
               />
             </button>
           ) : (
-            <div className="flex min-w-0 flex-1 items-start gap-2">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
               {leadingIcon}
               <div
                 className={toneCn(

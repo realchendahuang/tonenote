@@ -101,7 +101,20 @@ onUnmounted(() => {
       @keydown="handleKeyDown"
     >
       <span>{{ selectedOption?.label ?? placeholder }}</span>
-      <span aria-hidden="true">▾</span>
+      <span class="tone-select-chevron" aria-hidden="true">
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </span>
     </button>
 
     <div
@@ -110,7 +123,7 @@ onUnmounted(() => {
       role="listbox"
       class="tone-select-content tone-popup-motion"
       data-state="open"
-      style="position: absolute; top: calc(100% + 4px); left: 0; right: 0"
+      style="position: absolute; top: calc(100% + 6px); left: 0; right: 0"
     >
       <div
         v-for="(opt, idx) in options"
@@ -125,7 +138,20 @@ onUnmounted(() => {
         @click="selectOption(opt)"
       >
         <span>{{ opt.label }}</span>
-        <span v-if="opt.value === modelValue" aria-hidden="true">✓</span>
+        <svg
+          v-if="opt.value === modelValue"
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M20 6 9 17l-5-5" />
+        </svg>
       </div>
     </div>
   </div>

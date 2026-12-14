@@ -209,7 +209,8 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                   key={opt.value}
                   htmlFor={itemId}
                   className={toneCn(
-                    "tone-pressable tone-press-card flex items-start justify-between gap-2.5 rounded-[var(--tone-radius-lg)] border px-3 py-2.5 select-none",
+                    "tone-pressable tone-press-card flex justify-between gap-2.5 rounded-[var(--tone-radius-lg)] border px-3 py-2.5 select-none",
+                    opt.description ? "items-start" : "items-center",
                     hasError
                       ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
                       : checked
@@ -218,10 +219,22 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                     itemDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
                   )}
                 >
-                  <span className="flex min-w-0 items-start gap-2.5">
-                    <span className="mt-0.5 inline-flex">{checkboxBox}</span>
+                  <span
+                    className={toneCn(
+                      "flex min-w-0 gap-2.5",
+                      opt.description ? "items-start" : "items-center"
+                    )}
+                  >
+                    <span className={toneCn("inline-flex shrink-0", opt.description && "mt-0.5")}>
+                      {checkboxBox}
+                    </span>
                     {opt.icon && (
-                      <span className="mt-0.5 inline-flex shrink-0 text-[var(--tone-ink-muted)]">
+                      <span
+                        className={toneCn(
+                          "inline-flex shrink-0 text-[var(--tone-ink-muted)]",
+                          opt.description && "mt-0.5"
+                        )}
+                      >
                         {opt.icon}
                       </span>
                     )}
@@ -249,7 +262,7 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
               <div
                 key={opt.value}
                 className={toneCn(
-                  "inline-flex min-w-0 gap-2",
+                  "inline-flex min-w-0 gap-2.5",
                   opt.description ? "items-start" : "items-center"
                 )}
               >

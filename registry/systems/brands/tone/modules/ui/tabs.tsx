@@ -192,7 +192,7 @@ export function ToneTabs<T extends string>({
                       layoutDependency={value}
                       transition={springTx}
                       className={toneCn(
-                        "pointer-events-none absolute rounded-full bg-[var(--tone-primary)] shadow-[0_0_8px_color-mix(in_srgb,var(--tone-primary)_35%,transparent)]",
+                        "pointer-events-none absolute rounded-full bg-[var(--tone-primary)]",
                         isVertical
                           ? "top-1.5 right-[-5px] bottom-1.5 w-[2px]"
                           : "right-1 bottom-0 left-1 h-[2px]"
