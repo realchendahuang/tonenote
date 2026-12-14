@@ -299,15 +299,15 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
     ["--tone-glass-bar-shadow", "inset 0 -0.5px 0 rgba(255, 255, 255, 0.06)"],
     [
       "--tone-glass-fill",
-      "linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 38%, rgba(255, 255, 255, 0) 100%)",
+      "linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0.008) 38%, rgba(255, 255, 255, 0) 100%)",
     ],
     [
       "--tone-glass-fill-clear",
-      "linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.03) 42%, rgba(255, 255, 255, 0) 100%)",
+      "linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.01) 38%, rgba(255, 255, 255, 0) 100%)",
     ],
     [
       "--tone-glass-fill-elevated",
-      "linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.02) 40%, rgba(255, 255, 255, 0) 100%)",
+      "linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.012) 38%, rgba(255, 255, 255, 0) 100%)",
     ],
     ["--tone-glass-border", model.colors.glassBorder.darkRaw],
     ["--tone-glass-specular", model.colors.glassSpecular.darkRaw],
@@ -337,7 +337,7 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
     ["--tone-glass-nested-bg", model.colors.glassNestedBg.darkRaw],
     ["--tone-glass-nested-recessed-bg", model.colors.glassNestedRecessedBg.darkRaw],
     ["--tone-glass-nested-border", model.colors.glassNestedBorder.darkRaw],
-    ["--tone-glass-brightness", "1.04"],
+    ["--tone-glass-brightness", "1"],
     ["--tone-glass-contrast", "1.02"],
     ["--tone-ink-disabled", model.colors.inkDisabled.darkRaw],
     ["--tone-bg-disabled", model.colors.bgDisabled.darkRaw],

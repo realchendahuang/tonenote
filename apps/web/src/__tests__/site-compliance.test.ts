@@ -601,4 +601,32 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
       "--tone-text-caption: max(calc(var(--tone-ui-font-size) - 1px), 14px);"
     );
   });
+
+  it("keeps sticky glass bars free of top-edge white glare gradients and brightness lift in dark mode", () => {
+    const glassBarBlock = tokensCss.match(
+      /\.tone-glass-bar,\s*\.tone-chrome-glass-bar\s*\{([\s\S]*?)\}/
+    )?.[1];
+    expect(glassBarBlock).toBeTruthy();
+    expect(glassBarBlock).toContain("background-image: none;");
+    expect(glassBarBlock).not.toContain("var(--tone-glass-fill)");
+    expect(glassBarBlock).not.toContain("brightness(");
+
+    const scrollHeaderBlock = tokensCss.match(
+      /\.tone-scroll-header\[data-scrolled="true"\]\s*\{([\s\S]*?)\}/
+    )?.[1];
+    expect(scrollHeaderBlock).toBeTruthy();
+    expect(scrollHeaderBlock).toContain("background-image: none;");
+    expect(scrollHeaderBlock).not.toContain("var(--tone-glass-fill)");
+    expect(scrollHeaderBlock).not.toContain("brightness(");
+
+    const darkGlassSection = tokensCss.slice(
+      tokensCss.indexOf("/* Dark Warm-Neutral Overlay Glass Tokens"),
+      tokensCss.indexOf("/* Dark Tier 1 — Substrate")
+    );
+    const darkGlassFill = darkGlassSection.match(/--tone-glass-fill:\s*([\s\S]*?);/)?.[1];
+    expect(darkGlassFill).toBeTruthy();
+    expect(darkGlassSection).toContain("--tone-glass-brightness: 1;");
+    expect(darkGlassFill).toContain("rgba(255, 255, 255, 0.035)");
+    expect(darkGlassFill).not.toContain("rgba(255, 255, 255, 0.1)");
+  });
 });
