@@ -1456,6 +1456,10 @@ textarea,
 }
 
 /* Optical Icon-Text Padding Compensation (Tightens Icon Side by 2px so Leading/Trailing Icons Never Look Floaty) */
+.tone-btn-label {
+  justify-content: inherit;
+}
+
 .tone-btn-optical:has(.tone-btn-label > svg:first-child) {
   padding-inline-start: calc(var(--tone-space-3) - 1px);
 }

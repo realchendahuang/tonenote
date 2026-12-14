@@ -710,7 +710,7 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
       resolve(repoRoot, "registry/systems/brands/tone/modules/ui/button.tsx"),
       "utf-8"
     );
-    expect(buttonTsx).toContain("w-full min-w-0 items-center justify-[inherit]");
+    expect(buttonTsx).toContain("w-full min-w-0 items-center [justify-content:inherit]");
     expect(buttonCss).toContain("justify-content: inherit;");
   });
 });
