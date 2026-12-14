@@ -54,6 +54,7 @@ interface InternalTimerRecord {
   timer: ReturnType<typeof setTimeout> | null;
   startedAt: number | null;
   remainingMs: number;
+  autoDismiss: boolean;
   paused: boolean;
   onDismiss?: (reason: ToastDismissReason) => void;
 }
@@ -113,9 +114,14 @@ export function createToastQueue(options: ToastQueueOptions = {}): ToastQueueBeh
   function startTimer(id: string): void {
     if (destroyed) return;
     const rec = timers.get(id);
-    if (!rec || rec.paused || !isAutoDismissable(rec.remainingMs)) return;
+    if (!rec || rec.paused || !rec.autoDismiss) return;
 
     clearTimer(id);
+    if (rec.remainingMs <= 0) {
+      rec.remainingMs = 0;
+      dismiss(id, "timeout");
+      return;
+    }
     rec.startedAt = Date.now();
     rec.timer = setTimeout(() => {
       rec.timer = null;
@@ -127,7 +133,7 @@ export function createToastQueue(options: ToastQueueOptions = {}): ToastQueueBeh
   function pauseSingleTimer(id: string): void {
     const rec = timers.get(id);
     if (!rec || rec.paused) return;
-    if (rec.startedAt !== null && isAutoDismissable(rec.remainingMs)) {
+    if (rec.startedAt !== null && rec.autoDismiss) {
       const elapsed = Math.max(0, Date.now() - rec.startedAt);
       rec.remainingMs = Math.max(0, rec.remainingMs - elapsed);
     }
@@ -140,7 +146,7 @@ export function createToastQueue(options: ToastQueueOptions = {}): ToastQueueBeh
     const rec = timers.get(id);
     if (!rec || !rec.paused) return;
     rec.paused = false;
-    if (rec.remainingMs <= 0 && isAutoDismissable(rec.remainingMs)) {
+    if (rec.autoDismiss && rec.remainingMs <= 0) {
       dismiss(id, "timeout");
       return;
     }
@@ -216,6 +222,7 @@ export function createToastQueue(options: ToastQueueOptions = {}): ToastQueueBeh
       timer: null,
       startedAt: null,
       remainingMs: durationMs,
+      autoDismiss: isAutoDismissable(durationMs),
       paused: pausedAll,
       onDismiss: input.onDismiss,
     });
@@ -311,16 +318,18 @@ export function createToastQueue(options: ToastQueueOptions = {}): ToastQueueBeh
   }
 
   function resume(id?: string): void {
-    const current = store.get();
     if (id !== undefined) {
       resumeSingleTimer(id);
-      syncSnapshot(current.visible, current.queued);
+      const latest = store.get();
+      syncSnapshot(latest.visible, latest.queued);
       return;
     }
-    for (const item of current.visible) {
-      resumeSingleTimer(item.id);
+    const ids = store.get().visible.map((item) => item.id);
+    for (const itemId of ids) {
+      resumeSingleTimer(itemId);
     }
-    syncSnapshot(current.visible, current.queued, false);
+    const latest = store.get();
+    syncSnapshot(latest.visible, latest.queued, false);
   }
 
   function triggerUndo(id: string): boolean {
@@ -338,7 +347,7 @@ export function createToastQueue(options: ToastQueueOptions = {}): ToastQueueBeh
   function getRemainingMs(id: string): number | null {
     const rec = timers.get(id);
     if (!rec) return null;
-    if (rec.paused || rec.startedAt === null || !isAutoDismissable(rec.remainingMs)) {
+    if (rec.paused || rec.startedAt === null || !rec.autoDismiss) {
       return rec.remainingMs;
     }
     return Math.max(0, rec.remainingMs - Math.max(0, Date.now() - rec.startedAt));

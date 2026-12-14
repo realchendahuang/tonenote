@@ -4,7 +4,7 @@ import { mount } from "@vue/test-utils";
 import { act, type ReactElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { defineComponent, h, nextTick } from "vue";
+import { defineComponent, h, nextTick, ref } from "vue";
 import {
   createReactParts,
   useToneAgent,
@@ -841,6 +841,30 @@ describe("@tone-ui/sdk — 14 Atomic Headless Behaviors", () => {
     expect(queue.getVisible()).toHaveLength(0);
     expect(t3.id).toBe("t3");
 
+    // Resuming an auto-dismissable toast paused at remainingMs === 0 dismisses immediately,
+    // while a persistent toast (durationMs: 0) remains visible after pause/resume.
+    const tZero = queue.add({
+      id: "t-zero",
+      title: "Edge expiry",
+      durationMs: 100,
+      onDismiss: (reason) => dismissed.push(`t-zero:${reason}`),
+    });
+    const tPersist = queue.add({
+      id: "t-persist",
+      title: "Sticky error",
+      durationMs: 0,
+    });
+    vi.setSystemTime(Date.now() + 100);
+    queue.pause(tZero.id);
+    expect(queue.getRemainingMs(tZero.id)).toBe(0);
+    queue.resume(tZero.id);
+    expect(dismissed).toContain("t-zero:timeout");
+    expect(queue.getVisible().map((t) => t.id)).toEqual([tPersist.id]);
+
+    queue.pause(tPersist.id);
+    queue.resume(tPersist.id);
+    expect(queue.getVisible().map((t) => t.id)).toEqual([tPersist.id]);
+
     queue.destroy();
   });
 
@@ -1270,17 +1294,19 @@ describe("@tone-ui/sdk — 3 Composed Primitives + React/Vue/Vanilla Adapters + 
     expect(reactContainer.querySelector('[data-testid="hook-val"]')?.textContent).toBe("overview");
     expect(reactContainer.querySelector('[data-testid="agent-count"]')?.textContent).toBe("1");
 
-    // Vue 3 composable `useTonePrimitive`
+    // Vue 3 composable `useTonePrimitive` with genuine Vue `ref(...)` reactive options
+    const reactiveTabOptions = ref({
+      id: "vue-hook-tabs",
+      label: "Vue Hook Tabs",
+      tabs: DEMO_TABS,
+      value: "overview",
+    });
+
     const VueComposableHarness = defineComponent({
       name: "VueComposableHarness",
       setup() {
         const { state, api } = useVueTonePrimitive(ToneTabsPrimitive, {
-          options: {
-            id: "vue-hook-tabs",
-            label: "Vue Hook Tabs",
-            tabs: DEMO_TABS,
-            defaultValue: "overview",
-          },
+          options: reactiveTabOptions,
           agent: sharedAgent,
           agentRef: "vue-hook-tabs",
         });
@@ -1291,9 +1317,22 @@ describe("@tone-ui/sdk — 3 Composed Primitives + React/Vue/Vanilla Adapters + 
               "button",
               {
                 "data-testid": "vue-switch",
-                onClick: () => api.select("agent"),
+                onClick: () => {
+                  reactiveTabOptions.value = {
+                    ...reactiveTabOptions.value,
+                    value: "agent",
+                  };
+                },
               },
               "Switch"
+            ),
+            h(
+              "button",
+              {
+                "data-testid": "vue-select-tokens",
+                onClick: () => api.select("tokens"),
+              },
+              "Select Tokens"
             ),
           ]);
       },
@@ -1307,10 +1346,26 @@ describe("@tone-ui/sdk — 3 Composed Primitives + React/Vue/Vanilla Adapters + 
     expect(sharedAgent.getAttachedRefs()).toEqual(["react-hook-tabs", "vue-hook-tabs"]);
     expect(reactContainer.querySelector('[data-testid="agent-count"]')?.textContent).toBe("2");
 
+    // Mutating the Vue `ref(...)` options syncs controlled `value` into the live primitive!
     await act(async () => {
       await vueWrapper.find('[data-testid="vue-switch"]').trigger("click");
+      await nextTick();
     });
     expect(vueWrapper.find('[data-testid="vue-tab-val"]').text()).toBe("agent");
+
+    // Plain single-key controlled object `{ value: "tokens" }` is NOT misread as a Vue Ref!
+    const VuePlainValueOptionHarness = defineComponent({
+      name: "VuePlainValueOptionHarness",
+      setup() {
+        const { state } = useVueTonePrimitive(ToneTabsPrimitive, {
+          options: { value: "tokens" },
+        });
+        return () => h("span", { "data-testid": "plain-val" }, state.value.value ?? "");
+      },
+    });
+    const plainWrapper = mount(VuePlainValueOptionHarness);
+    expect(plainWrapper.find('[data-testid="plain-val"]').text()).toBe("tokens");
+    plainWrapper.unmount();
 
     // Live agent mutation updates React hook UI immediately!
     act(() => {

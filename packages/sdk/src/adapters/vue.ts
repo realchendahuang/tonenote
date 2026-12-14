@@ -2,6 +2,7 @@ import {
   defineComponent,
   h,
   inject,
+  isRef,
   onBeforeUnmount,
   onMounted,
   provide,
@@ -196,10 +197,10 @@ function resolveOptionInput<TOptions extends Record<string, unknown>>(
 ): (Partial<TOptions> & { id?: string }) | undefined {
   if (!input) return undefined;
   if (typeof input === "function") return input();
-  if (typeof input === "object" && "value" in input && Object.keys(input).length === 1) {
-    return (input as Ref<Partial<TOptions> & { id?: string }>).value;
+  if (isRef(input)) {
+    return input.value;
   }
-  return input as Partial<TOptions> & { id?: string };
+  return input;
 }
 
 /**
@@ -225,11 +226,7 @@ export function useTonePrimitive<
     state.value = instance.getState();
   });
 
-  if (
-    config.options &&
-    (typeof config.options === "function" ||
-      (typeof config.options === "object" && "value" in config.options))
-  ) {
+  if (config.options && (typeof config.options === "function" || isRef(config.options))) {
     watch(
       () => resolveOptionInput(config.options),
       (next) => {
