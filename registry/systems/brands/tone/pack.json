@@ -62,12 +62,12 @@
     "zh": [
       "90/9/1 色彩克制（暖沙画布 × 纯墨单色默认）：暖沙底层（#F7F7F5）轻托纯白卡片与极柔微影，默认纯墨单色强调（#1A1A17 / #EEEEEC，AAA ≥ 16:1），另配 5 套开源人工校准色阶与任意自定义 HEX OKLCH 推导",
       "框架无关纯 Web 底座（@tone-ui/tokens + @tone-ui/css + @tone-ui/core）：纯 CSS @layer 视觉配方、统一 Tone DOM Contract v1（data-variant / data-size / data-state）与零框架核心，原生覆盖 React 19、Vue 3 / Nuxt、Svelte 5 与纯 HTML/JS",
-      "现代双语无衬线与精密桌面控件：内置 SIL OFL 1.1 四角色字族（Instrument Sans 展示 + Inter v4.1 opsz 正文 + Noto Sans SC Variable 可变思源黑体中文 + IBM Plex Mono 等宽，98% 齐高与中文标点路由、400/500/600 三档字重宪章）、36×20 开关 / 16px 复选框 / 4px 精密滑块、按钮 Loading 锁宽防抖、110 个独立原子 UI 与多端原生桥接"
+      "现代双语无衬线与精密桌面控件：内置大厂精选可变中文字库方案（默认小米 MiSans VF，支持调色台与 CLI 一键切换华为鸿蒙 HarmonyOS Sans / OPPO Sans 4.0 / 系统原生苹方，搭配 Instrument Sans + Inter v4.1 opsz + IBM Plex Mono，100% 舒展比例、400/500/600 三档字重宪章）、40×22 开关 / 16px 复选框 / 6px 饱满滑块、按钮 Loading 锁宽防抖、110 个独立原子 UI 与多端原生桥接"
     ],
     "en": [
       "90/9/1 color restraint (Radix Sand canvas × Pure Ink Monochrome default): warm alabaster canvas (#F7F7F5) lifting pure white cards with whisper-soft elevation, pure ink monochrome default accent (#1A1A17 / #EEEEEC, AAA >= 16:1), plus 5 curated open-source color accents and WCAG-verified OKLCH custom HEX derivation",
       "Framework-agnostic pure Web core (@tone-ui/tokens + @tone-ui/css + @tone-ui/core): pure CSS @layer component recipes, unified Tone DOM Contract v1 (data-variant / data-size / data-state), and zero-framework logic serving React 19, Vue 3 / Nuxt, Svelte 5, and vanilla HTML/JS",
-      "Modern bilingual sans & precision desktop craft: built-in SIL OFL 1.1 4-role typeface system (Instrument Sans Display + Inter v4.1 opsz UI + Noto Sans SC Variable CJK + IBM Plex Mono, 98% metric-calibrated CJK & punctuation routing, 400/500/600 weight charter), 36×20 switches / 16px checkboxes / 4px precision sliders, width-locked loading buttons, 110 atomic primitives, and native bridges"
+      "Modern bilingual sans & sculptural desktop craft: curated flagship variable CJK font presets (Xiaomi MiSans VF default, switchable to Huawei HarmonyOS Sans, OPPO Sans 4.0, or OS Native in Theme Studio & CLI, paired with Instrument Sans + Inter v4.1 opsz + IBM Plex Mono at natural 100% scale, 400/500/600 weight charter), 40×22 switches / 16px checkboxes / 6px precision sliders, width-locked loading buttons, 110 atomic primitives, and native bridges"
     ]
   },
   "swatches": [
@@ -133,19 +133,19 @@
     "disclaimer": "MIT-licensed architectural design system and component library for React, Tailwind CSS v4, and Base UI.",
     "fontStrategy": [
       {
-        "reference": "Tone Display (Instrument Sans Variable) + Tone CJK Sans (Noto Sans SC Variable)",
-        "implementation": "\"Tone CJK Sans\", \"Tone Display\", \"Instrument Sans Variable\", \"Instrument Sans\", \"Tone Sans\", \"InterVariable\", \"Inter Variable\", \"Inter\", \"Noto Sans SC Variable\", \"Noto Sans SC\", \"Tone CJK Local\", \"Tone CJK Fallback\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"HarmonyOS Sans SC\", \"MiSans\", \"Hiragino Sans GB\", \"Microsoft YaHei UI\", sans-serif",
-        "rationale": "Architectural neo-grotesque display headings paired with metric-calibrated 98% Noto Sans SC Variable CJK sans (self-hosted locally in each host app via @tone/fonts npm packages — never hotlinked from tonenote.chendahuang.com)."
+        "reference": "Tone Display (Instrument Sans Variable) + Tone CJK Sans (MiSans VF default · HarmonyOS / OPPO Sans switchable)",
+        "implementation": "\"Tone CJK Sans\", \"Tone Display\", \"Instrument Sans Variable\", \"Instrument Sans\", \"Tone Sans\", \"InterVariable\", \"Inter Variable\", \"Inter\", \"MiSans VF\", \"MiSans\", \"HarmonyOS Sans\", \"HarmonyOS Sans SC\", \"OPPO Sans 4.0\", \"Tone CJK Local\", \"Tone CJK Fallback\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei UI\", sans-serif",
+        "rationale": "Architectural neo-grotesque display headings paired with flagship screen-engineered MiSans VF (default) or switchable HarmonyOS Sans / OPPO Sans 4.0 / OS Native at 100% natural scale (self-hosted locally via @tone/fonts npm packages — never hotlinked from tonenote.chendahuang.com)."
       },
       {
-        "reference": "Tone Sans (Inter Variable v4.1 with opsz 14–32 + True Italic) + Tone CJK Sans (Noto Sans SC Variable) + Tone CJK Punct Web",
-        "implementation": "\"Tone CJK Sans\", \"Tone Sans\", \"InterVariable\", \"Inter Variable\", \"Inter\", \"Noto Sans SC Variable\", \"Noto Sans SC\", \"Tone CJK Local\", \"Tone CJK Fallback\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"HarmonyOS Sans SC\", \"MiSans\", \"Hiragino Sans GB\", \"Microsoft YaHei UI\", sans-serif",
-        "rationale": "Best-in-class UI legibility via Inter v4.1 optical sizing (opsz 14–32) and open digits (cv02/03/04), paired with host-bundled Noto Sans SC Variable (SIL OFL 1.1, continuous 100–900 weights, frequency-clustered WOFF2 slices) or zero-CLS local CJK fallbacks and :lang(zh)-scoped punctuation routing."
+        "reference": "Tone Sans (Inter Variable v4.1 with opsz 14–32 + True Italic) + Tone CJK Sans (MiSans VF default) + Tone CJK Punct Web",
+        "implementation": "\"Tone CJK Sans\", \"Tone Sans\", \"InterVariable\", \"Inter Variable\", \"Inter\", \"MiSans VF\", \"MiSans\", \"HarmonyOS Sans\", \"HarmonyOS Sans SC\", \"OPPO Sans 4.0\", \"Tone CJK Local\", \"Tone CJK Fallback\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei UI\", sans-serif",
+        "rationale": "Best-in-class UI legibility via Inter v4.1 optical sizing (opsz 14–32) and open digits (cv02/03/04), paired with host-bundled MiSans VF (Xiaomi HyperOS, free commercial use, variable weights, frequency-clustered WOFF2 slices) or switchable HarmonyOS Sans / OPPO Sans 4.0 / OS Native and :lang(zh)-scoped punctuation routing."
       },
       {
         "reference": "Tone Mono (IBM Plex Mono 400/400i/500/600) + CJK Sans Fallback",
-        "implementation": "\"Tone Mono\", \"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Tone CJK Sans\", \"Noto Sans SC Variable\", \"Noto Sans SC\", \"PingFang SC\", \"HarmonyOS Sans SC\", \"Microsoft YaHei UI\", monospace",
-        "rationale": "Host-bundled official IBM Plex Mono with true italic and slashed zero (zero/ss03), preserving editorial harmony with Noto Sans SC Variable and crisp 2ch code alignment."
+        "implementation": "\"Tone Mono\", \"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Tone CJK Sans\", \"MiSans VF\", \"MiSans\", \"HarmonyOS Sans\", \"PingFang SC\", \"Microsoft YaHei UI\", monospace",
+        "rationale": "Host-bundled official IBM Plex Mono with true italic and slashed zero (zero/ss03), preserving editorial harmony with MiSans VF and crisp 2ch code alignment."
       }
     ]
   },

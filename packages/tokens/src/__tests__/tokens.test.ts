@@ -55,7 +55,7 @@ describe("@tone-ui/tokens single-source schema", () => {
     expect(TONE_GLASS_SCHEMA.dark.brightness).toBe("1");
     expect(TONE_GEOMETRY_SCHEMA.controlRow.checkboxSize).toBe(16);
     const sw = TONE_GEOMETRY_SCHEMA.switchTrack;
-    expect(sw).toEqual({ width: 36, height: 20, pad: 2, thumb: 16, travel: 16 });
+    expect(sw).toEqual({ width: 40, height: 22, pad: 2, thumb: 18, travel: 18 });
     expect(sw.width - 2 * sw.pad - sw.thumb).toBe(sw.travel);
   });
 });

@@ -348,6 +348,14 @@ describe("@tonenote/core system pack engine", () => {
     );
     expect(pickReadableForeground("#09090b")).toBe("#ffffff");
     expect(pickReadableForeground("#ffffff")).toBe("#0a0a0a");
+    // Perceptual APCA-W3 preference keeps crisp white foregrounds on vivid brand accents
+    expect(pickReadableForeground("#007aff", "#ffffff", "#111110")).toBe("#ffffff");
+    expect(pickReadableForeground("#e54666", "#ffffff", "#111110")).toBe("#ffffff");
+    expect(pickReadableForeground("#0284c7", "#ffffff", "#111110")).toBe("#ffffff");
+    expect(pickReadableForeground("#059669", "#ffffff", "#111110")).toBe("#ffffff");
+    // High-luminance yellows & near-white monochrome tracks still receive dark ink
+    expect(pickReadableForeground("#ffcc00", "#ffffff", "#111110")).toBe("#111110");
+    expect(pickReadableForeground("#eeeeec", "#ffffff", "#111110")).toBe("#111110");
   });
 
   it("exports three-tier density, responsive breakpoints, and Brand Kit assets consistently", () => {

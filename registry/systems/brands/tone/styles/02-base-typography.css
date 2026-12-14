@@ -95,7 +95,7 @@ textarea,
   caret-color: var(--tone-accent);
 }
 
-/* Language-Aware Shared Punctuation Routing (Chinese gets unbroken ——, centered ……, and CJK quotes from Noto Sans SC Variable; nested English subtrees restore Latin punctuation) */
+/* Language-Aware Shared Punctuation Routing (Chinese gets unbroken ——, centered ……, and CJK quotes from the active CJK preset; nested English subtrees restore Latin punctuation) */
 :root:lang(zh),
 [lang^="zh"] {
   --tone-tracking-display: -0.004em;
@@ -103,14 +103,14 @@ textarea,
   --tone-tracking-body: 0em;
   --tone-font-sans:
     "Tone CJK Punct Web", "Tone CJK Punct", "Tone CJK Sans", "Tone Sans", "InterVariable",
-    "Inter Variable", "Inter", "Noto Sans SC Variable", "Noto Sans SC", "Tone CJK Local",
-    "Tone CJK Fallback", -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC",
-    "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+    "Inter Variable", "Inter", "MiSans VF", "MiSans", "HarmonyOS Sans", "HarmonyOS Sans SC",
+    "OPPO Sans 4.0", "Tone CJK Local", "Tone CJK Fallback", -apple-system, BlinkMacSystemFont,
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
   --tone-font-display:
     "Tone CJK Punct Web", "Tone CJK Punct", "Tone CJK Sans", "Tone Display",
     "Instrument Sans Variable", "Instrument Sans", "Tone Sans", "InterVariable", "Inter Variable",
-    "Inter", "Noto Sans SC Variable", "Noto Sans SC", "Tone CJK Local", "Tone CJK Fallback",
-    -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans",
+    "Inter", "MiSans VF", "MiSans", "HarmonyOS Sans", "HarmonyOS Sans SC", "OPPO Sans 4.0",
+    "Tone CJK Local", "Tone CJK Fallback", -apple-system, BlinkMacSystemFont, "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
 }
 
@@ -119,15 +119,15 @@ textarea,
   --tone-tracking-heading: -0.015em;
   --tone-tracking-body: -0.004em;
   --tone-font-sans:
-    "Tone CJK Sans", "Tone Sans", "InterVariable", "Inter Variable", "Inter",
-    "Noto Sans SC Variable", "Noto Sans SC", "Tone CJK Local", "Tone CJK Fallback", -apple-system,
-    BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB",
-    "Microsoft YaHei UI", sans-serif;
+    "Tone CJK Sans", "Tone Sans", "InterVariable", "Inter Variable", "Inter", "MiSans VF", "MiSans",
+    "HarmonyOS Sans", "HarmonyOS Sans SC", "OPPO Sans 4.0", "Tone CJK Local", "Tone CJK Fallback",
+    -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI",
+    sans-serif;
   --tone-font-display:
     "Tone CJK Sans", "Tone Display", "Instrument Sans Variable", "Instrument Sans", "Tone Sans",
-    "InterVariable", "Inter Variable", "Inter", "Noto Sans SC Variable", "Noto Sans SC",
-    "Tone CJK Local", "Tone CJK Fallback", -apple-system, BlinkMacSystemFont, "PingFang SC",
-    "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+    "InterVariable", "Inter Variable", "Inter", "MiSans VF", "MiSans", "HarmonyOS Sans",
+    "HarmonyOS Sans SC", "OPPO Sans 4.0", "Tone CJK Local", "Tone CJK Fallback", -apple-system,
+    BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
 }
 
 /* Razor-Clean Architectural Studio Canvas (Pure Neutral — Zero Pastel Orbs or Gradient Fog) */

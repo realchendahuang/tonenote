@@ -67,7 +67,7 @@
   .tone-switch[data-checked="true"]:active:not(:disabled) .tone-switch-thumb,
   .tone-switch[data-checked=""]:active:not(:disabled) .tone-switch-thumb,
   .tone-switch[aria-checked="true"]:active:not(:disabled) .tone-switch-thumb {
-    transform: translate3d(var(--tone-switch-travel, 16px), 0, 0) !important;
+    transform: translate3d(var(--tone-switch-travel, 18px), 0, 0) !important;
   }
 
   .tone-popup-motion,
@@ -245,7 +245,7 @@
 [data-tone-motion="instant"]
   .tone-switch[aria-checked="true"]:active:not(:disabled)
   .tone-switch-thumb {
-  transform: translate3d(var(--tone-switch-travel, 16px), 0, 0) !important;
+  transform: translate3d(var(--tone-switch-travel, 18px), 0, 0) !important;
 }
 
 [data-tone-motion="instant"] .tone-shimmer-text,

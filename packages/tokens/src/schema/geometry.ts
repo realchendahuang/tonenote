@@ -37,10 +37,10 @@ export const TONE_GEOMETRY_SCHEMA = {
     radioSize: 16,
   },
   switchTrack: {
-    width: 36,
-    height: 20,
+    width: 40,
+    height: 22,
     pad: 2,
-    thumb: 16,
-    travel: 16,
+    thumb: 18,
+    travel: 18,
   },
 } as const;

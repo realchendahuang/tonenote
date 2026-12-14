@@ -3,6 +3,7 @@ import {
   buildShadcnCssVariables,
   deriveToneOklchTheme,
   extractBrandTokens,
+  resolveToneFontPreset,
   TONE_UI_VERSION,
   type ModePalette,
   type SystemManifest,
@@ -86,7 +87,75 @@ registryRouter.get("/dahuang/*", (c) => {
   return c.redirect(`/r/tone${rest}${url.search}`, 301);
 });
 
-// Dynamic Tone UI OKLCH Theme Override Route (curated presets + arbitrary #RRGGBB hex)
+// Dynamic Tone UI Curated Font Preset Route (?preset=misans|harmony|oppo|system)
+registryRouter.get("/tone/fonts.json", (c) => {
+  const url = new URL(c.req.url);
+  const origin = resolveAllowedOrigin(url);
+  const preset = resolveToneFontPreset(c.req.query("preset"));
+
+  const etag = buildEtag(`r-tone-fonts-${preset.id}-${origin}`);
+  const notMod = checkNotModified(c, etag, PACK_CACHE_CONTROL);
+  if (notMod) return notMod;
+
+  const deps = [
+    "@fontsource-variable/instrument-sans",
+    "inter-ui",
+    ...(preset.npmPackage ? [preset.npmPackage] : []),
+    "@ibm/plex-mono",
+  ];
+  const cjkImport = preset.npmPackage ? `@import "${preset.npmPackage}/wght.css";` : null;
+  const attributionLine = preset.attribution
+    ? ` * - CJK Preset: ${preset.sourceName} (${preset.attribution} · ${preset.license})`
+    : ` * - CJK Preset: ${preset.sourceName} (0 KB CJK WebFont; relies on native OS fonts)`;
+  const cssContent = [
+    "/* ==========================================================================",
+    ` * Tone UI Self-Hosted Bilingual Fonts (${preset.labelEn} Preset)`,
+    " * - Bundled locally inside your own app via npm (zero external CDN / zero hotlinking)",
+    attributionLine,
+    ` * - Packages: ${deps.join(", ")}`,
+    " * ========================================================================== */",
+    '@import "@fontsource-variable/instrument-sans/wght.css";',
+    '@import "@fontsource-variable/instrument-sans/wght-italic.css";',
+    '@import "inter-ui/inter-variable.css";',
+    ...(cjkImport ? [cjkImport] : []),
+    '@import "@ibm/plex-mono/css/ibm-plex-mono-default.min.css";',
+    "",
+  ].join("\n");
+
+  const payload = {
+    $schema: "https://ui.shadcn.com/schema/registry-item.json",
+    name: "fonts",
+    type: "registry:style",
+    title: `Tone UI Self-Hosted Bilingual Fonts (${preset.labelEn})`,
+    description: `Installs Tone UI's curated cross-OS font stack (${preset.sourceName} + Instrument Sans + Inter v4.1 opsz + IBM Plex Mono) locally via npm.`,
+    dependencies: deps,
+    registryDependencies: [`${origin}/r/tone/base.json`],
+    files: [
+      {
+        path: "styles/tone-fonts.css",
+        type: "registry:file",
+        target: "src/styles/tone-fonts.css",
+        content: cssContent,
+      },
+    ],
+    docs: `Import "./styles/tone-fonts.css" once in your root layout. Switch CJK preset anytime via ?preset=misans|harmony|oppo|system.${preset.attribution ? ` Attribution: ${preset.sourceName} by ${preset.attribution}.` : ""}`,
+    meta: {
+      version: TONE_UI_VERSION,
+      slug: "tone",
+      preset: preset.id,
+      cjkSource: preset.sourceName,
+      cjkPackage: preset.npmPackage,
+    },
+  };
+
+  return c.body(
+    `${JSON.stringify(payload, null, 2)}\n`,
+    200,
+    baseHeaders("application/json; charset=utf-8", etag, PACK_CACHE_CONTROL)
+  );
+});
+
+// Dynamic Tone UI OKLCH Theme Override Route (curated presets + arbitrary #RRGGBB hex + curated font presets)
 registryRouter.get("/tone/theme.json", (c) => {
   const url = new URL(c.req.url);
   const origin = resolveAllowedOrigin(url);
@@ -100,20 +169,28 @@ registryRouter.get("/tone/theme.json", (c) => {
     rawCanvas === "paper"
       ? rawCanvas
       : "sand";
-  const derived = deriveToneOklchTheme({ accent: rawAccent, canvas });
+  const fontPreset = resolveToneFontPreset(c.req.query("font"));
+  const derived = deriveToneOklchTheme({ accent: rawAccent, canvas, font: fontPreset.id });
 
-  const etag = buildEtag(`r-tone-theme-${derived.accentHex}-${derived.canvasId}-${origin}`);
+  const etag = buildEtag(
+    `r-tone-theme-${derived.accentHex}-${derived.canvasId}-${derived.fontId}-${origin}`
+  );
   const notMod = checkNotModified(c, etag, PACK_CACHE_CONTROL);
   if (notMod) return notMod;
+
+  const registryDeps = [`${origin}/r/tone/base.json`];
+  if (fontPreset.id !== "misans") {
+    registryDeps.push(`${origin}/r/tone/fonts.json?preset=${fontPreset.id}`);
+  }
 
   const payload = {
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
     name: "tone-theme",
     type: "registry:style",
-    title: `Tone UI OKLCH Theme (${derived.presetId ?? derived.accentHex} · ${derived.canvasId})`,
-    description: `Dynamic Tone UI OKLCH theme override with ${derived.canvasId} neutral ground, family-harmonized semantics, and locked Apple G² corners (WCAG 2.1 + APCA verified): accent=${derived.accentHex}.`,
+    title: `Tone UI Theme (${derived.presetId ?? derived.accentHex} · ${derived.canvasId} · ${fontPreset.labelEn})`,
+    description: `Dynamic Tone UI OKLCH theme override with ${derived.canvasId} neutral ground, ${fontPreset.sourceName} typography, family-harmonized semantics, and locked Apple G² corners (WCAG 2.1 + APCA verified): accent=${derived.accentHex}.`,
     dependencies: [],
-    registryDependencies: [`${origin}/r/tone/base.json`],
+    registryDependencies: registryDeps,
     cssVars: {
       light: {
         background: derived.lightVars["--tone-bg"],
@@ -167,12 +244,13 @@ registryRouter.get("/tone/theme.json", (c) => {
         content: `${derived.css}\n`,
       },
     ],
-    docs: 'Import "./styles/tone-theme-override.css" right after "./styles/tone-tokens.css". Supports 82 curated presets (?accent=...) across 6 systems, 4 canvas grounds (?canvas=sand|neutral|slate|paper), or any custom HEX (?accent=%23e54d2e).',
+    docs: 'Import "./styles/tone-theme-override.css" right after "./styles/tone-tokens.css". Supports 82 curated presets (?accent=...) across 6 systems, 4 canvas grounds (?canvas=sand|neutral|slate|paper), 4 curated font presets (?font=misans|harmony|oppo|system), or any custom HEX (?accent=%23e54d2e).',
     meta: {
       version: TONE_UI_VERSION,
       slug: "tone",
       accentHex: derived.accentHex,
       canvasId: derived.canvasId,
+      fontId: derived.fontId,
       familyId: derived.familyId,
       presetId: derived.presetId,
       semanticCollision: derived.semanticCollision,

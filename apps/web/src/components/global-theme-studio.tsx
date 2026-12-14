@@ -12,11 +12,14 @@ import {
 import {
   deriveToneOklchTheme,
   findPaletteFamilyForPreset,
+  resolveToneFontPreset,
   TONE_ALL_ACCENT_PRESETS,
   TONE_BRAND_HOUSE,
   TONE_CANVAS_PRESETS,
+  TONE_FONT_PRESETS,
   TONE_PALETTE_FAMILIES,
   type ToneAccentPreset,
+  type ToneFontPreset,
   type TonePaletteFamilyId,
 } from "@tonenote/core";
 import {
@@ -80,6 +83,7 @@ export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boole
     findPaletteFamilyForPreset(derivedTheme.presetId)
   );
   const [hoveredPreset, setHoveredPreset] = React.useState<ToneAccentPreset | null>(null);
+  const [hoveredFont, setHoveredFont] = React.useState<ToneFontPreset | null>(null);
   const [customHex, setCustomHex] = React.useState(derivedTheme.accentHex);
   const [copiedType, setCopiedType] = React.useState<"css" | "cli" | "link" | null>(null);
   const [hasEyeDropper, setHasEyeDropper] = React.useState(false);
@@ -129,6 +133,7 @@ export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boole
       hoverTimerRef.current = null;
     }
     setHoveredPreset(null);
+    setHoveredFont(null);
     previewThemeConfig(null);
   }, [previewThemeConfig]);
 
@@ -232,13 +237,30 @@ export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boole
     [derivedTheme.presetId]
   );
 
+  const activeFontPreset = React.useMemo(
+    () => resolveToneFontPreset(themeConfig.font),
+    [themeConfig.font]
+  );
+  const displayFontPreset = hoveredFont ?? activeFontPreset;
+
   const displayPreset = hoveredPreset ?? activePreset;
   const displayDerived = React.useMemo(
     () =>
-      hoveredPreset
-        ? deriveToneOklchTheme({ accent: hoveredPreset.id, canvas: themeConfig.canvas })
+      hoveredPreset || hoveredFont
+        ? deriveToneOklchTheme({
+            accent: hoveredPreset?.id ?? themeConfig.accent,
+            canvas: themeConfig.canvas,
+            font: hoveredFont?.id ?? themeConfig.font,
+          })
         : derivedTheme,
-    [derivedTheme, hoveredPreset, themeConfig.canvas]
+    [
+      derivedTheme,
+      hoveredFont,
+      hoveredPreset,
+      themeConfig.accent,
+      themeConfig.canvas,
+      themeConfig.font,
+    ]
   );
   const displayInkWcag = isDark ? displayDerived.wcag.darkInk : displayDerived.wcag.lightInk;
   const displayInkLc = isDark ? displayDerived.apca.darkInkLc : displayDerived.apca.lightInkLc;
@@ -289,6 +311,7 @@ export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boole
       const params = new URLSearchParams();
       if (themeConfig.accent !== "obsidian") params.set("accent", themeConfig.accent);
       if (themeConfig.canvas !== "sand") params.set("canvas", themeConfig.canvas);
+      if (themeConfig.font !== "misans") params.set("font", themeConfig.font);
       const qs = params.toString();
       text = `npx shadcn@latest add "${TONE_BRAND_HOUSE.siteUrl}/r/tone/theme.json${qs ? `?${qs}` : ""}"`;
     } else if (typeof window !== "undefined") {
@@ -298,6 +321,11 @@ export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boole
         url.searchParams.set("canvas", themeConfig.canvas);
       } else {
         url.searchParams.delete("canvas");
+      }
+      if (themeConfig.font !== "misans") {
+        url.searchParams.set("font", themeConfig.font);
+      } else {
+        url.searchParams.delete("font");
       }
       url.searchParams.set("mode", mode);
       text = url.toString();
@@ -326,18 +354,18 @@ export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boole
         <motion.div
           ref={panelRef}
           role="dialog"
-          aria-label={isZh ? "调色台" : "Theme Studio"}
+          aria-label={isZh ? "外观与字体" : "Theme Studio"}
           initial={motionMode === "normal" ? { opacity: 0, y: -6, scale: 0.98 } : { opacity: 0 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={motionMode === "normal" ? { opacity: 0, y: -6, scale: 0.98 } : { opacity: 0 }}
           transition={panelTransition}
           style={{ zIndex: studioZIndex }}
-          className="tone-no-print fixed top-[calc(70px+var(--tone-safe-top))] right-[max(1rem,var(--tone-safe-right))] max-h-[calc(100dvh-86px-var(--tone-safe-top)-var(--tone-safe-bottom))] w-[calc(100vw-32px)] max-w-[348px] origin-top-right sm:right-[max(1.5rem,var(--tone-safe-right))] pointer-coarse:right-[max(0.75rem,var(--tone-safe-right))] pointer-coarse:w-[calc(100vw-24px)] pointer-coarse:max-w-[360px]"
+          className="tone-no-print fixed top-[calc(70px+var(--tone-safe-top))] right-[max(1rem,var(--tone-safe-right))] max-h-[calc(100dvh-86px-var(--tone-safe-top)-var(--tone-safe-bottom))] w-[calc(100vw-32px)] max-w-[368px] origin-top-right sm:right-[max(1.5rem,var(--tone-safe-right))] pointer-coarse:right-[max(0.75rem,var(--tone-safe-right))] pointer-coarse:w-[calc(100vw-24px)] pointer-coarse:max-w-[368px]"
         >
           <ToneGlass
             tier="floating"
             rounded="xl"
-            frost={90}
+            frost={95}
             className="tone-scrollbar flex max-h-[calc(100dvh-86px-var(--tone-safe-top)-var(--tone-safe-bottom))] flex-col overflow-y-auto overscroll-contain text-[var(--tone-ink)]"
           >
             {/* Header · Live Color Readout + Quiet Utility Icons */}
@@ -369,7 +397,7 @@ export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boole
                     ) : null}
                   </div>
                   <span className="w-full min-w-0 truncate text-[13px] leading-tight text-[var(--tone-ink-faint)]">
-                    {displayPreset ? displayPreset.source : "OKLCH"}
+                    {isZh ? displayFontPreset.labelZh : displayFontPreset.labelEn}
                   </span>
                 </div>
               </div>
@@ -443,8 +471,73 @@ export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boole
               </div>
             </div>
 
-            {/* Section 1 · 90% Neutral Canvas (4 Paper Swatch Chips) */}
+            {/* Section 1 · Curated Bilingual Typography Presets (4 Big-Tech & Native Options) */}
             <div className="px-3.5 pb-3">
+              <div className="mb-2 flex items-center justify-between text-[13px] font-medium text-[var(--tone-ink-muted)]">
+                <span>{isZh ? "字体方案" : "Typography"}</span>
+                <span className="truncate text-[12px] font-normal text-[var(--tone-ink-faint)]">
+                  {isZh ? displayFontPreset.vendorZh : displayFontPreset.vendorEn}
+                </span>
+              </div>
+              <div
+                onMouseLeave={() => {
+                  setHoveredFont(null);
+                  previewThemeConfig(null);
+                }}
+                className="grid grid-cols-2 gap-1.5"
+              >
+                {TONE_FONT_PRESETS.map((preset) => {
+                  const selected = themeConfig.font === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => {
+                        setHoveredFont(null);
+                        updateThemeConfig({ font: preset.id });
+                      }}
+                      onMouseEnter={() => {
+                        setHoveredFont(preset);
+                        previewThemeConfig({ font: preset.id });
+                      }}
+                      onFocus={() => {
+                        setHoveredFont(preset);
+                        previewThemeConfig({ font: preset.id });
+                      }}
+                      onBlur={() => {
+                        setHoveredFont(null);
+                        previewThemeConfig(null);
+                      }}
+                      aria-pressed={selected}
+                      className={`tone-focus tone-pressable flex cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-left transition-colors duration-[var(--tone-dur-micro)] pointer-coarse:min-h-11 ${
+                        selected
+                          ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] ring-1 ring-[var(--tone-ink)]/30"
+                          : "bg-[var(--tone-bg-subtle)]/70 text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)]"
+                      }`}
+                    >
+                      <span className="flex min-w-0 flex-col gap-0.5">
+                        <span className="truncate text-[13px] leading-tight font-medium text-[var(--tone-ink)]">
+                          {isZh ? preset.labelZh : preset.labelEn}
+                        </span>
+                        <span className="truncate text-[12px] leading-tight text-[var(--tone-ink-muted)]">
+                          {isZh ? preset.tagZh : preset.tagEn}
+                        </span>
+                      </span>
+                      {selected ? (
+                        <Check
+                          className="size-3.5 shrink-0 text-[var(--tone-ink)]"
+                          strokeWidth={1.75}
+                          absoluteStrokeWidth
+                        />
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Section 2 · 90% Neutral Canvas (4 Paper Swatch Chips) */}
+            <div className="border-t border-[var(--tone-border-subtle)] px-3.5 pt-2.5 pb-3">
               <div className="mb-2 flex items-center justify-between text-[13px] font-medium text-[var(--tone-ink-muted)]">
                 <span>{isZh ? "画布底色" : "Canvas"}</span>
                 <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-faint)]">
@@ -569,7 +662,7 @@ export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boole
             {/* Section 3 · Unified Custom HEX + Contrast + Export Footer */}
             <div className="space-y-2.5 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]/35 px-3.5 py-3">
               {/* Integrated HEX + EyeDropper + Quiet Contrast Readout */}
-              <div className="flex h-9 items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] px-2.5 transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] focus-within:border-[var(--tone-control-accent)] focus-within:shadow-[var(--tone-shadow-input-focus)] pointer-coarse:h-11">
+              <div className="flex h-9 items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control-soft)] bg-[var(--tone-bg-input)] px-2.5 shadow-[var(--tone-input-trough)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] focus-within:border-[var(--tone-control-accent)] focus-within:shadow-[var(--tone-shadow-input-focus)] hover:border-[var(--tone-border-control)] pointer-coarse:h-11">
                 <label
                   title={isZh ? "自定义 HEX" : "Custom HEX"}
                   className="relative size-4 shrink-0 cursor-pointer overflow-hidden rounded-[4px] ring-1 ring-[var(--tone-border-strong)] pointer-coarse:size-5"

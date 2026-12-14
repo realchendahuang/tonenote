@@ -2,10 +2,12 @@ import { ToneLocaleProvider } from "@registry/systems/brands/tone/modules/portal
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import {
   deriveToneOklchTheme,
+  resolveToneFontPreset,
   type DerivedToneTheme,
   type Locale,
   type SystemSceneId,
   type ToneCanvasId,
+  type ToneFontPresetId,
   type ToneThemeConfig,
 } from "@tonenote/core";
 import * as React from "react";
@@ -25,10 +27,34 @@ const THEME_STORAGE_KEY = "tone-ui-theme-config";
 export const DEFAULT_TONE_THEME_CONFIG: Required<ToneThemeConfig> = {
   accent: "obsidian",
   canvas: "sand",
+  font: "misans",
 };
 
 function isCanvasId(v: string | null | undefined): v is ToneCanvasId {
   return v === "sand" || v === "neutral" || v === "slate" || v === "paper";
+}
+
+function isFontPresetId(v: string | null | undefined): v is ToneFontPresetId {
+  return v === "misans" || v === "harmony" || v === "oppo" || v === "system";
+}
+
+function ensureCjkFontStylesheet(fontId: ToneFontPresetId) {
+  if (typeof document === "undefined") return;
+  const preset = resolveToneFontPreset(fontId);
+  if (!preset.cssHref) return;
+  const linkId = preset.id === "misans" ? "tone-cjk-webfont" : `tone-cjk-webfont-${preset.id}`;
+  const existing = document.getElementById(linkId) as HTMLLinkElement | null;
+  if (existing) {
+    if (existing.rel !== "stylesheet") {
+      existing.rel = "stylesheet";
+    }
+    return;
+  }
+  const link = document.createElement("link");
+  link.id = linkId;
+  link.rel = "stylesheet";
+  link.href = preset.cssHref;
+  document.head.appendChild(link);
 }
 
 function readModeFromUrl(): SiteColorMode | null {
@@ -75,12 +101,14 @@ function readInitialThemeConfig(): Required<ToneThemeConfig> {
   if (typeof window === "undefined") return DEFAULT_TONE_THEME_CONFIG;
   let accent = DEFAULT_TONE_THEME_CONFIG.accent;
   let canvas: ToneCanvasId = DEFAULT_TONE_THEME_CONFIG.canvas;
+  let font: ToneFontPresetId = DEFAULT_TONE_THEME_CONFIG.font;
   try {
     const raw = window.localStorage.getItem(THEME_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<ToneThemeConfig>;
       if (parsed.accent) accent = parsed.accent;
       if (isCanvasId(parsed.canvas)) canvas = parsed.canvas;
+      if (isFontPresetId(parsed.font)) font = parsed.font;
     }
   } catch {
     // Ignore malformed stored theme.
@@ -89,12 +117,14 @@ function readInitialThemeConfig(): Required<ToneThemeConfig> {
     const params = new URLSearchParams(window.location.search);
     const urlAccent = params.get("accent");
     const urlCanvas = params.get("canvas");
+    const urlFont = params.get("font");
     if (urlAccent) accent = urlAccent;
     if (isCanvasId(urlCanvas)) canvas = urlCanvas;
+    if (isFontPresetId(urlFont)) font = urlFont;
   } catch {
     // Ignore malformed query string.
   }
-  return { accent, canvas };
+  return { accent, canvas, font };
 }
 
 const DYNAMIC_THEME_STYLE_ID = "tone-dynamic-theme";
@@ -112,10 +142,10 @@ function resolveThemeColor(
   isCustomized: boolean
 ): string {
   if (!isCustomized) {
-    return mode === "dark" ? "#111110" : "#fdfdfc";
+    return mode === "dark" ? "#111110" : "#f7f7f5";
   }
   const activeVars = mode === "dark" ? derived.darkVars : derived.lightVars;
-  return activeVars["--tone-bg"] ?? (mode === "dark" ? "#111110" : "#fdfdfc");
+  return activeVars["--tone-bg"] ?? (mode === "dark" ? "#111110" : "#f7f7f5");
 }
 
 function syncThemeColorMeta(derived: DerivedToneTheme, mode: SiteColorMode, isCustomized: boolean) {
@@ -168,7 +198,7 @@ function applyModeToDocument(mode: SiteColorMode, persist: boolean, themeColor?:
   root.style.removeProperty("color-scheme");
   const themeColorMeta = document.querySelector('meta[name="theme-color"]');
   if (themeColorMeta) {
-    themeColorMeta.setAttribute("content", themeColor ?? (mode === "dark" ? "#111110" : "#fdfdfc"));
+    themeColorMeta.setAttribute("content", themeColor ?? (mode === "dark" ? "#111110" : "#f7f7f5"));
   }
   if (persist) {
     try {
@@ -304,8 +334,9 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   const isThemeCustomized = React.useMemo(
     () =>
       themeConfig.accent !== DEFAULT_TONE_THEME_CONFIG.accent ||
-      themeConfig.canvas !== DEFAULT_TONE_THEME_CONFIG.canvas,
-    [themeConfig.accent, themeConfig.canvas]
+      themeConfig.canvas !== DEFAULT_TONE_THEME_CONFIG.canvas ||
+      themeConfig.font !== DEFAULT_TONE_THEME_CONFIG.font,
+    [themeConfig.accent, themeConfig.canvas, themeConfig.font]
   );
   const derivedThemeRef = React.useRef(derivedTheme);
   derivedThemeRef.current = derivedTheme;
@@ -316,24 +347,11 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.lang = locale === "zh" ? "zh-CN" : "en";
     setCjkEnabled(locale === "zh");
 
-    // Activate non-blocking preloaded CJK stylesheet (or inject dynamically on en->zh switch)
-    // so /zh/* first paint is never blocked by tone-fonts-cjk.css while English pays 0 KB.
-    if (locale === "zh" && typeof document !== "undefined") {
-      const linkId = "tone-cjk-webfont";
-      const existing = document.getElementById(linkId) as HTMLLinkElement | null;
-      if (existing) {
-        if (existing.rel !== "stylesheet") {
-          existing.rel = "stylesheet";
-        }
-      } else {
-        const link = document.createElement("link");
-        link.id = linkId;
-        link.rel = "stylesheet";
-        link.href = "/fonts/tone-fonts-cjk.css";
-        document.head.appendChild(link);
-      }
+    // Load only the active CJK font stylesheet on /zh/* (0 KB on English or System Native preset)
+    if (locale === "zh") {
+      ensureCjkFontStylesheet(themeConfig.font);
     }
-  }, [locale]);
+  }, [locale, themeConfig.font]);
 
   React.useEffect(() => {
     applyModeToDocument(
@@ -362,7 +380,11 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
       const next: Required<ToneThemeConfig> = {
         accent: patch.accent ?? prev.accent,
         canvas: patch.canvas ?? prev.canvas,
+        font: patch.font ?? prev.font,
       };
+      if (next.font !== "system") {
+        ensureCjkFontStylesheet(next.font);
+      }
       try {
         window.localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(next));
       } catch {
@@ -381,14 +403,19 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
       const next: Required<ToneThemeConfig> = {
         accent: patch.accent ?? themeConfig.accent,
         canvas: patch.canvas ?? themeConfig.canvas,
+        font: patch.font ?? themeConfig.font,
       };
+      if (patch.font && patch.font !== "system") {
+        ensureCjkFontStylesheet(patch.font);
+      }
       const previewDerived = deriveToneOklchTheme(next);
       const previewCustomized =
         next.accent !== DEFAULT_TONE_THEME_CONFIG.accent ||
-        next.canvas !== DEFAULT_TONE_THEME_CONFIG.canvas;
+        next.canvas !== DEFAULT_TONE_THEME_CONFIG.canvas ||
+        next.font !== DEFAULT_TONE_THEME_CONFIG.font;
       applyThemeToDocument(previewDerived, modeRef.current, previewCustomized);
     },
-    [derivedTheme, isThemeCustomized, themeConfig.accent, themeConfig.canvas]
+    [derivedTheme, isThemeCustomized, themeConfig.accent, themeConfig.canvas, themeConfig.font]
   );
 
   const resetThemeConfig = React.useCallback(() => {

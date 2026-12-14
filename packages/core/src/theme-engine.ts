@@ -27,6 +27,117 @@ export type TonePaletteFamilyId =
 
 export type ToneCanvasId = "sand" | "neutral" | "slate" | "paper";
 
+export type ToneFontPresetId = "misans" | "harmony" | "oppo" | "system";
+
+export interface ToneFontPreset {
+  id: ToneFontPresetId;
+  labelZh: string;
+  labelEn: string;
+  tagZh: string;
+  tagEn: string;
+  vendorZh: string;
+  vendorEn: string;
+  sourceName: string;
+  npmPackage: string | null;
+  license: string;
+  attribution: string | null;
+  cssHref: string | null;
+  zhSansStack: string;
+  zhDisplayStack: string;
+  enSansStack: string;
+  enDisplayStack: string;
+}
+
+const TONE_LATIN_SANS_CORE = '"Tone Sans", "InterVariable", "Inter Variable", "Inter"';
+const TONE_LATIN_DISPLAY_CORE =
+  '"Tone Display", "Instrument Sans Variable", "Instrument Sans", "Tone Sans", "InterVariable", "Inter Variable", "Inter"';
+const TONE_OS_CJK_FALLBACK =
+  '-apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif';
+
+/**
+ * Curated Flagship CJK + Modern Latin Font Presets (selectable live in Theme Studio & via `?font=`).
+ * Default: `misans` (Xiaomi HyperOS MiSans VF — crisp geometric modern proportions, free commercial use).
+ */
+export const TONE_FONT_PRESETS: readonly ToneFontPreset[] = [
+  {
+    id: "misans",
+    labelZh: "小米 MiSans",
+    labelEn: "MiSans VF",
+    tagZh: "几何利落",
+    tagEn: "Geometric",
+    vendorZh: "小米 HyperOS",
+    vendorEn: "Xiaomi HyperOS",
+    sourceName: "MiSans VF",
+    npmPackage: "@luzixu/mi-sans",
+    license: "Free Commercial (MiSans License)",
+    attribution: "Xiaomi Inc.",
+    cssHref: "/fonts/tone-fonts-cjk.css",
+    zhSansStack: `"Tone CJK Punct Web", "Tone CJK Punct", "Tone CJK Sans", ${TONE_LATIN_SANS_CORE}, "MiSans VF", "MiSans", "Tone CJK Local", "Tone CJK Fallback", ${TONE_OS_CJK_FALLBACK}`,
+    zhDisplayStack: `"Tone CJK Punct Web", "Tone CJK Punct", "Tone CJK Sans", ${TONE_LATIN_DISPLAY_CORE}, "MiSans VF", "MiSans", "Tone CJK Local", "Tone CJK Fallback", ${TONE_OS_CJK_FALLBACK}`,
+    enSansStack: `"Tone CJK Sans", ${TONE_LATIN_SANS_CORE}, "MiSans VF", "MiSans", "Tone CJK Local", "Tone CJK Fallback", ${TONE_OS_CJK_FALLBACK}`,
+    enDisplayStack: `"Tone CJK Sans", ${TONE_LATIN_DISPLAY_CORE}, "MiSans VF", "MiSans", "Tone CJK Local", "Tone CJK Fallback", ${TONE_OS_CJK_FALLBACK}`,
+  },
+  {
+    id: "harmony",
+    labelZh: "华为鸿蒙",
+    labelEn: "HarmonyOS",
+    tagZh: "人文修长",
+    tagEn: "Humanist",
+    vendorZh: "华为 · 汉仪",
+    vendorEn: "Huawei · Hanyi",
+    sourceName: "HarmonyOS Sans",
+    npmPackage: "@luzixu/harmonyos-sans",
+    license: "Free Commercial (HarmonyOS Sans License)",
+    attribution: "Huawei Device Co., Ltd.",
+    cssHref: "/fonts/tone-fonts-cjk-harmony.css",
+    zhSansStack: `"Tone CJK Punct Harmony", "Tone CJK Punct", "Tone CJK Harmony", ${TONE_LATIN_SANS_CORE}, "HarmonyOS Sans", "HarmonyOS Sans SC", "Tone CJK Local", "Tone CJK Fallback", ${TONE_OS_CJK_FALLBACK}`,
+    zhDisplayStack: `"Tone CJK Punct Harmony", "Tone CJK Punct", "Tone CJK Harmony", ${TONE_LATIN_DISPLAY_CORE}, "HarmonyOS Sans", "HarmonyOS Sans SC", "Tone CJK Local", "Tone CJK Fallback", ${TONE_OS_CJK_FALLBACK}`,
+    enSansStack: `"Tone CJK Harmony", ${TONE_LATIN_SANS_CORE}, "HarmonyOS Sans", "HarmonyOS Sans SC", "Tone CJK Local", "Tone CJK Fallback", ${TONE_OS_CJK_FALLBACK}`,
+    enDisplayStack: `"Tone CJK Harmony", ${TONE_LATIN_DISPLAY_CORE}, "HarmonyOS Sans", "HarmonyOS Sans SC", "Tone CJK Local", "Tone CJK Fallback", ${TONE_OS_CJK_FALLBACK}`,
+  },
+  {
+    id: "oppo",
+    labelZh: "OPPO Sans",
+    labelEn: "OPPO Sans",
+    tagZh: "清爽现代",
+    tagEn: "Clean Modern",
+    vendorZh: "OPPO · 汉仪",
+    vendorEn: "OPPO · Hanyi",
+    sourceName: "OPPO Sans 4.0",
+    npmPackage: "@luzixu/oppo-sans",
+    license: "Free Commercial (OPPO Sans License)",
+    attribution: "Guangdong OPPO Mobile Telecommunications Corp., Ltd.",
+    cssHref: "/fonts/tone-fonts-cjk-oppo.css",
+    zhSansStack: `"Tone CJK Punct OPPO", "Tone CJK Punct", "Tone CJK OPPO", ${TONE_LATIN_SANS_CORE}, "OPPO Sans 4.0", "OPPO Sans", "Tone CJK Local", "Tone CJK Fallback", ${TONE_OS_CJK_FALLBACK}`,
+    zhDisplayStack: `"Tone CJK Punct OPPO", "Tone CJK Punct", "Tone CJK OPPO", ${TONE_LATIN_DISPLAY_CORE}, "OPPO Sans 4.0", "OPPO Sans", "Tone CJK Local", "Tone CJK Fallback", ${TONE_OS_CJK_FALLBACK}`,
+    enSansStack: `"Tone CJK OPPO", ${TONE_LATIN_SANS_CORE}, "OPPO Sans 4.0", "OPPO Sans", "Tone CJK Local", "Tone CJK Fallback", ${TONE_OS_CJK_FALLBACK}`,
+    enDisplayStack: `"Tone CJK OPPO", ${TONE_LATIN_DISPLAY_CORE}, "OPPO Sans 4.0", "OPPO Sans", "Tone CJK Local", "Tone CJK Fallback", ${TONE_OS_CJK_FALLBACK}`,
+  },
+  {
+    id: "system",
+    labelZh: "系统原生",
+    labelEn: "System Native",
+    tagZh: "苹方 · 0 KB",
+    tagEn: "PingFang · 0 KB",
+    vendorZh: "系统自带",
+    vendorEn: "OS Native",
+    sourceName: "PingFang SC / OS Native",
+    npmPackage: null,
+    license: "OS Built-in",
+    attribution: null,
+    cssHref: null,
+    zhSansStack: `${TONE_LATIN_SANS_CORE}, ${TONE_OS_CJK_FALLBACK}`,
+    zhDisplayStack: `${TONE_LATIN_DISPLAY_CORE}, ${TONE_OS_CJK_FALLBACK}`,
+    enSansStack: `${TONE_LATIN_SANS_CORE}, ${TONE_OS_CJK_FALLBACK}`,
+    enDisplayStack: `${TONE_LATIN_DISPLAY_CORE}, ${TONE_OS_CJK_FALLBACK}`,
+  },
+] as const;
+
+export function resolveToneFontPreset(raw?: string | null): ToneFontPreset {
+  const cleaned = (raw ?? "misans").trim().toLowerCase();
+  return TONE_FONT_PRESETS.find((p) => p.id === cleaned) ?? TONE_FONT_PRESETS[0]!;
+}
+
 export interface ToneCanvasPolarity {
   bg: string;
   stage: string;
@@ -1483,6 +1594,8 @@ export interface ToneThemeConfig {
   accent?: string;
   /** 90% Neutral ground temperature (`sand` | `neutral` | `slate` | `paper`). */
   canvas?: ToneCanvasId;
+  /** Curated bilingual font preset (`misans` | `harmony` | `oppo` | `system`). */
+  font?: ToneFontPresetId;
 }
 
 export type ToneSemanticCollision = "danger" | "success" | "warning" | null;
@@ -1491,6 +1604,7 @@ export interface DerivedToneTheme {
   accentInput: string;
   accentHex: string;
   canvasId: ToneCanvasId;
+  fontId: ToneFontPresetId;
   familyId: TonePaletteFamilyId;
   presetId: ToneAccentPresetId | null;
   isMono: boolean;
@@ -1812,6 +1926,29 @@ const CONTRAST_YIELD_VAR_KEYS = new Set<string>([
 const DARK_MODE_SELECTOR =
   '.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"]';
 
+const SWITCH_THUMB_LIGHT_SHADOW =
+  "0 1px 3px rgba(26, 26, 23, 0.24), 0 0.5px 1px rgba(26, 26, 23, 0.14), 0 0 0 0.5px rgba(26, 26, 23, 0.08), inset 0 0.5px 0 rgba(255, 255, 255, 0.92)";
+const SWITCH_THUMB_DARK_ORB_SHADOW =
+  "0 1px 2.5px rgba(0, 0, 0, 0.28), 0 0.5px 1px rgba(0, 0, 0, 0.16), inset 0 0.5px 0 rgba(255, 255, 255, 0.14)";
+
+/**
+ * Resolves the tactile orb color & shadow for a checked Switch track.
+ * Physical switch thumbs stay crisp white across every chromatic accent track (matching
+ * Apple HIG / Radix / Linear) and invert to matte dark ink strictly on near-white
+ * achromatic tracks (e.g. Dark-mode monochrome presets like `obsidian` `#eeeeec`).
+ */
+function resolveSwitchThumbChecked(
+  trackHex: string,
+  isMono: boolean
+): { bg: string; shadow: string } {
+  const ok = hexToOklch(trackHex);
+  const isNearWhiteAchromatic = (isMono && ok.l >= 0.72) || (ok.l >= 0.88 && ok.c < 0.045);
+  if (isNearWhiteAchromatic) {
+    return { bg: "#111110", shadow: SWITCH_THUMB_DARK_ORB_SHADOW };
+  }
+  return { bg: "#ffffff", shadow: SWITCH_THUMB_LIGHT_SHADOW };
+}
+
 function formatCssVarEntries(
   entries: ReadonlyArray<readonly [string, string]>,
   indent = "    "
@@ -1822,7 +1959,8 @@ function formatCssVarEntries(
 function formatScopedThemeCss(
   headerComment: string,
   lightVars: Record<string, string>,
-  darkVars: Record<string, string>
+  darkVars: Record<string, string>,
+  fontPreset: ToneFontPreset
 ): string {
   const lightEntries = Object.entries(lightVars);
   const darkEntries = Object.entries(darkVars);
@@ -1832,6 +1970,23 @@ function formatScopedThemeCss(
   const lightContrast = lightEntries.filter(([k]) => CONTRAST_YIELD_VAR_KEYS.has(k));
   const darkContrast = darkEntries.filter(([k]) => CONTRAST_YIELD_VAR_KEYS.has(k));
 
+  const fontOverrideBlock =
+    fontPreset.id !== "misans"
+      ? `
+
+  :root,
+  :root:lang(zh),
+  [lang^="zh"] {
+    --tone-font-sans: ${fontPreset.zhSansStack};
+    --tone-font-display: ${fontPreset.zhDisplayStack};
+  }
+
+  [lang^="en"] {
+    --tone-font-sans: ${fontPreset.enSansStack};
+    --tone-font-display: ${fontPreset.enDisplayStack};
+  }`
+      : "";
+
   return `${headerComment}
 @media screen {
   :root {
@@ -1840,7 +1995,7 @@ ${formatCssVarEntries(lightScreen)}
 
   ${DARK_MODE_SELECTOR} {
 ${formatCssVarEntries(darkScreen)}
-  }
+  }${fontOverrideBlock}
 }
 
 @media screen and (prefers-contrast: no-preference), screen and (prefers-contrast: less) {
@@ -1858,6 +2013,7 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
   const resolvedAccent = resolveAccentInput(config.accent);
   const baseOklch = hexToOklch(resolvedAccent.hex);
   const isMono = resolvedAccent.isMono;
+  const fontPreset = resolveToneFontPreset(config.font);
 
   const canvasPreset =
     TONE_CANVAS_PRESETS.find((c) => c.id === config.canvas) ?? TONE_CANVAS_PRESETS[0];
@@ -1998,6 +2154,8 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
   const familyId = findPaletteFamilyForPreset(resolvedAccent.presetId);
   const semantic = FAMILY_SEMANTIC_STATUS[familyId];
   const semanticCollision = detectSemanticCollision(baseOklch, isMono);
+  const lightSwitchThumb = resolveSwitchThumbChecked(lightAccent, isMono);
+  const darkSwitchThumb = resolveSwitchThumbChecked(darkAccent, isMono);
 
   const lightVars: Record<string, string> = {
     "--tone-bg": lightBg,
@@ -2035,6 +2193,8 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     "--tone-accent-soft": lightSoft,
     "--tone-accent-border": lightBorder,
     "--tone-control-accent": lightAccent,
+    "--tone-switch-thumb-checked": lightSwitchThumb.bg,
+    "--tone-switch-thumb-checked-shadow": lightSwitchThumb.shadow,
     "--tone-bg-selected": lightBgSelected,
     "--tone-ring": lightRing,
     "--tone-selection-bg": lightSelectionBg,
@@ -2088,6 +2248,8 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     "--tone-accent-soft": darkSoft,
     "--tone-accent-border": darkBorder,
     "--tone-control-accent": darkAccent,
+    "--tone-switch-thumb-checked": darkSwitchThumb.bg,
+    "--tone-switch-thumb-checked-shadow": darkSwitchThumb.shadow,
     "--tone-bg-selected": darkBgSelected,
     "--tone-ring": darkRing,
     "--tone-selection-bg": darkSelectionBg,
@@ -2105,15 +2267,17 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
   };
 
   const css = formatScopedThemeCss(
-    `/* Tone UI · OKLCH Theme Override (accent=${resolvedAccent.hex}, canvas=${canvasPreset.id}, family=${familyId}) */`,
+    `/* Tone UI · OKLCH Theme Override (accent=${resolvedAccent.hex}, canvas=${canvasPreset.id}, font=${fontPreset.id}, family=${familyId}) */`,
     lightVars,
-    darkVars
+    darkVars,
+    fontPreset
   );
 
   return {
     accentInput: config.accent ?? "obsidian",
     accentHex: resolvedAccent.hex,
     canvasId: canvasPreset.id,
+    fontId: fontPreset.id,
     familyId,
     presetId: resolvedAccent.presetId,
     isMono,

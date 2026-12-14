@@ -117,6 +117,21 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     );
     expect(afterAccent).not.toBe(beforeAccent);
 
+    // Switch curated typography preset inside Theme Studio (HarmonyOS Sans -> System Native -> Reset)
+    const harmonyBtn = studioDialog.getByRole("button", { name: /HarmonyOS/i });
+    await harmonyBtn.click();
+    await expect(harmonyBtn).toHaveAttribute("aria-pressed", "true");
+    const harmonyFont = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue("--tone-font-sans").trim()
+    );
+    expect(harmonyFont).toContain("Tone CJK Harmony");
+
+    await studioDialog.getByRole("button", { name: "Reset" }).click();
+    const resetFont = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue("--tone-font-sans").trim()
+    );
+    expect(resetFont).toContain("Tone CJK Sans");
+
     await page.keyboard.press("Escape");
     await expect(studioDialog).not.toBeVisible();
     await expect(page.locator("[data-theme-studio-trigger]")).toBeFocused();

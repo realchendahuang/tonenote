@@ -2,19 +2,20 @@
  * Tone UI — Radix Sand 12-Step Neutrals · Modern Bilingual Sans · 90/9/1 Restraint
  * - Crisp warm-neutral Radix Sand ground (#f7f7f5 Light, #111110 Dark)
  * - Pure CSS overlay glass reserved strictly for floating controls & navigation
- * - SIL OFL 1.1 Bilingual Type Stack: Instrument Sans (Display) + Inter v4.1 opsz (UI)
- *   + Noto Sans SC Variable (CJK, 100–900) + IBM Plex Mono (Code), 400/500/600 weights
+ * - Modern Bilingual Type Stack: Instrument Sans (Display) + Inter v4.1 opsz (UI)
+ *   + Curated CJK Variable Presets (MiSans VF default · HarmonyOS Sans · OPPO Sans 4.0 · System Native)
+ *   + IBM Plex Mono (Code), 400/500/600 weights
  * - Zero remote font URLs in tokens.css: host apps bundle fonts locally via @tone/fonts (npm)
  * ========================================================================== */
 
 @layer tone.tokens, tone.base, tone.components, tone.utilities;
 
-/* Metric-Calibrated Zero-CLS Local CJK Stack (98% optical scale matched to Noto Sans SC Variable & Inter v4.1 cap-height) */
+/* Metric-Calibrated Zero-CLS Local CJK Stack (100% natural scale matched to MiSans VF / HarmonyOS Sans / OPPO Sans 4.0) */
 @font-face {
   font-family: "Tone CJK Local";
   font-style: normal;
   font-weight: 100 400;
-  size-adjust: 98%;
+  size-adjust: 100%;
   ascent-override: 97%;
   descent-override: 24%;
   line-gap-override: 0%;
@@ -36,7 +37,7 @@
   font-family: "Tone CJK Local";
   font-style: normal;
   font-weight: 500;
-  size-adjust: 98%;
+  size-adjust: 100%;
   ascent-override: 97%;
   descent-override: 24%;
   line-gap-override: 0%;
@@ -56,7 +57,7 @@
   font-family: "Tone CJK Local";
   font-style: normal;
   font-weight: 600;
-  size-adjust: 98%;
+  size-adjust: 100%;
   ascent-override: 97%;
   descent-override: 24%;
   line-gap-override: 0%;
@@ -79,7 +80,7 @@
   font-family: "Tone CJK Local";
   font-style: normal;
   font-weight: 700 900;
-  size-adjust: 98%;
+  size-adjust: 100%;
   ascent-override: 97%;
   descent-override: 24%;
   line-gap-override: 0%;
@@ -100,7 +101,7 @@
   font-family: "Tone CJK Fallback";
   font-style: normal;
   font-weight: 100 500;
-  size-adjust: 98%;
+  size-adjust: 100%;
   ascent-override: 97%;
   descent-override: 24%;
   line-gap-override: 0%;
@@ -116,7 +117,7 @@
   font-family: "Tone CJK Fallback";
   font-style: normal;
   font-weight: 600 900;
-  size-adjust: 98%;
+  size-adjust: 100%;
   ascent-override: 97%;
   descent-override: 24%;
   line-gap-override: 0%;
@@ -133,7 +134,7 @@
   font-family: "Tone CJK Punct";
   font-style: normal;
   font-weight: 100 400;
-  size-adjust: 98%;
+  size-adjust: 100%;
   ascent-override: 97%;
   descent-override: 24%;
   line-gap-override: 0%;
@@ -153,7 +154,7 @@
   font-family: "Tone CJK Punct";
   font-style: normal;
   font-weight: 500;
-  size-adjust: 98%;
+  size-adjust: 100%;
   ascent-override: 97%;
   descent-override: 24%;
   line-gap-override: 0%;
@@ -172,7 +173,7 @@
   font-family: "Tone CJK Punct";
   font-style: normal;
   font-weight: 600;
-  size-adjust: 98%;
+  size-adjust: 100%;
   ascent-override: 97%;
   descent-override: 24%;
   line-gap-override: 0%;
@@ -193,7 +194,7 @@
   font-family: "Tone CJK Punct";
   font-style: normal;
   font-weight: 700 900;
-  size-adjust: 98%;
+  size-adjust: 100%;
   ascent-override: 97%;
   descent-override: 24%;
   line-gap-override: 0%;

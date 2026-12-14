@@ -11163,7 +11163,7 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
       ? "var(--tone-primary)"
       : "var(--tone-accent)";
 
-  const thumbTranslateX = checked ? 16 : 0;
+  const thumbTranslateX = checked ? 18 : 0;
   const thumbTransform = `translate3d(${thumbTranslateX}px, 0, 0)${!reduced && pressed ? " scaleX(1.2)" : ""}`;
 
   const control = (
@@ -11245,8 +11245,7 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
         backgroundColor: checked ? activeTrackBg : "var(--tone-switch-track)",
       }}
       className={toneCn(
-        "tone-switch tone-focus relative inline-flex h-[20px] w-[36px] shrink-0 cursor-pointer touch-none items-center rounded-full p-[2px] select-none",
-        "shadow-[var(--tone-input-trough)]",
+        "tone-switch tone-focus relative inline-flex h-[22px] w-[40px] shrink-0 cursor-pointer touch-none items-center rounded-full p-[2px] select-none",
         effectiveDisabled && (label ? "cursor-not-allowed" : "cursor-not-allowed opacity-55"),
         !label && className
       )}
@@ -11256,7 +11255,7 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
           transformOrigin: checked ? "right center" : "left center",
           transform: thumbTransform,
         }}
-        className="tone-switch-thumb pointer-events-none block h-[16px] w-[16px] rounded-full shadow-[var(--tone-control-thumb-shadow)]"
+        className="tone-switch-thumb pointer-events-none block h-[18px] w-[18px] rounded-full"
       />
     </BaseSwitch.Root>
   );
@@ -11267,7 +11266,7 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
     <label
       htmlFor={switchId}
       data-multiline={description ? "true" : undefined}
-      style={{ "--tone-control-size": "var(--tone-switch-h, 20px)" } as React.CSSProperties}
+      style={{ "--tone-control-size": "var(--tone-switch-h, 22px)" } as React.CSSProperties}
       className={toneCn(
         "tone-control-row select-none",
         effectiveDisabled ? "cursor-not-allowed opacity-55" : "cursor-pointer",
@@ -11500,7 +11499,7 @@ export function ToneSlider<T extends ToneSliderValue = number>({
           }}
           className={toneCn(
             "relative overflow-hidden rounded-full shadow-[var(--tone-input-trough)]",
-            isVertical ? "h-full w-[4px]" : "h-[4px] w-full"
+            isVertical ? "h-full w-[6px]" : "h-[6px] w-full"
           )}
         >
           {!gradientBg && (
@@ -11538,7 +11537,7 @@ export function ToneSlider<T extends ToneSliderValue = number>({
               className={toneCn(
                 "tone-slider-thumb tone-focus relative flex items-center justify-center rounded-full border border-[var(--tone-control-thumb-border)] bg-[var(--tone-neutral-0)]",
                 "shadow-[var(--tone-control-thumb-shadow)]",
-                "h-[16px] w-[16px]",
+                "h-[18px] w-[18px]",
                 isDragging && "shadow-[var(--tone-shadow-md)]"
               )}
             >

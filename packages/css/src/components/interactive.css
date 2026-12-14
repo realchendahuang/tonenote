@@ -152,13 +152,13 @@
   color: var(--tone-ink-secondary);
 }
 
-/* Switch (36x20 precision 2px inset, 16px orb, 16px travel — single-source geometry.ts tokens) */
+/* Switch (40x22 balanced 2px inset, 18px orb, 18px travel — single-source geometry.ts tokens) */
 .tone-switch {
   position: relative;
   display: inline-flex;
   align-items: center;
-  width: var(--tone-switch-w, 36px);
-  height: var(--tone-switch-h, 20px);
+  width: var(--tone-switch-w, 40px);
+  height: var(--tone-switch-h, 22px);
   padding: var(--tone-switch-pad, 2px);
   border: 0;
   border-radius: var(--tone-radius-pill, 9999px);
@@ -181,27 +181,71 @@
 
 .tone-switch-thumb {
   display: block;
-  width: var(--tone-switch-thumb, 16px);
-  height: var(--tone-switch-thumb, 16px);
+  width: var(--tone-switch-thumb, 18px);
+  height: var(--tone-switch-thumb, 18px);
   border-radius: 9999px;
   corner-shape: round;
-  background-color: var(--tone-control-thumb, var(--tone-neutral-0));
-  box-shadow: var(--tone-control-thumb-shadow, var(--tone-shadow-xs));
+  background-color: var(--tone-neutral-0);
+  box-shadow:
+    0 1px 3px rgba(26, 26, 23, 0.2),
+    0 0.5px 1px rgba(26, 26, 23, 0.1),
+    0 0 0 0.5px rgba(26, 26, 23, 0.06),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.92);
   transform: translate3d(0, 0, 0);
   transition: transform var(--tone-dur-control) var(--tone-ease-out);
+}
+
+:where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
+  .tone-switch-thumb {
+  background-color: var(--tone-neutral-50);
+  box-shadow:
+    0 1.5px 4px rgba(0, 0, 0, 0.5),
+    0 0.5px 1px rgba(0, 0, 0, 0.35),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.85);
 }
 
 .tone-switch[data-state="checked"] .tone-switch-thumb,
 .tone-switch[data-checked="true"] .tone-switch-thumb,
 .tone-switch[aria-checked="true"] .tone-switch-thumb {
-  background-color: var(--tone-ink-on-accent);
-  transform: translate3d(var(--tone-switch-travel, 16px), 0, 0);
+  background-color: var(--tone-switch-thumb-checked, var(--tone-neutral-0));
+  box-shadow: var(
+    --tone-switch-thumb-checked-shadow,
+    0 1px 3px rgba(26, 26, 23, 0.24),
+    0 0.5px 1px rgba(26, 26, 23, 0.14),
+    0 0 0 0.5px rgba(26, 26, 23, 0.08),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.92)
+  );
+  transform: translate3d(var(--tone-switch-travel, 18px), 0, 0);
 }
 
 .tone-switch[data-tone="primary"][data-state="checked"] .tone-switch-thumb,
 .tone-switch[data-tone="primary"][data-checked="true"] .tone-switch-thumb,
 .tone-switch[data-tone="primary"][aria-checked="true"] .tone-switch-thumb {
   background-color: var(--tone-ink-on-primary);
+}
+
+:where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
+  .tone-switch[data-tone="primary"]:is(
+    [data-state="checked"],
+    [data-checked="true"],
+    [aria-checked="true"]
+  )
+  .tone-switch-thumb {
+  box-shadow:
+    0 1px 2.5px rgba(0, 0, 0, 0.28),
+    0 0.5px 1px rgba(0, 0, 0, 0.16),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
+}
+
+.tone-switch[aria-invalid="true"][data-state="checked"] .tone-switch-thumb,
+.tone-switch[aria-invalid="true"][data-checked="true"] .tone-switch-thumb,
+.tone-switch[aria-invalid="true"][aria-checked="true"] .tone-switch-thumb {
+  background-color: var(--tone-neutral-0);
+  box-shadow:
+    0 1px 3px rgba(26, 26, 23, 0.24),
+    0 0.5px 1px rgba(26, 26, 23, 0.14),
+    0 0 0 0.5px rgba(26, 26, 23, 0.08),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.92);
 }
 
 .tone-switch:disabled,

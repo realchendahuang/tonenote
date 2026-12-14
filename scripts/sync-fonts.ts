@@ -31,11 +31,12 @@ export const INTER_LATIN_RANGE = "U+0000-27FF, U+A700-A7FF, U+FB00-FB06, U+FEFF,
 export const IBM_PLEX_MONO_RANGE = "U+0000-27FF, U+A700-A7FF, U+FB00-FB06, U+FEFF, U+FFFD";
 
 /**
- * Metric calibration aligning Noto Sans SC Variable (cap 0.733, asc 0.880, desc -0.120)
- * with Inter v4.1 (cap 0.728, asc 0.969, desc -0.241) and Instrument Sans (cap 0.720, asc 0.970, desc -0.250).
+ * Natural optical calibration aligning modern flagship screen CJK fonts
+ * (MiSans VF / HarmonyOS Sans / OPPO Sans 4.0) with Inter v4.1 (asc 0.969, desc -0.241)
+ * at full 100% scale so ideographs stay tall, crisp, and un-squished.
  */
 export const TONE_CJK_METRICS = {
-  sizeAdjust: "98%",
+  sizeAdjust: "100%",
   ascentOverride: "97%",
   descentOverride: "24%",
   lineGapOverride: "0%",
@@ -43,7 +44,7 @@ export const TONE_CJK_METRICS = {
 
 type Range = readonly [number, number];
 
-/** Strict East Asian / CJK unicode blocks allowed inside Tone CJK Sans (zero ASCII/Latin overlap). */
+/** Strict East Asian / CJK unicode blocks allowed inside Tone CJK fonts (zero ASCII/Latin overlap). */
 const CJK_ALLOWED_BLOCKS: readonly Range[] = [
   [0x2e80, 0x2fdf], // CJK Radicals Supplement & Kangxi Radicals
   [0x3000, 0x303f], // CJK Symbols & Punctuation (、。《》「」【】)
@@ -55,7 +56,7 @@ const CJK_ALLOWED_BLOCKS: readonly Range[] = [
   [0x20000, 0x2a6df], // CJK Unified Ideographs Extension B
 ];
 
-/** Locale-scoped shared punctuation routed to Noto Sans SC Variable under :lang(zh). */
+/** Locale-scoped shared punctuation routed to the active CJK font under :lang(zh). */
 const CJK_SHARED_PUNCT_CODEPOINTS: readonly number[] = [
   0x2014, // — (EM DASH for unbroken ——)
   0x2018, // ‘
@@ -123,6 +124,60 @@ const STATIC_FONT_COPIES: readonly StaticFontCopySpec[] = [
     srcRel: "@ibm/plex-mono/fonts/complete/woff2/IBMPlexMono-SemiBold.woff2",
     destRel: "mono/ibm-plex-mono-600.woff2",
     role: "mono",
+  },
+];
+
+interface CjkPresetBuildSpec {
+  readonly id: "misans" | "harmony" | "oppo";
+  readonly pkgName: string;
+  readonly sourceName: string;
+  readonly attribution: string;
+  readonly license: string;
+  readonly cssFamily: string;
+  readonly punctFamily: string;
+  readonly weightRange: string;
+  readonly outCssName: string;
+  readonly aliasDefaultCss?: boolean;
+  readonly skipExtraChunks?: boolean;
+}
+
+const CJK_PRESET_BUILDS: readonly CjkPresetBuildSpec[] = [
+  {
+    id: "misans",
+    pkgName: "@luzixu/mi-sans",
+    sourceName: "MiSans VF",
+    attribution: "Xiaomi Inc. (HyperOS)",
+    license: "Free Commercial (MiSans License)",
+    cssFamily: "Tone CJK Sans",
+    punctFamily: "Tone CJK Punct Web",
+    weightRange: "150 700",
+    outCssName: "tone-fonts-cjk-misans.css",
+    aliasDefaultCss: true,
+    skipExtraChunks: false,
+  },
+  {
+    id: "harmony",
+    pkgName: "@luzixu/harmonyos-sans",
+    sourceName: "HarmonyOS Sans",
+    attribution: "Huawei Device Co., Ltd.",
+    license: "Free Commercial (HarmonyOS Sans License)",
+    cssFamily: "Tone CJK Harmony",
+    punctFamily: "Tone CJK Punct Harmony",
+    weightRange: "40 900",
+    outCssName: "tone-fonts-cjk-harmony.css",
+    skipExtraChunks: true,
+  },
+  {
+    id: "oppo",
+    pkgName: "@luzixu/oppo-sans",
+    sourceName: "OPPO Sans 4.0",
+    attribution: "Guangdong OPPO Mobile Telecommunications Corp., Ltd.",
+    license: "Free Commercial (OPPO Sans License)",
+    cssFamily: "Tone CJK OPPO",
+    punctFamily: "Tone CJK Punct OPPO",
+    weightRange: "100 700",
+    outCssName: "tone-fonts-cjk-oppo.css",
+    skipExtraChunks: true,
   },
 ];
 
@@ -301,6 +356,124 @@ export function renderToneLatinFontFacesCss(basePrefix: string): string {
   ].join("\n");
 }
 
+interface BuiltCjkPresetStats {
+  readonly id: CjkPresetBuildSpec["id"];
+  readonly sourceName: string;
+  readonly chunks: number;
+  readonly bytes: number;
+  readonly cssBytes: number;
+  readonly punctFaces: number;
+  readonly css: string;
+}
+
+function buildCjkPreset(
+  spec: CjkPresetBuildSpec,
+  cjkRootDir: string,
+  metricDecls: string
+): BuiltCjkPresetStats {
+  const pkgDir = join(NODE_MODULES, spec.pkgName);
+  const wghtCssPath = join(pkgDir, "wght.css");
+  const srcFilesDir = join(pkgDir, "files");
+  if (!existsSync(wghtCssPath) || !existsSync(srcFilesDir)) {
+    throw new Error(`[sync-fonts] Missing CJK font package ${spec.pkgName} at ${pkgDir}`);
+  }
+
+  const destSubDir = join(cjkRootDir, spec.id);
+  mkdirSync(destSubDir, { recursive: true });
+
+  const cjkCssRules: string[] = [
+    `/* Tone UI Curated CJK Preset (${spec.id}) — ${spec.sourceName} (${spec.attribution} · ${spec.license}) frequency-clustered unicode-range variable slices */`,
+  ];
+  const punctCssRules: string[] = [];
+  const copiedFiles = new Set<string>();
+  let totalBytes = 0;
+  let punctFaces = 0;
+
+  const rawCss = readFileSync(wghtCssPath, "utf-8");
+  const blocks = rawCss.split("@font-face").slice(1);
+  const punctChunkMap = new Map<string, number[]>();
+
+  for (const block of blocks) {
+    const urlMatch = /url\(["']?\.\/files\/([^"')]+\.woff2)["']?\)/.exec(block);
+    const urMatch = /unicode-range:\s*([^;\n}]+)/.exec(block);
+    if (!urlMatch?.[1] || !urMatch?.[1]) continue;
+
+    const fileName = urlMatch[1];
+    if (spec.skipExtraChunks && fileName.includes("extra")) continue;
+
+    const parsedRanges = parseUnicodeRangeString(urMatch[1]);
+
+    for (const cp of CJK_SHARED_PUNCT_CODEPOINTS) {
+      if (parsedRanges.some(([lo, hi]) => cp >= lo && cp <= hi)) {
+        const list = punctChunkMap.get(fileName) ?? [];
+        if (!list.includes(cp)) list.push(cp);
+        punctChunkMap.set(fileName, list);
+      }
+    }
+
+    const cjkRanges = intersectRanges(parsedRanges, CJK_ALLOWED_BLOCKS);
+    if (cjkRanges.length === 0) continue;
+
+    const srcFile = join(srcFilesDir, fileName);
+    if (!existsSync(srcFile)) continue;
+    if (!copiedFiles.has(fileName)) {
+      totalBytes += copyIfChanged(srcFile, join(destSubDir, fileName));
+      copiedFiles.add(fileName);
+    }
+
+    cjkCssRules.push(
+      `@font-face{font-family:"${spec.cssFamily}";font-style:normal;font-weight:${spec.weightRange};font-display:swap;${metricDecls};unicode-range:${formatUnicodeRange(cjkRanges)};src:url("./cjk/${spec.id}/${fileName}") format("woff2")}`
+    );
+  }
+
+  // Emit minimal locale-scoped shared CJK punctuation rules (— ‘ ’ “ ” …)
+  const remainingPunct = new Set<number>(CJK_SHARED_PUNCT_CODEPOINTS);
+  const rankedChunks = [...punctChunkMap.entries()].sort((a, b) => b[1].length - a[1].length);
+  for (const [fileName, cps] of rankedChunks) {
+    const covered = cps.filter((cp) => remainingPunct.has(cp));
+    if (covered.length === 0) continue;
+    for (const cp of covered) remainingPunct.delete(cp);
+    const srcFile = join(srcFilesDir, fileName);
+    if (!existsSync(srcFile)) continue;
+    if (!copiedFiles.has(fileName)) {
+      totalBytes += copyIfChanged(srcFile, join(destSubDir, fileName));
+      copiedFiles.add(fileName);
+    }
+    const punctRanges = intersectRanges(
+      covered.map((cp): Range => [cp, cp]),
+      [[0x2014, 0x2026]]
+    );
+    punctCssRules.push(
+      `@font-face{font-family:"${spec.punctFamily}";font-style:normal;font-weight:${spec.weightRange};font-display:swap;${metricDecls};unicode-range:${formatUnicodeRange(punctRanges)};src:url("./cjk/${spec.id}/${fileName}") format("woff2")}`
+    );
+    punctFaces++;
+    if (remainingPunct.size === 0) break;
+  }
+
+  // Clean stale files inside this preset subdirectory
+  for (const existing of readdirSync(destSubDir)) {
+    if (!copiedFiles.has(existing)) {
+      rmSync(join(destSubDir, existing), { force: true });
+    }
+  }
+
+  const css = `${[...cjkCssRules, ...punctCssRules].join("\n")}\n`;
+  writeTextIfChanged(join(FONTS_OUT_DIR, spec.outCssName), css);
+  if (spec.aliasDefaultCss) {
+    writeTextIfChanged(join(FONTS_OUT_DIR, "tone-fonts-cjk.css"), css);
+  }
+
+  return {
+    id: spec.id,
+    sourceName: spec.sourceName,
+    chunks: copiedFiles.size,
+    bytes: totalBytes,
+    cssBytes: Buffer.byteLength(css, "utf-8"),
+    punctFaces,
+    css,
+  };
+}
+
 export interface SyncFontsSummary {
   readonly latinFiles: number;
   readonly latinBytes: number;
@@ -310,6 +483,7 @@ export interface SyncFontsSummary {
   readonly cjkBytes: number;
   readonly cjkCssBytes: number;
   readonly punctFaces: number;
+  readonly presetCount: number;
 }
 
 export async function syncToneFonts(): Promise<SyncFontsSummary> {
@@ -344,108 +518,48 @@ export async function syncToneFonts(): Promise<SyncFontsSummary> {
     }
   }
 
-  // Variable CJK font slices from @fontsource-variable/noto-sans-sc (SIL OFL 1.1, wght 100..900)
-  const notoDir = join(NODE_MODULES, "@fontsource-variable/noto-sans-sc");
-  const notoCssPath = join(notoDir, "index.css");
-  const notoFilesDir = join(notoDir, "files");
-  if (!existsSync(notoCssPath) || !existsSync(notoFilesDir)) {
-    throw new Error(`[sync-fonts] Missing @fontsource-variable/noto-sans-sc package at ${notoDir}`);
-  }
-
   const cjkDestDir = join(FONTS_OUT_DIR, "cjk");
   mkdirSync(cjkDestDir, { recursive: true });
 
-  const cjkCssRules: string[] = [
-    "/* Tone UI Built-in CJK Typeface (SIL OFL 1.1) — Noto Sans SC Variable (100..900) frequency-clustered unicode-range slices */",
-  ];
-  const punctCssRules: string[] = [];
-  const copiedCjkFiles = new Set<string>();
-  let cjkBytes = 0;
-  let punctFaces = 0;
-
   const metricDecls = `size-adjust:${TONE_CJK_METRICS.sizeAdjust};ascent-override:${TONE_CJK_METRICS.ascentOverride};descent-override:${TONE_CJK_METRICS.descentOverride};line-gap-override:${TONE_CJK_METRICS.lineGapOverride}`;
 
-  const rawCss = readFileSync(notoCssPath, "utf-8");
-  const blocks = rawCss.split("@font-face").slice(1);
-  const punctChunkMap = new Map<string, number[]>();
+  const builtPresets: BuiltCjkPresetStats[] = [];
+  const activePresetIds = new Set<string>(CJK_PRESET_BUILDS.map((p) => p.id));
 
-  for (const block of blocks) {
-    const urlMatch = /url\(["']?\.\/files\/([^"')]+\.woff2)["']?\)/.exec(block);
-    const urMatch = /unicode-range:\s*([^;\n}]+)/.exec(block);
-    if (!urlMatch?.[1] || !urMatch?.[1]) continue;
-
-    const fileName = urlMatch[1];
-    const parsedRanges = parseUnicodeRangeString(urMatch[1]);
-
-    for (const cp of CJK_SHARED_PUNCT_CODEPOINTS) {
-      if (parsedRanges.some(([lo, hi]) => cp >= lo && cp <= hi)) {
-        const list = punctChunkMap.get(fileName) ?? [];
-        if (!list.includes(cp)) list.push(cp);
-        punctChunkMap.set(fileName, list);
-      }
-    }
-
-    const cjkRanges = intersectRanges(parsedRanges, CJK_ALLOWED_BLOCKS);
-    if (cjkRanges.length === 0) continue;
-
-    const srcFile = join(notoFilesDir, fileName);
-    if (!existsSync(srcFile)) continue;
-    if (!copiedCjkFiles.has(fileName)) {
-      cjkBytes += copyIfChanged(srcFile, join(cjkDestDir, fileName));
-      copiedCjkFiles.add(fileName);
-    }
-
-    cjkCssRules.push(
-      `@font-face{font-family:"Tone CJK Sans";font-style:normal;font-weight:100 900;font-display:swap;${metricDecls};unicode-range:${formatUnicodeRange(cjkRanges)};src:url("./cjk/${fileName}") format("woff2")}`
-    );
+  for (const spec of CJK_PRESET_BUILDS) {
+    builtPresets.push(buildCjkPreset(spec, cjkDestDir, metricDecls));
   }
 
-  // Emit minimal locale-scoped shared CJK punctuation rules (preferring the slice covering all 6 codepoints)
-  const remainingPunct = new Set<number>(CJK_SHARED_PUNCT_CODEPOINTS);
-  const rankedChunks = [...punctChunkMap.entries()].sort((a, b) => b[1].length - a[1].length);
-  for (const [fileName, cps] of rankedChunks) {
-    const covered = cps.filter((cp) => remainingPunct.has(cp));
-    if (covered.length === 0) continue;
-    for (const cp of covered) remainingPunct.delete(cp);
-    const srcFile = join(notoFilesDir, fileName);
-    if (!existsSync(srcFile)) continue;
-    if (!copiedCjkFiles.has(fileName)) {
-      cjkBytes += copyIfChanged(srcFile, join(cjkDestDir, fileName));
-      copiedCjkFiles.add(fileName);
-    }
-    const punctRanges = intersectRanges(
-      covered.map((cp): Range => [cp, cp]),
-      [[0x2014, 0x2026]]
-    );
-    punctCssRules.push(
-      `@font-face{font-family:"Tone CJK Punct Web";font-style:normal;font-weight:100 900;font-display:swap;${metricDecls};unicode-range:${formatUnicodeRange(punctRanges)};src:url("./cjk/${fileName}") format("woff2")}`
-    );
-    punctFaces++;
-    if (remainingPunct.size === 0) break;
-  }
-
-  // Remove any stale CJK files (including previous IBM Plex Sans SC chunks)
-  for (const existing of readdirSync(cjkDestDir)) {
-    if (!copiedCjkFiles.has(existing)) {
-      rmSync(join(cjkDestDir, existing), { force: true });
+  // Remove any stale flat CJK files (e.g., previous Noto Sans SC / IBM Plex Sans SC chunks)
+  for (const entry of readdirSync(cjkDestDir)) {
+    if (!activePresetIds.has(entry)) {
+      rmSync(join(cjkDestDir, entry), { force: true, recursive: true });
     }
   }
 
+  const defaultPreset = builtPresets.find((p) => p.id === "misans")!;
   const latinCss = renderToneLatinFontFacesCss(".");
-  const cjkCss = `${[...cjkCssRules, ...punctCssRules].join("\n")}\n`;
-  const allCss = `${latinCss}\n${cjkCss}`;
+  const allCss = `${latinCss}\n${defaultPreset.css}`;
 
   writeTextIfChanged(join(FONTS_OUT_DIR, "tone-fonts.css"), latinCss);
-  writeTextIfChanged(join(FONTS_OUT_DIR, "tone-fonts-cjk.css"), cjkCss);
   writeTextIfChanged(join(FONTS_OUT_DIR, "tone-fonts-all.css"), allCss);
 
+  const totalCjkFiles = builtPresets.reduce((acc, p) => acc + p.chunks, 0);
+  const totalCjkBytes = builtPresets.reduce((acc, p) => acc + p.bytes, 0);
+
   const manifest = {
-    schema: "tone-fonts-v2",
-    license: "SIL OFL 1.1",
+    schema: "tone-fonts-v3",
+    defaultCjkPreset: "misans",
     origin: TONE_FONT_CDN_ORIGIN,
     stylesheets: {
       latinAndMono: "/fonts/tone-fonts.css",
       cjk: "/fonts/tone-fonts-cjk.css",
+      cjkPresets: {
+        misans: "/fonts/tone-fonts-cjk-misans.css",
+        harmony: "/fonts/tone-fonts-cjk-harmony.css",
+        oppo: "/fonts/tone-fonts-cjk-oppo.css",
+        system: null,
+      },
       all: "/fonts/tone-fonts-all.css",
     },
     families: {
@@ -470,14 +584,25 @@ export async function syncToneFonts(): Promise<SyncFontsSummary> {
       },
       cjk: {
         token: "--tone-font-sans / --tone-font-display",
-        cssFamily: "Tone CJK Sans",
-        punctuationFamily: "Tone CJK Punct Web",
-        source: "Noto Sans SC Variable",
-        license: "SIL OFL 1.1",
-        weights: "100–900",
-        axes: ["wght"],
-        metrics: TONE_CJK_METRICS,
-        chunks: copiedCjkFiles.size,
+        defaultPreset: "misans",
+        presets: CJK_PRESET_BUILDS.map((spec) => {
+          const stats = builtPresets.find((b) => b.id === spec.id)!;
+          return {
+            id: spec.id,
+            cssFamily: spec.cssFamily,
+            punctuationFamily: spec.punctFamily,
+            source: spec.sourceName,
+            npmPackage: spec.pkgName,
+            attribution: spec.attribution,
+            license: spec.license,
+            weights: spec.weightRange,
+            axes: ["wght"],
+            metrics: TONE_CJK_METRICS,
+            chunks: stats.chunks,
+            bytes: stats.bytes,
+            cssBytes: stats.cssBytes,
+          };
+        }),
       },
       mono: {
         token: "--tone-font-mono",
@@ -494,10 +619,10 @@ export async function syncToneFonts(): Promise<SyncFontsSummary> {
       latinBytes,
       monoFiles,
       monoBytes,
-      cjkFiles: copiedCjkFiles.size,
-      cjkBytes,
-      cjkCssBytes: Buffer.byteLength(cjkCss, "utf-8"),
-      punctFaces,
+      cjkFiles: totalCjkFiles,
+      cjkBytes: totalCjkBytes,
+      defaultCjkCssBytes: defaultPreset.cssBytes,
+      punctFaces: defaultPreset.punctFaces,
     },
   };
   writeTextIfChanged(
@@ -510,17 +635,18 @@ export async function syncToneFonts(): Promise<SyncFontsSummary> {
     latinBytes,
     monoFiles,
     monoBytes,
-    cjkFiles: copiedCjkFiles.size,
-    cjkBytes,
-    cjkCssBytes: Buffer.byteLength(cjkCss, "utf-8"),
-    punctFaces,
+    cjkFiles: totalCjkFiles,
+    cjkBytes: totalCjkBytes,
+    cjkCssBytes: defaultPreset.cssBytes,
+    punctFaces: defaultPreset.punctFaces,
+    presetCount: builtPresets.length,
   };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   void syncToneFonts().then((summary) => {
     console.log(
-      `[sync-fonts] Built Tone UI static fonts: latin=${summary.latinFiles} (${(summary.latinBytes / 1024).toFixed(1)} KB), mono=${summary.monoFiles} (${(summary.monoBytes / 1024).toFixed(1)} KB), cjk=${summary.cjkFiles} chunks (${(summary.cjkBytes / 1024 / 1024).toFixed(2)} MB), cjkCss=${(summary.cjkCssBytes / 1024).toFixed(1)} KB, punctFaces=${summary.punctFaces}`
+      `[sync-fonts] Built Tone UI static fonts: latin=${summary.latinFiles} (${(summary.latinBytes / 1024).toFixed(1)} KB), mono=${summary.monoFiles} (${(summary.monoBytes / 1024).toFixed(1)} KB), cjk=${summary.presetCount} presets / ${summary.cjkFiles} chunks (${(summary.cjkBytes / 1024 / 1024).toFixed(2)} MB), defaultCjkCss=${(summary.cjkCssBytes / 1024).toFixed(1)} KB, punctFaces=${summary.punctFaces}`
     );
   });
 }

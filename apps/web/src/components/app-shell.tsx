@@ -720,11 +720,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onClick={handleOpenThemeStudio}
               onPointerEnter={() => void loadGlobalThemeStudio()}
               onFocus={() => void loadGlobalThemeStudio()}
-              aria-label={isZh ? "全局调色台 (⌘⇧T)" : "Global Theme Studio (⌘⇧T)"}
+              aria-label={isZh ? "外观与字体 (⌘⇧T)" : "Global Theme Studio (⌘⇧T)"}
               title={
                 isZh
-                  ? `调色台 · ${TONE_ALL_ACCENT_PRESETS.length} 套开源配色 (⌘⇧T)`
-                  : `Theme Studio · ${TONE_ALL_ACCENT_PRESETS.length} Palettes (⌘⇧T)`
+                  ? `外观与字体 · 4 套精选字体 · ${TONE_ALL_ACCENT_PRESETS.length} 套配色 (⌘⇧T)`
+                  : `Theme Studio · 4 Fonts · ${TONE_ALL_ACCENT_PRESETS.length} Palettes (⌘⇧T)`
               }
               className="group tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[open=true]:bg-[var(--tone-bg-stage)]"
             >
@@ -905,7 +905,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           >
             <FrameRivets at={["tl", "tr"]} />
             <p>
-              {TONE_BRAND_HOUSE.systemName} · {TONE_BRAND_HOUSE.license}
+              {TONE_BRAND_HOUSE.systemName} · {TONE_BRAND_HOUSE.license} · MiSans / HarmonyOS Sans /
+              OPPO Sans
             </p>
             <FooterLangSwitch />
           </div>

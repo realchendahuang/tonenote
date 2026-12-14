@@ -11,12 +11,18 @@ importers:
       '@fontsource-variable/instrument-sans':
         specifier: ^5.3.1
         version: 5.3.1
-      '@fontsource-variable/noto-sans-sc':
-        specifier: ^5.3.2
-        version: 5.3.2
       '@ibm/plex-mono':
         specifier: ^2.5.0
         version: 2.5.0
+      '@luzixu/harmonyos-sans':
+        specifier: ^0.1.2
+        version: 0.1.2
+      '@luzixu/mi-sans':
+        specifier: ^0.1.2
+        version: 0.1.2
+      '@luzixu/oppo-sans':
+        specifier: ^0.1.2
+        version: 0.1.2
       '@playwright/test':
         specifier: ^1.65.2
         version: 1.65.2
@@ -841,9 +847,6 @@ packages:
   '@fontsource-variable/instrument-sans@5.3.1':
     resolution: {integrity: sha512-wzGCv+XcXpLmEGHols6perKNHgP9yzf4Qvrr2Q7z10wb2SxAHmYJDsVzXSGhBrabKMalfFHBC0zOIL6MiGkK9A==}
 
-  '@fontsource-variable/noto-sans-sc@5.3.2':
-    resolution: {integrity: sha512-mb8U97YKhpQdxfVJMRQr0jVWtP5yXObNSHzKTQ4NzwOd/A20pi0cOl1UFX1ZffqQ+HkBu/WplAZtMN/yjh4P8A==}
-
   '@ibm/plex-mono@2.5.0':
     resolution: {integrity: sha512-STBJIPxPomOYPmBMO7z5TKPJUotAF9u3gAUumTqVgwgrAO+K4FRNh0MlhsoJjKhJKsMbBJR10/bk4inkj/wc1w==}
 
@@ -1157,6 +1160,15 @@ packages:
 
   '@leeoniya/ufuzzy@1.0.19':
     resolution: {integrity: sha512-0pikDeYt0IHEUPza5RTCDXc/17S1pTrYnReEMp8Aa6k1ovzw5QdZLwicW8TjljwEZRb6oYag0xmALohrcq/yOQ==}
+
+  '@luzixu/harmonyos-sans@0.1.2':
+    resolution: {integrity: sha512-UiqFmCFt1J74mk35ETNvF03XBo5CTyUzCtXqweoFCnL/6yOebxRfuXKAEpIo1EAxPMO62u5m0+DON+WnZ0dI9g==}
+
+  '@luzixu/mi-sans@0.1.2':
+    resolution: {integrity: sha512-Tw9RS0oAS1s9Diud+92o6DS2wrU04/e/6J/lobi8fw8hc4NYWJcAJqoU4nPjDjaZo4y96FUGFXYZV8kwgyMmZQ==}
+
+  '@luzixu/oppo-sans@0.1.2':
+    resolution: {integrity: sha512-Hq2TGTAi/u1y9PxrDBDoH/Yk389j0frIslbgeOYzP1Ra6dd1+iuHEK9kiV6J530fqaw7K8LXDJrLN1ltWFsXmg==}
 
   '@napi-rs/wasm-runtime@1.2.6':
     resolution: {integrity: sha512-mRyDmEw9/fCDXCGfL1sbgIw/GUK0PVxRW4YwgPN61F3LQ+fSyoBFarJVzgGyhF6kRzEQZ0FejDqm4WLXSeqQmw==}
@@ -4495,8 +4507,6 @@ snapshots:
 
   '@fontsource-variable/instrument-sans@5.3.1': {}
 
-  '@fontsource-variable/noto-sans-sc@5.3.2': {}
-
   '@ibm/plex-mono@2.5.0':
     dependencies:
       '@ibm/telemetry-js': 1.12.0
@@ -4766,6 +4776,12 @@ snapshots:
       tslib: 2.9.1
 
   '@leeoniya/ufuzzy@1.0.19': {}
+
+  '@luzixu/harmonyos-sans@0.1.2': {}
+
+  '@luzixu/mi-sans@0.1.2': {}
+
+  '@luzixu/oppo-sans@0.1.2': {}
 
   '@napi-rs/wasm-runtime@1.2.6(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)':
     dependencies:

@@ -1002,7 +1002,7 @@
   [data-tone-surface="solid"]
   .tone-switch:active:not(:disabled)
   .tone-switch-thumb {
-  background-color: var(--tone-ink);
+  background-color: var(--tone-neutral-50);
 }
 
 [data-tone-surface="solid"]
@@ -1010,7 +1010,7 @@
     :disabled
   )
   .tone-switch-thumb {
-  background-color: var(--tone-ink-on-primary);
+  background-color: var(--tone-switch-thumb-checked, var(--tone-neutral-0));
 }
 
 [data-tone-surface="solid"]
@@ -1020,7 +1020,17 @@
     [aria-checked="true"]
   ):active:not(:disabled)
   .tone-switch-thumb {
-  background-color: var(--tone-ink-on-accent);
+  background-color: var(--tone-ink-on-primary);
+}
+
+[data-tone-surface="solid"]
+  .tone-switch[aria-invalid="true"]:is(
+    [data-checked="true"],
+    [data-checked=""],
+    [aria-checked="true"]
+  ):active:not(:disabled)
+  .tone-switch-thumb {
+  background-color: var(--tone-neutral-0);
 }
 
 /* Progressive Edge Blur Explicit Opaque Opt-Out Overrides (All 4 Directions + Self/Descendant) */

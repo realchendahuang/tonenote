@@ -8,6 +8,7 @@ import {
   TONE_ACCENT_PRESETS,
   TONE_ALL_ACCENT_PRESETS,
   TONE_CANVAS_PRESETS,
+  TONE_FONT_PRESETS,
   TONE_PALETTE_FAMILIES,
 } from "../theme-engine.ts";
 
@@ -43,7 +44,23 @@ describe("Tone UI OKLCH Theme Engine", () => {
       expect(theme.wcag.lightInk.passesAA).toBe(true);
       expect(theme.wcag.darkSolid.passesAALarge).toBe(true);
       expect(theme.wcag.darkInk.passesAA).toBe(true);
+      // Checked switch thumbs stay crisp white on every chromatic track and only invert on dark monochrome tracks
+      expect(theme.lightVars["--tone-switch-thumb-checked"]).toBe("#ffffff");
+      expect(theme.darkVars["--tone-switch-thumb-checked"]).toBe(
+        preset.isMono ? "#111110" : "#ffffff"
+      );
     }
+    // Spot-check vivid presets that previously collapsed to black thumbs/foregrounds
+    const appleCyan = deriveToneOklchTheme({ accent: "apple-cyan" });
+    expect(appleCyan.lightVars["--tone-switch-thumb-checked"]).toBe("#ffffff");
+    expect(appleCyan.darkVars["--tone-switch-thumb-checked"]).toBe("#ffffff");
+    const appleBlue = deriveToneOklchTheme({ accent: "apple-blue" });
+    expect(appleBlue.lightVars["--tone-ink-on-accent"]).toBe("#ffffff");
+    expect(appleBlue.darkVars["--tone-ink-on-accent"]).toBe("#ffffff");
+    expect(appleBlue.lightVars["--tone-switch-thumb-checked"]).toBe("#ffffff");
+    const obsidian = deriveToneOklchTheme({ accent: "obsidian" });
+    expect(obsidian.lightVars["--tone-switch-thumb-checked"]).toBe("#ffffff");
+    expect(obsidian.darkVars["--tone-switch-thumb-checked"]).toBe("#111110");
     for (const canvas of TONE_CANVAS_PRESETS) {
       const themed = deriveToneOklchTheme({ accent: "cobalt", canvas: canvas.id });
       const expectedLightPopover = canvas.light.popover ?? canvas.light.surface;
@@ -156,5 +173,26 @@ describe("Tone UI OKLCH Theme Engine", () => {
     const result = validateToneTokenSchema();
     expect(result.ok).toBe(true);
     expect(result.checkedCanvases).toBe(4);
+  });
+
+  it("supports 4 curated bilingual font presets and emits language-aware font overrides", () => {
+    expect(TONE_FONT_PRESETS.map((p) => p.id)).toEqual(["misans", "harmony", "oppo", "system"]);
+    const defaultTheme = deriveToneOklchTheme({ accent: "obsidian" });
+    expect(defaultTheme.fontId).toBe("misans");
+    expect(defaultTheme.css).not.toContain("--tone-font-sans:");
+
+    const harmonyTheme = deriveToneOklchTheme({ accent: "obsidian", font: "harmony" });
+    expect(harmonyTheme.fontId).toBe("harmony");
+    expect(harmonyTheme.css).toContain("Tone CJK Harmony");
+    expect(harmonyTheme.css).toContain(":root:lang(zh)");
+
+    const oppoTheme = deriveToneOklchTheme({ accent: "obsidian", font: "oppo" });
+    expect(oppoTheme.fontId).toBe("oppo");
+    expect(oppoTheme.css).toContain("Tone CJK OPPO");
+
+    const systemTheme = deriveToneOklchTheme({ accent: "obsidian", font: "system" });
+    expect(systemTheme.fontId).toBe("system");
+    expect(systemTheme.css).toContain('"PingFang SC"');
+    expect(systemTheme.css).not.toContain('"Tone CJK Sans"');
   });
 });

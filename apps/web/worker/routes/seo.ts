@@ -102,9 +102,9 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     zhTitle: "字体与排版",
     enTitle: "Typography",
     zhDescription:
-      "内置 SIL OFL 1.1 四角色双语字体体系：Instrument Sans 展示、Inter v4.1 opsz 正文、Noto Sans SC Variable 可变思源黑体中文与 IBM Plex Mono 等宽。",
+      "精选大厂可变双语字体方案：默认小米 MiSans VF，支持一键切换华为鸿蒙 HarmonyOS Sans / OPPO Sans 4.0 / 系统原生苹方，搭配 Instrument Sans、Inter v4.1 opsz 与 IBM Plex Mono。",
     enDescription:
-      "Built-in SIL OFL 1.1 four-role bilingual type system: Instrument Sans Display, Inter v4.1 opsz UI, Noto Sans SC Variable CJK, and IBM Plex Mono.",
+      "Curated flagship bilingual typography: MiSans VF default with switchable HarmonyOS Sans, OPPO Sans 4.0, and OS Native presets paired with Instrument Sans, Inter v4.1 opsz, and IBM Plex Mono.",
   },
   {
     slug: "layout",

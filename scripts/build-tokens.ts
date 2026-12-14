@@ -180,6 +180,10 @@ export function renderGeneratedTokensCss(): string {
   --tone-bg-bubble: #f3f3f2;
   --tone-bg-disabled: rgba(26, 26, 23, 0.045);
   --tone-switch-track: #c9c8c2;
+  --tone-switch-thumb-checked: #ffffff;
+  --tone-switch-thumb-checked-shadow:
+    0 1px 3px rgba(26, 26, 23, 0.24), 0 0.5px 1px rgba(26, 26, 23, 0.14),
+    0 0 0 0.5px rgba(26, 26, 23, 0.08), inset 0 0.5px 0 rgba(255, 255, 255, 0.92);
   --tone-control-track: rgba(26, 26, 23, 0.055);
   --tone-control-thumb: #ffffff;
   --tone-control-thumb-border: rgba(26, 26, 23, 0.08);
@@ -299,19 +303,19 @@ export function renderGeneratedTokensCss(): string {
 
   /* 9. Typography Stacks */
   --tone-font-sans:
-    "Tone CJK Sans", "Tone Sans", "InterVariable", "Inter Variable", "Inter",
-    "Noto Sans SC Variable", "Noto Sans SC", "Tone CJK Local", "Tone CJK Fallback", -apple-system,
-    BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB",
-    "Microsoft YaHei UI", sans-serif;
+    "Tone CJK Sans", "Tone Sans", "InterVariable", "Inter Variable", "Inter", "MiSans VF", "MiSans",
+    "HarmonyOS Sans", "HarmonyOS Sans SC", "OPPO Sans 4.0", "Tone CJK Local", "Tone CJK Fallback",
+    -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI",
+    sans-serif;
   --tone-font-display:
     "Tone CJK Sans", "Tone Display", "Instrument Sans Variable", "Instrument Sans", "Tone Sans",
-    "InterVariable", "Inter Variable", "Inter", "Noto Sans SC Variable", "Noto Sans SC",
-    "Tone CJK Local", "Tone CJK Fallback", -apple-system, BlinkMacSystemFont, "PingFang SC",
-    "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+    "InterVariable", "Inter Variable", "Inter", "MiSans VF", "MiSans", "HarmonyOS Sans",
+    "HarmonyOS Sans SC", "OPPO Sans 4.0", "Tone CJK Local", "Tone CJK Fallback", -apple-system,
+    BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
   --tone-font-mono:
     "Tone Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-    "Tone CJK Sans", "Noto Sans SC Variable", "Noto Sans SC", "PingFang SC", "HarmonyOS Sans SC",
-    "Microsoft YaHei UI", monospace;
+    "Tone CJK Sans", "MiSans VF", "MiSans", "HarmonyOS Sans", "PingFang SC", "Microsoft YaHei UI",
+    monospace;
   --tone-font-kbd:
     "Tone Sans", "InterVariable", "Inter Variable", -apple-system, BlinkMacSystemFont,
     "SF Pro Text", "Tone Mono", "IBM Plex Mono", "Apple Symbols", "Segoe UI Symbol", ui-monospace,
@@ -680,6 +684,10 @@ ${DARK_SELECTORS} {
   --tone-bg-bubble: #1b1b19;
   --tone-bg-disabled: rgba(240, 240, 236, 0.045);
   --tone-switch-track: #3d3c37;
+  --tone-switch-thumb-checked: #111110;
+  --tone-switch-thumb-checked-shadow:
+    0 1px 2.5px rgba(0, 0, 0, 0.28), 0 0.5px 1px rgba(0, 0, 0, 0.16),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
   --tone-control-track: rgba(240, 240, 236, 0.08);
   --tone-control-thumb: #2b2b29;
   --tone-control-thumb-border: rgba(240, 240, 236, 0.14);

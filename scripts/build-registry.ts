@@ -1331,7 +1331,7 @@ function buildToneLlmsTxt(
 
   return `# Tone UI (${displayVer})
 
-> Framework-Agnostic AI-Native **Brand House Design System** (Pure Web Core \`@tone-ui/tokens\` + \`@tone-ui/css\` + \`@tone-ui/core\` + \`Tone DOM Contract v1\`, with thin adapters for **React 19** \`@base-ui/react\`, **Vue 3** \`reka-ui\`, **Svelte 5** \`bits-ui\`, **Vanilla HTML/JS**, plus native **SwiftUI / Jetpack Compose / WeChat Mini Program** bridges): **Radix Colors Sand** warm-alabaster canvas (\`#f7f7f5\` Light / \`#111110\` Dark) with floating white surface cards + **Pure Ink Monochrome** default accent (\`#1a1a17\` Light / \`#eeeeec\` Dark, AAA 16:1+, with Radix Tomato / Blue / Jade / Indigo / Rose presets) + WCAG 1.4.11 \`>= 3:1\` tactile control borders + 4-tier WCAG/APCA ink ladder + **Apple G² continuous squircle geometry** (\`--tone-corner-shape: superellipse(1.75)\`) + built-in SIL OFL 1.1 cross-OS typography (\`Instrument Sans\` + \`Inter v4.1 opsz\` + \`Noto Sans SC Variable\` at 98% scale + \`IBM Plex Mono\`). Ships **${stats.uiComponentCount}** atomic UI primitives, **${docItems.subcomponents.length}** standalone AST-extracted kit components/blocks, **${l0LibDocs.length}** L0 runtime helpers, **${stats.modularSliceCount}** full modular kits across **L0–L4**, and **${components.length}** typed exports.
+> Framework-Agnostic AI-Native **Brand House Design System** (Pure Web Core \`@tone-ui/tokens\` + \`@tone-ui/css\` + \`@tone-ui/core\` + \`Tone DOM Contract v1\`, with thin adapters for **React 19** \`@base-ui/react\`, **Vue 3** \`reka-ui\`, **Svelte 5** \`bits-ui\`, **Vanilla HTML/JS**, plus native **SwiftUI / Jetpack Compose / WeChat Mini Program** bridges): **Radix Colors Sand** warm-alabaster canvas (\`#f7f7f5\` Light / \`#111110\` Dark) with floating white surface cards + **Pure Ink Monochrome** default accent (\`#1a1a17\` Light / \`#eeeeec\` Dark, AAA 16:1+, with Radix Tomato / Blue / Jade / Indigo / Rose presets) + WCAG 1.4.11 \`>= 3:1\` tactile control borders + 4-tier WCAG/APCA ink ladder + **Apple G² continuous squircle geometry** (\`--tone-corner-shape: superellipse(1.75)\`) + curated flagship bilingual typography (\`Instrument Sans\` + \`Inter v4.1 opsz\` + **MiSans VF** default / switchable **HarmonyOS Sans**, **OPPO Sans 4.0**, **System Native** via \`/r/tone/fonts.json?preset=\` + \`IBM Plex Mono\`). Ships **${stats.uiComponentCount}** atomic UI primitives, **${docItems.subcomponents.length}** standalone AST-extracted kit components/blocks, **${l0LibDocs.length}** L0 runtime helpers, **${stats.modularSliceCount}** full modular kits across **L0–L4**, and **${components.length}** typed exports.
 
 ## AI Agent Workflow (Read First)
 1. **Design Rules & Redlines**: Fetch [SKILL.md](${CANONICAL_ORIGIN}/packs/tone/SKILL.md) (append \`?cjk=1\` for CJK typography guardrails).
@@ -1343,7 +1343,7 @@ function buildToneLlmsTxt(
 1. **90/9/1 Color Restraint (Radix Sand × Radix Tomato AA)**: Keep 90% of every layout calm warm-neutral (\`--tone-bg\`, \`--tone-bg-surface\`, \`--tone-border\`), 9% monochrome hierarchy (\`--tone-primary\`, 4-tier WCAG/APCA ink ladder, \`--tone-border-control\` ≥ 3:1), and max 1% functional accent (\`terracotta\`, \`obsidian\`, \`cobalt\`, \`forest\`, \`indigo\`, \`crimson\`, or any \`#RRGGBB\` hex at \`/r/tone/theme.json\`).
 2. **Apple G² Continuous Corners & Concentric Radii**: Rectangular surfaces default to \`--tone-corner-shape: superellipse(1.75)\` with nested radii obeying \`R_inner = max(2px, R_outer - pad)\`; pills and avatars stay true \`round\`.
 3. **Space Over Nested Borders; Pure CSS Glass Strictly on Overlays**: Separate layout sections with whitespace and tonal fills — never stack bordered boxes inside bordered boxes. Reserve \`<ToneGlass>\` strictly for floating headers, dialogs, popovers, and docks with \`data-tone-surface="solid"\` degradation.
-4. **Zero Redundant Explanatory Copy, 3-Tier Weight Charter & 12px Floor**: Built-in SIL OFL 1.1 cross-OS typography pairs \`Instrument Sans\` (Display), \`Inter v4.1 opsz\` (UI), \`Noto Sans SC Variable\` (100–900 CJK at 98% cap-height scale, global \`antialiased\`, language-aware \`0em\` CJK tracking), and \`IBM Plex Mono\` (strictly code/hex/versions/kbd/OTP; ordinary UI numbers use \`font-sans tone-tabular\`). Single-line Switch/Checkbox/Radio options stay \`400\`; never sub-12px micro-text, Songti/serif, or \`Cal Sans\`. Never pad faint explanatory subtitles or micro ALL-CAPS eyebrows.
+4. **Zero Redundant Explanatory Copy, 3-Tier Weight Charter & 12px Floor**: Curated cross-OS bilingual typography pairs \`Instrument Sans\` (Display), \`Inter v4.1 opsz\` (UI), **MiSans VF** default (plus switchable **HarmonyOS Sans**, **OPPO Sans 4.0**, and **System Native** at \`100%\` natural scale, global \`antialiased\`, language-aware \`0em\` CJK tracking via \`/r/tone/fonts.json?preset=misans|harmony|oppo|system\`), and \`IBM Plex Mono\` (strictly code/hex/versions/kbd/OTP; ordinary UI numbers use \`font-sans tone-tabular\`). Single-line Switch/Checkbox/Radio options stay \`400\`; never sub-12px micro-text, Songti/serif, or \`Cal Sans\`. Never pad faint explanatory subtitles or micro ALL-CAPS eyebrows.
 5. **Tactile Micro-Physics & Accessibility**: Width-locked button loading, tactile press feedback (\`active:scale-[0.98]\`), double-ring \`:focus-visible\` (\`--tone-shadow-focus\`) with global fallback, explicit transitions (never \`transition-all\`), IME \`isComposing\` guards, and full three-state motion (\`normal\` / \`reduced\` / \`instant\`).
 
 ## Foundations & Full Domain Kits (${modularDocLines.length} Docs)
@@ -1395,7 +1395,7 @@ function verifyToneConsistency(
   if (/\b--dh-/.test(pack.designMd) || /\b--dh-/.test(pack.skillMd)) {
     warnings.push("DESIGN.md or SKILL.md contains legacy --dh-* token prefix.");
   }
-  const summary = `[build-registry:tone] Verified consistency: ui=${stats.uiComponentCount}, slices=${stats.modularSliceCount}, blocks=${stats.blockCount}, exports=${stats.totalExports}, font=${usesBuiltInStack ? "Tone Built-in (Instrument Sans + Inter v4.1 + Noto Sans SC Variable + IBM Plex Mono)" : "custom"}`;
+  const summary = `[build-registry:tone] Verified consistency: ui=${stats.uiComponentCount}, slices=${stats.modularSliceCount}, blocks=${stats.blockCount}, exports=${stats.totalExports}, font=${usesBuiltInStack ? "Tone Curated (Instrument Sans + Inter v4.1 + MiSans VF / HarmonyOS / OPPO Sans + IBM Plex Mono)" : "custom"}`;
   if (warnings.length > 0) {
     console.warn(`${summary} (${warnings.length} drift warning(s))`);
     for (const w of warnings) {
@@ -1518,16 +1518,18 @@ function buildToneShadcnRegistry(
 
   const toneFontsCss = [
     "/* ==========================================================================",
-    " * Tone UI Self-Hosted Cross-OS Bilingual Fonts (SIL OFL 1.1)",
+    " * Tone UI Self-Hosted Cross-OS Bilingual Fonts (MiSans VF Default)",
     " * - Bundled locally inside your own app via npm (zero external CDN / zero hotlinking)",
     " * - Identical typography across macOS, Windows, Linux, iOS & Android WebViews",
-    " * - Packages: @fontsource-variable/instrument-sans, inter-ui, @fontsource-variable/noto-sans-sc, @ibm/plex-mono",
+    " * - Default CJK: MiSans VF (Xiaomi HyperOS, Free Commercial Use — credit Xiaomi MiSans)",
+    " * - Switch preset via /r/tone/fonts.json?preset=misans|harmony|oppo|system",
+    " * - Packages: @fontsource-variable/instrument-sans, inter-ui, @luzixu/mi-sans, @ibm/plex-mono",
     " * - CJK slices use unicode-range: English-only screens download 0 bytes of CJK WOFF2",
     " * ========================================================================== */",
     '@import "@fontsource-variable/instrument-sans/wght.css";',
     '@import "@fontsource-variable/instrument-sans/wght-italic.css";',
     '@import "inter-ui/inter-variable.css";',
-    '@import "@fontsource-variable/noto-sans-sc";',
+    '@import "@luzixu/mi-sans/wght.css";',
     '@import "@ibm/plex-mono/css/ibm-plex-mono-default.min.css";',
     "",
   ].join("\n");
@@ -1536,13 +1538,13 @@ function buildToneShadcnRegistry(
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
     name: "fonts",
     type: "registry:style",
-    title: "Tone UI Self-Hosted Cross-OS Bilingual Fonts (npm · SIL OFL 1.1)",
+    title: "Tone UI Self-Hosted Cross-OS Bilingual Fonts (MiSans VF Default)",
     description:
-      "Installs Tone UI's complete SIL OFL 1.1 bilingual font stack (@fontsource-variable/instrument-sans, inter-ui v4.1 opsz, @fontsource-variable/noto-sans-sc variable CJK slices, @ibm/plex-mono) directly into the host project via npm and writes styles/tone-fonts.css for 100% local self-hosting across macOS, Windows, and Linux (zero Google Fonts, zero CDN hotlinking).",
+      "Installs Tone UI's curated cross-OS bilingual font stack (@fontsource-variable/instrument-sans, inter-ui v4.1 opsz, @luzixu/mi-sans MiSans VF variable CJK slices, @ibm/plex-mono) directly into the host project via npm and writes styles/tone-fonts.css for 100% local self-hosting across macOS, Windows, and Linux. Also supports ?preset=harmony (HarmonyOS Sans), ?preset=oppo (OPPO Sans 4.0), and ?preset=system (OS Native).",
     dependencies: [
       "@fontsource-variable/instrument-sans",
       "inter-ui",
-      "@fontsource-variable/noto-sans-sc",
+      "@luzixu/mi-sans",
       "@ibm/plex-mono",
     ],
     registryDependencies: [`${baseUrl}/base.json`],
@@ -1554,7 +1556,7 @@ function buildToneShadcnRegistry(
         content: toneFontsCss,
       },
     ],
-    docs: 'Import "./styles/tone-fonts.css" alongside "./styles/tone-tokens.css" in your root stylesheet so all four SIL OFL 1.1 typefaces (Instrument Sans + Inter v4.1 + Noto Sans SC Variable + IBM Plex Mono) are bundled locally inside your own app for unified cross-OS rendering (never hotlink tonenote.chendahuang.com/fonts/*).',
+    docs: 'Import "./styles/tone-fonts.css" alongside "./styles/tone-tokens.css" in your root stylesheet so all four typefaces (Instrument Sans + Inter v4.1 + MiSans VF + IBM Plex Mono) are bundled locally inside your own app (never hotlink tonenote.chendahuang.com/fonts/*). Pass ?preset=harmony|oppo|system to switch CJK font packs. Attribution: MiSans by Xiaomi Inc.',
     meta: {
       version: TONE_UI_VERSION,
       slug: "tone",

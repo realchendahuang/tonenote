@@ -33,8 +33,10 @@
   },
   "devDependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.1",
-    "@fontsource-variable/noto-sans-sc": "^5.3.2",
     "@ibm/plex-mono": "^2.5.0",
+    "@luzixu/harmonyos-sans": "^0.1.2",
+    "@luzixu/mi-sans": "^0.1.2",
+    "@luzixu/oppo-sans": "^0.1.2",
     "@playwright/test": "^1.65.2",
     "@types/node": "^22.15.0",
     "@vitejs/plugin-vue": "^5.2.3",

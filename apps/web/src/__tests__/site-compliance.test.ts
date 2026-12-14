@@ -710,6 +710,21 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
     expect(buttonCss).not.toContain("--tone-press-icon-scale");
     expect(cardCss).not.toContain("--tone-press-card-scale");
     expect(interactiveCss).not.toMatch(/\.tone-switch-thumb\s*\{[^}]*var\(--tone-bg-surface\)/);
+    expect(interactiveCss).not.toMatch(/\.tone-switch-thumb\s*\{[^}]*var\(--tone-control-thumb\b/);
+    expect(interactiveCss).toContain("var(--tone-switch-thumb-checked");
+    const tactileCss = readFileSync(
+      resolve(repoRoot, "registry/systems/brands/tone/styles/04-controls-tactile.css"),
+      "utf-8"
+    );
+    const glassCss = readFileSync(
+      resolve(repoRoot, "registry/systems/brands/tone/styles/03-surfaces-glass.css"),
+      "utf-8"
+    );
+    expect(tactileCss).toContain("var(--tone-switch-thumb-checked");
+    expect(tactileCss).not.toMatch(
+      /\.tone-switch\[data-checked="true"\][\s\S]*?--tone-ink-on-accent/
+    );
+    expect(glassCss).toContain("var(--tone-switch-thumb-checked");
 
     // 6. ToneButton inner label must inherit button justify-content so full-width justify-between triggers anchor chevrons to the trailing edge
     const buttonTsx = readFileSync(
@@ -736,7 +751,7 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
       )
     ).toHaveLength(0);
 
-    // 8. 4-tier ink zero-drift, crisp global antialiasing, language-aware tracking & 98% Noto Sans SC Variable scale
+    // 8. 4-tier ink zero-drift, crisp global antialiasing, language-aware tracking & 100% natural CJK scale
     const generatedTokensCss = readFileSync(
       resolve(repoRoot, "registry/systems/brands/tone/styles/01-tokens.generated.css"),
       "utf-8"
@@ -756,7 +771,7 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
       resolve(repoRoot, "registry/systems/brands/tone/styles/00-layers.css"),
       "utf-8"
     );
-    expect(layersCss).toContain("size-adjust: 98%;");
+    expect(layersCss).toContain("size-adjust: 100%;");
     expect(layersCss).not.toContain("size-adjust: 95.5%;");
 
     const appShellSrc = readFileSync(
@@ -822,9 +837,7 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
     const fontsRegistry = JSON.parse(
       readFileSync(resolve(repoRoot, "apps/web/public/_r/tone/fonts.json"), "utf-8")
     ) as { dependencies: string[]; files: Array<{ content: string }> };
-    expect(fontsRegistry.dependencies).toContain("@fontsource-variable/noto-sans-sc");
-    expect(fontsRegistry.files[0]?.content).toContain(
-      '@import "@fontsource-variable/noto-sans-sc";'
-    );
+    expect(fontsRegistry.dependencies).toContain("@luzixu/mi-sans");
+    expect(fontsRegistry.files[0]?.content).toContain('@import "@luzixu/mi-sans/wght.css";');
   });
 });

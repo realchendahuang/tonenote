@@ -52,15 +52,16 @@
   }
 }
 
-/* 2. Switch Directional Stretch-on-Press (36x20 Precision 2px Inset, 16px Orb, 16px Travel) */
+/* 2. Switch Directional Stretch-on-Press (40x22 Balanced 2px Inset, 18px Orb, 18px Travel) */
 .tone-switch {
   position: relative;
   display: inline-flex;
   align-items: center;
-  width: var(--tone-switch-w, 36px);
-  height: var(--tone-switch-h, 20px);
+  width: var(--tone-switch-w, 40px);
+  height: var(--tone-switch-h, 22px);
   padding: var(--tone-switch-pad, 2px);
   border-radius: var(--tone-radius-pill);
+  box-shadow: var(--tone-input-trough);
   transition:
     background-color var(--tone-dur-control) var(--tone-ease-out),
     border-color var(--tone-dur-control) var(--tone-ease-out),
@@ -75,13 +76,14 @@
 
 .tone-switch-thumb {
   display: block;
-  width: var(--tone-switch-thumb, 16px);
-  height: var(--tone-switch-thumb, 16px);
+  width: var(--tone-switch-thumb, 18px);
+  height: var(--tone-switch-thumb, 18px);
   border-radius: var(--tone-radius-pill);
   background-color: var(--tone-neutral-0);
   box-shadow:
     0 1px 3px rgba(26, 26, 23, 0.2),
     0 0.5px 1px rgba(26, 26, 23, 0.1),
+    0 0 0 0.5px rgba(26, 26, 23, 0.06),
     inset 0 0.5px 0 rgba(255, 255, 255, 0.92);
   transform-origin: left center;
   transform: translate3d(0, 0, 0);
@@ -106,15 +108,51 @@
 .tone-switch[data-checked="true"] .tone-switch-thumb,
 .tone-switch[data-checked=""] .tone-switch-thumb,
 .tone-switch[aria-checked="true"] .tone-switch-thumb {
-  background-color: var(--tone-ink-on-accent);
+  background-color: var(--tone-switch-thumb-checked, var(--tone-neutral-0));
+  box-shadow: var(
+    --tone-switch-thumb-checked-shadow,
+    0 1px 3px rgba(26, 26, 23, 0.24),
+    0 0.5px 1px rgba(26, 26, 23, 0.14),
+    0 0 0 0.5px rgba(26, 26, 23, 0.08),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.92)
+  );
   transform-origin: right center;
-  transform: translate3d(var(--tone-switch-travel, 16px), 0, 0);
+  transform: translate3d(var(--tone-switch-travel, 18px), 0, 0);
 }
 
 .tone-switch[data-tone="primary"][data-checked="true"] .tone-switch-thumb,
 .tone-switch[data-tone="primary"][data-checked=""] .tone-switch-thumb,
 .tone-switch[data-tone="primary"][aria-checked="true"] .tone-switch-thumb {
   background-color: var(--tone-ink-on-primary);
+  box-shadow:
+    0 1px 3px rgba(26, 26, 23, 0.24),
+    0 0.5px 1px rgba(26, 26, 23, 0.14),
+    0 0 0 0.5px rgba(26, 26, 23, 0.08),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.92);
+}
+
+:where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
+  .tone-switch[data-tone="primary"]:is(
+    [data-checked="true"],
+    [data-checked=""],
+    [aria-checked="true"]
+  )
+  .tone-switch-thumb {
+  box-shadow:
+    0 1px 2.5px rgba(0, 0, 0, 0.28),
+    0 0.5px 1px rgba(0, 0, 0, 0.16),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
+}
+
+.tone-switch[aria-invalid="true"][data-checked="true"] .tone-switch-thumb,
+.tone-switch[aria-invalid="true"][data-checked=""] .tone-switch-thumb,
+.tone-switch[aria-invalid="true"][aria-checked="true"] .tone-switch-thumb {
+  background-color: var(--tone-neutral-0);
+  box-shadow:
+    0 1px 3px rgba(26, 26, 23, 0.24),
+    0 0.5px 1px rgba(26, 26, 23, 0.14),
+    0 0 0 0.5px rgba(26, 26, 23, 0.08),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.92);
 }
 
 .tone-switch:active:not(:disabled) .tone-switch-thumb {
@@ -124,7 +162,7 @@
 .tone-switch[data-checked="true"]:active:not(:disabled) .tone-switch-thumb,
 .tone-switch[data-checked=""]:active:not(:disabled) .tone-switch-thumb,
 .tone-switch[aria-checked="true"]:active:not(:disabled) .tone-switch-thumb {
-  transform: translate3d(var(--tone-switch-travel, 16px), 0, 0) scale(1.18, 1.08);
+  transform: translate3d(var(--tone-switch-travel, 18px), 0, 0) scale(1.18, 1.08);
 }
 
 /* 3. Slider Tactile White Orb + Refined Glass Magnifying Capsule on Drag */

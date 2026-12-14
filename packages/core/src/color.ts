@@ -308,8 +308,10 @@ export function computeWcagContrast(
 }
 
 /**
- * Selects the higher-contrast readable foreground (`lightInk` vs `darkInk`)
- * against a given background CSS color.
+ * Selects the readable foreground (`lightInk` vs `darkInk`) against a background CSS color.
+ * Prefers `lightInk` whenever it satisfies WCAG 2.1 UI/large contrast (>= 3.0:1) AND matches
+ * or beats `darkInk` under perceptual APCA-W3 (|Lc|), preventing vivid blues/reds/greens/cyans
+ * from falling back to harsh black foregrounds. Falls back to the higher WCAG ratio otherwise.
  */
 export function pickReadableForeground(
   background: string,
@@ -322,6 +324,13 @@ export function pickReadableForeground(
   const darkParsed = parseColor(darkInk) ?? { r: 10, g: 10, b: 10, a: 1 };
   const lightRatio = contrastRatio(lightParsed, bgParsed);
   const darkRatio = contrastRatio(darkParsed, bgParsed);
+  if (lightRatio >= 3.0) {
+    const lightLc = computeApcaLc(lightInk, background);
+    const darkLc = computeApcaLc(darkInk, background);
+    if (lightLc >= darkLc) {
+      return normalizeColorOutput(lightInk);
+    }
+  }
   return lightRatio >= darkRatio ? normalizeColorOutput(lightInk) : normalizeColorOutput(darkInk);
 }
 

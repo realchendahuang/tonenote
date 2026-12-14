@@ -7,19 +7,20 @@
  * Tone UI — Radix Sand 12-Step Neutrals · Modern Bilingual Sans · 90/9/1 Restraint
  * - Crisp warm-neutral Radix Sand ground (#f7f7f5 Light, #111110 Dark)
  * - Pure CSS overlay glass reserved strictly for floating controls & navigation
- * - SIL OFL 1.1 Bilingual Type Stack: Instrument Sans (Display) + Inter v4.1 opsz (UI)
- *   + Noto Sans SC Variable (CJK, 100–900) + IBM Plex Mono (Code), 400/500/600 weights
+ * - Modern Bilingual Type Stack: Instrument Sans (Display) + Inter v4.1 opsz (UI)
+ *   + Curated CJK Variable Presets (MiSans VF default · HarmonyOS Sans · OPPO Sans 4.0 · System Native)
+ *   + IBM Plex Mono (Code), 400/500/600 weights
  * - Zero remote font URLs in tokens.css: host apps bundle fonts locally via @tone/fonts (npm)
  * ========================================================================== */
 
 @layer tone.tokens, tone.base, tone.components, tone.utilities;
 
-/* Metric-Calibrated Zero-CLS Local CJK Stack (98% optical scale matched to Noto Sans SC Variable & Inter v4.1 cap-height) */
+/* Metric-Calibrated Zero-CLS Local CJK Stack (100% natural scale matched to MiSans VF / HarmonyOS Sans / OPPO Sans 4.0) */
 @font-face {
   font-family: "Tone CJK Local";
   font-style: normal;
   font-weight: 100 400;
-  size-adjust: 98%;
+  size-adjust: 100%;
   ascent-override: 97%;
   descent-override: 24%;
   line-gap-override: 0%;
@@ -41,7 +42,7 @@
   font-family: "Tone CJK Local";
   font-style: normal;
   font-weight: 500;
-  size-adjust: 98%;
+  size-adjust: 100%;
   ascent-override: 97%;
   descent-override: 24%;
   line-gap-override: 0%;
@@ -61,7 +62,7 @@
   font-family: "Tone CJK Local";
   font-style: normal;
   font-weight: 600;
-  size-adjust: 98%;
+  size-adjust: 100%;
   ascent-override: 97%;
   descent-override: 24%;
   line-gap-override: 0%;
@@ -84,7 +85,7 @@
   font-family: "Tone CJK Local";
   font-style: normal;
   font-weight: 700 900;
-  size-adjust: 98%;
+  size-adjust: 100%;
   ascent-override: 97%;
   descent-override: 24%;
   line-gap-override: 0%;
@@ -105,7 +106,7 @@
   font-family: "Tone CJK Fallback";
   font-style: normal;
   font-weight: 100 500;
-  size-adjust: 98%;
+  size-adjust: 100%;
   ascent-override: 97%;
   descent-override: 24%;
   line-gap-override: 0%;
@@ -121,7 +122,7 @@
   font-family: "Tone CJK Fallback";
   font-style: normal;
   font-weight: 600 900;
-  size-adjust: 98%;
+  size-adjust: 100%;
   ascent-override: 97%;
   descent-override: 24%;
   line-gap-override: 0%;
@@ -138,7 +139,7 @@
   font-family: "Tone CJK Punct";
   font-style: normal;
   font-weight: 100 400;
-  size-adjust: 98%;
+  size-adjust: 100%;
   ascent-override: 97%;
   descent-override: 24%;
   line-gap-override: 0%;
@@ -158,7 +159,7 @@
   font-family: "Tone CJK Punct";
   font-style: normal;
   font-weight: 500;
-  size-adjust: 98%;
+  size-adjust: 100%;
   ascent-override: 97%;
   descent-override: 24%;
   line-gap-override: 0%;
@@ -177,7 +178,7 @@
   font-family: "Tone CJK Punct";
   font-style: normal;
   font-weight: 600;
-  size-adjust: 98%;
+  size-adjust: 100%;
   ascent-override: 97%;
   descent-override: 24%;
   line-gap-override: 0%;
@@ -198,7 +199,7 @@
   font-family: "Tone CJK Punct";
   font-style: normal;
   font-weight: 700 900;
-  size-adjust: 98%;
+  size-adjust: 100%;
   ascent-override: 97%;
   descent-override: 24%;
   line-gap-override: 0%;
@@ -281,6 +282,10 @@
   --tone-bg-bubble: #f3f3f2;
   --tone-bg-disabled: rgba(26, 26, 23, 0.045);
   --tone-switch-track: #c9c8c2;
+  --tone-switch-thumb-checked: #ffffff;
+  --tone-switch-thumb-checked-shadow:
+    0 1px 3px rgba(26, 26, 23, 0.24), 0 0.5px 1px rgba(26, 26, 23, 0.14),
+    0 0 0 0.5px rgba(26, 26, 23, 0.08), inset 0 0.5px 0 rgba(255, 255, 255, 0.92);
   --tone-control-track: rgba(26, 26, 23, 0.055);
   --tone-control-thumb: #ffffff;
   --tone-control-thumb-border: rgba(26, 26, 23, 0.08);
@@ -400,19 +405,19 @@
 
   /* 9. Typography Stacks */
   --tone-font-sans:
-    "Tone CJK Sans", "Tone Sans", "InterVariable", "Inter Variable", "Inter",
-    "Noto Sans SC Variable", "Noto Sans SC", "Tone CJK Local", "Tone CJK Fallback", -apple-system,
-    BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB",
-    "Microsoft YaHei UI", sans-serif;
+    "Tone CJK Sans", "Tone Sans", "InterVariable", "Inter Variable", "Inter", "MiSans VF", "MiSans",
+    "HarmonyOS Sans", "HarmonyOS Sans SC", "OPPO Sans 4.0", "Tone CJK Local", "Tone CJK Fallback",
+    -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI",
+    sans-serif;
   --tone-font-display:
     "Tone CJK Sans", "Tone Display", "Instrument Sans Variable", "Instrument Sans", "Tone Sans",
-    "InterVariable", "Inter Variable", "Inter", "Noto Sans SC Variable", "Noto Sans SC",
-    "Tone CJK Local", "Tone CJK Fallback", -apple-system, BlinkMacSystemFont, "PingFang SC",
-    "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+    "InterVariable", "Inter Variable", "Inter", "MiSans VF", "MiSans", "HarmonyOS Sans",
+    "HarmonyOS Sans SC", "OPPO Sans 4.0", "Tone CJK Local", "Tone CJK Fallback", -apple-system,
+    BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
   --tone-font-mono:
     "Tone Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-    "Tone CJK Sans", "Noto Sans SC Variable", "Noto Sans SC", "PingFang SC", "HarmonyOS Sans SC",
-    "Microsoft YaHei UI", monospace;
+    "Tone CJK Sans", "MiSans VF", "MiSans", "HarmonyOS Sans", "PingFang SC", "Microsoft YaHei UI",
+    monospace;
   --tone-font-kbd:
     "Tone Sans", "InterVariable", "Inter Variable", -apple-system, BlinkMacSystemFont,
     "SF Pro Text", "Tone Mono", "IBM Plex Mono", "Apple Symbols", "Segoe UI Symbol", ui-monospace,
@@ -546,11 +551,11 @@
   --tone-input-px-md: 14px;
   --tone-input-px-lg: 14px;
   --tone-control-gap: 10px;
-  --tone-switch-w: 36px;
-  --tone-switch-h: 20px;
+  --tone-switch-w: 40px;
+  --tone-switch-h: 22px;
   --tone-switch-pad: 2px;
-  --tone-switch-thumb: 16px;
-  --tone-switch-travel: 16px;
+  --tone-switch-thumb: 18px;
+  --tone-switch-travel: 18px;
   --tone-checkbox-size: 16px;
   --tone-radio-size: 16px;
 
@@ -784,6 +789,10 @@
   --tone-bg-bubble: #1b1b19;
   --tone-bg-disabled: rgba(240, 240, 236, 0.045);
   --tone-switch-track: #3d3c37;
+  --tone-switch-thumb-checked: #111110;
+  --tone-switch-thumb-checked-shadow:
+    0 1px 2.5px rgba(0, 0, 0, 0.28), 0 0.5px 1px rgba(0, 0, 0, 0.16),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
   --tone-control-track: rgba(240, 240, 236, 0.08);
   --tone-control-thumb: #2b2b29;
   --tone-control-thumb-border: rgba(240, 240, 236, 0.14);
@@ -1252,7 +1261,7 @@ textarea,
   caret-color: var(--tone-accent);
 }
 
-/* Language-Aware Shared Punctuation Routing (Chinese gets unbroken ——, centered ……, and CJK quotes from Noto Sans SC Variable; nested English subtrees restore Latin punctuation) */
+/* Language-Aware Shared Punctuation Routing (Chinese gets unbroken ——, centered ……, and CJK quotes from the active CJK preset; nested English subtrees restore Latin punctuation) */
 :root:lang(zh),
 [lang^="zh"] {
   --tone-tracking-display: -0.004em;
@@ -1260,14 +1269,14 @@ textarea,
   --tone-tracking-body: 0em;
   --tone-font-sans:
     "Tone CJK Punct Web", "Tone CJK Punct", "Tone CJK Sans", "Tone Sans", "InterVariable",
-    "Inter Variable", "Inter", "Noto Sans SC Variable", "Noto Sans SC", "Tone CJK Local",
-    "Tone CJK Fallback", -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC",
-    "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+    "Inter Variable", "Inter", "MiSans VF", "MiSans", "HarmonyOS Sans", "HarmonyOS Sans SC",
+    "OPPO Sans 4.0", "Tone CJK Local", "Tone CJK Fallback", -apple-system, BlinkMacSystemFont,
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
   --tone-font-display:
     "Tone CJK Punct Web", "Tone CJK Punct", "Tone CJK Sans", "Tone Display",
     "Instrument Sans Variable", "Instrument Sans", "Tone Sans", "InterVariable", "Inter Variable",
-    "Inter", "Noto Sans SC Variable", "Noto Sans SC", "Tone CJK Local", "Tone CJK Fallback",
-    -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans",
+    "Inter", "MiSans VF", "MiSans", "HarmonyOS Sans", "HarmonyOS Sans SC", "OPPO Sans 4.0",
+    "Tone CJK Local", "Tone CJK Fallback", -apple-system, BlinkMacSystemFont, "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
 }
 
@@ -1276,15 +1285,15 @@ textarea,
   --tone-tracking-heading: -0.015em;
   --tone-tracking-body: -0.004em;
   --tone-font-sans:
-    "Tone CJK Sans", "Tone Sans", "InterVariable", "Inter Variable", "Inter",
-    "Noto Sans SC Variable", "Noto Sans SC", "Tone CJK Local", "Tone CJK Fallback", -apple-system,
-    BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB",
-    "Microsoft YaHei UI", sans-serif;
+    "Tone CJK Sans", "Tone Sans", "InterVariable", "Inter Variable", "Inter", "MiSans VF", "MiSans",
+    "HarmonyOS Sans", "HarmonyOS Sans SC", "OPPO Sans 4.0", "Tone CJK Local", "Tone CJK Fallback",
+    -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI",
+    sans-serif;
   --tone-font-display:
     "Tone CJK Sans", "Tone Display", "Instrument Sans Variable", "Instrument Sans", "Tone Sans",
-    "InterVariable", "Inter Variable", "Inter", "Noto Sans SC Variable", "Noto Sans SC",
-    "Tone CJK Local", "Tone CJK Fallback", -apple-system, BlinkMacSystemFont, "PingFang SC",
-    "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+    "InterVariable", "Inter Variable", "Inter", "MiSans VF", "MiSans", "HarmonyOS Sans",
+    "HarmonyOS Sans SC", "OPPO Sans 4.0", "Tone CJK Local", "Tone CJK Fallback", -apple-system,
+    BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
 }
 
 /* Razor-Clean Architectural Studio Canvas (Pure Neutral — Zero Pastel Orbs or Gradient Fog) */
@@ -2178,15 +2187,16 @@ html::-webkit-scrollbar-thumb:hover {
   }
 }
 
-/* 2. Switch Directional Stretch-on-Press (36x20 Precision 2px Inset, 16px Orb, 16px Travel) */
+/* 2. Switch Directional Stretch-on-Press (40x22 Balanced 2px Inset, 18px Orb, 18px Travel) */
 .tone-switch {
   position: relative;
   display: inline-flex;
   align-items: center;
-  width: var(--tone-switch-w, 36px);
-  height: var(--tone-switch-h, 20px);
+  width: var(--tone-switch-w, 40px);
+  height: var(--tone-switch-h, 22px);
   padding: var(--tone-switch-pad, 2px);
   border-radius: var(--tone-radius-pill);
+  box-shadow: var(--tone-input-trough);
   transition:
     background-color var(--tone-dur-control) var(--tone-ease-out),
     border-color var(--tone-dur-control) var(--tone-ease-out),
@@ -2201,13 +2211,14 @@ html::-webkit-scrollbar-thumb:hover {
 
 .tone-switch-thumb {
   display: block;
-  width: var(--tone-switch-thumb, 16px);
-  height: var(--tone-switch-thumb, 16px);
+  width: var(--tone-switch-thumb, 18px);
+  height: var(--tone-switch-thumb, 18px);
   border-radius: var(--tone-radius-pill);
   background-color: var(--tone-neutral-0);
   box-shadow:
     0 1px 3px rgba(26, 26, 23, 0.2),
     0 0.5px 1px rgba(26, 26, 23, 0.1),
+    0 0 0 0.5px rgba(26, 26, 23, 0.06),
     inset 0 0.5px 0 rgba(255, 255, 255, 0.92);
   transform-origin: left center;
   transform: translate3d(0, 0, 0);
@@ -2232,15 +2243,51 @@ html::-webkit-scrollbar-thumb:hover {
 .tone-switch[data-checked="true"] .tone-switch-thumb,
 .tone-switch[data-checked=""] .tone-switch-thumb,
 .tone-switch[aria-checked="true"] .tone-switch-thumb {
-  background-color: var(--tone-ink-on-accent);
+  background-color: var(--tone-switch-thumb-checked, var(--tone-neutral-0));
+  box-shadow: var(
+    --tone-switch-thumb-checked-shadow,
+    0 1px 3px rgba(26, 26, 23, 0.24),
+    0 0.5px 1px rgba(26, 26, 23, 0.14),
+    0 0 0 0.5px rgba(26, 26, 23, 0.08),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.92)
+  );
   transform-origin: right center;
-  transform: translate3d(var(--tone-switch-travel, 16px), 0, 0);
+  transform: translate3d(var(--tone-switch-travel, 18px), 0, 0);
 }
 
 .tone-switch[data-tone="primary"][data-checked="true"] .tone-switch-thumb,
 .tone-switch[data-tone="primary"][data-checked=""] .tone-switch-thumb,
 .tone-switch[data-tone="primary"][aria-checked="true"] .tone-switch-thumb {
   background-color: var(--tone-ink-on-primary);
+  box-shadow:
+    0 1px 3px rgba(26, 26, 23, 0.24),
+    0 0.5px 1px rgba(26, 26, 23, 0.14),
+    0 0 0 0.5px rgba(26, 26, 23, 0.08),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.92);
+}
+
+:where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
+  .tone-switch[data-tone="primary"]:is(
+    [data-checked="true"],
+    [data-checked=""],
+    [aria-checked="true"]
+  )
+  .tone-switch-thumb {
+  box-shadow:
+    0 1px 2.5px rgba(0, 0, 0, 0.28),
+    0 0.5px 1px rgba(0, 0, 0, 0.16),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
+}
+
+.tone-switch[aria-invalid="true"][data-checked="true"] .tone-switch-thumb,
+.tone-switch[aria-invalid="true"][data-checked=""] .tone-switch-thumb,
+.tone-switch[aria-invalid="true"][aria-checked="true"] .tone-switch-thumb {
+  background-color: var(--tone-neutral-0);
+  box-shadow:
+    0 1px 3px rgba(26, 26, 23, 0.24),
+    0 0.5px 1px rgba(26, 26, 23, 0.14),
+    0 0 0 0.5px rgba(26, 26, 23, 0.08),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.92);
 }
 
 .tone-switch:active:not(:disabled) .tone-switch-thumb {
@@ -2250,7 +2297,7 @@ html::-webkit-scrollbar-thumb:hover {
 .tone-switch[data-checked="true"]:active:not(:disabled) .tone-switch-thumb,
 .tone-switch[data-checked=""]:active:not(:disabled) .tone-switch-thumb,
 .tone-switch[aria-checked="true"]:active:not(:disabled) .tone-switch-thumb {
-  transform: translate3d(var(--tone-switch-travel, 16px), 0, 0) scale(1.18, 1.08);
+  transform: translate3d(var(--tone-switch-travel, 18px), 0, 0) scale(1.18, 1.08);
 }
 
 /* 3. Slider Tactile White Orb + Refined Glass Magnifying Capsule on Drag */
@@ -4073,7 +4120,7 @@ html::-webkit-scrollbar-thumb:hover {
   [data-tone-surface="solid"]
   .tone-switch:active:not(:disabled)
   .tone-switch-thumb {
-  background-color: var(--tone-ink);
+  background-color: var(--tone-neutral-50);
 }
 
 [data-tone-surface="solid"]
@@ -4081,7 +4128,7 @@ html::-webkit-scrollbar-thumb:hover {
     :disabled
   )
   .tone-switch-thumb {
-  background-color: var(--tone-ink-on-primary);
+  background-color: var(--tone-switch-thumb-checked, var(--tone-neutral-0));
 }
 
 [data-tone-surface="solid"]
@@ -4091,7 +4138,17 @@ html::-webkit-scrollbar-thumb:hover {
     [aria-checked="true"]
   ):active:not(:disabled)
   .tone-switch-thumb {
-  background-color: var(--tone-ink-on-accent);
+  background-color: var(--tone-ink-on-primary);
+}
+
+[data-tone-surface="solid"]
+  .tone-switch[aria-invalid="true"]:is(
+    [data-checked="true"],
+    [data-checked=""],
+    [aria-checked="true"]
+  ):active:not(:disabled)
+  .tone-switch-thumb {
+  background-color: var(--tone-neutral-0);
 }
 
 /* Progressive Edge Blur Explicit Opaque Opt-Out Overrides (All 4 Directions + Self/Descendant) */
@@ -4442,7 +4499,7 @@ html::-webkit-scrollbar-thumb:hover {
   .tone-switch[data-checked="true"]:active:not(:disabled) .tone-switch-thumb,
   .tone-switch[data-checked=""]:active:not(:disabled) .tone-switch-thumb,
   .tone-switch[aria-checked="true"]:active:not(:disabled) .tone-switch-thumb {
-    transform: translate3d(var(--tone-switch-travel, 16px), 0, 0) !important;
+    transform: translate3d(var(--tone-switch-travel, 18px), 0, 0) !important;
   }
 
   .tone-popup-motion,
@@ -4620,7 +4677,7 @@ html::-webkit-scrollbar-thumb:hover {
 [data-tone-motion="instant"]
   .tone-switch[aria-checked="true"]:active:not(:disabled)
   .tone-switch-thumb {
-  transform: translate3d(var(--tone-switch-travel, 16px), 0, 0) !important;
+  transform: translate3d(var(--tone-switch-travel, 18px), 0, 0) !important;
 }
 
 [data-tone-motion="instant"] .tone-shimmer-text,

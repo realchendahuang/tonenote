@@ -1779,15 +1779,15 @@ function TypographyTopic({ locale }: { locale: Locale }) {
     },
     {
       token: "--tone-font-display",
-      value: "Instrument Sans + Noto Sans SC Variable",
+      value: "Instrument Sans + MiSans VF",
       note: isZh ? "展示标题与大号 KPI 字族" : "Architectural display & KPI face",
     },
     {
       token: "--tone-font-sans",
-      value: "Inter v4.1 (opsz) + Noto Sans SC Variable (98%)",
+      value: "Inter v4.1 (opsz) + MiSans VF / 鸿蒙 / OPPO",
       note: isZh
-        ? "光学字号正文、98% 齐高内置可变中文与全局清晰抗锯齿"
-        : "Optical UI sans, 98% built-in variable CJK & crisp global antialiasing",
+        ? "光学字号正文、4 套可切换大厂可变中文字库（100% 舒展比例）与清晰抗锯齿"
+        : "Optical UI sans, 4 switchable flagship CJK presets (100% scale) & crisp antialiasing",
     },
     {
       token: "--tone-font-mono",
@@ -1881,12 +1881,12 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                 } as React.CSSProperties,
               },
               {
-                roleZh: "内置可变中文",
-                roleEn: "Built-in Variable CJK",
-                family: "Noto Sans SC Variable",
-                token: "100–900 · 98%",
-                sampleZh: "克制清晰、舒展耐读",
-                sampleEn: "简体中文 · 98% 齐高对齐",
+                roleZh: "精选可变中文（可切换）",
+                roleEn: "Curated Variable CJK",
+                family: "MiSans VF / HarmonyOS / OPPO",
+                token: "100% · Theme Studio",
+                sampleZh: "克制清晰、挺拔耐读",
+                sampleEn: "简体中文 · 4 套大厂预设",
                 style: {
                   fontFamily: "var(--tone-font-sans)",
                   fontWeight: 500,
@@ -1980,12 +1980,13 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                       <p>
                         正文基准为<code>{fontScale}px</code>，英文用<code>Inter v4.1</code>（含{" "}
                         <code>opsz</code> 光学字号、行高<code>1.62</code>），展示标题用{" "}
-                        <code>Instrument Sans</code>，中文内置开源<code>Noto Sans SC Variable</code>
-                        （<code>98%</code>齐高缩放、<code>400/500/600</code>
-                        三档字重宪章、全局<code>antialiased</code>防 macOS 笔画发胖、语言感知{" "}
-                        <code>0em</code>字距与行高<code>1.72</code>），通过{" "}
-                        <code>/r/tone/fonts.json</code> 直接内置进宿主应用，跨 macOS / Windows /
-                        Linux 视觉完全统一。
+                        <code>Instrument Sans</code>，中文默认内置小米<code>MiSans VF</code>
+                        可变字库，可在顶部外观调色台与<code>/r/tone/fonts.json?preset=</code>
+                        一键切换华为<code>HarmonyOS Sans</code>、<code>OPPO Sans 4.0</code>
+                        与系统原生苹方（<code>100%</code>自然比例、<code>400/500/600</code>
+                        三档字重宪章、全局<code>antialiased</code>防笔画发胖、语言感知{" "}
+                        <code>0em</code>字距与行高<code>1.72</code>），直接内置进宿主应用，跨 macOS
+                        / Windows / Linux 视觉统一。
                       </p>
                     </>
                   ) : (
@@ -1995,11 +1996,10 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                         Body copy sits at <code>{fontScale}px</code>. Latin pairs{" "}
                         <code>Instrument Sans</code> for display headings with{" "}
                         <code>Inter v4.1</code> (<code>opsz 14–32</code>, <code>1.62</code> leading)
-                        for UI copy, while CJK ships built-in SIL OFL 1.1{" "}
-                        <code>Noto Sans SC Variable</code> slices at <code>98%</code> cap-height
-                        scale with crisp global antialiasing, <code>0em</code> language-aware
-                        tracking, and <code>1.72</code> leading — bundled locally via{" "}
-                        <code>/r/tone/fonts.json</code> for unified cross-OS rendering.
+                        for UI copy, while CJK defaults to self-hosted Xiaomi <code>MiSans VF</code>{" "}
+                        variable slices at natural <code>100%</code> scale — switchable live in
+                        Theme Studio and <code>/r/tone/fonts.json?preset=</code> to Huawei{" "}
+                        <code>HarmonyOS Sans</code>, <code>OPPO Sans 4.0</code>, or OS Native.
                       </p>
                     </>
                   )}
