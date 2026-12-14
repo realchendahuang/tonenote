@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build:fonts": "tsx scripts/sync-fonts.ts",
+    "pack:fonts-release": "pnpm run build:fonts && tsx scripts/pack-font-release.ts",
     "build:tokens:schema": "tsx scripts/build-tokens.ts",
     "build:registry": "tsx scripts/sync-fonts.ts && tsx scripts/build-tokens.ts && tsx scripts/build-registry.ts",
     "build:tokens": "tsx scripts/build-native-tokens.ts",

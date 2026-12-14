@@ -1985,8 +1985,17 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                         一键切换华为<code>HarmonyOS Sans</code>、<code>OPPO Sans 4.0</code>
                         与系统原生苹方（<code>100%</code>自然比例、<code>400/500/600</code>
                         三档字重宪章、全局<code>antialiased</code>防笔画发胖、语言感知{" "}
-                        <code>0em</code>字距与行高<code>1.72</code>），直接内置进宿主应用，跨 macOS
-                        / Windows / Linux 视觉统一。
+                        <code>0em</code>字距与行高<code>1.72</code>），现代前端工程走 npm（
+                        <code>/r/tone/fonts.json?preset=</code>），纯 HTML 与离线项目可直接拉取{" "}
+                        <a
+                          href="https://github.com/realchendahuang/tonenote/releases/tag/fonts-v1"
+                          target="_blank"
+                          rel="noreferrer"
+                          className="underline decoration-[var(--tone-border-strong)] underline-offset-4 hover:text-[var(--tone-ink)]"
+                        >
+                          GitHub Releases <code>fonts-v1</code>
+                        </a>{" "}
+                        完整离线包，跨 macOS / Windows / Linux 视觉统一。
                       </p>
                     </>
                   ) : (
@@ -1998,8 +2007,16 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                         <code>Inter v4.1</code> (<code>opsz 14–32</code>, <code>1.62</code> leading)
                         for UI copy, while CJK defaults to self-hosted Xiaomi <code>MiSans VF</code>{" "}
                         variable slices at natural <code>100%</code> scale — switchable live in
-                        Theme Studio and <code>/r/tone/fonts.json?preset=</code> to Huawei{" "}
-                        <code>HarmonyOS Sans</code>, <code>OPPO Sans 4.0</code>, or OS Native.
+                        Theme Studio, via npm (<code>/r/tone/fonts.json?preset=</code>), or via{" "}
+                        <a
+                          href="https://github.com/realchendahuang/tonenote/releases/tag/fonts-v1"
+                          target="_blank"
+                          rel="noreferrer"
+                          className="underline decoration-[var(--tone-border-strong)] underline-offset-4 hover:text-[var(--tone-ink)]"
+                        >
+                          GitHub Releases <code>fonts-v1</code>
+                        </a>{" "}
+                        offline tarballs for static HTML and non-npm projects.
                       </p>
                     </>
                   )}

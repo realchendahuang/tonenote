@@ -1516,6 +1516,9 @@ function buildToneShadcnRegistry(
     },
   };
 
+  const GITHUB_FONTS_RELEASE_BASE =
+    "https://github.com/realchendahuang/tonenote/releases/download/fonts-v1";
+
   const toneFontsCss = [
     "/* ==========================================================================",
     " * Tone UI Self-Hosted Cross-OS Bilingual Fonts (MiSans VF Default)",
@@ -1524,6 +1527,7 @@ function buildToneShadcnRegistry(
     " * - Default CJK: MiSans VF (Xiaomi HyperOS, Free Commercial Use — credit Xiaomi MiSans)",
     " * - Switch preset via /r/tone/fonts.json?preset=misans|harmony|oppo|system",
     " * - Packages: @fontsource-variable/instrument-sans, inter-ui, @luzixu/mi-sans, @ibm/plex-mono",
+    ` * - Offline / Non-npm fallback archives: ${GITHUB_FONTS_RELEASE_BASE}/tone-fonts-{latin-mono,cjk-misans}.tar.gz`,
     " * - CJK slices use unicode-range: English-only screens download 0 bytes of CJK WOFF2",
     " * ========================================================================== */",
     '@import "@fontsource-variable/instrument-sans/wght.css";',
@@ -1540,7 +1544,7 @@ function buildToneShadcnRegistry(
     type: "registry:style",
     title: "Tone UI Self-Hosted Cross-OS Bilingual Fonts (MiSans VF Default)",
     description:
-      "Installs Tone UI's curated cross-OS bilingual font stack (@fontsource-variable/instrument-sans, inter-ui v4.1 opsz, @luzixu/mi-sans MiSans VF variable CJK slices, @ibm/plex-mono) directly into the host project via npm and writes styles/tone-fonts.css for 100% local self-hosting across macOS, Windows, and Linux. Also supports ?preset=harmony (HarmonyOS Sans), ?preset=oppo (OPPO Sans 4.0), and ?preset=system (OS Native).",
+      "Installs Tone UI's curated cross-OS bilingual font stack (@fontsource-variable/instrument-sans, inter-ui v4.1 opsz, @luzixu/mi-sans MiSans VF variable CJK slices, @ibm/plex-mono) directly into the host project via npm and writes styles/tone-fonts.css for 100% local self-hosting across macOS, Windows, and Linux. Also supports ?preset=harmony (HarmonyOS Sans), ?preset=oppo (OPPO Sans 4.0), and ?preset=system (OS Native), plus offline GitHub Release tarballs (fonts-v1) for static HTML / non-npm apps.",
     dependencies: [
       "@fontsource-variable/instrument-sans",
       "inter-ui",
@@ -1556,12 +1560,20 @@ function buildToneShadcnRegistry(
         content: toneFontsCss,
       },
     ],
-    docs: 'Import "./styles/tone-fonts.css" alongside "./styles/tone-tokens.css" in your root stylesheet so all four typefaces (Instrument Sans + Inter v4.1 + MiSans VF + IBM Plex Mono) are bundled locally inside your own app (never hotlink tonenote.chendahuang.com/fonts/*). Pass ?preset=harmony|oppo|system to switch CJK font packs. Attribution: MiSans by Xiaomi Inc.',
+    docs: `Import "./styles/tone-fonts.css" alongside "./styles/tone-tokens.css" in your root stylesheet so all four typefaces (Instrument Sans + Inter v4.1 + MiSans VF + IBM Plex Mono) are bundled locally inside your own app (never hotlink tonenote.chendahuang.com/fonts/*). Pass ?preset=harmony|oppo|system to switch CJK font packs. For static HTML / non-npm / offline fallback, extract ${GITHUB_FONTS_RELEASE_BASE}/tone-fonts-latin-mono.tar.gz and tone-fonts-cjk-misans.tar.gz into public/fonts/. Attribution: MiSans by Xiaomi Inc.`,
     meta: {
       version: TONE_UI_VERSION,
       slug: "tone",
       layer: "L0" as ToneArchitectureLayer,
       contentHash,
+      offlineArchives: {
+        releaseTag: "fonts-v1",
+        latinMono: `${GITHUB_FONTS_RELEASE_BASE}/tone-fonts-latin-mono.tar.gz`,
+        cjkMisans: `${GITHUB_FONTS_RELEASE_BASE}/tone-fonts-cjk-misans.tar.gz`,
+        cjkHarmony: `${GITHUB_FONTS_RELEASE_BASE}/tone-fonts-cjk-harmony.tar.gz`,
+        cjkOppo: `${GITHUB_FONTS_RELEASE_BASE}/tone-fonts-cjk-oppo.tar.gz`,
+        checksums: `${GITHUB_FONTS_RELEASE_BASE}/SHA256SUMS.txt`,
+      },
     },
   };
 

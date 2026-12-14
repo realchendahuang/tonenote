@@ -88,12 +88,15 @@ registryRouter.get("/dahuang/*", (c) => {
 });
 
 // Dynamic Tone UI Curated Font Preset Route (?preset=misans|harmony|oppo|system)
+const GITHUB_FONTS_RELEASE_BASE =
+  "https://github.com/realchendahuang/tonenote/releases/download/fonts-v1";
+
 registryRouter.get("/tone/fonts.json", (c) => {
   const url = new URL(c.req.url);
   const origin = resolveAllowedOrigin(url);
   const preset = resolveToneFontPreset(c.req.query("preset"));
 
-  const etag = buildEtag(`r-tone-fonts-${preset.id}-${origin}`);
+  const etag = buildEtag(`r-tone-fonts-v2-${preset.id}-${origin}`);
   const notMod = checkNotModified(c, etag, PACK_CACHE_CONTROL);
   if (notMod) return notMod;
 
@@ -104,6 +107,11 @@ registryRouter.get("/tone/fonts.json", (c) => {
     "@ibm/plex-mono",
   ];
   const cjkImport = preset.npmPackage ? `@import "${preset.npmPackage}/wght.css";` : null;
+  const cjkArchiveUrl =
+    preset.id === "system"
+      ? null
+      : `${GITHUB_FONTS_RELEASE_BASE}/tone-fonts-cjk-${preset.id}.tar.gz`;
+  const latinArchiveUrl = `${GITHUB_FONTS_RELEASE_BASE}/tone-fonts-latin-mono.tar.gz`;
   const attributionLine = preset.attribution
     ? ` * - CJK Preset: ${preset.sourceName} (${preset.attribution} · ${preset.license})`
     : ` * - CJK Preset: ${preset.sourceName} (0 KB CJK WebFont; relies on native OS fonts)`;
@@ -113,6 +121,7 @@ registryRouter.get("/tone/fonts.json", (c) => {
     " * - Bundled locally inside your own app via npm (zero external CDN / zero hotlinking)",
     attributionLine,
     ` * - Packages: ${deps.join(", ")}`,
+    ` * - Offline / Non-npm fallback: ${latinArchiveUrl}${cjkArchiveUrl ? ` + ${cjkArchiveUrl}` : ""}`,
     " * ========================================================================== */",
     '@import "@fontsource-variable/instrument-sans/wght.css";',
     '@import "@fontsource-variable/instrument-sans/wght-italic.css";',
@@ -127,7 +136,7 @@ registryRouter.get("/tone/fonts.json", (c) => {
     name: "fonts",
     type: "registry:style",
     title: `Tone UI Self-Hosted Bilingual Fonts (${preset.labelEn})`,
-    description: `Installs Tone UI's curated cross-OS font stack (${preset.sourceName} + Instrument Sans + Inter v4.1 opsz + IBM Plex Mono) locally via npm.`,
+    description: `Installs Tone UI's curated cross-OS font stack (${preset.sourceName} + Instrument Sans + Inter v4.1 opsz + IBM Plex Mono) locally via npm (or via GitHub Releases fonts-v1 offline tarballs for static HTML / non-npm apps).`,
     dependencies: deps,
     registryDependencies: [`${origin}/r/tone/base.json`],
     files: [
@@ -138,13 +147,19 @@ registryRouter.get("/tone/fonts.json", (c) => {
         content: cssContent,
       },
     ],
-    docs: `Import "./styles/tone-fonts.css" once in your root layout. Switch CJK preset anytime via ?preset=misans|harmony|oppo|system.${preset.attribution ? ` Attribution: ${preset.sourceName} by ${preset.attribution}.` : ""}`,
+    docs: `Import "./styles/tone-fonts.css" once in your root layout. Switch CJK preset anytime via ?preset=misans|harmony|oppo|system. For static HTML / non-npm / offline fallback, extract ${latinArchiveUrl}${cjkArchiveUrl ? ` and ${cjkArchiveUrl}` : ""} into public/fonts/.${preset.attribution ? ` Attribution: ${preset.sourceName} by ${preset.attribution}.` : ""}`,
     meta: {
       version: TONE_UI_VERSION,
       slug: "tone",
       preset: preset.id,
       cjkSource: preset.sourceName,
       cjkPackage: preset.npmPackage,
+      offlineArchives: {
+        releaseTag: "fonts-v1",
+        latinMono: latinArchiveUrl,
+        cjk: cjkArchiveUrl,
+        checksums: `${GITHUB_FONTS_RELEASE_BASE}/SHA256SUMS.txt`,
+      },
     },
   };
 
