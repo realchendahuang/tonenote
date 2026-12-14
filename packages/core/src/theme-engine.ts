@@ -71,7 +71,7 @@ export const TONE_FONT_PRESETS: readonly ToneFontPreset[] = [
     npmPackage: "@luzixu/mi-sans",
     license: "Free Commercial (MiSans License)",
     attribution: "Xiaomi Inc.",
-    cssHref: "/fonts/tone-fonts-cjk.css",
+    cssHref: "/fonts/tone-fonts-cjk-misans.css",
     zhSansStack: `"Tone CJK Punct Web", "Tone CJK Punct", "Tone CJK Sans", ${TONE_LATIN_SANS_CORE}, "MiSans VF", "MiSans", "Tone CJK Local", "Tone CJK Fallback", ${TONE_OS_CJK_FALLBACK}`,
     zhDisplayStack: `"Tone CJK Punct Web", "Tone CJK Punct", "Tone CJK Sans", ${TONE_LATIN_DISPLAY_CORE}, "MiSans VF", "MiSans", "Tone CJK Local", "Tone CJK Fallback", ${TONE_OS_CJK_FALLBACK}`,
     enSansStack: `"Tone CJK Sans", ${TONE_LATIN_SANS_CORE}, "MiSans VF", "MiSans", "Tone CJK Local", "Tone CJK Fallback", ${TONE_OS_CJK_FALLBACK}`,

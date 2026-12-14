@@ -12,17 +12,29 @@
   Cross-Origin-Resource-Policy: same-origin
 
 /fonts/tone-fonts.css
-  Cache-Control: public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=86400
   Cross-Origin-Resource-Policy: same-origin
 
 /fonts/tone-fonts-cjk.css
-  Cache-Control: public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=86400
+  Cross-Origin-Resource-Policy: same-origin
+
+/fonts/tone-fonts-cjk-misans.css
+  Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=86400
+  Cross-Origin-Resource-Policy: same-origin
+
+/fonts/tone-fonts-cjk-harmony.css
+  Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=86400
+  Cross-Origin-Resource-Policy: same-origin
+
+/fonts/tone-fonts-cjk-oppo.css
+  Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=86400
   Cross-Origin-Resource-Policy: same-origin
 
 /fonts/tone-fonts-all.css
-  Cache-Control: public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=86400
   Cross-Origin-Resource-Policy: same-origin
 
 /fonts/manifest.json
-  Cache-Control: public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=86400
   Cross-Origin-Resource-Policy: same-origin
