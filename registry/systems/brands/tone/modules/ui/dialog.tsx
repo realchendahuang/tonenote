@@ -313,21 +313,21 @@ export function ToneDialog({
               {portal.isInline ? (
                 <h2
                   id={titleId}
-                  className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em]"
+                  className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[var(--tone-tracking-heading)]"
                 >
                   {title}
                 </h2>
               ) : role === "alertdialog" ? (
                 <AlertDialog.Title
                   id={titleId}
-                  className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em]"
+                  className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[var(--tone-tracking-heading)]"
                 >
                   {title}
                 </AlertDialog.Title>
               ) : (
                 <BaseDialog.Title
                   id={titleId}
-                  className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em]"
+                  className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[var(--tone-tracking-heading)]"
                 >
                   {title}
                 </BaseDialog.Title>

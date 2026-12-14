@@ -2428,7 +2428,7 @@ export function ToneArtifactCanvas({
           <div className="flex items-center gap-2">
             <h3
               style={{ fontSize: "var(--tone-text-caption)" }}
-              className="truncate font-semibold tracking-[-0.015em] text-[var(--tone-ink)]"
+              className="truncate font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
             >
               {title}
             </h3>

@@ -343,10 +343,10 @@ export function OverviewPage() {
             <div className="flex flex-col justify-between gap-6 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-6">
               <div className="space-y-5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
+                  <span className="text-[15px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
                     {isZh ? "工作区" : "Workspace"}
                   </span>
-                  <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                  <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
                     {density === "compact" ? "30px" : density === "spacious" ? "44px" : "36px"}
                   </span>
                 </div>
@@ -442,10 +442,10 @@ export function OverviewPage() {
               {/* Brand Accent Card */}
               <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-6">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
+                  <span className="text-[15px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
                     {isZh ? "品牌强调色" : "Accent"}
                   </span>
-                  <span className="tone-tabular rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent-soft)] px-2.5 py-0.5 font-mono text-[13px] font-medium text-[var(--tone-accent-ink)]">
+                  <span className="tone-tabular rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent-soft)] px-2.5 py-0.5 text-[13px] font-medium text-[var(--tone-accent-ink)]">
                     {activeContrastLevel} {activeContrast.formatted}
                   </span>
                 </div>
@@ -510,7 +510,7 @@ export function OverviewPage() {
               <div className="flex flex-1 flex-col justify-between gap-5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-6">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-2 text-[15px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
+                    <span className="inline-flex items-center gap-2 text-[15px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
                       <span
                         aria-hidden="true"
                         className="size-2 rounded-full transition-colors duration-[var(--tone-dur-control)]"
@@ -525,7 +525,7 @@ export function OverviewPage() {
                       />
                       <span>{isZh ? "灰度发布审批" : "Canary Approval"}</span>
                     </span>
-                    <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                    <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-muted)]">
                       v2.4
                     </span>
                   </div>
@@ -541,7 +541,7 @@ export function OverviewPage() {
                       <dt className="text-[var(--tone-ink-muted)]">
                         {isZh ? "目标流量" : "Traffic"}
                       </dt>
-                      <dd className="tone-tabular font-mono text-[13px] font-medium text-[var(--tone-ink)]">
+                      <dd className="tone-tabular text-[13.5px] font-medium text-[var(--tone-ink)]">
                         {rollout}% · hkg-01
                       </dd>
                     </div>
@@ -549,14 +549,14 @@ export function OverviewPage() {
                       <dt className="text-[var(--tone-ink-muted)]">
                         {isZh ? "回归测试" : "Checks"}
                       </dt>
-                      <dd className="tone-tabular font-mono text-[13px] font-medium text-[var(--tone-ink)]">
+                      <dd className="tone-tabular text-[13.5px] font-medium text-[var(--tone-ink)]">
                         26 / 26
                       </dd>
                     </div>
                   </dl>
                 </div>
 
-                <div className="min-h-[32px]">
+                <div className="min-h-[32px] border-t border-[var(--tone-border-subtle)] pt-4">
                   <AnimatePresence mode="wait" initial={false}>
                     {approval === "pending" ? (
                       <motion.div
@@ -624,16 +624,21 @@ export function OverviewPage() {
             <div className="flex flex-col gap-5">
               {/* Minimal KPI Card */}
               <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-6">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-[14px] font-medium text-[var(--tone-ink-muted)]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[15px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
                     {isZh ? "边缘 P95 延迟" : "Edge P95 Latency"}
                   </span>
-                  <span className="tone-tabular text-[13px] font-medium text-[var(--tone-success)]">
+                  <span className="tone-tabular text-[13px] font-medium text-[var(--tone-success-ink)]">
                     −53%
                   </span>
                 </div>
-                <div className="tone-tabular mt-1.5 font-display text-[32px] leading-none font-semibold tracking-[-0.024em] text-[var(--tone-ink)]">
-                  <ToneRollingNumber value={edgeLatencyMs} suffix=" ms" locale={locale} />
+                <div className="tone-tabular mt-2.5 font-display text-[32px] leading-none font-semibold tracking-[var(--tone-tracking-display)] text-[var(--tone-ink)]">
+                  <ToneRollingNumber
+                    value={edgeLatencyMs}
+                    suffix=" ms"
+                    suffixClassName="font-sans text-[16px] font-medium tracking-normal text-[var(--tone-ink-muted)]"
+                    locale={locale}
+                  />
                 </div>
                 <div className="mt-4">
                   <MinimalLatencySparkline />
@@ -641,13 +646,13 @@ export function OverviewPage() {
               </div>
 
               {/* Release Checklist Card */}
-              <div className="flex flex-1 flex-col justify-between rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-6">
+              <div className="flex flex-1 flex-col justify-between gap-5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-6">
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
+                    <span className="text-[15px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
                       {isZh ? "发布清单" : "Release"}
                     </span>
-                    <span className="tone-tabular inline-flex items-baseline gap-1 font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                    <span className="tone-tabular inline-flex items-baseline gap-0.5 text-[13px] text-[var(--tone-ink-muted)]">
                       <ToneRollingNumber value={completedCount} locale={locale} />
                       <span>/ {RELEASE_CHECKLIST.length}</span>
                     </span>
@@ -657,21 +662,41 @@ export function OverviewPage() {
                     {RELEASE_CHECKLIST.map((item) => {
                       const checked = checkedMap[item.id] ?? false;
                       return (
-                        <li
-                          key={item.id}
-                          className={`py-[var(--tone-row-py)] transition-opacity duration-[var(--tone-dur-control)] first:pt-1 last:pb-0 ${
-                            checked ? "opacity-75" : "opacity-100"
-                          }`}
-                        >
+                        <li key={item.id} className="py-[var(--tone-row-py)] first:pt-1 last:pb-0">
                           <ToneCheckbox
                             checked={checked}
                             onCheckedChange={(v) => toggleChecklist(item.id, v)}
                             label={isZh ? item.zh : item.en}
+                            labelClassName={
+                              checked
+                                ? "text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-control)]"
+                                : "transition-colors duration-[var(--tone-dur-control)]"
+                            }
                           />
                         </li>
                       );
                     })}
                   </ul>
+                </div>
+
+                <div className="flex items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] pt-4">
+                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--tone-bg-stage)]">
+                    <div
+                      className="h-full rounded-full bg-[var(--tone-accent)] transition-[width] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]"
+                      style={{
+                        width: `${Math.round((completedCount / RELEASE_CHECKLIST.length) * 100)}%`,
+                      }}
+                    />
+                  </div>
+                  <span className="tone-tabular shrink-0 text-[13px] text-[var(--tone-ink-muted)]">
+                    {completedCount === RELEASE_CHECKLIST.length
+                      ? isZh
+                        ? "全部就绪"
+                        : "Ready"
+                      : isZh
+                        ? `剩余 ${RELEASE_CHECKLIST.length - completedCount} 项`
+                        : `${RELEASE_CHECKLIST.length - completedCount} left`}
+                  </span>
                 </div>
               </div>
             </div>

@@ -396,14 +396,14 @@ export function ToneSheet({
                 (forBaseDrawer ? (
                   <BaseDrawer.Title
                     id={titleId}
-                    className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em]"
+                    className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[var(--tone-tracking-heading)]"
                   >
                     {title}
                   </BaseDrawer.Title>
                 ) : (
                   <h2
                     id={titleId}
-                    className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em]"
+                    className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[var(--tone-tracking-heading)]"
                   >
                     {title}
                   </h2>

@@ -212,7 +212,7 @@ export function ToneIndexBar<T extends ToneIndexItem = ToneIndexItem>({
                     >
                       <span className="min-w-0 truncate font-medium">{item.label}</span>
                       {item.meta && (
-                        <span className="tone-tabular shrink-0 font-mono text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                        <span className="tone-tabular shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                           {item.meta}
                         </span>
                       )}
@@ -245,7 +245,7 @@ export function ToneIndexBar<T extends ToneIndexItem = ToneIndexItem>({
               aria-current={isCurrent ? "true" : undefined}
               onClick={() => jumpToIndex(sec.index, true)}
               className={toneCn(
-                "tone-focus tone-tap-highlight-none inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full font-mono text-[length:var(--tone-text-xs)] font-semibold transition-colors",
+                "tone-focus tone-tap-highlight-none inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-[length:var(--tone-text-xs)] font-semibold transition-colors",
                 isCurrent
                   ? "bg-[var(--tone-accent)] text-[var(--tone-ink-on-accent)]"
                   : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"

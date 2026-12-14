@@ -229,7 +229,7 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
               {leadingIcon}
               <span
                 className={toneCn(
-                  "min-w-0 flex-1 text-[length:var(--tone-text-caption)] font-semibold tracking-[-0.01em]",
+                  "min-w-0 flex-1 text-[length:var(--tone-text-caption)] font-semibold tracking-[var(--tone-tracking-heading)]",
                   meta.titleClass
                 )}
               >
@@ -250,7 +250,7 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
               {leadingIcon}
               <div
                 className={toneCn(
-                  "min-w-0 flex-1 text-[length:var(--tone-text-caption)] font-semibold tracking-[-0.01em]",
+                  "min-w-0 flex-1 text-[length:var(--tone-text-caption)] font-semibold tracking-[var(--tone-tracking-heading)]",
                   meta.titleClass
                 )}
               >

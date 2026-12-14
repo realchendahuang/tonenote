@@ -128,7 +128,7 @@ export function ToneMobileHeader({
         <span className="relative z-10 flex min-w-0 items-center gap-1.5">
           <span
             style={{ fontSize: "var(--tone-text-sm)" }}
-            className="truncate font-medium tracking-[-0.01em] text-[var(--tone-ink)]"
+            className="truncate font-medium tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
           >
             {title}
           </span>
@@ -241,10 +241,7 @@ export function ToneMobileHeader({
       <>
         <div
           style={{ fontSize: "var(--tone-text-base)" }}
-          className={[
-            "truncate font-semibold text-[var(--tone-ink)]",
-            centered ? "tracking-[-0.01em]" : "tracking-[-0.015em]",
-          ].join(" ")}
+          className="truncate font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
         >
           {title}
         </div>

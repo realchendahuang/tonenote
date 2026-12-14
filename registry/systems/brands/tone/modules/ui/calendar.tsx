@@ -459,7 +459,7 @@ export const ToneCalendar = React.forwardRef<HTMLDivElement, ToneCalendarProps>(
             type="button"
             onClick={cyclePanelView}
             aria-label={isZh ? "切换年月视图" : "Switch month or year view"}
-            className="tone-focus tone-tabular inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-caption)] font-semibold tracking-[-0.01em] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
+            className="tone-focus tone-tabular inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-caption)] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
           >
             <span>{headerLabel}</span>
             <ChevronDown

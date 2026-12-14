@@ -537,7 +537,7 @@ export function ToneIndexedList({
                 <div className="flex flex-wrap items-center gap-2">
                   <span
                     style={{ fontSize: "var(--tone-text-base)" }}
-                    className="font-medium tracking-[-0.015em] text-[var(--tone-ink)]"
+                    className="font-medium tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
                   >
                     {item.title}
                   </span>
@@ -796,7 +796,7 @@ export function ToneFeatureStage({
                   <span
                     style={{ fontSize: "var(--tone-text-base)" }}
                     className={toneCn(
-                      "tone-wrap-phrase leading-[var(--tone-leading-snug)] tracking-[-0.015em]",
+                      "tone-wrap-phrase leading-[var(--tone-leading-snug)] tracking-[var(--tone-tracking-heading)]",
                       isActive
                         ? "font-semibold text-[var(--tone-ink)]"
                         : "font-medium text-[var(--tone-ink-secondary)]"

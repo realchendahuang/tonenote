@@ -22,7 +22,7 @@ export const ToneLabel = React.forwardRef<HTMLLabelElement, ToneLabelProps>(func
       data-disabled={disabled ? "true" : undefined}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
-        "inline-flex items-center gap-1 text-[length:var(--tone-text-caption)] leading-snug font-medium text-[var(--tone-ink)] select-none",
+        "inline-flex items-center gap-1 text-[length:var(--tone-text-caption)] leading-snug font-medium text-[var(--tone-ink-secondary)] select-none",
         disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
         className
       )}

@@ -67,18 +67,18 @@ export interface ToneInlineEditProps {
 const INLINE_EDIT_SIZE_CLASS: Record<ToneInlineEditSize, string> = {
   sm: "text-[length:var(--tone-text-sm)] leading-[var(--tone-leading-snug)] px-1.5 py-0.5",
   md: "text-[length:var(--tone-text-caption)] leading-[var(--tone-leading-normal)] px-2 py-1",
-  lg: "text-[length:var(--tone-text-lg)] leading-[var(--tone-leading-snug)] font-semibold tracking-[var(--tone-tracking-tight)] px-2 py-1",
+  lg: "text-[length:var(--tone-text-lg)] leading-[var(--tone-leading-snug)] font-semibold tracking-[var(--tone-tracking-heading)] px-2 py-1",
   display:
-    "text-[length:var(--tone-text-2xl)] leading-[var(--tone-leading-tight)] font-semibold tracking-[var(--tone-tracking-tighter)] px-2.5 py-1",
+    "text-[length:var(--tone-text-2xl)] leading-[var(--tone-leading-tight)] font-semibold tracking-[var(--tone-tracking-display)] px-2.5 py-1",
 };
 
 /** Input editing scale uses 16px floor on mobile (<640px) to prevent iOS Safari focus auto-zoom */
 const INLINE_EDIT_INPUT_SIZE_CLASS: Record<ToneInlineEditSize, string> = {
   sm: "text-[16px] sm:text-[length:var(--tone-text-sm)] leading-[var(--tone-leading-snug)] px-1.5 py-0.5",
   md: "text-[16px] sm:text-[length:var(--tone-text-caption)] leading-[var(--tone-leading-normal)] px-2 py-1",
-  lg: "text-[length:var(--tone-text-lg)] leading-[var(--tone-leading-snug)] font-semibold tracking-[var(--tone-tracking-tight)] px-2 py-1",
+  lg: "text-[length:var(--tone-text-lg)] leading-[var(--tone-leading-snug)] font-semibold tracking-[var(--tone-tracking-heading)] px-2 py-1",
   display:
-    "text-[length:var(--tone-text-2xl)] leading-[var(--tone-leading-tight)] font-semibold tracking-[var(--tone-tracking-tighter)] px-2.5 py-1",
+    "text-[length:var(--tone-text-2xl)] leading-[var(--tone-leading-tight)] font-semibold tracking-[var(--tone-tracking-display)] px-2.5 py-1",
 };
 
 const INLINE_EDIT_ICON_SIZE: Record<ToneInlineEditSize, number> = {

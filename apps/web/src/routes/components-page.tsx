@@ -450,7 +450,7 @@ function LiveTileStage({
 }
 
 const DOC_H2 =
-  "scroll-mt-24 pt-6 text-[length:var(--tone-text-xl-plus)] font-semibold tracking-[-0.02em] text-[var(--tone-ink)]";
+  "scroll-mt-24 pt-6 text-[length:var(--tone-text-xl-plus)] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]";
 
 const META_PILL_CLS =
   "tone-touch-target tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2 text-[13.5px] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]";
@@ -630,10 +630,10 @@ function ComponentIndexGallery() {
           {/* Restrained Single-Row Header: Title + Search + Index/Preview Switch + Install Pill */}
           <header className="flex flex-col gap-4 border-b border-[var(--tone-border)] pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex items-baseline gap-2.5">
-              <h1 className="tone-display-heading text-[36px] leading-[1.05] tracking-[-0.02em] text-[var(--tone-ink)] sm:text-[40px]">
+              <h1 className="tone-display-heading text-[36px] text-[var(--tone-ink)] sm:text-[40px]">
                 {isZh ? "组件" : "Components"}
               </h1>
-              <span className="tone-tabular font-mono text-[14px] text-[var(--tone-ink-muted)]">
+              <span className="tone-tabular text-[14px] text-[var(--tone-ink-muted)]">
                 {matchedCount}
               </span>
             </div>
@@ -1263,7 +1263,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
           {/* Editorial Doc Header */}
           <header className="flex flex-col gap-3 pb-2">
             <div className="flex items-center justify-between gap-4">
-              <h1 className="tone-display-heading text-[36px] leading-[1.05] tracking-[-0.01em] text-[var(--tone-ink)] sm:text-[40px]">
+              <h1 className="tone-display-heading text-[36px] text-[var(--tone-ink)] sm:text-[40px]">
                 {indexEntry.name}
               </h1>
 

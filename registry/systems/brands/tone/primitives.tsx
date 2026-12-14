@@ -6214,7 +6214,7 @@ export const ToneFieldLabel = React.forwardRef<HTMLLabelElement, ToneFieldLabelP
         htmlFor={htmlFor ?? field?.controlId}
         style={{ fontFamily: "var(--tone-font-sans)", ...style }}
         className={toneCn(
-          "inline-flex items-center gap-1 text-[length:var(--tone-text-caption)] leading-snug font-medium text-[var(--tone-ink)] select-none",
+          "inline-flex items-center gap-1 text-[length:var(--tone-text-caption)] leading-snug font-medium text-[var(--tone-ink-secondary)] select-none",
           isDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
           className
         )}
@@ -7314,7 +7314,7 @@ export const ToneCardTitle = React.forwardRef<
     <h3
       ref={ref}
       className={toneCn(
-        "text-[length:var(--tone-text-base)] font-semibold tracking-[-0.01em] text-[var(--tone-ink)]",
+        "text-[length:var(--tone-text-base)] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]",
         className
       )}
       {...props}
@@ -8147,7 +8147,7 @@ export const ToneLabel = React.forwardRef<HTMLLabelElement, ToneLabelProps>(func
       data-disabled={disabled ? "true" : undefined}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
-        "inline-flex items-center gap-1 text-[length:var(--tone-text-caption)] leading-snug font-medium text-[var(--tone-ink)] select-none",
+        "inline-flex items-center gap-1 text-[length:var(--tone-text-caption)] leading-snug font-medium text-[var(--tone-ink-secondary)] select-none",
         disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
         className
       )}
@@ -8758,7 +8758,7 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
               {leadingIcon}
               <span
                 className={toneCn(
-                  "min-w-0 flex-1 text-[length:var(--tone-text-caption)] font-semibold tracking-[-0.01em]",
+                  "min-w-0 flex-1 text-[length:var(--tone-text-caption)] font-semibold tracking-[var(--tone-tracking-heading)]",
                   meta.titleClass
                 )}
               >
@@ -8779,7 +8779,7 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
               {leadingIcon}
               <div
                 className={toneCn(
-                  "min-w-0 flex-1 text-[length:var(--tone-text-caption)] font-semibold tracking-[-0.01em]",
+                  "min-w-0 flex-1 text-[length:var(--tone-text-caption)] font-semibold tracking-[var(--tone-tracking-heading)]",
                   meta.titleClass
                 )}
               >
@@ -9078,7 +9078,7 @@ export function ToneRollingNumber({
         </span>
       )}
       {flowConfig.resolvedPrefix && (
-        <span aria-hidden="true" className={toneCn("inline-block", prefixClassName)}>
+        <span aria-hidden="true" className={toneCn("inline-block whitespace-pre", prefixClassName)}>
           {flowConfig.resolvedPrefix}
         </span>
       )}
@@ -9095,7 +9095,7 @@ export function ToneRollingNumber({
         aria-hidden="true"
       />
       {flowConfig.resolvedSuffix && (
-        <span aria-hidden="true" className={toneCn("inline-block", suffixClassName)}>
+        <span aria-hidden="true" className={toneCn("inline-block whitespace-pre", suffixClassName)}>
           {flowConfig.resolvedSuffix}
         </span>
       )}
@@ -10261,6 +10261,7 @@ export interface ToneCheckboxProps {
   "aria-describedby"?: string;
   "aria-labelledby"?: string;
   className?: string;
+  labelClassName?: string;
 }
 
 export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProps>(
@@ -10287,6 +10288,7 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
       "aria-describedby": ariaDescribedbyProp,
       "aria-labelledby": ariaLabelledbyProp,
       className = "",
+      labelClassName = "",
     },
     forwardedRef
   ) {
@@ -10417,7 +10419,13 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
       >
         <span className="tone-control-row-leading flex shrink-0">{box}</span>
         <span className="tone-control-row-body flex flex-col gap-0.5">
-          <span className="text-[length:var(--tone-text-caption)] leading-snug font-medium text-[var(--tone-ink)]">
+          <span
+            className={toneCn(
+              "text-[length:var(--tone-text-caption)] leading-snug text-[var(--tone-ink)]",
+              description ? "font-medium" : "font-normal",
+              labelClassName
+            )}
+          >
             {label}
           </span>
           {description && (
@@ -10962,7 +10970,8 @@ function ToneRadioGroupInner<T extends string = string>(
               render={<button type="button" />}
               nativeButton={true}
               className={toneCn(
-                "tone-control-row tone-pressable tone-focus rounded-[var(--tone-radius-sm)] text-left text-[length:var(--tone-text-caption)] font-medium",
+                "tone-control-row tone-pressable tone-focus rounded-[var(--tone-radius-sm)] text-left text-[length:var(--tone-text-caption)]",
+                opt.description ? "font-medium" : "font-normal",
                 itemDisabled
                   ? "cursor-not-allowed text-[var(--tone-ink-faint)] opacity-50"
                   : "cursor-pointer text-[var(--tone-ink)]"
@@ -11267,7 +11276,12 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
     >
       <span className="tone-control-row-leading inline-flex shrink-0">{control}</span>
       <span className="tone-control-row-body flex flex-col gap-0.5">
-        <span className="text-[length:var(--tone-text-caption)] leading-snug font-medium text-[var(--tone-ink)]">
+        <span
+          className={toneCn(
+            "text-[length:var(--tone-text-caption)] leading-snug text-[var(--tone-ink)]",
+            description ? "font-medium" : "font-normal"
+          )}
+        >
           {label}
         </span>
         {description && (
@@ -11550,7 +11564,7 @@ export function ToneSlider<T extends ToneSliderValue = number>({
                     }
                     transition={tooltipEnterTx}
                     className={toneCn(
-                      "tone-tabular tone-glass-floating pointer-events-none absolute z-20 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 font-mono text-[length:var(--tone-text-sm)] font-medium whitespace-nowrap text-[var(--tone-ink)]",
+                      "tone-tabular tone-glass-floating pointer-events-none absolute z-20 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium whitespace-nowrap text-[var(--tone-ink)]",
                       isVertical ? "right-[calc(100%+8px)]" : "bottom-[calc(100%+8px)]"
                     )}
                   >
@@ -11579,10 +11593,7 @@ export function ToneSlider<T extends ToneSliderValue = number>({
             <span
               key={val}
               style={{ left: `${pct}%` }}
-              className={toneCn(
-                "tone-tabular absolute top-0 font-mono whitespace-nowrap",
-                alignClass
-              )}
+              className={toneCn("tone-tabular absolute top-0 whitespace-nowrap", alignClass)}
             >
               {lbl}
             </span>
@@ -11606,7 +11617,7 @@ export function ToneSlider<T extends ToneSliderValue = number>({
           {sliderBody}
         </div>
         {showValue && (
-          <span className="tone-tabular font-mono text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
+          <span className="tone-tabular text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
             {formattedDisplay}
           </span>
         )}
@@ -11626,14 +11637,14 @@ export function ToneSlider<T extends ToneSliderValue = number>({
       {(label || (showValue && !isVertical)) && (
         <div className="flex items-center justify-between gap-2 text-[length:var(--tone-text-caption)]">
           {label ? (
-            <label htmlFor={sliderId} className="font-medium text-[var(--tone-ink)]">
+            <label htmlFor={sliderId} className="font-medium text-[var(--tone-ink-secondary)]">
               {label}
             </label>
           ) : (
             <span />
           )}
           {showValue && (
-            <span className="tone-tabular font-mono text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+            <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
               {formattedDisplay}
             </span>
           )}
@@ -14029,14 +14040,14 @@ export function ToneSheet({
                 (forBaseDrawer ? (
                   <BaseDrawer.Title
                     id={titleId}
-                    className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em]"
+                    className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[var(--tone-tracking-heading)]"
                   >
                     {title}
                   </BaseDrawer.Title>
                 ) : (
                   <h2
                     id={titleId}
-                    className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em]"
+                    className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[var(--tone-tracking-heading)]"
                   >
                     {title}
                   </h2>
@@ -14640,21 +14651,21 @@ export function ToneDialog({
               {portal.isInline ? (
                 <h2
                   id={titleId}
-                  className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em]"
+                  className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[var(--tone-tracking-heading)]"
                 >
                   {title}
                 </h2>
               ) : role === "alertdialog" ? (
                 <AlertDialog.Title
                   id={titleId}
-                  className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em]"
+                  className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[var(--tone-tracking-heading)]"
                 >
                   {title}
                 </AlertDialog.Title>
               ) : (
                 <BaseDialog.Title
                   id={titleId}
-                  className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em]"
+                  className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[var(--tone-tracking-heading)]"
                 >
                   {title}
                 </BaseDialog.Title>
@@ -21880,18 +21891,18 @@ export interface ToneInlineEditProps {
 const INLINE_EDIT_SIZE_CLASS: Record<ToneInlineEditSize, string> = {
   sm: "text-[length:var(--tone-text-sm)] leading-[var(--tone-leading-snug)] px-1.5 py-0.5",
   md: "text-[length:var(--tone-text-caption)] leading-[var(--tone-leading-normal)] px-2 py-1",
-  lg: "text-[length:var(--tone-text-lg)] leading-[var(--tone-leading-snug)] font-semibold tracking-[var(--tone-tracking-tight)] px-2 py-1",
+  lg: "text-[length:var(--tone-text-lg)] leading-[var(--tone-leading-snug)] font-semibold tracking-[var(--tone-tracking-heading)] px-2 py-1",
   display:
-    "text-[length:var(--tone-text-2xl)] leading-[var(--tone-leading-tight)] font-semibold tracking-[var(--tone-tracking-tighter)] px-2.5 py-1",
+    "text-[length:var(--tone-text-2xl)] leading-[var(--tone-leading-tight)] font-semibold tracking-[var(--tone-tracking-display)] px-2.5 py-1",
 };
 
 /** Input editing scale uses 16px floor on mobile (<640px) to prevent iOS Safari focus auto-zoom */
 const INLINE_EDIT_INPUT_SIZE_CLASS: Record<ToneInlineEditSize, string> = {
   sm: "text-[16px] sm:text-[length:var(--tone-text-sm)] leading-[var(--tone-leading-snug)] px-1.5 py-0.5",
   md: "text-[16px] sm:text-[length:var(--tone-text-caption)] leading-[var(--tone-leading-normal)] px-2 py-1",
-  lg: "text-[length:var(--tone-text-lg)] leading-[var(--tone-leading-snug)] font-semibold tracking-[var(--tone-tracking-tight)] px-2 py-1",
+  lg: "text-[length:var(--tone-text-lg)] leading-[var(--tone-leading-snug)] font-semibold tracking-[var(--tone-tracking-heading)] px-2 py-1",
   display:
-    "text-[length:var(--tone-text-2xl)] leading-[var(--tone-leading-tight)] font-semibold tracking-[var(--tone-tracking-tighter)] px-2.5 py-1",
+    "text-[length:var(--tone-text-2xl)] leading-[var(--tone-leading-tight)] font-semibold tracking-[var(--tone-tracking-display)] px-2.5 py-1",
 };
 
 const INLINE_EDIT_ICON_SIZE: Record<ToneInlineEditSize, number> = {
@@ -22470,7 +22481,7 @@ export const ToneFieldset = React.forwardRef<HTMLFieldSetElement, ToneFieldsetPr
         {(legend || description) && (
           <div className="space-y-0.5">
             {legend && (
-              <BaseFieldset.Legend className="text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
+              <BaseFieldset.Legend className="text-[length:var(--tone-text-base)] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
                 {legend}
               </BaseFieldset.Legend>
             )}
@@ -22987,7 +22998,7 @@ export const ToneCalendar = React.forwardRef<HTMLDivElement, ToneCalendarProps>(
             type="button"
             onClick={cyclePanelView}
             aria-label={isZh ? "切换年月视图" : "Switch month or year view"}
-            className="tone-focus tone-tabular inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-caption)] font-semibold tracking-[-0.01em] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
+            className="tone-focus tone-tabular inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-caption)] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
           >
             <span>{headerLabel}</span>
             <ChevronDown
@@ -29734,7 +29745,7 @@ export const ToneDescriptions = React.forwardRef<HTMLDivElement, ToneDescription
             )}
           >
             {title && (
-              <div className="text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
+              <div className="text-[length:var(--tone-text-base)] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
                 {title}
               </div>
             )}
@@ -34971,7 +34982,7 @@ export function ToneIndexBar<T extends ToneIndexItem = ToneIndexItem>({
                     >
                       <span className="min-w-0 truncate font-medium">{item.label}</span>
                       {item.meta && (
-                        <span className="tone-tabular shrink-0 font-mono text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                        <span className="tone-tabular shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                           {item.meta}
                         </span>
                       )}
@@ -35004,7 +35015,7 @@ export function ToneIndexBar<T extends ToneIndexItem = ToneIndexItem>({
               aria-current={isCurrent ? "true" : undefined}
               onClick={() => jumpToIndex(sec.index, true)}
               className={toneCn(
-                "tone-focus tone-tap-highlight-none inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full font-mono text-[length:var(--tone-text-xs)] font-semibold transition-colors",
+                "tone-focus tone-tap-highlight-none inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-[length:var(--tone-text-xs)] font-semibold transition-colors",
                 isCurrent
                   ? "bg-[var(--tone-accent)] text-[var(--tone-ink-on-accent)]"
                   : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
@@ -35829,7 +35840,7 @@ export const ToneStickyActionBar = React.forwardRef<HTMLDivElement, ToneStickyAc
                   {item.badge !== undefined && item.badge !== false && (
                     <span
                       className={toneCn(
-                        "tone-tabular absolute -top-1.5 -right-2 inline-flex items-center justify-center rounded-full bg-[var(--tone-accent-solid)] font-mono text-[length:var(--tone-text-xs)] leading-none font-semibold text-[var(--tone-ink-on-accent)]",
+                        "tone-tabular absolute -top-1.5 -right-2 inline-flex items-center justify-center rounded-full bg-[var(--tone-accent-solid)] text-[length:var(--tone-text-xs)] leading-none font-semibold text-[var(--tone-ink-on-accent)]",
                         item.badge === true ? "h-2 w-2" : "min-h-[16px] min-w-[16px] px-1"
                       )}
                     >

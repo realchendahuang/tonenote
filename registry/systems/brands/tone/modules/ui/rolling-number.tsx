@@ -249,7 +249,7 @@ export function ToneRollingNumber({
         </span>
       )}
       {flowConfig.resolvedPrefix && (
-        <span aria-hidden="true" className={toneCn("inline-block", prefixClassName)}>
+        <span aria-hidden="true" className={toneCn("inline-block whitespace-pre", prefixClassName)}>
           {flowConfig.resolvedPrefix}
         </span>
       )}
@@ -266,7 +266,7 @@ export function ToneRollingNumber({
         aria-hidden="true"
       />
       {flowConfig.resolvedSuffix && (
-        <span aria-hidden="true" className={toneCn("inline-block", suffixClassName)}>
+        <span aria-hidden="true" className={toneCn("inline-block whitespace-pre", suffixClassName)}>
           {flowConfig.resolvedSuffix}
         </span>
       )}

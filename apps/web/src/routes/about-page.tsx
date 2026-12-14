@@ -100,7 +100,7 @@ export function AboutPage() {
       <div className="mx-auto max-w-4xl space-y-12">
         {/* Clean Two-Column Header */}
         <section className="flex flex-wrap items-end justify-between gap-6 border-b border-[var(--tone-border)] pb-7">
-          <h1 className="tone-display-heading text-[36px] leading-[1.05] tracking-[-0.01em] text-[var(--tone-ink)] sm:text-[42px]">
+          <h1 className="tone-display-heading text-[36px] text-[var(--tone-ink)] sm:text-[42px]">
             {isZh ? "关于 Tone UI" : "About Tone UI"}
           </h1>
 
@@ -114,7 +114,7 @@ export function AboutPage() {
 
         {/* Structured 3-Column Architecture Specification */}
         <section className="space-y-4">
-          <h2 className="text-[18px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)] sm:text-[20px]">
+          <h2 className="text-[18px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)] sm:text-[20px]">
             {isZh ? "架构" : "Architecture"}
           </h2>
           <div className="grid gap-4 lg:grid-cols-3">
@@ -164,7 +164,7 @@ export function AboutPage() {
               strokeWidth={1.5}
               absoluteStrokeWidth
             />
-            <h2 className="text-[18px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)] sm:text-[20px]">
+            <h2 className="text-[18px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)] sm:text-[20px]">
               {isZh ? "常用链接" : "Links"}
             </h2>
           </div>

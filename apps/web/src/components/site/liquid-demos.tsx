@@ -809,7 +809,7 @@ function DialogDemo({ locale }: { locale: Locale }) {
       {/* Inline Modern Dialog Anatomy Preview */}
       <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-sm)]">
         <div className="px-5 pt-5 pb-3">
-          <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
+          <h3 className="text-[15px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
             {isZh ? "重命名工作区" : "Rename workspace"}
           </h3>
         </div>

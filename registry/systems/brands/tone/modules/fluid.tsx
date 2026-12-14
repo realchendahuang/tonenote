@@ -275,7 +275,7 @@ export function ToneFluidTray({
                       {title && (
                         <h3
                           style={{ fontSize: "var(--tone-text-base)" }}
-                          className="truncate font-semibold tracking-[-0.015em] text-[var(--tone-ink)]"
+                          className="truncate font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
                         >
                           {title}
                         </h3>
@@ -837,7 +837,7 @@ export function ToneDynamicPill({
                   {statusGlyph}
                   <span
                     style={{ fontSize: "var(--tone-text-sm)" }}
-                    className="truncate font-medium tracking-[-0.01em] text-[var(--tone-ink)]"
+                    className="truncate font-medium tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
                   >
                     {effectiveLabel}
                   </span>

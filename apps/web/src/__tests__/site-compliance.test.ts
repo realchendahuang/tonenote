@@ -735,7 +735,7 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
       )
     ).toHaveLength(0);
 
-    // 8. 4-tier ink zero-drift, polarity-aware font smoothing & 99% CJK cap-height scale
+    // 8. 4-tier ink zero-drift, crisp global antialiasing, language-aware tracking & 99% CJK cap-height scale
     const generatedTokensCss = readFileSync(
       resolve(repoRoot, "registry/systems/brands/tone/styles/01-tokens.generated.css"),
       "utf-8"
@@ -746,10 +746,10 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
     expect(generatedTokensCss).toContain("--tone-ink-secondary: #d2d0c9;");
     expect(generatedTokensCss).toContain("--tone-ink-muted: #b3b1a9;");
     expect(generatedTokensCss).toContain("--tone-ink-faint: #929088;");
-    expect(generatedTokensCss).toMatch(/:root\s*\{[^}]*-webkit-font-smoothing:\s*auto;/);
-    expect(generatedTokensCss).toMatch(
-      /\.dark,[\s\S]*?\{[^}]*-webkit-font-smoothing:\s*antialiased;/
-    );
+    expect(generatedTokensCss).toMatch(/:root\s*\{[^}]*-webkit-font-smoothing:\s*antialiased;/);
+    expect(generatedTokensCss).toContain("--tone-tracking-display: -0.024em;");
+    expect(generatedTokensCss).toContain("--tone-tracking-heading: -0.015em;");
+    expect(generatedTokensCss).toContain("--tone-tracking-body: -0.004em;");
 
     const layersCss = readFileSync(
       resolve(repoRoot, "registry/systems/brands/tone/styles/00-layers.css"),
@@ -797,5 +797,30 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
         `Ink*opacity double-dimming forbidden in modules/ui/${file}`
       ).toEqual([]);
     }
+
+    // 10. Typography Weight Charter, unified field labels, mono restraint & language-aware zh tracking
+    expect(baseTypoCss).toMatch(/:root:lang\(zh\)[\s\S]*?--tone-tracking-heading:\s*0em;/);
+    expect(baseTypoCss).toMatch(/:root:lang\(zh\)[\s\S]*?--tone-tracking-body:\s*0em;/);
+
+    const checkboxSrc = readFileSync(resolve(uiDir, "checkbox.tsx"), "utf-8");
+    const switchSrc = readFileSync(resolve(uiDir, "switch.tsx"), "utf-8");
+    const radioGroupSrc = readFileSync(resolve(uiDir, "radio-group.tsx"), "utf-8");
+    expect(checkboxSrc).toContain('description ? "font-medium" : "font-normal"');
+    expect(switchSrc).toContain('description ? "font-medium" : "font-normal"');
+    expect(radioGroupSrc).toContain('opt.description ? "font-medium" : "font-normal"');
+
+    const labelSrc = readFileSync(resolve(uiDir, "label.tsx"), "utf-8");
+    const fieldSrc = readFileSync(resolve(uiDir, "field.tsx"), "utf-8");
+    const sliderSrc = readFileSync(resolve(uiDir, "slider.tsx"), "utf-8");
+    expect(labelSrc).toContain("text-[var(--tone-ink-secondary)]");
+    expect(fieldSrc).toContain("text-[var(--tone-ink-secondary)]");
+    expect(sliderSrc).toContain("text-[var(--tone-ink-secondary)]");
+    expect(sliderSrc).not.toContain("font-mono");
+
+    const fontsRegistry = JSON.parse(
+      readFileSync(resolve(repoRoot, "apps/web/public/_r/tone/fonts.json"), "utf-8")
+    ) as { dependencies: string[]; files: Array<{ content: string }> };
+    expect(fontsRegistry.dependencies).toContain("@ibm/plex-sans-sc");
+    expect(fontsRegistry.files[0]?.content).toContain("IBMPlexSansSC-Regular.css");
   });
 });

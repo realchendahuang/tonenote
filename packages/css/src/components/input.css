@@ -11,7 +11,7 @@
   font-size: var(--tone-text-caption, 0.875rem);
   font-weight: 500;
   line-height: 1.4;
-  color: var(--tone-ink);
+  color: var(--tone-ink-secondary);
 }
 
 .tone-label[data-disabled="true"] {

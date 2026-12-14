@@ -277,7 +277,7 @@ export function ToneSlider<T extends ToneSliderValue = number>({
                     }
                     transition={tooltipEnterTx}
                     className={toneCn(
-                      "tone-tabular tone-glass-floating pointer-events-none absolute z-20 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 font-mono text-[length:var(--tone-text-sm)] font-medium whitespace-nowrap text-[var(--tone-ink)]",
+                      "tone-tabular tone-glass-floating pointer-events-none absolute z-20 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium whitespace-nowrap text-[var(--tone-ink)]",
                       isVertical ? "right-[calc(100%+8px)]" : "bottom-[calc(100%+8px)]"
                     )}
                   >
@@ -306,10 +306,7 @@ export function ToneSlider<T extends ToneSliderValue = number>({
             <span
               key={val}
               style={{ left: `${pct}%` }}
-              className={toneCn(
-                "tone-tabular absolute top-0 font-mono whitespace-nowrap",
-                alignClass
-              )}
+              className={toneCn("tone-tabular absolute top-0 whitespace-nowrap", alignClass)}
             >
               {lbl}
             </span>
@@ -333,7 +330,7 @@ export function ToneSlider<T extends ToneSliderValue = number>({
           {sliderBody}
         </div>
         {showValue && (
-          <span className="tone-tabular font-mono text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
+          <span className="tone-tabular text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
             {formattedDisplay}
           </span>
         )}
@@ -353,14 +350,14 @@ export function ToneSlider<T extends ToneSliderValue = number>({
       {(label || (showValue && !isVertical)) && (
         <div className="flex items-center justify-between gap-2 text-[length:var(--tone-text-caption)]">
           {label ? (
-            <label htmlFor={sliderId} className="font-medium text-[var(--tone-ink)]">
+            <label htmlFor={sliderId} className="font-medium text-[var(--tone-ink-secondary)]">
               {label}
             </label>
           ) : (
             <span />
           )}
           {showValue && (
-            <span className="tone-tabular font-mono text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+            <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
               {formattedDisplay}
             </span>
           )}

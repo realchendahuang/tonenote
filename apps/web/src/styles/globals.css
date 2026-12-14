@@ -155,14 +155,9 @@
     font-synthesis-weight: none;
     text-autospace: normal;
     text-spacing-trim: trim-start;
-    -webkit-font-smoothing: auto;
-    -moz-osx-font-smoothing: auto;
-    text-rendering: optimizeLegibility;
-  }
-
-  html:where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"]) {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   body {
@@ -172,13 +167,13 @@
     font-family: var(--tone-font-sans);
     font-size: var(--tone-text-base);
     line-height: 1.62;
-    letter-spacing: -0.004em;
+    letter-spacing: var(--tone-tracking-body);
   }
 
-  /* Language-calibrated rhythm: crisp optical grotesque for English, airy cadence for Chinese */
+  /* Language-calibrated rhythm: crisp optical grotesque for English, clean neutral cadence for Chinese (zero positive tracking that rips inline English words apart) */
   html:lang(zh) body {
-    line-height: 1.76;
-    letter-spacing: 0.01em;
+    line-height: 1.72;
+    letter-spacing: var(--tone-tracking-body);
     line-break: strict;
   }
 
@@ -187,7 +182,7 @@
   }
 
   html:lang(zh) header :is(a, button) {
-    letter-spacing: 0.012em;
+    letter-spacing: 0;
   }
 
   html:lang(en) header :is(a, button) {

@@ -271,25 +271,13 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
               }
             }
 
-            // CHECK 4F: Polarity-aware font smoothing (auto in Light, antialiased in Dark) & primary nav legibility (>= 8:1 WCAG)
+            // CHECK 4F: Crisp global antialiased font smoothing (prevents macOS CoreGraphics stem bloat on hinted 500/600 CJK) & primary nav legibility (>= 8:1 WCAG)
             const htmlSmoothing = getComputedStyle(document.documentElement).getPropertyValue(
               "-webkit-font-smoothing"
             );
-            const appWrapper = document.querySelector("#content")?.parentElement;
-            const wrapperSmoothing = appWrapper
-              ? getComputedStyle(appWrapper).getPropertyValue("-webkit-font-smoothing")
-              : htmlSmoothing;
-            if (
-              !isDark &&
-              (htmlSmoothing === "antialiased" || wrapperSmoothing === "antialiased")
-            ) {
+            if (htmlSmoothing && htmlSmoothing !== "antialiased") {
               failures.push(
-                `${currentRoute} [light]: -webkit-font-smoothing must not be forced to antialiased in light mode (html=${htmlSmoothing}, wrapper=${wrapperSmoothing})`
-              );
-            }
-            if (isDark && htmlSmoothing && htmlSmoothing !== "antialiased") {
-              failures.push(
-                `${currentRoute} [dark]: -webkit-font-smoothing should be antialiased in dark mode (got ${htmlSmoothing})`
+                `${currentRoute} [${currentMode}]: -webkit-font-smoothing should be antialiased (got ${htmlSmoothing})`
               );
             }
             const primaryNavItems = document.querySelectorAll(

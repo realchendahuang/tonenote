@@ -150,7 +150,7 @@ export const ToneCardTitle = React.forwardRef<
     <h3
       ref={ref}
       className={toneCn(
-        "text-[length:var(--tone-text-base)] font-semibold tracking-[-0.01em] text-[var(--tone-ink)]",
+        "text-[length:var(--tone-text-base)] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]",
         className
       )}
       {...props}

@@ -571,7 +571,7 @@ export function AiPage() {
         <div className="mx-auto max-w-[780px] space-y-14">
           {/* Files & API — Quiet Editorial Directory */}
           <section className="min-w-0">
-            <h2 className="text-[18px] font-semibold tracking-[-0.016em] text-[var(--tone-ink)]">
+            <h2 className="text-[18px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
               {isZh ? "文件与接口" : "Files & API"}
             </h2>
 
@@ -610,7 +610,7 @@ export function AiPage() {
           {/* Native Styles — Single Full-Width Command Bar (Zero Truncation) */}
           <section className="min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-[18px] font-semibold tracking-[-0.016em] text-[var(--tone-ink)]">
+              <h2 className="text-[18px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
                 {isZh ? "原生端变量" : "Native Tokens"}
               </h2>
 

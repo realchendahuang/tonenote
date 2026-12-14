@@ -62,11 +62,15 @@ Foundations: **Radix Colors `Sand`** 14-step warm-neutral surfaces · **Radix To
 - Never pad faint explanatory subtitles or "show-and-tell" captions under headings, cards, settings rows, or canvases.
 - Write concrete `<Verb> <Object>` labels (`Save changes`, `Delete project`) and format figures via `formatToneNumber` (true minus `−`, `—` for missing values).
 
-### 4. Typography Floor, Polarity-Aware Smoothing & Host-Owned Fonts (`TONE-009` / `TONE-010`)
+### 4. Typography Constitution, Weight Charter, Tracking & Built-in Cross-OS Fonts (`TONE-009` / `TONE-010`)
 - **Hard `12px` Floor**: Never use `< 12px` text (`8px–11.5px` or deprecated `--tone-text-2xs`), and never combine `uppercase` + `tracking-*` on `12px` labels. Use `14px–15px` for primary copy, `13px–14px` for secondary metadata/forms/tables, and `12px` strictly for compact badges, `<kbd>`, and chart ticks.
-- **Polarity-Aware Smoothing**: Light mode keeps `-webkit-font-smoothing: auto` (never apply global Tailwind `antialiased` in Light mode, which thins 400-weight CJK); Dark mode enables `antialiased` / `grayscale`.
-- **SIL OFL 1.1 Bilingual Stack**: `--tone-font-display` (`Instrument Sans` + `IBM Plex Sans SC`), `--tone-font-sans` (`Inter v4.1 opsz` + `IBM Plex Sans SC` 400/500/600 at `99%` cap-height + `:lang(zh)` `Tone CJK Punct`), `--tone-font-mono` (`IBM Plex Mono`, `letter-spacing: 0`, `zero`/`ss03`). Stick to `400 / 500 / 600` weights (`15px` body, `tabular-nums` on metrics/tables only, never Songti/serif, `Cal Sans`, or `800–900` weights).
-- **Host-Owned Fonts**: Install via `shadcn add https://tonenote.chendahuang.com/r/tone/fonts.json` or rely on `tokens.css` calibrated local CJK fallbacks — **never hotlink `tonenote.chendahuang.com/fonts/*`**.
+- **3-Tier Weight Charter (`400 / 500 / 600` only; never `800–900`)**:
+  - `600` (`font-semibold`): Strictly page/section/card headings and hero KPI figures.
+  - `500` (`font-medium`): Form field labels (`ToneLabel` / `ToneFieldLabel` / `ToneSlider` unified on `--tone-ink-secondary`), buttons, active tabs, and compound option titles **only when a `description` subtitle is present**.
+  - `400` (`font-normal`): All body copy, **single-line Switch / Checkbox / Radio options**, list rows, and table cells.
+- **`font-mono` vs `tone-tabular` Boundary**: Reserve `--tone-font-mono` (`IBM Plex Mono`, `letter-spacing: 0`, `zero`/`ss03`) strictly for code, CLI commands, file paths, hex colors, version tags, `<kbd>`, OTP slots, and structured logs. All ordinary UI numbers (slider percentages, counters, sizes, metrics, progress) **MUST** use `font-sans tone-tabular` (`tabular-nums`) instead of `font-mono`. Reserve `--tone-font-display` (`Instrument Sans`) for `>= 24px` display headings and hero figures.
+- **Language-Aware Tracking & Global Antialiasing**: Use `--tone-tracking-display` / `--tone-tracking-heading` / `--tone-tracking-body` (Latin tight optical tracking; `:lang(zh)` resets heading/body tracking to `0em` so square CJK glyphs never crowd and inline English tokens never stretch). Keep global `-webkit-font-smoothing: antialiased` / `-moz-osx-font-smoothing: grayscale` paired with solid 4-tier Ink and `99%` CJK cap-height scale so macOS CoreGraphics never bloats `500/600` CJK strokes.
+- **Built-in Cross-OS Fonts (SIL OFL 1.1)**: Run `shadcn add https://tonenote.chendahuang.com/r/tone/fonts.json` to bundle all 4 licensed font packages (`@fontsource-variable/instrument-sans`, `inter-ui`, `@ibm/plex-sans-sc`, `@ibm/plex-mono`) directly into the host app for identical rendering across macOS, Windows, and Linux (**never hotlink `tonenote.chendahuang.com/fonts/*`**, never use serif/Songti UI or `Cal Sans`).
 
 ### 5. Interaction, Overlay Glass, Motion & Accessibility Craft
 - Reserve `ToneGlass` strictly for floating overlays (never ordinary layout cards); keep button loading width-locked; avoid `transition-all`; guard CJK IME `isComposing`.

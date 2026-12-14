@@ -132,8 +132,8 @@ export function renderGeneratedTokensCss(): string {
 
 :root {
   color-scheme: light;
-  -webkit-font-smoothing: auto;
-  -moz-osx-font-smoothing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   font-optical-sizing: auto;
   font-kerning: normal;
   font-feature-settings:
@@ -325,6 +325,10 @@ export function renderGeneratedTokensCss(): string {
   --tone-tracking-tight: -0.018em;
   --tone-tracking-normal: 0em;
   --tone-tracking-wide: 0.02em;
+  /* Language-Aware Semantic Tracking (tight Latin optical cadence, 0em neutral CJK rhythm) */
+  --tone-tracking-display: -0.024em;
+  --tone-tracking-heading: -0.015em;
+  --tone-tracking-body: -0.004em;
 
   --tone-weight-light: 300;
   --tone-weight-regular: 400;

@@ -599,7 +599,7 @@ export function ToneSettingsSection({
         <div style={{ gap: "var(--tone-gap-inline)" }} className="flex flex-wrap items-center">
           <h2
             style={{ fontSize: "var(--tone-text-base)" }}
-            className="font-semibold tracking-[-0.015em] text-[var(--tone-ink)]"
+            className="font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
           >
             {title}
           </h2>

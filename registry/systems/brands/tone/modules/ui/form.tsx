@@ -91,7 +91,7 @@ export const ToneFieldset = React.forwardRef<HTMLFieldSetElement, ToneFieldsetPr
         {(legend || description) && (
           <div className="space-y-0.5">
             {legend && (
-              <BaseFieldset.Legend className="text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
+              <BaseFieldset.Legend className="text-[length:var(--tone-text-base)] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
                 {legend}
               </BaseFieldset.Legend>
             )}

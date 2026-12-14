@@ -243,7 +243,7 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
             {group ? (isZh ? group.titleZh : group.titleEn) : topic.group}
           </Link>
 
-          <h1 className="tone-display-heading text-[32px] leading-[1.12] tracking-[-0.028em] text-[var(--tone-ink)] sm:text-[40px]">
+          <h1 className="tone-display-heading text-[32px] text-[var(--tone-ink)] sm:text-[40px]">
             {isZh ? topic.titleZh : topic.titleEn}
           </h1>
         </header>

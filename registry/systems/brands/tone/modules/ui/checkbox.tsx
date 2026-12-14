@@ -33,6 +33,7 @@ export interface ToneCheckboxProps {
   "aria-describedby"?: string;
   "aria-labelledby"?: string;
   className?: string;
+  labelClassName?: string;
 }
 
 export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProps>(
@@ -59,6 +60,7 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
       "aria-describedby": ariaDescribedbyProp,
       "aria-labelledby": ariaLabelledbyProp,
       className = "",
+      labelClassName = "",
     },
     forwardedRef
   ) {
@@ -189,7 +191,13 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
       >
         <span className="tone-control-row-leading flex shrink-0">{box}</span>
         <span className="tone-control-row-body flex flex-col gap-0.5">
-          <span className="text-[length:var(--tone-text-caption)] leading-snug font-medium text-[var(--tone-ink)]">
+          <span
+            className={toneCn(
+              "text-[length:var(--tone-text-caption)] leading-snug text-[var(--tone-ink)]",
+              description ? "font-medium" : "font-normal",
+              labelClassName
+            )}
+          >
             {label}
           </span>
           {description && (

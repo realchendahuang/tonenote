@@ -1785,13 +1785,22 @@ function TypographyTopic({ locale }: { locale: Locale }) {
       token: "--tone-font-sans",
       value: "Inter v4.1 (opsz) + IBM Plex Sans SC (99%)",
       note: isZh
-        ? "光学字号正文、99% 齐高中文切片与极性抗锯齿"
-        : "Optical UI sans, 99% CJK cap-align & polarity smoothing",
+        ? "光学字号正文、99% 齐高内置中文切片与全局清晰抗锯齿"
+        : "Optical UI sans, 99% built-in CJK slices & crisp global antialiasing",
     },
     {
       token: "--tone-font-mono",
       value: "IBM Plex Mono (zero / ss03)",
-      note: isZh ? "斜杠零、真斜体与 2ch 等宽对齐" : "Slashed zero, true italic & 2ch alignment",
+      note: isZh
+        ? "仅用于代码、色值、版本号与按键；常规数字一律 font-sans tone-tabular"
+        : "Strictly code, hex, versions & kbd; ordinary numbers use font-sans tone-tabular",
+    },
+    {
+      token: "--tone-tracking-heading",
+      value: "en -0.015em / zh 0em",
+      note: isZh
+        ? "语言感知标题字距：英文光学收紧、中文 0em 舒展不挤字"
+        : "Language-aware heading tracking: tight Latin optics, neutral 0em for CJK",
     },
     {
       token: ".tone-tabular",
@@ -1969,11 +1978,13 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                       <h3>中英混排</h3>
                       <p>
                         正文基准为<code>{fontScale}px</code>，英文用<code>Inter v4.1</code>（含{" "}
-                        <code>opsz</code> 光学字号、行高<code>1.62</code>），标题用{" "}
-                        <code>Instrument Sans</code>，中文内置<code>IBM Plex Sans SC</code>（
+                        <code>opsz</code> 光学字号、行高<code>1.62</code>），展示标题用{" "}
+                        <code>Instrument Sans</code>，中文内置开源<code>IBM Plex Sans SC</code>（
                         <code>99%</code>齐高缩放、<code>400/500/600</code>
-                        真字重、浅色原生渲染防发虚、行高
-                        <code>1.76</code>），“引号”与《书名号》自动匹配中文标点。
+                        三档字重宪章、全局<code>antialiased</code>防 macOS 笔画发胖、语言感知{" "}
+                        <code>0em</code>字距与行高<code>1.72</code>），通过{" "}
+                        <code>/r/tone/fonts.json</code> 直接内置进宿主应用，跨 macOS / Windows /
+                        Linux 视觉完全统一。
                       </p>
                     </>
                   ) : (
@@ -1981,11 +1992,13 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                       <h3>Latin and CJK</h3>
                       <p>
                         Body copy sits at <code>{fontScale}px</code>. Latin pairs{" "}
-                        <code>Instrument Sans</code> for headings with <code>Inter v4.1</code> (
-                        <code>opsz 14–32</code>, <code>1.62</code> leading) for UI copy, while CJK
-                        ships built-in <code>IBM Plex Sans SC</code> slices at <code>99%</code>{" "}
-                        cap-height scale (native smoothing in Light, antialiased in Dark) and{" "}
-                        <code>1.76</code> leading with aligned punctuation.
+                        <code>Instrument Sans</code> for display headings with{" "}
+                        <code>Inter v4.1</code> (<code>opsz 14–32</code>, <code>1.62</code> leading)
+                        for UI copy, while CJK ships built-in SIL OFL 1.1{" "}
+                        <code>IBM Plex Sans SC</code> slices at <code>99%</code> cap-height scale
+                        with crisp global antialiasing, <code>0em</code> language-aware tracking,
+                        and <code>1.72</code> leading — bundled locally via{" "}
+                        <code>/r/tone/fonts.json</code> for unified cross-OS rendering.
                       </p>
                     </>
                   )}

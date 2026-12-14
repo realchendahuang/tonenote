@@ -9150,7 +9150,7 @@ export function ToneChartCard({
       {/* Card Header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1 space-y-1">
-          <h3 className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[-0.01em] text-[var(--tone-ink)]">
+          <h3 className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
             {title}
           </h3>
           {subtitle && (
@@ -11708,7 +11708,7 @@ export function ToneArtifactCanvas({
           <div className="flex items-center gap-2">
             <h3
               style={{ fontSize: "var(--tone-text-caption)" }}
-              className="truncate font-semibold tracking-[-0.015em] text-[var(--tone-ink)]"
+              className="truncate font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
             >
               {title}
             </h3>
@@ -14548,7 +14548,7 @@ export function ToneMobileHeader({
         <span className="relative z-10 flex min-w-0 items-center gap-1.5">
           <span
             style={{ fontSize: "var(--tone-text-sm)" }}
-            className="truncate font-medium tracking-[-0.01em] text-[var(--tone-ink)]"
+            className="truncate font-medium tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
           >
             {title}
           </span>
@@ -14661,10 +14661,7 @@ export function ToneMobileHeader({
       <>
         <div
           style={{ fontSize: "var(--tone-text-base)" }}
-          className={[
-            "truncate font-semibold text-[var(--tone-ink)]",
-            centered ? "tracking-[-0.01em]" : "tracking-[-0.015em]",
-          ].join(" ")}
+          className="truncate font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
         >
           {title}
         </div>
@@ -16860,7 +16857,7 @@ export function ToneSettingsSection({
         <div style={{ gap: "var(--tone-gap-inline)" }} className="flex flex-wrap items-center">
           <h2
             style={{ fontSize: "var(--tone-text-base)" }}
-            className="font-semibold tracking-[-0.015em] text-[var(--tone-ink)]"
+            className="font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
           >
             {title}
           </h2>
@@ -17140,7 +17137,7 @@ export function ToneFluidTray({
                       {title && (
                         <h3
                           style={{ fontSize: "var(--tone-text-base)" }}
-                          className="truncate font-semibold tracking-[-0.015em] text-[var(--tone-ink)]"
+                          className="truncate font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
                         >
                           {title}
                         </h3>
@@ -17702,7 +17699,7 @@ export function ToneDynamicPill({
                   {statusGlyph}
                   <span
                     style={{ fontSize: "var(--tone-text-sm)" }}
-                    className="truncate font-medium tracking-[-0.01em] text-[var(--tone-ink)]"
+                    className="truncate font-medium tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
                   >
                     {effectiveLabel}
                   </span>
@@ -18959,7 +18956,7 @@ export function ToneIndexedList({
                 <div className="flex flex-wrap items-center gap-2">
                   <span
                     style={{ fontSize: "var(--tone-text-base)" }}
-                    className="font-medium tracking-[-0.015em] text-[var(--tone-ink)]"
+                    className="font-medium tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
                   >
                     {item.title}
                   </span>
@@ -19218,7 +19215,7 @@ export function ToneFeatureStage({
                   <span
                     style={{ fontSize: "var(--tone-text-base)" }}
                     className={toneCn(
-                      "tone-wrap-phrase leading-[var(--tone-leading-snug)] tracking-[-0.015em]",
+                      "tone-wrap-phrase leading-[var(--tone-leading-snug)] tracking-[var(--tone-tracking-heading)]",
                       isActive
                         ? "font-semibold text-[var(--tone-ink)]"
                         : "font-medium text-[var(--tone-ink-secondary)]"

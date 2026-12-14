@@ -98,6 +98,9 @@ textarea,
 /* Language-Aware Shared Punctuation Routing (Chinese gets unbroken ——, centered ……, and CJK quotes from IBM Plex Sans SC; nested English subtrees restore Latin punctuation) */
 :root:lang(zh),
 [lang^="zh"] {
+  --tone-tracking-display: -0.004em;
+  --tone-tracking-heading: 0em;
+  --tone-tracking-body: 0em;
   --tone-font-sans:
     "Tone CJK Punct Web", "Tone CJK Punct", "Tone CJK Sans", "Tone Sans", "InterVariable",
     "Inter Variable", "Inter", "IBM Plex Sans SC", "Tone CJK Local", "Tone CJK Fallback",
@@ -112,6 +115,9 @@ textarea,
 }
 
 [lang^="en"] {
+  --tone-tracking-display: -0.024em;
+  --tone-tracking-heading: -0.015em;
+  --tone-tracking-body: -0.004em;
   --tone-font-sans:
     "Tone CJK Sans", "Tone Sans", "InterVariable", "Inter Variable", "Inter", "IBM Plex Sans SC",
     "Tone CJK Local", "Tone CJK Fallback", -apple-system, BlinkMacSystemFont, "PingFang SC",
@@ -303,14 +309,13 @@ textarea,
 .tone-display-heading {
   font-family: var(--tone-font-display);
   font-weight: var(--tone-weight-semibold);
-  letter-spacing: -0.024em;
+  letter-spacing: var(--tone-tracking-display);
   line-height: 1.12;
   text-wrap: balance;
   font-feature-settings: normal;
 }
 
 .tone-display-heading:lang(zh) {
-  letter-spacing: -0.004em;
   line-height: 1.24;
 }
 
@@ -354,7 +359,7 @@ textarea,
 }
 
 .tone-eyebrow:lang(zh) {
-  letter-spacing: 0.01em;
+  letter-spacing: var(--tone-tracking-normal);
   text-transform: none;
 }
 

@@ -330,7 +330,7 @@ ${lightVarLines.join("\n")}
   background-color: var(--tone-bg);
   color: var(--tone-ink);
   font-size: var(--tone-text-base);
-  -webkit-font-smoothing: auto;
+  -webkit-font-smoothing: antialiased;
 }
 
 @media (prefers-color-scheme: dark) {

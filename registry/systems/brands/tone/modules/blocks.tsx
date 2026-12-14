@@ -1475,7 +1475,7 @@ export function ToneAnalyticsDashboardBlock({
           <ToneIcon icon={Activity} size="md" weight="duotone" />
           <h3
             style={{ fontSize: "var(--tone-text-lg)" }}
-            className="font-semibold tracking-[-0.02em] text-[var(--tone-ink)]"
+            className="font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
           >
             {title ?? (isZh ? "边缘观测看板" : "Edge Telemetry")}
           </h3>
@@ -2240,7 +2240,7 @@ export function ToneBillingTeamBlock({
           <ToneIcon icon={Users} size="md" weight="duotone" />
           <h3
             style={{ fontSize: "var(--tone-text-lg)" }}
-            className="font-semibold tracking-[-0.02em] text-[var(--tone-ink)]"
+            className="font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
           >
             {isZh ? "团队权限与计费中心" : "Billing, RBAC & Credentials"}
           </h3>
