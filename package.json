@@ -12,7 +12,7 @@
     "validate:registry": "tsx scripts/validate-registry.ts",
     "generate:assets": "node scripts/generate-brand-assets.mjs",
     "dev": "pnpm run build:registry && pnpm --filter @tonenote/web dev",
-    "build": "pnpm run build:registry && pnpm --filter @tonenote/web build",
+    "build": "pnpm run build:registry && pnpm --filter @tonenote/web build && tsx scripts/prerender-static.ts",
     "test": "pnpm run build:registry && vitest run",
     "test:e2e": "playwright test",
     "verify:visual": "playwright test --config=playwright.visual.config.ts apps/web/e2e/visual-audit.spec.ts",

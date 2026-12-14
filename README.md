@@ -83,8 +83,8 @@ Grounded in **90% Radix Sand warm-neutral architectural surfaces + 9% monochrome
    - `Geist Variable` + `Tone CJK Sans` (`size-adjust: 95.5%` optical harmony, `1.62 EN` / `1.76–1.82 ZH` leading, zero blocking CJK webfonts, serif & `Cal Sans` banned) + `Geist Mono Variable` (`ss09` slashed zero), locked to `400 / 500 / 600` weights and `15px` default body (supporting `data-tone-font-size="13|14|15|16"`).
    - Width-locked anti-jitter Loading buttons, double-ring `:focus-visible`, spatial route transitions (`TonePageTransition` + View Transitions API: `180ms / 120ms`, `0px` sibling / `14px` hierarchical travel), CJK IME `isComposing` guards, `formatToneNumber`, and opt-in Web Audio micro-acoustics.
 5. **Human + AI-Native Dual-Track Delivery**
-   - **For Humans**: 5 groups, **39 interactive single-topic specifications** at [System (`/en/system`)](https://tonenote.chendahuang.com/en/system) and **189 live demos** at [Components (`/en/components`)](https://tonenote.chendahuang.com/en/components).
-   - **For AI Agents**: Live-Synced Global Agent Skill (`/.well-known/skills/index.json` + `/skill/install.sh` via ETag), AST-generated `/r/tone/registry.json`, `/r/tone/manifest.json` (130 delivery items / 491 exports), `/r/tone/llms.txt`, `/r/tone/docs/<name>.md`, `/packs/tone/SKILL.md`, `/packs/tone/DESIGN.md`, W3C DTCG `tokens.json`, `figma-variables.json`, `POST /api/audit`, and Remote MCP (`/mcp`) with RFC 2119 compliance auditing.
+   - **For Humans**: 5 groups, **40 interactive single-topic specifications** at [System (`/en/system`)](https://tonenote.chendahuang.com/en/system) and **189 live demos** at [Components (`/en/components`)](https://tonenote.chendahuang.com/en/components) — all **470 pages prerendered as pure static HTML** (zero Worker, zero SSR).
+   - **For AI Agents**: Live-Synced Global Agent Skill (`/.well-known/skills/index.json` + `/skill/install.sh` via ETag), standalone offline 17-rule `tone.mjs` CLI (`sync`, `init`, `doc`, `theme`, `audit`), AST-generated `/r/tone/registry.json`, `/r/tone/manifest.json`, `/r/tone/llms.txt`, `/r/tone/docs/<name>.md`, `/r/tone/audit-rules.json`, `/packs/tone/SKILL.md`, `/packs/tone/DESIGN.md`, `/packs/tone/tone-sdk.js`, `/r/tone/catalog.json`, `/r/tone/a2ui-catalog.json`, W3C DTCG `tokens.json`, and `figma-variables.json`.
 
 ---
 
@@ -108,8 +108,8 @@ Grounded in **90% Radix Sand warm-neutral architectural surfaces + 9% monochrome
 # 1) Install L0 architectural neutral canvas tokens (Radix Sand, Density, Breakpoints, Apple G² & Tailwind v4 bridge)
 pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/base.json
 
-# 2) Optional: pull a calibrated Flexoki / OKLCH brand accent (6 presets or any #RRGGBB)
-pnpm dlx shadcn@latest add "https://tonenote.chendahuang.com/r/tone/theme.json?accent=terracotta"
+# 2) Optional: pull a curated static OKLCH preset (or generate any #RRGGBB offline via `tone.mjs theme`)
+pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/themes/terracotta.json
 
 # 3) Install any individual L1 atomic primitive (writes to src/components/ui/*.tsx)
 pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/button.json
@@ -143,9 +143,9 @@ curl -fsSL https://tonenote.chendahuang.com/r/tone/native/ToneTheme.kt -o ToneTh
 curl -fsSL https://tonenote.chendahuang.com/r/tone/native/tone.wxss -o tone.wxss
 ```
 
-### 3. Live-Sync Agent Skill (Website SSOT), Remote MCP & W3C DTCG
+### 3. Live-Sync Agent Skill (Pure-Static SSOT), Offline Audit & W3C DTCG
 
-Install the official global Agent Skill once — it stays permanently synced with `https://tonenote.chendahuang.com` via HTTP `ETag` (`304 Not Modified`), fetches AST-verified component source on demand, and runs RFC 2119 compliance audits before delivery:
+Install the official global Agent Skill once — it stays permanently synced with `https://tonenote.chendahuang.com` via HTTP `ETag` (`304 Not Modified`), fetches AST-verified component source on demand, generates custom OKLCH themes locally, and runs all 17 RFC 2119 compliance rules 100% offline before delivery:
 
 ```bash
 # One-line universal installer (Antigravity / Claude Code / Cursor / Codex / ~/.agents/skills)
@@ -159,9 +159,9 @@ npx @tonenote/cli skill install --global
 ```
 
 - **Agent Skills Discovery**: [`/.well-known/skills/index.json`](https://tonenote.chendahuang.com/.well-known/skills/index.json) · [`/skill/install.sh`](https://tonenote.chendahuang.com/skill/install.sh)
-- **Compliance Audit API (RFC 2119)**: `POST https://tonenote.chendahuang.com/api/audit` ([`/api/audit/rules`](https://tonenote.chendahuang.com/api/audit/rules))
-- **Remote MCP (Streamable HTTP JSON-RPC 2.0)**: `https://tonenote.chendahuang.com/mcp`
+- **Offline 17-Rule Compliance Catalog (`TONE-001`–`TONE-017`)**: [`/r/tone/audit-rules.json`](https://tonenote.chendahuang.com/r/tone/audit-rules.json) · `node ~/.agents/skills/tone-ui/scripts/tone.mjs audit src/`
 - **Compact AI Index & Skill Pack**: [`/r/tone/llms.txt`](https://tonenote.chendahuang.com/r/tone/llms.txt) · [`/r/tone/manifest.json`](https://tonenote.chendahuang.com/r/tone/manifest.json) · [`/packs/tone/SKILL.md`](https://tonenote.chendahuang.com/packs/tone/SKILL.md) · [`/packs/tone/DESIGN.md`](https://tonenote.chendahuang.com/packs/tone/DESIGN.md)
+- **Headless SDK & Generative UI**: [`/packs/tone/tone-sdk.js`](https://tonenote.chendahuang.com/packs/tone/tone-sdk.js) · [`/r/tone/catalog.json`](https://tonenote.chendahuang.com/r/tone/catalog.json) · [`/r/tone/a2ui-catalog.json`](https://tonenote.chendahuang.com/r/tone/a2ui-catalog.json)
 - **Design Tool Exchange**: [`/packs/tone/tokens.json`](https://tonenote.chendahuang.com/packs/tone/tokens.json) (W3C DTCG 2025.10) · [`/packs/tone/figma-variables.json`](https://tonenote.chendahuang.com/packs/tone/figma-variables.json)
 
 ---

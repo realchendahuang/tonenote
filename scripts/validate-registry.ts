@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { auditBrandComplianceRules } from "../packages/core/src/audit.ts";
@@ -1029,15 +1030,24 @@ function main() {
       }
     }
 
-    // Tone UI generated shadcn Registry hard quality gates (when _r/tone exists)
-    const toneRegDir = join(ROOT, "apps/web/public/_r/tone");
+    // Tone UI generated shadcn Registry hard quality gates (when public/r/tone exists)
+    const toneRegDir = join(ROOT, "apps/web/public/r/tone");
     if (existsSync(toneRegDir)) {
       const skippedMetaFiles = new Set([
         "registry.json",
         "manifest.json",
         "base.json",
         "fonts.json",
+        "fonts-misans.json",
+        "fonts-harmony.json",
+        "fonts-oppo.json",
+        "fonts-system.json",
         "all.json",
+        "audit-rules.json",
+        "theme.json",
+        "contracts.json",
+        "catalog.json",
+        "a2ui-catalog.json",
       ]);
       const modularSliceFiles = new Set([
         "glass.json",
@@ -1060,10 +1070,11 @@ function main() {
         .map((e) => e.name)
         .sort();
       for (const jsonFile of allToneJsonFiles) {
+        if (jsonFile === "audit-rules.json") continue;
         const rawJson = readFileSync(join(toneRegDir, jsonFile), "utf-8");
         if (/\bwebgl2\b/i.test(rawJson)) {
           fail(
-            `Registry "_r/tone/${jsonFile}": contains stale WebGL2 copy/reference (pure CSS glass architecture only)`
+            `Registry "r/tone/${jsonFile}": contains stale WebGL2 copy/reference (pure CSS glass architecture only)`
           );
         }
       }
@@ -1084,7 +1095,7 @@ function main() {
             );
             if (badDeps.length > 0) {
               fail(
-                `Registry "_r/tone/${itemFile}": modular slice must not depend on monolith aggregate(s) (${badDeps.join(", ")})`
+                `Registry "r/tone/${itemFile}": modular slice must not depend on monolith aggregate(s) (${badDeps.join(", ")})`
               );
             }
           }
@@ -1097,23 +1108,23 @@ function main() {
               file.target.startsWith("src/")
             ) {
               fail(
-                `Registry "_r/tone/${itemFile}" (${file.path}): must not hardcode target "${file.target}" on ${file.type} (let shadcn components.json aliases resolve paths)`
+                `Registry "r/tone/${itemFile}" (${file.path}): must not hardcode target "${file.target}" on ${file.type} (let shadcn components.json aliases resolve paths)`
               );
             }
             if (itemFile === "utils.json" && file.path !== "lib/tone-cn.ts") {
               fail(
-                `Registry "_r/tone/utils.json": must target "lib/tone-cn.ts" instead of "${file.path ?? ""}" to avoid overwriting host lib/utils.ts`
+                `Registry "r/tone/utils.json": must target "lib/tone-cn.ts" instead of "${file.path ?? ""}" to avoid overwriting host lib/utils.ts`
               );
             }
             if (!file.path?.endsWith(".tsx") || typeof file.content !== "string") continue;
             if (!/^["']use client["'];/.test(file.content.trimStart())) {
               fail(
-                `Registry "_r/tone/${itemFile}" (${file.path}): must start with "use client"; directive`
+                `Registry "r/tone/${itemFile}" (${file.path}): must start with "use client"; directive`
               );
             }
             if (/\btransition-all\b/.test(file.content)) {
               fail(
-                `Registry "_r/tone/${itemFile}" (${file.path}): prohibited "transition-all" utility`
+                `Registry "r/tone/${itemFile}" (${file.path}): prohibited "transition-all" utility`
               );
             }
             if (
@@ -1121,12 +1132,12 @@ function main() {
               /from\s+["']\.\/(?:primitives|extensions)["']/.test(file.content)
             ) {
               fail(
-                `Registry "_r/tone/${itemFile}" (${file.path}): modular slice must use atomic @/ imports instead of ./primitives or ./extensions`
+                `Registry "r/tone/${itemFile}" (${file.path}): modular slice must use atomic @/ imports instead of ./primitives or ./extensions`
               );
             }
           }
         } catch (err) {
-          fail(`Registry "_r/tone/${itemFile}": invalid JSON (${String(err)})`);
+          fail(`Registry "r/tone/${itemFile}": invalid JSON (${String(err)})`);
         }
       }
 
@@ -1135,7 +1146,7 @@ function main() {
       const toneLlmsPath = join(toneRegDir, "llms.txt");
       const toneDocsDir = join(toneRegDir, "docs");
       if (!existsSync(toneManifestPath) || !existsSync(toneLlmsPath)) {
-        fail('Registry "_r/tone": missing generated manifest.json or llms.txt');
+        fail('Registry "r/tone": missing generated manifest.json or llms.txt');
       } else {
         try {
           const parsedManifest = JSON.parse(readFileSync(toneManifestPath, "utf-8")) as {
@@ -1148,14 +1159,14 @@ function main() {
           };
           const llmsText = readFileSync(toneLlmsPath, "utf-8");
           if (/\bwebgl2\b/i.test(llmsText)) {
-            fail('Registry "_r/tone/llms.txt": contains stale WebGL2 reference');
+            fail('Registry "r/tone/llms.txt": contains stale WebGL2 reference');
           }
           const buildHashPath = join(ROOT, "packages/core/src/generated/.build-hash");
           if (existsSync(buildHashPath) && parsedManifest.contentHash) {
             const liveBuildHash = readFileSync(buildHashPath, "utf-8").trim();
             if (liveBuildHash && parsedManifest.contentHash !== liveBuildHash) {
               fail(
-                `Registry "_r/tone/manifest.json": stale contentHash (${parsedManifest.contentHash} !== ${liveBuildHash}; run pnpm run build:registry)`
+                `Registry "r/tone/manifest.json": stale contentHash (${parsedManifest.contentHash} !== ${liveBuildHash}; run pnpm run build:registry)`
               );
             }
           }
@@ -1163,35 +1174,35 @@ function main() {
           const itemNames = Object.keys(items);
           if (itemNames.length === 0) {
             fail(
-              'Registry "_r/tone/manifest.json": missing "items" index for AI docs & GitHub URLs'
+              'Registry "r/tone/manifest.json": missing "items" index for AI docs & GitHub URLs'
             );
           }
           for (const itemName of itemNames) {
             const meta = items[itemName];
             if (!meta?.repoPath || !existsSync(join(ROOT, meta.repoPath))) {
               fail(
-                `Registry "_r/tone/manifest.json": item "${itemName}" repoPath "${meta?.repoPath ?? ""}" does not exist on disk`
+                `Registry "r/tone/manifest.json": item "${itemName}" repoPath "${meta?.repoPath ?? ""}" does not exist on disk`
               );
             }
             const docPath = join(toneDocsDir, `${itemName}.md`);
             if (!existsSync(docPath)) {
               fail(
-                `Registry "_r/tone/docs/${itemName}.md": missing auto-generated AI doc (run pnpm run build:registry)`
+                `Registry "r/tone/docs/${itemName}.md": missing auto-generated AI doc (run pnpm run build:registry)`
               );
               continue;
             }
             const docText = readFileSync(docPath, "utf-8");
             if (/\bwebgl2\b/i.test(docText)) {
-              fail(`Registry "_r/tone/docs/${itemName}.md": contains stale WebGL2 reference`);
+              fail(`Registry "r/tone/docs/${itemName}.md": contains stale WebGL2 reference`);
             }
             if (parsedManifest.contentHash && !docText.includes(parsedManifest.contentHash)) {
               fail(
-                `Registry "_r/tone/docs/${itemName}.md": stale contentHash (expected ${parsedManifest.contentHash}; run pnpm run build:registry)`
+                `Registry "r/tone/docs/${itemName}.md": stale contentHash (expected ${parsedManifest.contentHash}; run pnpm run build:registry)`
               );
             }
             if (!llmsText.includes(`/r/tone/docs/${itemName}.md`)) {
               fail(
-                `Registry "_r/tone/llms.txt": missing doc link for "${itemName}" (/r/tone/docs/${itemName}.md)`
+                `Registry "r/tone/llms.txt": missing doc link for "${itemName}" (/r/tone/docs/${itemName}.md)`
               );
             }
           }
@@ -1199,7 +1210,7 @@ function main() {
           // Reverse foreign-key check: every manifest.components[].registryItem must exist in manifest.items and docs/*.md
           const components = parsedManifest.components ?? [];
           if (components.length === 0) {
-            fail('Registry "_r/tone/manifest.json": missing "components" export inventory');
+            fail('Registry "r/tone/manifest.json": missing "components" export inventory');
           }
           const danglingItems = new Map<string, string[]>();
           for (const comp of components) {
@@ -1213,7 +1224,7 @@ function main() {
           }
           for (const [missingItem, symNames] of danglingItems) {
             fail(
-              `Registry "_r/tone/manifest.json": ${symNames.length} component export(s) reference missing registryItem/doc "${missingItem}" (${symNames.slice(0, 6).join(", ")}${symNames.length > 6 ? ", ..." : ""})`
+              `Registry "r/tone/manifest.json": ${symNames.length} component export(s) reference missing registryItem/doc "${missingItem}" (${symNames.slice(0, 6).join(", ")}${symNames.length > 6 ? ", ..." : ""})`
             );
           }
 
@@ -1236,21 +1247,21 @@ function main() {
             }
             if (missingCatalogDocs.length > 0) {
               fail(
-                `Registry "_r/tone": ${missingCatalogDocs.length} catalog slug(s) missing standalone JSON/doc (${missingCatalogDocs.slice(0, 8).join(", ")}${missingCatalogDocs.length > 8 ? ", ..." : ""})`
+                `Registry "r/tone": ${missingCatalogDocs.length} catalog slug(s) missing standalone JSON/doc (${missingCatalogDocs.slice(0, 8).join(", ")}${missingCatalogDocs.length > 8 ? ", ..." : ""})`
               );
             }
           }
         } catch (err) {
-          fail(`Registry "_r/tone/manifest.json": invalid JSON (${String(err)})`);
+          fail(`Registry "r/tone/manifest.json": invalid JSON (${String(err)})`);
         }
       }
 
-      const packPrimitivesPath = join(ROOT, "apps/web/public/_packs/tone/primitives.tsx");
+      const packPrimitivesPath = join(ROOT, "apps/web/public/packs/tone/primitives.tsx");
       if (existsSync(packPrimitivesPath)) {
         const packPrimSrc = readFileSync(packPrimitivesPath, "utf-8");
         if (/import\(\s*["']\.\/showcase["']\s*\)/.test(packPrimSrc)) {
           fail(
-            'Pack "_packs/tone/primitives.tsx": contains broken lazy import("./showcase") (must assemble with includeShowcaseDefault: false)'
+            'Pack "packs/tone/primitives.tsx": contains broken lazy import("./showcase") (must assemble with includeShowcaseDefault: false)'
           );
         }
       }
@@ -1310,47 +1321,123 @@ function main() {
 
       // 3. Verify compiled framework-agnostic core artifacts, SDK/Generative UI artifacts & Vue 3 registry
       const requiredFrameworkArtifacts = [
-        "apps/web/public/_packs/tone/tone.css",
-        "apps/web/public/_packs/tone/tone-vanilla.js",
-        "apps/web/public/_packs/tone/tone-sdk.js",
+        "apps/web/public/packs/tone/tone.css",
+        "apps/web/public/packs/tone/tone-vanilla.js",
+        "apps/web/public/packs/tone/tone-sdk.js",
+        "apps/web/public/packs/tone/bundle.zip",
+        "apps/web/public/packs/tone/native/ToneTokens.swift",
+        "apps/web/public/packs/tone/native/ToneTheme.kt",
+        "apps/web/public/packs/tone/native/tone.wxss",
         "packages/sdk/dist/tone-sdk.js",
-        "apps/web/public/_r/tone/contracts.json",
-        "apps/web/public/_r/tone/sdk.json",
-        "apps/web/public/_r/tone/json-render.json",
-        "apps/web/public/_r/tone/catalog.json",
-        "apps/web/public/_r/tone/a2ui-catalog.json",
-        "apps/web/public/_r/tone-vue/registry.json",
-        "apps/web/public/_r/tone-vue/base.json",
-        "apps/web/public/_r/tone-vue/button.json",
+        "apps/web/public/r/tone/contracts.json",
+        "apps/web/public/r/tone/sdk.json",
+        "apps/web/public/r/tone/json-render.json",
+        "apps/web/public/r/tone/catalog.json",
+        "apps/web/public/r/tone/a2ui-catalog.json",
+        "apps/web/public/r/tone/audit-rules.json",
+        "apps/web/public/r/tone/theme.json",
+        "apps/web/public/r/tone/themes/terracotta.json",
+        "apps/web/public/r/tone/themes/obsidian.json",
+        "apps/web/public/r/tone/fonts.json",
+        "apps/web/public/r/tone/fonts-misans.json",
+        "apps/web/public/r/tone/fonts-harmony.json",
+        "apps/web/public/r/tone/fonts-oppo.json",
+        "apps/web/public/r/tone/fonts-system.json",
+        "apps/web/public/r/tone-vue/registry.json",
+        "apps/web/public/r/tone-vue/base.json",
+        "apps/web/public/r/tone-vue/button.json",
+        "apps/web/public/.well-known/skills/index.json",
+        "apps/web/public/.well-known/skills/tone-ui/SKILL.md",
+        "apps/web/public/.well-known/skills/tone-ui/scripts/tone.mjs",
+        "apps/web/public/skill/tone.mjs",
+        "apps/web/public/skill/install.sh",
+        "apps/web/public/llms.txt",
+        "apps/web/public/llms-full.txt",
+        "apps/web/public/robots.txt",
+        "apps/web/public/sitemap.xml",
+        "apps/web/public/og/tone.svg",
+        "apps/web/public/api/systems.json",
+        "apps/web/public/_redirects",
+        "apps/web/public/_headers",
       ];
       for (const rel of requiredFrameworkArtifacts) {
         const full = join(ROOT, rel);
-        if (!existsSync(full) || readFileSync(full, "utf-8").trim().length === 0) {
+        if (!existsSync(full) || readFileSync(full).byteLength === 0) {
+          fail(`Missing or empty pure-static artifact: "${rel}" (run pnpm run build:registry)`);
+        }
+      }
+
+      // 3a. Verify pure-static _headers preserves font hotlink protection, offline tone.mjs & install.sh syntax, bundle.zip PK magic, audit-rules.json
+      const headersPath = join(ROOT, "apps/web/public/_headers");
+      if (existsSync(headersPath)) {
+        const headersText = readFileSync(headersPath, "utf-8");
+        if (
+          !headersText.includes("/fonts/latin/*") ||
+          !headersText.includes("Cross-Origin-Resource-Policy: same-origin")
+        ) {
           fail(
-            `Missing or empty framework-agnostic artifact: "${rel}" (run pnpm run build:registry)`
+            'Static "_headers": must preserve existing /fonts/* Cross-Origin-Resource-Policy: same-origin hotlink protection rules'
           );
+        }
+      }
+      const bundleZipPath = join(ROOT, "apps/web/public/packs/tone/bundle.zip");
+      if (existsSync(bundleZipPath)) {
+        const zipBuf = readFileSync(bundleZipPath);
+        if (zipBuf.byteLength < 64 || zipBuf[0] !== 0x50 || zipBuf[1] !== 0x4b) {
+          fail('Static "packs/tone/bundle.zip": invalid ZIP archive header');
+        }
+      }
+      const toneCliPath = join(ROOT, "apps/web/public/.well-known/skills/tone-ui/scripts/tone.mjs");
+      if (existsSync(toneCliPath)) {
+        try {
+          execFileSync(process.execPath, ["--check", toneCliPath], { stdio: "pipe" });
+        } catch (err) {
+          fail(`Static "tone.mjs": syntax check failed (${String(err)})`);
+        }
+      }
+      const installShPath = join(ROOT, "apps/web/public/skill/install.sh");
+      if (existsSync(installShPath)) {
+        try {
+          execFileSync("sh", ["-n", installShPath], { stdio: "pipe" });
+        } catch (err) {
+          fail(`Static "skill/install.sh": shell syntax check failed (${String(err)})`);
+        }
+      }
+      const auditRulesPath = join(ROOT, "apps/web/public/r/tone/audit-rules.json");
+      if (existsSync(auditRulesPath)) {
+        try {
+          const parsed = JSON.parse(readFileSync(auditRulesPath, "utf-8")) as {
+            rules?: Array<{ ruleId?: string }>;
+          };
+          if (!Array.isArray(parsed.rules) || parsed.rules.length !== 17) {
+            fail(
+              `Registry "r/tone/audit-rules.json": expected 17 RFC 2119 rules (got ${String(parsed.rules?.length)})`
+            );
+          }
+        } catch (err) {
+          fail(`Registry "r/tone/audit-rules.json": invalid JSON (${String(err)})`);
         }
       }
 
       // 3b. Validate @tone-ui/sdk zero-build ESM bundle & registry items + dual Generative UI catalogs
-      const publicSdkBundlePath = join(ROOT, "apps/web/public/_packs/tone/tone-sdk.js");
+      const publicSdkBundlePath = join(ROOT, "apps/web/public/packs/tone/tone-sdk.js");
       const distSdkBundlePath = join(ROOT, "packages/sdk/dist/tone-sdk.js");
       if (existsSync(publicSdkBundlePath) && existsSync(distSdkBundlePath)) {
         const publicSdkJs = readFileSync(publicSdkBundlePath, "utf-8");
         const distSdkJs = readFileSync(distSdkBundlePath, "utf-8");
         if (publicSdkJs !== distSdkJs) {
           fail(
-            'SDK bundle drift: "apps/web/public/_packs/tone/tone-sdk.js" differs from "packages/sdk/dist/tone-sdk.js" (run pnpm run build:registry)'
+            'SDK bundle drift: "apps/web/public/packs/tone/tone-sdk.js" differs from "packages/sdk/dist/tone-sdk.js" (run pnpm run build:registry)'
           );
         }
         if (/from\s*["'](?:react|react-dom|vue)["']/.test(publicSdkJs)) {
           fail(
-            'SDK browser bundle "_packs/tone/tone-sdk.js": must not import React or Vue framework peers'
+            'SDK browser bundle "packs/tone/tone-sdk.js": must not import React or Vue framework peers'
           );
         }
       }
 
-      const sdkRegPath = join(ROOT, "apps/web/public/_r/tone/sdk.json");
+      const sdkRegPath = join(ROOT, "apps/web/public/r/tone/sdk.json");
       if (existsSync(sdkRegPath)) {
         try {
           const parsed = JSON.parse(readFileSync(sdkRegPath, "utf-8")) as {
@@ -1359,17 +1446,17 @@ function main() {
             files?: Array<{ path?: string; content?: string }>;
           };
           if (parsed.name !== "sdk" || parsed.type !== "registry:lib") {
-            fail('Registry "_r/tone/sdk.json": expected name="sdk" and type="registry:lib"');
+            fail('Registry "r/tone/sdk.json": expected name="sdk" and type="registry:lib"');
           }
           if (!Array.isArray(parsed.files) || parsed.files.length < 15) {
-            fail('Registry "_r/tone/sdk.json": expected >= 15 bundled SDK source files');
+            fail('Registry "r/tone/sdk.json": expected >= 15 bundled SDK source files');
           }
         } catch (err) {
-          fail(`Registry "_r/tone/sdk.json": invalid JSON (${String(err)})`);
+          fail(`Registry "r/tone/sdk.json": invalid JSON (${String(err)})`);
         }
       }
 
-      const jsonRenderRegPath = join(ROOT, "apps/web/public/_r/tone/json-render.json");
+      const jsonRenderRegPath = join(ROOT, "apps/web/public/r/tone/json-render.json");
       if (existsSync(jsonRenderRegPath)) {
         try {
           const parsed = JSON.parse(readFileSync(jsonRenderRegPath, "utf-8")) as {
@@ -1380,28 +1467,28 @@ function main() {
           };
           if (parsed.name !== "json-render" || parsed.type !== "registry:lib") {
             fail(
-              'Registry "_r/tone/json-render.json": expected name="json-render" and type="registry:lib"'
+              'Registry "r/tone/json-render.json": expected name="json-render" and type="registry:lib"'
             );
           }
           if (!Array.isArray(parsed.dependencies) || !parsed.dependencies.includes("zod")) {
-            fail('Registry "_r/tone/json-render.json": must declare "zod" dependency');
+            fail('Registry "r/tone/json-render.json": must declare "zod" dependency');
           }
           if (!Array.isArray(parsed.files) || parsed.files.length < 5) {
-            fail('Registry "_r/tone/json-render.json": expected >= 5 bundled source files');
+            fail('Registry "r/tone/json-render.json": expected >= 5 bundled source files');
           }
           for (const f of parsed.files ?? []) {
             if (typeof f.content === "string" && /\.\.\/\.\.\/\.\.\/registry\//.test(f.content)) {
               fail(
-                `Registry "_r/tone/json-render.json" (${f.path ?? ""}): contains unrewritten relative registry import`
+                `Registry "r/tone/json-render.json" (${f.path ?? ""}): contains unrewritten relative registry import`
               );
             }
           }
         } catch (err) {
-          fail(`Registry "_r/tone/json-render.json": invalid JSON (${String(err)})`);
+          fail(`Registry "r/tone/json-render.json": invalid JSON (${String(err)})`);
         }
       }
 
-      const catalogJsonPath = join(ROOT, "apps/web/public/_r/tone/catalog.json");
+      const catalogJsonPath = join(ROOT, "apps/web/public/r/tone/catalog.json");
       if (existsSync(catalogJsonPath)) {
         try {
           const parsed = JSON.parse(readFileSync(catalogJsonPath, "utf-8")) as {
@@ -1413,12 +1500,12 @@ function main() {
           };
           if (parsed.format !== "tone-json-render-catalog/v1") {
             fail(
-              `Registry "_r/tone/catalog.json": expected format="tone-json-render-catalog/v1" (got "${String(parsed.format)}")`
+              `Registry "r/tone/catalog.json": expected format="tone-json-render-catalog/v1" (got "${String(parsed.format)}")`
             );
           }
           if (typeof parsed.componentCount !== "number" || parsed.componentCount < 20) {
             fail(
-              `Registry "_r/tone/catalog.json": expected componentCount >= 20 (got ${String(parsed.componentCount)})`
+              `Registry "r/tone/catalog.json": expected componentCount >= 20 (got ${String(parsed.componentCount)})`
             );
           }
           if (
@@ -1426,18 +1513,18 @@ function main() {
             Object.keys(parsed.schema.components).length !== parsed.componentCount
           ) {
             fail(
-              'Registry "_r/tone/catalog.json": schema.components count must match componentCount'
+              'Registry "r/tone/catalog.json": schema.components count must match componentCount'
             );
           }
           if (typeof parsed.prompt !== "string" || parsed.prompt.trim().length < 200) {
-            fail('Registry "_r/tone/catalog.json": missing or empty compiled prompt');
+            fail('Registry "r/tone/catalog.json": missing or empty compiled prompt');
           }
         } catch (err) {
-          fail(`Registry "_r/tone/catalog.json": invalid JSON (${String(err)})`);
+          fail(`Registry "r/tone/catalog.json": invalid JSON (${String(err)})`);
         }
       }
 
-      const a2uiCatalogPath = join(ROOT, "apps/web/public/_r/tone/a2ui-catalog.json");
+      const a2uiCatalogPath = join(ROOT, "apps/web/public/r/tone/a2ui-catalog.json");
       if (existsSync(a2uiCatalogPath)) {
         try {
           const parsed = JSON.parse(readFileSync(a2uiCatalogPath, "utf-8")) as {
@@ -1450,11 +1537,11 @@ function main() {
             Object.keys(parsed.components).length < 20
           ) {
             fail(
-              'Registry "_r/tone/a2ui-catalog.json": expected valid A2UI catalog with catalogId and >= 20 components'
+              'Registry "r/tone/a2ui-catalog.json": expected valid A2UI catalog with catalogId and >= 20 components'
             );
           }
         } catch (err) {
-          fail(`Registry "_r/tone/a2ui-catalog.json": invalid JSON (${String(err)})`);
+          fail(`Registry "r/tone/a2ui-catalog.json": invalid JSON (${String(err)})`);
         }
       }
 

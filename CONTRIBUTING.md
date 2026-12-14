@@ -29,12 +29,11 @@ registry/systems/brands/tone/
 
 apps/web/
 ├── src/components/docs/        # Interactive component catalog, metadata index & live demos
-├── src/components/system/      # 5-group, 39 single-topic interactive design system specs (/system/$topic)
-├── worker/routes/              # Cloudflare Worker API, shadcn v3 registry, MCP & SEO/sitemap
-└── public/_r/ & _packs/        # ⚠️ Auto-generated registry & pack artifacts (never hand-edit)
+├── src/components/system/      # 5-group, 40 single-topic interactive design system specs (/system/$topic)
+└── public/r/ & packs/          # ⚠️ Auto-generated pure-static registry, Skill CLI & SEO artifacts (never hand-edit)
 ```
 
-> Never hand-edit `primitives.tsx`, `extensions.tsx`, `apps/web/public/_r/tone/*`, or `apps/web/public/_packs/*`. Always edit source modules under `registry/systems/brands/tone/modules/` and regenerate with `pnpm run build:registry`.
+> Never hand-edit `primitives.tsx`, `extensions.tsx`, `apps/web/public/r/tone/*`, or `apps/web/public/packs/*`. Always edit source modules under `registry/systems/brands/tone/modules/` and regenerate with `pnpm run build:registry`.
 
 ---
 

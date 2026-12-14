@@ -102,17 +102,27 @@ function kebabFromVueFile(fileName: string): string {
 }
 
 /**
- * Extracts `@property ... { ... }` blocks from `tokens.css` so they remain at top-level
- * while the remaining rules are cleanly scoped inside `@layer tone.tokens { ... }`.
+ * Extracts `@import ...;` and `@property ... { ... }` blocks from `tokens.css` so
+ * `@import` stays at the very top of the stylesheet (CSS spec requirement) and `@property`
+ * stays at top-level while the remaining rules are cleanly scoped inside `@layer tone.tokens`.
  */
-function hoistPropertyRules(css: string): { hoisted: string; rest: string } {
-  const hoistedBlocks: string[] = [];
-  const rest = css.replace(/^[ \t]*@property\s+--[a-zA-Z0-9_-]+\s*\{[\s\S]*?\}\s*/gm, (match) => {
-    hoistedBlocks.push(match.trim());
+function hoistTopLevelRules(css: string): { imports: string; properties: string; rest: string } {
+  const importLines: string[] = [];
+  const propertyBlocks: string[] = [];
+  const withoutImports = css.replace(/^[ \t]*@import\s+[^;]+;\s*/gm, (match) => {
+    importLines.push(match.trim());
     return "";
   });
+  const rest = withoutImports.replace(
+    /^[ \t]*@property\s+--[a-zA-Z0-9_-]+\s*\{[\s\S]*?\}\s*/gm,
+    (match) => {
+      propertyBlocks.push(match.trim());
+      return "";
+    }
+  );
   return {
-    hoisted: hoistedBlocks.join("\n\n"),
+    imports: importLines.join("\n"),
+    properties: propertyBlocks.join("\n\n"),
     rest: rest.trim(),
   };
 }
@@ -149,8 +159,8 @@ export function frameworkCoreOutputsComplete(opts: BuildFrameworkCoreOptions): b
 /**
  * Builds all framework-agnostic Web Core artifacts synchronously:
  * 1. Syncs `@tone-ui/tokens/dist/*`
- * 2. Compiles `@tone-ui/css` (`components.css` + layered `tone.css` -> `packages/css/dist` & `_packs/tone/tone.css`)
- * 3. Bundles `@tone-ui/vanilla` (`tone-vanilla.js` -> `packages/vanilla/dist` & `_packs/tone/tone-vanilla.js`)
+ * 2. Compiles `@tone-ui/css` (`components.css` + layered `tone.css` -> `packages/css/dist` & `packs/tone/tone.css`)
+ * 3. Bundles `@tone-ui/vanilla` (`tone-vanilla.js` -> `packages/vanilla/dist` & `packs/tone/tone-vanilla.js`)
  * 4. Emits unified Tone DOM Contract v1 (`/r/tone/contracts.json`)
  * 5. Emits Vue 3 `shadcn-vue` compatible Registry (`/r/tone-vue/registry.json`, `base.json`, `composables.json`, and all SFC items)
  */
@@ -193,19 +203,20 @@ export function buildFrameworkAgnosticCore(opts: BuildFrameworkCoreOptions): voi
   writeTextIfChanged(join(cssDistDir, "components.css"), componentsCss);
 
   const builtTokensCss = readFileSync(join(tonePackDir, "tokens.css"), "utf-8");
-  const { hoisted, rest: tokensBody } = hoistPropertyRules(builtTokensCss);
+  const { imports, properties, rest: tokensBody } = hoistTopLevelRules(builtTokensCss);
   const alreadyLayered = /@layer\s+tone\.tokens\b/.test(tokensBody);
   const normalizedTokensBody = alreadyLayered
     ? tokensBody.replace(/@layer\s+tone\.tokens[^;]*;\s*/g, "").trim()
     : `@layer tone.tokens {\n${tokensBody}\n}`;
   const fullToneCss = [
+    imports,
     `/* ==========================================================================`,
     ` * Tone UI v${TONE_UI_VERSION} — Framework-Agnostic Pure CSS Core (tone.css)`,
     ` * Cascade Layers: tone.tokens < tone.base < tone.components < tone.utilities`,
     ` * Works with React, Vue 3, Nuxt, Svelte 5, Angular, Astro, HTMX & plain HTML.`,
     ` * ========================================================================== */`,
     `@layer tone.tokens, tone.base, tone.components, tone.utilities;`,
-    hoisted,
+    properties,
     normalizedTokensBody,
     `@layer tone.components {\n${componentChunks.join("\n\n")}\n}`,
   ]

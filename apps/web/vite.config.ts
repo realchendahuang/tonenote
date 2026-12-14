@@ -1,26 +1,19 @@
 import { resolve } from "node:path";
-import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { createWebAliases } from "../../scripts/web-aliases.ts";
 
-export default defineConfig({
-  plugins: [
-    react(),
-    tailwindcss(),
-    cloudflare({
-      configPath: "./wrangler.jsonc",
-    }),
-  ],
-  environments: {
-    tonenote: {
-      build: {
-        minify: true,
-      },
-    },
-    client: {
-      build: {
+export default defineConfig(({ isSsrBuild }) => ({
+  plugins: [react(), tailwindcss()],
+  build: isSsrBuild
+    ? {
+        outDir: "dist/prerender",
+        ssr: true,
+        minify: false,
+      }
+    : {
+        outDir: "dist/client",
         rolldownOptions: {
           output: {
             codeSplitting: {
@@ -92,7 +85,23 @@ export default defineConfig({
           },
         },
       },
-    },
+  ssr: {
+    noExternal: [
+      /^@tonenote\//,
+      /^@tone-ui\//,
+      /^@base-ui\//,
+      /^@tanstack\//,
+      /^motion/,
+      /^lucide-react/,
+      /^@number-flow\//,
+      /^@xyflow\//,
+      /^@tiptap\//,
+      /^streamdown/,
+      /^@dnd-kit\//,
+      /^embla-carousel/,
+      /^react-resizable-panels/,
+      /^react-dropzone/,
+    ],
   },
   resolve: {
     alias: createWebAliases({
@@ -100,4 +109,4 @@ export default defineConfig({
       registryRoot: resolve(import.meta.dirname, "../../registry"),
     }),
   },
-});
+}));

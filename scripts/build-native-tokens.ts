@@ -4,7 +4,7 @@ import StyleDictionary from "style-dictionary";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const TOKENS_CSS_PATH = resolve(ROOT, "registry/systems/brands/tone/tokens.css");
-const OUT_DIR = resolve(ROOT, "apps/web/public/_r/tone/tokens-sd/");
+const OUT_DIR = resolve(ROOT, "apps/web/public/r/tone/tokens-sd/");
 
 interface TokenLeaf {
   $value: string;

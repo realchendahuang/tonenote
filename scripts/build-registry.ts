@@ -14,6 +14,8 @@ import {
   exportMiniProgram,
   exportSwiftUI,
   extractBrandTokens,
+  renderDesignMd,
+  renderSkillMd,
   renderTokensCss,
   TONE_UI_VERSION,
   type GallerySystemEntry,
@@ -28,6 +30,7 @@ import {
   buildFrameworkAgnosticCore,
   frameworkCoreOutputsComplete,
 } from "./build-framework-core.ts";
+import { buildStaticSiteAssets, staticSiteAssetsComplete } from "./build-static-site-assets.ts";
 import { buildSingleSourceTokens } from "./build-tokens.ts";
 import {
   assembleToneExtensions,
@@ -52,8 +55,11 @@ const SYSTEM_GROUPS: ReadonlyArray<{ kind: SystemKind; root: string }> = [
   { kind: "brand", root: join(SYSTEMS_ROOT, "brands") },
 ];
 const OUT_DIR = join(ROOT, "packages/core/src/generated");
-const PUBLIC_PACKS_DIR = join(ROOT, "apps/web/public/_packs");
-const PUBLIC_REGISTRY_DIR = join(ROOT, "apps/web/public/_r");
+const PUBLIC_DIR = join(ROOT, "apps/web/public");
+const PUBLIC_PACKS_DIR = join(PUBLIC_DIR, "packs");
+const PUBLIC_REGISTRY_DIR = join(PUBLIC_DIR, "r");
+const LEGACY_PRIVATE_PACKS_DIR = join(PUBLIC_DIR, "_packs");
+const LEGACY_PRIVATE_REGISTRY_DIR = join(PUBLIC_DIR, "_r");
 const HASH_PATH = join(OUT_DIR, ".build-hash");
 const SLUG_HASHES_PATH = join(OUT_DIR, ".slug-hashes.json");
 const CANONICAL_ORIGIN = "https://tonenote.chendahuang.com";
@@ -83,7 +89,7 @@ const TONE_REGISTRY_FILES = [
   "llms.txt",
 ] as const;
 const TONE_NATIVE_FILES = ["ToneTokens.swift", "ToneTheme.kt", "tone.wxss"] as const;
-const STALE_PACK_FILES = ["brand.json", "bundle.zip", "bundle-cjk.zip"] as const;
+const STALE_PACK_FILES = ["brand.json", "bundle-cjk.zip"] as const;
 
 interface SystemDirRef {
   dirPath: string;
@@ -276,6 +282,9 @@ function computeGeneratorHash(): string {
     join(ROOT, "scripts/build-registry.ts"),
     join(ROOT, "scripts/build-tokens.ts"),
     join(ROOT, "scripts/build-framework-core.ts"),
+    join(ROOT, "scripts/build-static-site-assets.ts"),
+    join(ROOT, "scripts/site-meta.ts"),
+    join(ROOT, "scripts/skill-cli/entry.ts"),
     join(ROOT, "scripts/tone-bundler.ts"),
     ...collectSourceFilesRecursive(
       join(ROOT, "packages/core/src"),
@@ -427,6 +436,11 @@ function outputsComplete(loadedSystems: LoadedSystemPack[]): boolean {
         publicPacksDir: PUBLIC_PACKS_DIR,
         publicRegistryDir: PUBLIC_REGISTRY_DIR,
         canonicalOrigin: CANONICAL_ORIGIN,
+      }) ||
+      !staticSiteAssetsComplete({
+        publicDir: PUBLIC_DIR,
+        publicPacksDir: PUBLIC_PACKS_DIR,
+        publicRegistryDir: PUBLIC_REGISTRY_DIR,
       }))
   ) {
     return false;
@@ -1333,19 +1347,19 @@ function buildToneLlmsTxt(
 
   return `# Tone UI (${displayVer})
 
-> Framework-Agnostic AI-Native **Brand House Design System** (Pure Web Core \`@tone-ui/tokens\` + \`@tone-ui/css\` + \`@tone-ui/core\` + \`Tone DOM Contract v1\`, with thin adapters for **React 19** \`@base-ui/react\`, **Vue 3** \`reka-ui\`, **Svelte 5** \`bits-ui\`, **Vanilla HTML/JS**, plus native **SwiftUI / Jetpack Compose / WeChat Mini Program** bridges): **Radix Colors Sand** warm-alabaster canvas (\`#f7f7f5\` Light / \`#111110\` Dark) with floating white surface cards + **Pure Ink Monochrome** default accent (\`#1a1a17\` Light / \`#eeeeec\` Dark, AAA 16:1+, with Radix Tomato / Blue / Jade / Indigo / Rose presets) + WCAG 1.4.11 \`>= 3:1\` tactile control borders + 4-tier WCAG/APCA ink ladder + **Apple G² continuous squircle geometry** (\`--tone-corner-shape: superellipse(1.75)\`) + curated flagship bilingual typography (\`Instrument Sans\` + \`Inter v4.1 opsz\` + **MiSans VF** default / switchable **HarmonyOS Sans**, **OPPO Sans 4.0**, **System Native** via \`/r/tone/fonts.json?preset=\` + \`IBM Plex Mono\`). Ships **${stats.uiComponentCount}** atomic UI primitives, **${docItems.subcomponents.length}** standalone AST-extracted kit components/blocks, **${l0LibDocs.length}** L0 runtime helpers, **${stats.modularSliceCount}** full modular kits across **L0–L4**, and **${components.length}** typed exports.
+> Pure-Static, Framework-Agnostic AI-Native **Brand House Design System** (Pure Web Core \`@tone-ui/tokens\` + \`@tone-ui/css\` + \`@tone-ui/core\` + \`Tone DOM Contract v1\`, with thin adapters for **React 19** \`@base-ui/react\`, **Vue 3** \`reka-ui\`, **Svelte 5** \`bits-ui\`, **Vanilla HTML/JS**, headless runtime \`@tone-ui/sdk\`, constrained Generative UI \`@tone-ui/json-render\`, plus native **SwiftUI / Jetpack Compose / WeChat Mini Program** bridges): **Radix Colors Sand** warm-alabaster canvas (\`#f7f7f5\` Light / \`#111110\` Dark) with floating white surface cards + **Pure Ink Monochrome** default accent (\`#1a1a17\` Light / \`#eeeeec\` Dark, AAA 16:1+, with static presets under \`/r/tone/themes/*.json\`) + WCAG 1.4.11 \`>= 3:1\` tactile control borders + 4-tier WCAG/APCA ink ladder + **Apple G² continuous squircle geometry** (\`--tone-corner-shape: superellipse(1.75)\`) + curated flagship bilingual typography (\`Instrument Sans\` + \`Inter v4.1 opsz\` + **MiSans VF** default / switchable **HarmonyOS Sans**, **OPPO Sans 4.0**, **System Native** via \`/r/tone/fonts-{misans,harmony,oppo,system}.json\` + \`IBM Plex Mono\`). Ships **${stats.uiComponentCount}** atomic UI primitives, **${docItems.subcomponents.length}** standalone AST-extracted kit components/blocks, **${l0LibDocs.length}** L0 runtime helpers, **${stats.modularSliceCount}** full modular kits across **L0–L4**, and **${components.length}** typed exports.
 
 ## AI Agent Workflow (Read First)
-1. **Design Rules & Redlines**: Fetch [SKILL.md](${CANONICAL_ORIGIN}/packs/tone/SKILL.md) (append \`?cjk=1\` for CJK typography guardrails).
+1. **Design Rules & Redlines**: Fetch [SKILL.md](${CANONICAL_ORIGIN}/packs/tone/SKILL.md) (built-in CJK typography guardrails included by default) or install the offline 17-rule Skill CLI via \`curl -fsSL ${CANONICAL_ORIGIN}/skill/install.sh | sh\`.
 2. **Base Tokens, Pure CSS Recipes & Self-Hosted Fonts**: Load [tokens.css](${CANONICAL_ORIGIN}/packs/tone/tokens.css) or [tone.css](${CANONICAL_ORIGIN}/packs/tone/tone.css) (framework-agnostic \`@layer\` recipes). For Vue 3 / Svelte 5 / Vanilla, inspect [contracts.json](${CANONICAL_ORIGIN}/r/tone/contracts.json) and [tone-vue/registry.json](${CANONICAL_ORIGIN}/r/tone-vue/registry.json). Install local SIL OFL fonts via [fonts.md](${CANONICAL_ORIGIN}/r/tone/docs/fonts.md) — **NEVER** hotlink \`${CANONICAL_ORIGIN}/fonts/*\`.
 3. **Fetch Exact Single-Component Docs & Source (Zero Full-Slice Bloat)**: Pick the exact component below and fetch \`${CANONICAL_ORIGIN}/r/tone/docs/<name>.md\` (or install via \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/<name>.json\`) to get AST-verified Props, minimal dependencies, GitHub links, and standalone TSX source. For machine-readable export search, query [manifest.json](${CANONICAL_ORIGIN}/r/tone/manifest.json).
-4. **GitHub Repository**: https://github.com/realchendahuang/tonenote (source root: \`registry/systems/brands/tone/\`).
+4. **Offline Compliance Gate & GitHub Source**: Run \`node ~/.agents/skills/tone-ui/scripts/tone.mjs audit src/\` until 0 MUST violations (\`TONE-001\`–\`TONE-017\`). Repository: https://github.com/realchendahuang/tonenote (source root: \`registry/systems/brands/tone/\`).
 
 ## 5 Core Architectural Principles ("简约不简单，克制不放肆")
-1. **90/9/1 Color Restraint (Radix Sand × Radix Tomato AA)**: Keep 90% of every layout calm warm-neutral (\`--tone-bg\`, \`--tone-bg-surface\`, \`--tone-border\`), 9% monochrome hierarchy (\`--tone-primary\`, 4-tier WCAG/APCA ink ladder, \`--tone-border-control\` ≥ 3:1), and max 1% functional accent (\`terracotta\`, \`obsidian\`, \`cobalt\`, \`forest\`, \`indigo\`, \`crimson\`, or any \`#RRGGBB\` hex at \`/r/tone/theme.json\`).
+1. **90/9/1 Color Restraint (Radix Sand × Pure Ink / Archival Accents)**: Keep 90% of every layout calm warm-neutral (\`--tone-bg\`, \`--tone-bg-surface\`, \`--tone-border\`), 9% monochrome hierarchy (\`--tone-primary\`, 4-tier WCAG/APCA ink ladder, \`--tone-border-control\` ≥ 3:1), and max 1% functional accent (\`/r/tone/themes/{obsidian,terracotta,cobalt,forest,indigo,crimson}.json\` or local \`tone.mjs theme --accent "#RRGGBB"\`).
 2. **Apple G² Continuous Corners & Concentric Radii**: Rectangular surfaces default to \`--tone-corner-shape: superellipse(1.75)\` with nested radii obeying \`R_inner = max(2px, R_outer - pad)\`; pills and avatars stay true \`round\`.
 3. **Space Over Nested Borders; Pure CSS Glass Strictly on Overlays**: Separate layout sections with whitespace and tonal fills — never stack bordered boxes inside bordered boxes. Reserve \`<ToneGlass>\` strictly for floating headers, dialogs, popovers, and docks with \`data-tone-surface="solid"\` degradation.
-4. **Zero Redundant Explanatory Copy, 3-Tier Weight Charter & 12px Floor**: Curated cross-OS bilingual typography pairs \`Instrument Sans\` (Display), \`Inter v4.1 opsz\` (UI), **MiSans VF** default (plus switchable **HarmonyOS Sans**, **OPPO Sans 4.0**, and **System Native** at \`100%\` natural scale, global \`antialiased\`, language-aware \`0em\` CJK tracking via \`/r/tone/fonts.json?preset=misans|harmony|oppo|system\`), and \`IBM Plex Mono\` (strictly code/hex/versions/kbd/OTP; ordinary UI numbers use \`font-sans tone-tabular\`). Single-line Switch/Checkbox/Radio options stay \`400\`; never sub-12px micro-text, Songti/serif, or \`Cal Sans\`. Never pad faint explanatory subtitles or micro ALL-CAPS eyebrows.
+4. **Zero Redundant Explanatory Copy, 3-Tier Weight Charter & 12px Floor**: Curated cross-OS bilingual typography pairs \`Instrument Sans\` (Display), \`Inter v4.1 opsz\` (UI), **MiSans VF** default (plus switchable **HarmonyOS Sans**, **OPPO Sans 4.0**, and **System Native** at \`100%\` natural scale, global \`antialiased\`, language-aware \`0em\` CJK tracking via \`/r/tone/fonts-{misans,harmony,oppo,system}.json\`), and \`IBM Plex Mono\` (strictly code/hex/versions/kbd/OTP; ordinary UI numbers use \`font-sans tone-tabular\`). Single-line Switch/Checkbox/Radio options stay \`400\`; never sub-12px micro-text, Songti/serif, or \`Cal Sans\`. Never pad faint explanatory subtitles or micro ALL-CAPS eyebrows.
 5. **Tactile Micro-Physics & Accessibility**: Width-locked button loading, tactile press feedback (\`active:scale-[0.98]\`), double-ring \`:focus-visible\` (\`--tone-shadow-focus\`) with global fallback, explicit transitions (never \`transition-all\`), IME \`isComposing\` guards, and full three-state motion (\`normal\` / \`reduced\` / \`instant\`).
 
 ## Foundations & Full Domain Kits (${modularDocLines.length} Docs)
@@ -2089,16 +2103,25 @@ function writePublicPackFiles(loaded: LoadedSystemPack): void {
   }
 
   writeTextIfChanged(join(slugDir, "pack.json"), `${JSON.stringify(system.manifest, null, 2)}\n`);
-  writeTextIfChanged(join(slugDir, "SKILL.md"), system.skillMd);
-  writeTextIfChanged(join(slugDir, "DESIGN.md"), system.designMd);
-  writeTextIfChanged(join(slugDir, "tokens.css"), renderTokensCss(system, { includeCjk: false }));
+  writeTextIfChanged(
+    join(slugDir, "SKILL.md"),
+    renderSkillMd(
+      { skillMd: system.skillMd, manifest: system.manifest },
+      { origin: CANONICAL_ORIGIN, includeCjk: true }
+    )
+  );
+  writeTextIfChanged(
+    join(slugDir, "DESIGN.md"),
+    renderDesignMd({ designMd: system.designMd }, { includeCjk: true })
+  );
+  writeTextIfChanged(join(slugDir, "tokens.css"), renderTokensCss(system, { includeCjk: true }));
   writeTextIfChanged(
     join(slugDir, "tailwind-v4.css"),
-    buildTailwindV4ThemeCss(system, { includeCjk: false })
+    buildTailwindV4ThemeCss(system, { includeCjk: true })
   );
   writeTextIfChanged(
     join(slugDir, "shadcn-theme.css"),
-    buildShadcnCssVariables(system, { includeCjk: false })
+    buildShadcnCssVariables(system, { includeCjk: true })
   );
   writeTextIfChanged(
     join(slugDir, "tokens.json"),
@@ -2236,7 +2259,12 @@ function main() {
     }
   }
 
-  // 3. Static pack files in apps/web/public/_packs/<slug>/ (per-slug incremental; no prebuilt ZIPs)
+  // 3. Pure-static public pack files in apps/web/public/packs/<slug>/
+  for (const legacyDir of [LEGACY_PRIVATE_PACKS_DIR, LEGACY_PRIVATE_REGISTRY_DIR]) {
+    if (existsSync(legacyDir)) {
+      rmSync(legacyDir, { recursive: true, force: true });
+    }
+  }
   mkdirSync(PUBLIC_PACKS_DIR, { recursive: true });
   const activeSlugs = new Set(systems.map((s) => s.manifest.slug));
   for (const existing of readdirSync(PUBLIC_PACKS_DIR, { withFileTypes: true })) {
@@ -2259,7 +2287,7 @@ function main() {
     rebuiltSlugs += 1;
   }
 
-  // 4. shadcn v3 Custom Registry + AI Component Manifest for Tone UI
+  // 4. shadcn v3 Custom Registry + AI Component Manifest + Pure-Static Site Assets for Tone UI
   const legacyDahuangRegDir = join(PUBLIC_REGISTRY_DIR, "dahuang");
   if (existsSync(legacyDahuangRegDir)) {
     rmSync(legacyDahuangRegDir, { recursive: true, force: true });
@@ -2273,6 +2301,15 @@ function main() {
       publicRegistryDir: PUBLIC_REGISTRY_DIR,
       canonicalOrigin: CANONICAL_ORIGIN,
     });
+    buildStaticSiteAssets({
+      rootDir: ROOT,
+      publicDir: PUBLIC_DIR,
+      publicPacksDir: PUBLIC_PACKS_DIR,
+      publicRegistryDir: PUBLIC_REGISTRY_DIR,
+      manifestIndex,
+      tonePack: toneLoaded.pack,
+      origin: CANONICAL_ORIGIN,
+    });
   }
 
   writeFileSync(SLUG_HASHES_PATH, `${JSON.stringify(nextSlugHashes, null, 2)}\n`, "utf-8");
@@ -2281,7 +2318,7 @@ function main() {
   const brandCount = systems.filter((s) => s.manifest.kind === "brand").length;
   const themeCount = systems.length - brandCount;
   console.log(
-    `[build-registry] Built ${systems.length} systems (${brandCount} brands + ${themeCount} themes, rebuilt=${rebuiltSlugs}, cached=${cachedSlugs}, hash=${contentHash}) -> gallery-index.ts, manifest-index.ts, apps/web/public/_packs/, apps/web/public/_r/tone/`
+    `[build-registry] Built ${systems.length} systems (${brandCount} brands + ${themeCount} themes, rebuilt=${rebuiltSlugs}, cached=${cachedSlugs}, hash=${contentHash}) -> gallery-index.ts, manifest-index.ts, apps/web/public/packs/, apps/web/public/r/tone/, static site assets & offline tone.mjs`
   );
 }
 

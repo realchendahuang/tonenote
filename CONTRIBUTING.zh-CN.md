@@ -29,12 +29,11 @@ registry/systems/brands/tone/
 
 apps/web/
 ├── src/components/docs/        # 交互式组件目录、轻量元数据索引与实时预览
-├── src/components/system/      # 5 大分组、39 项单主题设计系统交互规范（/system/$topic）
-├── worker/routes/              # Cloudflare Worker API、shadcn v3 Registry、MCP 与 SEO/Sitemap
-└── public/_r/ & _packs/        # ⚠️ 自动生成的 Registry 与交付包产物（严禁手改）
+├── src/components/system/      # 5 大分组、40 项单主题设计系统交互规范（/system/$topic）
+└── public/r/ & packs/          # ⚠️ 自动生成的纯静态 Registry、Skill CLI 与 SEO 产物（严禁手改）
 ```
 
-> 严禁直接手改 `primitives.tsx`、`extensions.tsx`、`apps/web/public/_r/tone/*` 或 `apps/web/public/_packs/*`。请始终在 `registry/systems/brands/tone/modules/` 中修改源码，再执行 `pnpm run build:registry` 确定性重新生成。
+> 严禁直接手改 `primitives.tsx`、`extensions.tsx`、`apps/web/public/r/tone/*` 或 `apps/web/public/packs/*`。请始终在 `registry/systems/brands/tone/modules/` 中修改源码，再执行 `pnpm run build:registry` 确定性重新生成。
 
 ---
 

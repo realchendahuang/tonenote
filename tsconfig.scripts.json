@@ -6,5 +6,6 @@
       "zod": ["./apps/web/node_modules/zod"]
     }
   },
-  "include": ["scripts/*.ts"]
+  "include": ["scripts/**/*.ts"],
+  "exclude": ["scripts/__tests__/**"]
 }

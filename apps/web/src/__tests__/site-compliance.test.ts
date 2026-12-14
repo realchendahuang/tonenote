@@ -835,7 +835,7 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
     expect(sliderSrc).not.toContain("font-mono");
 
     const fontsRegistry = JSON.parse(
-      readFileSync(resolve(repoRoot, "apps/web/public/_r/tone/fonts.json"), "utf-8")
+      readFileSync(resolve(repoRoot, "apps/web/public/r/tone/fonts.json"), "utf-8")
     ) as { dependencies: string[]; files: Array<{ content: string }> };
     expect(fontsRegistry.dependencies).toContain("@luzixu/mi-sans");
     expect(fontsRegistry.files[0]?.content).toContain('@import "@luzixu/mi-sans/wght.css";');

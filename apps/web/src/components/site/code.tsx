@@ -257,12 +257,14 @@ export function SiteCodeBlock({
  */
 export function SiteInstallCommand({
   registryUrl,
+  customCommand,
   locale,
   componentSlug,
   contract,
   className = "",
 }: {
   registryUrl: string;
+  customCommand?: string;
   locale: Locale;
   componentSlug?: string;
   contract?: ToneComponentContract;
@@ -286,6 +288,9 @@ export function SiteInstallCommand({
   const hasVueAdapter = contract?.frameworks.vue === "adapter";
 
   const cmd = React.useMemo(() => {
+    if (customCommand) {
+      return customCommand;
+    }
     if (effectiveFw === "vue" && componentSlug) {
       if (hasVueAdapter) {
         return formatShadcnAddCommand(
@@ -306,9 +311,10 @@ export function SiteInstallCommand({
       return `<link rel="stylesheet" href="${origin}/packs/tone/tone.css">${behaviorScript}\n<${rootTag} class="${rootClass}"${variantAttr}>…</${rootTag}>`;
     }
     return formatShadcnAddCommand(registryUrl, pm);
-  }, [componentSlug, contract, effectiveFw, hasVueAdapter, origin, pm, registryUrl]);
+  }, [componentSlug, contract, customCommand, effectiveFw, hasVueAdapter, origin, pm, registryUrl]);
 
-  const isTerminalCmd = effectiveFw === "react" || (effectiveFw === "vue" && hasVueAdapter);
+  const isTerminalCmd =
+    Boolean(customCommand) || effectiveFw === "react" || (effectiveFw === "vue" && hasVueAdapter);
 
   return (
     <div

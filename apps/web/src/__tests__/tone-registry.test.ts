@@ -14,7 +14,7 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 const REPO_ROOT = resolve(import.meta.dirname, "../../../..");
-const TONE_REGISTRY_DIR = join(REPO_ROOT, "apps/web/public/_r/tone");
+const TONE_REGISTRY_DIR = join(REPO_ROOT, "apps/web/public/r/tone");
 const WEB_NODE_MODULES = join(REPO_ROOT, "apps/web/node_modules");
 
 const EXPECTED_JSON_FILES = [
@@ -269,7 +269,7 @@ function getTsxContent(itemName: (typeof TSX_REGISTRY_ITEMS)[number]): string {
 }
 
 describe("Tone UI v12 shadcn registry artifacts", () => {
-  it("emits all expected JSON, llms.txt, and native export files under apps/web/public/_r/tone/", () => {
+  it("emits all expected JSON, llms.txt, and native export files under apps/web/public/r/tone/", () => {
     for (const fileName of EXPECTED_JSON_FILES) {
       const raw = readRegistryText(fileName);
       expect(raw.trim().length, `${fileName} must not be empty`).toBeGreaterThan(0);

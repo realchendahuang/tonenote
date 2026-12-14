@@ -320,14 +320,30 @@ function TokensTopic({ locale }: { locale: Locale }) {
   const activeWcag = isDark ? derived.wcag.darkSolid : derived.wcag.lightSolid;
   const activeInkWcag = isDark ? derived.wcag.darkInk : derived.wcag.lightInk;
 
-  const themeUrl = React.useMemo(() => {
-    const params = new URLSearchParams();
-    if (themeConfig.accent !== "obsidian") params.set("accent", themeConfig.accent);
-    if (themeConfig.canvas !== "sand") params.set("canvas", themeConfig.canvas);
-    const qs = params.toString();
-    return qs
-      ? `https://tonenote.chendahuang.com/r/tone/theme.json?${qs}`
-      : "https://tonenote.chendahuang.com/r/tone/theme.json";
+  const { themeUrl, customThemeCommand } = React.useMemo(() => {
+    const staticPresets = new Set([
+      "obsidian",
+      "terracotta",
+      "cobalt",
+      "forest",
+      "indigo",
+      "crimson",
+    ]);
+    if (themeConfig.canvas === "sand" && staticPresets.has(themeConfig.accent)) {
+      const url =
+        themeConfig.accent === "obsidian"
+          ? "https://tonenote.chendahuang.com/r/tone/theme.json"
+          : `https://tonenote.chendahuang.com/r/tone/themes/${themeConfig.accent}.json`;
+      return { themeUrl: url, customThemeCommand: undefined };
+    }
+    const accentArg = themeConfig.accent.startsWith("#")
+      ? `"${themeConfig.accent}"`
+      : themeConfig.accent;
+    const canvasFlag = themeConfig.canvas !== "sand" ? ` --canvas ${themeConfig.canvas}` : "";
+    return {
+      themeUrl: "https://tonenote.chendahuang.com/r/tone/theme.json",
+      customThemeCommand: `node ~/.agents/skills/tone-ui/scripts/tone.mjs theme --accent ${accentArg}${canvasFlag} --out src/styles/tone-theme.css`,
+    };
   }, [themeConfig.accent, themeConfig.canvas]);
 
   const handleHexChange = (raw: string) => {
@@ -739,8 +755,12 @@ function TokensTopic({ locale }: { locale: Locale }) {
             </ToneCard>
           </div>
 
-          {/* Dynamic Theme CLI Install Command */}
-          <SiteInstallCommand registryUrl={themeUrl} locale={locale} />
+          {/* Static Preset or Offline OKLCH Theme CLI Install Command */}
+          <SiteInstallCommand
+            registryUrl={themeUrl}
+            customCommand={customThemeCommand}
+            locale={locale}
+          />
         </div>
       </SystemStageFrame>
 

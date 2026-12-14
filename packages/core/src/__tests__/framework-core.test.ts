@@ -94,19 +94,19 @@ describe("Framework-Agnostic Web Core (@tonenote/core/web)", () => {
     expect(terracotta?.calibrated.light.accent.toLowerCase()).toBe(TONE_DEFAULT_ACCENT.light);
     expect(terracotta?.calibrated.dark.accent.toLowerCase()).toBe(TONE_DEFAULT_ACCENT.dark);
 
-    const tokensCss = readFileSync(join(ROOT, "apps/web/public/_packs/tone/tokens.css"), "utf-8");
+    const tokensCss = readFileSync(join(ROOT, "apps/web/public/packs/tone/tokens.css"), "utf-8");
     expect(tokensCss).toContain(`--tone-accent: ${TONE_DEFAULT_ACCENT.light};`);
     expect(tokensCss).toContain(`--tone-accent: ${TONE_DEFAULT_ACCENT.dark};`);
 
     const shadcnCss = readFileSync(
-      join(ROOT, "apps/web/public/_packs/tone/shadcn-theme.css"),
+      join(ROOT, "apps/web/public/packs/tone/shadcn-theme.css"),
       "utf-8"
     );
     expect(shadcnCss).toContain(`--primary: ${TONE_DEFAULT_ACCENT.light};`);
     expect(shadcnCss).toContain(`--accent: ${TONE_DEFAULT_ACCENT.dark};`);
 
     const packJson = JSON.parse(
-      readFileSync(join(ROOT, "apps/web/public/_packs/tone/pack.json"), "utf-8")
+      readFileSync(join(ROOT, "apps/web/public/packs/tone/pack.json"), "utf-8")
     ) as { swatches: Array<{ hex: string }> };
     const swatchHexes = packJson.swatches.map((s) => s.hex.toLowerCase());
     expect(swatchHexes).toContain(TONE_DEFAULT_ACCENT.light);
@@ -114,7 +114,7 @@ describe("Framework-Agnostic Web Core (@tonenote/core/web)", () => {
   });
 
   it("ensures every component contract part class is covered in compiled tone.css", () => {
-    const toneCss = readFileSync(join(ROOT, "apps/web/public/_packs/tone/tone.css"), "utf-8");
+    const toneCss = readFileSync(join(ROOT, "apps/web/public/packs/tone/tone.css"), "utf-8");
     expect(toneCss).toContain("@layer tone.tokens, tone.base, tone.components, tone.utilities;");
     const bundle = buildToneContractsBundle();
     expect(bundle.count).toBeGreaterThanOrEqual(30);

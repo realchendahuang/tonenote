@@ -22,7 +22,7 @@ Foundations: **Radix Colors `Sand`** warm-alabaster canvas (`#f7f7f5` Light lift
    - After wiring layout and components, run a **separate subtraction pass** across every edited file and delete all redundant subtitles, card descriptions, settings helper sentences, `01 ·` numbered eyebrows, ALL-CAPS wide-tracked micro-tags, `<p className="text-xs">`, and decorative badges unless removing the text makes an action ambiguous.
    - Check every section against the ❌ vs ✅ redline block below before saving.
 4. **Hard Compliance Gate (`0 MUST` Before Reporting Done)**:
-   - Run `node <skill-dir>/scripts/tone.mjs audit <target-dir>` (or `POST https://tonenote.chendahuang.com/api/audit` / MCP `audit_ui_compliance`) and fix **every** `MUST` violation (`TONE-001`–`TONE-017`) across **every** file in scope before reporting completion.
+   - Run `node <skill-dir>/scripts/tone.mjs audit <target-dir>` (100% offline 17-rule audit; rule catalog at `https://tonenote.chendahuang.com/r/tone/audit-rules.json`) and fix **every** `MUST` violation (`TONE-001`–`TONE-017`) across **every** file in scope before reporting completion.
    - **Source Repository**: `https://github.com/realchendahuang/tonenote` (Web Core under `packages/{tokens,css,core,vanilla,vue}`, React reference under `registry/systems/brands/tone/modules/`).
 
 ## ❌ AI Slop vs ✅ Tone UI (Copy & Migration Redlines)
@@ -64,9 +64,10 @@ Foundations: **Radix Colors `Sand`** warm-alabaster canvas (`#f7f7f5` Light lift
 - **Tokens & CSS Bundles**: `/packs/tone/tokens.css` · `/packs/tone/tone.css` · `/packs/tone/tone-vanilla.js` · `/packs/tone/tone-sdk.js`
 - **Runtime SDK & Generative UI Registry**: `https://tonenote.chendahuang.com/r/tone/sdk.json` (`@tone-ui/sdk`) · `https://tonenote.chendahuang.com/r/tone/json-render.json` (`@tone-ui/json-render`)
 - **Compiled Generative UI Catalogs**: `https://tonenote.chendahuang.com/r/tone/catalog.json` (Tone JSON Render Schema + constrained LLM prompt) · `https://tonenote.chendahuang.com/r/tone/a2ui-catalog.json` (Google A2UI 1.0 Draft 2020-12)
-- **Self-Hosted Fonts (`@tone/fonts`)**: `https://tonenote.chendahuang.com/r/tone/fonts.json?preset=misans` (`misans|harmony|oppo|system` via npm) · **Offline / Non-npm Archives**: `https://github.com/realchendahuang/tonenote/releases/tag/fonts-v1` (**never hotlink `tonenote.chendahuang.com/fonts/*`**)
+- **Self-Hosted Fonts (`@tone/fonts`)**: `https://tonenote.chendahuang.com/r/tone/fonts.json` (default `misans`) · `fonts-harmony.json` · `fonts-oppo.json` · `fonts-system.json` (via npm) · **Offline / Non-npm Archives**: `https://github.com/realchendahuang/tonenote/releases/tag/fonts-v1` (**never hotlink `tonenote.chendahuang.com/fonts/*`**)
 - **Full Design Spec**: `https://tonenote.chendahuang.com/packs/tone/DESIGN.md`
-- **Dynamic Theme & Font Override**: `https://tonenote.chendahuang.com/r/tone/theme.json?accent=obsidian&canvas=sand&font=misans` (`accent`, `canvas=sand|neutral|slate|paper`, `font=misans|harmony|oppo|system`)
+- **Compliance Audit Rules (17 Rules)**: `https://tonenote.chendahuang.com/r/tone/audit-rules.json`
+- **Static Theme Presets & Offline OKLCH Generator**: `https://tonenote.chendahuang.com/r/tone/theme.json` (`obsidian`) · `/r/tone/themes/{terracotta,cobalt,forest,indigo,crimson}.json` · arbitrary `#RRGGBB` / canvas via `node <skill-dir>/scripts/tone.mjs theme --accent "#d95d39" --canvas sand`
 
 ## Non-Negotiable Rules (RFC 2119 `MUST`)
 
@@ -100,7 +101,7 @@ Foundations: **Radix Colors `Sand`** warm-alabaster canvas (`#f7f7f5` Light lift
 - **`font-mono` vs `tone-tabular` Boundary**: Reserve `--tone-font-mono` (`IBM Plex Mono`, `letter-spacing: 0`, `zero`/`ss03`) strictly for code, CLI commands, file paths, hex colors, version tags, `<kbd>`, OTP slots, and structured logs. All ordinary UI numbers (slider percentages, counters, sizes, metrics, progress) **MUST** use `font-sans tone-tabular` (`tabular-nums`) instead of `font-mono`. Reserve `--tone-font-display` (`Instrument Sans`) for `>= 24px` display headings and hero figures.
 - **Language-Aware Tracking & Global Antialiasing**: Use `--tone-tracking-display` / `--tone-tracking-heading` / `--tone-tracking-body` (Latin tight optical tracking; `:lang(zh)` resets heading/body tracking to `0em` so square CJK glyphs never crowd and inline English tokens never stretch). Keep global `-webkit-font-smoothing: antialiased` / `-moz-osx-font-smoothing: grayscale` paired with solid 4-tier Ink and `100%` natural CJK scale so macOS CoreGraphics never bloats `500/600` CJK strokes.
 - **Built-in Curated Cross-OS Fonts (Free Commercial Use — Dual Channel)**:
-  - **Node / React / Vue / Next.js / Vite (npm)**: Run `shadcn add "https://tonenote.chendahuang.com/r/tone/fonts.json?preset=misans"` (`misans` Xiaomi MiSans VF default · `harmony` Huawei HarmonyOS Sans · `oppo` OPPO Sans 4.0 · `system` OS Native) to bundle `@fontsource-variable/instrument-sans`, `inter-ui`, `@luzixu/mi-sans` / `@luzixu/harmonyos-sans` / `@luzixu/oppo-sans`, and `@ibm/plex-mono` directly into the host app.
+  - **Node / React / Vue / Next.js / Vite (npm)**: Run `shadcn add https://tonenote.chendahuang.com/r/tone/fonts.json` (default Xiaomi MiSans VF · or `fonts-harmony.json` Huawei HarmonyOS Sans · `fonts-oppo.json` OPPO Sans 4.0 · `fonts-system.json` OS Native) to bundle `@fontsource-variable/instrument-sans`, `inter-ui`, `@luzixu/mi-sans` / `@luzixu/harmonyos-sans` / `@luzixu/oppo-sans`, and `@ibm/plex-mono` directly into the host app.
   - **Static HTML / Non-npm / Offline Fallback (GitHub Releases `fonts-v1`)**: Extract self-contained archives (with relative CSS + official vendor `LICENSE` files) directly into `public/fonts/`: `curl -fsSL https://github.com/realchendahuang/tonenote/releases/download/fonts-v1/tone-fonts-latin-mono.tar.gz | tar -xz -C public/fonts` plus `tone-fonts-cjk-misans.tar.gz` (or `cjk-harmony` / `cjk-oppo`). **Never hotlink `tonenote.chendahuang.com/fonts/*`**, credit Xiaomi MiSans in product attribution, and never use serif/Songti UI or `Cal Sans`.
 
 ### 5. Interaction, Overlay Glass, Motion & Accessibility Craft

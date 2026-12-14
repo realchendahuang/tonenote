@@ -46,3 +46,66 @@
 /fonts/manifest.json
   Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=86400
   Cross-Origin-Resource-Policy: same-origin
+
+# Tone UI Pure-Static Security, CORS, Content-Type & Caching Rules
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self'; media-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'self'; frame-ancestors 'self'
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/packs/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300, s-maxage=86400, stale-while-revalidate=604800
+
+/packs/tone/*.md
+  Content-Type: text/markdown; charset=utf-8
+
+/packs/tone/*.zip
+  Content-Disposition: attachment; filename="tonenote-tone.zip"
+
+/r/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300, s-maxage=86400, stale-while-revalidate=604800
+
+/r/tone/docs/*
+  Content-Type: text/markdown; charset=utf-8
+
+/.well-known/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300, s-maxage=86400, stale-while-revalidate=604800
+
+/.well-known/skills/tone-ui/SKILL.md
+  Content-Type: text/markdown; charset=utf-8
+
+/skill/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300, s-maxage=86400, stale-while-revalidate=604800
+
+/skill/install.sh
+  Content-Type: text/x-shellscript; charset=utf-8
+
+/skill/SKILL.md
+  Content-Type: text/markdown; charset=utf-8
+
+/api/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
+
+/og/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800
+
+/llms.txt
+  Access-Control-Allow-Origin: *
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
+
+/llms-full.txt
+  Access-Control-Allow-Origin: *
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
+

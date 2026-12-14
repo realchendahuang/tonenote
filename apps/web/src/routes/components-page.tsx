@@ -154,13 +154,29 @@ function preloadComponentSlug(slug: string): void {
   const entry = findComponentIndexEntry(slug);
   if (!entry) return;
   void loadCatalogChunk(entry.chunk).catch(() => {});
-  if (FLAGSHIP_DEMO_SLUGS.has(entry.slug)) {
+  if (FLAGSHIP_DEMO_SLUGS.has(entry.slug) || GRID_BACKDROP_SLUGS.has(entry.slug)) {
     void loadFlagshipDemosModule().catch(() => {});
   }
 }
 
+export async function preloadComponentsPrerenderData(slug?: string): Promise<void> {
+  if (!slug) return;
+  const entry = findComponentIndexEntry(slug);
+  if (!entry) return;
+  const tasks: Promise<unknown>[] = [loadCatalogChunk(entry.chunk)];
+  if (FLAGSHIP_DEMO_SLUGS.has(entry.slug) || GRID_BACKDROP_SLUGS.has(entry.slug)) {
+    tasks.push(loadFlagshipDemosModule());
+  }
+  await Promise.all(tasks);
+}
+
 let cachedManifestValue: ToneManifestPayload | null = null;
 let cachedManifestPromise: Promise<ToneManifestPayload | null> | null = null;
+
+export function seedToneManifestForPrerender(manifest: ToneManifestPayload | null): void {
+  cachedManifestValue = manifest;
+  cachedManifestPromise = manifest ? Promise.resolve(manifest) : null;
+}
 
 function loadToneManifest(): Promise<ToneManifestPayload | null> {
   if (cachedManifestValue) return Promise.resolve(cachedManifestValue);

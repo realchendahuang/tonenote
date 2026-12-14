@@ -7,6 +7,7 @@ import {
   Outlet,
   redirect,
   type AnyRoute,
+  type RouterHistory,
 } from "@tanstack/react-router";
 import type { Locale } from "@tonenote/core";
 import * as React from "react";
@@ -28,11 +29,27 @@ import {
 } from "@/routes/route-loaders";
 import { GalleryProvider, useGallery } from "@/state/gallery-store";
 
-const OverviewPage = React.lazy(loadOverviewPage);
-const ComponentsPage = React.lazy(loadComponentsPage);
-const SystemPage = React.lazy(loadSystemPage);
-const AboutPage = React.lazy(loadAboutPage);
-const AiPage = React.lazy(loadAiPage);
+const LazyOverviewPage = React.lazy(loadOverviewPage);
+const LazyComponentsPage = React.lazy(loadComponentsPage);
+const LazySystemPage = React.lazy(loadSystemPage);
+const LazyAboutPage = React.lazy(loadAboutPage);
+const LazyAiPage = React.lazy(loadAiPage);
+
+export interface AppRoutePages {
+  OverviewPage: React.ComponentType;
+  ComponentsPage: React.ComponentType<{ initialComponent?: string }>;
+  SystemPage: React.ComponentType<{ topicSlug?: string }>;
+  AboutPage: React.ComponentType;
+  AiPage: React.ComponentType;
+}
+
+const DEFAULT_LAZY_PAGES: AppRoutePages = {
+  OverviewPage: LazyOverviewPage,
+  ComponentsPage: LazyComponentsPage,
+  SystemPage: LazySystemPage,
+  AboutPage: LazyAboutPage,
+  AiPage: LazyAiPage,
+};
 
 function SiteMotionRoot({ children }: { children: React.ReactNode }) {
   return <ToneMotionRoot>{children}</ToneMotionRoot>;
@@ -127,21 +144,6 @@ function validateSystemDetailSearch(search: Record<string, unknown>): SystemDeta
   };
 }
 
-const rootRoute = createRootRoute({
-  component: () => (
-    <SiteMotionRoot>
-      <GalleryProvider>
-        <AppShell>
-          <React.Suspense fallback={<RouteLoadingFallback />}>
-            <Outlet />
-          </React.Suspense>
-        </AppShell>
-      </GalleryProvider>
-    </SiteMotionRoot>
-  ),
-  notFoundComponent: NotFoundPage,
-});
-
 /**
  * Generates the complete route branch (bare default, /zh, or /en).
  * `<AppShell>` lives once at `rootRoute` so `<HeaderDock>` and `<HeaderLangSwitch>`
@@ -150,9 +152,11 @@ const rootRoute = createRootRoute({
  */
 function createStorefrontBranch<TParent extends AnyRoute>(
   parentRoute: TParent,
+  pages: AppRoutePages,
   fixedLang?: Locale
 ) {
   const defaultTargetLang: Locale = fixedLang ?? "en";
+  const { OverviewPage, ComponentsPage, SystemPage, AboutPage, AiPage } = pages;
 
   const indexRoute = createRoute({
     getParentRoute: () => parentRoute,
@@ -166,7 +170,7 @@ function createStorefrontBranch<TParent extends AnyRoute>(
         });
       }
     },
-    component: OverviewPage,
+    component: () => <OverviewPage />,
   });
 
   const componentsRoute = createRoute({
@@ -247,7 +251,7 @@ function createStorefrontBranch<TParent extends AnyRoute>(
         });
       }
     },
-    component: AboutPage,
+    component: () => <AboutPage />,
   });
 
   const aiRoute = createRoute({
@@ -262,7 +266,7 @@ function createStorefrontBranch<TParent extends AnyRoute>(
         });
       }
     },
-    component: AiPage,
+    component: () => <AiPage />,
   });
 
   // Legacy multi-brand gallery routes redirect to localized /system (aligned with Worker 301)
@@ -347,23 +351,50 @@ function createStorefrontBranch<TParent extends AnyRoute>(
   ] as const;
 }
 
-const zhLocaleRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/zh",
-  component: () => <Outlet />,
-});
+function buildRouteTree(pages: AppRoutePages) {
+  const root = createRootRoute({
+    component: () => (
+      <SiteMotionRoot>
+        <GalleryProvider>
+          <AppShell>
+            <React.Suspense fallback={<RouteLoadingFallback />}>
+              <Outlet />
+            </React.Suspense>
+          </AppShell>
+        </GalleryProvider>
+      </SiteMotionRoot>
+    ),
+    notFoundComponent: NotFoundPage,
+  });
 
-const enLocaleRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/en",
-  component: () => <Outlet />,
-});
+  const zhLocaleRoute = createRoute({
+    getParentRoute: () => root,
+    path: "/zh",
+    component: () => <Outlet />,
+  });
 
-const routeTree = rootRoute.addChildren([
-  ...createStorefrontBranch(rootRoute),
-  zhLocaleRoute.addChildren(createStorefrontBranch(zhLocaleRoute, "zh")),
-  enLocaleRoute.addChildren(createStorefrontBranch(enLocaleRoute, "en")),
-]);
+  const enLocaleRoute = createRoute({
+    getParentRoute: () => root,
+    path: "/en",
+    component: () => <Outlet />,
+  });
+
+  return root.addChildren([
+    ...createStorefrontBranch(root, pages),
+    zhLocaleRoute.addChildren(createStorefrontBranch(zhLocaleRoute, pages, "zh")),
+    enLocaleRoute.addChildren(createStorefrontBranch(enLocaleRoute, pages, "en")),
+  ]);
+}
+
+export function createAppRouter(options?: { history?: RouterHistory; eagerPages?: AppRoutePages }) {
+  const tree = buildRouteTree(options?.eagerPages ?? DEFAULT_LAZY_PAGES);
+  return createRouter({
+    routeTree: tree,
+    history: options?.history,
+    defaultNotFoundComponent: NotFoundPage,
+    defaultViewTransition: false,
+  });
+}
 
 /**
  * Keep `defaultViewTransition: false` at the SPA router level:
@@ -373,11 +404,7 @@ const routeTree = rootRoute.addChildren([
  * - Instead, `<AppShell>` stays mounted at `rootRoute` so header indicators glide natively at 60/120fps,
  *   while section content resolves cleanly without layout jumping.
  */
-export const router = createRouter({
-  routeTree,
-  defaultNotFoundComponent: NotFoundPage,
-  defaultViewTransition: false,
-});
+export const router = createAppRouter();
 
 declare module "@tanstack/react-router" {
   interface Register {

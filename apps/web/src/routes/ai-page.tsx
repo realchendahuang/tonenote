@@ -16,14 +16,14 @@ const GITHUB_SOURCE_URL =
   "https://github.com/realchendahuang/tonenote/tree/main/registry/systems/brands/tone";
 const SKILL_SCRIPT_PREFIX = "node ~/.agents/skills/tone-ui/scripts/tone.mjs";
 
-type ConnectMode = "skill" | "mcp" | "prompt";
+type ConnectMode = "skill" | "prompt";
 type SkillInstallMethod = "curl" | "skills" | "cli";
 type NativePlatform = "swiftui" | "compose" | "wxss";
 
-const CONNECT_MODES: readonly ConnectMode[] = ["skill", "mcp", "prompt"];
+const CONNECT_MODES: readonly ConnectMode[] = ["skill", "prompt"];
 
 export function AiPage() {
-  const { locale, cjkEnabled, setCjkEnabled } = useGallery();
+  const { locale } = useGallery();
   const copy = getGalleryCopy(locale);
   const isZh = locale === "zh";
 
@@ -47,29 +47,33 @@ export function AiPage() {
 
   const origin =
     typeof window !== "undefined" ? window.location.origin : "https://tonenote.chendahuang.com";
-  const cjkQuery = cjkEnabled ? "?cjk=1" : "";
-  const skillUrl = `${origin}/packs/tone/SKILL.md${cjkQuery}`;
-  const tokensUrl = `${origin}/packs/tone/tokens.css${cjkQuery}`;
-  const designUrl = `${origin}/packs/tone/DESIGN.md${cjkQuery}`;
+  const skillUrl = `${origin}/packs/tone/SKILL.md`;
+  const tokensUrl = `${origin}/packs/tone/tokens.css`;
+  const designUrl = `${origin}/packs/tone/DESIGN.md`;
   const llmsUrl = `${origin}/r/tone/llms.txt`;
   const registryUrl = `${origin}/r/tone/registry.json`;
   const wellKnownUrl = `${origin}/.well-known/skills/index.json`;
-  const auditRulesUrl = `${origin}/api/audit/rules`;
-  const mcpUrl = `${origin}/mcp`;
+  const auditRulesUrl = `${origin}/r/tone/audit-rules.json`;
 
   const installCommands: Record<SkillInstallMethod, string> = {
     curl: `curl -fsSL ${origin}/skill/install.sh | sh`,
     skills: `npx skills add ${origin}`,
-    cli: `npx @tonenote/cli skill install --global${cjkEnabled ? " --cjk" : ""}`,
+    cli: "npx @tonenote/cli skill install --global",
   };
   const activeInstallCommand = installCommands[installMethod];
 
   const skillWorkflow = [
     {
       key: "sync",
-      label: isZh ? "同步更新" : "Update",
-      args: cjkEnabled ? "sync --cjk" : "sync",
-      fullCmd: `${SKILL_SCRIPT_PREFIX} ${cjkEnabled ? "sync --cjk" : "sync"}`,
+      label: isZh ? "同步更新" : "Sync",
+      args: "sync",
+      fullCmd: `${SKILL_SCRIPT_PREFIX} sync`,
+    },
+    {
+      key: "init",
+      label: isZh ? "锁定规则" : "Lock rules",
+      args: "init --target all --script",
+      fullCmd: `${SKILL_SCRIPT_PREFIX} init --target all --script`,
     },
     {
       key: "doc",
@@ -78,8 +82,14 @@ export function AiPage() {
       fullCmd: `${SKILL_SCRIPT_PREFIX} doc button dialog shells`,
     },
     {
+      key: "theme",
+      label: isZh ? "离线换肤" : "Theme",
+      args: 'theme --accent "#d95d39" --canvas sand',
+      fullCmd: `${SKILL_SCRIPT_PREFIX} theme --accent "#d95d39" --canvas sand`,
+    },
+    {
       key: "audit",
-      label: isZh ? "代码检查" : "Check",
+      label: isZh ? "离线检查" : "Audit",
       args: "audit src/",
       fullCmd: `${SKILL_SCRIPT_PREFIX} audit src/`,
     },
@@ -95,8 +105,9 @@ export function AiPage() {
         "2. 引入基础样式",
         `   ${tokensUrl}`,
         "",
-        "3. 从组件目录按需查 Props 和源码，写完用 POST /api/audit 检查一遍",
+        "3. 从组件目录按需查 Props 和源码，写完本地运行离线检查",
         `   ${llmsUrl}`,
+        `   ${SKILL_SCRIPT_PREFIX} audit src/`,
       ].join("\n")
     : [
         "Build this interface with Tone UI in 3 steps:",
@@ -107,37 +118,16 @@ export function AiPage() {
         "2. Import the base CSS tokens",
         `   ${tokensUrl}`,
         "",
-        "3. Look up components for exact props and source, then check with POST /api/audit",
+        "3. Look up components for exact props and source, then run the offline audit",
         `   ${llmsUrl}`,
+        `   ${SKILL_SCRIPT_PREFIX} audit src/`,
       ].join("\n");
-
-  const mcpSnippet = JSON.stringify(
-    {
-      mcpServers: {
-        tonenote: {
-          url: mcpUrl,
-        },
-      },
-    },
-    null,
-    2
-  );
-
-  const mcpTools = [
-    { name: "search_components", desc: isZh ? "找组件" : "Search components" },
-    { name: "get_component_spec", desc: isZh ? "查组件源码" : "Component source" },
-    { name: "get_tone_catalog", desc: isZh ? "查生成式目录" : "Generative catalog" },
-    { name: "get_design_tokens", desc: isZh ? "查样式变量" : "CSS tokens" },
-    { name: "audit_ui_compliance", desc: isZh ? "检查代码" : "Check UI" },
-    { name: "get_system_skill", desc: isZh ? "读使用规范" : "Guidelines" },
-    { name: "get_system_file", desc: isZh ? "读文档" : "Docs" },
-  ] as const;
 
   const endpoints = [
     {
       key: "skill",
       title: isZh ? "Skill 说明" : "Agent Skill",
-      path: `/packs/tone/SKILL.md${cjkQuery}`,
+      path: "/packs/tone/SKILL.md",
       url: skillUrl,
     },
     {
@@ -149,14 +139,14 @@ export function AiPage() {
     {
       key: "tokens",
       title: isZh ? "样式变量" : "CSS Tokens",
-      path: `/packs/tone/tokens.css${cjkQuery}`,
+      path: "/packs/tone/tokens.css",
       url: tokensUrl,
     },
     {
       key: "tone-css",
       title: isZh ? "纯 CSS 配方" : "Pure CSS Core",
-      path: `/packs/tone/tone.css${cjkQuery}`,
-      url: `${origin}/packs/tone/tone.css${cjkQuery}`,
+      path: "/packs/tone/tone.css",
+      url: `${origin}/packs/tone/tone.css`,
     },
     {
       key: "vanilla-js",
@@ -203,7 +193,7 @@ export function AiPage() {
     {
       key: "design",
       title: isZh ? "设计规范" : "Design Guide",
-      path: `/packs/tone/DESIGN.md${cjkQuery}`,
+      path: "/packs/tone/DESIGN.md",
       url: designUrl,
     },
     {
@@ -225,9 +215,9 @@ export function AiPage() {
       url: wellKnownUrl,
     },
     {
-      key: "audit",
-      title: isZh ? "代码检查接口" : "Audit API",
-      path: "POST /api/audit",
+      key: "audit-rules",
+      title: isZh ? "17 条合规规则" : "Audit Rules (17)",
+      path: "/r/tone/audit-rules.json",
       url: auditRulesUrl,
     },
     {
@@ -296,7 +286,6 @@ export function AiPage() {
 
   const modeLabels: Record<ConnectMode, string> = {
     skill: "Skill",
-    mcp: "MCP",
     prompt: isZh ? "提示词" : "Prompt",
   };
 
@@ -356,23 +345,9 @@ export function AiPage() {
                 </div>
               </LayoutGroup>
 
-              <button
-                type="button"
-                role="switch"
-                aria-checked={cjkEnabled}
-                onClick={() => setCjkEnabled(!cjkEnabled)}
-                className="tone-touch-target tone-focus tone-pressable inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-sm)] px-2 text-[14px] whitespace-nowrap text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] sm:px-2.5"
-              >
-                <span
-                  aria-hidden="true"
-                  className={`size-2 rounded-full transition-colors duration-[var(--tone-dur-micro)] ${
-                    cjkEnabled ? "bg-[var(--tone-accent)]" : "bg-[var(--tone-border-strong)]"
-                  }`}
-                />
-                <span className={cjkEnabled ? "font-medium text-[var(--tone-ink)]" : undefined}>
-                  {isZh ? "中文排版" : "CJK"}
-                </span>
-              </button>
+              <span className="tone-tabular shrink-0 font-mono text-[13px] text-[var(--tone-ink-muted)]">
+                {TONE_UI_DISPLAY_VERSION} · {isZh ? "纯静态" : "Static"}
+              </span>
             </div>
 
             {/* Panel 1: Agent Skill */}
@@ -487,74 +462,13 @@ export function AiPage() {
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]/55 px-4 py-3 text-[13px] text-[var(--tone-ink-faint)] sm:px-6">
                   <span>Antigravity · Claude · Cursor · Codex</span>
                   <span className="tone-tabular font-mono">
-                    {TONE_UI_DISPLAY_VERSION} · {isZh ? "自动同步" : "Auto-sync"}
+                    {TONE_UI_DISPLAY_VERSION} · {isZh ? "离线 17 规则" : "Offline 17-Rule Audit"}
                   </span>
                 </div>
               </div>
             )}
 
-            {/* Panel 2: Remote MCP */}
-            {connectMode === "mcp" && (
-              <div id="ai-panel-mcp" role="tabpanel" aria-labelledby="ai-tab-mcp">
-                <div className="p-5 sm:p-6">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="font-mono text-[13.5px] text-[var(--tone-ink-muted)]">
-                      mcp.json
-                    </span>
-                    <ToneButton
-                      variant="primary"
-                      size="sm"
-                      className="min-w-[82px]"
-                      onClick={() => void handleCopy("mcp", mcpSnippet)}
-                    >
-                      <span aria-hidden="true" className="icon-swap">
-                        <Copy
-                          className="size-3.5"
-                          strokeWidth={1.5}
-                          absoluteStrokeWidth
-                          data-shown={copiedKey !== "mcp"}
-                        />
-                        <Check
-                          className="size-3.5"
-                          strokeWidth={1.5}
-                          absoluteStrokeWidth
-                          data-shown={copiedKey === "mcp"}
-                        />
-                      </span>
-                      <span>{copiedKey === "mcp" ? copy.actions.copied : copy.actions.copy}</span>
-                    </ToneButton>
-                  </div>
-
-                  <pre className="tone-no-scrollbar mt-4 overflow-x-auto rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] px-5 py-4 font-mono text-[13.5px] leading-[1.7] text-[var(--tone-ink)]">
-                    <code>
-                      {"{\n  "}
-                      <span className="tok-attr">&quot;mcpServers&quot;</span>
-                      {": {\n    "}
-                      <span className="tok-attr">&quot;tonenote&quot;</span>
-                      {": {\n      "}
-                      <span className="tok-attr">&quot;url&quot;</span>
-                      {": "}
-                      <span className="tok-string">&quot;{mcpUrl}&quot;</span>
-                      {"\n    }\n  }\n}"}
-                    </code>
-                  </pre>
-                </div>
-
-                <div className="grid gap-x-8 gap-y-2.5 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]/55 px-5 py-4 sm:grid-cols-2 sm:px-6">
-                  {mcpTools.map((tool) => (
-                    <div
-                      key={tool.name}
-                      className="flex items-baseline justify-between gap-3 text-[13.5px]"
-                    >
-                      <code className="font-mono text-[var(--tone-ink)]">{tool.name}</code>
-                      <span className="shrink-0 text-[var(--tone-ink-muted)]">{tool.desc}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Panel 3: Direct Prompt */}
+            {/* Panel 2: Direct Prompt */}
             {connectMode === "prompt" && (
               <div id="ai-panel-prompt" role="tabpanel" aria-labelledby="ai-tab-prompt">
                 <div className="p-5 sm:p-6">

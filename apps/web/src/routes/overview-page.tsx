@@ -275,16 +275,30 @@ export function OverviewPage() {
     setCheckedMap((prev) => ({ ...prev, [id]: next }));
   };
 
-  const themeRegistryUrl = React.useMemo(() => {
-    const params = new URLSearchParams();
-    if (themeConfig.accent !== TONE_BRAND_HOUSE.defaultAccent) {
-      params.set("accent", themeConfig.accent);
+  const { themeRegistryUrl, customThemeCommand } = React.useMemo(() => {
+    const staticPresets = new Set([
+      "obsidian",
+      "terracotta",
+      "cobalt",
+      "forest",
+      "indigo",
+      "crimson",
+    ]);
+    if (themeConfig.canvas === "sand" && staticPresets.has(themeConfig.accent)) {
+      const url =
+        themeConfig.accent === TONE_BRAND_HOUSE.defaultAccent
+          ? `${SITE_ORIGIN}/r/tone/theme.json`
+          : `${SITE_ORIGIN}/r/tone/themes/${themeConfig.accent}.json`;
+      return { themeRegistryUrl: url, customThemeCommand: undefined };
     }
-    if (themeConfig.canvas !== "sand") {
-      params.set("canvas", themeConfig.canvas);
-    }
-    const qs = params.toString();
-    return qs ? `${SITE_ORIGIN}/r/tone/theme.json?${qs}` : `${SITE_ORIGIN}/r/tone/theme.json`;
+    const accentArg = themeConfig.accent.startsWith("#")
+      ? `"${themeConfig.accent}"`
+      : themeConfig.accent;
+    const canvasFlag = themeConfig.canvas !== "sand" ? ` --canvas ${themeConfig.canvas}` : "";
+    return {
+      themeRegistryUrl: `${SITE_ORIGIN}/r/tone/theme.json`,
+      customThemeCommand: `node ~/.agents/skills/tone-ui/scripts/tone.mjs theme --accent ${accentArg}${canvasFlag} --out src/styles/tone-theme.css`,
+    };
   }, [themeConfig.accent, themeConfig.canvas]);
 
   const activeCanvasPreset =
@@ -748,7 +762,11 @@ export function OverviewPage() {
                 />
                 <span>{isZh ? "当前主题" : "Active theme"}</span>
               </span>
-              <SiteInstallCommand registryUrl={themeRegistryUrl} locale={locale} />
+              <SiteInstallCommand
+                registryUrl={themeRegistryUrl}
+                customCommand={customThemeCommand}
+                locale={locale}
+              />
             </div>
           </div>
 

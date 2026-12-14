@@ -1390,29 +1390,29 @@ const PLATFORM_SPECS: ReadonlyArray<PlatformSpec> = [
     rulesZh: [
       "base.json 注入 Sand 色阶、三档密度与 G² 圆角",
       "L1–L4 按需源码安装进 src/components/ui/",
-      "theme.json?accent=<preset|#hex> 实时派生双模主题",
+      "静态预设 themes/<preset>.json 与离线 tone.mjs theme 派生双模主题",
       "基于 @base-ui/react，内置键盘导航与 ARIA 语义",
     ],
     rulesEn: [
       "base.json installs Sand tokens, 3-tier density & G² radii",
       "L1–L4 copy clean source directly into src/components/ui/",
-      "theme.json?accent=<preset|#hex> derives AA light/dark pairs",
+      "Static themes/<preset>.json or offline tone.mjs theme derives AA pairs",
       "Built on @base-ui/react with keyboard & ARIA semantics",
     ],
     endpoints: [
       { labelZh: "Registry 清单", labelEn: "Registry Index", href: "/r/tone/registry.json" },
       { labelZh: "基础 Token 包", labelEn: "Base Tokens", href: "/r/tone/base.json" },
       {
-        labelZh: "主题派生接口",
-        labelEn: "Theme API",
-        href: "/r/tone/theme.json?accent=terracotta",
+        labelZh: "预设主题包",
+        labelEn: "Theme Preset",
+        href: "/r/tone/themes/terracotta.json",
       },
     ],
     snippet: `# 1. Install L0 architectural tokens + Tailwind v4 bridge
 pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/base.json
 
-# 2. Optional OKLCH brand accent override
-pnpm dlx shadcn@latest add "https://tonenote.chendahuang.com/r/tone/theme.json?accent=cobalt"
+# 2. Optional curated OKLCH preset (or custom hex via tone.mjs theme)
+pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/themes/cobalt.json
 
 # 3. Install atomic primitives on demand
 pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/button.json`,
@@ -1524,20 +1524,20 @@ fun ToneActionCard(onSave: () -> Unit) {
   },
   {
     id: "dtcg-mcp",
-    tabZh: "DTCG · Figma + MCP",
-    tabEn: "DTCG · Figma + MCP",
+    tabZh: "DTCG · Figma + AI",
+    tabEn: "DTCG · Figma + AI",
     fileName: "tokens.json",
     rulesZh: [
       "遵循 W3C DTCG 2025.10 规范，可直接接入 Style Dictionary",
       "Figma 变量包内置浅/深双模式与 Web codeSyntax",
-      "提供低占用 AI 索引文档，方便 Agent 检索组件规范",
-      "内置 Remote MCP 服务，支持组件检索、变量读取与合规检查",
+      "纯静态 AI 索引与 Skill（llms.txt + docs/*.md），零后端直读",
+      "内置离线 17 条合规校验 CLI（tone.mjs audit）与 OKLCH 本地换肤",
     ],
     rulesEn: [
       "Follows W3C DTCG 2025.10 for Style Dictionary pipelines",
       "Figma variables bundle ships Light/Dark modes & codeSyntax",
-      "Compact AI index delivers low-overhead component docs",
-      "Remote MCP exposes component search, tokens & compliance audit",
+      "Pure-static AI index & Skill (llms.txt + docs/*.md) with zero server",
+      "Offline 17-rule compliance CLI (tone.mjs audit) & local OKLCH theming",
     ],
     endpoints: [
       { labelZh: "W3C DTCG 变量", labelEn: "W3C DTCG JSON", href: "/packs/tone/tokens.json" },
@@ -1547,7 +1547,7 @@ fun ToneActionCard(onSave: () -> Unit) {
         href: "/packs/tone/figma-variables.json",
       },
       { labelZh: "AI 索引文档", labelEn: "AI Index", href: "/r/tone/llms.txt" },
-      { labelZh: "Remote MCP", labelEn: "Remote MCP", href: "/mcp" },
+      { labelZh: "17 条合规规则", labelEn: "Audit Rules", href: "/r/tone/audit-rules.json" },
     ],
     snippet: `{
   "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
@@ -1555,9 +1555,10 @@ fun ToneActionCard(onSave: () -> Unit) {
     "bg": { "$type": "color", "$value": { "colorSpace": "srgb", "hex": "#fdfdfc" } },
     "accent": { "$type": "color", "$value": { "colorSpace": "srgb", "hex": "#bc5215" } }
   },
-  "mcp": {
-    "endpoint": "https://tonenote.chendahuang.com/mcp",
-    "tools": ["search_components", "get_design_tokens", "audit_ui_compliance"]
+  "ai": {
+    "skill": "https://tonenote.chendahuang.com/packs/tone/SKILL.md",
+    "catalog": "https://tonenote.chendahuang.com/r/tone/catalog.json",
+    "auditRules": "https://tonenote.chendahuang.com/r/tone/audit-rules.json"
   }
 }`,
   },
@@ -1603,9 +1604,9 @@ function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
       note: isZh ? "含 Light/Dark Mode 与 codeSyntax" : "Light/Dark modes & WEB codeSyntax",
     },
     {
-      token: "/r/tone/llms.txt · /mcp",
-      value: "AI-Native Delivery",
-      note: isZh ? "组件索引 + Remote MCP 代码检查" : "Compact index + Remote MCP audit",
+      token: "/r/tone/llms.txt · audit-rules.json",
+      value: "Pure-Static AI Delivery",
+      note: isZh ? "组件索引 + 离线 17 规则校验" : "Compact index + offline 17-rule audit",
     },
   ];
 

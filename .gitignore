@@ -16,7 +16,18 @@ playwright-report/
 packages/core/src/generated/
 apps/web/public/_packs/
 apps/web/public/_r/
+apps/web/public/packs/
+apps/web/public/r/
 apps/web/public/fonts/
+apps/web/public/.well-known/
+apps/web/public/skill/
+apps/web/public/api/
+apps/web/public/og/
+apps/web/public/llms.txt
+apps/web/public/llms-full.txt
+apps/web/public/robots.txt
+apps/web/public/sitemap.xml
+apps/web/public/_redirects
 
 # Environment & Local secrets
 .env

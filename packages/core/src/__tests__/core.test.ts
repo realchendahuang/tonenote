@@ -312,7 +312,7 @@ describe("@tonenote/core system pack engine", () => {
   });
 
   it("generates lightweight modular tone shadcn v3 registry sub-packages without WebGL2 bloat", () => {
-    const registryDir = resolve(import.meta.dirname, "../../../../apps/web/public/_r/tone");
+    const registryDir = resolve(import.meta.dirname, "../../../../apps/web/public/r/tone");
     expect(existsSync(join(registryDir, "registry.json"))).toBe(true);
     expect(existsSync(join(registryDir, "glass.json"))).toBe(true);
     expect(existsSync(join(registryDir, "button.json"))).toBe(true);

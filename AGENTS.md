@@ -1,17 +1,17 @@
 # ToneNote / Tone UI — Project Agent Instructions
 
-This repository hosts **Tone UI (`TN-BRAND-111`, v12.0)** and its official documentation / registry / MCP site (`tonenote.chendahuang.com`).
+This repository hosts **Tone UI (`TN-BRAND-111`, v12.0)** and its 100% pure-static documentation, registry, and AI Skill distribution site (`tonenote.chendahuang.com`, zero Cloudflare Worker runtime, zero SSR).
 
 ## 1. Source-of-Truth Boundaries (Zero-Drift Architecture)
 
 - **Design Token Schema (sole token source)**: `packages/tokens/src/schema/` (`palettes.ts`, `elevation.ts`, `glass.ts`, `geometry.ts`, `validate.ts`). Never hand-edit hexes, elevation steps, or bevel values inside `tokens.css`, `theme-engine.ts`, or `export-native/*`.
 - **Modular CSS Source**: `registry/systems/brands/tone/styles/00-layers.css` through `07-a11y-print.css` (Light + Dark overrides kept side-by-side inside each module, assembled into `tokens.css` by `pnpm run build:registry`).
 - **Component source**: `registry/systems/brands/tone/modules/` (`ui/*.tsx`, `motion-tokens.ts`, `glass.tsx`, `shells.tsx`, etc.) and `packages/css/src/components/*.css` / `packages/vue/src/components/*.vue`.
-- **Generated artifacts (never hand-edit)**: `registry/systems/brands/tone/tokens.css`, `registry/systems/brands/tone/styles/01-tokens.generated.css`, `packages/core/src/generated/*`, `registry/systems/brands/tone/primitives.tsx`, `extensions.tsx`, `apps/web/public/_r/tone/*`, and `apps/web/public/_packs/*`. Always regenerate via `pnpm run build:registry`.
+- **Generated artifacts (never hand-edit)**: `registry/systems/brands/tone/tokens.css`, `registry/systems/brands/tone/styles/01-tokens.generated.css`, `packages/core/src/generated/*`, `registry/systems/brands/tone/primitives.tsx`, `extensions.tsx`, `apps/web/public/r/*`, `apps/web/public/packs/*`, `apps/web/public/.well-known/*`, `apps/web/public/skill/*`, `apps/web/public/llms*.txt`, `apps/web/public/sitemap.xml`, `apps/web/public/_redirects`, and `apps/web/dist/client/*`. Always regenerate via `pnpm run build:registry` / `pnpm run build`.
 - **Polarity discipline**: Never pair inverting `--tone-ink-on-primary` or `--tone-bevel-primary` with non-inverting colored surfaces (`--tone-accent*`, `--tone-danger*`, `--tone-success*`, `--tone-warning*`, `--tone-info*`, `--tone-ai*`); use `--tone-ink-on-accent` / `--tone-bevel-solid`.
 - **AI delivery source of truth**:
   - `registry/systems/brands/tone/SKILL.md` & `DESIGN.md`: **invariant design constitution & workflow only** (no hardcoded component lists or counts — never needs edits when adding components).
-  - `apps/web/public/_r/tone/llms.txt`, `manifest.json` (`items` with `docUrl` & `githubUrl`), and `docs/*.md`: **100% auto-generated from source AST** by `pnpm run build:registry` and enforced by `pnpm run validate:registry`.
+  - `apps/web/public/r/tone/llms.txt`, `manifest.json` (`items` with `docUrl` & `githubUrl`), `docs/*.md`, `audit-rules.json`, and offline `tone.mjs`: **100% auto-generated at build time** by `pnpm run build:registry` and enforced by `pnpm run validate:registry`.
 
 ## 2. Mandatory Sync Checklists
 
@@ -23,10 +23,10 @@ This repository hosts **Tone UI (`TN-BRAND-111`, v12.0)** and its official docum
 5. Only update `registry/systems/brands/tone/SKILL.md` or `DESIGN.md` if core architectural rules or design redlines change (never hand-list components in `SKILL.md`).
 
 ### When adding or changing a `/system/$topic` specification
-Update all four places together — missing `seo.ts` causes the Cloudflare Worker to return **404** in production:
+Update all four places together — missing `scripts/site-meta.ts` prevents SSG prerendering and causes **404** in production:
 1. `apps/web/src/components/system/system-topics.ts` (topic metadata & ordering) and `system-shell.tsx` (icon map if needed).
 2. `apps/web/src/components/system/group-*.tsx` (interactive spec stage).
-3. `apps/web/worker/routes/seo.ts` (`SYSTEM_TOPIC_SEO` whitelist & `/system` description count) and `apps/web/worker/index.test.ts`.
+3. `scripts/site-meta.ts` (`SYSTEM_TOPIC_SEO` whitelist & `/system` description count) and `scripts/__tests__/static-site.test.ts`.
 4. `registry/systems/brands/tone/SKILL.md` and `DESIGN.md` so downstream AI agents immediately inherit the new specification.
 
 ## 3. Non-Negotiable UI, Motion & Page Transition Rules

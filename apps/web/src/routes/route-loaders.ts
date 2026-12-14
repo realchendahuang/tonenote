@@ -40,6 +40,46 @@ export function preloadRouteSection(section: PreloadableSection): void {
   }
 }
 
+/**
+ * Warms the matching route chunk (and its component/system sub-chunk) on initial browser load
+ * so prerendered static HTML stays visibly painted until interactive React mounts cleanly with
+ * zero loading spinner flash.
+ */
+export async function preloadInitialRoute(pathname: string): Promise<void> {
+  const stripped = pathname.replace(/^\/(?:zh|en)(?=\/|$)/, "").replace(/\/+$/, "") || "/";
+  try {
+    if (stripped === "/") {
+      await loadOverviewPage();
+      return;
+    }
+    if (stripped === "/ai") {
+      await loadAiPage();
+      return;
+    }
+    if (stripped === "/about") {
+      await loadAboutPage();
+      return;
+    }
+    if (stripped === "/components" || stripped.startsWith("/components/")) {
+      const mod = await import("@/routes/components-page");
+      const compMatch = stripped.match(/^\/components\/([^/]+)$/);
+      if (compMatch?.[1]) {
+        await mod.preloadComponentsPrerenderData(compMatch[1]);
+      }
+      return;
+    }
+    if (stripped === "/system" || stripped.startsWith("/system/")) {
+      const mod = await import("@/routes/system-page");
+      const topicMatch = stripped.match(/^\/system\/([^/]+)$/);
+      if (topicMatch?.[1]) {
+        await mod.preloadSystemPrerenderData(topicMatch[1]);
+      }
+    }
+  } catch {
+    // Non-fatal: React.Suspense fallback handles any transient chunk load error.
+  }
+}
+
 let idlePreloadScheduled = false;
 
 function preloadPrimaryRoutes(): void {

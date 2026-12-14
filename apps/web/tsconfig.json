@@ -1,7 +1,7 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "types": ["vite/client", "@cloudflare/workers-types"],
+    "types": ["vite/client"],
     "paths": {
       "@/*": ["./src/*"],
       "@registry/*": ["../../registry/*"],
@@ -70,5 +70,5 @@
       "ai": ["./node_modules/ai"]
     }
   },
-  "include": ["src", "worker", "../../registry/systems"]
+  "include": ["src", "../../registry/systems"]
 }

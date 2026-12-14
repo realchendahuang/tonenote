@@ -1,0 +1,254 @@
+/* ==========================================================================
+ * Tone UI · 470-Page Build-Time Pure-Static SSG Prerender Pipeline
+ *
+ * 1. Compiles `apps/web/src/entry-prerender.tsx` into temporary `dist/prerender/`
+ * 2. Seeds `/r/tone/manifest.json` so every component detail page prerenders full API tables
+ * 3. Renders all 470 static routes (`/`, `/en/*`, `/zh/*`, `404.html`) into `dist/client/`
+ *    with per-page `<html lang>`, `<title>`, `<meta>`, `canonical`, `hreflang`, `JSON-LD`,
+ *    `<link rel="alternate" type="text/markdown">`, and complete prerendered HTML markup
+ * 4. Hard-asserts zero unresolved loading skeletons across all 469 normal routes
+ * 5. Removes temporary `dist/prerender/` so zero server artifacts remain in `dist/`
+ * ========================================================================== */
+
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import {
+  buildWebSiteJsonLd,
+  CANONICAL_PRODUCTION_ORIGIN,
+  escapeXml,
+  listAllStaticRoutes,
+  resolvePageMeta,
+  type PageMeta,
+} from "./site-meta.ts";
+
+const ROOT = resolve(import.meta.dirname, "..");
+const WEB_ROOT = join(ROOT, "apps/web");
+const CLIENT_DIST = join(WEB_ROOT, "dist/client");
+const PRERENDER_DIST = join(WEB_ROOT, "dist/prerender");
+const PUBLIC_MANIFEST_PATH = join(WEB_ROOT, "public/r/tone/manifest.json");
+
+const FORBIDDEN_SKELETON_MARKERS = [
+  'aria-label="Loading"',
+  'aria-label="Loading specification"',
+  'aria-label="Loading preview"',
+  'aria-label="加载预览中"',
+] as const;
+
+interface PrerenderModule {
+  seedPrerenderManifest: (manifest: unknown) => void;
+  renderStaticRoute: (pathname: string) => Promise<string>;
+}
+
+function replaceTagAttr(html: string, pattern: RegExp, replacement: string): string {
+  if (!pattern.test(html)) {
+    throw new Error(`Template missing expected meta pattern: ${pattern}`);
+  }
+  return html.replace(pattern, replacement);
+}
+
+function injectPageMetaAndHtml(templateHtml: string, meta: PageMeta, appHtml: string): string {
+  const safeTitle = escapeXml(meta.title);
+  const safeDesc = escapeXml(meta.description);
+  const safeCanonical = escapeXml(meta.canonicalUrl);
+  const safeOgImage = escapeXml(meta.ogImageUrl);
+  const safeRobots = escapeXml(meta.robots);
+  const safeMarkdownUrl = escapeXml(meta.markdownAlternateUrl);
+  const jsonLd = buildWebSiteJsonLd(meta, CANONICAL_PRODUCTION_ORIGIN);
+
+  const hreflangTags =
+    meta.status === 200
+      ? [
+          `    <link rel="alternate" hreflang="en" href="${escapeXml(meta.enAlternateUrl)}" />`,
+          `    <link rel="alternate" hreflang="zh-CN" href="${escapeXml(meta.zhAlternateUrl)}" />`,
+          `    <link rel="alternate" hreflang="x-default" href="${escapeXml(meta.enAlternateUrl)}" />`,
+        ].join("\n")
+      : "";
+
+  const cjkStylesheetTag =
+    meta.htmlLang === "zh-CN"
+      ? `    <link id="tone-cjk-webfont" rel="stylesheet" href="/fonts/tone-fonts-cjk.css" />`
+      : "";
+
+  let html = templateHtml;
+  html = replaceTagAttr(html, /<html\s+lang="[^"]*"/, `<html lang="${meta.htmlLang}"`);
+  html = replaceTagAttr(html, /<title>[\s\S]*?<\/title>/, `<title>${safeTitle}</title>`);
+  html = replaceTagAttr(
+    html,
+    /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
+    `<meta name="description" content="${safeDesc}" />`
+  );
+  html = replaceTagAttr(
+    html,
+    /<meta\s+name="robots"\s+content="[^"]*"\s*\/>/,
+    `<meta name="robots" content="${safeRobots}" />`
+  );
+  html = replaceTagAttr(
+    html,
+    /<link\s+rel="canonical"\s+href="[^"]*"\s*\/>/,
+    `<link rel="canonical" href="${safeCanonical}" />${hreflangTags ? `\n${hreflangTags}` : ""}${cjkStylesheetTag ? `\n${cjkStylesheetTag}` : ""}`
+  );
+  html = replaceTagAttr(
+    html,
+    /<link\s+rel="alternate"\s+type="text\/markdown"\s+href="[^"]*"\s+title="[^"]*"\s*\/>/,
+    `<link rel="alternate" type="text/markdown" href="${safeMarkdownUrl}" title="Tone UI AI Specification (Markdown)" />`
+  );
+  html = replaceTagAttr(
+    html,
+    /<meta\s+property="og:locale"\s+content="[^"]*"\s*\/>/,
+    `<meta property="og:locale" content="${meta.ogLocale}" />`
+  );
+  html = replaceTagAttr(
+    html,
+    /<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/,
+    `<meta property="og:url" content="${safeCanonical}" />`
+  );
+  html = replaceTagAttr(
+    html,
+    /<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/,
+    `<meta property="og:title" content="${safeTitle}" />`
+  );
+  html = replaceTagAttr(
+    html,
+    /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/,
+    `<meta property="og:description" content="${safeDesc}" />`
+  );
+  html = replaceTagAttr(
+    html,
+    /<meta\s+property="og:image"\s+content="[^"]*"\s*\/>/,
+    `<meta property="og:image" content="${safeOgImage}" />`
+  );
+  html = replaceTagAttr(
+    html,
+    /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/,
+    `<meta name="twitter:title" content="${safeTitle}" />`
+  );
+  html = replaceTagAttr(
+    html,
+    /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/,
+    `<meta name="twitter:description" content="${safeDesc}" />`
+  );
+  html = replaceTagAttr(
+    html,
+    /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/>/,
+    `<meta name="twitter:image" content="${safeOgImage}" />`
+  );
+  html = replaceTagAttr(
+    html,
+    /<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/,
+    `<script type="application/ld+json">${jsonLd}</script>`
+  );
+  html = replaceTagAttr(html, /<div\s+id="root"><\/div>/, `<div id="root">${appHtml}</div>`);
+  return html;
+}
+
+async function main() {
+  const startedAt = Date.now();
+  const templatePath = join(CLIENT_DIST, "index.html");
+  if (!existsSync(templatePath)) {
+    throw new Error(
+      `Missing client build template "${templatePath}". Run "pnpm --filter @tonenote/web build" first.`
+    );
+  }
+  const templateHtml = readFileSync(templatePath, "utf-8");
+
+  // 1. Build temporary Node prerender bundle via Vite SSR mode
+  rmSync(PRERENDER_DIST, { recursive: true, force: true });
+  const viteBin = join(WEB_ROOT, "node_modules/.bin/vite");
+  execFileSync(
+    viteBin,
+    [
+      "build",
+      "--ssr",
+      "src/entry-prerender.tsx",
+      "--outDir",
+      "dist/prerender",
+      "--logLevel",
+      "warn",
+    ],
+    {
+      cwd: WEB_ROOT,
+      stdio: "inherit",
+    }
+  );
+
+  try {
+    const entryJsPath = existsSync(join(PRERENDER_DIST, "entry-prerender.js"))
+      ? join(PRERENDER_DIST, "entry-prerender.js")
+      : join(PRERENDER_DIST, "entry-prerender.mjs");
+    if (!existsSync(entryJsPath)) {
+      throw new Error(`Expected prerender bundle at ${entryJsPath}`);
+    }
+
+    const mod = (await import(pathToFileURL(entryJsPath).href)) as PrerenderModule;
+
+    // 2. Seed manifest.json synchronously so every component page prerenders full AST Props tables
+    if (existsSync(PUBLIC_MANIFEST_PATH)) {
+      const manifestJson = JSON.parse(readFileSync(PUBLIC_MANIFEST_PATH, "utf-8")) as unknown;
+      mod.seedPrerenderManifest(manifestJson);
+    }
+
+    // 3. Prerender all 470 routes
+    const routes = listAllStaticRoutes();
+    const skeletonFailures: string[] = [];
+    const renderFailures: string[] = [];
+
+    for (const entry of routes) {
+      try {
+        const appHtml = await mod.renderStaticRoute(entry.routePath);
+        if (!entry.isNotFound) {
+          for (const marker of FORBIDDEN_SKELETON_MARKERS) {
+            if (appHtml.includes(marker)) {
+              skeletonFailures.push(
+                `${entry.routePath} matched forbidden skeleton marker ${marker}`
+              );
+              break;
+            }
+          }
+          if (appHtml.trim().length < 500) {
+            skeletonFailures.push(
+              `${entry.routePath} produced suspiciously short HTML (${appHtml.length} chars)`
+            );
+          }
+        }
+        const meta = resolvePageMeta(
+          new URL(entry.routePath, CANONICAL_PRODUCTION_ORIGIN),
+          CANONICAL_PRODUCTION_ORIGIN
+        );
+        const finalHtml = injectPageMetaAndHtml(templateHtml, meta, appHtml);
+        const outPath = join(CLIENT_DIST, entry.outputRelPath);
+        mkdirSync(dirname(outPath), { recursive: true });
+        writeFileSync(outPath, finalHtml, "utf-8");
+      } catch (err) {
+        renderFailures.push(
+          `${entry.routePath}: ${err instanceof Error ? (err.stack ?? err.message) : String(err)}`
+        );
+      }
+    }
+
+    if (renderFailures.length > 0) {
+      console.error(
+        `[prerender-static] ${renderFailures.length} route(s) threw during prerender:\n${renderFailures.slice(0, 10).join("\n\n")}`
+      );
+      process.exit(1);
+    }
+
+    if (skeletonFailures.length > 0) {
+      console.error(
+        `[prerender-static] ${skeletonFailures.length} route(s) leaked loading skeletons:\n${skeletonFailures.slice(0, 15).join("\n")}`
+      );
+      process.exit(1);
+    }
+
+    const elapsedSec = ((Date.now() - startedAt) / 1000).toFixed(2);
+    console.log(
+      `[prerender-static] Prerendered ${routes.length} pure-static HTML pages into apps/web/dist/client/ in ${elapsedSec}s (0 errors, 0 skeletons).`
+    );
+  } finally {
+    // 4. Clean temporary server prerender bundle so dist/ holds ONLY pure-static client assets
+    rmSync(PRERENDER_DIST, { recursive: true, force: true });
+  }
+}
+
+void main();

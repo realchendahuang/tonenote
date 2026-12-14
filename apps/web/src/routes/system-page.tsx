@@ -22,7 +22,7 @@ async function importWithRetry<T>(loader: () => Promise<T>): Promise<T> {
   try {
     return await loader();
   } catch {
-    await new Promise((resolve) => window.setTimeout(resolve, 180));
+    await new Promise((resolve) => globalThis.setTimeout(resolve, 180));
     return loader();
   }
 }
@@ -86,6 +86,13 @@ function loadSystemChunk(chunk: SystemChunkId): Promise<SystemTopicComponent> {
 
 function preloadSystemTopic(topic: SystemTopic): void {
   void loadSystemChunk(topic.chunk).catch(() => {});
+}
+
+export async function preloadSystemPrerenderData(topicSlug?: string): Promise<void> {
+  if (!topicSlug) return;
+  const topic = getSystemTopic(topicSlug);
+  if (!topic) return;
+  await loadSystemChunk(topic.chunk);
 }
 
 function TopicStageFallback() {
