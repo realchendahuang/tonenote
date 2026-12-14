@@ -4,6 +4,7 @@ import * as React from "react";
 import {
   isToneSoundEnabled,
   setToneSoundEnabled,
+  subscribeToneSoundEnabled,
   type ToneSoundKind,
   type ToneSoundOptions,
   triggerToneSound,
@@ -57,8 +58,11 @@ export function ToneSoundProvider({
 
   const play = React.useCallback(
     (kind: ToneSoundKind = "tick", options?: ToneSoundOptions) => {
-      if (!enabled && !options?.force) return false;
-      return triggerToneSound(kind, { ...options, force: options?.force ?? enabled });
+      if (!enabled && !options?.force && !options?.allowGlobal) return false;
+      return triggerToneSound(kind, {
+        ...options,
+        allowGlobal: options?.allowGlobal ?? enabled,
+      });
     },
     [enabled]
   );
@@ -77,6 +81,12 @@ export function ToneSoundProvider({
 export function useToneSound(): ToneSoundContextValue {
   const ctx = React.useContext(ToneSoundContext);
   const [fallbackEnabled, setFallbackEnabled] = React.useState<boolean>(() => isToneSoundEnabled());
+
+  React.useEffect(() => {
+    if (ctx) return;
+    setFallbackEnabled(isToneSoundEnabled());
+    return subscribeToneSoundEnabled(setFallbackEnabled);
+  }, [ctx]);
 
   const setFallback = React.useCallback((next: boolean) => {
     setToneSoundEnabled(next);

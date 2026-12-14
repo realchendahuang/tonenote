@@ -16,6 +16,7 @@ playwright-report/
 packages/core/src/generated/
 apps/web/public/_packs/
 apps/web/public/_r/
+apps/web/public/fonts/
 
 # Environment & Local secrets
 .env

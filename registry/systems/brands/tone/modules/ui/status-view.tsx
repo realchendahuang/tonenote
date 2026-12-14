@@ -1,19 +1,10 @@
 "use client";
 
-import {
-  AlertTriangle,
-  Check,
-  Clock,
-  Copy,
-  FileQuestion,
-  Inbox,
-  ShieldAlert,
-  WifiOff,
-} from "lucide-react";
+import { AlertTriangle, Clock, FileQuestion, Inbox, ShieldAlert, WifiOff } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { ToneEmptyIllustration, type ToneEmptyIllustrationVariant } from "../empty-state";
-import { TONE_ICON_STROKE } from "../icons";
+import { TONE_ICON_STROKE, ToneIconCopy } from "../icons";
 import { useToneLocale } from "../portal";
 import { ToneButton } from "./button";
 
@@ -186,27 +177,17 @@ export function ToneStatusView({
         <button
           type="button"
           onClick={copyTrace}
-          className="tone-focus tone-pressable mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-1 text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+          className="tone-focus tone-pressable mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-1 text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
           style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
           title={isZh ? "点击复制 Trace ID" : "Click to copy Trace ID"}
         >
           <span className="text-[var(--tone-ink-faint)]">trace:</span>
           <span className="tone-tabular">{traceId}</span>
-          {copiedTrace ? (
-            <Check
-              size={12}
-              strokeWidth={TONE_ICON_STROKE}
-              absoluteStrokeWidth
-              style={{ color: "var(--tone-success)" }}
-            />
-          ) : (
-            <Copy
-              size={12}
-              strokeWidth={TONE_ICON_STROKE}
-              absoluteStrokeWidth
-              className="text-[var(--tone-ink-faint)]"
-            />
-          )}
+          <ToneIconCopy
+            size={12}
+            active={copiedTrace}
+            className={copiedTrace ? undefined : "text-[var(--tone-ink-faint)]"}
+          />
         </button>
       )}
 

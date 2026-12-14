@@ -66,11 +66,11 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
       {/* 01 — Let content lead */}
       <section
         id="let-content-lead"
-        data-system-toc={isZh ? "把画面还给内容" : "Let content lead"}
+        data-system-toc={isZh ? "让内容成为主角" : "Let content lead"}
         className="scroll-mt-24 space-y-5"
       >
         <h2 className="tone-display-heading text-[22px] leading-[1.2] tracking-[-0.022em] text-[var(--tone-ink)] sm:text-[26px]">
-          {isZh ? "把画面还给内容" : "Let content lead"}
+          {isZh ? "让内容成为主角" : "Let content lead"}
         </h2>
 
         <div className="overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)]/75 p-6 sm:p-10">
@@ -205,7 +205,7 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
                 style={{ fontSize: "var(--tone-text-display-sm)" }}
                 className="tone-display-heading relative z-10 pt-2 leading-[1.14] text-balance text-[var(--tone-ink)]"
               >
-                {isZh ? "简约不简单，克制不放肆" : "Simple, calm, and deliberate."}
+                {isZh ? "简约不简单，克制且安静" : "Simple, calm, and deliberate."}
               </div>
 
               <ToneGlass
@@ -296,7 +296,7 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -327,7 +327,7 @@ const BRAND_KIT_DOWNLOADS = [
   {
     id: "logo-mono",
     file: "/logo-mono.svg",
-    labelZh: "纯单色反白印章",
+    labelZh: "纯单色反白标志",
     labelEn: "Monochrome Stamp",
     format: "SVG · #111110",
     previewBg: "#f3f3f2",
@@ -366,7 +366,7 @@ const BACKDROP_STYLES: Record<
     markMode: "light",
   },
   stage: {
-    labelZh: "中性舞台",
+    labelZh: "中性灰底",
     labelEn: "Stage",
     bg: "#f3f3f2",
     fg: "#1a1a17",
@@ -413,12 +413,12 @@ function IdentityTopic({ locale }: { locale: Locale }) {
     {
       token: "clearspace",
       value: "≥ 0.25× side",
-      note: isZh ? "32px 印章四周 ≥ 8px 净空" : "≥ 8px clearspace on 32px mark",
+      note: isZh ? "32px 标志四周 ≥ 8px 留白" : "≥ 8px clearspace on 32px mark",
     },
     {
       token: "lockup-gap",
       value: "0.375× side",
-      note: isZh ? "印章与字标视觉间距" : "Emblem-to-wordmark optical gap",
+      note: isZh ? "标志与文字标志的视觉间距" : "Emblem-to-wordmark optical gap",
     },
     {
       token: "min-size",
@@ -443,7 +443,7 @@ function IdentityTopic({ locale }: { locale: Locale }) {
               onChange={setBackdrop}
               options={[
                 { value: "light", label: isZh ? "浅色" : "Light" },
-                { value: "stage", label: isZh ? "舞台灰" : "Stage" },
+                { value: "stage", label: isZh ? "中性灰底" : "Stage" },
                 { value: "dark", label: isZh ? "深色" : "Dark" },
                 { value: "accent", label: isZh ? "赤陶底" : "Accent" },
               ]}
@@ -603,10 +603,10 @@ function IdentityTopic({ locale }: { locale: Locale }) {
               <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
                 <div className="flex flex-wrap items-end justify-around gap-4 py-1">
                   {[
-                    { px: 16, tagZh: "最小 Favicon", tagEn: "Min 16", variant: "surface" as const },
-                    { px: 24, tagZh: "紧凑导航", tagEn: "Nav 24", variant: "surface" as const },
-                    { px: 32, tagZh: "标准 Lockup", tagEn: "Header 32", variant: "solid" as const },
-                    { px: 48, tagZh: "展陈印章", tagEn: "Display 48", variant: "mono" as const },
+                    { px: 16, tagZh: "最小图标", tagEn: "Min 16", variant: "surface" as const },
+                    { px: 24, tagZh: "导航尺寸", tagEn: "Nav 24", variant: "surface" as const },
+                    { px: 32, tagZh: "页头尺寸", tagEn: "Header 32", variant: "solid" as const },
+                    { px: 48, tagZh: "大尺寸展示", tagEn: "Display 48", variant: "mono" as const },
                   ].map((item) => (
                     <div key={item.px} className="flex flex-col items-center gap-2">
                       <div
@@ -674,7 +674,7 @@ function IdentityTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -708,7 +708,7 @@ function GraphicsTopic({ locale }: { locale: Locale }) {
     {
       token: "--tone-shadow-border",
       value: "0 0 0 1px rgba(26,26,23,.075)",
-      note: isZh ? "浅底截图防融边轮廓" : "Light screenshot edge outline",
+      note: isZh ? "浅色底上给截图加描边，防止和背景融在一起" : "Light screenshot edge outline",
     },
     {
       token: ".tone-optical-grid",
@@ -728,7 +728,7 @@ function GraphicsTopic({ locale }: { locale: Locale }) {
     {
       token: "filter (dark media)",
       value: "brightness(0.94)",
-      note: isZh ? "深色模式高亮配图压暗" : "Dark-mode image luminance reduction",
+      note: isZh ? "深色模式下适当压暗配图" : "Dark-mode image luminance reduction",
     },
   ];
 
@@ -903,7 +903,7 @@ function GraphicsTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -1221,7 +1221,7 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
           type="button"
           className="inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[14px] text-[var(--tone-ink-muted)] outline-none"
         >
-          {isZh ? "outline: none 失明" : "outline: none"}
+          {isZh ? "outline: none（看不见焦点）" : "outline: none"}
         </button>
         /* tone-compliance-ignore:end */
       ),
@@ -1358,7 +1358,7 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
         </ToneButton>
       </SystemControlBar>
 
-      <SystemStageFrame id="redline-pairs" tocLabel={isZh ? "红线对照" : "Do / Don't pairs"}>
+      <SystemStageFrame id="redline-pairs" tocLabel={isZh ? "正反对照" : "Do / Don't pairs"}>
         <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
           {visibleCards.map((card) => (
             <RedlinePairCard key={card.index} {...card} />
@@ -1366,7 +1366,7 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }

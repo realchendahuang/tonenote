@@ -142,7 +142,7 @@ const BORDER_STEPS = [
   },
   {
     token: "--tone-border-hover",
-    labelZh: "悬浮描边",
+    labelZh: "悬停描边",
     labelEn: "Hover",
     value: "#C5C4BE / #4F4E49",
     useZh: "指针悬停时的边界强化",
@@ -540,7 +540,7 @@ function ShapeTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -565,32 +565,32 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
     {
       token: ".tone-glass-substrate",
       value: "blur 14px · sat 140%",
-      note: isZh ? "第一阶 · 吸顶栏与导航底座" : "Tier 1 sticky headers & bars",
+      note: isZh ? "第一档 · 吸顶栏与导航栏" : "Tier 1 sticky headers & bars",
     },
     {
       token: ".tone-glass-vessel",
       value: "blur 8px · sat 150%",
-      note: isZh ? "第二阶 · 封面与主视觉卡片" : "Tier 2 focal media vessel cards",
+      note: isZh ? "第二档 · 封面与主视觉卡片" : "Tier 2 focal media vessel cards",
     },
     {
       token: ".tone-glass-lens",
       value: "blur 6px · sat 155%",
-      note: isZh ? "第三阶 · 悬浮胶囊按钮与滑块" : "Tier 3 floating lens pills & controls",
+      note: isZh ? "第三档 · 悬浮胶囊按钮与滑块" : "Tier 3 floating lens pills & controls",
     },
     {
       token: ".tone-glass-floating",
       value: "blur 16px · sat 150%",
-      note: isZh ? "第四阶 · 下拉菜单与 ⌘K 弹层" : "Tier 4 popovers, ⌘K & menus",
+      note: isZh ? "第四档 · 下拉菜单与 ⌘K 弹层" : "Tier 4 popovers, ⌘K & menus",
     },
     {
       token: "--tone-input-trough",
       value: "inset 0 1px 2px",
-      note: isZh ? "输入框微凹槽，区分输入区与凸起按钮" : "Recessed inset trough for inputs",
+      note: isZh ? "输入框略微内凹，与凸起按钮区分开" : "Recessed inset trough for inputs",
     },
     {
       token: "--tone-bevel-primary",
       value: "top highlight + bottom rim",
-      note: isZh ? "主按钮顶部 1px 微高光与按压内收" : "Primary CTA top sheen & pressed bevel",
+      note: isZh ? "主按钮顶部 1px 高光，按下时轻微内收" : "Primary CTA top sheen & pressed bevel",
     },
   ];
 
@@ -852,7 +852,7 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -919,7 +919,7 @@ const ELEVATION_STEPS = [
   {
     id: "xs",
     token: "--tone-shadow-xs",
-    nameZh: "控件微影",
+    nameZh: "控件阴影",
     nameEn: "Control",
     surfaceZh: "按钮 / 输入",
     surfaceEn: "Control",
@@ -927,7 +927,7 @@ const ELEVATION_STEPS = [
   {
     id: "sm",
     token: "--tone-shadow-sm",
-    nameZh: "卡片抬升",
+    nameZh: "卡片阴影",
     nameEn: "Card",
     surfaceZh: "内容卡片",
     surfaceEn: "Card",
@@ -935,7 +935,7 @@ const ELEVATION_STEPS = [
   {
     id: "soft",
     token: "--tone-shadow-soft",
-    nameZh: "空间柔光",
+    nameZh: "大浮层阴影",
     nameEn: "Stage",
     surfaceZh: "主视觉卡片",
     surfaceEn: "Stage",
@@ -999,7 +999,7 @@ function ElevationTopic({ locale }: { locale: Locale }) {
     {
       token: "--tone-specular-top",
       value: "inset 0 1px 0 white/7.5%",
-      note: isZh ? "暗色模式 1px 顶部受光棱线" : "Dark-mode 1px top specular catch",
+      note: isZh ? "暗色模式顶部 1px 高光" : "Dark-mode 1px top specular catch",
     },
   ];
 
@@ -1011,12 +1011,12 @@ function ElevationTopic({ locale }: { locale: Locale }) {
           surface="default"
           value={previewPolarity}
           onChange={setPreviewPolarity}
-          ariaLabel={isZh ? "海拔光学极性预览" : "Elevation lighting polarity"}
+          ariaLabel={isZh ? "阴影光线极性预览" : "Elevation lighting polarity"}
           options={[
             { value: "auto", label: isZh ? "跟随当前主题" : "Auto Theme" },
             {
               value: "light",
-              label: isZh ? "亮色轮廓影" : "Light Shadow-Border",
+              label: isZh ? "浅色描边投影" : "Light Shadow-Border",
             },
             {
               value: "dark",
@@ -1138,7 +1138,7 @@ function ElevationTopic({ locale }: { locale: Locale }) {
           >
             <div>
               <div className="text-[14px] font-semibold text-[var(--tone-ink)]">
-                {isZh ? "轮廓影" : "Perimeter Ring"}
+                {isZh ? "描边投影" : "Perimeter Ring"}
               </div>
             </div>
             <span className="shrink-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 font-mono text-[13px] text-[var(--tone-ink-secondary)]">
@@ -1179,7 +1179,7 @@ function ElevationTopic({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -1205,7 +1205,7 @@ const Z_LAYER_SPECS: ReadonlyArray<{
     z: 80,
     labelZh: "Tooltip 提示",
     labelEn: "Tooltip",
-    roleZh: "最高瞬态提示，置于所有浮层之上",
+    roleZh: "最上层的临时提示，覆盖所有浮层",
     roleEn: "Topmost transient hint above all chrome",
   },
   {
@@ -1214,7 +1214,7 @@ const Z_LAYER_SPECS: ReadonlyArray<{
     z: 70,
     labelZh: "Toast 通知",
     labelEn: "Toast",
-    roleZh: "异步反馈堆栈，不抢夺焦点",
+    roleZh: "异步通知逐条堆叠，不抢占焦点",
     roleEn: "Stacked notifications above modals",
   },
   {
@@ -1223,7 +1223,7 @@ const Z_LAYER_SPECS: ReadonlyArray<{
     z: 60,
     labelZh: "Popover / 菜单",
     labelEn: "Popover / Menu",
-    roleZh: "高于弹窗(50)，防止下拉裁切",
+    roleZh: "高于弹窗（50），避免下拉菜单被裁切",
     roleEn: "Above Modal (50) to prevent clipping",
   },
   {
@@ -1536,7 +1536,7 @@ function LayeringTopic({ locale }: { locale: Locale }) {
               >
                 <span className="size-2 rounded-full bg-[var(--tone-success)]" />
                 <span className="text-[13.5px] font-medium text-[var(--tone-ink)]">
-                  {isZh ? "已保存权限" : "Role updated"}
+                  {isZh ? "权限已更新" : "Role updated"}
                 </span>
                 <span className="font-mono text-[13px] text-[var(--tone-ink-faint)]">z=70</span>
               </button>
@@ -1560,7 +1560,7 @@ function LayeringTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -1611,7 +1611,7 @@ function IconsTopic({ locale }: { locale: Locale }) {
     {
       token: "TONE_ICON_STROKE",
       value: "1.5px (absolute)",
-      note: isZh ? "缩放时恒定 1.5px 物理描边" : "Constant 1.5px optical stroke at all sizes",
+      note: isZh ? "任意尺寸都保持 1.5px 描边" : "Constant 1.5px optical stroke at all sizes",
     },
     {
       token: "TONE_ICON_SIZES",
@@ -1626,12 +1626,12 @@ function IconsTopic({ locale }: { locale: Locale }) {
     {
       token: "weight: duotone",
       value: "14% fill + stroke",
-      note: isZh ? "导航当前项或语义容器装饰" : "Active nav items & callout emblems",
+      note: isZh ? "当前导航项或图标高亮" : "Active nav items & callout emblems",
     },
     {
       token: "weight: filled",
       value: "solid currentColor",
-      note: isZh ? "已收藏、已勾选等强激活态" : "Starred, bookmarked & active confirmations",
+      note: isZh ? "已收藏、已勾选等激活状态" : "Starred, bookmarked & active confirmations",
     },
   ];
 
@@ -1889,7 +1889,7 @@ function IconsTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -1966,7 +1966,7 @@ function WritingTopic({ locale }: { locale: Locale }) {
       token: "formatToneNumber()",
       value: "locale · compact · currency",
       note: isZh
-        ? "内置真减号、缺失兜底与中英缩写"
+        ? "内置标准减号、空值占位与中英文缩写"
         : "True minus, em-dash fallback & compact scales",
     },
     {
@@ -2276,7 +2276,7 @@ function WritingTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }

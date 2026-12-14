@@ -341,7 +341,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   {
     slug: "preset-tile",
     name: "Preset Tile",
-    nameZh: "场景磁贴",
+    nameZh: "预设卡片",
     exportName: "TonePresetTile",
     category: "form",
     registryItem: "preset-tile",
@@ -920,7 +920,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   {
     slug: "status-view",
     name: "Status View",
-    nameZh: "状态页视图",
+    nameZh: "状态页",
     exportName: "ToneStatusView",
     category: "data",
     registryItem: "status-view",
@@ -940,7 +940,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   {
     slug: "callout",
     name: "Callout",
-    nameZh: "知识标注框",
+    nameZh: "提示框",
     exportName: "ToneCallout",
     category: "data",
     registryItem: "callout",
@@ -960,7 +960,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   {
     slug: "table",
     name: "Table",
-    nameZh: "语义表格",
+    nameZh: "表格",
     exportName: "ToneTable",
     category: "data",
     registryItem: "table",
@@ -1150,7 +1150,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   {
     slug: "chart-card",
     name: "Chart Card",
-    nameZh: "分析图卡容器",
+    nameZh: "图表卡片",
     exportName: "ToneChartCard",
     category: "data",
     registryItem: "charts",
@@ -1368,7 +1368,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   {
     slug: "token-meter",
     name: "Token Meter",
-    nameZh: "上下文用量计",
+    nameZh: "Token 用量条",
     exportName: "ToneTokenMeter",
     category: "blocks",
     registryItem: "ai",
@@ -1447,7 +1447,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   {
     slug: "context-tray",
     name: "Context Tray",
-    nameZh: "上下文预算托盘",
+    nameZh: "上下文用量面板",
     exportName: "ToneContextTray",
     category: "blocks",
     registryItem: "ai",
@@ -1496,7 +1496,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   {
     slug: "progressive-blur",
     name: "Progressive Blur",
-    nameZh: "渐进羽化模糊",
+    nameZh: "渐进模糊",
     exportName: "ToneProgressiveBlur",
     category: "core",
     registryItem: "glass",
@@ -1626,7 +1626,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   {
     slug: "floating-dock",
     name: "Floating Dock",
-    nameZh: "悬浮玻璃坞",
+    nameZh: "悬浮栏",
     exportName: "ToneFloatingDock",
     category: "navigation",
     registryItem: "mobile",
@@ -1766,7 +1766,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   {
     slug: "editorial-hero",
     name: "Editorial Hero",
-    nameZh: "编辑式首屏",
+    nameZh: "内容首屏",
     exportName: "ToneEditorialHero",
     category: "navigation",
     registryItem: "editorial",
@@ -1816,7 +1816,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   {
     slug: "action-tile",
     name: "Action Tile",
-    nameZh: "行动磁贴",
+    nameZh: "操作卡片",
     exportName: "ToneActionTile",
     category: "navigation",
     registryItem: "editorial",
@@ -1846,7 +1846,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   {
     slug: "annotation-thread",
     name: "Annotation Thread",
-    nameZh: "行内批注线索",
+    nameZh: "行内批注",
     exportName: "ToneAnnotationThread",
     category: "navigation",
     registryItem: "editorial",
@@ -1876,7 +1876,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   {
     slug: "editorial-section",
     name: "Editorial Section",
-    nameZh: "编辑式章节容器",
+    nameZh: "内容章节容器",
     exportName: "ToneEditorialSection",
     category: "navigation",
     registryItem: "editorial",
@@ -1936,7 +1936,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   {
     slug: "editorial-portal-block",
     name: "Editorial Portal Block",
-    nameZh: "编辑式门户区块",
+    nameZh: "内容门户区块",
     exportName: "ToneEditorialPortalBlock",
     category: "blocks",
     registryItem: "blocks",
@@ -1976,7 +1976,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   {
     slug: "onboarding-wizard-block",
     name: "Onboarding Wizard Block",
-    nameZh: "多步初始化向导区块",
+    nameZh: "新手引导页",
     exportName: "ToneOnboardingWizardBlock",
     category: "blocks",
     registryItem: "blocks",

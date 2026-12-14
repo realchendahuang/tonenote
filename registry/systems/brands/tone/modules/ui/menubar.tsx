@@ -7,8 +7,8 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { ToneGlassSurfaceContext } from "../glass";
-import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { useReducedMotion, useToneBasePortal, useToneLocale } from "../portal";
+import { TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { useToneBasePortal, useToneLocale, useToneMotionTransition } from "../portal";
 import { renderToneBaseMenuItems, type ToneDropdownMenuItem } from "./dropdown-menu";
 
 export interface ToneMenubarMenu {
@@ -47,8 +47,7 @@ export const ToneMenubar = React.forwardRef<HTMLDivElement, ToneMenubarProps>(fu
   const isZh = locale === "zh";
   const resolvedAriaLabel = ariaLabelAttr ?? ariaLabel ?? (isZh ? "菜单栏" : "Menubar");
   const menubarId = React.useId();
-  const reduced = useReducedMotion();
-  const springTx = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
+  const springTx = useToneMotionTransition(TONE_SPRING_SNAPPY);
   const [hoveredId, setHoveredId] = React.useState<string | null>(null);
   const portal = useToneBasePortal();
 
@@ -75,7 +74,7 @@ export const ToneMenubar = React.forwardRef<HTMLDivElement, ToneMenubarProps>(fu
                     if (!isItemDisabled) setHoveredId(menu.id);
                   }}
                   className={toneCn(
-                    "tone-pressable tone-focus relative inline-flex h-[calc(var(--tone-control-h-md)-8px)] shrink-0 items-center rounded-[var(--tone-radius-sm)] px-2.5 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)] data-[popup-open]:bg-[var(--tone-bg-selected)] data-[popup-open]:text-[var(--tone-ink)] select-none",
+                    "tone-pressable tone-focus relative inline-flex h-[calc(var(--tone-control-h-md)-8px)] shrink-0 items-center rounded-[var(--tone-radius-sm)] px-2.5 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)] data-[popup-open]:bg-[var(--tone-bg-selected)] data-[popup-open]:text-[var(--tone-ink)] select-none",
                     isItemDisabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                   )}
                 >

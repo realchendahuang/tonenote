@@ -5,8 +5,14 @@ import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { TONE_ICON_STROKE, ToneIconCheck } from "../icons";
-import { TONE_EASE_DRAWER, TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { useReducedMotion } from "../portal";
+import {
+  resolveToneTransition,
+  TONE_DURATIONS,
+  TONE_EASE_DRAWER,
+  TONE_INSTANT_TRANSITION,
+  TONE_SPRING_SNAPPY,
+} from "../motion-tokens";
+import { useToneMotionMode } from "../portal";
 
 export type ToneStepperStepStatus = "pending" | "active" | "done" | "error";
 
@@ -38,7 +44,14 @@ export function ToneStepper({
   onStepClick,
   className = "",
 }: ToneStepperProps) {
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
+  const badgeSpringTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
+  const connectorTx = resolveToneTransition(
+    { duration: TONE_DURATIONS.sheet, ease: TONE_EASE_DRAWER },
+    motionMode,
+    TONE_INSTANT_TRANSITION
+  );
 
   const resolveStatus = (step: ToneStepperStep, idx: number): ToneStepperStepStatus => {
     if (step.status) return step.status;
@@ -51,7 +64,7 @@ export function ToneStepper({
     <motion.span
       layout={!reduced}
       animate={reduced ? undefined : { scale: status === "active" ? 1.05 : 1 }}
-      transition={TONE_SPRING_SNAPPY}
+      transition={badgeSpringTx}
       className={toneCn(
         "tone-tabular flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[length:var(--tone-text-xs)] font-semibold transition-colors",
         status === "done"
@@ -70,7 +83,7 @@ export function ToneStepper({
             initial={reduced ? false : { opacity: 0, scale: 0.6 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
-            transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+            transition={badgeSpringTx}
             className="inline-flex items-center justify-center"
           >
             <ToneIconCheck size={12} strokeWidth={1.75} active />
@@ -81,7 +94,7 @@ export function ToneStepper({
             initial={reduced ? false : { opacity: 0, scale: 0.6 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
-            transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+            transition={badgeSpringTx}
             className="inline-flex items-center justify-center"
           >
             <AlertCircle size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -92,7 +105,7 @@ export function ToneStepper({
             initial={reduced ? false : { opacity: 0, scale: 0.6 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
-            transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+            transition={badgeSpringTx}
             className="inline-flex items-center justify-center"
           >
             {idx + 1}
@@ -130,9 +143,7 @@ export function ToneStepper({
                     <motion.div
                       initial={false}
                       animate={{ scaleY: idx < currentIndex ? 1 : 0 }}
-                      transition={
-                        reduced ? { duration: 0 } : { duration: 0.3, ease: TONE_EASE_DRAWER }
-                      }
+                      transition={connectorTx}
                       style={{ originY: 0 }}
                       className="h-full w-full bg-[var(--tone-primary)]"
                     />
@@ -232,9 +243,7 @@ export function ToneStepper({
                 <motion.div
                   initial={false}
                   animate={{ scaleX: idx < currentIndex ? 1 : 0 }}
-                  transition={
-                    reduced ? { duration: 0 } : { duration: 0.32, ease: TONE_EASE_DRAWER }
-                  }
+                  transition={connectorTx}
                   style={{ originX: 0 }}
                   className="h-full w-full bg-[var(--tone-primary)]"
                 />

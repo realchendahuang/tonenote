@@ -8,15 +8,21 @@ import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { ToneGlassSurfaceContext } from "../glass";
 import { TONE_ICON_STROKE, ToneIconSend } from "../icons";
-import { TONE_EASE_OUT, TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import {
+  resolveToneTransition,
+  TONE_DURATIONS,
+  TONE_EASE_OUT,
+  TONE_SPRING_SNAPPY,
+} from "../motion-tokens";
 import {
   isImeComposing,
   useIsomorphicLayoutEffect,
-  useReducedMotion,
   useToneLocale,
+  useToneMotionMode,
 } from "../portal";
 import { useToneVisualViewport } from "../visual-viewport";
 import { ToneModelSwitcher, type ToneModelOption, type ToneModelParams } from "./model-switcher";
+import { ToneCollapse } from "./presence";
 
 export interface ToneMentionChip {
   id: string;
@@ -93,7 +99,8 @@ export function TonePromptComposer({
 }) {
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
   const { keyboardInset } = useToneVisualViewport({ enabled: stickyKeyboard });
   const textareaRef = React.useRef<HTMLTextAreaElement | null>(null);
   const [caretPos, setCaretPos] = React.useState(value.length);
@@ -220,7 +227,7 @@ export function TonePromptComposer({
               initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={reduced ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.98 }}
-              transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+              transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
               className="absolute right-0 bottom-full left-0 z-[var(--tone-z-popover)] mb-2"
             >
               <div
@@ -324,21 +331,17 @@ export function TonePromptComposer({
         </AnimatePresence>
 
         {/* Multimodal Attachments Bar */}
-        <AnimatePresence initial={false}>
-          {attachments.length > 0 && (
-            <motion.div
-              key="attachments-wrap"
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={
-                reduced ? TONE_REDUCED_TRANSITION : { duration: 0.18, ease: TONE_EASE_OUT }
-              }
-              className="mb-2 flex flex-wrap items-center gap-2 overflow-hidden"
-            >
+        <ToneCollapse open={attachments.length > 0} unmountOnExit>
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            <AnimatePresence mode="popLayout" initial={false}>
               {attachments.map((att) => (
-                <div
+                <motion.div
                   key={att.id}
+                  layout={reduced ? false : "position"}
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
+                  transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
                   className="group relative inline-flex max-w-[200px] items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-1 pr-2 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)]"
                 >
                   {att.kind === "image" && att.previewUrl ? (
@@ -374,63 +377,52 @@ export function TonePromptComposer({
                       type="button"
                       aria-label={isZh ? `移除附件 ${att.name}` : `Remove attachment ${att.name}`}
                       onClick={() => onRemoveAttachment(att.id)}
-                      className="tone-focus inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                      className="tone-focus inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                     >
                       <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </button>
                   )}
-                </div>
+                </motion.div>
               ))}
-            </motion.div>
-          )}
-        </AnimatePresence>
+            </AnimatePresence>
+          </div>
+        </ToneCollapse>
 
-        <AnimatePresence initial={false}>
-          {mentions.length > 0 && (
-            <motion.div
-              key="mentions-wrap"
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={
-                reduced ? TONE_REDUCED_TRANSITION : { duration: 0.18, ease: TONE_EASE_OUT }
-              }
-              className="mb-2 flex flex-wrap items-center gap-1.5 overflow-hidden"
-            >
-              <AnimatePresence mode="popLayout" initial={false}>
-                {mentions.map((m) => (
-                  <motion.span
-                    key={m.id}
-                    layout={!reduced}
-                    initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
-                    transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
-                    style={{ fontFamily: "var(--tone-font-mono)" }}
-                    className="inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]"
-                  >
-                    <span
-                      aria-hidden="true"
-                      style={{ backgroundColor: chipDotColor(m.kind) }}
-                      className="h-1.5 w-1.5 shrink-0 rounded-full"
-                    />
-                    <span>{m.label}</span>
-                    {onRemoveMention && (
-                      <button
-                        type="button"
-                        aria-label={isZh ? `移除 ${m.label}` : `Remove ${m.label}`}
-                        onClick={() => onRemoveMention(m.id)}
-                        className="tone-focus tone-touch-target inline-flex cursor-pointer items-center justify-center rounded opacity-70 transition-opacity hover:opacity-100"
-                      >
-                        <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                      </button>
-                    )}
-                  </motion.span>
-                ))}
-              </AnimatePresence>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <ToneCollapse open={mentions.length > 0} unmountOnExit>
+          <div className="mb-2 flex flex-wrap items-center gap-1.5">
+            <AnimatePresence mode="popLayout" initial={false}>
+              {mentions.map((m) => (
+                <motion.span
+                  key={m.id}
+                  layout={reduced ? false : "position"}
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
+                  transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
+                  style={{ fontFamily: "var(--tone-font-mono)" }}
+                  className="inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]"
+                >
+                  <span
+                    aria-hidden="true"
+                    style={{ backgroundColor: chipDotColor(m.kind) }}
+                    className="h-1.5 w-1.5 shrink-0 rounded-full"
+                  />
+                  <span>{m.label}</span>
+                  {onRemoveMention && (
+                    <button
+                      type="button"
+                      aria-label={isZh ? `移除 ${m.label}` : `Remove ${m.label}`}
+                      onClick={() => onRemoveMention(m.id)}
+                      className="tone-focus tone-touch-target inline-flex cursor-pointer items-center justify-center rounded opacity-70 transition-opacity hover:opacity-100"
+                    >
+                      <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    </button>
+                  )}
+                </motion.span>
+              ))}
+            </AnimatePresence>
+          </div>
+        </ToneCollapse>
 
         <textarea
           ref={textareaRef}
@@ -491,7 +483,7 @@ export function TonePromptComposer({
                 onClick={onAddAttachment}
                 aria-label={isZh ? "添加附件" : "Add attachment"}
                 title={isZh ? "添加附件" : "Add attachment"}
-                className="tone-focus tone-pressable inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-focus tone-pressable tone-press-icon inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
                 <Paperclip size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </button>
@@ -532,6 +524,7 @@ export function TonePromptComposer({
                   strokeDasharray={circumference}
                   strokeDashoffset={dashOffset}
                   strokeLinecap="round"
+                  className="transition-[stroke-dashoffset,stroke] duration-[var(--tone-dur-panel)] ease-[var(--tone-ease-out)]"
                 />
               </svg>
               <span>{clampedCtx}%</span>
@@ -544,22 +537,48 @@ export function TonePromptComposer({
             disabled={!canSend}
             aria-label={streaming ? (isZh ? "停止" : "Stop") : isZh ? "发送" : "Send"}
             className={[
-              "tone-pressable tone-focus inline-flex h-8 w-8 items-center justify-center rounded-[var(--tone-radius-md)] border border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]",
+              "tone-pressable tone-press-icon tone-focus relative inline-flex h-8 w-8 items-center justify-center rounded-[var(--tone-radius-md)] border border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]",
               !canSend
                 ? "cursor-not-allowed opacity-35"
                 : "cursor-pointer hover:bg-[var(--tone-primary-hover)]",
             ].join(" ")}
           >
-            {streaming ? (
-              <Square
-                size={12}
-                strokeWidth={TONE_ICON_STROKE}
-                absoluteStrokeWidth
-                fill="currentColor"
-              />
-            ) : (
-              <ToneIconSend size={14} />
-            )}
+            <AnimatePresence mode="popLayout" initial={false}>
+              {streaming ? (
+                <motion.span
+                  key="stop"
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.78 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.78 }}
+                  transition={resolveToneTransition(
+                    { duration: TONE_DURATIONS.micro, ease: TONE_EASE_OUT },
+                    motionMode
+                  )}
+                  className="inline-flex items-center justify-center"
+                >
+                  <Square
+                    size={12}
+                    strokeWidth={TONE_ICON_STROKE}
+                    absoluteStrokeWidth
+                    fill="currentColor"
+                  />
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="send"
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.78 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.78 }}
+                  transition={resolveToneTransition(
+                    { duration: TONE_DURATIONS.micro, ease: TONE_EASE_OUT },
+                    motionMode
+                  )}
+                  className="inline-flex items-center justify-center"
+                >
+                  <ToneIconSend size={14} />
+                </motion.span>
+              )}
+            </AnimatePresence>
           </button>
         </div>
       </ToneGlassSurfaceContext.Provider>

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { toneCn } from "../cn";
 import { useToneFieldContext, useToneFormError } from "./field";
+import { ToneCollapse } from "./presence";
 
 export interface ToneTextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   size?: "sm" | "md" | "lg";
@@ -50,6 +51,9 @@ export const ToneTextarea = React.forwardRef<HTMLTextAreaElement, ToneTextareaPr
         : error === false
           ? null
           : inheritedError;
+    const showInlineError = Boolean(errorMessage && !fieldCtx?.errorMessage);
+    const lastErrorRef = React.useRef<string | null>(errorMessage);
+    if (errorMessage) lastErrorRef.current = errorMessage;
     const length = value !== undefined ? String(value).length : uncontrolledLen;
     const describedBy =
       [
@@ -62,7 +66,7 @@ export const ToneTextarea = React.forwardRef<HTMLTextAreaElement, ToneTextareaPr
         .join(" ") || undefined;
 
     return (
-      <div className="w-full min-w-0 space-y-1">
+      <div className="w-full min-w-0">
         <textarea
           {...rest}
           ref={ref}
@@ -81,7 +85,7 @@ export const ToneTextarea = React.forwardRef<HTMLTextAreaElement, ToneTextareaPr
           }}
           style={{ fontFamily: "var(--tone-font-sans)", ...style }}
           className={toneCn(
-            "tone-input-focus tone-field-autosize w-full min-w-0 resize-none rounded-[var(--tone-radius-md)] border text-[16px] leading-relaxed text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] outline-none",
+            "tone-input-focus tone-field-autosize w-full min-w-0 resize-none rounded-[var(--tone-radius-md)] border text-[16px] leading-relaxed text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] outline-none",
             "placeholder:text-[var(--tone-ink-faint)] disabled:cursor-not-allowed disabled:opacity-50",
             size === "sm"
               ? "min-h-[68px] px-2.5 py-1.5 sm:text-[length:var(--tone-text-sm)]"
@@ -102,22 +106,32 @@ export const ToneTextarea = React.forwardRef<HTMLTextAreaElement, ToneTextareaPr
             className
           )}
         />
-        {(showCount || errorMessage) && (
-          <div className="flex items-center justify-between gap-2 text-[length:var(--tone-text-sm)]">
-            {errorMessage ? (
-              <span id={errorId} role="alert" className="font-medium text-[var(--tone-danger-ink)]">
-                {errorMessage}
+        {showCount ? (
+          <div className="flex items-start justify-between gap-2 pt-1 text-[length:var(--tone-text-sm)]">
+            <ToneCollapse open={showInlineError} unmountOnExit className="min-w-0 flex-1">
+              <span
+                id={errorId}
+                role="alert"
+                className="block font-medium text-[var(--tone-danger-ink)]"
+              >
+                {errorMessage ?? lastErrorRef.current}
               </span>
-            ) : (
-              <span />
-            )}
-            {showCount && (
-              <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
-                {length}
-                {maxLength ? ` / ${maxLength}` : ""}
-              </span>
-            )}
+            </ToneCollapse>
+            <span className="tone-tabular shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+              {length}
+              {maxLength ? ` / ${maxLength}` : ""}
+            </span>
           </div>
+        ) : (
+          <ToneCollapse open={showInlineError} unmountOnExit>
+            <span
+              id={errorId}
+              role="alert"
+              className="block pt-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
+            >
+              {errorMessage ?? lastErrorRef.current}
+            </span>
+          </ToneCollapse>
         )}
       </div>
     );

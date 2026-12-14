@@ -207,7 +207,7 @@ const STREAM_SAMPLE_ZH = `### 流式文档渲染
 
 边缘连接池已切换至 \`WAL\` 单写者模式，跨区域查询延迟显著下降：
 
-- 已生成 \`registry.json\`（124 项资产）
+- 已生成 \`registry.json\`（124 个条目）
 - 已校验 \`manifest.json\`（全量类型安全）
 - 12 区域冷启动 P99 由 \`218 ms\` 降至 \`34 ms\`
 
@@ -320,7 +320,7 @@ export function InlineReviewHeavyDemo({ locale }: { locale: Locale }) {
           onStatusChange={setStatus}
           rationale={
             isZh
-              ? "开启长连接与指数退避可消除 92% 瞬时建连抖动。"
+              ? "开启长连接与指数退避，可减少 92% 的瞬时连接抖动。"
               : "Keep-alive with bounded retries removes 92% of connection spikes."
           }
           locale={locale}

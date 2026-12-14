@@ -1,4 +1,13 @@
-import { useDialogA11y } from "@registry/systems/brands/tone/modules/portal";
+import {
+  TONE_DURATIONS,
+  TONE_EASE_DRAWER,
+  TONE_ENTER_TRANSITION,
+  TONE_EXIT_TRANSITION,
+  TONE_INSTANT_TRANSITION,
+  TONE_REDUCED_TRANSITION,
+} from "@registry/systems/brands/tone/modules/motion-tokens";
+import { useDialogA11y, useToneMotionMode } from "@registry/systems/brands/tone/modules/portal";
+import { ToneCollapse } from "@registry/systems/brands/tone/modules/ui/presence";
 import { Link, useRouter } from "@tanstack/react-router";
 import {
   Accessibility,
@@ -50,6 +59,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { DocsToc, type TocItem } from "@/components/site/docs-shell";
 import { column } from "@/components/site/frame";
@@ -181,6 +191,7 @@ function SidebarTree({
   openGroups,
   onToggleGroup,
   onNavigate,
+  onPreloadTopic,
 }: {
   activeTopic?: SystemTopic;
   filterQuery: string;
@@ -188,6 +199,7 @@ function SidebarTree({
   openGroups: Record<SystemGroupId, boolean>;
   onToggleGroup: (id: SystemGroupId) => void;
   onNavigate?: () => void;
+  onPreloadTopic?: (topic: SystemTopic) => void;
 }) {
   const { locale } = useGallery();
   const isZh = locale === "zh";
@@ -315,8 +327,8 @@ function SidebarTree({
                     </span>
                   </button>
 
-                  {expanded ? (
-                    <div className="mt-0.5 ml-3.5 flex flex-col gap-0.5 border-l border-[var(--tone-border)] pl-2">
+                  <ToneCollapse open={expanded} innerClassName="pt-0.5">
+                    <div className="ml-3.5 flex flex-col gap-0.5 border-l border-[var(--tone-border)] pl-2">
                       {items.map((topic) => {
                         const active = activeTopic?.slug === topic.slug;
                         return (
@@ -325,6 +337,8 @@ function SidebarTree({
                             to={getLocalizedSystemTopicRoute(locale)}
                             params={{ topic: topic.slug }}
                             onClick={onNavigate}
+                            onPointerEnter={() => onPreloadTopic?.(topic)}
+                            onFocus={() => onPreloadTopic?.(topic)}
                             aria-current={active ? "page" : undefined}
                             className={[
                               "tone-focus flex h-8 items-center gap-2 rounded-[var(--tone-radius-md)] px-2 text-[13.5px] transition-colors duration-[var(--tone-dur-micro)]",
@@ -349,7 +363,7 @@ function SidebarTree({
                         );
                       })}
                     </div>
-                  ) : null}
+                  </ToneCollapse>
                 </div>
               );
             })}
@@ -375,14 +389,17 @@ function SidebarTree({
 
 export function SystemShell({
   activeTopic,
+  onPreloadTopic,
   children,
 }: {
   activeTopic?: SystemTopic;
+  onPreloadTopic?: (topic: SystemTopic) => void;
   children: React.ReactNode;
 }): React.ReactElement {
   const { locale } = useGallery();
   const isZh = locale === "zh";
   const router = useRouter();
+  const motionMode = useToneMotionMode();
 
   const [filterQuery, setFilterQuery] = React.useState("");
   const [mobileOpen, setMobileOpen] = React.useState(false);
@@ -597,48 +614,97 @@ export function SystemShell({
       </div>
 
       {/* Mobile Slide-Over Drawer */}
-      {mobileOpen ? (
-        <div
-          id="system-mobile-drawer"
-          role="dialog"
-          aria-modal="true"
-          aria-label={isZh ? "设计系统目录" : "Design system directory"}
-          style={{ zIndex: mobileDrawerZIndex }}
-          className="tone-no-print fixed inset-0 flex lg:hidden"
-        >
+      <AnimatePresence>
+        {mobileOpen ? (
           <div
-            aria-hidden="true"
-            onClick={closeMobileDrawer}
-            className="tone-modal-scrim fixed inset-0 bg-[var(--tone-scrim)]"
-          />
-          <div
-            ref={mobileDrawerRef}
-            className="relative z-10 flex h-full w-[min(310px,86vw)] flex-col border-r border-[var(--tone-border)] bg-[var(--tone-bg)] px-4 pt-[max(1rem,var(--tone-safe-top))] pb-[max(1rem,var(--tone-safe-bottom))] pl-[max(1rem,var(--tone-safe-left))] shadow-[var(--tone-shadow-popover)]"
+            id="system-mobile-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label={isZh ? "设计系统目录" : "Design system directory"}
+            style={{ zIndex: mobileDrawerZIndex }}
+            className="tone-no-print fixed inset-0 flex lg:hidden"
           >
-            <div className="mb-3 flex items-center justify-between gap-2 border-b border-[var(--tone-border)] pb-3">
-              <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
-                {isZh ? "设计系统" : "Design System"}
-              </span>
-              <button
-                type="button"
-                onClick={closeMobileDrawer}
-                aria-label={isZh ? "关闭目录" : "Close directory"}
-                className="tone-focus tone-pressable tone-touch-target inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-              >
-                <X className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
-              </button>
-            </div>
-            <SidebarTree
-              activeTopic={activeTopic}
-              filterQuery={filterQuery}
-              onFilterChange={setFilterQuery}
-              openGroups={openGroups}
-              onToggleGroup={toggleGroup}
-              onNavigate={closeMobileDrawer}
+            <motion.div
+              key="system-mobile-scrim"
+              aria-hidden="true"
+              onClick={closeMobileDrawer}
+              initial={{ opacity: 0 }}
+              animate={{
+                opacity: 1,
+                transition:
+                  motionMode === "instant"
+                    ? TONE_INSTANT_TRANSITION
+                    : motionMode === "reduced"
+                      ? TONE_REDUCED_TRANSITION
+                      : TONE_ENTER_TRANSITION,
+              }}
+              exit={{
+                opacity: 0,
+                transition:
+                  motionMode === "instant"
+                    ? TONE_INSTANT_TRANSITION
+                    : motionMode === "reduced"
+                      ? TONE_REDUCED_TRANSITION
+                      : TONE_EXIT_TRANSITION,
+              }}
+              className="tone-modal-scrim fixed inset-0 bg-[var(--tone-scrim)]"
             />
+            <motion.div
+              key="system-mobile-panel"
+              ref={mobileDrawerRef}
+              initial={motionMode === "normal" ? { x: "-100%" } : { opacity: 0 }}
+              animate={{
+                x: 0,
+                opacity: 1,
+                transition:
+                  motionMode === "instant"
+                    ? TONE_INSTANT_TRANSITION
+                    : motionMode === "reduced"
+                      ? TONE_REDUCED_TRANSITION
+                      : { duration: TONE_DURATIONS.sheet, ease: TONE_EASE_DRAWER },
+              }}
+              exit={
+                motionMode === "normal"
+                  ? {
+                      x: "-100%",
+                      transition: { duration: TONE_DURATIONS.surface, ease: TONE_EASE_DRAWER },
+                    }
+                  : {
+                      opacity: 0,
+                      transition:
+                        motionMode === "instant"
+                          ? TONE_INSTANT_TRANSITION
+                          : TONE_REDUCED_TRANSITION,
+                    }
+              }
+              className="relative z-10 flex h-full w-[min(310px,86vw)] flex-col border-r border-[var(--tone-border)] bg-[var(--tone-bg)] px-4 pt-[max(1rem,var(--tone-safe-top))] pb-[max(1rem,var(--tone-safe-bottom))] pl-[max(1rem,var(--tone-safe-left))] shadow-[var(--tone-shadow-popover)]"
+            >
+              <div className="mb-3 flex items-center justify-between gap-2 border-b border-[var(--tone-border)] pb-3">
+                <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
+                  {isZh ? "设计系统" : "Design System"}
+                </span>
+                <button
+                  type="button"
+                  onClick={closeMobileDrawer}
+                  aria-label={isZh ? "关闭目录" : "Close directory"}
+                  className="tone-focus tone-pressable tone-press-icon tone-touch-target inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                >
+                  <X className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
+                </button>
+              </div>
+              <SidebarTree
+                activeTopic={activeTopic}
+                filterQuery={filterQuery}
+                onFilterChange={setFilterQuery}
+                openGroups={openGroups}
+                onToggleGroup={toggleGroup}
+                onNavigate={closeMobileDrawer}
+                onPreloadTopic={onPreloadTopic}
+              />
+            </motion.div>
           </div>
-        </div>
-      ) : null}
+        ) : null}
+      </AnimatePresence>
 
       {/* Main 2-Column Architectural Shell */}
       <div className={`${column} flex flex-1`}>
@@ -650,6 +716,7 @@ export function SystemShell({
             onFilterChange={setFilterQuery}
             openGroups={openGroups}
             onToggleGroup={toggleGroup}
+            onPreloadTopic={onPreloadTopic}
           />
         </aside>
 
@@ -672,6 +739,8 @@ export function SystemShell({
                   <Link
                     to={getLocalizedSystemTopicRoute(locale)}
                     params={{ topic: prev.slug }}
+                    onPointerEnter={() => onPreloadTopic?.(prev)}
+                    onFocus={() => onPreloadTopic?.(prev)}
                     className="tone-focus group flex min-w-0 items-center gap-2.5 rounded-[var(--tone-radius-md)] py-1.5 pr-3 text-left transition-colors"
                   >
                     <ArrowLeft
@@ -716,6 +785,8 @@ export function SystemShell({
                   <Link
                     to={getLocalizedSystemTopicRoute(locale)}
                     params={{ topic: next.slug }}
+                    onPointerEnter={() => onPreloadTopic?.(next)}
+                    onFocus={() => onPreloadTopic?.(next)}
                     className="tone-focus group flex min-w-0 items-center justify-end gap-2.5 rounded-[var(--tone-radius-md)] py-1.5 pl-3 text-right transition-colors"
                   >
                     <span className="min-w-0">

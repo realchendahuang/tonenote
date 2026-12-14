@@ -18,10 +18,10 @@ export function AboutPage() {
   const architectureGroups = [
     {
       icon: Blocks,
-      title: isZh ? "Web 组件架构" : "Web Architecture",
+      title: isZh ? "跨框架底座" : "Framework-Agnostic Core",
       rows: [
-        { k: isZh ? "无障碍底座" : "Primitives", v: "@base-ui/react" },
-        { k: isZh ? "动效引擎" : "Motion", v: "Motion (Spring)" },
+        { k: isZh ? "纯 Web 内核" : "Web Core", v: "CSS @layer · Pure TS" },
+        { k: isZh ? "多框架适配" : "Adapters", v: "React · Vue 3 · HTML" },
         {
           k: isZh ? "分层与目录" : "Layered Catalog",
           v: `L0–L4 · ${COMPONENT_CATALOG_INDEX.length}`,
@@ -30,7 +30,7 @@ export function AboutPage() {
     },
     {
       icon: Layers,
-      title: isZh ? "视觉与排印工艺" : "Visual & Type Craft",
+      title: isZh ? "视觉与字体" : "Visual & Type",
       rows: [
         { k: isZh ? "样式引擎" : "CSS", v: "Tailwind CSS v4" },
         {
@@ -38,43 +38,58 @@ export function AboutPage() {
           v: "Sand · Apple G²",
         },
         {
-          k: isZh ? "字体排印" : "Typography",
-          v: "Geist + Tone CJK",
+          k: isZh ? "字体" : "Typography",
+          v: "Instrument · Inter · Plex SC",
         },
       ],
     },
     {
       icon: Cpu,
-      title: isZh ? "AI 原生交付" : "AI-Native Delivery",
+      title: isZh ? "给 AI 用" : "For AI",
       rows: [
         { k: "Agent Skill", v: "SKILL.md" },
         {
-          k: isZh ? "LLM 索引" : "LLM Index",
+          k: isZh ? "组件索引" : "Component Index",
           v: "llms.txt",
         },
-        { k: isZh ? "协议与版本" : "License", v: `MIT · ${TONE_UI_DISPLAY_VERSION}` },
+        { k: isZh ? "开源协议" : "License", v: `MIT · ${TONE_UI_DISPLAY_VERSION}` },
       ],
     },
   ] as const;
 
   const endpoints = [
     {
-      label: "Agent Skill",
+      label: isZh ? "Skill 说明" : "Agent Skill",
       path: "/packs/tone/SKILL.md",
       href: "/packs/tone/SKILL.md",
     },
     {
-      label: "LLM Index",
+      label: isZh ? "组件索引" : "Component Index",
       path: "/r/tone/llms.txt",
       href: "/r/tone/llms.txt",
     },
     {
-      label: "Design Spec",
+      label: isZh ? "设计规范" : "Design Guide",
       path: "/packs/tone/DESIGN.md",
       href: "/packs/tone/DESIGN.md",
     },
     {
-      label: "GitHub",
+      label: isZh ? "纯 CSS 配方" : "Pure CSS Core",
+      path: "/packs/tone/tone.css",
+      href: "/packs/tone/tone.css",
+    },
+    {
+      label: isZh ? "Vue 3 Registry" : "Vue 3 Registry",
+      path: "/r/tone-vue/registry.json",
+      href: "/r/tone-vue/registry.json",
+    },
+    {
+      label: isZh ? "DOM 契约" : "DOM Contracts",
+      path: "/r/tone/contracts.json",
+      href: "/r/tone/contracts.json",
+    },
+    {
+      label: isZh ? "GitHub 源码" : "GitHub",
       path: "realchendahuang/tonenote",
       href: "https://github.com/realchendahuang/tonenote",
     },
@@ -100,7 +115,7 @@ export function AboutPage() {
         {/* Structured 3-Column Architecture Specification */}
         <section className="space-y-4">
           <h2 className="text-[18px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)] sm:text-[20px]">
-            {isZh ? "技术规格" : "Architecture"}
+            {isZh ? "架构" : "Architecture"}
           </h2>
           <div className="grid gap-4 lg:grid-cols-3">
             {architectureGroups.map((group) => {
@@ -150,7 +165,7 @@ export function AboutPage() {
               absoluteStrokeWidth
             />
             <h2 className="text-[18px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)] sm:text-[20px]">
-              {isZh ? "AI 上下文入口" : "AI Context Endpoints"}
+              {isZh ? "常用链接" : "Links"}
             </h2>
           </div>
           <div className="grid gap-px overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-border-subtle)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] sm:grid-cols-2">

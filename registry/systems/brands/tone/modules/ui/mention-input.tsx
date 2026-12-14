@@ -7,16 +7,17 @@ import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
 import { ToneGlassSurfaceContext } from "../glass";
 import { TONE_ICON_STROKE } from "../icons";
-import { TONE_EASE_OUT, TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { resolveToneTransition, TONE_EXIT_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import {
   isImeComposing,
   TonePortal,
   triggerToneHaptic,
   useModalStack,
-  useReducedMotion,
   useToneLocale,
+  useToneMotionMode,
 } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
+import { ToneCollapse } from "./presence";
 
 export type ToneMentionTrigger = "@" | "#" | "/" | (string & {});
 
@@ -257,7 +258,10 @@ export const ToneMentionInput = React.forwardRef<
 ) {
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
+  const popupEnterTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
+  const popupExitTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
 
   const field = useToneFieldContext();
   const name = nameProp ?? field?.name;
@@ -272,6 +276,9 @@ export const ToneMentionInput = React.forwardRef<
   const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
   const errorMessage =
     typeof errorProp === "string" && errorProp.length > 0 ? errorProp : undefined;
+  const showInlineError = Boolean(errorMessage && !field?.errorMessage);
+  const lastErrorRef = React.useRef<string | undefined>(errorMessage);
+  if (errorMessage) lastErrorRef.current = errorMessage;
   const hasError =
     Boolean(errorProp) || Boolean(formError) || Boolean(field?.invalid) || isAriaInvalid;
   const describedBy =
@@ -570,7 +577,7 @@ export const ToneMentionInput = React.forwardRef<
   };
 
   const baseFieldClass = toneCn(
-    "w-full min-w-0 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] text-[16px] text-[var(--tone-ink)] outline-none transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] placeholder:text-[var(--tone-ink-faint)] focus:border-[var(--tone-accent)] focus:shadow-[var(--tone-shadow-focus)] sm:text-[length:var(--tone-text-caption)]",
+    "w-full min-w-0 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] text-[16px] text-[var(--tone-ink)] outline-none transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] placeholder:text-[var(--tone-ink-faint)] focus:border-[var(--tone-accent)] focus:shadow-[var(--tone-shadow-focus)] sm:text-[length:var(--tone-text-caption)]",
     hasError
       ? "border-[var(--tone-danger)]"
       : "border-[var(--tone-border-control)] hover:border-[var(--tone-border-hover)]",
@@ -585,7 +592,7 @@ export const ToneMentionInput = React.forwardRef<
     <div
       ref={wrapperRef}
       style={{ fontFamily: "var(--tone-font-sans)" }}
-      className={toneCn("relative min-w-0", errorMessage && "space-y-1.5", className)}
+      className={toneCn("relative min-w-0", className)}
     >
       {multiline ? (
         <textarea
@@ -626,15 +633,15 @@ export const ToneMentionInput = React.forwardRef<
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={
                   reduced
-                    ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
+                    ? { opacity: 0, transition: popupExitTx }
                     : {
                         opacity: 0,
                         scale: 0.97,
                         y: popupPos.flipped ? 3 : -3,
-                        transition: { duration: 0.11, ease: TONE_EASE_OUT },
+                        transition: popupExitTx,
                       }
                 }
-                transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+                transition={popupEnterTx}
                 style={{
                   fontFamily: "var(--tone-font-sans)",
                   transformOrigin: popupPos.flipped ? "bottom left" : "top left",
@@ -741,15 +748,15 @@ export const ToneMentionInput = React.forwardRef<
         </AnimatePresence>
       </TonePortal>
 
-      {errorMessage && !field?.errorMessage && (
+      <ToneCollapse open={showInlineError} unmountOnExit>
         <p
           id={inlineErrorId}
           role="alert"
-          className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
+          className="pt-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
         >
-          {errorMessage}
+          {errorMessage ?? lastErrorRef.current}
         </p>
-      )}
+      </ToneCollapse>
     </div>
   );
 });

@@ -478,11 +478,11 @@ function CardDemo({ locale }: { locale: Locale }) {
           </div>
           <div className="space-y-1.5">
             <ToneCardTitle className="text-[15px] font-semibold">
-              {isZh ? "统一令牌与圆角体系" : "Unified Token System"}
+              {isZh ? "统一设计变量与圆角" : "Unified Token System"}
             </ToneCardTitle>
             <ToneCardDescription className="text-[14px] leading-relaxed">
               {isZh
-                ? "更新暖灰阶梯与亮暗模式对比度校验。"
+                ? "调整暖灰色阶并检查深浅色对比度。"
                 : "Updated Sand neutral ramp and contrast tokens."}
             </ToneCardDescription>
           </div>
@@ -1068,7 +1068,7 @@ function AccordionDemo({ locale }: { locale: Locale }) {
             id: "billing",
             title: isZh ? "团队席位如何计费？" : "How are team seats billed?",
             content: isZh
-              ? "按月度活跃成员数按天折算计费，随时增减成员均会自动调整下期账单。"
+              ? "按活跃成员数和实际使用天数折算计费，随时增减成员均会自动调整下期账单。"
               : "Seats are prorated daily based on active members and adjusted automatically on the next invoice.",
           },
           {
@@ -1084,7 +1084,7 @@ function AccordionDemo({ locale }: { locale: Locale }) {
             id: "export",
             title: isZh ? "如何导出历史审计日志？" : "How can I export audit logs?",
             content: isZh
-              ? "可在工作区设置中一键导出 CSV / JSON 格式记录，或配置 Webhook 实时转发至 SIEM。"
+              ? "可在工作区设置中一键导出 CSV / JSON 记录，或配置 Webhook 实时转发至 SIEM。"
               : "Export CSV or JSON archives from workspace settings, or stream events via webhooks.",
           },
         ]}
@@ -1211,7 +1211,7 @@ function DropdownMenuDemo({ locale }: { locale: Locale }) {
                   label: "删除项目",
                   icon: <Trash2 className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />,
                   destructive: true,
-                  onSelect: () => setLast("已触发删除确认"),
+                  onSelect: () => setLast("已弹出删除确认"),
                 },
               ]
             : [

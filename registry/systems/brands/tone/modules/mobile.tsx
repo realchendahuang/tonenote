@@ -5,12 +5,18 @@ import { AnimatePresence, LayoutGroup, motion, useMotionValue, useTransform } fr
 import * as React from "react";
 import { resolveToneGlassOptics, ToneGlass, ToneGlassSurfaceContext } from "./glass";
 import { TONE_ICON_STROKE } from "./icons";
-import { TONE_SPRING_GENTLE, TONE_SPRING_SNAPPY, TONE_SPRING_TACTILE } from "./motion-tokens";
-import { triggerToneHaptic, useReducedMotion, useToneLocale } from "./portal";
+import {
+  resolveToneTransition,
+  TONE_EXIT_TRANSITION,
+  TONE_SPRING_GENTLE,
+  TONE_SPRING_SNAPPY,
+  TONE_SPRING_TACTILE,
+} from "./motion-tokens";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "./portal";
 import { ToneButton } from "./ui/button";
 import { ToneKbd } from "./ui/kbd";
 import { ToneSheet } from "./ui/sheet";
-import { ToneTooltip } from "./ui/tooltip";
+import { ToneTooltip, ToneTooltipProvider } from "./ui/tooltip";
 
 /* ==========================================================================
  * 5. Mobile, Desktop & Overlay Glass Shell Suite (v12.0)
@@ -385,7 +391,8 @@ export function ToneBottomTabBar({
   const contextLocale = useToneLocale();
   const isZh = (locale ?? contextLocale) === "zh";
   const resolvedAriaLabel = ariaLabel ?? (isZh ? "主导航" : "Main navigation");
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const pillSpringTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
   const insideGlass = React.useContext(ToneGlassSurfaceContext);
   const isFloating = variant === "floating";
   const hasCustomOptics = frost !== undefined || glassTone !== "auto";
@@ -514,7 +521,7 @@ export function ToneBottomTabBar({
                       {active && (
                         <motion.span
                           layoutId={`${barId}-pill`}
-                          transition={reduced ? { duration: 0.1 } : TONE_SPRING_SNAPPY}
+                          transition={pillSpringTx}
                           className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)]"
                         />
                       )}
@@ -590,7 +597,7 @@ export function ToneBottomTabBar({
             {active && (
               <motion.span
                 layoutId={`${barId}-pill`}
-                transition={reduced ? { duration: 0.1 } : TONE_SPRING_SNAPPY}
+                transition={pillSpringTx}
                 className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-selected)]"
               />
             )}
@@ -821,7 +828,8 @@ export function ToneSwipeRow({
   className = "",
 }: ToneSwipeRowProps) {
   const rowId = React.useId();
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const swipeSpringTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const rowRef = React.useRef<HTMLDivElement | null>(null);
   const thresholdHapticRef = React.useRef(false);
@@ -937,7 +945,7 @@ export function ToneSwipeRow({
         dragElastic={0.1}
         style={{ x, backgroundColor: "var(--tone-bg-surface)" }}
         animate={{ x: targetX }}
-        transition={reduced ? { duration: 0.1 } : TONE_SPRING_SNAPPY}
+        transition={swipeSpringTx}
         onDragStart={() => {
           thresholdHapticRef.current = false;
           setIsDragging(true);
@@ -1111,7 +1119,9 @@ export function TonePullRefresh({
 }: TonePullRefreshProps) {
   const contextLocale = useToneLocale();
   const isZh = (locale ?? contextLocale) === "zh";
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
+  const pullSpringTx = resolveToneTransition(TONE_SPRING_GENTLE, motionMode);
   const scrollRef = React.useRef<HTMLDivElement | null>(null);
   const startYRef = React.useRef<number | null>(null);
   const activePointerRef = React.useRef<number | null>(null);
@@ -1275,11 +1285,12 @@ export function TonePullRefresh({
         preventSelection ? "select-none" : ""
       } ${className}`}
     >
-      {/* Pull Indicator */}
+      {/* Pull Indicator (GPU-composited translateY; zero layout reflow during drag) */}
       <motion.div
-        animate={{ height: pullY }}
-        transition={dragging || reduced ? { duration: 0 } : TONE_SPRING_GENTLE}
-        className="flex w-full items-center justify-center overflow-hidden"
+        aria-live="polite"
+        animate={{ y: pullY - 48 }}
+        transition={dragging ? { duration: 0 } : pullSpringTx}
+        className="pointer-events-none absolute inset-x-0 top-0 z-10 flex h-12 w-full items-center justify-center"
       >
         <div
           style={{
@@ -1301,8 +1312,11 @@ export function TonePullRefresh({
               strokeWidth={TONE_ICON_STROKE}
               absoluteStrokeWidth
               style={{
-                transform: `rotate(${Math.round(progress * 180)}deg)`,
-                transition: dragging ? "none" : "transform 160ms ease",
+                transform: reduced ? undefined : `rotate(${Math.round(progress * 180)}deg)`,
+                transition:
+                  dragging || reduced
+                    ? "none"
+                    : "transform var(--tone-dur-control) var(--tone-ease-out)",
               }}
               className="text-[var(--tone-ink-secondary)]"
             />
@@ -1311,7 +1325,13 @@ export function TonePullRefresh({
         </div>
       </motion.div>
 
-      <div className="min-w-0">{children}</div>
+      <motion.div
+        animate={{ y: pullY }}
+        transition={dragging ? { duration: 0 } : pullSpringTx}
+        className="min-w-0"
+      >
+        {children}
+      </motion.div>
     </div>
   );
 }
@@ -1452,7 +1472,7 @@ export function ToneDesktopTitlebar({
             type="button"
             onClick={onSearchClick}
             style={{ fontSize: "var(--tone-text-sm)", ...DESKTOP_NO_DRAG_STYLE }}
-            className="tone-focus tone-pressable flex h-[26px] w-full max-w-[300px] min-w-[120px] flex-1 cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 text-[var(--tone-ink-muted)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+            className="tone-focus tone-pressable flex h-[26px] w-full max-w-[300px] min-w-[120px] flex-1 cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
           >
             <span className="inline-flex min-w-0 items-center gap-1.5">
               <Search
@@ -1573,7 +1593,11 @@ export function ToneFloatingDock({
   const resolvedSearchPlaceholder = searchPlaceholder ?? (isZh ? "搜索..." : "Search...");
   const resolvedAriaLabel = ariaLabel ?? (isZh ? "悬浮导航栏" : "Floating navigation dock");
   const resolvedCloseSearchLabel = isZh ? "关闭搜索" : "Close search";
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
+  const dockSpringTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
+  const dockTactileTx = resolveToneTransition(TONE_SPRING_TACTILE, motionMode);
+  const dockFadeTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [internalQuery, setInternalQuery] = React.useState("");
   const inputRef = React.useRef<HTMLInputElement | null>(null);
@@ -1630,7 +1654,7 @@ export function ToneFloatingDock({
   const firstEnabledIdx = items.findIndex((item) => !item.disabled);
   const hasActiveTab = items.some((item) => item.id === activeId && !item.disabled);
 
-  return (
+  const dockContent = (
     <LayoutGroup id={dockId}>
       <div
         data-tone-glass-skip=""
@@ -1680,7 +1704,7 @@ export function ToneFloatingDock({
                     {active && (
                       <motion.span
                         layoutId={`${dockId}-lens`}
-                        transition={reduced ? { duration: 0.1 } : TONE_SPRING_SNAPPY}
+                        transition={dockSpringTx}
                         className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)]"
                       />
                     )}
@@ -1731,11 +1755,7 @@ export function ToneFloatingDock({
 
         {/* Separate Morphing Search Capsule (iOS 26 Detached Liquid Pill Pattern) */}
         {searchable && (
-          <motion.div
-            layout={!reduced}
-            transition={reduced ? { duration: 0.1 } : TONE_SPRING_TACTILE}
-            className="inline-flex"
-          >
+          <motion.div layout={!reduced} transition={dockTactileTx} className="inline-flex">
             <div
               data-tone-glass-host=""
               data-tone-glass-tier="floating"
@@ -1749,14 +1769,14 @@ export function ToneFloatingDock({
             >
               <ToneGlassSurfaceContext.Provider value={true}>
                 <div className="relative z-10 flex items-center">
-                  <AnimatePresence mode="wait" initial={false}>
+                  <AnimatePresence mode="popLayout" initial={false}>
                     {searchOpen ? (
                       <motion.div
                         key="dock-search-open"
                         initial={reduced ? { opacity: 0 } : { opacity: 0, width: 38 }}
                         animate={reduced ? { opacity: 1 } : { opacity: 1, width: 196 }}
                         exit={reduced ? { opacity: 0 } : { opacity: 0, width: 38 }}
-                        transition={reduced ? { duration: 0.1 } : TONE_SPRING_SNAPPY}
+                        transition={dockSpringTx}
                         className="flex items-center gap-1.5 overflow-hidden px-2"
                       >
                         <Search
@@ -1788,7 +1808,7 @@ export function ToneFloatingDock({
                             setQuery("");
                             setSearchOpen(false);
                           }}
-                          className="tone-focus tone-pressable -mr-1.5 inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                          className="tone-focus tone-pressable tone-press-icon -mr-1.5 inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                         >
                           <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                         </button>
@@ -1802,9 +1822,9 @@ export function ToneFloatingDock({
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        transition={{ duration: 0.12 }}
+                        transition={dockFadeTx}
                         onClick={() => setSearchOpen(true)}
-                        className="tone-focus tone-pressable inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+                        className="tone-focus tone-pressable tone-press-icon inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
                       >
                         <Search size={16} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                       </motion.button>
@@ -1820,4 +1840,6 @@ export function ToneFloatingDock({
       </div>
     </LayoutGroup>
   );
+
+  return !showLabels ? <ToneTooltipProvider>{dockContent}</ToneTooltipProvider> : dockContent;
 }

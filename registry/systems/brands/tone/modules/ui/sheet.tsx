@@ -9,9 +9,10 @@ import { type ToneLocale, triggerToneSound } from "../format";
 import { ToneGlassSurfaceContext } from "../glass";
 import { TONE_ICON_STROKE } from "../icons";
 import {
+  resolveToneTransition,
+  TONE_DURATIONS,
   TONE_EASE_DRAWER,
   TONE_EASE_OUT,
-  TONE_REDUCED_TRANSITION,
   TONE_SPRING_FLUID,
 } from "../motion-tokens";
 import {
@@ -20,9 +21,9 @@ import {
   triggerToneHaptic,
   useDialogA11y,
   useModalStack,
-  useReducedMotion,
   useToneBasePortal,
   useToneLocale,
+  useToneMotionMode,
 } from "../portal";
 import { useToneVisualViewport } from "../visual-viewport";
 import { ToneButton } from "./button";
@@ -39,10 +40,17 @@ let toneScaleBgSaved: {
   overflow: string;
 } | null = null;
 
+let toneScaleBgCleanupTimer: number | null = null;
+
 function acquireToneScaleBackground(protectedNode?: HTMLElement | null): boolean {
   if (typeof document === "undefined") return false;
+  if (toneScaleBgCleanupTimer !== null && typeof window !== "undefined") {
+    window.clearTimeout(toneScaleBgCleanupTimer);
+    toneScaleBgCleanupTimer = null;
+  }
   if (toneScaleBgCount === 0) {
     const candidate =
+      toneScaleBgTarget ??
       document.querySelector<HTMLElement>("[data-tone-scale-root]") ??
       document.getElementById("root") ??
       (Array.from(document.body.children).find(
@@ -62,18 +70,20 @@ function acquireToneScaleBackground(protectedNode?: HTMLElement | null): boolean
       );
     if (containsProtected) return false;
 
-    toneScaleBgTarget = candidate;
-    toneScaleBgSaved = {
-      transform: candidate.style.transform,
-      borderRadius: candidate.style.borderRadius,
-      transformOrigin: candidate.style.transformOrigin,
-      transition: candidate.style.transition,
-      overflow: candidate.style.overflow,
-    };
+    if (!toneScaleBgSaved) {
+      toneScaleBgTarget = candidate;
+      toneScaleBgSaved = {
+        transform: candidate.style.transform,
+        borderRadius: candidate.style.borderRadius,
+        transformOrigin: candidate.style.transformOrigin,
+        transition: candidate.style.transition,
+        overflow: candidate.style.overflow,
+      };
+    }
     const scrollY = typeof window !== "undefined" ? Math.max(0, Math.round(window.scrollY)) : 0;
     candidate.style.transformOrigin = scrollY > 0 ? `center ${scrollY}px` : "center top";
     candidate.style.transition =
-      "transform 320ms var(--tone-ease-drawer, cubic-bezier(0.32, 0.72, 0, 1)), border-radius 320ms var(--tone-ease-drawer, cubic-bezier(0.32, 0.72, 0, 1))";
+      "transform var(--tone-dur-sheet, 300ms) var(--tone-ease-drawer, cubic-bezier(0.32, 0.72, 0, 1)), border-radius var(--tone-dur-sheet, 300ms) var(--tone-ease-drawer, cubic-bezier(0.32, 0.72, 0, 1))";
     candidate.style.borderRadius = "var(--tone-radius-xl, 12px)";
     candidate.style.overflow = "clip";
     candidate.style.transform = "scale(0.97) translate3d(0, 8px, 0)";
@@ -90,13 +100,24 @@ function releaseToneScaleBackground() {
   if (toneScaleBgCount === 0 && toneScaleBgTarget && toneScaleBgSaved) {
     const el = toneScaleBgTarget;
     const saved = toneScaleBgSaved;
+    const finalize = () => {
+      toneScaleBgCleanupTimer = null;
+      if (toneScaleBgCount > 0) return;
+      el.style.overflow = saved.overflow;
+      el.style.transformOrigin = saved.transformOrigin;
+      el.style.transition = saved.transition;
+      toneScaleBgTarget = null;
+      toneScaleBgSaved = null;
+    };
+    el.style.transition =
+      "transform var(--tone-dur-surface, 220ms) var(--tone-ease-drawer, cubic-bezier(0.32, 0.72, 0, 1)), border-radius var(--tone-dur-surface, 220ms) var(--tone-ease-drawer, cubic-bezier(0.32, 0.72, 0, 1))";
     el.style.transform = saved.transform;
     el.style.borderRadius = saved.borderRadius;
-    el.style.overflow = saved.overflow;
-    el.style.transformOrigin = saved.transformOrigin;
-    el.style.transition = saved.transition;
-    toneScaleBgTarget = null;
-    toneScaleBgSaved = null;
+    if (typeof window !== "undefined") {
+      toneScaleBgCleanupTimer = window.setTimeout(finalize, 260);
+    } else {
+      finalize();
+    }
   }
 }
 
@@ -152,7 +173,8 @@ export function ToneSheet({
   const portal = useToneBasePortal();
   const panelRef = React.useRef<HTMLDivElement | null>(null);
   const dragControls = useDragControls();
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
   const sheetId = React.useId();
   const titleId = title ? `${sheetId}-title` : undefined;
   const subtitleId = subtitle ? `${sheetId}-desc` : undefined;
@@ -478,7 +500,7 @@ export function ToneSheet({
                   backgroundColor: "var(--tone-scrim)",
                   zIndex,
                 }}
-                className="tone-modal-scrim tone-popup-motion fixed inset-0"
+                className="tone-modal-scrim tone-drawer-scrim-motion fixed inset-0"
               />
               <BaseDrawer.Viewport
                 data-tone-glass-skip=""
@@ -505,12 +527,12 @@ export function ToneSheet({
                   }
                   style={{
                     zIndex,
-                    ...(isBottom && activeSnapFraction !== undefined
-                      ? { height: `${Math.round(activeSnapFraction * 100)}dvh` }
+                    ...(isBottom && sortedSnaps.length > 0
+                      ? { height: `${Math.round(sortedSnaps[sortedSnaps.length - 1]! * 100)}dvh` }
                       : {}),
                   }}
                   className={toneCn(
-                    "tone-glass-floating pointer-events-auto relative flex flex-col overflow-visible text-[var(--tone-ink)] outline-none",
+                    "tone-glass-floating tone-drawer-motion pointer-events-auto relative flex flex-col overflow-visible text-[var(--tone-ink)] outline-none",
                     panelShapeClass,
                     className
                   )}
@@ -548,13 +570,32 @@ export function ToneSheet({
         }
       : { x: 0 };
 
+  const exitTx = resolveToneTransition(
+    { duration: TONE_DURATIONS.surface, ease: TONE_EASE_DRAWER },
+    motionMode
+  );
+  const backdropEnterTx = resolveToneTransition(
+    { duration: TONE_DURATIONS.surface, ease: TONE_EASE_OUT },
+    motionMode
+  );
+  const backdropExitTx = resolveToneTransition(
+    { duration: TONE_DURATIONS.control, ease: TONE_EASE_OUT },
+    motionMode
+  );
+  const panelEnterTx = resolveToneTransition(
+    sortedSnaps.length > 0
+      ? TONE_SPRING_FLUID
+      : { duration: TONE_DURATIONS.sheet, ease: TONE_EASE_DRAWER },
+    motionMode
+  );
+
   const exitMotion = reduced
-    ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
+    ? { opacity: 0, transition: exitTx }
     : isBottom
-      ? { y: "100%", opacity: 0.85, transition: { duration: 0.22, ease: TONE_EASE_DRAWER } }
+      ? { y: "100%", opacity: 0.85, transition: exitTx }
       : side === "left"
-        ? { x: "-100%", transition: { duration: 0.22, ease: TONE_EASE_DRAWER } }
-        : { x: "100%", transition: { duration: 0.22, ease: TONE_EASE_DRAWER } };
+        ? { x: "-100%", transition: exitTx }
+        : { x: "100%", transition: exitTx };
 
   const sheetLayer = (
     <AnimatePresence>
@@ -571,9 +612,9 @@ export function ToneSheet({
           animate={{ opacity: 1 }}
           exit={{
             opacity: 0,
-            transition: reduced ? TONE_REDUCED_TRANSITION : { duration: 0.18, ease: TONE_EASE_OUT },
+            transition: backdropExitTx,
           }}
-          transition={reduced ? TONE_REDUCED_TRANSITION : { duration: 0.22, ease: TONE_EASE_OUT }}
+          transition={backdropEnterTx}
           onClick={closeOnBackdropClick && !closeDisabled ? onClose : undefined}
           style={{
             backgroundColor: "var(--tone-scrim)",
@@ -596,13 +637,7 @@ export function ToneSheet({
             initial={initialMotion}
             animate={animateMotion}
             exit={exitMotion}
-            transition={
-              reduced
-                ? TONE_REDUCED_TRANSITION
-                : sortedSnaps.length > 0
-                  ? TONE_SPRING_FLUID
-                  : { duration: 0.32, ease: TONE_EASE_DRAWER }
-            }
+            transition={panelEnterTx}
             drag={
               isBottom && !reduced && (closeOnBackdropClick || sortedSnaps.length > 1) ? "y" : false
             }
@@ -611,6 +646,41 @@ export function ToneSheet({
             dragConstraints={sortedSnaps.length > 1 ? { top: -240, bottom: 0 } : { top: 0 }}
             dragElastic={{ top: sortedSnaps.length > 1 ? 0.2 : 0.05, bottom: 0.45 }}
             dragSnapToOrigin
+            onDragEnd={(_, info) => {
+              if (!isBottom) return;
+              const projected = info.offset.y + info.velocity.y * 0.12;
+              if (sortedSnaps.length > 1) {
+                if (
+                  (projected < -60 || info.velocity.y < -420) &&
+                  snapIdx < sortedSnaps.length - 1
+                ) {
+                  commitSnapIdx(snapIdx + 1);
+                  return;
+                }
+                if (projected > 60 || info.velocity.y > 420) {
+                  if (snapIdx > 0) {
+                    commitSnapIdx(snapIdx - 1);
+                    return;
+                  }
+                  if (
+                    closeOnBackdropClick &&
+                    !closeDisabled &&
+                    (projected > 100 || info.velocity.y > 500)
+                  ) {
+                    onClose();
+                    return;
+                  }
+                }
+                return;
+              }
+              if (
+                closeOnBackdropClick &&
+                !closeDisabled &&
+                (projected > 90 || info.velocity.y > 460)
+              ) {
+                onClose();
+              }
+            }}
             onClick={(e) => e.stopPropagation()}
             className={toneCn(
               "tone-glass-floating relative flex flex-col overflow-visible text-[var(--tone-ink)] outline-none",

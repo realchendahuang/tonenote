@@ -1,0 +1,103 @@
+/* ==========================================================================
+ * Tone UI · Component Recipe: Alert, Callout & Banner
+ * Tone DOM Contract v1 — Pattern Escalation Surfaces
+ * ========================================================================== */
+
+.tone-alert,
+.tone-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--tone-border);
+  border-radius: var(--tone-radius-md);
+  corner-shape: var(--tone-corner-shape, superellipse(1.75));
+  background-color: var(--tone-bg-subtle);
+  color: var(--tone-ink);
+  font-size: var(--tone-text-caption, 0.875rem);
+  line-height: 1.55;
+}
+
+.tone-callout {
+  border-inline-start: 3px solid var(--tone-border-strong);
+}
+
+.tone-alert-title,
+.tone-callout-title {
+  margin: 0 0 0.1875rem;
+  font-weight: 600;
+  font-size: var(--tone-text-caption, 0.875rem);
+  color: var(--tone-ink);
+}
+
+.tone-alert-body,
+.tone-callout-body {
+  margin: 0;
+  color: var(--tone-ink-secondary);
+}
+
+.tone-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.625rem 1rem;
+  border-bottom: 1px solid var(--tone-border);
+  background-color: var(--tone-bg-subtle);
+  color: var(--tone-ink);
+  font-size: var(--tone-text-sm, 0.8125rem);
+  line-height: 1.45;
+}
+
+:is(.tone-alert, .tone-callout, .tone-banner)[data-variant="info"] {
+  background-color: var(--tone-info-soft);
+  border-color: var(--tone-info-border);
+  color: var(--tone-info-ink);
+}
+
+:is(.tone-alert, .tone-callout, .tone-banner)[data-variant="success"] {
+  background-color: var(--tone-success-soft);
+  border-color: var(--tone-success-border);
+  color: var(--tone-success-ink);
+}
+
+:is(.tone-alert, .tone-callout, .tone-banner)[data-variant="warning"] {
+  background-color: var(--tone-warning-soft);
+  border-color: var(--tone-warning-border);
+  color: var(--tone-warning-ink);
+}
+
+:is(.tone-alert, .tone-callout, .tone-banner)[data-variant="danger"],
+:is(.tone-alert, .tone-callout, .tone-banner)[data-variant="destructive"] {
+  background-color: var(--tone-danger-soft);
+  border-color: var(--tone-danger-border);
+  color: var(--tone-danger-ink);
+}
+
+:is(.tone-alert, .tone-callout, .tone-banner)[data-variant="ai"] {
+  background-color: var(--tone-ai-soft);
+  border-color: var(--tone-ai-border);
+  color: var(--tone-ai-ink);
+}
+
+.tone-callout[data-variant="info"] {
+  border-inline-start-color: var(--tone-info);
+}
+
+.tone-callout[data-variant="success"] {
+  border-inline-start-color: var(--tone-success);
+}
+
+.tone-callout[data-variant="warning"] {
+  border-inline-start-color: var(--tone-warning);
+}
+
+.tone-callout[data-variant="danger"],
+.tone-callout[data-variant="destructive"] {
+  border-inline-start-color: var(--tone-danger);
+}
+
+.tone-callout[data-variant="ai"] {
+  border-inline-start-color: var(--tone-ai);
+}

@@ -1,15 +1,18 @@
 "use client";
 
 import { AlertCircle, Calendar as CalendarIcon, ChevronDown, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
-import { useReducedMotion, useToneIsMobile, useToneLocale } from "../portal";
+import { resolveToneTransition, TONE_DURATIONS, TONE_EXIT_TRANSITION } from "../motion-tokens";
+import { useToneIsMobile, useToneLocale, useToneMotionMode } from "../portal";
 import { ToneButton } from "./button";
 import { ToneCalendar } from "./calendar";
 import { useToneFieldContext, useToneFormError } from "./field";
 import { TonePopover } from "./popover";
+import { ToneCollapse } from "./presence";
 import { ToneSheet } from "./sheet";
 
 /**
@@ -82,7 +85,7 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
     const effectiveRequired = Boolean(requiredProp ?? fieldCtx?.required);
     const inheritedError = fieldCtx ? null : formError;
     const errorId = React.useId();
-    const reduced = useReducedMotion();
+    const motionMode = useToneMotionMode();
     const isMobile = useToneIsMobile();
     const useSheet = forceMobileSheet || (isMobile && mobileSheet);
     const sheetTitle = mobileTitle ?? placeholder ?? (isZh ? "选择日期" : "Select date");
@@ -95,6 +98,12 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
         : error === false
           ? null
           : inheritedError;
+    const showInlineError = Boolean(errorMessage && !fieldCtx?.errorMessage);
+    const lastErrorRef = React.useRef<string | null>(errorMessage ?? null);
+    if (showInlineError && errorMessage) {
+      lastErrorRef.current = errorMessage;
+    }
+    const renderedError = showInlineError ? errorMessage : lastErrorRef.current;
     const describedBy =
       [
         ariaDescribedbyProp,
@@ -124,10 +133,13 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
       if (closeTimerRef.current !== null) {
         window.clearTimeout(closeTimerRef.current);
       }
-      if (reduced) {
+      if (motionMode !== "normal") {
         setOpen(false);
       } else {
-        closeTimerRef.current = window.setTimeout(() => setOpen(false), 90);
+        closeTimerRef.current = window.setTimeout(
+          () => setOpen(false),
+          Math.round(TONE_DURATIONS.instant * 1000)
+        );
       }
     };
 
@@ -189,21 +201,38 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
           size={13}
           strokeWidth={TONE_ICON_STROKE}
           absoluteStrokeWidth
-          className={`shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ${open ? "rotate-180" : ""}`}
+          className={`shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] ${open ? "rotate-180" : ""}`}
         />
       </ToneButton>
     );
 
-    const clearButton = showClear ? (
-      <button
-        type="button"
-        aria-label={isZh ? "清除日期" : "Clear date"}
-        onClick={handleClear}
-        className="tone-focus absolute top-1/2 right-8 z-10 inline-flex h-5 w-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-      >
-        <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-      </button>
-    ) : null;
+    const clearButton = (
+      <div className="pointer-events-none absolute top-1/2 right-8 z-10 -translate-y-1/2">
+        <AnimatePresence initial={false}>
+          {showClear && (
+            <motion.button
+              key="clear-date"
+              type="button"
+              aria-label={isZh ? "清除日期" : "Clear date"}
+              onClick={handleClear}
+              initial={
+                motionMode === "normal"
+                  ? { opacity: 0, scale: 0.85 }
+                  : motionMode === "reduced"
+                    ? { opacity: 0 }
+                    : false
+              }
+              animate={{ opacity: 1, scale: 1 }}
+              exit={motionMode === "normal" ? { opacity: 0, scale: 0.85 } : { opacity: 0 }}
+              transition={resolveToneTransition(TONE_EXIT_TRANSITION, motionMode)}
+              className="tone-focus pointer-events-auto inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+            >
+              <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            </motion.button>
+          )}
+        </AnimatePresence>
+      </div>
+    );
 
     const calendarBody = (
       <ToneCalendar
@@ -221,7 +250,7 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
     );
 
     return (
-      <div className={toneCn("w-full min-w-0", errorMessage && "space-y-1")}>
+      <div className="w-full min-w-0">
         {resolvedName && (
           <input
             type="hidden"
@@ -261,16 +290,18 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
           )}
           {clearButton}
         </div>
-        {errorMessage && !fieldCtx?.errorMessage && (
-          <p
-            id={errorId}
-            role="alert"
-            className="flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
-          >
-            <AlertCircle size={12} strokeWidth={1.5} absoluteStrokeWidth className="shrink-0" />
-            <span>{errorMessage}</span>
-          </p>
-        )}
+        <ToneCollapse open={showInlineError} unmountOnExit>
+          {renderedError && (
+            <p
+              id={errorId}
+              role="alert"
+              className="flex items-center gap-1.5 pt-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
+            >
+              <AlertCircle size={12} strokeWidth={1.5} absoluteStrokeWidth className="shrink-0" />
+              <span>{renderedError}</span>
+            </p>
+          )}
+        </ToneCollapse>
       </div>
     );
   }

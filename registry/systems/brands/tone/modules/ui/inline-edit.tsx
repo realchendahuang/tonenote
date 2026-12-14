@@ -1,11 +1,17 @@
 "use client";
 
 import { Check, Loader2, Pencil, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
-import { isImeComposing, triggerToneHaptic, useToneLocale } from "../portal";
+import {
+  resolveToneTransition,
+  TONE_ENTER_TRANSITION,
+  TONE_EXIT_TRANSITION,
+} from "../motion-tokens";
+import { isImeComposing, triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
 
 export type ToneInlineEditSize = "sm" | "md" | "lg" | "display";
 
@@ -126,6 +132,10 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
   ) {
     const locale = useToneLocale(localeProp);
     const isZh = locale === "zh";
+    const motionMode = useToneMotionMode();
+    const reduced = motionMode !== "normal";
+    const barEnterTx = resolveToneTransition(TONE_ENTER_TRANSITION, motionMode);
+    const barExitTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
     const autoId = React.useId();
     const controlId = id ?? `tone-inline-edit-${autoId}`;
     const errorId = `${controlId}-err`;
@@ -138,6 +148,14 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
     const [draft, setDraft] = React.useState(committedValue);
     const [saving, setSaving] = React.useState(false);
     const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
+    const [savedFlash, setSavedFlash] = React.useState(false);
+    const savedFlashTimerRef = React.useRef<number | null>(null);
+
+    React.useEffect(() => {
+      return () => {
+        if (savedFlashTimerRef.current !== null) window.clearTimeout(savedFlashTimerRef.current);
+      };
+    }, []);
 
     const triggerRef = React.useRef<HTMLButtonElement | null>(null);
     const inputRef = React.useRef<HTMLInputElement | null>(null);
@@ -235,6 +253,13 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
           triggerToneHaptic("selection");
           triggerToneSound("confirm");
           setEditingState(false);
+          if (motionMode !== "instant") {
+            setSavedFlash(true);
+            if (savedFlashTimerRef.current !== null) {
+              window.clearTimeout(savedFlashTimerRef.current);
+            }
+            savedFlashTimerRef.current = window.setTimeout(() => setSavedFlash(false), 300);
+          }
           focusTriggerLater();
         } catch (err) {
           const msg =
@@ -259,6 +284,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
         onSave,
         isControlled,
         setEditingState,
+        motionMode,
       ]
     );
 
@@ -407,72 +433,6 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
                 />
               </>
             )}
-
-            {(showControls || errorMessage) && (
-              <div
-                className={toneCn(
-                  "pointer-events-none absolute top-full z-20 mt-1.5 flex items-center gap-2",
-                  multiline ? "inset-x-0 justify-between" : "right-0 justify-end"
-                )}
-              >
-                {errorMessage ? (
-                  <p
-                    id={errorId}
-                    role="alert"
-                    className="pointer-events-auto rounded-[var(--tone-radius-sm)] border border-[var(--tone-danger)]/25 bg-[var(--tone-bg-surface)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium whitespace-nowrap text-[var(--tone-danger-ink)] shadow-[var(--tone-shadow-sm)]"
-                  >
-                    {errorMessage}
-                  </p>
-                ) : (
-                  <span />
-                )}
-
-                {showControls && (
-                  <div className="pointer-events-auto inline-flex shrink-0 items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1 shadow-[var(--tone-shadow-md)]">
-                    {multiline && (
-                      <span className="px-1.5 text-[length:var(--tone-text-sm)] whitespace-nowrap text-[var(--tone-ink-faint)]">
-                        {submitOnEnter
-                          ? isZh
-                            ? "↵ 保存 · ⇧↵ 换行"
-                            : "↵ save · ⇧↵ newline"
-                          : isZh
-                            ? "⌘/Ctrl+↵ 保存 · Esc 取消"
-                            : "⌘/Ctrl+↵ save · Esc cancel"}
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      disabled={saving}
-                      aria-label={isZh ? "保存" : "Save"}
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={() => void commitEditing()}
-                      className="tone-pressable tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] transition-colors hover:bg-[var(--tone-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {saving ? (
-                        <Loader2
-                          size={12}
-                          strokeWidth={TONE_ICON_STROKE}
-                          absoluteStrokeWidth
-                          className="tone-spinner"
-                        />
-                      ) : (
-                        <Check size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={saving}
-                      aria-label={isZh ? "取消" : "Cancel"}
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={cancelEditing}
-                      className="tone-pressable tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
           </div>
         ) : (
           <button
@@ -490,7 +450,8 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
             aria-describedby={describedBy}
             onClick={startEditing}
             className={toneCn(
-              "tone-focus group relative inline-flex max-w-full items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-transparent bg-transparent text-left transition-colors duration-[var(--tone-dur-micro)]",
+              "tone-focus group relative inline-flex max-w-full items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-transparent text-left transition-colors duration-[var(--tone-dur-surface)] ease-[var(--tone-ease-out)]",
+              savedFlash ? "bg-[var(--tone-success-soft)]" : "bg-transparent",
               multiline && "block w-full whitespace-pre-wrap",
               disabled
                 ? "cursor-not-allowed opacity-50"
@@ -517,13 +478,90 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
                 absoluteStrokeWidth
                 aria-hidden="true"
                 className={toneCn(
-                  "pointer-events-none shrink-0 text-[var(--tone-ink-faint)] opacity-0 transition-opacity duration-[var(--tone-dur-micro)] group-hover:opacity-100 group-focus-visible:opacity-100",
+                  "pointer-events-none shrink-0 text-[var(--tone-ink-faint)] opacity-0 transition-opacity duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] group-hover:opacity-100 group-focus-visible:opacity-100",
                   multiline && "absolute top-1.5 right-1.5"
                 )}
               />
             )}
           </button>
         )}
+
+        <AnimatePresence>
+          {editing && (showControls || errorMessage) && (
+            <motion.div
+              key="tone-inline-edit-controls"
+              initial={reduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={
+                reduced
+                  ? { opacity: 0, transition: barExitTx }
+                  : { opacity: 0, y: -3, scale: 0.98, transition: barExitTx }
+              }
+              transition={barEnterTx}
+              className={toneCn(
+                "pointer-events-none absolute top-full z-20 mt-1.5 flex items-center gap-2",
+                multiline ? "inset-x-0 justify-between" : "right-0 justify-end"
+              )}
+            >
+              {errorMessage ? (
+                <p
+                  id={errorId}
+                  role="alert"
+                  className="pointer-events-auto rounded-[var(--tone-radius-sm)] border border-[var(--tone-danger)]/25 bg-[var(--tone-bg-surface)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium whitespace-nowrap text-[var(--tone-danger-ink)] shadow-[var(--tone-shadow-sm)]"
+                >
+                  {errorMessage}
+                </p>
+              ) : (
+                <span />
+              )}
+
+              {showControls && (
+                <div className="pointer-events-auto inline-flex shrink-0 items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1 shadow-[var(--tone-shadow-md)]">
+                  {multiline && (
+                    <span className="px-1.5 text-[length:var(--tone-text-sm)] whitespace-nowrap text-[var(--tone-ink-faint)]">
+                      {submitOnEnter
+                        ? isZh
+                          ? "↵ 保存 · ⇧↵ 换行"
+                          : "↵ save · ⇧↵ newline"
+                        : isZh
+                          ? "⌘/Ctrl+↵ 保存 · Esc 取消"
+                          : "⌘/Ctrl+↵ save · Esc cancel"}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    disabled={saving}
+                    aria-label={isZh ? "保存" : "Save"}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => void commitEditing()}
+                    className="tone-pressable tone-press-icon tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {saving ? (
+                      <Loader2
+                        size={12}
+                        strokeWidth={TONE_ICON_STROKE}
+                        absoluteStrokeWidth
+                        className="tone-spinner"
+                      />
+                    ) : (
+                      <Check size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={saving}
+                    aria-label={isZh ? "取消" : "Cancel"}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={cancelEditing}
+                    className="tone-pressable tone-press-icon tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  </button>
+                </div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     );
   }

@@ -2,11 +2,14 @@
 
 import { OTPField as BaseOTPField } from "@base-ui/react/otp-field";
 import { AlertCircle } from "lucide-react";
+import { useAnimate } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
-import { triggerToneHaptic, useToneLocale } from "../portal";
+import { TONE_DURATIONS, TONE_EASE_OUT, TONE_ERROR_SHAKE } from "../motion-tokens";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
+import { ToneCollapse } from "./presence";
 
 export interface ToneOtpInputProps {
   length?: number;
@@ -32,6 +35,39 @@ export interface ToneOtpInputProps {
   "aria-describedby"?: string;
   "aria-labelledby"?: string;
   className?: string;
+}
+
+function OtpSlotFrame({
+  char,
+  reduced,
+  children,
+}: {
+  char: string;
+  reduced: boolean;
+  children: React.ReactNode;
+}) {
+  const prevCharRef = React.useRef(char);
+  const [slotScope, animateSlot] = useAnimate();
+
+  React.useEffect(() => {
+    const prev = prevCharRef.current;
+    prevCharRef.current = char;
+    if (reduced || !char || char === prev || !slotScope.current) return;
+    const controls = animateSlot(
+      slotScope.current,
+      { scale: [0.94, 1] },
+      { duration: TONE_DURATIONS.micro, ease: TONE_EASE_OUT }
+    );
+    return () => {
+      controls.stop();
+    };
+  }, [char, reduced, slotScope, animateSlot]);
+
+  return (
+    <span ref={slotScope} className="inline-flex">
+      {children}
+    </span>
+  );
 }
 
 export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps>(
@@ -61,6 +97,8 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
     forwardedRef
   ) {
     const isZh = useToneLocale(localeProp) === "zh";
+    const motionMode = useToneMotionMode();
+    const reduced = motionMode !== "normal";
     const fieldCtx = useToneFieldContext();
     const explicitAriaLabel = ariaLabelKebab ?? ariaLabel;
     const resolvedLabelledBy =
@@ -86,6 +124,9 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
         : error === false
           ? null
           : inheritedError;
+    const showInlineError = Boolean(errorMessage && !fieldCtx?.errorMessage);
+    const lastErrorRef = React.useRef<string | null>(errorMessage);
+    if (errorMessage) lastErrorRef.current = errorMessage;
     const errorId = React.useId();
     const describedBy =
       [
@@ -97,7 +138,33 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
         .filter(Boolean)
         .join(" ") || undefined;
 
-    const prevLenRef = React.useRef((controlledValue ?? defaultValue).length);
+    const [uncontrolledVal, setUncontrolledVal] = React.useState(defaultValue);
+    const currentValue = controlledValue !== undefined ? controlledValue : uncontrolledVal;
+    const prevLenRef = React.useRef(currentValue.length);
+    const [completeFlash, setCompleteFlash] = React.useState(false);
+    const completeTimerRef = React.useRef<number | null>(null);
+
+    React.useEffect(() => {
+      return () => {
+        if (completeTimerRef.current !== null) window.clearTimeout(completeTimerRef.current);
+      };
+    }, []);
+
+    const prevErrorRef = React.useRef(hasError);
+    const [shakeScope, animateShake] = useAnimate();
+    React.useEffect(() => {
+      const triggered = hasError && !prevErrorRef.current;
+      prevErrorRef.current = hasError;
+      if (!triggered || reduced || !shakeScope.current) return;
+      const controls = animateShake(
+        shakeScope.current,
+        { x: TONE_ERROR_SHAKE.x },
+        TONE_ERROR_SHAKE.transition
+      );
+      return () => {
+        controls.stop();
+      };
+    }, [hasError, reduced, shakeScope, animateShake]);
 
     const separatorSet = React.useMemo(() => {
       if (!separator) return new Set<number>();
@@ -115,6 +182,10 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
 
     const handleValueChange = React.useCallback(
       (next: string) => {
+        if (controlledValue === undefined) setUncontrolledVal(next);
+        if (next.length < length && completeFlash) {
+          setCompleteFlash(false);
+        }
         if (next.length > prevLenRef.current && next.length < length) {
           triggerToneHaptic("selection");
           triggerToneSound("tick");
@@ -122,81 +193,92 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
         prevLenRef.current = next.length;
         onChange?.(next);
       },
-      [length, onChange]
+      [controlledValue, length, completeFlash, onChange]
     );
 
     const handleValueComplete = React.useCallback(
       (next: string) => {
         triggerToneHaptic("success");
         triggerToneSound("confirm");
+        if (motionMode !== "instant") {
+          setCompleteFlash(true);
+          if (completeTimerRef.current !== null) window.clearTimeout(completeTimerRef.current);
+          completeTimerRef.current = window.setTimeout(() => setCompleteFlash(false), 520);
+        }
         onComplete?.(next);
       },
-      [onComplete]
+      [motionMode, onComplete]
     );
 
     return (
-      <div
-        className={toneCn("inline-flex min-w-0 flex-col", errorMessage && "space-y-1.5", className)}
-      >
-        <BaseOTPField.Root
-          id={effectiveId}
-          name={resolvedName}
-          length={length}
-          value={controlledValue}
-          defaultValue={controlledValue === undefined ? defaultValue : undefined}
-          onValueChange={handleValueChange}
-          onValueComplete={handleValueComplete}
-          validationType={type === "alphanumeric" ? "alphanumeric" : "numeric"}
-          normalizeValue={normalizeValue}
-          mask={mask}
-          disabled={effectiveDisabled}
-          autoComplete="one-time-code"
-          inputMode={type === "alphanumeric" ? "text" : "numeric"}
-          aria-label={resolvedAriaLabel}
-          aria-labelledby={resolvedLabelledBy}
-          aria-describedby={describedBy}
-          aria-invalid={hasError ? true : ariaInvalidProp}
-          className="inline-flex items-center gap-1.5 select-none"
-        >
-          {Array.from({ length }, (_, idx) => (
-            <React.Fragment key={idx}>
-              {idx > 0 && separatorSet.has(idx) && (
-                <BaseOTPField.Separator
-                  aria-hidden="true"
-                  className="mx-0.5 h-[1.5px] w-2 shrink-0 rounded-full bg-[var(--tone-border-strong)]"
-                />
-              )}
-              <BaseOTPField.Input
-                ref={idx === 0 ? forwardedRef : undefined}
-                autoFocus={autoFocus && idx === 0}
-                aria-label={
-                  resolvedAriaLabel
-                    ? `${resolvedAriaLabel} ${idx + 1}`
-                    : isZh
-                      ? `第 ${idx + 1} 位验证码`
-                      : `Verification code digit ${idx + 1}`
-                }
-                aria-invalid={hasError ? true : undefined}
-                style={{ fontFamily: "var(--tone-font-mono)" }}
-                className={toneCn(
-                  "tone-tabular tone-focus relative flex h-[var(--tone-control-h-lg)] w-[var(--tone-control-h-md)] items-center justify-center rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] text-center text-[16px] font-semibold text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] focus:border-[var(--tone-accent)] focus:shadow-[var(--tone-shadow-focus)] focus:outline-none sm:text-[length:var(--tone-text-base)]",
-                  hasError ? "border-[var(--tone-danger)]" : "border-[var(--tone-border-control)]",
-                  effectiveDisabled && "cursor-not-allowed opacity-45"
+      <div className={toneCn("inline-flex min-w-0 flex-col", className)}>
+        <div ref={shakeScope} className="inline-flex">
+          <BaseOTPField.Root
+            id={effectiveId}
+            name={resolvedName}
+            length={length}
+            value={controlledValue}
+            defaultValue={controlledValue === undefined ? defaultValue : undefined}
+            onValueChange={handleValueChange}
+            onValueComplete={handleValueComplete}
+            validationType={type === "alphanumeric" ? "alphanumeric" : "numeric"}
+            normalizeValue={normalizeValue}
+            mask={mask}
+            disabled={effectiveDisabled}
+            autoComplete="one-time-code"
+            inputMode={type === "alphanumeric" ? "text" : "numeric"}
+            aria-label={resolvedAriaLabel}
+            aria-labelledby={resolvedLabelledBy}
+            aria-describedby={describedBy}
+            aria-invalid={hasError ? true : ariaInvalidProp}
+            className="inline-flex items-center gap-1.5 select-none"
+          >
+            {Array.from({ length }, (_, idx) => (
+              <React.Fragment key={idx}>
+                {idx > 0 && separatorSet.has(idx) && (
+                  <BaseOTPField.Separator
+                    aria-hidden="true"
+                    className="mx-0.5 h-[1.5px] w-2 shrink-0 rounded-full bg-[var(--tone-border-strong)]"
+                  />
                 )}
-              />
-            </React.Fragment>
-          ))}
-        </BaseOTPField.Root>
-        {errorMessage && !fieldCtx?.errorMessage && (
+                <OtpSlotFrame char={currentValue[idx] ?? ""} reduced={reduced}>
+                  <BaseOTPField.Input
+                    ref={idx === 0 ? forwardedRef : undefined}
+                    autoFocus={autoFocus && idx === 0}
+                    aria-label={
+                      resolvedAriaLabel
+                        ? `${resolvedAriaLabel} ${idx + 1}`
+                        : isZh
+                          ? `第 ${idx + 1} 位验证码`
+                          : `Verification code digit ${idx + 1}`
+                    }
+                    aria-invalid={hasError ? true : undefined}
+                    style={{ fontFamily: "var(--tone-font-mono)" }}
+                    className={toneCn(
+                      "tone-tabular tone-focus relative flex h-[var(--tone-control-h-lg)] w-[var(--tone-control-h-md)] items-center justify-center rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] text-center text-[16px] font-semibold text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] focus:border-[var(--tone-accent)] focus:shadow-[var(--tone-shadow-focus)] focus:outline-none sm:text-[length:var(--tone-text-base)]",
+                      hasError
+                        ? "border-[var(--tone-danger)]"
+                        : completeFlash
+                          ? "border-[var(--tone-success)]"
+                          : "border-[var(--tone-border-control)]",
+                      effectiveDisabled && "cursor-not-allowed opacity-45"
+                    )}
+                  />
+                </OtpSlotFrame>
+              </React.Fragment>
+            ))}
+          </BaseOTPField.Root>
+        </div>
+        <ToneCollapse open={showInlineError} unmountOnExit>
           <p
             id={errorId}
             role="alert"
-            className="flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
+            className="flex items-center gap-1.5 pt-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
           >
             <AlertCircle size={12} strokeWidth={1.5} absoluteStrokeWidth className="shrink-0" />
-            <span>{errorMessage}</span>
+            <span>{errorMessage ?? lastErrorRef.current}</span>
           </p>
-        )}
+        </ToneCollapse>
       </div>
     );
   }

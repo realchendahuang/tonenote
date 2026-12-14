@@ -591,10 +591,10 @@ function TocDemo({ locale }: { locale: Locale }) {
     },
     {
       id: "toc-demo-auth",
-      title: isZh ? "身份认证与密钥" : "Authentication",
+      title: isZh ? "身份认证与访问令牌" : "Authentication",
       depth: 1,
       summary: isZh
-        ? "工作区粒度的访问令牌签发、自动轮换窗口与客户端 IP 白名单。"
+        ? "按工作区签发的访问令牌，具备自动轮换窗口与客户端 IP 白名单。"
         : "Workspace-scoped bearer tokens, rotation windows, and per-IP allowlists.",
     },
     {
@@ -603,7 +603,7 @@ function TocDemo({ locale }: { locale: Locale }) {
       depth: 1,
       badge: "v2",
       summary: isZh
-        ? "按组织维度分配的令牌桶配额与超限时的 Retry-After 退避机制。"
+        ? "按组织分配令牌桶配额，超限时按 Retry-After 退避重试。"
         : "Token-bucket bursts per organization with standard Retry-After headers.",
     },
     {
@@ -749,8 +749,8 @@ export function Example() {
         name: "surface",
         type: '"glass" | "solid"',
         defaultValue: '"glass"',
-        descriptionZh: "浮层玻璃透镜（默认）或无障碍实色底盘。",
-        descriptionEn: "Overlay Glass optical lens (default) or accessible solid surface.",
+        descriptionZh: "浮层玻璃（默认）或无障碍实色底。",
+        descriptionEn: "Overlay Glass (default) or accessible solid surface.",
       },
     ],
     renderDemo: (locale) => <SegmentedControlDemo locale={locale} />,
@@ -1528,7 +1528,7 @@ export function Example() {
         name: "variant",
         type: '"rail" | "floating"',
         defaultValue: '"rail"',
-        descriptionZh: "视觉容器样式：侧边细轨（rail）或浮层玻璃浮卡（floating）。",
+        descriptionZh: "视觉容器样式：侧边细轨（rail）或浮层玻璃卡片（floating）。",
         descriptionEn: "Chrome style: side hairline rail or floating Overlay Glass card.",
       },
       {

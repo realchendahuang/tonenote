@@ -1,6 +1,8 @@
 export type PullFormat =
   | "all"
   | "core"
+  | "css"
+  | "vanilla"
   | "tailwind"
   | "shadcn"
   | "dtcg"
@@ -9,6 +11,8 @@ export type PullFormat =
   | "compose"
   | "wxss"
   | "native";
+
+export type TargetFramework = "auto" | "react" | "vue" | "svelte" | "vanilla";
 
 export type ThemeClusterId =
   | "retro-computing"
@@ -57,6 +61,8 @@ export interface ParsedCliOptions {
   scenesExplicit: boolean;
   agent?: string;
   agentExplicit: boolean;
+  framework?: string;
+  frameworkExplicit: boolean;
   global: boolean;
   json: boolean;
   cjk: boolean;
@@ -81,6 +87,7 @@ export declare const VALID_KINDS: Set<string>;
 export declare const VALID_MODES: Set<string>;
 export declare const VALID_CLUSTERS: Set<string>;
 export declare const VALID_FORMATS: Set<string>;
+export declare const VALID_FRAMEWORKS: Set<string>;
 export declare const VALID_AGENTS: Set<string>;
 export declare const ALL_AGENT_TARGETS: readonly AgentTarget[];
 export declare const DEFAULT_AGENT_FALLBACK: readonly AgentTarget[];
@@ -92,6 +99,9 @@ export declare const FORMAT_FILES: Record<PullFormat, readonly string[]>;
 export declare const OPTIONAL_ALL_FILES: readonly string[];
 
 export declare function isCjkAwarePackFile(filename: string): boolean;
+export declare function detectHostFramework(
+  cwd: string
+): Promise<"react" | "vue" | "svelte" | "vanilla" | null>;
 export declare function upsertMarkerBlock(
   existingContent: string | null | undefined,
   innerBlock: string,

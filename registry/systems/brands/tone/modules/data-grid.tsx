@@ -26,7 +26,6 @@ import {
 } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
-  ArrowDown,
   ArrowUp,
   ArrowUpDown,
   ChevronRight,
@@ -37,17 +36,24 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "./cn";
 import { ToneEmptyState } from "./empty-state";
 import { formatToneNumber, triggerToneSound } from "./format";
 import { TONE_ICON_STROKE } from "./icons";
 import {
+  resolveToneTransition,
+  TONE_DURATIONS,
+  TONE_EASE_OUT,
+  TONE_SPRING_SNAPPY,
+} from "./motion-tokens";
+import {
   TONE_BREAKPOINTS,
   triggerToneHaptic,
-  useReducedMotion,
   useToneContainerBelow,
   useToneIsMobile,
+  useToneMotionMode,
   useToneLocale,
 } from "./portal";
 import { ToneBadge } from "./ui/badge";
@@ -56,6 +62,7 @@ import { ToneCheckbox } from "./ui/checkbox";
 import { ToneFloatingBar } from "./ui/floating-bar";
 import { ToneInput } from "./ui/input";
 import { TonePopover } from "./ui/popover";
+import { ToneCollapse } from "./ui/presence";
 import { ToneSkeleton } from "./ui/skeleton";
 
 /* ==========================================================================
@@ -260,7 +267,8 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
 }: ToneVirtualDataGridProps<TData>) {
   const activeLocale = useToneLocale(locale);
   const isZh = activeLocale === "zh";
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
   const detectedMobile = useToneIsMobile(TONE_BREAKPOINTS.md);
   const { containerRef, isCompact } = useToneContainerBelow(560, forceMobile === undefined);
   const isMobile = forceMobile ?? (detectedMobile || isCompact);
@@ -950,30 +958,42 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
       )}
 
       {/* Active Column Filters Chip Bar */}
-      {columnFilters.length > 0 && (
+      <ToneCollapse open={columnFilters.length > 0} unmountOnExit>
         <div className="flex flex-wrap items-center gap-1.5 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] px-3.5 py-2">
           <span className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
             {isZh ? "已筛选：" : "Active filters:"}
           </span>
-          {columnFilters.map((f) => {
-            const meta = columnMetaMap.get(f.id);
-            const colLabel = meta ? getColumnTextLabel(meta) : f.id;
-            const summary = formatColumnFilterSummary(f.id, f.value);
-            return (
-              <ToneBadge key={f.id} tone="neutral" variant="soft" className="gap-1 pr-1">
-                <span className="text-[var(--tone-ink-muted)]">{colLabel}:</span>
-                <span className="max-w-[140px] truncate text-[var(--tone-ink)]">{summary}</span>
-                <button
-                  type="button"
-                  onClick={() => table.getColumn(f.id)?.setFilterValue(undefined)}
-                  aria-label={isZh ? `移除 ${colLabel} 筛选` : `Remove ${colLabel} filter`}
-                  className="tone-focus inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+          <AnimatePresence mode="popLayout" initial={false}>
+            {columnFilters.map((f) => {
+              const meta = columnMetaMap.get(f.id);
+              const colLabel = meta ? getColumnTextLabel(meta) : f.id;
+              const summary = formatColumnFilterSummary(f.id, f.value);
+              return (
+                <motion.span
+                  key={f.id}
+                  layout={reduced ? false : "position"}
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.92 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.92 }}
+                  transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
+                  className="inline-flex"
                 >
-                  <X size={10} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                </button>
-              </ToneBadge>
-            );
-          })}
+                  <ToneBadge tone="neutral" variant="soft" className="gap-1 pr-1">
+                    <span className="text-[var(--tone-ink-muted)]">{colLabel}:</span>
+                    <span className="max-w-[140px] truncate text-[var(--tone-ink)]">{summary}</span>
+                    <button
+                      type="button"
+                      onClick={() => table.getColumn(f.id)?.setFilterValue(undefined)}
+                      aria-label={isZh ? `移除 ${colLabel} 筛选` : `Remove ${colLabel} filter`}
+                      className="tone-focus inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                    >
+                      <X size={10} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    </button>
+                  </ToneBadge>
+                </motion.span>
+              );
+            })}
+          </AnimatePresence>
           <button
             type="button"
             onClick={() => setColumnFilters([])}
@@ -982,7 +1002,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
             {isZh ? "清空全部" : "Clear all"}
           </button>
         </div>
-      )}
+      </ToneCollapse>
 
       {/* Loading State */}
       {loading ? (
@@ -1329,12 +1349,18 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                         })}
                       </div>
                       {isExpanded && renderSubRow && (
-                        <div
+                        <motion.div
+                          initial={reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={resolveToneTransition(
+                            { duration: TONE_DURATIONS.control, ease: TONE_EASE_OUT },
+                            motionMode
+                          )}
                           onClick={(e) => e.stopPropagation()}
                           className="mt-2.5 border-t border-[var(--tone-border-subtle)] pt-2.5 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-secondary)]"
                         >
                           {renderSubRow(row.original)}
-                        </div>
+                        </motion.div>
                       )}
                     </div>
                   )}
@@ -1485,19 +1511,15 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                           </span>
                           {canSort && (
                             <span className="shrink-0 text-[var(--tone-ink-faint)]">
-                              {sorted === "asc" ? (
+                              {sorted === "asc" || sorted === "desc" ? (
                                 <ArrowUp
                                   size={12}
                                   strokeWidth={TONE_ICON_STROKE}
                                   absoluteStrokeWidth
-                                  className="text-[var(--tone-ink)]"
-                                />
-                              ) : sorted === "desc" ? (
-                                <ArrowDown
-                                  size={12}
-                                  strokeWidth={TONE_ICON_STROKE}
-                                  absoluteStrokeWidth
-                                  className="text-[var(--tone-ink)]"
+                                  className={toneCn(
+                                    "text-[var(--tone-ink)] transition-transform duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                                    sorted === "desc" && "rotate-180"
+                                  )}
                                 />
                               ) : (
                                 <ArrowUpDown
@@ -1855,7 +1877,16 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                         {rowCells}
                       </div>
                       {isExpanded && renderSubRow && (
-                        <div role="row" onClick={(e) => e.stopPropagation()}>
+                        <motion.div
+                          role="row"
+                          initial={reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={resolveToneTransition(
+                            { duration: TONE_DURATIONS.control, ease: TONE_EASE_OUT },
+                            motionMode
+                          )}
+                          onClick={(e) => e.stopPropagation()}
+                        >
                           <div
                             role="gridcell"
                             aria-colspan={visibleLeafColumns.length}
@@ -1863,7 +1894,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                           >
                             {renderSubRow(row.original)}
                           </div>
-                        </div>
+                        </motion.div>
                       )}
                     </div>
                   );

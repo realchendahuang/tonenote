@@ -1,10 +1,10 @@
 "use client";
 
-import { LayoutGroup, motion } from "motion/react";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { useReducedMotion } from "../portal";
+import { resolveToneTransition, TONE_EXIT_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { useToneMotionMode } from "../portal";
 
 /**
  * Linear / Vercel style shared layoutId gliding hover background across lists, menus & navs.
@@ -28,8 +28,12 @@ export function ToneHoverHighlight({
   className?: string;
 }) {
   const groupId = React.useId();
-  const reduced = useReducedMotion();
+  const mode = useToneMotionMode();
+  const reduced = mode !== "normal";
   const [hoveredId, setHoveredId] = React.useState<string | null>(null);
+
+  const glideTransition = resolveToneTransition(TONE_SPRING_SNAPPY, mode);
+  const fadeExitTransition = resolveToneTransition(TONE_EXIT_TRANSITION, mode);
 
   return (
     <LayoutGroup id={groupId}>
@@ -54,26 +58,38 @@ export function ToneHoverHighlight({
               onBlur={() => setHoveredId((curr) => (curr === item.id ? null : curr))}
               onClick={() => onSelect?.(item.id)}
               className={toneCn(
-                "tone-focus relative flex cursor-pointer items-center justify-between gap-2.5 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] transition-colors",
+                "tone-focus relative flex cursor-pointer items-center justify-between gap-2.5 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] transition-colors duration-[var(--tone-dur-micro)]",
                 isActive
                   ? "font-medium text-[var(--tone-ink)]"
                   : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
               )}
             >
-              {isActive && (
-                <motion.span
-                  layoutId={reduced ? undefined : `${groupId}-active`}
-                  transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
-                  className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-selected)]"
-                />
-              )}
-              {isHovered && !isActive && (
-                <motion.span
-                  layoutId={reduced ? undefined : `${groupId}-hover`}
-                  transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
-                  className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-hover)]"
-                />
-              )}
+              <AnimatePresence initial={false}>
+                {isActive && (
+                  <motion.span
+                    key="active-bg"
+                    layoutId={reduced ? undefined : `${groupId}-active`}
+                    initial={mode === "instant" ? false : { opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0, transition: fadeExitTransition }}
+                    transition={glideTransition}
+                    className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-selected)]"
+                  />
+                )}
+              </AnimatePresence>
+              <AnimatePresence initial={false}>
+                {isHovered && !isActive && (
+                  <motion.span
+                    key="hover-bg"
+                    layoutId={reduced ? undefined : `${groupId}-hover`}
+                    initial={mode === "instant" ? false : { opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0, transition: fadeExitTransition }}
+                    transition={glideTransition}
+                    className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-hover)]"
+                  />
+                )}
+              </AnimatePresence>
               <span className="relative z-10 flex min-w-0 items-center gap-2">
                 {item.icon && <span className="shrink-0 opacity-75">{item.icon}</span>}
                 <span className="truncate">{item.label}</span>

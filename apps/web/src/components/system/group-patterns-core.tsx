@@ -164,7 +164,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
     {
       token: "--tone-border-subtle",
       value: "1px Gridline",
-      note: isZh ? "极淡横向网格线，去图表垃圾" : "Faint horizontal gridlines only",
+      note: isZh ? "极淡横向网格线，去掉多余装饰" : "Faint horizontal gridlines only",
       swatch: "var(--tone-border-subtle)",
     },
   ];
@@ -201,12 +201,12 @@ function ChartingTopic({ locale }: { locale: Locale }) {
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="text-[15px] font-semibold text-[var(--tone-ink)]">
-                  {isZh ? "活跃组件采用趋势" : "Active adoption"}
+                  {isZh ? "活跃组件使用趋势" : "Active adoption"}
                 </div>
                 <div className="tone-tabular mt-1 flex flex-wrap items-center gap-3 text-[14px] text-[var(--tone-ink-muted)]">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-0.5 w-4 rounded-full bg-[var(--tone-chart-4)]" />
-                    <span>{isZh ? "本期发布" : "Current"}</span>
+                    <span>{isZh ? "当期" : "Current"}</span>
                     <span className="font-mono text-[13.5px] font-medium text-[var(--tone-ink)]">
                       {activePoint.current}k
                     </span>
@@ -218,7 +218,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                         dualEncoded ? "border-dotted" : "border-solid",
                       ].join(" ")}
                     />
-                    <span>{isZh ? "移动端" : "Native"}</span>
+                    <span>{isZh ? "原生端" : "Native"}</span>
                     <span className="font-mono text-[13.5px] font-medium text-[var(--tone-ink)]">
                       {activePoint.secondary}k
                     </span>
@@ -595,7 +595,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -915,7 +915,7 @@ function EnteringDataTopic({ locale }: { locale: Locale }) {
         </form>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -1041,7 +1041,7 @@ function FeedbackStageInner({ locale }: { locale: Locale }) {
       tier: isZh ? "页顶提醒" : "Page banner",
       scope: isZh ? "整个页面" : "Whole page",
       urgency: isZh ? "常驻，可手动关闭" : "Stays until dismissed",
-      rule: isZh ? "空间、离线、维护状态" : "Quota, offline, maintenance",
+      rule: isZh ? "存储空间、离线、维护中" : "Quota, offline, maintenance",
     },
     {
       id: "toast" as const,
@@ -1158,7 +1158,7 @@ function FeedbackStageInner({ locale }: { locale: Locale }) {
               }
             >
               {isZh
-                ? "空间快满了，清理后可以继续上传。"
+                ? "存储空间快满了，清理后可以继续上传。"
                 : "Almost full — clear some space to keep uploading."}
             </ToneBanner>
           ) : (
@@ -1283,13 +1283,13 @@ function FeedbackTopic({ locale }: { locale: Locale }) {
     {
       token: "--tone-warning / --tone-warning-soft",
       value: "Flexoki Yellow",
-      note: isZh ? "配额预警与可恢复注意事项" : "Quota warnings & recoverable alerts",
+      note: isZh ? "配额提醒与可恢复警告" : "Quota warnings & recoverable alerts",
       swatch: "var(--tone-warning)",
     },
     {
       token: "--tone-danger / --tone-danger-soft",
       value: "Flexoki Red",
-      note: isZh ? "阻断报错（Inline / Banner）" : "Blocking errors (Inline / Banner)",
+      note: isZh ? "阻断性错误（Inline / Banner）" : "Blocking errors (Inline / Banner)",
       swatch: "var(--tone-danger)",
     },
     {
@@ -1304,7 +1304,7 @@ function FeedbackTopic({ locale }: { locale: Locale }) {
       <ToneToaster position="inline">
         <FeedbackStageInner locale={locale} />
       </ToneToaster>
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -1361,7 +1361,7 @@ function LoadingTopic({ locale }: { locale: Locale }) {
         setStarred(prevStarred);
         setStarCount(prevCount);
         setRollbackMsg(
-          isZh ? "请求超时，已静默回滚原状态" : "Request failed — rolled back cleanly"
+          isZh ? "请求超时，已自动退回原状态" : "Request failed — rolled back cleanly"
         );
       }, 650);
     }
@@ -1476,7 +1476,7 @@ function LoadingTopic({ locale }: { locale: Locale }) {
           <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
-                {isZh ? "乐观响应 · < 150ms" : "Optimistic · < 150ms"}
+                {isZh ? "即时响应（失败再回滚）· < 150ms" : "Optimistic · < 150ms"}
               </span>
             </div>
 
@@ -1580,7 +1580,7 @@ function LoadingTopic({ locale }: { locale: Locale }) {
                     <ToneAvatar name={isZh ? "沈砚" : "Shen Yan"} size="md" status="online" />
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-[14.5px] font-semibold text-[var(--tone-ink)]">
-                        {isZh ? "沈砚 · 设计系统主理" : "Shen Yan · Design Lead"}
+                        {isZh ? "沈砚 · 设计系统负责人" : "Shen Yan · Design Lead"}
                       </div>
                       <div className="truncate text-[14px] text-[var(--tone-ink-muted)]">
                         {isZh ? "更新了 14 阶暖灰色" : "Updated the 14-step sand ramp"}
@@ -1610,7 +1610,7 @@ function LoadingTopic({ locale }: { locale: Locale }) {
           <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
-                {isZh ? "确定进度 · > 3s" : "Determinate · > 3s"}
+                {isZh ? "具体进度 · > 3s" : "Determinate · > 3s"}
               </span>
               <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-muted)]">
                 {progress}%
@@ -1665,7 +1665,7 @@ function LoadingTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -1752,7 +1752,7 @@ function ModalityTopic({ locale }: { locale: Locale }) {
     {
       token: "Popover · --tone-z-popover",
       value: "60 · Non-Modal",
-      note: isZh ? "轻浮层微调，不打断当前画布" : "Lightweight anchored edit",
+      note: isZh ? "轻量浮层就地调整，不打断当前页面" : "Lightweight anchored edit",
     },
     {
       token: "Sheet · --tone-z-modal",
@@ -1775,7 +1775,7 @@ function ModalityTopic({ locale }: { locale: Locale }) {
     <div className="min-w-0 space-y-5">
       <SystemStageFrame
         id="modality-spectrum"
-        tocLabel={isZh ? "模态层级沙盒" : "Modality spectrum"}
+        tocLabel={isZh ? "打断程度对照" : "Modality spectrum"}
         actions={
           lastEvent ? (
             <span className="text-[14px] text-[var(--tone-ink-muted)]">{lastEvent}</span>
@@ -2052,7 +2052,7 @@ function ModalityTopic({ locale }: { locale: Locale }) {
         </div>
       )}
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -2236,7 +2236,7 @@ function SearchingTopic({ locale }: { locale: Locale }) {
     {
       token: "--tone-accent-soft / ink",
       value: "Match Highlight",
-      note: isZh ? "精准高亮命中子串" : "Subtle semantic query match highlight",
+      note: isZh ? "高亮匹配的关键词" : "Subtle semantic query match highlight",
       swatch: "var(--tone-accent-soft)",
     },
     {
@@ -2507,7 +2507,7 @@ function SearchingTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }

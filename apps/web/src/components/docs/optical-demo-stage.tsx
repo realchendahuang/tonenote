@@ -3,8 +3,14 @@ import {
   resolveToneGlassOptics,
   type ToneGlassClarity,
 } from "@registry/systems/brands/tone/modules/glass";
+import { TONE_SPRING_SNAPPY } from "@registry/systems/brands/tone/modules/motion-tokens";
+import {
+  useToneMotionMode,
+  useToneMotionTransition,
+} from "@registry/systems/brands/tone/modules/portal";
 import { deriveToneOklchTheme, type Locale } from "@tonenote/core";
 import { ArrowDownUp } from "lucide-react";
+import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 
 export type OpticalPlaneMode = "architectural" | "obsidian";
@@ -329,6 +335,9 @@ export function OpticalDemoStage({
   const stageRef = React.useRef<HTMLDivElement | null>(null);
   const scrollRef = React.useRef<HTMLDivElement | null>(null);
   const isHostDark = useHostDarkMode(stageRef);
+  const motionMode = useToneMotionMode();
+  const pillTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
+  const groupId = React.useId();
 
   const optics = React.useMemo(() => resolveToneGlassOptics(frost), [frost]);
   const effectivePlaneMode: OpticalPlaneMode =
@@ -341,8 +350,8 @@ export function OpticalDemoStage({
     const el = scrollRef.current;
     if (!el) return;
     const nextTop = el.scrollTop < 100 ? 180 : 0;
-    el.scrollTo({ top: nextTop, behavior: "smooth" });
-  }, []);
+    el.scrollTo({ top: nextTop, behavior: motionMode === "normal" ? "smooth" : "auto" });
+  }, [motionMode]);
 
   const renderState: OpticalDemoStageRenderState = {
     frost,
@@ -357,56 +366,83 @@ export function OpticalDemoStage({
     <div ref={stageRef} className={["w-full max-w-xl min-w-0 space-y-3", className].join(" ")}>
       {showControls ? (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
-            {(
-              [
-                { id: "architectural", zh: "浅色舞台", en: "Light" },
-                { id: "obsidian", zh: "深色舞台", en: "Dark" },
-              ] as const
-            ).map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                aria-pressed={effectivePlaneMode === opt.id}
-                onClick={() => setPlaneModeOverride(opt.id)}
-                className={[
-                  "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[14px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
-                  effectivePlaneMode === opt.id
-                    ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-                ].join(" ")}
-              >
-                {isZh ? opt.zh : opt.en}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5">
+          <LayoutGroup id={`optical-plane-${groupId}`}>
             <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
-              {TONE_GLASS_CLARITY_STOPS.map((stop) => {
-                const active = optics.clarity === stop.id;
+              {(
+                [
+                  { id: "architectural", zh: "浅色舞台", en: "Light" },
+                  { id: "obsidian", zh: "深色舞台", en: "Dark" },
+                ] as const
+              ).map((opt) => {
+                const active = effectivePlaneMode === opt.id;
                 return (
                   <button
-                    key={stop.id}
+                    key={opt.id}
                     type="button"
-                    onClick={() => setFrost(stop.frost)}
+                    aria-pressed={active}
+                    onClick={() => setPlaneModeOverride(opt.id)}
                     className={[
-                      "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[14px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                      "tone-focus tone-pressable relative cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[14px] font-medium",
                       active
-                        ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                        ? "text-[var(--tone-ink)]"
                         : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
                     ].join(" ")}
                   >
-                    {isZh ? GLASS_CLARITY_LABELS[stop.id].zh : GLASS_CLARITY_LABELS[stop.id].en}
+                    {active ? (
+                      <motion.span
+                        layoutId="optical-plane-pill"
+                        transition={pillTransition}
+                        style={{ borderRadius: 6 }}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]"
+                      />
+                    ) : null}
+                    <span className="relative z-10">{isZh ? opt.zh : opt.en}</span>
                   </button>
                 );
               })}
             </div>
+          </LayoutGroup>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <LayoutGroup id={`optical-clarity-${groupId}`}>
+              <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
+                {TONE_GLASS_CLARITY_STOPS.map((stop) => {
+                  const active = optics.clarity === stop.id;
+                  return (
+                    <button
+                      key={stop.id}
+                      type="button"
+                      onClick={() => setFrost(stop.frost)}
+                      className={[
+                        "tone-focus tone-pressable relative cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[14px] font-medium",
+                        active
+                          ? "text-[var(--tone-ink)]"
+                          : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                      ].join(" ")}
+                    >
+                      {active ? (
+                        <motion.span
+                          layoutId="optical-clarity-pill"
+                          transition={pillTransition}
+                          style={{ borderRadius: 6 }}
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]"
+                        />
+                      ) : null}
+                      <span className="relative z-10">
+                        {isZh ? GLASS_CLARITY_LABELS[stop.id].zh : GLASS_CLARITY_LABELS[stop.id].en}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </LayoutGroup>
             {scrollable ? (
               <button
                 type="button"
                 onClick={triggerScrollDemo}
-                className="tone-focus inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[14px] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[14px] font-medium text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
               >
                 <ArrowDownUp className="h-3.5 w-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                 <span>{isZh ? "滚动预览" : "Scroll"}</span>

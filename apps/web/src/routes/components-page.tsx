@@ -1,6 +1,16 @@
+import {
+  TONE_DURATIONS,
+  TONE_EASE_OUT,
+  TONE_SPRING_SNAPPY,
+} from "@registry/systems/brands/tone/modules/motion-tokens";
+import {
+  useToneMotionMode,
+  useToneMotionTransition,
+} from "@registry/systems/brands/tone/modules/portal";
+import { ToneCollapse } from "@registry/systems/brands/tone/modules/ui/presence";
 import { ToneSheet } from "@registry/systems/brands/tone/modules/ui/sheet";
 import { Link } from "@tanstack/react-router";
-import type { Locale } from "@tonenote/core";
+import { TONE_COMPONENT_CONTRACTS, type Locale } from "@tonenote/core";
 import {
   ArrowLeft,
   ArrowRight,
@@ -16,6 +26,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import {
   COMPONENT_CATALOG_INDEX,
@@ -29,6 +40,7 @@ import {
 import type { ComponentDocEntry } from "@/components/docs/catalog/types";
 import { SiteInstallCommand } from "@/components/site/code";
 import { DocPreviewFrame, DocsShell, DocsToc } from "@/components/site/docs-shell";
+import { LIQUID_GLASS_SHOWCASE } from "@/components/site/liquid-glass-catalog";
 import {
   getLocalizedComponentDetailRoute,
   getLocalizedComponentsRoute,
@@ -53,79 +65,98 @@ interface FlagshipDemosModule {
   >;
 }
 
+const FLAGSHIP_DEMO_SLUGS = new Set<string>([
+  ...LIQUID_GLASS_SHOWCASE.map((item) => item.slug),
+  "badge",
+  "table",
+]);
+
 const catalogChunkCache = new Map<CatalogChunkId, Promise<readonly ComponentDocEntry[]>>();
-let fullCatalogMapPromise: Promise<Map<string, ComponentDocEntry>> | null = null;
+const resolvedCatalogChunks = new Map<CatalogChunkId, readonly ComponentDocEntry[]>();
+const resolvedCatalogBySlug = new Map<string, ComponentDocEntry>();
 let flagshipDemosPromise: Promise<FlagshipDemosModule> | null = null;
+let resolvedFlagshipDemos: FlagshipDemosModule | null = null;
+
+function importCatalogChunkRaw(chunk: CatalogChunkId): Promise<readonly ComponentDocEntry[]> {
+  switch (chunk) {
+    case "core":
+      return import("@/components/docs/catalog/core-entries").then((m) => m.CORE_ENTRIES);
+    case "form":
+      return import("@/components/docs/catalog/form-entries").then((m) => m.FORM_ENTRIES);
+    case "overlay":
+      return import("@/components/docs/catalog/overlay-entries").then((m) => m.OVERLAY_ENTRIES);
+    case "navigation":
+      return import("@/components/docs/catalog/navigation-entries").then(
+        (m) => m.NAVIGATION_ENTRIES
+      );
+    case "feedback":
+      return import("@/components/docs/catalog/feedback-entries").then((m) => m.FEEDBACK_ENTRIES);
+    case "data":
+      return import("@/components/docs/catalog/data-entries").then((m) => m.DATA_ENTRIES);
+    case "patterns":
+      return import("@/components/docs/catalog/patterns-entries").then((m) => m.PATTERNS_ENTRIES);
+    case "ai":
+      return import("@/components/docs/catalog/ai-entries").then((m) => m.AI_ENTRIES);
+    case "fluid-mobile":
+      return import("@/components/docs/catalog/fluid-mobile-entries").then(
+        (m) => m.FLUID_MOBILE_ENTRIES
+      );
+    case "editorial-blocks":
+      return import("@/components/docs/catalog/editorial-blocks-entries").then(
+        (m) => m.EDITORIAL_BLOCKS_ENTRIES
+      );
+  }
+}
 
 function loadCatalogChunk(chunk: CatalogChunkId): Promise<readonly ComponentDocEntry[]> {
+  const cached = resolvedCatalogChunks.get(chunk);
+  if (cached) return Promise.resolve(cached);
   let promise = catalogChunkCache.get(chunk);
   if (!promise) {
-    switch (chunk) {
-      case "core":
-        promise = import("@/components/docs/catalog/core-entries").then((m) => m.CORE_ENTRIES);
-        break;
-      case "form":
-        promise = import("@/components/docs/catalog/form-entries").then((m) => m.FORM_ENTRIES);
-        break;
-      case "overlay":
-        promise = import("@/components/docs/catalog/overlay-entries").then(
-          (m) => m.OVERLAY_ENTRIES
-        );
-        break;
-      case "navigation":
-        promise = import("@/components/docs/catalog/navigation-entries").then(
-          (m) => m.NAVIGATION_ENTRIES
-        );
-        break;
-      case "feedback":
-        promise = import("@/components/docs/catalog/feedback-entries").then(
-          (m) => m.FEEDBACK_ENTRIES
-        );
-        break;
-      case "data":
-        promise = import("@/components/docs/catalog/data-entries").then((m) => m.DATA_ENTRIES);
-        break;
-      case "patterns":
-        promise = import("@/components/docs/catalog/patterns-entries").then(
-          (m) => m.PATTERNS_ENTRIES
-        );
-        break;
-      case "ai":
-        promise = import("@/components/docs/catalog/ai-entries").then((m) => m.AI_ENTRIES);
-        break;
-      case "fluid-mobile":
-        promise = import("@/components/docs/catalog/fluid-mobile-entries").then(
-          (m) => m.FLUID_MOBILE_ENTRIES
-        );
-        break;
-      case "editorial-blocks":
-        promise = import("@/components/docs/catalog/editorial-blocks-entries").then(
-          (m) => m.EDITORIAL_BLOCKS_ENTRIES
-        );
-        break;
-    }
+    promise = importCatalogChunkRaw(chunk)
+      .then((entries) => {
+        resolvedCatalogChunks.set(chunk, entries);
+        for (const entry of entries) {
+          resolvedCatalogBySlug.set(entry.slug, entry);
+        }
+        return entries;
+      })
+      .catch((err) => {
+        catalogChunkCache.delete(chunk);
+        throw err;
+      });
     catalogChunkCache.set(chunk, promise);
   }
   return promise;
 }
 
-function loadFullCatalogMap(): Promise<Map<string, ComponentDocEntry>> {
-  if (!fullCatalogMapPromise) {
-    fullCatalogMapPromise = import("@/components/docs/component-catalog").then(
-      (m) => new Map(m.COMPONENT_CATALOG.map((entry) => [entry.slug, entry]))
-    );
-  }
-  return fullCatalogMapPromise;
-}
-
 function loadFlagshipDemosModule(): Promise<FlagshipDemosModule> {
+  if (resolvedFlagshipDemos) return Promise.resolve(resolvedFlagshipDemos);
   if (!flagshipDemosPromise) {
-    flagshipDemosPromise = import("@/components/site/liquid-demos").then((m) => ({
-      CenteredHairlineGrid: m.CenteredHairlineGrid,
-      FLAGSHIP_LIQUID_DEMOS: m.FLAGSHIP_LIQUID_DEMOS,
-    }));
+    flagshipDemosPromise = import("@/components/site/liquid-demos")
+      .then((m) => {
+        const mod: FlagshipDemosModule = {
+          CenteredHairlineGrid: m.CenteredHairlineGrid,
+          FLAGSHIP_LIQUID_DEMOS: m.FLAGSHIP_LIQUID_DEMOS,
+        };
+        resolvedFlagshipDemos = mod;
+        return mod;
+      })
+      .catch((err) => {
+        flagshipDemosPromise = null;
+        throw err;
+      });
   }
   return flagshipDemosPromise;
+}
+
+function preloadComponentSlug(slug: string): void {
+  const entry = findComponentIndexEntry(slug);
+  if (!entry) return;
+  void loadCatalogChunk(entry.chunk).catch(() => {});
+  if (FLAGSHIP_DEMO_SLUGS.has(entry.slug)) {
+    void loadFlagshipDemosModule().catch(() => {});
+  }
 }
 
 let cachedManifestValue: ToneManifestPayload | null = null;
@@ -360,9 +391,22 @@ function mergeComponentProps(
  * A tile's demo is put up when the tile nears the screen, so the page stays
  * still while it arrives and the tiles below it do not move.
  */
-function LiveTileStage({ children, className }: { children: React.ReactNode; className?: string }) {
+function LiveTileStage({
+  ready = true,
+  children,
+  className,
+}: {
+  ready?: boolean;
+  children: React.ReactNode;
+  className?: string;
+}) {
   const [shown, setShown] = React.useState(false);
   const ref = React.useRef<HTMLDivElement | null>(null);
+  const motionMode = useToneMotionMode();
+  const fadeTransition = useToneMotionTransition({
+    duration: TONE_DURATIONS.control,
+    ease: TONE_EASE_OUT,
+  });
 
   React.useEffect(() => {
     const el = ref.current;
@@ -386,7 +430,21 @@ function LiveTileStage({ children, className }: { children: React.ReactNode; cla
 
   return (
     <div ref={ref} className={className}>
-      {shown ? children : null}
+      {shown ? (
+        ready ? (
+          <motion.div
+            key="live-tile-ready"
+            initial={motionMode === "instant" ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={fadeTransition}
+            className="flex w-full max-w-full items-center justify-center"
+          >
+            {children}
+          </motion.div>
+        ) : (
+          children
+        )
+      ) : null}
     </div>
   );
 }
@@ -431,7 +489,7 @@ function CopyAiSourcePill({
         if (res.ok) {
           const md = await res.text();
           payload = isZh
-            ? `请严格基于以下 Tone UI ${componentName}（${exportName}）最新组件文档与源码实现当前界面，并遵循 ${origin}/packs/tone/SKILL.md 中的视觉与交互红线：\n\n${md}`
+            ? `请基于下面 Tone UI ${componentName}（${exportName}）的组件文档与源码实现当前界面，并遵守 ${origin}/packs/tone/SKILL.md 里的设计规范：\n\n${md}`
             : `Implement this UI using the exact Tone UI ${componentName} (${exportName}) documentation and source below, following ${origin}/packs/tone/SKILL.md:\n\n${md}`;
         }
       } catch {
@@ -495,27 +553,13 @@ function ComponentIndexGallery() {
     "all"
   );
   const [viewMode, setViewMode] = React.useState<"index" | "preview">("index");
-  const [previewRuntime, setPreviewRuntime] = React.useState<{
-    catalogBySlug: Map<string, ComponentDocEntry>;
-  } | null>(null);
+  const [, setChunkVersion] = React.useState(0);
+  const viewModeTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
+  const viewModeGroupId = React.useId();
 
   React.useEffect(() => {
     document.title = isZh ? "组件 ｜ Tone UI" : "Components — Tone UI";
   }, [isZh]);
-
-  // Only load heavy component catalog demos & thumbnails when the user switches to Preview view.
-  React.useEffect(() => {
-    if (viewMode !== "preview" || previewRuntime) return;
-    let cancelled = false;
-    void loadFullCatalogMap().then((catalogBySlug) => {
-      if (!cancelled) {
-        setPreviewRuntime({ catalogBySlug });
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [previewRuntime, viewMode]);
 
   const visibleCategories = React.useMemo(() => {
     return COMPONENT_CATEGORIES.map((cat) => ({
@@ -537,6 +581,36 @@ function ComponentIndexGallery() {
       .filter((g) => g.items.length > 0);
   }, [query, selectedCategory]);
 
+  // Load only the catalog chunks required by currently visible groups in Preview mode.
+  const requiredPreviewChunks = React.useMemo(() => {
+    if (viewMode !== "preview") return [] as CatalogChunkId[];
+    const seen = new Set<CatalogChunkId>();
+    for (const group of filteredGroups) {
+      for (const item of group.items) {
+        seen.add(item.chunk);
+      }
+    }
+    return Array.from(seen);
+  }, [filteredGroups, viewMode]);
+
+  React.useEffect(() => {
+    if (viewMode !== "preview" || requiredPreviewChunks.length === 0) return;
+    let cancelled = false;
+    for (const chunk of requiredPreviewChunks) {
+      if (resolvedCatalogChunks.has(chunk)) continue;
+      void loadCatalogChunk(chunk)
+        .then(() => {
+          if (!cancelled) {
+            setChunkVersion((v) => v + 1);
+          }
+        })
+        .catch(() => {});
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [requiredPreviewChunks, viewMode]);
+
   const matchedCount = React.useMemo(
     () => filteredGroups.reduce((sum, g) => sum + g.items.length, 0),
     [filteredGroups]
@@ -550,7 +624,7 @@ function ComponentIndexGallery() {
   };
 
   return (
-    <DocsShell>
+    <DocsShell onPreloadSlug={preloadComponentSlug}>
       <div className="min-w-0 flex-1">
         <article className="mx-auto flex w-full max-w-[980px] min-w-0 flex-col gap-7 py-10 md:py-14">
           {/* Restrained Single-Row Header: Title + Search + Index/Preview Switch + Install Pill */}
@@ -581,38 +655,60 @@ function ComponentIndexGallery() {
                 />
               </div>
 
-              <div
-                role="group"
-                aria-label={isZh ? "展示方式" : "View mode"}
-                className="inline-flex h-9 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-stage)] p-0.5"
-              >
-                <button
-                  type="button"
-                  onClick={() => setViewMode("index")}
-                  aria-pressed={viewMode === "index"}
-                  className={`tone-focus inline-flex h-[30px] cursor-pointer items-center gap-1.5 rounded-[calc(var(--tone-radius-md)-2px)] px-3 text-[14px] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
-                    viewMode === "index"
-                      ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-                  }`}
+              <LayoutGroup id={`catalog-view-mode-${viewModeGroupId}`}>
+                <div
+                  role="group"
+                  aria-label={isZh ? "展示方式" : "View mode"}
+                  className="inline-flex h-9 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-stage)] p-0.5"
                 >
-                  <LayoutList className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-                  <span>{isZh ? "索引" : "Index"}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode("preview")}
-                  aria-pressed={viewMode === "preview"}
-                  className={`tone-focus inline-flex h-[30px] cursor-pointer items-center gap-1.5 rounded-[calc(var(--tone-radius-md)-2px)] px-3 text-[14px] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
-                    viewMode === "preview"
-                      ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-                  }`}
-                >
-                  <Grid2x2 className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-                  <span>{isZh ? "预览" : "Preview"}</span>
-                </button>
-              </div>
+                  {(
+                    [
+                      {
+                        id: "index",
+                        label: isZh ? "索引" : "Index",
+                        icon: LayoutList,
+                      },
+                      {
+                        id: "preview",
+                        label: isZh ? "预览" : "Preview",
+                        icon: Grid2x2,
+                      },
+                    ] as const
+                  ).map((opt) => {
+                    const active = viewMode === opt.id;
+                    const Icon = opt.icon;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setViewMode(opt.id)}
+                        aria-pressed={active}
+                        className={`tone-focus tone-pressable relative inline-flex h-[30px] cursor-pointer items-center gap-1.5 rounded-[calc(var(--tone-radius-md)-2px)] px-3 text-[14px] font-medium ${
+                          active
+                            ? "text-[var(--tone-ink)]"
+                            : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                        }`}
+                      >
+                        {active ? (
+                          <motion.span
+                            layoutId="catalog-view-mode-pill"
+                            transition={viewModeTransition}
+                            style={{ borderRadius: 6 }}
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]"
+                          />
+                        ) : null}
+                        <Icon
+                          className="relative z-10 size-3.5"
+                          strokeWidth={1.5}
+                          absoluteStrokeWidth
+                        />
+                        <span className="relative z-10">{opt.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </LayoutGroup>
 
               <button
                 type="button"
@@ -711,6 +807,8 @@ function ComponentIndexGallery() {
                             key={item.slug}
                             to={detailRoute}
                             params={{ name: item.slug }}
+                            onPointerEnter={() => preloadComponentSlug(item.slug)}
+                            onFocus={() => preloadComponentSlug(item.slug)}
                             className="tone-card tone-hover-card tone-focus group flex min-w-0 items-center justify-between gap-3 px-4 py-3.5 hover:bg-[var(--tone-bg-subtle)]"
                           >
                             <div className="flex min-w-0 items-baseline gap-2">
@@ -738,19 +836,22 @@ function ComponentIndexGallery() {
                     ) : (
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                         {items.map((item) => {
-                          const docEntry = previewRuntime?.catalogBySlug.get(item.slug);
+                          const docEntry = resolvedCatalogBySlug.get(item.slug);
                           return (
                             <article
                               key={item.slug}
                               className="tone-card tone-hover-card group flex min-w-0 flex-col overflow-hidden"
                             >
-                              <LiveTileStage className="relative flex min-h-[184px] w-full flex-1 items-center justify-center bg-[var(--tone-bg-stage)] px-5 py-6">
+                              <LiveTileStage
+                                ready={Boolean(docEntry)}
+                                className="relative flex min-h-[184px] w-full flex-1 items-center justify-center bg-[var(--tone-bg-stage)] px-5 py-6"
+                              >
                                 {docEntry ? (
-                                  <div className="flex w-full max-w-full items-center justify-center">
-                                    {docEntry.renderThumbnail
-                                      ? docEntry.renderThumbnail(locale)
-                                      : docEntry.renderDemo(locale)}
-                                  </div>
+                                  docEntry.renderThumbnail ? (
+                                    docEntry.renderThumbnail(locale)
+                                  ) : (
+                                    docEntry.renderDemo(locale)
+                                  )
                                 ) : (
                                   <div
                                     aria-hidden="true"
@@ -762,6 +863,8 @@ function ComponentIndexGallery() {
                               <Link
                                 to={detailRoute}
                                 params={{ name: item.slug }}
+                                onPointerEnter={() => preloadComponentSlug(item.slug)}
+                                onFocus={() => preloadComponentSlug(item.slug)}
                                 className="tone-focus group/link flex items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] px-4 py-3.5"
                               >
                                 <div className="flex min-w-0 items-baseline gap-2">
@@ -871,11 +974,8 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
     () => cachedManifestValue
   );
   const [showAllProps, setShowAllProps] = React.useState(false);
-  const [detailRuntime, setDetailRuntime] = React.useState<{
-    slug: string;
-    docEntry: ComponentDocEntry | null;
-    flagshipModule: FlagshipDemosModule | null;
-  } | null>(null);
+  const [, setRuntimeTick] = React.useState(0);
+  const needsFlagship = FLAGSHIP_DEMO_SLUGS.has(indexEntry.slug);
 
   React.useEffect(() => {
     setShowAllProps(false);
@@ -894,24 +994,33 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
       : `${indexEntry.name} — Components | Tone UI`;
   }, [indexEntry.name, indexEntry.nameZh, isZh]);
 
-  // Load only the single catalog chunk needed for this component + flagship demos
+  // Synchronously resolve cached catalog chunks so View Transitions never flash a skeleton.
+  // Only flagship showcase components block on `liquid-demos.tsx`.
   React.useEffect(() => {
     let cancelled = false;
-    void Promise.all([loadCatalogChunk(indexEntry.chunk), loadFlagshipDemosModule()]).then(
-      ([entries, flagshipModule]) => {
-        if (cancelled) return;
-        const docEntry = entries.find((item) => item.slug === indexEntry.slug) ?? null;
-        setDetailRuntime({
-          slug: indexEntry.slug,
-          docEntry,
-          flagshipModule,
-        });
-      }
-    );
+    const hasDoc = resolvedCatalogBySlug.has(indexEntry.slug);
+    const hasFlagship = Boolean(resolvedFlagshipDemos);
+
+    if (!hasDoc) {
+      void loadCatalogChunk(indexEntry.chunk)
+        .then(() => {
+          if (!cancelled) setRuntimeTick((t) => t + 1);
+        })
+        .catch(() => {});
+    }
+
+    if ((needsFlagship || hasGridBackdrop) && !hasFlagship) {
+      void loadFlagshipDemosModule()
+        .then(() => {
+          if (!cancelled) setRuntimeTick((t) => t + 1);
+        })
+        .catch(() => {});
+    }
+
     return () => {
       cancelled = true;
     };
-  }, [indexEntry.chunk, indexEntry.slug]);
+  }, [hasGridBackdrop, indexEntry.chunk, indexEntry.slug, needsFlagship]);
 
   // Enrich props & verified doc/GitHub links from cached /r/tone/manifest.json
   React.useEffect(() => {
@@ -925,10 +1034,11 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
     };
   }, [manifestData]);
 
-  const activeDocEntry = detailRuntime?.slug === indexEntry.slug ? detailRuntime.docEntry : null;
-  const flagshipModule =
-    detailRuntime?.slug === indexEntry.slug ? detailRuntime.flagshipModule : null;
-  const flagshipDemo = flagshipModule?.FLAGSHIP_LIQUID_DEMOS[indexEntry.slug];
+  const activeDocEntry = resolvedCatalogBySlug.get(indexEntry.slug) ?? null;
+  const flagshipModule = resolvedFlagshipDemos;
+  const flagshipDemo = needsFlagship
+    ? flagshipModule?.FLAGSHIP_LIQUID_DEMOS[indexEntry.slug]
+    : undefined;
   const CenteredHairlineGrid = flagshipModule?.CenteredHairlineGrid;
 
   const manifestEntry = React.useMemo<ToneManifestComponentEntry | null>(() => {
@@ -1054,8 +1164,8 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                 />
               </button>
 
-              {!isCollapsed ? (
-                <ul className="space-y-0.5">
+              <ToneCollapse open={!isCollapsed}>
+                <ul className="space-y-0.5 pt-0.5">
                   {items.map((item) => {
                     const active = item.slug === indexEntry.slug;
                     return (
@@ -1064,8 +1174,10 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                           to={detailRoute}
                           params={{ name: item.slug }}
                           onClick={onSelectItem}
+                          onPointerEnter={() => preloadComponentSlug(item.slug)}
+                          onFocus={() => preloadComponentSlug(item.slug)}
                           aria-current={active ? "page" : undefined}
-                          className={`tone-focus flex items-center rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-[length:var(--tone-text-caption)] ${
+                          className={`tone-focus flex items-center rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-[length:var(--tone-text-caption)] transition-colors duration-[var(--tone-dur-micro)] ${
                             active
                               ? "bg-[var(--tone-bg-stage)] font-medium text-[var(--tone-ink)]"
                               : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
@@ -1077,7 +1189,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                     );
                   })}
                 </ul>
-              ) : null}
+              </ToneCollapse>
             </div>
           );
         })}
@@ -1087,9 +1199,10 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
 
   const FlagshipComponent = flagshipDemo?.Component;
   const demoCode = flagshipDemo?.source ?? activeDocEntry?.code ?? "";
+  const isWaitingForFlagship = needsFlagship && !FlagshipComponent;
 
   return (
-    <DocsShell activeSlug={indexEntry.slug}>
+    <DocsShell activeSlug={indexEntry.slug} onPreloadSlug={preloadComponentSlug}>
       <div className="flex min-w-0 flex-1 gap-12">
         <article className="mx-auto flex w-full max-w-[760px] min-w-0 flex-col gap-5 py-8 md:py-14">
           {/* Mobile Component Switcher Bar + Drawer Sheet */}
@@ -1147,8 +1260,10 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                   <Link
                     to={detailRoute}
                     params={{ name: prevEntry.slug }}
+                    onPointerEnter={() => preloadComponentSlug(prevEntry.slug)}
+                    onFocus={() => preloadComponentSlug(prevEntry.slug)}
                     aria-label={`${isZh ? "上一个" : "Previous"}: ${prevEntry.name}`}
-                    className="tone-touch-target tone-focus tone-pressable inline-flex size-8 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                    className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   >
                     <ArrowLeft className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                   </Link>
@@ -1157,8 +1272,10 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                   <Link
                     to={detailRoute}
                     params={{ name: nextEntry.slug }}
+                    onPointerEnter={() => preloadComponentSlug(nextEntry.slug)}
+                    onFocus={() => preloadComponentSlug(nextEntry.slug)}
                     aria-label={`${isZh ? "下一个" : "Next"}: ${nextEntry.name}`}
-                    className="tone-touch-target tone-focus tone-pressable inline-flex size-8 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                    className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   >
                     <ArrowRight className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                   </Link>
@@ -1214,7 +1331,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
               locale={locale}
               tempo={flagshipDemo?.tempo}
             >
-              {FlagshipComponent || activeDocEntry ? (
+              {!isWaitingForFlagship && (FlagshipComponent || activeDocEntry) ? (
                 FlagshipComponent ? (
                   <FlagshipComponent locale={locale} />
                 ) : activeDocEntry ? (
@@ -1245,6 +1362,8 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                   key={target.slug}
                   to={detailRoute}
                   params={{ name: target.slug }}
+                  onPointerEnter={() => preloadComponentSlug(target.slug)}
+                  onFocus={() => preloadComponentSlug(target.slug)}
                   className={META_PILL_CLS}
                 >
                   <span>{target.label}</span>
@@ -1257,7 +1376,12 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
           {/* Installation */}
           <section id="installation" className="flex scroll-mt-24 flex-col gap-3">
             <h2 className={DOC_H2}>{isZh ? "安装" : "Installation"}</h2>
-            <SiteInstallCommand registryUrl={registryUrl} locale={locale} />
+            <SiteInstallCommand
+              registryUrl={registryUrl}
+              componentSlug={indexEntry.slug}
+              contract={TONE_COMPONENT_CONTRACTS[indexEntry.slug]}
+              locale={locale}
+            />
           </section>
 
           {/* API / Props Reference Table */}
@@ -1316,7 +1440,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                   >
                     {showAllProps
                       ? isZh
-                        ? "收起次要属性"
+                        ? "只看主要属性"
                         : "Show core props only"
                       : isZh
                         ? `展开全部 ${mergedProps.length} 个属性`
@@ -1329,13 +1453,15 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
 
           {/* Prev / Next Editorial Pagination Cards */}
           <nav
-            aria-label={isZh ? "上下组件导航" : "Component pagination"}
+            aria-label={isZh ? "上一个 / 下一个组件" : "Component pagination"}
             className="tone-no-print mt-7 grid grid-cols-2 gap-3 text-[length:var(--tone-text-caption)]"
           >
             {prevEntry ? (
               <Link
                 to={detailRoute}
                 params={{ name: prevEntry.slug }}
+                onPointerEnter={() => preloadComponentSlug(prevEntry.slug)}
+                onFocus={() => preloadComponentSlug(prevEntry.slug)}
                 className="tone-focus tone-hover-card flex flex-col gap-1 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] hover:bg-[var(--tone-bg-subtle)]"
               >
                 <span className="flex items-center gap-1 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
@@ -1365,6 +1491,8 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
               <Link
                 to={detailRoute}
                 params={{ name: nextEntry.slug }}
+                onPointerEnter={() => preloadComponentSlug(nextEntry.slug)}
+                onFocus={() => preloadComponentSlug(nextEntry.slug)}
                 className="tone-focus tone-hover-card flex flex-col items-end gap-1 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 text-right shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] hover:bg-[var(--tone-bg-subtle)]"
               >
                 <span className="flex items-center gap-1 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">

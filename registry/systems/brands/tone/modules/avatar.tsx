@@ -243,7 +243,7 @@ export function ToneAvatar({
           <BaseAvatar.Image
             src={src}
             alt={name}
-            className={`${radiusClass} h-full w-full border border-[var(--tone-border)] object-cover`}
+            className={`${radiusClass} h-full w-full border border-[var(--tone-border)] object-cover transition-opacity duration-[var(--tone-dur-micro)]`}
           />
         )}
         <BaseAvatar.Fallback
@@ -331,7 +331,7 @@ export function ToneAvatarGroup({
           shape={shape}
           compactInitials
           showInitials={item.showInitials ?? showInitials}
-          className={`${radiusClass} ring-2 ring-[var(--tone-bg-surface)]`}
+          className={`${radiusClass} ring-2 ring-[var(--tone-bg-surface)] transition-transform duration-[var(--tone-dur-micro)] hover:z-10 motion-safe:hover:-translate-y-0.5`}
         />
       ))}
       {extra > 0 && (

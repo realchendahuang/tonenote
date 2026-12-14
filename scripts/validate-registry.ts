@@ -1,12 +1,15 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { auditBrandComplianceRules } from "../packages/core/src/audit.ts";
 import { THEME_CLUSTER_GROUPS } from "../packages/core/src/clusters.ts";
 import {
   buildShadcnCssVariables,
   computeWcagContrast,
   normalizeHexOrNull,
 } from "../packages/core/src/exporters.ts";
+import { TONE_ACCENT_PRESETS } from "../packages/core/src/theme-engine.ts";
 import type { SystemKind, SystemManifest } from "../packages/core/src/types.ts";
+import { TONE_DEFAULT_ACCENT } from "../packages/core/src/web/contracts.ts";
 import {
   assembleToneExtensions,
   assembleTonePrimitives,
@@ -1022,7 +1025,13 @@ function main() {
     // Tone UI generated shadcn Registry hard quality gates (when _r/tone exists)
     const toneRegDir = join(ROOT, "apps/web/public/_r/tone");
     if (existsSync(toneRegDir)) {
-      const skippedMetaFiles = new Set(["registry.json", "manifest.json", "base.json", "all.json"]);
+      const skippedMetaFiles = new Set([
+        "registry.json",
+        "manifest.json",
+        "base.json",
+        "fonts.json",
+        "all.json",
+      ]);
       const modularSliceFiles = new Set([
         "glass.json",
         "avatar.json",
@@ -1221,6 +1230,79 @@ function main() {
         if (/Remote MCP|\/mcp\b/i.test(skillText)) {
           fail(
             'System "brand/tone/SKILL.md": contains deprecated Remote MCP reference (keep SKILL.md focused on Skills + llms.txt + docs/*.md)'
+          );
+        }
+      }
+
+      // Framework-agnostic core gates:
+      // 1. Single-source default Accent verification across tokens.css, theme-engine.ts, shadcn-theme.css, pack.json
+      const defaultPreset = TONE_ACCENT_PRESETS.find((p) => p.id === TONE_DEFAULT_ACCENT.id);
+      if (
+        !defaultPreset ||
+        defaultPreset.calibrated.light.accent.toLowerCase() !== TONE_DEFAULT_ACCENT.light ||
+        defaultPreset.calibrated.dark.accent.toLowerCase() !== TONE_DEFAULT_ACCENT.dark
+      ) {
+        fail(
+          `Single-source Accent drift: theme-engine terracotta preset does not match TONE_DEFAULT_ACCENT (${TONE_DEFAULT_ACCENT.light} / ${TONE_DEFAULT_ACCENT.dark})`
+        );
+      }
+
+      // 2. Zero React/Vue framework leakage in pure core packages
+      const pureCoreDirs = [
+        join(ROOT, "packages/core/src"),
+        join(ROOT, "packages/tokens/src"),
+        join(ROOT, "packages/vanilla/src"),
+      ];
+      const forbiddenFwRe =
+        /from\s+["'](?:react|react-dom|vue|svelte|@base-ui\/react|motion\/react|lucide-react)["']/;
+      const walkPureFiles = (dir: string): string[] => {
+        if (!existsSync(dir)) return [];
+        const out: string[] = [];
+        for (const entry of readdirSync(dir, { withFileTypes: true })) {
+          if (entry.name === "__tests__" || entry.name === "generated") continue;
+          const full = join(dir, entry.name);
+          if (entry.isDirectory()) out.push(...walkPureFiles(full));
+          else if (/\.(?:ts|mts|js|mjs)$/.test(entry.name)) out.push(full);
+        }
+        return out;
+      };
+      for (const dir of pureCoreDirs) {
+        for (const filePath of walkPureFiles(dir)) {
+          const src = readFileSync(filePath, "utf-8");
+          if (forbiddenFwRe.test(src)) {
+            fail(
+              `Framework leakage in pure core file "${filePath.slice(ROOT.length + 1)}": must not import React/Vue/Svelte runtime`
+            );
+          }
+        }
+      }
+
+      // 3. Verify compiled framework-agnostic core artifacts & Vue 3 registry
+      const requiredFrameworkArtifacts = [
+        "apps/web/public/_packs/tone/tone.css",
+        "apps/web/public/_packs/tone/tone-vanilla.js",
+        "apps/web/public/_r/tone/contracts.json",
+        "apps/web/public/_r/tone-vue/registry.json",
+        "apps/web/public/_r/tone-vue/base.json",
+        "apps/web/public/_r/tone-vue/button.json",
+      ];
+      for (const rel of requiredFrameworkArtifacts) {
+        const full = join(ROOT, rel);
+        if (!existsSync(full) || readFileSync(full, "utf-8").trim().length === 0) {
+          fail(
+            `Missing or empty framework-agnostic artifact: "${rel}" (run pnpm run build:registry)`
+          );
+        }
+      }
+
+      // 4. Verify @tone-ui/css component recipes pass RFC 2119 compliance redlines
+      const componentsCssPath = join(ROOT, "packages/css/dist/components.css");
+      if (existsSync(componentsCssPath)) {
+        const compCss = readFileSync(componentsCssPath, "utf-8");
+        const cssAudit = auditBrandComplianceRules({ slug: "tone", css: compCss });
+        if (!cssAudit.passed) {
+          fail(
+            `Pure CSS recipes "packages/css/dist/components.css" failed RFC 2119 compliance: ${cssAudit.violations.map((v) => `${v.ruleId}: ${v.message}`).join("; ")}`
           );
         }
       }

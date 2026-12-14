@@ -13,8 +13,17 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { formatToneNumber, type ToneLocale } from "./format";
-import { TONE_EASE_OUT, TONE_SPRING_GENTLE } from "./motion-tokens";
-import { useReducedMotion, useToneLocale } from "./portal";
+import {
+  resolveToneTransition,
+  TONE_DURATIONS,
+  TONE_EASE_OUT,
+  TONE_INSTANT_TRANSITION,
+  TONE_REDUCED_TRANSITION,
+  TONE_SPRING_GENTLE,
+  TONE_STAGGER,
+  toneStaggerDelay,
+} from "./motion-tokens";
+import { useToneLocale, useToneMotionMode } from "./portal";
 import { ToneRollingNumber } from "./ui/rolling-number";
 
 /* ==========================================================================
@@ -482,7 +491,8 @@ function ChartFrame({
   tooltipExtra?: (hoverIdx: number) => React.ReactNode;
   children: React.ReactNode;
 }) {
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
   const lbl = c.hoverIdx !== null ? c.labels[c.hoverIdx] : undefined;
   const resolvedTipWidth = Math.min(tipWidth, Math.max(120, c.width - 16));
   const resolvedTipLeft = Math.max(
@@ -661,17 +671,42 @@ function ChartFrame({
           {c.hoverIdx !== null && lbl !== undefined && (
             <motion.div
               key="tip"
-              initial={reduced ? { opacity: 0 } : { opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={
+                reduced
+                  ? { opacity: 0, x: resolvedTipLeft, y: resolvedTipTop }
+                  : { opacity: 0, x: resolvedTipLeft, y: resolvedTipTop + 4 }
+              }
+              animate={{ opacity: 1, x: resolvedTipLeft, y: resolvedTipTop }}
               exit={
                 reduced
-                  ? { opacity: 0, transition: { duration: 0.04 } }
-                  : { opacity: 0, y: 2, transition: { duration: 0.1 } }
+                  ? {
+                      opacity: 0,
+                      transition: resolveToneTransition(TONE_REDUCED_TRANSITION, motionMode),
+                    }
+                  : {
+                      opacity: 0,
+                      y: resolvedTipTop + 2,
+                      transition: { duration: TONE_DURATIONS.micro, ease: TONE_EASE_OUT },
+                    }
               }
-              transition={reduced ? { duration: 0.04 } : { duration: 0.12, ease: TONE_EASE_OUT }}
+              transition={
+                motionMode === "instant"
+                  ? TONE_INSTANT_TRANSITION
+                  : motionMode === "reduced"
+                    ? {
+                        opacity: TONE_REDUCED_TRANSITION,
+                        x: TONE_INSTANT_TRANSITION,
+                        y: TONE_INSTANT_TRANSITION,
+                      }
+                    : {
+                        opacity: { duration: TONE_DURATIONS.micro, ease: TONE_EASE_OUT },
+                        x: { type: "spring", stiffness: 620, damping: 48, mass: 0.55 },
+                        y: { type: "spring", stiffness: 620, damping: 48, mass: 0.55 },
+                      }
+              }
               style={{
-                left: resolvedTipLeft,
-                top: resolvedTipTop,
+                left: 0,
+                top: 0,
                 width: resolvedTipWidth,
                 maxHeight: resolvedTipMaxH,
               }}
@@ -824,7 +859,8 @@ export function ToneLineAreaChart({
 }: ToneLineAreaChartProps) {
   const uid = React.useId().replace(/:/g, "");
   const isZh = useToneLocale(localeProp) === "zh";
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
   const resolvedCurve: ToneChartCurve = curve ?? (smooth ? "smooth" : "linear");
 
   const chart = useToneChart(series, labels, height, {
@@ -994,7 +1030,11 @@ export function ToneLineAreaChart({
                 fill={`url(#tone-area-${uid}-${rawIdx})`}
                 initial={reduced ? { opacity: 1 } : { opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ duration: 0.45, ease: TONE_EASE_OUT }}
+                transition={
+                  reduced
+                    ? TONE_INSTANT_TRANSITION
+                    : { duration: TONE_DURATIONS.roll, ease: TONE_EASE_OUT }
+                }
               />
             )}
             {pts.length === 1 ? (
@@ -1017,40 +1057,59 @@ export function ToneLineAreaChart({
                 strokeDasharray={s.dashed ? "4 4" : undefined}
                 initial={reduced ? { pathLength: 1 } : { pathLength: 0 }}
                 animate={{ pathLength: 1 }}
-                transition={{ duration: 0.65, ease: TONE_EASE_OUT, delay: idx * 0.06 }}
+                transition={
+                  reduced
+                    ? TONE_INSTANT_TRANSITION
+                    : {
+                        duration: TONE_DURATIONS.roll,
+                        ease: TONE_EASE_OUT,
+                        delay: toneStaggerDelay(idx, TONE_STAGGER.base, TONE_STAGGER.maxTotal),
+                      }
+                }
               />
             )}
           </g>
         );
       })}
-      {hoverIdx !== null && hoverX !== null && (
-        <g>
-          <line
-            x1={hoverX}
-            y1={padTop}
-            x2={hoverX}
-            y2={padTop + plotH}
-            stroke="var(--tone-border-strong)"
-            strokeWidth={1}
-            strokeDasharray="3 3"
-          />
-          {visible.map((s, idx) => {
-            const val = stackedBounds ? stackedBounds[idx]?.tops[hoverIdx] : s.data[hoverIdx];
-            if (val === undefined) return null;
-            return (
-              <circle
-                key={s.id}
-                cx={hoverX}
-                cy={getY(val)}
-                r={4}
-                fill="var(--tone-bg-surface)"
-                stroke={s.color}
-                strokeWidth={2}
-              />
-            );
-          })}
-        </g>
-      )}
+      <AnimatePresence>
+        {hoverIdx !== null && hoverX !== null && (
+          <motion.g
+            key="line-crosshair"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={resolveToneTransition(
+              { duration: TONE_DURATIONS.micro, ease: TONE_EASE_OUT },
+              motionMode
+            )}
+          >
+            <line
+              x1={hoverX}
+              y1={padTop}
+              x2={hoverX}
+              y2={padTop + plotH}
+              stroke="var(--tone-border-strong)"
+              strokeWidth={1}
+              strokeDasharray="3 3"
+            />
+            {visible.map((s, idx) => {
+              const val = stackedBounds ? stackedBounds[idx]?.tops[hoverIdx] : s.data[hoverIdx];
+              if (val === undefined) return null;
+              return (
+                <circle
+                  key={s.id}
+                  cx={hoverX}
+                  cy={getY(val)}
+                  r={4}
+                  fill="var(--tone-bg-surface)"
+                  stroke={s.color}
+                  strokeWidth={2}
+                />
+              );
+            })}
+          </motion.g>
+        )}
+      </AnimatePresence>
     </ChartFrame>
   );
 }
@@ -1072,6 +1131,8 @@ export interface ToneSparklineProps {
   valueFormatter?: (value: number) => string;
   /** Optional horizontal baseline / reference value drawn as a subtle dashed hairline. */
   referenceValue?: number;
+  /** Enable entrance draw/grow animation (default `true`; set `false` inside dense KPI grids). */
+  animate?: boolean;
   ariaLabel?: string;
   className?: string;
 }
@@ -1087,11 +1148,13 @@ export function ToneSparkline({
   labels,
   valueFormatter = defaultChartValueFormatter,
   referenceValue,
+  animate = true,
   ariaLabel = "Trend sparkline",
   className = "",
 }: ToneSparklineProps) {
   const uid = React.useId().replace(/:/g, "");
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
   const [hoverIdx, setHoverIdx] = React.useState<number | null>(null);
 
   const finiteEntries = React.useMemo(
@@ -1159,11 +1222,31 @@ export function ToneSparkline({
           height={h}
           rx={1.25}
           fill={isHighlighted || i === safeData.length - 1 ? colorVar : "var(--tone-chart-3)"}
-          initial={reduced ? undefined : { scaleY: 0 }}
+          initial={reduced || !animate ? undefined : { scaleY: 0 }}
           animate={{ scaleY: 1, opacity: isDimmed ? 0.4 : 1 }}
           style={{ transformOrigin: "bottom" }}
           transition={
-            reduced ? { duration: 0 } : { duration: 0.35, delay: i * 0.025, ease: TONE_EASE_OUT }
+            motionMode === "instant"
+              ? TONE_INSTANT_TRANSITION
+              : motionMode === "reduced"
+                ? {
+                    scaleY: TONE_INSTANT_TRANSITION,
+                    opacity: TONE_REDUCED_TRANSITION,
+                  }
+                : {
+                    scaleY: animate
+                      ? {
+                          duration: TONE_DURATIONS.spring,
+                          delay: toneStaggerDelay(i, TONE_STAGGER.tight, TONE_STAGGER.maxTotal),
+                          ease: TONE_EASE_OUT,
+                        }
+                      : TONE_INSTANT_TRANSITION,
+                    opacity: {
+                      duration: TONE_DURATIONS.micro,
+                      delay: 0,
+                      ease: TONE_EASE_OUT,
+                    },
+                  }
           }
         />
       );
@@ -1194,9 +1277,13 @@ export function ToneSparkline({
             strokeWidth={1.6}
             strokeLinecap="round"
             strokeLinejoin="round"
-            initial={reduced ? { pathLength: 1 } : { pathLength: 0 }}
+            initial={reduced || !animate ? { pathLength: 1 } : { pathLength: 0 }}
             animate={{ pathLength: 1 }}
-            transition={reduced ? { duration: 0 } : { duration: 0.5, ease: TONE_EASE_OUT }}
+            transition={
+              reduced || !animate
+                ? TONE_INSTANT_TRANSITION
+                : { duration: TONE_DURATIONS.roll, ease: TONE_EASE_OUT }
+            }
           />
         )}
         {shouldRenderDot && (
@@ -1345,10 +1432,20 @@ export function ToneSparkline({
             animate={{ opacity: 1, y: 0 }}
             exit={
               reduced
-                ? { opacity: 0, transition: { duration: 0.04 } }
-                : { opacity: 0, y: 2, transition: { duration: 0.08 } }
+                ? {
+                    opacity: 0,
+                    transition: resolveToneTransition(TONE_REDUCED_TRANSITION, motionMode),
+                  }
+                : {
+                    opacity: 0,
+                    y: 2,
+                    transition: { duration: TONE_DURATIONS.instant, ease: TONE_EASE_OUT },
+                  }
             }
-            transition={reduced ? { duration: 0.04 } : { duration: 0.1, ease: TONE_EASE_OUT }}
+            transition={resolveToneTransition(
+              { duration: TONE_DURATIONS.micro, ease: TONE_EASE_OUT },
+              motionMode
+            )}
             style={
               activePt.x > width * 0.5
                 ? { right: Math.max(0, width - activePt.x + 6) }
@@ -1402,7 +1499,8 @@ export function ToneDonutChart({
   className = "",
 }: ToneDonutChartProps) {
   const isZh = useToneLocale(localeProp) === "zh";
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
   const [hoveredId, setHoveredId] = React.useState<string | null>(null);
   const total = segments.reduce(
     (acc, s) => acc + (Number.isFinite(s.value) ? Math.max(0, s.value) : 0),
@@ -1485,15 +1583,34 @@ export function ToneDonutChart({
                 r={r}
                 fill="none"
                 stroke={a.color}
-                strokeWidth={on ? thickness + 2.5 : thickness}
+                strokeWidth={thickness}
                 strokeDasharray={`${a.drawLen} ${circ}`}
                 initial={
                   reduced
-                    ? { strokeDashoffset: a.offset, opacity: 1 }
-                    : { strokeDashoffset: circ, opacity: 0.2 }
+                    ? { strokeDashoffset: a.offset, opacity: 1, scale: 1 }
+                    : { strokeDashoffset: circ, opacity: 0.2, scale: 1 }
                 }
-                animate={{ strokeDashoffset: a.offset, opacity: hoveredId && !on ? 0.35 : 1 }}
-                transition={reduced ? { duration: 0 } : TONE_SPRING_GENTLE}
+                animate={{
+                  strokeDashoffset: a.offset,
+                  opacity: hoveredId && !on ? 0.35 : 1,
+                  scale: !reduced && on ? 1.02 : 1,
+                }}
+                style={{ transformOrigin: `${c}px ${c}px` }}
+                transition={
+                  motionMode === "instant"
+                    ? TONE_INSTANT_TRANSITION
+                    : motionMode === "reduced"
+                      ? {
+                          strokeDashoffset: TONE_INSTANT_TRANSITION,
+                          scale: TONE_INSTANT_TRANSITION,
+                          opacity: TONE_REDUCED_TRANSITION,
+                        }
+                      : {
+                          strokeDashoffset: TONE_SPRING_GENTLE,
+                          scale: { duration: TONE_DURATIONS.control, ease: TONE_EASE_OUT },
+                          opacity: { duration: TONE_DURATIONS.micro, ease: TONE_EASE_OUT },
+                        }
+                }
                 onMouseEnter={() => setHoveredId(a.id)}
                 onMouseLeave={() => setHoveredId(null)}
                 className="cursor-pointer"
@@ -1574,7 +1691,8 @@ export function ToneHeatmapGrid({
   className = "",
 }: ToneHeatmapGridProps) {
   const isZh = useToneLocale(localeProp) === "zh";
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
   const [hovered, setHovered] = React.useState<{ cell: ToneHeatmapCell; idx: number } | null>(null);
 
   if (data.length === 0) {
@@ -1670,8 +1788,8 @@ export function ToneHeatmapGrid({
                     onFocus={() => setHovered({ cell, idx: cellIdx })}
                     onBlur={() => setHovered(null)}
                     className={`tone-focus relative h-3 w-3 cursor-pointer overflow-hidden rounded-[3px] border bg-[var(--tone-bg-muted)] ${
-                      reduced ? "" : "transition-transform"
-                    }`}
+                      reduced ? "" : "transition-transform duration-[var(--tone-dur-micro)]"
+                    } ${active ? "z-10" : ""}`}
                     style={{
                       borderColor: active ? "var(--tone-ink)" : "var(--tone-border-subtle)",
                       transform: !reduced && active ? "scale(1.18)" : "scale(1)",
@@ -1755,7 +1873,8 @@ export function ToneBarChart({
   className = "",
 }: ToneBarChartProps) {
   const isZh = useToneLocale(localeProp) === "zh";
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
   const isHoriz = orientation === "horizontal";
   const isStacked = stacked || normalized;
   const chartHeight = heightProp ?? (isHoriz ? Math.max(180, labels.length * 40 + 40) : 224);
@@ -1939,11 +2058,41 @@ export function ToneBarChart({
                           ? `${zeroPos}px ${groupStart + barSize / 2}px`
                           : `${groupStart + barSize / 2}px ${zeroPos}px`,
                       }}
-                      transition={{
-                        duration: 0.34,
-                        delay: Math.min(0.22, cIdx * 0.025),
-                        ease: TONE_EASE_OUT,
-                      }}
+                      transition={
+                        motionMode === "instant"
+                          ? TONE_INSTANT_TRANSITION
+                          : motionMode === "reduced"
+                            ? {
+                                scaleX: TONE_INSTANT_TRANSITION,
+                                scaleY: TONE_INSTANT_TRANSITION,
+                                opacity: TONE_REDUCED_TRANSITION,
+                              }
+                            : {
+                                scaleX: {
+                                  duration: TONE_DURATIONS.spring,
+                                  delay: toneStaggerDelay(
+                                    cIdx,
+                                    TONE_STAGGER.tight,
+                                    TONE_STAGGER.maxTotal
+                                  ),
+                                  ease: TONE_EASE_OUT,
+                                },
+                                scaleY: {
+                                  duration: TONE_DURATIONS.spring,
+                                  delay: toneStaggerDelay(
+                                    cIdx,
+                                    TONE_STAGGER.tight,
+                                    TONE_STAGGER.maxTotal
+                                  ),
+                                  ease: TONE_EASE_OUT,
+                                },
+                                opacity: {
+                                  duration: TONE_DURATIONS.micro,
+                                  delay: 0,
+                                  ease: TONE_EASE_OUT,
+                                },
+                              }
+                      }
                     />
                     {showValues &&
                       normalized &&
@@ -2031,11 +2180,41 @@ export function ToneBarChart({
                         ? `${zeroPos}px ${offset + barSize / 2}px`
                         : `${offset + barSize / 2}px ${zeroPos}px`,
                     }}
-                    transition={{
-                      duration: 0.34,
-                      delay: Math.min(0.22, cIdx * 0.025),
-                      ease: TONE_EASE_OUT,
-                    }}
+                    transition={
+                      motionMode === "instant"
+                        ? TONE_INSTANT_TRANSITION
+                        : motionMode === "reduced"
+                          ? {
+                              scaleX: TONE_INSTANT_TRANSITION,
+                              scaleY: TONE_INSTANT_TRANSITION,
+                              opacity: TONE_REDUCED_TRANSITION,
+                            }
+                          : {
+                              scaleX: {
+                                duration: TONE_DURATIONS.spring,
+                                delay: toneStaggerDelay(
+                                  cIdx,
+                                  TONE_STAGGER.tight,
+                                  TONE_STAGGER.maxTotal
+                                ),
+                                ease: TONE_EASE_OUT,
+                              },
+                              scaleY: {
+                                duration: TONE_DURATIONS.spring,
+                                delay: toneStaggerDelay(
+                                  cIdx,
+                                  TONE_STAGGER.tight,
+                                  TONE_STAGGER.maxTotal
+                                ),
+                                ease: TONE_EASE_OUT,
+                              },
+                              opacity: {
+                                duration: TONE_DURATIONS.micro,
+                                delay: 0,
+                                ease: TONE_EASE_OUT,
+                              },
+                            }
+                    }
                   />
                   {showValues && (
                     <text
@@ -2121,7 +2300,8 @@ export function ToneBreakdownBar({
 }: ToneBreakdownBarProps) {
   const activeLocale = useToneLocale(localeProp);
   const isZh = activeLocale === "zh";
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
 
   const [hoveredId, setHoveredId] = React.useState<string | null>(null);
   const [uncontrolledActiveId, setUncontrolledActiveId] = React.useState<string | null>(null);
@@ -2288,11 +2468,27 @@ export function ToneBreakdownBar({
               onKeyDown={(e) => handleSegmentKeyDown(e, idx)}
               initial={reduced ? undefined : { scaleX: 0 }}
               animate={{ scaleX: 1, opacity: isDimmed ? 0.32 : 1 }}
-              transition={{
-                duration: reduced ? 0.08 : 0.34,
-                delay: reduced ? 0 : Math.min(0.18, idx * 0.03),
-                ease: TONE_EASE_OUT,
-              }}
+              transition={
+                motionMode === "instant"
+                  ? TONE_INSTANT_TRANSITION
+                  : motionMode === "reduced"
+                    ? {
+                        scaleX: TONE_INSTANT_TRANSITION,
+                        opacity: TONE_REDUCED_TRANSITION,
+                      }
+                    : {
+                        scaleX: {
+                          duration: TONE_DURATIONS.spring,
+                          delay: toneStaggerDelay(idx, TONE_STAGGER.tight, TONE_STAGGER.maxTotal),
+                          ease: TONE_EASE_OUT,
+                        },
+                        opacity: {
+                          duration: TONE_DURATIONS.micro,
+                          delay: 0,
+                          ease: TONE_EASE_OUT,
+                        },
+                      }
+              }
               style={{
                 width: `${widthPct}%`,
                 backgroundColor: seg.color,
@@ -2428,7 +2624,8 @@ export function ToneComboChart({
   className = "",
 }: ToneComboChartProps) {
   const isZh = useToneLocale(localeProp) === "zh";
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
   const { wrapRef, width } = useContainerWidth(480);
   const [hiddenIds, setHiddenIds] = React.useState<Set<string>>(() => new Set());
   const [localHoverIdx, setLocalHoverIdx] = React.useState<number | null>(null);
@@ -2587,6 +2784,10 @@ export function ToneComboChart({
 
   const hoverLbl = hoverIdx !== null ? labels[hoverIdx] : undefined;
   const hoverX = hoverIdx !== null ? getSlotCenterX(hoverIdx) : null;
+  const comboTipWidth = Math.min(176, Math.max(120, width - 16));
+  const comboTipLeft =
+    hoverX !== null ? clampTipLeft(hoverX, padLeft, plotW, width, comboTipWidth) : 8;
+  const comboTipTop = 10;
   const readout =
     hoverIdx !== null && hoverLbl !== undefined
       ? `${hoverLbl}: ${[
@@ -2787,11 +2988,31 @@ export function ToneComboChart({
                         initial={reduced ? undefined : { scaleY: 0 }}
                         animate={{ scaleY: 1, opacity: dimmed ? 0.42 : 0.9 }}
                         style={{ transformOrigin: `${groupStart + barW / 2}px ${leftZeroY}px` }}
-                        transition={{
-                          duration: 0.34,
-                          delay: Math.min(0.2, cIdx * 0.02),
-                          ease: TONE_EASE_OUT,
-                        }}
+                        transition={
+                          motionMode === "instant"
+                            ? TONE_INSTANT_TRANSITION
+                            : motionMode === "reduced"
+                              ? {
+                                  scaleY: TONE_INSTANT_TRANSITION,
+                                  opacity: TONE_REDUCED_TRANSITION,
+                                }
+                              : {
+                                  scaleY: {
+                                    duration: TONE_DURATIONS.spring,
+                                    delay: toneStaggerDelay(
+                                      cIdx,
+                                      TONE_STAGGER.tight,
+                                      TONE_STAGGER.maxTotal
+                                    ),
+                                    ease: TONE_EASE_OUT,
+                                  },
+                                  opacity: {
+                                    duration: TONE_DURATIONS.micro,
+                                    delay: 0,
+                                    ease: TONE_EASE_OUT,
+                                  },
+                                }
+                        }
                       />
                     );
                   }
@@ -2811,11 +3032,31 @@ export function ToneComboChart({
                       initial={reduced ? undefined : { scaleY: 0 }}
                       animate={{ scaleY: 1, opacity: dimmed ? 0.42 : 0.88 }}
                       style={{ transformOrigin: `${offset + barW / 2}px ${leftZeroY}px` }}
-                      transition={{
-                        duration: 0.34,
-                        delay: Math.min(0.2, cIdx * 0.02),
-                        ease: TONE_EASE_OUT,
-                      }}
+                      transition={
+                        motionMode === "instant"
+                          ? TONE_INSTANT_TRANSITION
+                          : motionMode === "reduced"
+                            ? {
+                                scaleY: TONE_INSTANT_TRANSITION,
+                                opacity: TONE_REDUCED_TRANSITION,
+                              }
+                            : {
+                                scaleY: {
+                                  duration: TONE_DURATIONS.spring,
+                                  delay: toneStaggerDelay(
+                                    cIdx,
+                                    TONE_STAGGER.tight,
+                                    TONE_STAGGER.maxTotal
+                                  ),
+                                  ease: TONE_EASE_OUT,
+                                },
+                                opacity: {
+                                  duration: TONE_DURATIONS.micro,
+                                  delay: 0,
+                                  ease: TONE_EASE_OUT,
+                                },
+                              }
+                      }
                     />
                   );
                 })}
@@ -2855,8 +3096,12 @@ export function ToneComboChart({
                 animate={{ pathLength: 1 }}
                 transition={
                   reduced
-                    ? { duration: 0 }
-                    : { duration: 0.6, ease: TONE_EASE_OUT, delay: idx * 0.06 }
+                    ? TONE_INSTANT_TRANSITION
+                    : {
+                        duration: TONE_DURATIONS.roll,
+                        ease: TONE_EASE_OUT,
+                        delay: toneStaggerDelay(idx, TONE_STAGGER.base, TONE_STAGGER.maxTotal),
+                      }
                 }
               />
             );
@@ -2895,56 +3140,87 @@ export function ToneComboChart({
           })}
 
           {/* Crosshair & Active Line Dots */}
-          {hoverIdx !== null && hoverX !== null && (
-            <g className="pointer-events-none">
-              <line
-                x1={hoverX}
-                y1={padTop}
-                x2={hoverX}
-                y2={padTop + plotH}
-                stroke="var(--tone-border-strong)"
-                strokeWidth={1}
-                strokeDasharray="3 3"
-              />
-              {visibleLines.map((s) =>
-                s.data[hoverIdx] === undefined ? null : (
-                  <circle
-                    key={s.id}
-                    cx={hoverX}
-                    cy={getRightY(s.data[hoverIdx])}
-                    r={4}
-                    fill="var(--tone-bg-surface)"
-                    stroke={s.color}
-                    strokeWidth={2}
-                  />
-                )
-              )}
-            </g>
-          )}
+          <AnimatePresence>
+            {hoverIdx !== null && hoverX !== null && (
+              <motion.g
+                key="combo-crosshair"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={resolveToneTransition(
+                  { duration: TONE_DURATIONS.micro, ease: TONE_EASE_OUT },
+                  motionMode
+                )}
+                className="pointer-events-none"
+              >
+                <line
+                  x1={hoverX}
+                  y1={padTop}
+                  x2={hoverX}
+                  y2={padTop + plotH}
+                  stroke="var(--tone-border-strong)"
+                  strokeWidth={1}
+                  strokeDasharray="3 3"
+                />
+                {visibleLines.map((s) =>
+                  s.data[hoverIdx] === undefined ? null : (
+                    <circle
+                      key={s.id}
+                      cx={hoverX}
+                      cy={getRightY(s.data[hoverIdx])}
+                      r={4}
+                      fill="var(--tone-bg-surface)"
+                      stroke={s.color}
+                      strokeWidth={2}
+                    />
+                  )
+                )}
+              </motion.g>
+            )}
+          </AnimatePresence>
         </svg>
 
         <AnimatePresence>
           {hoverIdx !== null && hoverLbl !== undefined && hoverX !== null && (
             <motion.div
               key="combo-tip"
-              initial={reduced ? { opacity: 0 } : { opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={
+                reduced
+                  ? { opacity: 0, x: comboTipLeft, y: comboTipTop }
+                  : { opacity: 0, x: comboTipLeft, y: comboTipTop + 4 }
+              }
+              animate={{ opacity: 1, x: comboTipLeft, y: comboTipTop }}
               exit={
                 reduced
-                  ? { opacity: 0, transition: { duration: 0.04 } }
-                  : { opacity: 0, y: 2, transition: { duration: 0.1 } }
+                  ? {
+                      opacity: 0,
+                      transition: resolveToneTransition(TONE_REDUCED_TRANSITION, motionMode),
+                    }
+                  : {
+                      opacity: 0,
+                      y: comboTipTop + 2,
+                      transition: { duration: TONE_DURATIONS.micro, ease: TONE_EASE_OUT },
+                    }
               }
-              transition={reduced ? { duration: 0.04 } : { duration: 0.12, ease: TONE_EASE_OUT }}
+              transition={
+                motionMode === "instant"
+                  ? TONE_INSTANT_TRANSITION
+                  : motionMode === "reduced"
+                    ? {
+                        opacity: TONE_REDUCED_TRANSITION,
+                        x: TONE_INSTANT_TRANSITION,
+                        y: TONE_INSTANT_TRANSITION,
+                      }
+                    : {
+                        opacity: { duration: TONE_DURATIONS.micro, ease: TONE_EASE_OUT },
+                        x: { type: "spring", stiffness: 620, damping: 48, mass: 0.55 },
+                        y: { type: "spring", stiffness: 620, damping: 48, mass: 0.55 },
+                      }
+              }
               style={{
-                left: clampTipLeft(
-                  hoverX,
-                  padLeft,
-                  plotW,
-                  width,
-                  Math.min(176, Math.max(120, width - 16))
-                ),
-                top: 10,
-                width: Math.min(176, Math.max(120, width - 16)),
+                left: 0,
+                top: 0,
+                width: comboTipWidth,
                 maxHeight: Math.max(72, height - 16),
               }}
               className="tone-glass-floating pointer-events-none absolute z-20 overflow-y-auto rounded-[var(--tone-radius-md)] border p-2.5 text-[length:var(--tone-text-sm)]"
@@ -3291,7 +3567,8 @@ export function ToneFunnelChart({
 }: ToneFunnelChartProps) {
   const activeLocale = useToneLocale(localeProp);
   const isZh = activeLocale === "zh";
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
   const [hoveredId, setHoveredId] = React.useState<string | null>(null);
 
   const fmt = React.useCallback(
@@ -3415,11 +3692,15 @@ export function ToneFunnelChart({
                   <motion.div
                     initial={reduced ? undefined : { scaleX: 0 }}
                     animate={{ scaleX: 1 }}
-                    transition={{
-                      duration: reduced ? 0.08 : 0.42,
-                      delay: reduced ? 0 : Math.min(0.24, idx * 0.045),
-                      ease: TONE_EASE_OUT,
-                    }}
+                    transition={
+                      reduced
+                        ? TONE_INSTANT_TRANSITION
+                        : {
+                            duration: TONE_DURATIONS.roll,
+                            delay: toneStaggerDelay(idx, TONE_STAGGER.base, TONE_STAGGER.maxTotal),
+                            ease: TONE_EASE_OUT,
+                          }
+                    }
                     style={{
                       width: `${widthPct}%`,
                       backgroundColor: barColor,
@@ -3433,11 +3714,19 @@ export function ToneFunnelChart({
                     <motion.div
                       initial={reduced ? undefined : { scaleX: 0 }}
                       animate={{ scaleX: 1 }}
-                      transition={{
-                        duration: reduced ? 0.08 : 0.42,
-                        delay: reduced ? 0 : Math.min(0.28, idx * 0.045 + 0.04),
-                        ease: TONE_EASE_OUT,
-                      }}
+                      transition={
+                        reduced
+                          ? TONE_INSTANT_TRANSITION
+                          : {
+                              duration: TONE_DURATIONS.roll,
+                              delay: toneStaggerDelay(
+                                idx + 1,
+                                TONE_STAGGER.base,
+                                TONE_STAGGER.maxTotal
+                              ),
+                              ease: TONE_EASE_OUT,
+                            }
+                      }
                       style={{
                         width: `${comparePct}%`,
                         backgroundColor: "var(--tone-chart-3)",
@@ -3549,7 +3838,8 @@ export function ToneRadialGauge({
   ariaLabel,
   className = "",
 }: ToneRadialGaugeProps) {
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
   const safeVal = Number.isFinite(value) ? value : min;
   const clamped = Math.max(min, Math.min(max, safeVal));
   const span = max - min || 1;
@@ -3613,12 +3903,12 @@ export function ToneRadialGauge({
             strokeDasharray={circ}
             initial={reduced ? { strokeDashoffset: targetOffset } : { strokeDashoffset: circ }}
             animate={{ strokeDashoffset: targetOffset }}
-            transition={reduced ? { duration: 0 } : TONE_SPRING_GENTLE}
+            transition={reduced ? TONE_INSTANT_TRANSITION : TONE_SPRING_GENTLE}
           />
         </svg>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
           <span className="tone-tabular text-[length:var(--tone-text-2xl)] leading-none font-semibold tracking-[-0.025em] text-[var(--tone-ink)]">
-            {formattedValue}
+            <ToneRollingNumber value={formattedValue} />
           </span>
           {label && (
             <span className="mt-1.5 max-w-full truncate text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]">
@@ -3677,7 +3967,7 @@ export function ToneRadialGauge({
           strokeDasharray={semiLen}
           initial={reduced ? { strokeDashoffset: targetOffset } : { strokeDashoffset: semiLen }}
           animate={{ strokeDashoffset: targetOffset }}
-          transition={reduced ? { duration: 0 } : TONE_SPRING_GENTLE}
+          transition={reduced ? TONE_INSTANT_TRANSITION : TONE_SPRING_GENTLE}
         />
         {shouldShowBounds && (
           <>

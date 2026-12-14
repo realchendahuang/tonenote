@@ -8,9 +8,10 @@ import { type ToneLocale, triggerToneSound } from "../format";
 import { ToneGlassSurfaceContext } from "../glass";
 import { TONE_ICON_STROKE } from "../icons";
 import {
+  resolveToneTransition,
+  TONE_DURATIONS,
   TONE_EASE_DRAWER,
-  TONE_EASE_OUT,
-  TONE_REDUCED_TRANSITION,
+  TONE_EXIT_TRANSITION,
   TONE_SPRING_SNAPPY,
 } from "../motion-tokens";
 import {
@@ -20,13 +21,15 @@ import {
   triggerToneHaptic,
   useFloatingPosition,
   useModalStack,
-  useReducedMotion,
   useToneIsMobile,
   useToneLocale,
+  useToneMotionMode,
 } from "../portal";
 import { ToneBadge } from "./badge";
 import { useToneFieldContext, useToneFormError } from "./field";
+import { ToneCollapse } from "./presence";
 import { ToneSheet } from "./sheet";
+import { ToneTransitionPanel } from "./transition-panel";
 
 /* ==========================================================================
  * 1. ToneTreeSelect — Searchable Hierarchical Single / Multi Select
@@ -175,7 +178,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
   ) {
     const locale = useToneLocale(localeProp);
     const isZh = locale === "zh";
-    const reduced = useReducedMotion();
+    const motionMode = useToneMotionMode();
     const isMobile = useToneIsMobile();
     const useSheet = forceMobileSheet || (isMobile && mobileSheet);
 
@@ -192,6 +195,12 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
     const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
     const errorMessage =
       typeof errorProp === "string" && errorProp.length > 0 ? errorProp : undefined;
+    const showInlineError = Boolean(errorMessage && !field?.errorMessage);
+    const lastErrorRef = React.useRef<string | undefined>(errorMessage);
+    if (showInlineError && errorMessage) {
+      lastErrorRef.current = errorMessage;
+    }
+    const renderedError = showInlineError ? errorMessage : lastErrorRef.current;
     const hasError =
       Boolean(errorProp) || Boolean(formError) || Boolean(field?.invalid) || isAriaInvalid;
     const describedBy =
@@ -480,7 +489,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                 selectNode(node);
               }}
               className={toneCn(
-                "tone-focus flex items-center gap-1 rounded-[var(--tone-radius-sm)] pr-2 transition-colors duration-[var(--tone-dur-instant)]",
+                "tone-focus flex items-center gap-1 rounded-[var(--tone-radius-sm)] pr-2 transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
                 isSelected
                   ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
                   : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
@@ -496,7 +505,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                     toggleExpand(node.value);
                   }}
                   className={toneCn(
-                    "inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-active)] hover:text-[var(--tone-ink)]",
+                    "inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-active)] hover:text-[var(--tone-ink)]",
                     touch ? "h-8 w-8" : "h-5 w-5"
                   )}
                 >
@@ -505,7 +514,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                     strokeWidth={TONE_ICON_STROKE}
                     absoluteStrokeWidth
                     className={toneCn(
-                      "transition-transform duration-[var(--tone-dur-micro)]",
+                      "transition-transform duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                       isOpen && "rotate-90"
                     )}
                   />
@@ -530,7 +539,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                   {multiple && !isBranchOnly && (
                     <span
                       className={toneCn(
-                        "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border transition-colors",
+                        "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
                         isSelected
                           ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
                           : "border-[var(--tone-border-strong)] bg-transparent"
@@ -560,10 +569,12 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
               </div>
             </div>
 
-            {hasKids && isOpen && node.children && (
-              <div role="group" className="space-y-0.5">
-                {renderBranch(node.children, depth + 1, node.value, touch)}
-              </div>
+            {hasKids && node.children && (
+              <ToneCollapse open={isOpen} unmountOnExit>
+                <div role="group" className="space-y-0.5">
+                  {renderBranch(node.children, depth + 1, node.value, touch)}
+                </div>
+              </ToneCollapse>
             )}
           </div>
         );
@@ -645,7 +656,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
             <button
               type="button"
               onClick={() => clearSelection()}
-              className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               {isZh ? "清除" : "Clear"}
             </button>
@@ -658,7 +669,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
       <div
         ref={triggerAnchorRef}
         style={{ fontFamily: "var(--tone-font-sans)" }}
-        className={toneCn("relative min-w-0", errorMessage && "space-y-1.5", className)}
+        className={toneCn("relative min-w-0", className)}
       >
         {name &&
           (multiple ? (
@@ -678,7 +689,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
         <div
           style={{ minHeight: "var(--tone-control-h-md)" }}
           className={toneCn(
-            "flex w-full items-center justify-between gap-1.5 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] px-2.5 py-1 text-left text-[length:var(--tone-text-caption)] shadow-[var(--tone-input-trough)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-input-focus)]",
+            "flex w-full items-center justify-between gap-1.5 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] px-2.5 py-1 text-left text-[length:var(--tone-text-caption)] shadow-[var(--tone-input-trough)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-input-focus)]",
             hasError
               ? "border-[var(--tone-danger)]"
               : "border-[var(--tone-border-control)] hover:border-[var(--tone-border-hover)]",
@@ -686,24 +697,47 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
           )}
         >
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
-            {multiple &&
-              visibleTags.map((info) => (
-                <span
-                  key={info.node.value}
-                  className="inline-flex max-w-full items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]"
-                >
-                  <span className="truncate">{info.node.label}</span>
-                  <button
-                    type="button"
-                    disabled={disabled}
-                    aria-label={isZh ? `移除 ${info.node.label}` : `Remove ${info.node.label}`}
-                    onClick={() => selectNode(info.node)}
-                    className="tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center rounded text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+            {multiple && (
+              <AnimatePresence mode="popLayout" initial={false}>
+                {visibleTags.map((info) => (
+                  <motion.span
+                    key={info.node.value}
+                    layout={motionMode === "normal"}
+                    initial={
+                      motionMode === "normal"
+                        ? { opacity: 0, scale: 0.84 }
+                        : motionMode === "reduced"
+                          ? { opacity: 0 }
+                          : false
+                    }
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={
+                      motionMode === "normal"
+                        ? { opacity: 0, scale: 0.84, transition: TONE_EXIT_TRANSITION }
+                        : motionMode === "reduced"
+                          ? {
+                              opacity: 0,
+                              transition: resolveToneTransition(TONE_EXIT_TRANSITION, motionMode),
+                            }
+                          : { opacity: 0, transition: { duration: 0 } }
+                    }
+                    transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
+                    className="inline-flex max-w-full items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]"
                   >
-                    <X size={10} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                  </button>
-                </span>
-              ))}
+                    <span className="truncate">{info.node.label}</span>
+                    <button
+                      type="button"
+                      disabled={disabled}
+                      aria-label={isZh ? `移除 ${info.node.label}` : `Remove ${info.node.label}`}
+                      onClick={() => selectNode(info.node)}
+                      className="tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center rounded text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:text-[var(--tone-ink)]"
+                    >
+                      <X size={10} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    </button>
+                  </motion.span>
+                ))}
+              </AnimatePresence>
+            )}
             {multiple && overflowCount > 0 && (
               <ToneBadge tone="secondary">+{overflowCount}</ToneBadge>
             )}
@@ -752,22 +786,35 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
           </div>
 
           <span className="inline-flex shrink-0 items-center gap-1">
-            {clearable && selectedValues.length > 0 && !disabled && (
-              <button
-                type="button"
-                aria-label={isZh ? "清除选择" : "Clear selection"}
-                onClick={clearSelection}
-                className="tone-focus inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-              >
-                <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-              </button>
-            )}
+            <AnimatePresence initial={false}>
+              {clearable && selectedValues.length > 0 && !disabled && (
+                <motion.button
+                  key="clear-tree"
+                  type="button"
+                  aria-label={isZh ? "清除选择" : "Clear selection"}
+                  onClick={clearSelection}
+                  initial={
+                    motionMode === "normal"
+                      ? { opacity: 0, scale: 0.85 }
+                      : motionMode === "reduced"
+                        ? { opacity: 0 }
+                        : false
+                  }
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={motionMode === "normal" ? { opacity: 0, scale: 0.85 } : { opacity: 0 }}
+                  transition={resolveToneTransition(TONE_EXIT_TRANSITION, motionMode)}
+                  className="tone-focus inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                >
+                  <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                </motion.button>
+              )}
+            </AnimatePresence>
             <ChevronDown
               size={14}
               strokeWidth={TONE_ICON_STROKE}
               absoluteStrokeWidth
               className={toneCn(
-                "pointer-events-none text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)]",
+                "pointer-events-none text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
                 open && "rotate-180"
               )}
             />
@@ -812,22 +859,29 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                     data-tone-glass-preset="dialog"
                     data-tone-glass-surface="true"
                     initial={
-                      reduced
-                        ? { opacity: 0 }
-                        : { opacity: 0, scale: 0.96, y: actualPlacement === "top" ? 6 : -6 }
+                      motionMode === "normal"
+                        ? { opacity: 0, scale: 0.96, y: actualPlacement === "top" ? 6 : -6 }
+                        : motionMode === "reduced"
+                          ? { opacity: 0 }
+                          : false
                     }
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={
-                      reduced
-                        ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
-                        : {
+                      motionMode === "normal"
+                        ? {
                             opacity: 0,
                             scale: 0.97,
                             y: actualPlacement === "top" ? 4 : -4,
-                            transition: { duration: 0.12, ease: TONE_EASE_OUT },
+                            transition: TONE_EXIT_TRANSITION,
                           }
+                        : motionMode === "reduced"
+                          ? {
+                              opacity: 0,
+                              transition: resolveToneTransition(TONE_EXIT_TRANSITION, motionMode),
+                            }
+                          : { opacity: 0, transition: { duration: 0 } }
                     }
-                    transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+                    transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
                     style={{
                       fontFamily: "var(--tone-font-sans)",
                       transformOrigin: actualPlacement === "top" ? "bottom left" : "top left",
@@ -846,15 +900,17 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
           </TonePortal>
         )}
 
-        {errorMessage && !field?.errorMessage && (
-          <p
-            id={inlineErrorId}
-            role="alert"
-            className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
-          >
-            {errorMessage}
-          </p>
-        )}
+        <ToneCollapse open={showInlineError} unmountOnExit>
+          {renderedError && (
+            <p
+              id={inlineErrorId}
+              role="alert"
+              className="pt-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
+            >
+              {renderedError}
+            </p>
+          )}
+        </ToneCollapse>
       </div>
     );
   }
@@ -973,7 +1029,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
   ) {
     const locale = useToneLocale(localeProp);
     const isZh = locale === "zh";
-    const reduced = useReducedMotion();
+    const motionMode = useToneMotionMode();
     const isMobile = useToneIsMobile();
     const useSheet = forceMobileSheet || (isMobile && mobileSheet);
 
@@ -990,6 +1046,12 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
     const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
     const errorMessage =
       typeof errorProp === "string" && errorProp.length > 0 ? errorProp : undefined;
+    const showInlineError = Boolean(errorMessage && !field?.errorMessage);
+    const lastErrorRef = React.useRef<string | undefined>(errorMessage);
+    if (showInlineError && errorMessage) {
+      lastErrorRef.current = errorMessage;
+    }
+    const renderedError = showInlineError ? errorMessage : lastErrorRef.current;
     const hasError =
       Boolean(errorProp) || Boolean(formError) || Boolean(field?.invalid) || isAriaInvalid;
     const describedBy =
@@ -1012,6 +1074,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
 
     const [open, setOpen] = React.useState(false);
     const [activePath, setActivePath] = React.useState<string[]>(committedPath);
+    const [drillDir, setDrillDir] = React.useState<1 | -1>(1);
     const [focusedCell, setFocusedCell] = React.useState<{ col: number; value: string } | null>(
       null
     );
@@ -1023,6 +1086,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
 
     React.useEffect(() => {
       if (open) {
+        setDrillDir(1);
         setActivePath(committedPathRef.current);
       }
     }, [open]);
@@ -1162,6 +1226,9 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
       if (disabled || option.disabled) return;
       const nextPath = [...activePath.slice(0, colIndex), option.value];
       const hasChildren = Boolean(option.children && option.children.length > 0);
+      if (hasChildren) {
+        setDrillDir(1);
+      }
       setActivePath(nextPath);
 
       if (viaHover) return;
@@ -1216,11 +1283,17 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
         : Math.max(0, mobileTrail.length - 1);
     }, [mobileTrail]);
 
+    const mobileLevelKey =
+      mobileTrail
+        .slice(0, mobileDepth)
+        .map((c) => c.value)
+        .join("/") || "__root";
+
     return (
       <div
         ref={triggerAnchorRef}
         style={{ fontFamily: "var(--tone-font-sans)" }}
-        className={toneCn("relative min-w-0", errorMessage && "space-y-1.5", className)}
+        className={toneCn("relative min-w-0", className)}
       >
         {name && (
           <input
@@ -1234,7 +1307,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
 
         <div
           className={toneCn(
-            "flex h-[var(--tone-control-h-md)] w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] px-3 text-left text-[length:var(--tone-text-caption)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-focus)]",
+            "flex h-[var(--tone-control-h-md)] w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] px-3 text-left text-[length:var(--tone-text-caption)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-focus)]",
             hasError
               ? "border-[var(--tone-danger)]"
               : "border-[var(--tone-border-control)] hover:border-[var(--tone-border-hover)]",
@@ -1279,22 +1352,35 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
           </button>
 
           <span className="inline-flex shrink-0 items-center gap-1">
-            {clearable && committedPath.length > 0 && !disabled && (
-              <button
-                type="button"
-                aria-label={isZh ? "清除选择" : "Clear selection"}
-                onClick={handleClear}
-                className="tone-focus inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-              >
-                <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-              </button>
-            )}
+            <AnimatePresence initial={false}>
+              {clearable && committedPath.length > 0 && !disabled && (
+                <motion.button
+                  key="clear-cascader"
+                  type="button"
+                  aria-label={isZh ? "清除选择" : "Clear selection"}
+                  onClick={handleClear}
+                  initial={
+                    motionMode === "normal"
+                      ? { opacity: 0, scale: 0.85 }
+                      : motionMode === "reduced"
+                        ? { opacity: 0 }
+                        : false
+                  }
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={motionMode === "normal" ? { opacity: 0, scale: 0.85 } : { opacity: 0 }}
+                  transition={resolveToneTransition(TONE_EXIT_TRANSITION, motionMode)}
+                  className="tone-focus inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                >
+                  <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                </motion.button>
+              )}
+            </AnimatePresence>
             <ChevronDown
               size={14}
               strokeWidth={TONE_ICON_STROKE}
               absoluteStrokeWidth
               className={toneCn(
-                "pointer-events-none text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)]",
+                "pointer-events-none text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
                 open && "rotate-180"
               )}
             />
@@ -1317,9 +1403,10 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                     aria-label={isZh ? "返回上一级" : "Back"}
                     onClick={() => {
                       triggerToneHaptic("selection");
+                      setDrillDir(-1);
                       setActivePath((prev) => prev.slice(0, Math.max(0, mobileDepth - 1)));
                     }}
-                    className="tone-focus inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+                    className="tone-pressable tone-press-icon tone-focus inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
                   >
                     <ArrowLeft size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
@@ -1328,10 +1415,11 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                   type="button"
                   onClick={() => {
                     triggerToneHaptic("selection");
+                    setDrillDir(-1);
                     setActivePath([]);
                   }}
                   className={toneCn(
-                    "tone-focus shrink-0 cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 font-medium transition-colors",
+                    "tone-focus shrink-0 cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 font-medium transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
                     mobileDepth === 0
                       ? "text-[var(--tone-ink)]"
                       : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -1351,6 +1439,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                       type="button"
                       onClick={() => {
                         triggerToneHaptic("selection");
+                        if (idx + 1 < mobileDepth) setDrillDir(-1);
                         setActivePath(activePath.slice(0, idx + 1));
                       }}
                       className="tone-focus shrink-0 cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 font-medium text-[var(--tone-ink)]"
@@ -1361,58 +1450,60 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                 ))}
               </div>
 
-              <div
-                role="listbox"
-                className="tone-scrollbar max-h-[46vh] space-y-0.5 overflow-y-auto"
-              >
-                {mobileCurrentOptions.length === 0 ? (
-                  <div className="py-6 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
-                    {resolvedEmpty}
-                  </div>
-                ) : (
-                  mobileCurrentOptions.map((opt) => {
-                    const hasKids = Boolean(opt.children && opt.children.length > 0);
-                    const isSelected = committedPath[mobileDepth] === opt.value;
-                    return (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        role="option"
-                        aria-selected={isSelected}
-                        disabled={opt.disabled}
-                        onClick={() => handleOptionSelect(mobileDepth, opt)}
-                        className={toneCn(
-                          "tone-focus flex min-h-[44px] w-full items-center justify-between gap-2.5 rounded-[var(--tone-radius-md)] px-3 py-2 text-left text-[length:var(--tone-text-base)] transition-colors",
-                          isSelected
-                            ? "bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)]"
-                            : "text-[var(--tone-ink)] active:bg-[var(--tone-bg-hover)]",
-                          opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
-                        )}
-                      >
-                        <span className="flex min-w-0 items-center gap-2">
-                          {opt.icon && <span className="shrink-0 opacity-75">{opt.icon}</span>}
-                          <span className="truncate">{opt.label}</span>
-                        </span>
-                        {hasKids ? (
-                          <ChevronRight
-                            size={15}
-                            strokeWidth={TONE_ICON_STROKE}
-                            absoluteStrokeWidth
-                            className="shrink-0 text-[var(--tone-ink-faint)]"
-                          />
-                        ) : isSelected ? (
-                          <Check
-                            size={15}
-                            strokeWidth={TONE_ICON_STROKE}
-                            absoluteStrokeWidth
-                            className="shrink-0 text-[var(--tone-ink)]"
-                          />
-                        ) : null}
-                      </button>
-                    );
-                  })
-                )}
-              </div>
+              <ToneTransitionPanel activeKey={mobileLevelKey} direction={drillDir}>
+                <div
+                  role="listbox"
+                  className="tone-scrollbar max-h-[46vh] space-y-0.5 overflow-y-auto"
+                >
+                  {mobileCurrentOptions.length === 0 ? (
+                    <div className="py-6 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                      {resolvedEmpty}
+                    </div>
+                  ) : (
+                    mobileCurrentOptions.map((opt) => {
+                      const hasKids = Boolean(opt.children && opt.children.length > 0);
+                      const isSelected = committedPath[mobileDepth] === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          role="option"
+                          aria-selected={isSelected}
+                          disabled={opt.disabled}
+                          onClick={() => handleOptionSelect(mobileDepth, opt)}
+                          className={toneCn(
+                            "tone-focus flex min-h-[44px] w-full items-center justify-between gap-2.5 rounded-[var(--tone-radius-md)] px-3 py-2 text-left text-[length:var(--tone-text-base)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
+                            isSelected
+                              ? "bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)]"
+                              : "text-[var(--tone-ink)] active:bg-[var(--tone-bg-hover)]",
+                            opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
+                          )}
+                        >
+                          <span className="flex min-w-0 items-center gap-2">
+                            {opt.icon && <span className="shrink-0 opacity-75">{opt.icon}</span>}
+                            <span className="truncate">{opt.label}</span>
+                          </span>
+                          {hasKids ? (
+                            <ChevronRight
+                              size={15}
+                              strokeWidth={TONE_ICON_STROKE}
+                              absoluteStrokeWidth
+                              className="shrink-0 text-[var(--tone-ink-faint)]"
+                            />
+                          ) : isSelected ? (
+                            <Check
+                              size={15}
+                              strokeWidth={TONE_ICON_STROKE}
+                              absoluteStrokeWidth
+                              className="shrink-0 text-[var(--tone-ink)]"
+                            />
+                          ) : null}
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+              </ToneTransitionPanel>
             </div>
           </ToneSheet>
         ) : (
@@ -1444,22 +1535,29 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                     data-tone-glass-preset="dialog"
                     data-tone-glass-surface="true"
                     initial={
-                      reduced
-                        ? { opacity: 0 }
-                        : { opacity: 0, scale: 0.96, y: actualPlacement === "top" ? 6 : -6 }
+                      motionMode === "normal"
+                        ? { opacity: 0, scale: 0.96, y: actualPlacement === "top" ? 6 : -6 }
+                        : motionMode === "reduced"
+                          ? { opacity: 0 }
+                          : false
                     }
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={
-                      reduced
-                        ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
-                        : {
+                      motionMode === "normal"
+                        ? {
                             opacity: 0,
                             scale: 0.97,
                             y: actualPlacement === "top" ? 4 : -4,
-                            transition: { duration: 0.12, ease: TONE_EASE_OUT },
+                            transition: TONE_EXIT_TRANSITION,
                           }
+                        : motionMode === "reduced"
+                          ? {
+                              opacity: 0,
+                              transition: resolveToneTransition(TONE_EXIT_TRANSITION, motionMode),
+                            }
+                          : { opacity: 0, transition: { duration: 0 } }
                     }
-                    transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+                    transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
                     style={{
                       fontFamily: "var(--tone-font-sans)",
                       transformOrigin: actualPlacement === "top" ? "bottom left" : "top left",
@@ -1487,13 +1585,18 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                                 aria-label={
                                   isZh ? `第 ${colIdx + 1} 级选项` : `Level ${colIdx + 1} options`
                                 }
-                                initial={reduced ? false : { opacity: 0, x: 6 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                transition={
-                                  reduced
-                                    ? { duration: 0 }
-                                    : { duration: 0.16, ease: TONE_EASE_DRAWER }
+                                initial={
+                                  motionMode === "normal"
+                                    ? { opacity: 0, x: 6 }
+                                    : motionMode === "reduced"
+                                      ? { opacity: 0 }
+                                      : false
                                 }
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={resolveToneTransition(
+                                  { duration: TONE_DURATIONS.control, ease: TONE_EASE_DRAWER },
+                                  motionMode
+                                )}
                                 className="tone-scrollbar max-h-60 min-w-[164px] shrink-0 space-y-0.5 overflow-y-auto p-1"
                               >
                                 {colOptions.length === 0 ? (
@@ -1540,7 +1643,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                                         }}
                                         onClick={() => handleOptionSelect(colIdx, opt, false)}
                                         className={toneCn(
-                                          "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] transition-colors duration-[var(--tone-dur-instant)]",
+                                          "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
                                           isActive
                                             ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
                                             : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
@@ -1587,15 +1690,17 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
           </TonePortal>
         )}
 
-        {errorMessage && !field?.errorMessage && (
-          <p
-            id={inlineErrorId}
-            role="alert"
-            className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
-          >
-            {errorMessage}
-          </p>
-        )}
+        <ToneCollapse open={showInlineError} unmountOnExit>
+          {renderedError && (
+            <p
+              id={inlineErrorId}
+              role="alert"
+              className="pt-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
+            >
+              {renderedError}
+            </p>
+          )}
+        </ToneCollapse>
       </div>
     );
   }

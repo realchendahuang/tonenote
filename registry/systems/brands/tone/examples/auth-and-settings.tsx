@@ -31,6 +31,7 @@ import {
   ToneBadge,
   ToneButton,
   ToneCard,
+  ToneCollapse,
   ToneConfirmDialog,
   ToneCopyButton,
   ToneFontSizeControl,
@@ -167,6 +168,21 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
 
   // Settings navigation & appearance
   const [section, setSection] = React.useState<SettingsSection>("appearance");
+  const prevSectionRef = React.useRef<SettingsSection>(section);
+  const [sectionDir, setSectionDir] = React.useState<1 | -1>(1);
+  React.useEffect(() => {
+    if (prevSectionRef.current !== section) {
+      const order: readonly SettingsSection[] = [
+        "appearance",
+        "account",
+        "api-keys",
+        "members",
+        "billing-security",
+      ];
+      setSectionDir(order.indexOf(section) >= order.indexOf(prevSectionRef.current) ? 1 : -1);
+      prevSectionRef.current = section;
+    }
+  }, [section]);
   const [fontSize, setFontSize] = React.useState<ToneFontSizeStep>(15);
   const [layoutMode, setLayoutMode] = React.useState<LayoutMode>("split");
   const [compactSidebar, setCompactSidebar] = React.useState(false);
@@ -532,7 +548,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                     />
                   </div>
 
-                  {authMethod === "otp" && (
+                  <ToneCollapse open={authMethod === "otp"} unmountOnExit>
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)]">
@@ -565,7 +581,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                         className="w-full justify-between"
                       />
                     </div>
-                  )}
+                  </ToneCollapse>
 
                   <ToneButton type="submit" variant="primary" size="md" className="w-full">
                     {authMethod === "passkey" ? (
@@ -657,7 +673,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
             {/* Right Panel */}
             <main className="min-w-0 bg-[var(--tone-bg)] p-5 @3xl:p-8">
               <div className="mx-auto max-w-2xl">
-                <ToneTransitionPanel activeKey={section}>
+                <ToneTransitionPanel activeKey={section} direction={sectionDir}>
                   {section === "appearance" && (
                     <div className="space-y-6">
                       <div className="border-b border-[var(--tone-border)] pb-4">

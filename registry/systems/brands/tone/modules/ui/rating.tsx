@@ -6,14 +6,16 @@ import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import {
+  resolveToneTransition,
   TONE_DURATIONS,
   TONE_EASE_OUT,
-  TONE_REDUCED_TRANSITION,
   TONE_SPRING_SNAPPY,
   TONE_SPRING_TACTILE,
+  type ToneMotionMode,
 } from "../motion-tokens";
-import { triggerToneHaptic, useReducedMotion, useToneLocale } from "../portal";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
+import { ToneCollapse } from "./presence";
 
 export type ToneRatingSize = "sm" | "md" | "lg";
 export type ToneRatingShape = "star" | "circle";
@@ -75,7 +77,7 @@ interface RatingGlyphProps {
   shape: ToneRatingShape;
   fillState: "empty" | "half" | "full";
   px: number;
-  reduced: boolean;
+  motionMode: ToneMotionMode;
   pulseId?: number;
   pulseDelay?: number;
   isPulsed?: boolean;
@@ -120,12 +122,13 @@ function RatingGlyph({
   shape,
   fillState,
   px,
-  reduced,
+  motionMode,
   pulseId = 0,
   pulseDelay = 0,
   isPulsed = false,
   isLeadPulse = false,
 }: RatingGlyphProps) {
+  const reduced = motionMode !== "normal";
   const scaledStroke = Number(((TONE_ICON_STROKE * 24) / px).toFixed(2));
   const fillPercent = fillState === "full" ? 100 : fillState === "half" ? 50 : 0;
   const clipInset = `inset(0 ${100 - fillPercent}% 0 0)`;
@@ -136,17 +139,18 @@ function RatingGlyph({
     const controls = animate(
       scope.current,
       { scale: [1, 1.2, 1] },
-      { duration: 0.32, delay: pulseDelay, ease: TONE_EASE_OUT }
+      { duration: TONE_DURATIONS.sheet, delay: pulseDelay, ease: TONE_EASE_OUT }
     );
     return () => {
       controls.stop();
     };
   }, [animate, isPulsed, pulseDelay, pulseId, reduced, scope]);
 
-  const fillTransition = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
-  const outlineTransition = reduced
-    ? TONE_REDUCED_TRANSITION
-    : { duration: TONE_DURATIONS.control, ease: TONE_EASE_OUT };
+  const fillTransition = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
+  const outlineTransition = resolveToneTransition(
+    { duration: TONE_DURATIONS.control, ease: TONE_EASE_OUT },
+    motionMode
+  );
 
   return (
     <span
@@ -160,7 +164,7 @@ function RatingGlyph({
           aria-hidden="true"
           initial={{ scale: 0.72, opacity: 0.42 }}
           animate={{ scale: 1.55, opacity: 0 }}
-          transition={{ duration: 0.4, ease: TONE_EASE_OUT }}
+          transition={{ duration: TONE_DURATIONS.spring, ease: TONE_EASE_OUT }}
           className="pointer-events-none absolute inset-0 rounded-full border border-current"
         />
       )}
@@ -301,7 +305,10 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
   ref
 ) {
   const isZh = useToneLocale(localeProp) === "zh";
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
+  const labelSlideTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
+  const tapSpringTx = resolveToneTransition(TONE_SPRING_TACTILE, motionMode);
   const baseId = React.useId();
 
   const field = useToneFieldContext();
@@ -312,6 +319,9 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
   const inlineErrorId = `${id ?? baseId}-err`;
   const errorMessage =
     typeof errorProp === "string" && errorProp.length > 0 ? errorProp : undefined;
+  const showInlineError = Boolean(errorMessage && !field?.errorMessage);
+  const lastErrorRef = React.useRef<string | undefined>(errorMessage);
+  if (errorMessage) lastErrorRef.current = errorMessage;
   const hasError = Boolean(errorProp) || Boolean(formError) || Boolean(field?.invalid);
   const describedBy =
     [field?.describedBy, ariaDescribedbyProp, errorMessage ? inlineErrorId : undefined]
@@ -444,7 +454,7 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
             if (interactive) setHoverValue(null);
           }}
           className={toneCn(
-            "inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] transition-colors duration-200",
+            "inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
             disabled && "opacity-45",
             RATING_TONE_CLASS[tone]
           )}
@@ -474,7 +484,12 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
             if (readOnly) {
               return (
                 <span key={index} className="inline-flex items-center justify-center p-0.5">
-                  <RatingGlyph shape={shape} fillState={fillState} px={px} reduced={reduced} />
+                  <RatingGlyph
+                    shape={shape}
+                    fillState={fillState}
+                    px={px}
+                    motionMode={motionMode}
+                  />
                 </span>
               );
             }
@@ -493,7 +508,7 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
                 disabled={disabled}
                 whileHover={interactive && !reduced ? { scale: 1.14 } : undefined}
                 whileTap={interactive && !reduced ? { scale: 0.92 } : undefined}
-                transition={TONE_SPRING_TACTILE}
+                transition={tapSpringTx}
                 onPointerMove={(e) => {
                   if (!interactive) return;
                   setHoverValue(resolvePointerScore(e, index));
@@ -519,7 +534,7 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
                   shape={shape}
                   fillState={fillState}
                   px={px}
-                  reduced={reduced}
+                  motionMode={motionMode}
                   pulseId={commitPulse.id}
                   pulseDelay={i * 0.032}
                   isPulsed={isPulsed}
@@ -562,7 +577,7 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
                       initial={reduced ? false : "enter"}
                       animate="center"
                       exit={reduced ? undefined : "exit"}
-                      transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+                      transition={labelSlideTx}
                       className="col-start-1 row-start-1 inline-block whitespace-nowrap"
                     >
                       {activeTierLabel}
@@ -575,15 +590,15 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
         )}
       </div>
 
-      {errorMessage && !field?.errorMessage && (
+      <ToneCollapse open={showInlineError} unmountOnExit>
         <p
           id={inlineErrorId}
           role="alert"
           className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
         >
-          {errorMessage}
+          {errorMessage ?? lastErrorRef.current}
         </p>
-      )}
+      </ToneCollapse>
     </div>
   );
 });

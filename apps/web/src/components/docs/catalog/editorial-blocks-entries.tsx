@@ -108,7 +108,7 @@ function ActionTileDemo({ locale }: { locale: Locale }) {
     <div className="grid w-full max-w-lg grid-cols-1 gap-3 sm:grid-cols-2">
       <ToneActionTile
         tone={active === "cli" ? "primary" : "surface"}
-        title={isZh ? "按需安装" : "Registry CLI"}
+        title={isZh ? "CLI 按需安装" : "Registry CLI"}
         icon={<Terminal className="h-4 w-4" />}
         meta="/r/tone/registry.json"
         onClick={() => setActive("cli")}
@@ -191,14 +191,14 @@ function createInitialAnnotationThreads(isZh: boolean): ToneAnnotationThreadItem
           id: "c-1",
           author: isZh ? "林栖" : "Lin Qi",
           body: isZh
-            ? "建议补充不透明游标格式与每页 100 条上限口径，防止调用方依赖偏移量。"
+            ? "建议补充不透明游标格式与每页 100 条的上限说明，防止调用方依赖偏移量。"
             : "Calling out the opaque cursor format and 100-item page cap avoids client offset assumptions.",
           timestamp: "10:18",
         },
         {
           id: "c-2",
           author: "Doc Review",
-          body: isZh ? "已生成补全上限口径的修订建议。" : "Calibrated wording suggestion drafted.",
+          body: isZh ? "已生成补充上限说明的修订建议。" : "Calibrated wording suggestion drafted.",
           timestamp: "10:19",
           isAi: true,
         },
@@ -312,7 +312,7 @@ function BookmarkCardDemo({ locale }: { locale: Locale }) {
         title={isZh ? "shadcn v3 组件注册表索引" : "shadcn v3 Registry Index"}
         url="https://tonenote.chendahuang.com/r/tone/registry.json"
         domain="tonenote.chendahuang.com"
-        meta={isZh ? "124 项资产" : "124 items"}
+        meta={isZh ? "124 个条目" : "124 items"}
       />
     </div>
   );
@@ -323,7 +323,7 @@ export const EDITORIAL_BLOCKS_ENTRIES: readonly ComponentDocEntry[] = [
   {
     slug: "editorial-hero",
     name: "Editorial Hero",
-    nameZh: "编辑式首屏",
+    nameZh: "内容首屏",
     exportName: "ToneEditorialHero",
     category: "navigation",
     registryItem: "editorial",
@@ -701,7 +701,7 @@ export function Example() {
   {
     slug: "action-tile",
     name: "Action Tile",
-    nameZh: "行动磁贴",
+    nameZh: "操作卡片",
     exportName: "ToneActionTile",
     category: "navigation",
     registryItem: "editorial",
@@ -874,7 +874,7 @@ export function Example() {
   {
     slug: "annotation-thread",
     name: "Annotation Thread",
-    nameZh: "行内批注线索",
+    nameZh: "行内批注",
     exportName: "ToneAnnotationThread",
     category: "navigation",
     registryItem: "editorial",
@@ -1059,7 +1059,7 @@ export function Example() {
   {
     slug: "editorial-section",
     name: "Editorial Section",
-    nameZh: "编辑式章节容器",
+    nameZh: "内容章节容器",
     exportName: "ToneEditorialSection",
     category: "navigation",
     registryItem: "editorial",
@@ -1126,7 +1126,7 @@ export function Example() {
               </div>
               <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5 text-[14px]">
                 <div className="font-semibold text-[var(--tone-ink)]">
-                  {isZh ? "自动摘流与降级" : "Automatic regional drain"}
+                  {isZh ? "自动切流与降级" : "Automatic regional drain"}
                 </div>
               </div>
             </div>
@@ -1180,7 +1180,7 @@ export function Example() {
       {
         name: "stats",
         type: "ReadonlyArray<ToneDirectoryStat>",
-        descriptionZh: "等宽数字门户指标阵列。",
+        descriptionZh: "等宽数字指标组。",
         descriptionEn: "Tabular-numeral directory metrics.",
       },
       {
@@ -1205,7 +1205,7 @@ export function Example() {
             avatars={[{ name: "Chen" }, { name: "Lin" }, { name: "Aria" }, { name: "Ken" }]}
             avatarLabel={isZh ? "核心维护团队" : "Core maintainers"}
             stats={[
-              { id: "ui", label: isZh ? "原子 UI" : "Atomic UI", value: 79 },
+              { id: "ui", label: isZh ? "基础 UI" : "Atomic UI", value: 79 },
               { id: "slices", label: isZh ? "独立切片" : "Slices", value: 14 },
               { id: "blocks", label: isZh ? "业务区块" : "Blocks", value: 10 },
             ]}
@@ -1430,7 +1430,7 @@ export function Example() {
   {
     slug: "editorial-portal-block",
     name: "Editorial Portal Block",
-    nameZh: "编辑式门户区块",
+    nameZh: "内容门户区块",
     exportName: "ToneEditorialPortalBlock",
     category: "blocks",
     registryItem: "blocks",
@@ -1641,7 +1641,7 @@ export function Example() {
   {
     slug: "onboarding-wizard-block",
     name: "Onboarding Wizard Block",
-    nameZh: "多步初始化向导区块",
+    nameZh: "新手引导页",
     exportName: "ToneOnboardingWizardBlock",
     category: "blocks",
     registryItem: "blocks",

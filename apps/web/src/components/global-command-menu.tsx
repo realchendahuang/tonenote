@@ -75,7 +75,7 @@ export function GlobalCommandMenu({
     );
 
     const pagesGroup = isZh ? "页面" : "Pages";
-    const actionsGroup = isZh ? "快捷操作" : "Actions";
+    const actionsGroup = isZh ? "快捷设置" : "Actions";
 
     const baseItems: ToneCommandItem[] = [
       {
@@ -199,9 +199,7 @@ export function GlobalCommandMenu({
       items={items}
       locale={locale}
       triggerSource={triggerSource}
-      placeholder={
-        isZh ? "搜索组件、系统规范或页面..." : "Search components, system specs, pages..."
-      }
+      placeholder={isZh ? "搜索组件、设计系统或页面…" : "Search components, system specs, pages..."}
     />
   );
 }

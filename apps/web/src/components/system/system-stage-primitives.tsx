@@ -1,3 +1,4 @@
+import { ToneCollapse } from "@registry/systems/brands/tone/modules/ui/presence";
 import { Check, ChevronDown, Copy } from "lucide-react";
 import * as React from "react";
 
@@ -164,8 +165,8 @@ export function SystemTokenGrid({
         />
       </button>
 
-      {open ? (
-        <div className="mt-3 divide-y divide-[var(--tone-border-subtle)]">
+      <ToneCollapse open={open} innerClassName="pt-3">
+        <div className="divide-y divide-[var(--tone-border-subtle)]">
           {items.map((item, idx) => {
             const itemKey = `${item.token}-${idx}`;
             const copied = copiedKey === itemKey;
@@ -174,7 +175,7 @@ export function SystemTokenGrid({
                 key={itemKey}
                 type="button"
                 onClick={() => copy(itemKey, item.token)}
-                className="tone-focus group flex w-full min-w-0 cursor-pointer items-center justify-between gap-4 rounded-[var(--tone-radius-md)] px-2 py-2.5 text-left transition-colors hover:bg-[var(--tone-bg-subtle)]"
+                className="tone-focus group flex w-full min-w-0 cursor-pointer items-center justify-between gap-4 rounded-[var(--tone-radius-md)] px-2 py-2.5 text-left transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-subtle)]"
               >
                 <span className="flex min-w-0 items-center gap-2.5">
                   {item.swatch ? (
@@ -203,24 +204,31 @@ export function SystemTokenGrid({
                   <span
                     aria-hidden="true"
                     className={[
-                      "inline-flex size-5 items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors",
+                      "icon-swap inline-grid size-5 place-items-center rounded-[var(--tone-radius-sm)] transition-colors duration-[var(--tone-dur-micro)]",
                       copied
                         ? "text-[var(--tone-accent)]"
                         : "tone-hover-reveal text-[var(--tone-ink-faint)]",
                     ].join(" ")}
                   >
-                    {copied ? (
-                      <Check className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-                    ) : (
-                      <Copy className="size-3" strokeWidth={1.5} absoluteStrokeWidth />
-                    )}
+                    <Copy
+                      className="size-3"
+                      strokeWidth={1.5}
+                      absoluteStrokeWidth
+                      data-shown={!copied}
+                    />
+                    <Check
+                      className="size-3.5"
+                      strokeWidth={1.5}
+                      absoluteStrokeWidth
+                      data-shown={copied}
+                    />
                   </span>
                 </span>
               </button>
             );
           })}
         </div>
-      ) : null}
+      </ToneCollapse>
     </section>
   );
 }

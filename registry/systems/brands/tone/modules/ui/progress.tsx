@@ -5,8 +5,13 @@ import { motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
-import { TONE_EASE_DRAWER } from "../motion-tokens";
-import { useReducedMotion, useToneLocale } from "../portal";
+import {
+  resolveToneTransition,
+  TONE_DURATIONS,
+  TONE_EASE_DRAWER,
+  TONE_INSTANT_TRANSITION,
+} from "../motion-tokens";
+import { useToneLocale, useToneMotionMode } from "../portal";
 import { ToneRollingNumber } from "./rolling-number";
 
 export interface ToneProgressProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -42,7 +47,13 @@ export const ToneProgress = React.forwardRef<HTMLDivElement, ToneProgressProps>(
   ) {
     const locale = useToneLocale(localeProp);
     const isZh = locale === "zh";
-    const reduced = useReducedMotion();
+    const motionMode = useToneMotionMode();
+    const reduced = motionMode !== "normal";
+    const barTx = resolveToneTransition(
+      { duration: TONE_DURATIONS.roll, ease: TONE_EASE_DRAWER },
+      motionMode,
+      TONE_INSTANT_TRANSITION
+    );
     const pct = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
     const fill = {
       primary: "var(--tone-primary)",
@@ -102,7 +113,7 @@ export const ToneProgress = React.forwardRef<HTMLDivElement, ToneProgressProps>(
                     transition={{
                       duration: 1.45,
                       repeat: Infinity,
-                      ease: [0.4, 0, 0.2, 1] as const,
+                      ease: TONE_EASE_DRAWER,
                     }}
                   />
                 }
@@ -116,9 +127,7 @@ export const ToneProgress = React.forwardRef<HTMLDivElement, ToneProgressProps>(
                 <motion.div
                   initial={reduced ? false : { scaleX: 0 }}
                   animate={{ scaleX: pct / 100 }}
-                  transition={
-                    reduced ? { duration: 0 } : { duration: 0.55, ease: TONE_EASE_DRAWER }
-                  }
+                  transition={barTx}
                 />
               }
               style={{
@@ -126,7 +135,7 @@ export const ToneProgress = React.forwardRef<HTMLDivElement, ToneProgressProps>(
                 width: "100%",
                 transformOrigin: "left center",
               }}
-              className="h-full rounded-[var(--tone-radius-pill)] transition-colors duration-300"
+              className="h-full rounded-[var(--tone-radius-pill)] transition-colors duration-[var(--tone-dur-sheet)]"
             />
           )}
         </BaseProgress.Track>

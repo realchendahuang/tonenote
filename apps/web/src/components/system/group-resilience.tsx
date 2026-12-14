@@ -148,9 +148,7 @@ function AccessibilityTopic({ locale }: { locale: Locale }) {
     {
       token: 'data-tone-surface="solid"',
       value: "backdrop-filter: none",
-      note: isZh
-        ? "与 reduced-transparency 一致退回实色"
-        : "Matches reduced-transparency opaque chrome",
+      note: isZh ? "开启减少透明度时同样退回实色" : "Matches reduced-transparency opaque chrome",
     },
     {
       token: "prefers-contrast: more",
@@ -417,7 +415,7 @@ function AccessibilityTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -483,11 +481,11 @@ function RtlI18nTopic({ locale }: { locale: Locale }) {
       ? {
           back: "返回",
           section: "工作区设置",
-          leaf: "设计令牌同步",
+          leaf: "设计变量同步",
           badge: "已通过",
-          cardTitle: "设计令牌更新已审阅，可以发布了",
+          cardTitle: "设计变量更新已审阅，可以发布了",
           cardBody:
-            "本季度的色彩与间距令牌已完成对比度校验，确认后将同步推送到 Web 与移动端代码库。",
+            "本季度的色彩与间距变量已完成对比度校验，确认后将同步推送到 Web 与原生端代码库。",
           time: "14:30",
           verified: "对比度达标",
           primaryBtn: "批准并发布",
@@ -529,7 +527,9 @@ function RtlI18nTopic({ locale }: { locale: Locale }) {
     {
       token: "min-w-0 truncate / line-clamp-2",
       value: "+35% DE/RU expansion guard",
-      note: isZh ? "抗德/俄语长文本膨胀，零溢出" : "Protects flex rows from long-label overflow",
+      note: isZh
+        ? "德语、俄语这类长单词不会撑破布局"
+        : "Protects flex rows from long-label overflow",
     },
   ];
 
@@ -652,7 +652,7 @@ function RtlI18nTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -731,19 +731,19 @@ function PrintingOfflineTopic({ locale }: { locale: Locale }) {
       token: ".tone-no-print",
       value: "display: none !important",
       note: isZh
-        ? "自动隐藏浮层玻璃、Dock 与操作按钮"
+        ? "自动隐藏玻璃浮层、底部栏与操作按钮"
         : "Strips floating glass, docks & interactive chrome",
     },
     {
       token: "break-inside: avoid",
       value: "cards / tables / callouts",
-      note: isZh ? "防止报表卡片与表格被分页腰斩" : "Prevents page-break slicing across cards",
+      note: isZh ? "避免报表卡片与表格被分页切断" : "Prevents page-break slicing across cards",
     },
     {
       token: "ToneBanner (offline)",
       value: "read-only + local queue + retry",
       note: isZh
-        ? "保留可读数据，排队可离线写操作"
+        ? "数据照常可读，离线修改先入队等待同步"
         : "Keeps cached view readable & queues safe edits",
     },
   ];
@@ -917,7 +917,7 @@ function PrintingOfflineTopic({ locale }: { locale: Locale }) {
                     : "Status: Passed"
                   : isOffline
                     ? isZh
-                      ? "缓存于 3 分钟前"
+                      ? "3 分钟前的缓存"
                       : "Cached 3m ago"
                     : isZh
                       ? "实时数据"
@@ -993,7 +993,7 @@ function PrintingOfflineTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -1055,20 +1055,20 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
       token: "mask-by-default",
       value: "tn_live_•••• e904",
       note: isZh
-        ? "密钥/手机号默认脱敏，仅显前/后校验位"
+        ? "密钥和手机号默认打码，只露首尾几位"
         : "Mask secrets by default, keep prefix/suffix",
     },
     {
       token: "auto-remask-timer",
       value: "10s countdown (tabular-nums)",
       note: isZh
-        ? "显式查看后自动回遮，防肩窥"
+        ? "查看后自动重新打码，防止旁人偷看"
         : "Auto-hides revealed secrets to prevent shoulder surfing",
     },
     {
       token: "equal-weight-decline",
       value: "outline vs primary (same size)",
-      note: isZh ? "拒绝与允许等大，无诱导样式" : "Equal-weight Decline and Allow",
+      note: isZh ? "拒绝和允许按钮同等大小，不做诱导高亮" : "Equal-weight Decline and Allow",
     },
     {
       token: "reversible-consent",
@@ -1110,7 +1110,7 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
               {keyRevealed ? (
                 <ToneBadge tone="warning" variant="soft">
                   <span className="tone-tabular font-mono">
-                    {isZh ? `${remaskLeft}s 后自动回遮` : `Auto-mask in ${remaskLeft}s`}
+                    {isZh ? `${remaskLeft}s 后自动打码` : `Auto-mask in ${remaskLeft}s`}
                   </span>
                 </ToneBadge>
               ) : (
@@ -1185,7 +1185,7 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
             <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3 py-2.5">
               <div className="min-w-0">
                 <div className="text-[14px] text-[var(--tone-ink-muted)]">
-                  {isZh ? "找回手机号" : "Recovery phone"}
+                  {isZh ? "备用手机号" : "Recovery phone"}
                 </div>
                 <div className="tone-tabular font-mono text-[13.5px] font-medium text-[var(--tone-ink)]">
                   {phoneHolding ? DEMO_PHONE : MASKED_PHONE}
@@ -1293,7 +1293,7 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
                 id: "ai",
                 checked: aiContext,
                 onChange: setAiContext,
-                title: isZh ? "允许 AI 读取当前设计令牌" : "Let AI read current design tokens",
+                title: isZh ? "允许 AI 读取当前设计变量" : "Let AI read current design tokens",
                 statusOn: isZh ? "已开启 · 仅本次会话" : "On · This session only",
                 statusOff: isZh ? "已关闭 · AI 看不到画布" : "Off · Canvas is private",
               },
@@ -1327,7 +1327,7 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -1426,7 +1426,7 @@ VStack(alignment: .leading, spacing: ToneTokens.Spacing.space3) {
     tabEn: "Android · Compose",
     fileName: "ToneTheme.kt",
     rulesZh: [
-      "导出 Material 3 light/dark ColorScheme 与语义令牌",
+      "导出 Material 3 light/dark ColorScheme 与语义变量",
       "ToneTokens.Radius.concentricRadius() 维持同心圆角",
       "API 31+ 启用 RenderEffect 浮层模糊，低版本退回实色",
       "触觉反馈桥接 Compose HapticFeedbackType",
@@ -1494,7 +1494,7 @@ fun ToneActionCard(onSave: () -> Unit) {
       "tokens.json 遵循 W3C DTCG 2025.10，支持 Style Dictionary",
       "figma-variables.json 含双 Mode 与 WEB codeSyntax",
       "/r/tone/llms.txt 为 AI Agent 提供低占用索引",
-      "/mcp 暴露组件检索、令牌读取与合规审计工具",
+      "/mcp 提供组件检索、变量读取和代码检查工具",
     ],
     rulesEn: [
       "tokens.json follows W3C DTCG 2025.10 for Style Dictionary",
@@ -1591,7 +1591,7 @@ function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
     {
       token: "/r/tone/llms.txt · /mcp",
       value: "AI-Native Delivery",
-      note: isZh ? "精简索引 + Remote MCP 合规审计" : "Compact index + Remote MCP audit",
+      note: isZh ? "组件索引 + Remote MCP 代码检查" : "Compact index + Remote MCP audit",
     },
   ];
 
@@ -1651,7 +1651,7 @@ function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
 
               <div className="space-y-2 border-t border-[var(--tone-border-subtle)] pt-3">
                 <div className="text-[14px] font-medium text-[var(--tone-ink-muted)]">
-                  {isZh ? "直接下载" : "Endpoints"}
+                  {isZh ? "文件地址" : "Endpoints"}
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {current.endpoints.map((ep) => (
@@ -1740,7 +1740,7 @@ function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }

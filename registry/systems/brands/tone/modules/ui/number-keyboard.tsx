@@ -6,8 +6,9 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
-import { TONE_EASE_DRAWER, TONE_REDUCED_TRANSITION } from "../motion-tokens";
-import { triggerToneHaptic, useReducedMotion, useToneLocale } from "../portal";
+import { resolveToneTransition, TONE_DURATIONS, TONE_EASE_DRAWER } from "../motion-tokens";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
+import { ToneCollapse } from "./presence";
 
 export type ToneNumberKeyboardMode = "default" | "sidebar";
 
@@ -81,7 +82,16 @@ export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKey
   ) {
     const locale = useToneLocale(localeProp);
     const isZh = locale === "zh";
-    const reduced = useReducedMotion();
+    const motionMode = useToneMotionMode();
+    const reduced = motionMode !== "normal";
+    const drawerEnterTx = resolveToneTransition(
+      { duration: TONE_DURATIONS.surface, ease: TONE_EASE_DRAWER },
+      motionMode
+    );
+    const drawerExitTx = resolveToneTransition(
+      { duration: TONE_DURATIONS.control, ease: TONE_EASE_DRAWER },
+      motionMode
+    );
 
     const [digits, setDigits] = React.useState<string[]>(() => [...NUM_KBD_BASE_DIGITS]);
     const holdTimeoutRef = React.useRef<number | null>(null);
@@ -231,7 +241,7 @@ export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKey
                   onConfirm?.();
                 }}
                 className={toneCn(
-                  "tone-focus tone-tap-highlight-none tone-pressable flex flex-1 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-2 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)] transition-opacity",
+                  "tone-focus tone-tap-highlight-none tone-pressable flex flex-1 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-2 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]",
                   confirmDisabled && "cursor-not-allowed opacity-45"
                 )}
               >
@@ -298,7 +308,11 @@ export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKey
     );
 
     if (inline) {
-      return open ? keypadBody : null;
+      return (
+        <ToneCollapse open={open} unmountOnExit>
+          {keypadBody}
+        </ToneCollapse>
+      );
     }
 
     return (
@@ -308,10 +322,12 @@ export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKey
             key="tone-num-kbd"
             initial={reduced ? { opacity: 0 } : { y: "100%" }}
             animate={reduced ? { opacity: 1 } : { y: 0 }}
-            exit={reduced ? { opacity: 0 } : { y: "100%" }}
-            transition={
-              reduced ? TONE_REDUCED_TRANSITION : { duration: 0.24, ease: TONE_EASE_DRAWER }
+            exit={
+              reduced
+                ? { opacity: 0, transition: drawerExitTx }
+                : { y: "100%", transition: drawerExitTx }
             }
+            transition={drawerEnterTx}
             className="fixed inset-x-0 bottom-0 z-[var(--tone-z-dock)] shadow-[var(--tone-shadow-popover)]"
           >
             {keypadBody}

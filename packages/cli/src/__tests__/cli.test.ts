@@ -5,6 +5,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   DEFAULT_ORIGIN,
+  detectHostFramework,
   LOCKFILE_NAME,
   MARKER_BEGIN,
   MARKER_END,
@@ -1329,5 +1330,68 @@ describe("@tonenote/cli", () => {
     expect(
       await readFile(path.join(homeDir, ".agents", "skills", "tone-ui", "SKILL.md"), "utf8")
     ).toContain("hashv2");
+  });
+
+  it("auto-detects host framework and supports --framework vue / vanilla in `tonenote add`", async () => {
+    const vueDir = await makeTempDir();
+    await writeFile(
+      path.join(vueDir, "package.json"),
+      JSON.stringify({ dependencies: { vue: "^3.5.0" } }),
+      "utf8"
+    );
+    expect(await detectHostFramework(vueDir)).toBe("vue");
+
+    const svelteDir = await makeTempDir();
+    await writeFile(
+      path.join(svelteDir, "package.json"),
+      JSON.stringify({ devDependencies: { svelte: "^5.0.0" } }),
+      "utf8"
+    );
+    expect(await detectHostFramework(svelteDir)).toBe("svelte");
+
+    const vueMockFetch: typeof globalThis.fetch = async (input) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+      if (url.endsWith("/r/tone-vue/registry.json")) {
+        return new Response(
+          JSON.stringify({
+            name: "tone-vue",
+            framework: "vue",
+            items: [{ name: "button", type: "registry:ui", title: "ToneButton" }],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      return new Response("Not found", { status: 404 });
+    };
+
+    const vueRes = await execCli(["add", "button", "--json"], {
+      fetch: vueMockFetch,
+      cwd: vueDir,
+    });
+    expect(vueRes.code).toBe(0);
+    const vuePayload = JSON.parse(vueRes.stdout) as {
+      framework: string;
+      shadcnVueCommand: string;
+      cssUrl: string;
+    };
+    expect(vuePayload.framework).toBe("vue");
+    expect(vuePayload.shadcnVueCommand).toContain("/r/tone-vue/button.json");
+    expect(vuePayload.cssUrl).toContain("/packs/tone/tone.css");
+
+    const vanillaRes = await execCli(["add", "button", "--framework", "vanilla", "--json"], {
+      fetch: vueMockFetch,
+      cwd: vueDir,
+    });
+    expect(vanillaRes.code).toBe(0);
+    const vanillaPayload = JSON.parse(vanillaRes.stdout) as {
+      framework: string;
+      cssUrl: string;
+      vanillaRuntimeUrl: string;
+      contractsUrl: string;
+    };
+    expect(vanillaPayload.framework).toBe("vanilla");
+    expect(vanillaPayload.cssUrl).toContain("/packs/tone/tone.css");
+    expect(vanillaPayload.vanillaRuntimeUrl).toContain("/packs/tone/tone-vanilla.js");
+    expect(vanillaPayload.contractsUrl).toContain("/r/tone/contracts.json");
   });
 });

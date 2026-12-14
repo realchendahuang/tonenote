@@ -197,6 +197,7 @@ export const ToneBadge = React.forwardRef<HTMLSpanElement, ToneBadgeProps>(funct
   return (
     <span
       ref={ref}
+      data-variant={tone}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
         "tone-tabular inline-flex items-center gap-1.5 border py-0.5 text-[length:var(--tone-text-xs)] leading-4 font-medium whitespace-nowrap",

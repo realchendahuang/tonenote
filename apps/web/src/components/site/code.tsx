@@ -1,29 +1,84 @@
-import type { Locale } from "@tonenote/core";
+import { TONE_SPRING_SNAPPY } from "@registry/systems/brands/tone/modules/motion-tokens";
+import { useToneMotionTransition } from "@registry/systems/brands/tone/modules/portal";
+import type { Locale, ToneComponentContract } from "@tonenote/core";
 import { Check, Copy } from "lucide-react";
+import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 
 export type PackageManager = "pnpm" | "npm" | "yarn" | "bun";
+export type FrameworkTab = "react" | "vue" | "html";
 
 const PACKAGE_MANAGERS: readonly PackageManager[] = ["pnpm", "npm", "bun", "yarn"];
+const FRAMEWORKS: ReadonlyArray<{ id: FrameworkTab; label: string }> = [
+  { id: "react", label: "React" },
+  { id: "vue", label: "Vue 3" },
+  { id: "html", label: "HTML" },
+];
 const PM_STORAGE_KEY = "tonenote-package-manager";
 const PM_CHANGE_EVENT = "tonenote:pm-change";
+const FW_STORAGE_KEY = "tonenote-framework";
+const FW_CHANGE_EVENT = "tonenote:fw-change";
 
 function isPackageManager(value: string | null): value is PackageManager {
   return value === "pnpm" || value === "npm" || value === "yarn" || value === "bun";
 }
 
-export function formatShadcnAddCommand(registryUrl: string, pm: PackageManager): string {
+function isFrameworkTab(value: string | null): value is FrameworkTab {
+  return value === "react" || value === "vue" || value === "html";
+}
+
+export function formatShadcnAddCommand(
+  registryUrl: string,
+  pm: PackageManager,
+  cliPkg = "shadcn@latest"
+): string {
   switch (pm) {
     case "pnpm":
-      return `pnpm dlx shadcn@latest add ${registryUrl}`;
+      return `pnpm dlx ${cliPkg} add ${registryUrl}`;
     case "yarn":
-      return `yarn dlx shadcn@latest add ${registryUrl}`;
+      return `yarn dlx ${cliPkg} add ${registryUrl}`;
     case "bun":
-      return `bunx --bun shadcn@latest add ${registryUrl}`;
+      return `bunx --bun ${cliPkg} add ${registryUrl}`;
     case "npm":
     default:
-      return `npx shadcn@latest add ${registryUrl}`;
+      return `npx ${cliPkg} add ${registryUrl}`;
   }
+}
+
+export function useFrameworkPreference(fallback: FrameworkTab = "react") {
+  const [fw, setFwState] = React.useState<FrameworkTab>(() => {
+    if (typeof window === "undefined") return fallback;
+    try {
+      const stored = window.localStorage.getItem(FW_STORAGE_KEY);
+      if (isFrameworkTab(stored)) return stored;
+    } catch {
+      // Ignore storage errors.
+    }
+    return fallback;
+  });
+
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onSync = (event: Event) => {
+      const next = (event as CustomEvent<FrameworkTab>).detail;
+      if (isFrameworkTab(next)) setFwState(next);
+    };
+    window.addEventListener(FW_CHANGE_EVENT, onSync);
+    return () => window.removeEventListener(FW_CHANGE_EVENT, onSync);
+  }, []);
+
+  const setFw = React.useCallback((next: FrameworkTab) => {
+    setFwState(next);
+    if (typeof window === "undefined") return;
+    try {
+      window.localStorage.setItem(FW_STORAGE_KEY, next);
+    } catch {
+      // Ignore storage errors.
+    }
+    window.dispatchEvent(new CustomEvent<FrameworkTab>(FW_CHANGE_EVENT, { detail: next }));
+  }, []);
+
+  return [fw, setFw] as const;
 }
 
 export function usePackageManagerPreference(fallback: PackageManager = "pnpm") {
@@ -198,59 +253,157 @@ export function SiteCodeBlock({
 }
 
 /**
- * Package-manager tabbed install block (`pnpm | npm | bun | yarn`).
+ * Multi-framework & package-manager tabbed install block (`React | Vue 3 | HTML` + `pnpm | npm | bun | yarn`).
  */
 export function SiteInstallCommand({
   registryUrl,
   locale,
+  componentSlug,
+  contract,
   className = "",
 }: {
   registryUrl: string;
   locale: Locale;
+  componentSlug?: string;
+  contract?: ToneComponentContract;
   className?: string;
 }) {
   const [pm, setPm] = usePackageManagerPreference("pnpm");
-  const cmd = formatShadcnAddCommand(registryUrl, pm);
+  const [fw, setFw] = useFrameworkPreference("react");
+  const pillTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
+  const groupId = React.useId();
+
+  const origin = React.useMemo(() => {
+    try {
+      return new URL(registryUrl).origin;
+    } catch {
+      return "https://tonenote.chendahuang.com";
+    }
+  }, [registryUrl]);
+
+  const showFrameworkTabs = Boolean(componentSlug);
+  const effectiveFw: FrameworkTab = showFrameworkTabs ? fw : "react";
+  const hasVueAdapter = contract?.frameworks.vue === "adapter";
+
+  const cmd = React.useMemo(() => {
+    if (effectiveFw === "vue" && componentSlug) {
+      if (hasVueAdapter) {
+        return formatShadcnAddCommand(
+          `${origin}/r/tone-vue/${componentSlug}.json`,
+          pm,
+          "shadcn-vue@latest"
+        );
+      }
+      return `/* Load Tone UI pure CSS core + Reka UI */\n@import "${origin}/packs/tone/tone.css";`;
+    }
+    if (effectiveFw === "html") {
+      const rootClass = contract?.rootClass.replace(/^\./, "") ?? "tone-surface";
+      const rootTag = contract?.parts[0]?.tag ?? "div";
+      const variantAttr = contract?.variants?.[0] ? ` data-variant="${contract.variants[0]}"` : "";
+      const behaviorScript = contract?.vanillaBehavior
+        ? `\n<script type="module" src="${origin}/packs/tone/tone-vanilla.js"></script>`
+        : "";
+      return `<link rel="stylesheet" href="${origin}/packs/tone/tone.css">${behaviorScript}\n<${rootTag} class="${rootClass}"${variantAttr}>…</${rootTag}>`;
+    }
+    return formatShadcnAddCommand(registryUrl, pm);
+  }, [componentSlug, contract, effectiveFw, hasVueAdapter, origin, pm, registryUrl]);
+
+  const isTerminalCmd = effectiveFw === "react" || (effectiveFw === "vue" && hasVueAdapter);
 
   return (
     <div
       className={`min-w-0 overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] ${className}`}
     >
-      <div className="flex h-10 items-center gap-1 border-b border-[var(--tone-border)] pr-1.5 pl-2">
-        <div
-          role="tablist"
-          aria-label={locale === "zh" ? "包管理器" : "Package manager"}
-          className="inline-flex items-center gap-0.5"
-        >
-          {PACKAGE_MANAGERS.map((item) => {
-            const active = item === pm;
-            return (
-              <button
-                key={item}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setPm(item)}
-                className={`tone-focus tone-pressable h-7 cursor-pointer rounded-[var(--tone-radius-sm)] px-2 font-mono text-[length:var(--tone-text-sm)] ${
-                  active
-                    ? "bg-[var(--tone-bg-stage)] text-[var(--tone-ink)]"
-                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-                }`}
-              >
-                {item}
-              </button>
-            );
-          })}
-        </div>
+      <div className="flex min-h-10 flex-wrap items-center gap-2 border-b border-[var(--tone-border)] px-2 py-1">
+        {showFrameworkTabs ? (
+          <LayoutGroup id={`site-install-fw-${groupId}`}>
+            <div
+              role="tablist"
+              aria-label={locale === "zh" ? "目标框架" : "Framework"}
+              className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] p-0.5"
+            >
+              {FRAMEWORKS.map((item) => {
+                const active = item.id === effectiveFw;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setFw(item.id)}
+                    className={`tone-focus tone-pressable relative h-6 cursor-pointer rounded-[4px] px-2 font-mono text-[12px] font-medium ${
+                      active
+                        ? "text-[var(--tone-ink)]"
+                        : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                    }`}
+                  >
+                    {active ? (
+                      <motion.span
+                        layoutId="site-install-fw-pill"
+                        transition={pillTransition}
+                        style={{ borderRadius: 4 }}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 bg-[var(--tone-bg-stage)]"
+                      />
+                    ) : null}
+                    <span className="relative z-10">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </LayoutGroup>
+        ) : null}
+
+        {isTerminalCmd ? (
+          <LayoutGroup id={`site-install-${groupId}`}>
+            <div
+              role="tablist"
+              aria-label={locale === "zh" ? "包管理器" : "Package manager"}
+              className="inline-flex items-center gap-0.5"
+            >
+              {PACKAGE_MANAGERS.map((item) => {
+                const active = item === pm;
+                return (
+                  <button
+                    key={item}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setPm(item)}
+                    className={`tone-focus tone-pressable relative h-7 cursor-pointer rounded-[var(--tone-radius-sm)] px-2 font-mono text-[length:var(--tone-text-sm)] ${
+                      active
+                        ? "text-[var(--tone-ink)]"
+                        : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                    }`}
+                  >
+                    {active ? (
+                      <motion.span
+                        layoutId="site-install-pm-pill"
+                        transition={pillTransition}
+                        style={{ borderRadius: 6 }}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 bg-[var(--tone-bg-stage)]"
+                      />
+                    ) : null}
+                    <span className="relative z-10">{item}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </LayoutGroup>
+        ) : null}
+
         <SiteCopyButton text={cmd} locale={locale} className="ml-auto" />
       </div>
       <div className="flex min-w-0 items-baseline gap-3 px-4 py-3">
-        <span
-          aria-hidden="true"
-          className="font-mono text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)] select-none"
-        >
-          $
-        </span>
+        {isTerminalCmd ? (
+          <span
+            aria-hidden="true"
+            className="font-mono text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)] select-none"
+          >
+            $
+          </span>
+        ) : null}
         <code className="min-w-0 flex-1 font-mono text-[length:var(--tone-text-caption)] [overflow-wrap:anywhere] whitespace-pre-wrap text-[var(--tone-ink)]">
           {cmd}
         </code>

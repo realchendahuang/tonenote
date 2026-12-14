@@ -1,4 +1,4 @@
-import { useReducedMotion } from "@registry/systems/brands/tone/modules/portal";
+import { ToneMotionRoot } from "@registry/systems/brands/tone/modules/ui/motion-root";
 import { resolveToneNavDirection } from "@registry/systems/brands/tone/modules/ui/page-transition";
 import {
   createRootRoute,
@@ -10,7 +10,6 @@ import {
   type AnyRoute,
 } from "@tanstack/react-router";
 import type { Locale } from "@tonenote/core";
-import { MotionConfig } from "motion/react";
 import * as React from "react";
 import { AppShell } from "@/components/app-shell";
 import { column } from "@/components/site/frame";
@@ -38,8 +37,7 @@ const AboutPage = React.lazy(() =>
 const AiPage = React.lazy(() => import("@/routes/ai-page").then((m) => ({ default: m.AiPage })));
 
 function SiteMotionRoot({ children }: { children: React.ReactNode }) {
-  const reduced = useReducedMotion();
-  return <MotionConfig reducedMotion={reduced ? "always" : "user"}>{children}</MotionConfig>;
+  return <ToneMotionRoot>{children}</ToneMotionRoot>;
 }
 
 function RouteLoadingFallback() {

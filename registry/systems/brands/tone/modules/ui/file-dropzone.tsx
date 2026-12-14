@@ -8,10 +8,11 @@ import { useDropzone } from "react-dropzone";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE, ToneIconTrash, ToneIconUpload } from "../icons";
-import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { useReducedMotion, useToneLocale } from "../portal";
+import { resolveToneTransition, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { useToneLocale, useToneMotionMode } from "../portal";
 import { ToneAnimatedItem, ToneAnimatedList } from "./animated-list";
 import { useToneFieldContext, useToneFormError } from "./field";
+import { ToneCollapse } from "./presence";
 import { ToneProgress } from "./progress";
 
 /**
@@ -119,7 +120,9 @@ export const ToneFileDropzone = React.forwardRef<HTMLDivElement, ToneFileDropzon
   ) {
     const locale = useToneLocale(localeProp);
     const isZh = locale === "zh";
-    const reduced = useReducedMotion();
+    const motionMode = useToneMotionMode();
+    const reduced = motionMode !== "normal";
+    const dragSpringTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
     const fieldCtx = useToneFieldContext();
     const resolvedName = name ?? fieldCtx?.name;
     const formError = useToneFormError(resolvedName);
@@ -135,6 +138,8 @@ export const ToneFileDropzone = React.forwardRef<HTMLDivElement, ToneFileDropzon
           ? null
           : inheritedError;
     const displayedError = externalError ?? rejectMessage;
+    const lastErrorRef = React.useRef<string | null>(displayedError);
+    if (displayedError) lastErrorRef.current = displayedError;
     const hasError = Boolean(error) || Boolean(fieldCtx?.invalid) || Boolean(displayedError);
 
     const dispatchFiles = React.useCallback(
@@ -268,7 +273,7 @@ export const ToneFileDropzone = React.forwardRef<HTMLDivElement, ToneFileDropzon
           }
           data-dragging={dragging ? "true" : "false"}
           animate={reduced ? undefined : { scale: dragging ? 1.01 : 1 }}
-          transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+          transition={dragSpringTx}
           className={toneCn(
             "tone-dropzone tone-focus flex flex-col items-center justify-center gap-1.5 px-4 py-5 text-center",
             hasError && "border-[var(--tone-danger)]",
@@ -292,7 +297,7 @@ export const ToneFileDropzone = React.forwardRef<HTMLDivElement, ToneFileDropzon
           </div>
         </motion.div>
 
-        {displayedError && (
+        <ToneCollapse open={Boolean(displayedError)} unmountOnExit>
           <p
             role="alert"
             className="flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
@@ -303,9 +308,9 @@ export const ToneFileDropzone = React.forwardRef<HTMLDivElement, ToneFileDropzon
               absoluteStrokeWidth
               className="shrink-0"
             />
-            <span>{displayedError}</span>
+            <span>{displayedError ?? lastErrorRef.current}</span>
           </p>
-        )}
+        </ToneCollapse>
 
         <ToneAnimatedList className="space-y-1.5">
           {files.map((file) => {

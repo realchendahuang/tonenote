@@ -990,4 +990,100 @@ describe("Tone UI Hono Edge Worker", () => {
     expect(internalPacks.status).toBe(301);
     expect(internalPacks.headers.get("location")).toBe("/packs/tone/SKILL.md");
   });
+
+  it("serves framework-agnostic tone.css, tone-vanilla.js, contracts.json, tone-vue registry, and framework-aware MCP", async () => {
+    const [toneCssRes, vanillaJsRes, contractsRes, vueRegRes, vueBtnRes] = await Promise.all([
+      app.request("https://tonenote.chendahuang.com/packs/tone/tone.css"),
+      app.request("https://tonenote.chendahuang.com/packs/tone/tone-vanilla.js"),
+      app.request("https://tonenote.chendahuang.com/r/tone/contracts.json"),
+      app.request("https://tonenote.chendahuang.com/r/tone-vue/registry.json"),
+      app.request("https://tonenote.chendahuang.com/r/tone-vue/button.json"),
+    ]);
+
+    expect(toneCssRes.status).toBe(200);
+    expect(toneCssRes.headers.get("content-type")).toContain("text/css");
+    const toneCss = await toneCssRes.text();
+    expect(toneCss).toContain("@layer tone.tokens, tone.base, tone.components, tone.utilities;");
+    expect(toneCss).toContain(".tone-btn");
+
+    expect(vanillaJsRes.status).toBe(200);
+    expect(vanillaJsRes.headers.get("content-type")).toContain("text/javascript");
+    const vanillaJs = await vanillaJsRes.text();
+    expect(vanillaJs).toContain("ToneUI");
+
+    expect(contractsRes.status).toBe(200);
+    const contracts = (await contractsRes.json()) as {
+      contractSpec: string;
+      count: number;
+      components: Record<string, { rootClass: string }>;
+    };
+    expect(contracts.contractSpec).toBe("tone-dom-contract/v1");
+    expect(contracts.count).toBeGreaterThanOrEqual(30);
+    expect(contracts.components.button?.rootClass).toBe(".tone-btn");
+
+    expect(vueRegRes.status).toBe(200);
+    const vueReg = (await vueRegRes.json()) as {
+      name: string;
+      framework: string;
+      items: Array<{ name: string }>;
+    };
+    expect(vueReg.name).toBe("tone-vue");
+    expect(vueReg.framework).toBe("vue");
+    expect(vueReg.items.length).toBeGreaterThanOrEqual(25);
+
+    expect(vueBtnRes.status).toBe(200);
+    const vueBtn = (await vueBtnRes.json()) as {
+      name: string;
+      files: Array<{ content: string }>;
+    };
+    expect(vueBtn.name).toBe("button");
+    expect(vueBtn.files[0]?.content).toContain('class="tone-btn tone-pressable"');
+    expect(vueBtn.files[0]?.content).not.toContain("@tonenote/core");
+
+    const postMcp = (body: unknown) =>
+      app.request("https://tonenote.chendahuang.com/mcp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+    const vuePromptRes = await postMcp({
+      jsonrpc: "2.0",
+      id: 90,
+      method: "prompts/get",
+      params: {
+        name: "apply-design-system",
+        arguments: { slug: "tone", target: "Settings page", platform: "web", framework: "vue" },
+      },
+    });
+    expect(vuePromptRes.status).toBe(200);
+    const vuePromptJson = (await vuePromptRes.json()) as {
+      result: { messages: Array<{ content: { text: string } }> };
+    };
+    const promptText = vuePromptJson.result.messages[0]!.content.text;
+    expect(promptText).toContain("/packs/tone/tone.css");
+    expect(promptText).toContain("/r/tone-vue/");
+    expect(promptText).toContain("reka-ui");
+
+    const vueSpecRes = await postMcp({
+      jsonrpc: "2.0",
+      id: 91,
+      method: "tools/call",
+      params: {
+        name: "get_component_spec",
+        arguments: { slug: "tone", name: "ToneButton", framework: "vue" },
+      },
+    });
+    expect(vueSpecRes.status).toBe(200);
+    const vueSpecJson = (await vueSpecRes.json()) as {
+      result: { content: Array<{ text: string }> };
+    };
+    const specPayload = JSON.parse(vueSpecJson.result.content[0]!.text) as {
+      frameworkAdapter: { framework: string; vueItemUrl: string };
+      domContract: { rootClass: string };
+    };
+    expect(specPayload.frameworkAdapter.framework).toBe("vue");
+    expect(specPayload.frameworkAdapter.vueItemUrl).toContain("/r/tone-vue/button.json");
+    expect(specPayload.domContract.rootClass).toBe(".tone-btn");
+  });
 });

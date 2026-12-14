@@ -6,8 +6,13 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
-import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { isImeComposing, triggerToneHaptic, useReducedMotion, useToneLocale } from "../portal";
+import {
+  resolveToneTransition,
+  TONE_ENTER_TRANSITION,
+  TONE_EXIT_TRANSITION,
+  TONE_SPRING_SNAPPY,
+} from "../motion-tokens";
+import { isImeComposing, triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
 
 export interface ToneMobileSearchBarProps {
   value?: string;
@@ -62,7 +67,11 @@ export const ToneMobileSearchBar = React.forwardRef<HTMLInputElement, ToneMobile
   ) {
     const locale = useToneLocale(localeProp);
     const isZh = locale === "zh";
-    const reduced = useReducedMotion();
+    const motionMode = useToneMotionMode();
+    const reduced = motionMode !== "normal";
+    const springTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
+    const enterTx = resolveToneTransition(TONE_ENTER_TRANSITION, motionMode);
+    const exitTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
     const inputRef = React.useRef<HTMLInputElement | null>(null);
 
     const isControlled = controlledValue !== undefined;
@@ -178,21 +187,32 @@ export const ToneMobileSearchBar = React.forwardRef<HTMLInputElement, ToneMobile
               aria-label={resolvedPlaceholder}
               className="w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
             />
-            {query.length > 0 && !disabled && (
-              <button
-                type="button"
-                aria-label={isZh ? "清空搜索" : "Clear search"}
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => {
-                  triggerToneHaptic("selection");
-                  updateValue("");
-                  inputRef.current?.focus();
-                }}
-                className="tone-focus tone-touch-target tone-tap-highlight-none ml-1 inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--tone-bg-active)] text-[var(--tone-ink-muted)] transition-colors hover:text-[var(--tone-ink)]"
-              >
-                <X size={11} strokeWidth={2} absoluteStrokeWidth />
-              </button>
-            )}
+            <AnimatePresence initial={false}>
+              {query.length > 0 && !disabled && (
+                <motion.button
+                  key="clear-search"
+                  type="button"
+                  aria-label={isZh ? "清空搜索" : "Clear search"}
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={
+                    reduced
+                      ? { opacity: 0, transition: exitTx }
+                      : { opacity: 0, scale: 0.8, transition: exitTx }
+                  }
+                  transition={enterTx}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    triggerToneHaptic("selection");
+                    updateValue("");
+                    inputRef.current?.focus();
+                  }}
+                  className="tone-focus tone-touch-target tone-tap-highlight-none ml-1 inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--tone-bg-active)] text-[var(--tone-ink-muted)] transition-colors hover:text-[var(--tone-ink)]"
+                >
+                  <X size={11} strokeWidth={2} absoluteStrokeWidth />
+                </motion.button>
+              )}
+            </AnimatePresence>
           </div>
 
           <AnimatePresence initial={false}>
@@ -202,8 +222,12 @@ export const ToneMobileSearchBar = React.forwardRef<HTMLInputElement, ToneMobile
                 type="button"
                 initial={reduced ? { opacity: 0 } : { opacity: 0, width: 0, marginLeft: -8 }}
                 animate={reduced ? { opacity: 1 } : { opacity: 1, width: "auto", marginLeft: 0 }}
-                exit={reduced ? { opacity: 0 } : { opacity: 0, width: 0, marginLeft: -8 }}
-                transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+                exit={
+                  reduced
+                    ? { opacity: 0, transition: exitTx }
+                    : { opacity: 0, width: 0, marginLeft: -8, transition: exitTx }
+                }
+                transition={springTx}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={handleCancel}
                 className="tone-focus tone-touch-target tone-tap-highlight-none shrink-0 cursor-pointer overflow-hidden rounded-[var(--tone-radius-md)] px-1 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
@@ -220,8 +244,12 @@ export const ToneMobileSearchBar = React.forwardRef<HTMLInputElement, ToneMobile
               key="search-panel"
               initial={reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
-              transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+              exit={
+                reduced
+                  ? { opacity: 0, transition: exitTx }
+                  : { opacity: 0, y: -4, transition: exitTx }
+              }
+              transition={springTx}
               onMouseDown={(e) => e.preventDefault()}
               className="mt-2.5 space-y-3.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5 shadow-[var(--tone-shadow-card)]"
             >

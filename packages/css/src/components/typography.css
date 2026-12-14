@@ -1,0 +1,159 @@
+/* ==========================================================================
+ * Tone UI · Component Recipe: Typography, Separator, Breadcrumb, Table, ListCell
+ * Tone DOM Contract v1 — Hard 12px Floor, Tabular Numerals on Data
+ * ========================================================================== */
+
+.tone-separator {
+  flex-shrink: 0;
+  border: 0;
+  background-color: var(--tone-border);
+}
+
+.tone-separator:not([data-orientation="vertical"]) {
+  width: 100%;
+  height: 1px;
+}
+
+.tone-separator[data-orientation="vertical"] {
+  width: 1px;
+  align-self: stretch;
+}
+
+.tone-mark {
+  padding: 0.0625rem 0.25rem;
+  border-radius: 4px;
+  background-color: var(--tone-accent-soft);
+  color: var(--tone-ink);
+}
+
+.tone-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--tone-text-sm, 0.8125rem);
+  color: var(--tone-ink-muted);
+}
+
+.tone-breadcrumb a {
+  color: var(--tone-ink-muted);
+  text-decoration: none;
+  transition: color var(--tone-dur-micro) var(--tone-ease-out);
+}
+
+@media (hover: hover) {
+  .tone-breadcrumb a:hover {
+    color: var(--tone-ink);
+  }
+}
+
+.tone-breadcrumb [aria-current="page"] {
+  color: var(--tone-ink);
+  font-weight: 500;
+}
+
+.tone-descriptions {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.625rem 1.25rem;
+  margin: 0;
+  font-size: var(--tone-text-caption, 0.875rem);
+}
+
+.tone-descriptions dt {
+  color: var(--tone-ink-muted);
+  font-weight: 400;
+}
+
+.tone-descriptions dd {
+  margin: 0;
+  color: var(--tone-ink);
+  font-weight: 500;
+}
+
+.tone-list-cell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: var(--tone-row-py, 10px) 0.875rem;
+  border-radius: var(--tone-radius-md);
+  corner-shape: var(--tone-corner-shape, superellipse(1.75));
+  color: var(--tone-ink);
+  font-size: var(--tone-text-caption, 0.875rem);
+  transition: background-color var(--tone-dur-micro) var(--tone-ease-out);
+}
+
+@media (hover: hover) {
+  .tone-list-cell[data-interactive="true"]:hover {
+    background-color: var(--tone-bg-hover);
+  }
+}
+
+.tone-list-cell[data-selected="true"] {
+  background-color: var(--tone-bg-selected);
+}
+
+.tone-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--tone-border);
+  border-radius: var(--tone-radius-lg);
+  corner-shape: var(--tone-corner-shape, superellipse(1.75));
+  background-color: var(--tone-bg-surface);
+}
+
+.tone-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--tone-text-caption, 0.875rem);
+  font-variant-numeric: tabular-nums;
+  color: var(--tone-ink);
+}
+
+.tone-table th {
+  padding: var(--tone-row-py, 10px) 0.875rem;
+  text-align: start;
+  font-size: var(--tone-text-sm, 0.8125rem);
+  font-weight: 500;
+  color: var(--tone-ink-muted);
+  background-color: var(--tone-bg-subtle);
+  border-bottom: 1px solid var(--tone-border);
+}
+
+.tone-table td {
+  padding: var(--tone-row-py, 10px) 0.875rem;
+  border-bottom: 1px solid var(--tone-border-subtle);
+  color: var(--tone-ink);
+}
+
+.tone-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+@media (hover: hover) {
+  .tone-table tbody tr:hover td {
+    background-color: var(--tone-bg-hover);
+  }
+}
+
+.tone-code-block {
+  position: relative;
+  overflow: auto;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--tone-border);
+  border-radius: var(--tone-radius-md);
+  corner-shape: var(--tone-corner-shape, superellipse(1.75));
+  background-color: var(--tone-bg-subtle);
+  color: var(--tone-ink);
+  font-family: var(--tone-font-mono);
+  font-size: var(--tone-text-sm, 0.8125rem);
+  line-height: 1.6;
+  letter-spacing: 0;
+  font-feature-settings:
+    "zero" 1,
+    "ss03" 1;
+}

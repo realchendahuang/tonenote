@@ -4,6 +4,7 @@ import { AlertCircle, AlertTriangle, CheckCircle2, Info, Sparkles, X } from "luc
 import * as React from "react";
 import { toneCn } from "../cn";
 import { useToneLocale } from "../portal";
+import { ToneCollapse } from "./presence";
 
 export type ToneAlertTone =
   | "neutral"
@@ -41,8 +42,6 @@ export const ToneAlert = React.forwardRef<HTMLDivElement, ToneAlertProps>(functi
 ) {
   const isZh = useToneLocale(localeProp) === "zh";
   const [dismissed, setDismissed] = React.useState(false);
-
-  if (dismissed) return null;
 
   const resolvedTone = tone === "danger" ? "destructive" : tone;
   const toneMap = {
@@ -125,10 +124,11 @@ export const ToneAlert = React.forwardRef<HTMLDivElement, ToneAlertProps>(functi
     onDismiss?.();
   };
 
-  return (
+  const alertNode = (
     <div
       ref={ref}
       role={resolvedTone === "destructive" ? "alert" : "status"}
+      data-variant={resolvedTone}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
         "flex items-start justify-between gap-3 rounded-[var(--tone-radius-lg)] border px-3.5 py-2.5 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-secondary)]",
@@ -164,6 +164,14 @@ export const ToneAlert = React.forwardRef<HTMLDivElement, ToneAlertProps>(functi
         </div>
       )}
     </div>
+  );
+
+  if (!dismissible) return alertNode;
+
+  return (
+    <ToneCollapse open={!dismissed} unmountOnExit>
+      {alertNode}
+    </ToneCollapse>
   );
 });
 

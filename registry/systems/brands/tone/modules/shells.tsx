@@ -161,8 +161,8 @@ export function ToneAppShell({
   const resolvedSidebarW = sidebarCollapsed ? 64 : sidebarWidth;
   const showDesktopSidebar = hasSidebar && forceMobile !== true;
   const showMobileBar = hasMobileTabs && forceMobile !== false;
-  const showDesktopInspector =
-    hasInspector && !useSheetInspector && (controlledInspectorOpen ?? true);
+  const showDesktopInspectorSlot = hasInspector && !useSheetInspector;
+  const desktopInspectorExpanded = showDesktopInspectorSlot && (controlledInspectorOpen ?? true);
 
   const mobileInspectorOpen =
     controlledInspectorOpen !== undefined
@@ -384,42 +384,50 @@ export function ToneAppShell({
         )}
       </div>
 
-      {/* Optional Right Inspector Panel (Desktop) */}
-      {showDesktopInspector && (
+      {/* Optional Right Inspector Panel (Desktop) with smooth width/opacity transition */}
+      {showDesktopInspectorSlot && (
         <aside
           aria-label={inspectorTitle ?? (isZh ? "检查器" : "Inspector")}
+          aria-hidden={!desktopInspectorExpanded || undefined}
+          inert={!desktopInspectorExpanded || undefined}
+          data-open={desktopInspectorExpanded ? "true" : "false"}
           style={{
-            width: inspectorWidth,
+            width: desktopInspectorExpanded ? inspectorWidth : 0,
             backgroundColor: "var(--tone-bg-surface)",
           }}
           className={[
             forceMobile === false ? "flex" : "hidden lg:flex",
             contained ? "h-full" : "sticky top-0 h-dvh",
-            "z-[var(--tone-z-sticky)] shrink-0 flex-col border-l border-[var(--tone-rail)]",
+            "z-[var(--tone-z-sticky)] shrink-0 flex-col overflow-hidden transition-[width,opacity] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
+            desktopInspectorExpanded
+              ? "border-l border-[var(--tone-rail)] opacity-100"
+              : "pointer-events-none border-l-0 opacity-0",
           ].join(" ")}
         >
-          {(inspectorTitle || onInspectorClose) && (
-            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-4 py-3">
-              <span className="truncate text-[length:var(--tone-text-caption)] font-semibold text-[var(--tone-ink)]">
-                {inspectorTitle}
-              </span>
-              {onInspectorClose && (
-                <button
-                  type="button"
-                  aria-label={isZh ? "关闭检查器" : "Close inspector"}
-                  onClick={onInspectorClose}
-                  className="tone-focus tone-pressable inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                >
-                  <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                </button>
-              )}
+          <div style={{ width: inspectorWidth }} className="flex h-full min-h-0 flex-col">
+            {(inspectorTitle || onInspectorClose) && (
+              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-4 py-3">
+                <span className="truncate text-[length:var(--tone-text-caption)] font-semibold text-[var(--tone-ink)]">
+                  {inspectorTitle}
+                </span>
+                {onInspectorClose && (
+                  <button
+                    type="button"
+                    aria-label={isZh ? "关闭检查器" : "Close inspector"}
+                    onClick={onInspectorClose}
+                    className="tone-focus tone-pressable tone-press-icon inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                  >
+                    <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  </button>
+                )}
+              </div>
+            )}
+            <div
+              style={{ padding: "var(--tone-space-4)" }}
+              className="tone-scrollbar min-h-0 flex-1 overflow-y-auto"
+            >
+              {inspector}
             </div>
-          )}
-          <div
-            style={{ padding: "var(--tone-space-4)" }}
-            className="tone-scrollbar min-h-0 flex-1 overflow-y-auto"
-          >
-            {inspector}
           </div>
         </aside>
       )}

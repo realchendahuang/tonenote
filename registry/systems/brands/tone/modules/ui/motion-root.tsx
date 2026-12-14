@@ -2,13 +2,31 @@
 
 import { MotionConfig } from "motion/react";
 import * as React from "react";
-import { useToneInstantMotion } from "../portal";
+import { TONE_INSTANT_TRANSITION, TONE_REDUCED_TRANSITION } from "../motion-tokens";
+import { useToneMotionMode } from "../portal";
 
 /* ==========================================================================
  * 0.1 Brand Marks, Motion Physics Engine & Silky Presence Primitives
  * ========================================================================== */
 
 export function ToneMotionRoot({ children }: { children: React.ReactNode }) {
-  const instant = useToneInstantMotion();
-  return <MotionConfig reducedMotion={instant ? "always" : "user"}>{children}</MotionConfig>;
+  const mode = useToneMotionMode();
+
+  if (mode === "instant") {
+    return (
+      <MotionConfig reducedMotion="always" transition={TONE_INSTANT_TRANSITION}>
+        {children}
+      </MotionConfig>
+    );
+  }
+
+  if (mode === "reduced") {
+    return (
+      <MotionConfig reducedMotion="always" transition={TONE_REDUCED_TRANSITION}>
+        {children}
+      </MotionConfig>
+    );
+  }
+
+  return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
 }

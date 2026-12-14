@@ -237,6 +237,7 @@ function ToneToastRow({
   index,
   offset,
   expanded,
+  position,
   isTop,
   isLeft,
   locale,
@@ -247,6 +248,7 @@ function ToneToastRow({
   index: number;
   offset: number;
   expanded: boolean;
+  position: ToneToastPosition;
   isTop: boolean;
   isLeft: boolean;
   locale?: ToneLocale;
@@ -277,28 +279,21 @@ function ToneToastRow({
 
   const computeTopTransform = () => {
     if (isEnding) {
-      return `translate3d(${isLeft ? -24 : 24}px, ${offset}px, 0) scale(0.96)`;
+      return `translate3d(calc(var(--toast-swipe-movement-x, 0px) + ${isLeft ? -24 : 24}px), calc(${offset}px + var(--toast-swipe-movement-y, 0px)), 0) scale(0.96)`;
     }
     if (toast.transitionStatus === "starting") {
       return "translate3d(0, -100%, 0) scale(0.96)";
     }
     if (expanded) {
-      return `translate3d(0, ${offset}px, 0) scale(1)`;
+      return `translate3d(var(--toast-swipe-movement-x, 0px), calc(${offset}px + var(--toast-swipe-movement-y, 0px)), 0) scale(1)`;
     }
-    return `translate3d(0, ${index * 10}px, 0) scale(${Math.max(0.85, 1 - index * 0.05)})`;
+    return `translate3d(var(--toast-swipe-movement-x, 0px), calc(${index * 10}px + var(--toast-swipe-movement-y, 0px)), 0) scale(${Math.max(0.85, 1 - index * 0.05)})`;
   };
 
   const rowStyle: React.CSSProperties = {
     "--tone-toast-index": index,
     "--tone-toast-offset": `${offset}px`,
     zIndex: 40 - index,
-    ...(isEnding
-      ? {
-          opacity: 0,
-          filter: "blur(6px)",
-          transition: "opacity 180ms ease-out, filter 180ms ease-out, transform 180ms ease-out",
-        }
-      : {}),
     ...(isTop
       ? {
           top: 0,
@@ -313,11 +308,20 @@ function ToneToastRow({
     <BaseToast.Root
       ref={ref}
       toast={toast}
-      swipeDirection={isLeft ? ["left", "down"] : ["right", "down"]}
+      swipeDirection={
+        isTop
+          ? isLeft
+            ? ["left", "up"]
+            : ["right", "up"]
+          : isLeft
+            ? ["left", "down"]
+            : ["right", "down"]
+      }
       role={isAlert ? "alert" : "status"}
       aria-live={isAlert ? "assertive" : "polite"}
       aria-atomic="true"
       data-tone-glass-skip=""
+      data-position={position}
       data-mounted={toast.transitionStatus !== "starting" ? "true" : "false"}
       data-expanded={expanded ? "true" : "false"}
       data-visible={visible ? "true" : "false"}
@@ -380,7 +384,7 @@ function ToneToastRow({
                   item.action?.onClick();
                   onDismiss(item.id);
                 }}
-                className="tone-pressable tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] transition-colors hover:bg-[var(--tone-bg-hover)]"
+                className="tone-pressable tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
               >
                 {item.action.label}
               </BaseToast.Action>
@@ -495,15 +499,17 @@ function ToneToasterInner({
           : "tone-toast-stack isolate h-14 w-full"
       }
     >
-      {expanded && orderedToasts.length > 1 && position !== "inline" && (
+      {orderedToasts.length > 1 && position !== "inline" && (
         <div
           aria-hidden="true"
           data-tone-glass-skip=""
-          className={
+          className={toneCn(
             isTop
               ? "tone-edge-blur-top pointer-events-none fixed inset-x-0 top-0 -z-10 h-28"
-              : "tone-edge-blur-bottom pointer-events-none fixed inset-x-0 bottom-0 -z-10 h-28"
-          }
+              : "tone-edge-blur-bottom pointer-events-none fixed inset-x-0 bottom-0 -z-10 h-28",
+            "transition-opacity duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
+            expanded ? "opacity-100" : "opacity-0"
+          )}
         >
           <div className="tone-edge-blur-slice" />
           <div className="tone-edge-blur-slice" />
@@ -518,6 +524,7 @@ function ToneToasterInner({
           index={idx}
           offset={offsets[item.id] ?? 0}
           expanded={expanded}
+          position={position}
           isTop={isTop}
           isLeft={isLeft}
           locale={locale}

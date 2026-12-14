@@ -14,11 +14,17 @@ import {
   startOfWeek,
 } from "date-fns";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
-import { triggerToneHaptic, useToneLocale } from "../portal";
+import {
+  resolveToneTransition,
+  TONE_ENTER_TRANSITION,
+  TONE_EXIT_TRANSITION,
+} from "../motion-tokens";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
 import { ToneTransitionPanel } from "./transition-panel";
 
 export interface ToneCalendarRange {
@@ -105,6 +111,7 @@ export const ToneCalendar = React.forwardRef<HTMLDivElement, ToneCalendarProps>(
     ref
   ) {
     const locale = useToneLocale(localeProp);
+    const motionMode = useToneMotionMode();
     const isZh = locale === "zh";
     const weekStartsOn: 0 | 1 = weekStartsOnProp ?? (isZh ? 1 : 0);
 
@@ -441,7 +448,7 @@ export const ToneCalendar = React.forwardRef<HTMLDivElement, ToneCalendarProps>(
                   : "Previous"
             }
             className={toneCn(
-              "tone-pressable tone-focus inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+              "tone-pressable tone-press-icon tone-focus inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
               touch ? "h-9 w-9" : "h-7 w-7"
             )}
           >
@@ -452,7 +459,7 @@ export const ToneCalendar = React.forwardRef<HTMLDivElement, ToneCalendarProps>(
             type="button"
             onClick={cyclePanelView}
             aria-label={isZh ? "切换年月视图" : "Switch month or year view"}
-            className="tone-focus tone-tabular inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-caption)] font-semibold tracking-[-0.01em] text-[var(--tone-ink)] transition-colors hover:bg-[var(--tone-bg-hover)]"
+            className="tone-focus tone-tabular inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-caption)] font-semibold tracking-[-0.01em] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
           >
             <span>{headerLabel}</span>
             <ChevronDown
@@ -460,7 +467,7 @@ export const ToneCalendar = React.forwardRef<HTMLDivElement, ToneCalendarProps>(
               strokeWidth={TONE_ICON_STROKE}
               absoluteStrokeWidth
               className={toneCn(
-                "text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)]",
+                "text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                 panelView !== "days" && "rotate-180"
               )}
             />
@@ -473,7 +480,7 @@ export const ToneCalendar = React.forwardRef<HTMLDivElement, ToneCalendarProps>(
               panelView === "days" ? (isZh ? "下个月" : "Next month") : isZh ? "下一段" : "Next"
             }
             className={toneCn(
-              "tone-pressable tone-focus inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+              "tone-pressable tone-press-icon tone-focus inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
               touch ? "h-9 w-9" : "h-7 w-7"
             )}
           >
@@ -481,142 +488,171 @@ export const ToneCalendar = React.forwardRef<HTMLDivElement, ToneCalendarProps>(
           </button>
         </div>
 
-        {panelView === "months" && (
-          <div className="grid grid-cols-3 gap-1.5 py-1">
-            {Array.from({ length: 12 }, (_, mIdx) => {
-              const isCurrent = mIdx === view.month;
-              return (
-                <button
-                  key={mIdx}
-                  type="button"
-                  onClick={() => {
-                    setView((prev) => ({ ...prev, month: mIdx }));
-                    setPanelView("days");
-                  }}
-                  className={toneCn(
-                    "tone-focus tone-tabular h-9 cursor-pointer rounded-[var(--tone-radius-md)] text-[length:var(--tone-text-sm)] font-medium transition-colors",
-                    isCurrent
-                      ? "bg-[var(--tone-primary)] font-semibold text-[var(--tone-ink-on-primary)]"
-                      : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                  )}
-                >
-                  {isZh ? `${mIdx + 1} 月` : monthShortEn[mIdx]}
-                </button>
-              );
-            })}
-          </div>
-        )}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={panelView}
+            initial={
+              motionMode === "normal"
+                ? { opacity: 0, scale: 0.96 }
+                : motionMode === "reduced"
+                  ? { opacity: 0 }
+                  : false
+            }
+            animate={{ opacity: 1, scale: 1 }}
+            exit={
+              motionMode === "normal"
+                ? { opacity: 0, scale: 0.96, transition: TONE_EXIT_TRANSITION }
+                : motionMode === "reduced"
+                  ? {
+                      opacity: 0,
+                      transition: resolveToneTransition(TONE_EXIT_TRANSITION, motionMode),
+                    }
+                  : { opacity: 0, transition: { duration: 0 } }
+            }
+            transition={resolveToneTransition(TONE_ENTER_TRANSITION, motionMode)}
+          >
+            {panelView === "months" && (
+              <ToneTransitionPanel activeKey={String(view.year)} direction={slideDir}>
+                <div className="grid grid-cols-3 gap-1.5 py-1">
+                  {Array.from({ length: 12 }, (_, mIdx) => {
+                    const isCurrent = mIdx === view.month;
+                    return (
+                      <button
+                        key={mIdx}
+                        type="button"
+                        onClick={() => {
+                          setView((prev) => ({ ...prev, month: mIdx }));
+                          setPanelView("days");
+                        }}
+                        className={toneCn(
+                          "tone-focus tone-tabular h-9 cursor-pointer rounded-[var(--tone-radius-md)] text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
+                          isCurrent
+                            ? "bg-[var(--tone-primary)] font-semibold text-[var(--tone-ink-on-primary)]"
+                            : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                        )}
+                      >
+                        {isZh ? `${mIdx + 1} 月` : monthShortEn[mIdx]}
+                      </button>
+                    );
+                  })}
+                </div>
+              </ToneTransitionPanel>
+            )}
 
-        {panelView === "years" && (
-          <div className="grid grid-cols-3 gap-1.5 py-1">
-            {Array.from({ length: 12 }, (_, idx) => {
-              const y = yearBlockStart + idx;
-              const isCurrent = y === view.year;
-              return (
-                <button
-                  key={y}
-                  type="button"
-                  onClick={() => {
-                    setView((prev) => ({ ...prev, year: y }));
-                    setPanelView("months");
-                  }}
-                  className={toneCn(
-                    "tone-focus tone-tabular h-9 cursor-pointer rounded-[var(--tone-radius-md)] text-[length:var(--tone-text-sm)] font-medium transition-colors",
-                    isCurrent
-                      ? "bg-[var(--tone-primary)] font-semibold text-[var(--tone-ink-on-primary)]"
-                      : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                  )}
-                >
-                  {y}
-                </button>
-              );
-            })}
-          </div>
-        )}
+            {panelView === "years" && (
+              <ToneTransitionPanel activeKey={String(yearBlockStart)} direction={slideDir}>
+                <div className="grid grid-cols-3 gap-1.5 py-1">
+                  {Array.from({ length: 12 }, (_, idx) => {
+                    const y = yearBlockStart + idx;
+                    const isCurrent = y === view.year;
+                    return (
+                      <button
+                        key={y}
+                        type="button"
+                        onClick={() => {
+                          setView((prev) => ({ ...prev, year: y }));
+                          setPanelView("months");
+                        }}
+                        className={toneCn(
+                          "tone-focus tone-tabular h-9 cursor-pointer rounded-[var(--tone-radius-md)] text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
+                          isCurrent
+                            ? "bg-[var(--tone-primary)] font-semibold text-[var(--tone-ink-on-primary)]"
+                            : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                        )}
+                      >
+                        {y}
+                      </button>
+                    );
+                  })}
+                </div>
+              </ToneTransitionPanel>
+            )}
 
-        {panelView === "days" && (
-          <>
-            <div className="mb-1.5 grid grid-cols-7 gap-1 text-center">
-              {weekdays.map((wd) => (
-                <span
-                  key={wd}
-                  className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]"
-                >
-                  {wd}
-                </span>
-              ))}
-            </div>
-
-            <ToneTransitionPanel activeKey={`${view.year}-${view.month}`} direction={slideDir}>
-              <div
-                role="grid"
-                onMouseLeave={() => setHoverIso(null)}
-                className="grid grid-cols-7 gap-x-0.5 gap-y-1"
-              >
-                {cells.map((cell) => {
-                  const isSingleSelected = mode === "single" && activeValue === cell.iso;
-                  const isRangeEdge =
-                    mode === "range" &&
-                    (activeRange.from === cell.iso || activeRange.to === cell.iso);
-                  const isInRange =
-                    mode === "range" &&
-                    rangePreview !== null &&
-                    cell.iso > rangePreview.start &&
-                    cell.iso < rangePreview.end;
-                  const selected = isSingleSelected || isRangeEdge;
-                  const isToday = today !== null && cell.iso === today.iso;
-                  const disabled = checkDisabled(cell.iso);
-                  const isTabStop = cell.iso === tabStopIso;
-
-                  return (
-                    <button
-                      key={cell.iso}
-                      ref={(el) => {
-                        cellRefs.current[cell.iso] = el;
-                      }}
-                      type="button"
-                      tabIndex={disabled ? -1 : isTabStop ? 0 : -1}
-                      disabled={disabled}
-                      aria-label={cell.iso}
-                      aria-pressed={selected}
-                      aria-current={isToday ? "date" : undefined}
-                      onMouseEnter={() => {
-                        if (mode === "range" && !disabled) setHoverIso(cell.iso);
-                      }}
-                      onFocus={() => setFocusedIso(cell.iso)}
-                      onClick={() => selectIso(cell.iso)}
-                      onKeyDown={(e) => handleCellKeyDown(e, cell.iso)}
-                      className={toneCn(
-                        "tone-tabular tone-focus relative flex w-full items-center justify-center rounded-[var(--tone-radius-sm)] font-medium transition-colors duration-[var(--tone-dur-instant)]",
-                        touch
-                          ? "h-10 text-[length:var(--tone-text-base)]"
-                          : "h-8 text-[length:var(--tone-text-sm)]",
-                        selected
-                          ? "bg-[var(--tone-primary)] font-semibold text-[var(--tone-ink-on-primary)]"
-                          : isInRange
-                            ? "rounded-none bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]"
-                            : isToday
-                              ? "border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
-                              : cell.outside
-                                ? "text-[var(--tone-ink-disabled)] hover:bg-[var(--tone-bg-hover)]"
-                                : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
-                        disabled ? "cursor-not-allowed opacity-35" : "cursor-pointer"
-                      )}
+            {panelView === "days" && (
+              <>
+                <div className="mb-1.5 grid grid-cols-7 gap-1 text-center">
+                  {weekdays.map((wd) => (
+                    <span
+                      key={wd}
+                      className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]"
                     >
-                      <span>{cell.day}</span>
-                      {isToday && !selected && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute bottom-1 h-1 w-1 rounded-full bg-[var(--tone-accent)]"
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </ToneTransitionPanel>
-          </>
-        )}
+                      {wd}
+                    </span>
+                  ))}
+                </div>
+
+                <ToneTransitionPanel activeKey={`${view.year}-${view.month}`} direction={slideDir}>
+                  <div
+                    role="grid"
+                    onMouseLeave={() => setHoverIso(null)}
+                    className="grid grid-cols-7 gap-x-0.5 gap-y-1"
+                  >
+                    {cells.map((cell) => {
+                      const isSingleSelected = mode === "single" && activeValue === cell.iso;
+                      const isRangeEdge =
+                        mode === "range" &&
+                        (activeRange.from === cell.iso || activeRange.to === cell.iso);
+                      const isInRange =
+                        mode === "range" &&
+                        rangePreview !== null &&
+                        cell.iso > rangePreview.start &&
+                        cell.iso < rangePreview.end;
+                      const selected = isSingleSelected || isRangeEdge;
+                      const isToday = today !== null && cell.iso === today.iso;
+                      const disabled = checkDisabled(cell.iso);
+                      const isTabStop = cell.iso === tabStopIso;
+
+                      return (
+                        <button
+                          key={cell.iso}
+                          ref={(el) => {
+                            cellRefs.current[cell.iso] = el;
+                          }}
+                          type="button"
+                          tabIndex={disabled ? -1 : isTabStop ? 0 : -1}
+                          disabled={disabled}
+                          aria-label={cell.iso}
+                          aria-pressed={selected}
+                          aria-current={isToday ? "date" : undefined}
+                          onMouseEnter={() => {
+                            if (mode === "range" && !disabled) setHoverIso(cell.iso);
+                          }}
+                          onFocus={() => setFocusedIso(cell.iso)}
+                          onClick={() => selectIso(cell.iso)}
+                          onKeyDown={(e) => handleCellKeyDown(e, cell.iso)}
+                          className={toneCn(
+                            "tone-tabular tone-focus relative flex w-full items-center justify-center rounded-[var(--tone-radius-sm)] font-medium transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
+                            touch
+                              ? "h-10 text-[length:var(--tone-text-base)]"
+                              : "h-8 text-[length:var(--tone-text-sm)]",
+                            selected
+                              ? "bg-[var(--tone-primary)] font-semibold text-[var(--tone-ink-on-primary)]"
+                              : isInRange
+                                ? "rounded-none bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]"
+                                : isToday
+                                  ? "border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
+                                  : cell.outside
+                                    ? "text-[var(--tone-ink-disabled)] hover:bg-[var(--tone-bg-hover)]"
+                                    : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                            disabled ? "cursor-not-allowed opacity-35" : "cursor-pointer"
+                          )}
+                        >
+                          <span>{cell.day}</span>
+                          {isToday && !selected && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute bottom-1 h-1 w-1 rounded-full bg-[var(--tone-accent)]"
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </ToneTransitionPanel>
+              </>
+            )}
+          </motion.div>
+        </AnimatePresence>
 
         {showTodayButton && (
           <div className="mt-3 flex items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] pt-2.5">
@@ -640,7 +676,7 @@ export const ToneCalendar = React.forwardRef<HTMLDivElement, ToneCalendarProps>(
                 setView({ year: resolvedToday.year, month: resolvedToday.month });
                 selectIso(resolvedToday.iso);
               }}
-              className="tone-focus shrink-0 cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-accent-ink)] transition-colors hover:bg-[var(--tone-accent-soft)] disabled:cursor-not-allowed disabled:opacity-45"
+              className="tone-focus shrink-0 cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-accent-ink)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-accent-soft)] disabled:cursor-not-allowed disabled:opacity-45"
             >
               {isZh ? "今天" : "Today"}
             </button>

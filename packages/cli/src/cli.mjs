@@ -71,6 +71,8 @@ export const VALID_CLUSTERS = new Set([
 export const VALID_FORMATS = new Set([
   "all",
   "core",
+  "css",
+  "vanilla",
   "tailwind",
   "shadcn",
   "dtcg",
@@ -80,6 +82,7 @@ export const VALID_FORMATS = new Set([
   "wxss",
   "native",
 ]);
+export const VALID_FRAMEWORKS = new Set(["auto", "react", "vue", "svelte", "vanilla", "html"]);
 export const VALID_AGENTS = new Set(["cursor", "claude", "antigravity", "windsurf", "all"]);
 
 export const ALL_AGENT_TARGETS = ["cursor", "claude", "antigravity", "windsurf"];
@@ -104,6 +107,8 @@ export const FORMAT_FILES = {
     "primitives.tsx",
   ],
   core: ["SKILL.md", "DESIGN.md", "tokens.css", "pack.json"],
+  css: ["tone.css"],
+  vanilla: ["tone.css", "tone-vanilla.js"],
   tailwind: ["tailwind-v4.css"],
   shadcn: ["shadcn-theme.css"],
   dtcg: ["tokens.json"],
@@ -163,6 +168,27 @@ async function resolvePackageVersion(overrideVersion) {
  */
 export function isCjkAwarePackFile(filename) {
   return filename.endsWith(".md") || filename.endsWith(".css");
+}
+
+/**
+ * Automatically detects the host project's frontend framework from `package.json`.
+ * Returns `"vue" | "svelte" | "react" | "vanilla" | null` (`null` when no `package.json` exists).
+ * @param {string} cwd
+ * @returns {Promise<"react" | "vue" | "svelte" | "vanilla" | null>}
+ */
+export async function detectHostFramework(cwd) {
+  try {
+    const raw = await readFile(path.join(cwd, "package.json"), "utf8");
+    /** @type {{ dependencies?: Record<string, string>; devDependencies?: Record<string, string> }} */
+    const pkg = JSON.parse(raw);
+    const deps = { ...pkg.dependencies, ...pkg.devDependencies };
+    if ("vue" in deps || "nuxt" in deps || "@nuxt/kit" in deps) return "vue";
+    if ("svelte" in deps || "@sveltejs/kit" in deps) return "svelte";
+    if ("react" in deps || "next" in deps) return "react";
+    return "vanilla";
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -633,6 +659,7 @@ const VALUE_FLAGS = new Set([
   "--format",
   "--scenes",
   "--agent",
+  "--framework",
 ]);
 const BOOLEAN_FLAGS = new Set([
   "--global",
@@ -669,6 +696,8 @@ export function parseArgs(argv) {
     scenesExplicit: false,
     agent: undefined,
     agentExplicit: false,
+    framework: undefined,
+    frameworkExplicit: false,
     global: false,
     json: false,
     cjk: false,
@@ -757,6 +786,15 @@ export function parseArgs(argv) {
       } else if (flag === "--agent") {
         options.agent = value.trim().toLowerCase();
         options.agentExplicit = true;
+      } else if (flag === "--framework") {
+        const fw = value.trim().toLowerCase();
+        if (!VALID_FRAMEWORKS.has(fw)) {
+          throw new CliUsageError(
+            `Invalid --framework "${value}". Valid values: ${[...VALID_FRAMEWORKS].join(", ")}.`
+          );
+        }
+        options.framework = fw === "html" ? "vanilla" : fw;
+        options.frameworkExplicit = true;
       }
       continue;
     }
@@ -1148,14 +1186,134 @@ async function handleInfo({ args, options, fetchFn, stdout, timeoutMs }) {
  * @param {{ args: string[]; options: ParsedCliOptions; fetchFn: typeof globalThis.fetch; stdout: (text: string) => void; timeoutMs: number }} ctx
  * @returns {Promise<number>}
  */
-async function handleAdd({ args, options, fetchFn, stdout, timeoutMs }) {
+/**
+ * @param {{ args: string[]; options: ParsedCliOptions; fetchFn: typeof globalThis.fetch; cwd: string; stdout: (text: string) => void; timeoutMs: number }} ctx
+ * @returns {Promise<number>}
+ */
+async function handleAdd({ args, options, fetchFn, cwd, stdout, timeoutMs }) {
   if (args.length === 0) {
     throw new CliUsageError(
-      "Missing component name(s). Usage: tonenote add <component...> (e.g. tonenote add button dialog)"
+      "Missing component name(s). Usage: tonenote add <component...> [--framework auto|react|vue|svelte|vanilla]"
     );
   }
 
   const origin = normalizeOrigin(options.origin);
+  const detectedFramework =
+    options.frameworkExplicit && options.framework && options.framework !== "auto"
+      ? options.framework
+      : ((await detectHostFramework(cwd)) ?? "react");
+  const framework = detectedFramework === "html" ? "vanilla" : detectedFramework;
+
+  if (framework === "vanilla") {
+    const cssUrl = `${origin}/packs/tone/tone.css`;
+    const jsUrl = `${origin}/packs/tone/tone-vanilla.js`;
+    const contractsUrl = `${origin}/r/tone/contracts.json`;
+    const requested = args.map((raw) => validateSlug(raw).replace(/^tone-/, ""));
+    if (options.json) {
+      stdout(
+        `${JSON.stringify(
+          {
+            slug: "tone",
+            framework: "vanilla",
+            origin,
+            cssUrl,
+            vanillaRuntimeUrl: jsUrl,
+            contractsUrl,
+            components: requested,
+          },
+          null,
+          2
+        )}\n`
+      );
+      return 0;
+    }
+    stdout(
+      [
+        `Tone UI Pure HTML / Vanilla JS setup (${requested.join(", ")}):`,
+        "",
+        `  <link rel="stylesheet" href="${cssUrl}">`,
+        `  <script type="module" src="${jsUrl}"></script>`,
+        "",
+        `DOM Contracts: ${contractsUrl}`,
+      ].join("\n") + "\n"
+    );
+    return 0;
+  }
+
+  if (framework === "vue") {
+    const vueRegistryUrl = `${origin}/r/tone-vue/registry.json`;
+    /** @type {{ items?: RegistryIndexItem[] }} */
+    const registry = await fetchJson(
+      fetchFn,
+      vueRegistryUrl,
+      "Tone UI Vue 3 registry index",
+      timeoutMs
+    );
+    const allItems = Array.isArray(registry?.items) ? registry.items : [];
+    /** @type {Map<string, RegistryIndexItem>} */
+    const itemByName = new Map(allItems.map((item) => [item.name.toLowerCase(), item]));
+    /** @type {RegistryIndexItem[]} */
+    const resolvedItems = [];
+    /** @type {Set<string>} */
+    const seenNames = new Set();
+
+    for (const rawArg of args) {
+      const cleaned = validateSlug(rawArg);
+      const strippedTone = cleaned.startsWith("tone-") ? cleaned.slice(5) : cleaned;
+      const match = itemByName.get(cleaned) ?? itemByName.get(strippedTone);
+      if (!match) {
+        throw new CliUsageError(
+          `Unknown Tone UI Vue 3 registry component "${rawArg}". Inspect ${vueRegistryUrl} or load ${origin}/packs/tone/tone.css with reka-ui.`
+        );
+      }
+      if (!seenNames.has(match.name)) {
+        seenNames.add(match.name);
+        resolvedItems.push(match);
+      }
+    }
+
+    const registryUrls = resolvedItems.map((item) => `${origin}/r/tone-vue/${item.name}.json`);
+    const shadcnVueCommand = `npx shadcn-vue@latest add ${registryUrls.join(" ")}`;
+    if (options.json) {
+      stdout(
+        `${JSON.stringify(
+          {
+            slug: "tone-vue",
+            framework: "vue",
+            origin,
+            registryUrl: vueRegistryUrl,
+            cssUrl: `${origin}/packs/tone/tone.css`,
+            components: resolvedItems.map((item) => ({
+              name: item.name,
+              type: item.type ?? "registry:ui",
+              registryUrl: `${origin}/r/tone-vue/${item.name}.json`,
+            })),
+            shadcnVueCommand,
+          },
+          null,
+          2
+        )}\n`
+      );
+      return 0;
+    }
+
+    stdout(
+      [
+        `Resolved ${resolvedItems.length} Tone UI Vue 3 registry item${resolvedItems.length === 1 ? "" : "s"}:`,
+        "",
+        ...resolvedItems.map(
+          (item) => `  ✓ ${item.name.padEnd(20)}  ${origin}/r/tone-vue/${item.name}.json`
+        ),
+        "",
+        "Install with shadcn-vue CLI:",
+        `  ${shadcnVueCommand}`,
+        "",
+        `Pure CSS Core: ${origin}/packs/tone/tone.css`,
+      ].join("\n") + "\n"
+    );
+    return 0;
+  }
+
   const registryUrl = `${origin}/r/tone/registry.json`;
   /** @type {{ items?: RegistryIndexItem[] }} */
   const registry = await fetchJson(fetchFn, registryUrl, "Tone UI registry index", timeoutMs);
@@ -3078,7 +3236,7 @@ export async function runCli(argv, runtime = {}) {
       return await handleInfo({ args, options, fetchFn, stdout, timeoutMs });
     }
     if (command === "add") {
-      return await handleAdd({ args, options, fetchFn, stdout, timeoutMs });
+      return await handleAdd({ args, options, fetchFn, cwd, stdout, timeoutMs });
     }
     if (command === "skill") {
       return await handleSkill({

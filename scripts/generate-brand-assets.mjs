@@ -107,29 +107,29 @@ const OG_IMAGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" heigh
       <rect x="16.5" y="14" width="8.5" height="10.5" rx="2.4" fill="#1a1a17" opacity="0.24" />
       <circle cx="20.75" cy="10" r="2.8" fill="#bc5215" />
     </g>
-    <text x="66" y="33" fill="#1a1a17" font-family="Geist, -apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="26" font-weight="600" letter-spacing="-0.025em">Tone UI</text>
+    <text x="66" y="33" fill="#1a1a17" font-family="Instrument Sans, Inter, -apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="26" font-weight="600" letter-spacing="-0.024em">Tone UI</text>
     <rect x="862" y="8" width="146" height="32" rx="16" fill="#f9f9f8" stroke="#e3e3e0" stroke-width="1.25" />
     <circle cx="884" cy="24" r="4" fill="#bc5215" />
-    <text x="898" y="29" fill="#4e4d49" font-family="Geist Mono, Menlo, monospace" font-size="13.5" font-weight="500">v12.0 · MIT</text>
+    <text x="898" y="29" fill="#4e4d49" font-family="IBM Plex Mono, Menlo, monospace" font-size="13.5" font-weight="500">v12.0 · MIT</text>
   </g>
 
   <!-- Center Architectural Headline (Pure Modern Sans — Zero Serif) -->
-  <text x="96" y="256" fill="#1a1a17" font-family="Geist, -apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="52" font-weight="600" letter-spacing="-0.03em">Brand House Design System</text>
-  <text x="96" y="318" fill="#4e4d49" font-family="PingFang SC, HarmonyOS Sans SC, Geist, -apple-system, sans-serif" font-size="28" font-weight="500" letter-spacing="-0.01em">简约不简单，克制不放肆</text>
+  <text x="96" y="256" fill="#1a1a17" font-family="Instrument Sans, Inter, -apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="52" font-weight="600" letter-spacing="-0.025em">Brand House Design System</text>
+  <text x="96" y="318" fill="#4e4d49" font-family="IBM Plex Sans SC, PingFang SC, HarmonyOS Sans SC, Inter, -apple-system, sans-serif" font-size="28" font-weight="500" letter-spacing="-0.004em">简约不简单，克制不放肆</text>
 
   <!-- Feature Pillars Strip (Exact 1008px architectural width with centered labels) -->
   <g transform="translate(96, 368)">
     <rect x="0" y="0" width="246" height="44" rx="10" fill="#f9f9f8" stroke="#e3e3e0" stroke-width="1.25" />
-    <text x="123" y="27" text-anchor="middle" fill="#1a1a17" font-family="Geist, -apple-system, sans-serif" font-size="14.5" font-weight="500">Radix Sand × Flexoki 90/9/1</text>
+    <text x="123" y="27" text-anchor="middle" fill="#1a1a17" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="500">Radix Sand × Flexoki 90/9/1</text>
 
     <rect x="260" y="0" width="256" height="44" rx="10" fill="#f9f9f8" stroke="#e3e3e0" stroke-width="1.25" />
-    <text x="388" y="27" text-anchor="middle" fill="#1a1a17" font-family="Geist, -apple-system, sans-serif" font-size="14.5" font-weight="500">Apple G² Continuous Corners</text>
+    <text x="388" y="27" text-anchor="middle" fill="#1a1a17" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="500">Apple G² Continuous Corners</text>
 
     <rect x="530" y="0" width="234" height="44" rx="10" fill="#f9f9f8" stroke="#e3e3e0" stroke-width="1.25" />
-    <text x="647" y="27" text-anchor="middle" fill="#1a1a17" font-family="Geist, -apple-system, sans-serif" font-size="14.5" font-weight="500">82 Primitives · DTCG · MCP</text>
+    <text x="647" y="27" text-anchor="middle" fill="#1a1a17" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="500">82 Primitives · DTCG · MCP</text>
 
     <rect x="778" y="0" width="230" height="44" rx="10" fill="#1a1a17" />
-    <text x="893" y="27" text-anchor="middle" fill="#fdfdfc" font-family="Geist Mono, Menlo, monospace" font-size="14" font-weight="500">Base UI · Tailwind v4</text>
+    <text x="893" y="27" text-anchor="middle" fill="#fdfdfc" font-family="IBM Plex Mono, Menlo, monospace" font-size="14" font-weight="500">Base UI · Tailwind v4</text>
   </g>
 
   <!-- Bottom Row: 6 Calibrated Flexoki Accents + Canonical Domain -->
@@ -141,8 +141,8 @@ const OG_IMAGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" heigh
     <rect x="132" y="0" width="32" height="32" rx="8" fill="#24837b" />
     <rect x="176" y="0" width="32" height="32" rx="8" fill="#5e409d" />
     <rect x="220" y="0" width="32" height="32" rx="8" fill="#af3029" />
-    <text x="274" y="22" fill="#65645f" font-family="Geist Mono, Menlo, monospace" font-size="14">6 Calibrated Accents + Custom OKLCH</text>
-    <text x="1008" y="22" text-anchor="end" fill="#65645f" font-family="Geist Mono, Menlo, monospace" font-size="15" font-weight="500">tonenote.chendahuang.com</text>
+    <text x="274" y="22" fill="#65645f" font-family="IBM Plex Mono, Menlo, monospace" font-size="14">6 Calibrated Accents + Custom OKLCH</text>
+    <text x="1008" y="22" text-anchor="end" fill="#65645f" font-family="IBM Plex Mono, Menlo, monospace" font-size="15" font-weight="500">tonenote.chendahuang.com</text>
   </g>
 </svg>
 `;

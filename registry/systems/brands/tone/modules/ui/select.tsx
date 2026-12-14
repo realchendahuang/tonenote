@@ -7,6 +7,7 @@ import { toneCn } from "../cn";
 import { ToneGlassSurfaceContext, useToneGlassContext } from "../glass";
 import { mergeRefs, useToneBasePortal, useToneIsMobile, useToneLocale } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
+import { ToneCollapse } from "./presence";
 import { ToneSheet } from "./sheet";
 
 export interface ToneSelectOption {
@@ -113,6 +114,12 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
     Boolean(error) || isAriaInvalid || Boolean(fieldCtx?.invalid) || Boolean(inheritedError);
   const errorMessage =
     typeof error === "string" && error.length > 0 ? error : error === false ? null : inheritedError;
+  const showInlineError = Boolean(errorMessage && !fieldCtx?.errorMessage);
+  const lastErrorRef = React.useRef<string | null>(errorMessage ?? null);
+  if (showInlineError && errorMessage) {
+    lastErrorRef.current = errorMessage;
+  }
+  const renderedError = showInlineError ? errorMessage : lastErrorRef.current;
   const describedBy =
     [
       ariaDescribedbyProp,
@@ -142,7 +149,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
   const isFloatingTrigger = useGlassTrigger && glassCtx.isInsideFloating;
   const sheetTitle = mobileTitle ?? ariaLabel ?? resolvedPlaceholder;
   const triggerClassName = toneCn(
-    "tone-focus relative flex w-full items-center justify-between gap-2 overflow-visible border px-4 transition-colors",
+    "tone-focus relative flex w-full items-center justify-between gap-2 overflow-visible border px-4 transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
     surface === "ghost"
       ? hasError
         ? "border-[var(--tone-danger)] bg-transparent shadow-none"
@@ -181,7 +188,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
         size={14}
         strokeWidth={1.5}
         absoluteStrokeWidth
-        className={`shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ${
+        className={`shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] ${
           open ? "rotate-180" : ""
         }`}
       />
@@ -189,9 +196,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
   );
 
   return (
-    <div
-      className={toneCn("relative block w-full min-w-0", errorMessage && "space-y-1", className)}
-    >
+    <div className={toneCn("relative block w-full min-w-0", className)}>
       {resolvedName && (
         <input
           type="hidden"
@@ -259,7 +264,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
                           setOpen(false);
                         }}
                         className={toneCn(
-                          "tone-focus flex min-h-[44px] w-full items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-3.5 py-2.5 text-left text-[length:var(--tone-text-base)] transition-colors",
+                          "tone-focus flex min-h-[44px] w-full items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-3.5 py-2.5 text-left text-[length:var(--tone-text-base)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
                           isSelected
                             ? "bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)]"
                             : "text-[var(--tone-ink-secondary)] active:bg-[var(--tone-bg-hover)]",
@@ -374,7 +379,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
                                   disabled={opt.disabled}
                                   data-tone-glass-item=""
                                   className={toneCn(
-                                    "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink-secondary)] outline-none transition-colors data-[highlighted]:bg-[var(--tone-bg-hover)] data-[selected]:font-medium data-[selected]:text-[var(--tone-ink)]",
+                                    "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink-secondary)] outline-none transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)] data-[selected]:font-medium data-[selected]:text-[var(--tone-ink)]",
                                     opt.disabled
                                       ? "cursor-not-allowed opacity-45"
                                       : "cursor-pointer"
@@ -413,16 +418,18 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
         </>
       )}
 
-      {errorMessage && !fieldCtx?.errorMessage && (
-        <p
-          id={errorId}
-          role="alert"
-          className="flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
-        >
-          <AlertCircle size={12} strokeWidth={1.5} absoluteStrokeWidth className="shrink-0" />
-          <span>{errorMessage}</span>
-        </p>
-      )}
+      <ToneCollapse open={showInlineError} unmountOnExit>
+        {renderedError && (
+          <p
+            id={errorId}
+            role="alert"
+            className="flex items-center gap-1.5 pt-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
+          >
+            <AlertCircle size={12} strokeWidth={1.5} absoluteStrokeWidth className="shrink-0" />
+            <span>{renderedError}</span>
+          </p>
+        )}
+      </ToneCollapse>
     </div>
   );
 });

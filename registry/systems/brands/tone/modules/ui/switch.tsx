@@ -4,7 +4,7 @@ import { Switch as BaseSwitch } from "@base-ui/react/switch";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
-import { triggerToneHaptic, useToneLocale } from "../portal";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
 
 export interface ToneSwitchProps {
@@ -56,6 +56,8 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
   forwardedRef
 ) {
   const isZh = useToneLocale(localeProp) === "zh";
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
   const fieldCtx = useToneFieldContext();
   const explicitAriaLabel = ariaLabelKebab ?? ariaLabel;
   const resolvedLabelledBy =
@@ -131,8 +133,8 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
       ? "var(--tone-primary)"
       : "var(--tone-accent)";
 
-  const thumbWidth = pressed ? 24 : 20;
-  const thumbTranslateX = checked ? (pressed ? 18 : 22) : 0;
+  const thumbTranslateX = checked ? 18 : 0;
+  const thumbTransform = `translate3d(${thumbTranslateX}px, 0, 0)${!reduced && pressed ? " scaleX(1.2)" : ""}`;
 
   const control = (
     <BaseSwitch.Root
@@ -213,7 +215,7 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
         backgroundColor: checked ? activeTrackBg : "var(--tone-switch-track)",
       }}
       className={toneCn(
-        "tone-focus relative inline-flex h-[26px] w-[48px] shrink-0 cursor-pointer touch-none items-center rounded-full p-[3px] transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] select-none",
+        "tone-switch tone-focus relative inline-flex h-[26px] w-[44px] shrink-0 cursor-pointer touch-none items-center rounded-full p-[3px] select-none",
         "shadow-[var(--tone-input-trough)]",
         effectiveDisabled && "cursor-not-allowed opacity-45",
         !label && className
@@ -221,13 +223,10 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
     >
       <BaseSwitch.Thumb
         style={{
-          width: thumbWidth,
-          transform: `translate3d(${thumbTranslateX}px, 0, 0)`,
+          transformOrigin: checked ? "right center" : "left center",
+          transform: thumbTransform,
         }}
-        className={toneCn(
-          "tone-switch-thumb pointer-events-none block h-[20px] rounded-full bg-[var(--tone-neutral-0)] shadow-[var(--tone-control-thumb-shadow)]",
-          "transition-[transform,width] duration-[220ms] ease-[var(--tone-ease-spring-snappy)]"
-        )}
+        className="tone-switch-thumb pointer-events-none block h-[20px] w-[20px] rounded-full shadow-[var(--tone-control-thumb-shadow)]"
       />
     </BaseSwitch.Root>
   );

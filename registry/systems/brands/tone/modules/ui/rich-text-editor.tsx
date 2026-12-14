@@ -22,6 +22,7 @@ import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { useToneLocale } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
+import { ToneCollapse } from "./presence";
 
 export interface ToneRichTextEditorProps {
   /** Controlled HTML content. */
@@ -113,6 +114,9 @@ export const ToneRichTextEditor = React.forwardRef<HTMLDivElement, ToneRichTextE
         : error === false
           ? null
           : inheritedError;
+    const showInlineError = Boolean(errorMessage && !fieldCtx?.errorMessage);
+    const lastErrorRef = React.useRef<string | null>(errorMessage);
+    if (errorMessage) lastErrorRef.current = errorMessage;
     const hasError = Boolean(error) || Boolean(fieldCtx?.invalid) || Boolean(errorMessage);
     const errorId = React.useId();
     const describedBy =
@@ -276,15 +280,15 @@ export const ToneRichTextEditor = React.forwardRef<HTMLDivElement, ToneRichTextE
     const resolvedMinHeight = typeof minHeight === "number" ? `${minHeight}px` : minHeight;
 
     return (
-      <div ref={ref} className={toneCn("space-y-1.5", className)}>
+      <div ref={ref} className={toneCn("min-w-0", className)}>
         <div
           data-disabled={effectiveDisabled ? "true" : undefined}
           data-invalid={hasError ? "true" : undefined}
           className={toneCn(
-            "overflow-hidden rounded-[var(--tone-radius-lg)] border bg-[var(--tone-bg-surface)] transition-colors duration-150",
+            "overflow-hidden rounded-[var(--tone-radius-lg)] border bg-[var(--tone-bg-surface)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
             hasError
-              ? "border-[var(--tone-danger)] focus-within:border-[var(--tone-danger)]"
-              : "border-[var(--tone-border)] focus-within:border-[var(--tone-accent)]",
+              ? "border-[var(--tone-danger)] focus-within:border-[var(--tone-danger)] focus-within:shadow-[var(--tone-shadow-danger-focus)]"
+              : "border-[var(--tone-border)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-input-focus)]",
             effectiveDisabled && "cursor-not-allowed opacity-60"
           )}
         >
@@ -308,7 +312,7 @@ export const ToneRichTextEditor = React.forwardRef<HTMLDivElement, ToneRichTextE
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={action.onRun}
                     className={toneCn(
-                      "tone-focus inline-flex h-7 w-7 items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors duration-150",
+                      "tone-focus tone-pressable tone-press-icon inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)]",
                       action.active
                         ? "bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]"
                         : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
@@ -334,11 +338,11 @@ export const ToneRichTextEditor = React.forwardRef<HTMLDivElement, ToneRichTextE
           )}
         </div>
 
-        {errorMessage && (
+        <ToneCollapse open={showInlineError} unmountOnExit>
           <p
             id={errorId}
             role="alert"
-            className="flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
+            className="flex items-center gap-1.5 pt-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
           >
             <AlertCircle
               size={12}
@@ -346,9 +350,9 @@ export const ToneRichTextEditor = React.forwardRef<HTMLDivElement, ToneRichTextE
               absoluteStrokeWidth
               className="shrink-0"
             />
-            <span>{errorMessage}</span>
+            <span>{errorMessage ?? lastErrorRef.current}</span>
           </p>
-        )}
+        </ToneCollapse>
       </div>
     );
   }

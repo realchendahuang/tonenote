@@ -181,7 +181,7 @@ const MCP_TOOLS = [
   {
     name: "get_component_spec",
     description:
-      "Fetch the structured props schema, docUrl, githubUrl, source module, and atomic shadcn install command for a single component from a system's component manifest (e.g. slug='tone', name='ToneButton').",
+      "Fetch the structured props schema, Tone DOM Contract v1 (parts, data-variant/size/state), docUrl, Vue 3 registry URL, githubUrl, source module, and install command for a single component from a system's component manifest (e.g. slug='tone', name='ToneButton', framework='vue').",
     inputSchema: {
       type: "object",
       required: ["slug", "name"],
@@ -191,6 +191,12 @@ const MCP_TOOLS = [
           type: "string",
           description:
             "Component or exported symbol name, e.g. ToneButton, ToneDialog, ToneDataTable",
+        },
+        framework: {
+          type: "string",
+          enum: ["react", "vue", "svelte", "vanilla"],
+          description:
+            "Optional target frontend framework (react, vue, svelte, vanilla) for tailored install & adapter guidance",
         },
       },
     },
@@ -221,7 +227,7 @@ const MCP_TOOLS = [
   {
     name: "audit_ui_compliance",
     description:
-      "Audit submitted CSS, TSX/JSX code, and/or foreground/background color pairs against Tone UI's RFC 2119 Brand House rules (undefined CSS variables, hardcoded colors, transition-all, banned serif/Cal Sans fonts, weight bloat, unguarded outline-none, arbitrary z-index, primitive token leakage, overlay-only glass hygiene, removed WebGL2 APIs, 12px typography floor & zero micro uppercase eyebrows, and WCAG 2.1 AA contrast).",
+      "Audit submitted CSS, TSX/JSX, Vue SFC (.vue), Svelte (.svelte), or HTML snippets and/or foreground/background color pairs against Tone UI's RFC 2119 Brand House rules (undefined CSS variables, hardcoded colors, transition-all, banned serif/Cal Sans fonts, weight bloat, unguarded outline-none, arbitrary z-index, primitive token leakage, overlay-only glass hygiene, removed WebGL2 APIs, 12px typography floor & zero micro uppercase eyebrows, and WCAG 2.1 AA contrast).",
     inputSchema: {
       type: "object",
       required: ["slug"],
@@ -237,7 +243,7 @@ const MCP_TOOLS = [
         code: {
           type: "string",
           description:
-            "Optional TSX/JSX/HTML snippet to audit for token hygiene & banned utilities",
+            "Optional TSX/JSX/Vue/Svelte/HTML snippet to audit for token hygiene & banned utilities",
         },
         colorPairs: {
           type: "array",
@@ -277,6 +283,16 @@ const RESOURCE_PACK_FILES: ReadonlyArray<{
     file: "tokens.css",
     mimeType: "text/css",
     description: "Design tokens CSS custom properties",
+  },
+  {
+    file: "tone.css",
+    mimeType: "text/css",
+    description: "Framework-agnostic pure CSS @layer component recipes bundle (zero JS)",
+  },
+  {
+    file: "tone-vanilla.js",
+    mimeType: "text/javascript",
+    description: "Zero-build Vanilla JS progressive enhancement runtime for Tone DOM Contract v1",
   },
   {
     file: "tailwind-v4.css",
@@ -361,6 +377,12 @@ const MCP_PROMPTS = [
         required: false,
       },
       {
+        name: "framework",
+        description:
+          "Target web framework: react, vue, svelte, or vanilla (default: react when platform=web)",
+        required: false,
+      },
+      {
         name: "cjk",
         description: "Set to 'true' to enforce CJK + Latin mixed typography guardrails",
         required: false,
@@ -370,12 +392,17 @@ const MCP_PROMPTS = [
   {
     name: "migrate-to-tone-ui",
     description:
-      "Step-by-step migration workflow to adopt Tone UI (architectural neutral canvas, pure CSS refined glass overlays, tactile spring physics, OKLCH custom brand theming, @base-ui/react primitives, Geist + Tone CJK Sans typography, and lightweight modular shadcn v3 registry slices).",
+      "Step-by-step migration workflow to adopt Tone UI's framework-agnostic pure Web Core (@tone-ui/tokens + @tone-ui/css + @tone-ui/core) and target framework adapters (React 19 + @base-ui/react, Vue 3 / Nuxt + reka-ui, Svelte 5 + bits-ui, or Vanilla HTML/JS).",
     arguments: [
       {
         name: "stack",
         description:
-          "Existing frontend or native stack (e.g. Next.js + Tailwind v4, Vite, SwiftUI)",
+          "Existing frontend or native stack (e.g. Next.js + Tailwind v4, Vue 3 + Nuxt, Svelte 5, HTML, SwiftUI)",
+        required: false,
+      },
+      {
+        name: "framework",
+        description: "Target web framework: react, vue, svelte, or vanilla",
         required: false,
       },
       {
@@ -388,7 +415,7 @@ const MCP_PROMPTS = [
   {
     name: "audit-ui-compliance",
     description:
-      "Audit existing CSS or React/TSX components against a ToneNote design system for undefined CSS vars, hardcoded color literals, banned utilities, and WCAG 2.1 AA contrast.",
+      "Audit existing CSS, React/TSX, Vue SFC, Svelte, or HTML templates against a ToneNote design system for undefined CSS vars, hardcoded color literals, banned utilities, and WCAG 2.1 AA contrast.",
     arguments: [
       {
         name: "slug",
@@ -722,6 +749,8 @@ async function executeMcpTool(
       "SKILL.md",
       "DESIGN.md",
       "tokens.css",
+      "tone.css",
+      "tone-vanilla.js",
       "tailwind-v4.css",
       "shadcn-theme.css",
       "tokens.json",
@@ -927,6 +956,72 @@ async function executeMcpTool(
     const docsBaseUrl = manifest.docsBaseUrl ?? `${origin}/r/${system.slug}/docs`;
     const githubBaseUrl =
       manifest.githubBaseUrl ?? "https://github.com/realchendahuang/tonenote/blob/main";
+    const framework =
+      typeof args.framework === "string" ? args.framework.trim().toLowerCase() : "react";
+
+    let domContract: unknown = undefined;
+    const rawContracts = await readRegistryAssetText(c, `${system.slug}/contracts.json`);
+    if (rawContracts) {
+      try {
+        const parsedContracts = JSON.parse(rawContracts) as {
+          components?: Record<string, unknown>;
+        };
+        domContract = parsedContracts.components?.[exact.registryItem];
+      } catch {
+        domContract = undefined;
+      }
+    }
+
+    const frameworkAdapter =
+      framework === "vue"
+        ? {
+            framework: "vue",
+            cssBundleUrl: `${origin}/packs/${system.slug}/tone.css`,
+            vueRegistryUrl: `${origin}/r/${system.slug}-vue/registry.json`,
+            vueItemUrl: `${origin}/r/${system.slug}-vue/${exact.registryItem}.json`,
+            installCommand: `npx shadcn-vue@latest add ${origin}/r/${system.slug}-vue/${exact.registryItem}.json`,
+            stackMapping: {
+              tokensAndCss: `${origin}/packs/${system.slug}/tone.css`,
+              headless: "reka-ui",
+              motion: "motion-v + CSS @starting-style",
+              icons: "lucide-vue-next",
+            },
+          }
+        : framework === "svelte"
+          ? {
+              framework: "svelte",
+              cssBundleUrl: `${origin}/packs/${system.slug}/tone.css`,
+              contractsUrl: `${origin}/r/${system.slug}/contracts.json`,
+              stackMapping: {
+                tokensAndCss: `${origin}/packs/${system.slug}/tone.css`,
+                headless: "bits-ui",
+                motion: "svelte/transition + CSS @starting-style",
+                icons: "lucide-svelte",
+              },
+            }
+          : framework === "vanilla"
+            ? {
+                framework: "vanilla",
+                cssBundleUrl: `${origin}/packs/${system.slug}/tone.css`,
+                vanillaRuntimeUrl: `${origin}/packs/${system.slug}/tone-vanilla.js`,
+                contractsUrl: `${origin}/r/${system.slug}/contracts.json`,
+                stackMapping: {
+                  tokensAndCss: `${origin}/packs/${system.slug}/tone.css`,
+                  runtime: `${origin}/packs/${system.slug}/tone-vanilla.js`,
+                  icons: "lucide SVG",
+                },
+              }
+            : {
+                framework: "react",
+                cssBundleUrl: `${origin}/packs/${system.slug}/tone.css`,
+                installCommand: `npx shadcn@latest add ${origin}/r/${system.slug}/${exact.registryItem}.json`,
+                stackMapping: {
+                  tokensAndCss: `${origin}/packs/${system.slug}/tokens.css`,
+                  headless: "@base-ui/react",
+                  motion: "motion/react + CSS @starting-style",
+                  icons: "lucide-react",
+                },
+              };
 
     return mcpTextResult(
       JSON.stringify(
@@ -940,7 +1035,11 @@ async function executeMcpTool(
           ...(itemMeta?.githubRawUrl ? { githubRawUrl: itemMeta.githubRawUrl } : {}),
           ...(itemMeta?.repoPath ? { repoPath: itemMeta.repoPath } : {}),
           registryUrl: manifest.registryUrl ?? `${origin}/r/${system.slug}/registry.json`,
+          vueRegistryUrl: `${origin}/r/${system.slug}-vue/registry.json`,
+          contractsUrl: `${origin}/r/${system.slug}/contracts.json`,
           llmsUrl: manifest.llmsUrl ?? `${origin}/r/${system.slug}/llms.txt`,
+          frameworkAdapter,
+          ...(domContract ? { domContract } : {}),
         },
         null,
         2
@@ -1422,10 +1521,29 @@ function buildMcpPromptResult(
     }
     const target = getArg("target") || "the requested UI view";
     const platform = getArg("platform") || "web";
+    const rawFramework = getArg("framework").toLowerCase();
+    const framework =
+      rawFramework === "vue" ||
+      rawFramework === "svelte" ||
+      rawFramework === "vanilla" ||
+      rawFramework === "html"
+        ? rawFramework === "html"
+          ? "vanilla"
+          : rawFramework
+        : "react";
     const cjkEnabled = getArg("cjk") === "true" || getArg("cjk") === "1";
     const cjkFlag = cjkEnabled ? "?cjk=1" : "";
 
     const isTone = system.slug === "tone";
+    const webTokenHint =
+      framework === "vue"
+        ? `\n3. Load Tone UI's framework-agnostic CSS recipes \`${origin}/packs/${system.slug}/tone.css${cjkFlag}\` + \`${origin}/packs/${system.slug}/tailwind-v4.css${cjkFlag}\` (or \`shadcn-theme.css\`) in your Vue 3 / Nuxt root stylesheet.`
+        : framework === "svelte"
+          ? `\n3. Load Tone UI's framework-agnostic CSS recipes \`${origin}/packs/${system.slug}/tone.css${cjkFlag}\` + \`${origin}/packs/${system.slug}/tailwind-v4.css${cjkFlag}\` in your Svelte 5 root stylesheet.`
+          : framework === "vanilla"
+            ? `\n3. Load Tone UI's zero-build pure CSS & Vanilla JS bundle: \`<link rel="stylesheet" href="${origin}/packs/${system.slug}/tone.css${cjkFlag}">\` and optional \`<script type="module" src="${origin}/packs/${system.slug}/tone-vanilla.js"></script>\`.`
+            : `\n3. Install tokens via \`npx shadcn@latest add ${origin}/r/${system.slug}/${isTone ? "base.json" : "theme.json"}\` or fetch \`${origin}/packs/${system.slug}/tokens.css${cjkFlag}\` + \`${origin}/packs/${system.slug}/tone.css${cjkFlag}\` and \`${origin}/packs/${system.slug}/tailwind-v4.css${cjkFlag}\`.`;
+
     const nativeHint =
       platform === "ios"
         ? `\n3. Call \`get_design_tokens({ slug: "${system.slug}", format: "swiftui" })\` or fetch \`${origin}${isTone ? "/r/tone/native/ToneTokens.swift" : `/packs/${system.slug}/native/Tokens.swift`}\`.`
@@ -1433,10 +1551,16 @@ function buildMcpPromptResult(
           ? `\n3. Call \`get_design_tokens({ slug: "${system.slug}", format: "compose" })\` or fetch \`${origin}${isTone ? "/r/tone/native/ToneTheme.kt" : `/packs/${system.slug}/native/Theme.kt`}\`.`
           : platform === "miniprogram"
             ? `\n3. Call \`get_design_tokens({ slug: "${system.slug}", format: "miniprogram" })\` or fetch \`${origin}${isTone ? "/r/tone/native/tone.wxss" : `/packs/${system.slug}/native/tokens.wxss`}\`.`
-            : `\n3. Install tokens via \`npx shadcn@latest add ${origin}/r/${system.slug}/${isTone ? "base.json" : "theme.json"}\` or fetch \`${origin}/packs/${system.slug}/tokens.css${cjkFlag}\` and \`${origin}/packs/${system.slug}/tailwind-v4.css${cjkFlag}\`.`;
+            : webTokenHint;
 
     const componentStep = isTone
-      ? `4. Discover components on demand via \`search_components({ slug: "tone", query })\` and \`get_component_spec({ slug: "tone", name })\`, read only the needed per-component Markdown docs at \`${origin}/r/tone/docs/<item>.md\` (or \`${origin}/r/tone/manifest.json\`), and install atomic items via \`npx shadcn@latest add ${origin}/r/tone/<item>.json\`.`
+      ? framework === "vue"
+        ? `4. Discover components via \`search_components({ slug: "tone", query })\` and \`get_component_spec({ slug: "tone", name, framework: "vue" })\`. Install Vue 3 SFC components from \`${origin}/r/tone-vue/<item>.json\` (see \`${origin}/r/tone-vue/registry.json\`) or author idiomatic Vue 3 SFCs targeting Tone DOM Contract v1 (\`${origin}/r/tone/contracts.json\`) with \`reka-ui\` + \`motion-v\` + \`lucide-vue-next\`. NEVER copy React JSX or \`@base-ui/react\` into \`.vue\` files.`
+        : framework === "svelte"
+          ? `4. Discover components via \`search_components({ slug: "tone", query })\` and \`get_component_spec({ slug: "tone", name, framework: "svelte" })\`. Author Svelte 5 components targeting Tone DOM Contract v1 (\`${origin}/r/tone/contracts.json\`, \`.tone-*\` classes + \`data-variant\`/\`data-size\`/\`data-state\`) with \`bits-ui\` + \`lucide-svelte\`.`
+          : framework === "vanilla"
+            ? `4. Use Tone DOM Contract v1 (\`${origin}/r/tone/contracts.json\`) directly in semantic HTML (\`.tone-btn\`, \`.tone-card\`, \`.tone-dialog-content\`, \`data-variant\`, \`data-size\`, \`data-state\`) enhanced progressively by \`${origin}/packs/tone/tone-vanilla.js\`.`
+            : `4. Discover components on demand via \`search_components({ slug: "tone", query })\` and \`get_component_spec({ slug: "tone", name, framework: "react" })\`, read only the needed per-component Markdown docs at \`${origin}/r/tone/docs/<item>.md\` (or \`${origin}/r/tone/manifest.json\`), and install atomic items via \`npx shadcn@latest add ${origin}/r/tone/<item>.json\`.`
       : `4. Inspect component metadata at \`${origin}/r/${system.slug}/manifest.json\` or fetch only the specific pack files needed for the task.`;
 
     return {
@@ -1446,7 +1570,7 @@ function buildMcpPromptResult(
           role: "user",
           content: {
             type: "text",
-            text: `Apply the **${system.name.en}** (\`${system.slug}\`, ${system.defaultMode}-first ${system.kind}) design system from ToneNote to build/restyle ${target} for platform \`${platform}\`.
+            text: `Apply the **${system.name.en}** (\`${system.slug}\`, ${system.defaultMode}-first ${system.kind}) design system from ToneNote to build/restyle ${target} for platform \`${platform}\`${platform === "web" ? ` (framework: \`${framework}\`)` : ""}.
 
 Follow this progressive context workflow:
 1. Read \`tonenote://packs/${system.slug}/SKILL.md\` (or call \`get_system_skill({ slug: "${system.slug}", cjk: ${cjkEnabled} })\`) first to align on aesthetic redlines and layout rhythm.
@@ -1461,7 +1585,28 @@ ${componentStep}
 
   if (name === "migrate-to-tone-ui") {
     const stack = getArg("stack") || "React + Tailwind CSS v4 + shadcn/ui";
+    const explicitFw = getArg("framework").toLowerCase();
+    const detectedFw =
+      explicitFw ||
+      (/vue|nuxt/i.test(stack)
+        ? "vue"
+        : /svelte/i.test(stack)
+          ? "svelte"
+          : /html|vanilla|htmx|astro|django|rails|laravel/i.test(stack)
+            ? "vanilla"
+            : "react");
     const scope = getArg("scope") || "the application";
+    const installStep =
+      detectedFw === "vue"
+        ? `2. Load Tone UI's framework-agnostic pure CSS recipes (\`${origin}/packs/tone/tone.css\`) + Tailwind bridge (\`${origin}/packs/tone/tailwind-v4.css\`), and pull Vue 3 SFC components from \`${origin}/r/tone-vue/registry.json\` (\`npx shadcn-vue@latest add ${origin}/r/tone-vue/button.json ${origin}/r/tone-vue/dialog.json\`) paired with \`reka-ui\`, \`motion-v\`, and \`lucide-vue-next\`.`
+        : detectedFw === "svelte"
+          ? `2. Load Tone UI's framework-agnostic pure CSS recipes (\`${origin}/packs/tone/tone.css\`) + Tailwind bridge (\`${origin}/packs/tone/tailwind-v4.css\`), and follow Tone DOM Contract v1 (\`${origin}/r/tone/contracts.json\`) with \`bits-ui\` and \`lucide-svelte\`.`
+          : detectedFw === "vanilla"
+            ? `2. Load Tone UI's zero-build pure Web Core (\`${origin}/packs/tone/tone.css\` and \`${origin}/packs/tone/tone-vanilla.js\`), and author semantic HTML matching Tone DOM Contract v1 (\`${origin}/r/tone/contracts.json\`).`
+            : `2. Install base tokens plus only the atomic UI components and modular kits needed from the shadcn v3 custom registry:
+   \`npx shadcn@latest add ${origin}/r/tone/base.json ${origin}/r/tone/button.json ${origin}/r/tone/dialog.json\`
+   (Browse all atomic \`ui/*.json\` and modular kits in \`${origin}/r/tone/registry.json\` or per-component docs at \`${origin}/r/tone/docs/<item>.md\`; native token bridges: \`${origin}/r/tone/native/{ToneTokens.swift,ToneTheme.kt,tone.wxss}\`).`;
+
     return {
       description: `Migrate ${scope} (${stack}) to Tone UI v12.0`,
       messages: [
@@ -1469,16 +1614,14 @@ ${componentStep}
           role: "user",
           content: {
             type: "text",
-            text: `Migrate ${scope} (current stack: ${stack}) to **Tone UI v12.0** (\`slug="tone"\`), ToneNote's official single-standard design system.
+            text: `Migrate ${scope} (current stack: ${stack}; target adapter: \`${detectedFw}\`) to **Tone UI v12.0** (\`slug="tone"\`), ToneNote's official framework-agnostic Brand House design system.
 
 Execution steps:
-1. Fetch Tone UI's entry skill via \`get_system_skill({ slug: "tone", cjk: true })\` and review \`${origin}/r/tone/llms.txt\`.
-2. Install base tokens plus only the atomic UI components and modular kits needed from the shadcn v3 custom registry:
-   \`npx shadcn@latest add ${origin}/r/tone/base.json ${origin}/r/tone/button.json ${origin}/r/tone/dialog.json\`
-   (Browse all atomic \`ui/*.json\` and modular kits in \`${origin}/r/tone/registry.json\` or per-component docs at \`${origin}/r/tone/docs/<item>.md\`; native token bridges: \`${origin}/r/tone/native/{ToneTokens.swift,ToneTheme.kt,tone.wxss}\`).
-3. Use \`search_components({ slug: "tone", query })\` and \`get_component_spec({ slug: "tone", name })\` to map legacy UI components to Tone UI primitives without bloating context.
-4. Enforce Tone UI invariants: Radix Sand warm-neutral canvas (#fdfdfc / #111110) with 90/9/1 color restraint, Flexoki 600/400 calibrated ink accents (or WCAG-verified OKLCH derivation), monochrome primary CTAs, Apple G² continuous squircle corners (--tone-corner-shape: superellipse(1.75)) + concentric radii, Shadow-Border & dark 1px top specular catchlights, pure CSS refined glass strictly on floating overlays (zero WebGL2, data-tone-surface="solid" fallback), \`@base-ui/react\` primitives, Geist Variable + Tone CJK Sans (400/500/600 weights, 15px body, hard 12px typography floor with zero sub-12px / --tone-text-2xs / micro uppercase eyebrows, zero serif UI / Cal Sans), 1.5–1.75px optical icons, zero explanatory filler subtitles, and zero \`transition-all\`.
-5. Run \`audit_ui_compliance({ slug: "tone", css, code })\` on migrated styles and components.`,
+1. Fetch Tone UI's entry skill via \`get_system_skill({ slug: "tone", cjk: true })\` and review \`${origin}/r/tone/llms.txt\` + \`${origin}/r/tone/contracts.json\`.
+${installStep}
+3. Use \`search_components({ slug: "tone", query })\` and \`get_component_spec({ slug: "tone", name, framework: "${detectedFw}" })\` to map legacy UI components to Tone UI primitives without bloating context.
+4. Enforce Tone UI invariants: Radix Sand warm-neutral canvas (#fdfdfc / #111110) with 90/9/1 color restraint, Radix Tomato AA-calibrated accent (#cc3a1d Light / #c43519 Dark, or WCAG-verified OKLCH derivation), monochrome primary CTAs, Apple G² continuous squircle corners (--tone-corner-shape: superellipse(1.75)) + concentric radii, Shadow-Border & dark 1px top specular catchlights, pure CSS refined glass strictly on floating overlays (zero WebGL2, data-tone-surface="solid" fallback), host-bundled SIL OFL 1.1 typography via \`@tone/fonts\` (Instrument Sans Display + Inter v4.1 opsz + IBM Plex Mono + optional IBM Plex Sans SC; NEVER hotlink \`tonenote.chendahuang.com/fonts/*\`; 400/500/600 weights, 15px body, hard 12px typography floor with zero sub-12px / --tone-text-2xs / micro uppercase eyebrows, zero serif UI / Cal Sans), 1.5–1.75px optical icons, zero explanatory filler subtitles, and zero \`transition-all\`.
+5. Run \`audit_ui_compliance({ slug: "tone", css, code })\` on migrated styles and components (\`.tsx\`, \`.vue\`, \`.svelte\`, \`.html\`, \`.css\`).`,
           },
         },
       ],

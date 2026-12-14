@@ -118,7 +118,7 @@ function PropertyInspectorDemo({ locale }: { locale: Locale }) {
             },
             {
               value: "draining",
-              label: isZh ? "摘流中" : "Draining",
+              label: isZh ? "下线中" : "Draining",
               dotColor: "var(--tone-danger)",
             },
           ],
@@ -235,7 +235,7 @@ const MASTER_DETAIL_TICKETS: readonly TicketItem[] = [
     titleEn: "Add binding collision feedback in ShortcutRecorder",
     owner: "Alex Chen",
     status: "open",
-    summaryZh: "在录入阶段实时比对 conflictKeys，命中已占用组合键时触发触觉提示与警告边框。",
+    summaryZh: "录入时实时比对已占用的快捷键，冲突时震动提醒并标红边框。",
     summaryEn:
       "Compare captured chords against conflictKeys in real time and highlight collisions inline.",
     scope: "modules/patterns.tsx",
@@ -248,7 +248,7 @@ const MASTER_DETAIL_TICKETS: readonly TicketItem[] = [
     titleEn: "Verify mobile viewport preview in ArtifactCanvas",
     owner: "Mina Park",
     status: "done",
-    summaryZh: "切换 Mobile 视口后画布自动收敛至 390px 居中框架，支持一键恢复全宽桌面视图。",
+    summaryZh: "切换 Mobile 视口后画布自动缩为 390px 居中框，支持一键恢复全宽桌面视图。",
     summaryEn:
       "Switching to mobile viewport constrains preview to a 390px frame with instant desktop restore.",
     scope: "modules/ai.tsx",
@@ -347,7 +347,7 @@ function createInitialNotifications(isZh: boolean): ToneNotificationItem[] {
       actor: "Lin Wei",
       title: isZh ? "请求审批生产发布 v2.4.1" : "Requested approval for v2.4.1 deploy",
       body: isZh
-        ? "包含多区域限流策略与会话审计导出支持。"
+        ? "包含多区域限流策略，并支持导出会话审计。"
         : "Includes multi-region rate limits and audit log exports.",
       timestamp: isZh ? "3 分钟前" : "3m ago",
       read: false,
@@ -527,7 +527,7 @@ function createInitialKanbanCards(isZh: boolean): ToneKanbanCard[] {
       id: "k4",
       columnId: "done",
       code: "TN-428",
-      title: isZh ? "完成 Base UI 对话框焦点回收回归" : "Verify Base UI dialog focus restoration",
+      title: isZh ? "验证 Base UI 对话框的焦点回落" : "Verify Base UI dialog focus restoration",
       priority: "low",
       assignee: "Sam Liu",
       tags: ["qa"],

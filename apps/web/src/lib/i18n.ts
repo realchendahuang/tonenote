@@ -10,7 +10,7 @@ export const GALLERY_COPY = {
       eyebrow: "404",
       title: "页面不存在",
       cta: "回首页",
-      ctaThemes: "看组件",
+      ctaThemes: "浏览组件",
     },
   },
   en: {

@@ -7,9 +7,10 @@ import { motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
-import { TONE_REDUCED_TRANSITION, TONE_SPRING_TACTILE } from "../motion-tokens";
-import { triggerToneHaptic, useReducedMotion, useToneLocale } from "../portal";
+import { resolveToneTransition, TONE_SPRING_TACTILE } from "../motion-tokens";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
+import { ToneCollapse } from "./presence";
 
 export interface ToneRadioOption<T extends string = string> {
   value: T;
@@ -71,7 +72,8 @@ function ToneRadioGroupInner<T extends string = string>(
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
   const fieldCtx = useToneFieldContext();
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const dotTx = resolveToneTransition(TONE_SPRING_TACTILE, motionMode);
   const resolvedName = name ?? fieldCtx?.name;
   const formError = useToneFormError(resolvedName);
   const effectiveId = idProp ?? fieldCtx?.controlId;
@@ -91,6 +93,8 @@ function ToneRadioGroupInner<T extends string = string>(
   const errorMessage =
     typeof error === "string" && error.length > 0 ? error : error === false ? null : inheritedError;
   const showInlineError = Boolean(errorMessage && errorMessage !== fieldCtx?.errorMessage);
+  const lastErrorRef = React.useRef<string | null>(errorMessage);
+  if (errorMessage) lastErrorRef.current = errorMessage;
   const resolvedLabelledBy =
     ariaLabelledbyProp ?? (fieldCtx?.hasLabel ? fieldCtx.labelId : undefined);
   const explicitAriaLabel = ariaLabelAttr ?? ariaLabel;
@@ -150,7 +154,7 @@ function ToneRadioGroupInner<T extends string = string>(
                 render={<button type="button" />}
                 nativeButton={true}
                 className={toneCn(
-                  "tone-pressable tone-focus flex w-full items-start justify-between gap-3 rounded-[var(--tone-radius-lg)] border px-3 py-[var(--tone-row-py)] text-left transition-[background-color,border-color,box-shadow,transform] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-tactile)]",
+                  "tone-pressable tone-press-card tone-focus flex w-full items-start justify-between gap-3 rounded-[var(--tone-radius-lg)] border px-3 py-[var(--tone-row-py)] text-left",
                   hasError
                     ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
                     : checked
@@ -182,7 +186,7 @@ function ToneRadioGroupInner<T extends string = string>(
                   )}
                   <span
                     className={toneCn(
-                      "inline-flex h-4 w-4 items-center justify-center rounded-full border transition-colors",
+                      "inline-flex h-4 w-4 items-center justify-center rounded-full border transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                       checked
                         ? "border-[var(--tone-control-accent,var(--tone-accent))] bg-[var(--tone-control-accent,var(--tone-accent))]"
                         : hasError
@@ -197,7 +201,7 @@ function ToneRadioGroupInner<T extends string = string>(
                       <motion.span
                         initial={false}
                         animate={{ scale: checked ? 1 : 0, opacity: checked ? 1 : 0 }}
-                        transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_TACTILE}
+                        transition={dotTx}
                         className="h-1.5 w-1.5 rounded-full bg-[var(--tone-ink-on-primary)]"
                       />
                     </Radio.Indicator>
@@ -215,7 +219,7 @@ function ToneRadioGroupInner<T extends string = string>(
               render={<button type="button" />}
               nativeButton={true}
               className={toneCn(
-                "tone-focus inline-flex gap-2 rounded-[var(--tone-radius-sm)] text-left text-[length:var(--tone-text-caption)] font-medium",
+                "tone-pressable tone-focus inline-flex gap-2 rounded-[var(--tone-radius-sm)] text-left text-[length:var(--tone-text-caption)] font-medium",
                 opt.description ? "items-start" : "items-center",
                 itemDisabled
                   ? "cursor-not-allowed text-[var(--tone-ink-faint)] opacity-50"
@@ -224,7 +228,7 @@ function ToneRadioGroupInner<T extends string = string>(
             >
               <span
                 className={toneCn(
-                  "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors",
+                  "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                   opt.description && "mt-0.5",
                   checked
                     ? "border-[var(--tone-control-accent,var(--tone-accent))] bg-[var(--tone-control-accent,var(--tone-accent))]"
@@ -237,7 +241,7 @@ function ToneRadioGroupInner<T extends string = string>(
                   <motion.span
                     initial={false}
                     animate={{ scale: checked ? 1 : 0, opacity: checked ? 1 : 0 }}
-                    transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_TACTILE}
+                    transition={dotTx}
                     className="h-1.5 w-1.5 rounded-full bg-[var(--tone-ink-on-primary)]"
                   />
                 </Radio.Indicator>
@@ -261,16 +265,16 @@ function ToneRadioGroupInner<T extends string = string>(
           );
         })}
       </BaseRadioGroup>
-      {showInlineError && (
+      <ToneCollapse open={showInlineError} unmountOnExit>
         <p
           id={errorId}
           role="alert"
           className="flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
         >
           <AlertCircle size={12} strokeWidth={1.5} absoluteStrokeWidth className="shrink-0" />
-          <span>{errorMessage}</span>
+          <span>{errorMessage ?? lastErrorRef.current}</span>
         </p>
-      )}
+      </ToneCollapse>
     </div>
   );
 }

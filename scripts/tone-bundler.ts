@@ -2090,9 +2090,9 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
       "Accessible Base UI popover (TonePopover / Popover) with pure CSS refined floating glass surface and scoped portal dark-mode sync.",
   },
   presence: {
-    title: "Tone UI Presence & Reveal Primitives",
+    title: "Tone UI Presence, Collapse & Reveal Primitives",
     description:
-      "Reduced-motion-aware spring presence and layout motion primitives (TonePresence, ToneSceneReveal, ToneRevealItem, ToneAnimatedBar, ToneTextMorph, usePresence, useSlidingIndicator).",
+      "Three-state motion-aware presence, zero-reflow grid collapse, and layout primitives (ToneCollapse, TonePresence, ToneSceneReveal, ToneRevealItem, ToneAnimatedBar, ToneTextMorph, usePresence, useSlidingIndicator).",
   },
   progress: {
     title: "Tone UI Progress",
@@ -2422,17 +2422,25 @@ export function buildToneUiComponentItems(
 
   const portalPath = join(modulesDir, "portal.tsx");
   if (existsSync(portalPath)) {
-    const portalSource = readFileSync(portalPath, "utf-8");
+    const rawPortalSource = readFileSync(portalPath, "utf-8");
+    const portalSource = rawPortalSource.replace(
+      /from\s+["']\.\/motion-tokens["']/g,
+      'from "@/lib/tone-motion"'
+    );
+    const portalRegDeps = [`${baseUrl}/base.json`];
+    if (portalSource !== rawPortalSource) {
+      portalRegDeps.push(`${baseUrl}/motion.json`);
+    }
     items.portal = {
       title: "Tone UI Scoped Portal, Locale & A11y Helpers",
       description:
-        "Shared scope-aware portal, locale/direction provider, Floating UI positioning, reduced-motion, haptic, and dialog accessibility hooks for Tone UI components.",
+        "Shared scope-aware portal, locale/direction provider, Floating UI positioning, three-state motion hooks (`useToneMotionMode`, `useToneMotionTransition`, `useReducedMotion`), haptic, and dialog accessibility hooks for Tone UI components.",
       layer: "L0",
       type: "registry:lib",
       fileType: "registry:lib",
       path: "lib/tone-portal.tsx",
       dependencies: collectExternalPackageDeps(portalSource, "portal.tsx"),
-      registryDependencies: [`${baseUrl}/base.json`],
+      registryDependencies: portalRegDeps,
       content: portalSource,
     };
   }
@@ -2460,7 +2468,7 @@ export function buildToneUiComponentItems(
     items.motion = {
       title: "Tone UI Spring & Easing Motion Tokens",
       description:
-        "Calibrated physics spring constants (`TONE_SPRING_SNAPPY`, `TONE_SPRING_GENTLE`, `TONE_SPRING_TACTILE`, `TONE_SPRING_FLUID`) and cubic-bezier curves.",
+        "Calibrated physics spring constants (`TONE_SPRING_SNAPPY`, `TONE_SPRING_GENTLE`, `TONE_SPRING_TACTILE`, `TONE_SPRING_FLUID`), duration/press/stagger tokens (`TONE_DURATIONS`, `TONE_PRESS`, `TONE_STAGGER`, `toneStaggerDelay`, `TONE_ERROR_SHAKE`), cubic-bezier curves, and three-state `resolveToneTransition`.",
       layer: "L0",
       type: "registry:lib",
       fileType: "registry:lib",

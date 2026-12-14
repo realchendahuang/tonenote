@@ -1,9 +1,16 @@
 "use client";
 
+import { motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { formatToneNumber, type ToneLocale } from "../format";
-import { useReducedMotion, useToneLocale } from "../portal";
+import {
+  resolveToneTransition,
+  TONE_DURATIONS,
+  TONE_EASE_OUT,
+  TONE_INSTANT_TRANSITION,
+} from "../motion-tokens";
+import { useToneLocale, useToneMotionMode } from "../portal";
 import { ToneCard, type ToneCardVariant } from "./card";
 import { ToneRollingNumber } from "./rolling-number";
 import { ToneSkeleton } from "./skeleton";
@@ -32,6 +39,8 @@ export interface ToneKpiCardProps {
   comparison?: string;
   /** Optional mini trend values rendered as a precision SVG sparkline. */
   sparkline?: ReadonlyArray<number>;
+  /** Optional opt-in <= 220ms draw animation for the KPI sparkline (default `false` so dense grids stay calm). */
+  sparklineAnimate?: boolean;
   icon?: React.ReactNode;
   /** Optional status slot rendered in the top-right header (e.g. a `ToneBadge`). */
   status?: React.ReactNode;
@@ -69,6 +78,7 @@ export function ToneKpiCard({
   deltaTone = "success",
   comparison,
   sparkline,
+  sparklineAnimate = false,
   icon,
   status,
   target,
@@ -87,7 +97,8 @@ export function ToneKpiCard({
 }: ToneKpiCardProps) {
   const isZh = useToneLocale(localeProp) === "zh";
   const sparkId = React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
 
   const deltaBadgeClass =
     deltaTone === "success"
@@ -114,11 +125,12 @@ export function ToneKpiCard({
     const pts = sparkline.map((v, i) => {
       const x = pad + (i / (sparkline.length - 1)) * (w - pad * 2);
       const y = h - pad - ((v - min) / span) * (h - pad * 2);
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
+      return { x, y, coord: `${x.toFixed(1)},${y.toFixed(1)}` };
     });
-    const linePath = `M ${pts.join(" L ")}`;
+    const linePath = `M ${pts.map((p) => p.coord).join(" L ")}`;
     const areaPath = `${linePath} L ${(w - pad).toFixed(1)},${h} L ${pad},${h} Z`;
-    return { w, h, linePath, areaPath };
+    const lastPt = pts[pts.length - 1]!;
+    return { w, h, linePath, areaPath, lastPt };
   }, [sparkline]);
 
   const targetMetrics = React.useMemo(() => {
@@ -264,12 +276,31 @@ export function ToneKpiCard({
               </linearGradient>
             </defs>
             <path d={sparkGeometry.areaPath} fill={`url(#kpi-sp-${sparkId})`} />
-            <path
+            <motion.path
               d={sparkGeometry.linePath}
               stroke={sparkStroke}
               strokeWidth="1.6"
               strokeLinecap="round"
               strokeLinejoin="round"
+              initial={sparklineAnimate && !reduced ? { pathLength: 0 } : { pathLength: 1 }}
+              animate={{ pathLength: 1 }}
+              transition={
+                sparklineAnimate
+                  ? resolveToneTransition(
+                      { duration: TONE_DURATIONS.surface, ease: TONE_EASE_OUT },
+                      motionMode,
+                      TONE_INSTANT_TRANSITION
+                    )
+                  : TONE_INSTANT_TRANSITION
+              }
+            />
+            <circle
+              cx={sparkGeometry.lastPt.x}
+              cy={sparkGeometry.lastPt.y}
+              r={2.2}
+              fill={sparkStroke}
+              stroke="var(--tone-bg-surface)"
+              strokeWidth={1.2}
             />
           </svg>
         )}
@@ -312,14 +343,16 @@ export function ToneKpiCard({
           >
             <div
               style={{
-                width: `${targetMetrics.clampedPct}%`,
+                transform: `scaleX(${targetMetrics.clampedPct / 100})`,
+                transformOrigin: "left center",
                 backgroundColor: targetMetrics.reached
                   ? "var(--tone-success)"
                   : "var(--tone-primary)",
               }}
               className={toneCn(
-                "h-full rounded-[var(--tone-radius-pill)]",
-                !reduced && "transition-[width] duration-[var(--tone-dur-surface)]"
+                "h-full w-full rounded-[var(--tone-radius-pill)]",
+                !reduced &&
+                  "transition-transform duration-[var(--tone-dur-surface)] ease-[var(--tone-ease-out)]"
               )}
             />
           </div>

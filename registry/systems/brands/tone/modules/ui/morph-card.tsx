@@ -7,12 +7,22 @@ import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { ToneGlassSurfaceContext } from "../glass";
 import { TONE_ICON_STROKE } from "../icons";
-import { TONE_EASE_OUT, TONE_REDUCED_TRANSITION, TONE_SPRING_GENTLE } from "../motion-tokens";
-import { TonePortal, useDialogA11y, useReducedMotion, useToneLocale } from "../portal";
+import {
+  resolveToneTransition,
+  TONE_DURATIONS,
+  TONE_EASE_OUT,
+  TONE_EXIT_TRANSITION,
+  TONE_PAGE_ENTER_TRANSITION,
+  TONE_PRESS,
+  TONE_SPRING_GENTLE,
+  TONE_STAGGER,
+} from "../motion-tokens";
+import { TonePortal, useDialogA11y, useToneLocale, useToneMotionMode } from "../portal";
 
 /**
  * Shared-element Morphing Card (Motion Primitives MorphingDialog pattern).
  * Uses a scoped `<LayoutGroup>`, renders a layout placeholder while open to avoid dual `layoutId` mounts,
+ * applies inline numeric `borderRadius` + `layout="position"` on text for scale-corrected morphs,
  * and portals its modal layer with unified `useDialogA11y` (focus trap, scroll lock, stack Escape).
  */
 export function ToneMorphCard({
@@ -53,7 +63,8 @@ export function ToneMorphCard({
     [isControlled, onOpenChange]
   );
   const scope = React.useId();
-  const reduced = useReducedMotion();
+  const mode = useToneMotionMode();
+  const reduced = mode !== "normal";
   const [portalActive, setPortalActive] = React.useState(open);
   if (open && !portalActive) {
     setPortalActive(true);
@@ -69,13 +80,23 @@ export function ToneMorphCard({
     xl: "max-w-xl",
   }[maxWidth];
 
+  const cardTransition = resolveToneTransition(TONE_SPRING_GENTLE, mode);
+  const backdropTransition = resolveToneTransition(TONE_PAGE_ENTER_TRANSITION, mode);
+  const detailTransition = resolveToneTransition(
+    { duration: TONE_DURATIONS.control, ease: TONE_EASE_OUT, delay: TONE_STAGGER.base },
+    mode
+  );
+  const detailExitTransition = resolveToneTransition(TONE_EXIT_TRANSITION, mode);
+
   const cardInner = (withLayoutId: boolean) => (
     <>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           {withLayoutId ? (
             <motion.div
+              layout="position"
               layoutId={`${scope}-${id}-title`}
+              transition={cardTransition}
               className="truncate text-[length:var(--tone-text-caption)] font-semibold text-[var(--tone-ink)]"
             >
               {title}
@@ -88,7 +109,9 @@ export function ToneMorphCard({
           {meta &&
             (withLayoutId ? (
               <motion.div
+                layout="position"
                 layoutId={`${scope}-${id}-meta`}
+                transition={cardTransition}
                 style={{ fontFamily: "var(--tone-font-mono)" }}
                 className="tone-tabular mt-0.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]"
               >
@@ -117,6 +140,7 @@ export function ToneMorphCard({
         {open ? (
           <div
             aria-hidden="true"
+            style={{ borderRadius: 16 }}
             className={toneCn(
               "tone-card pointer-events-none invisible rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-[var(--tone-card-p)] text-left",
               className
@@ -138,8 +162,9 @@ export function ToneMorphCard({
                 setOpen(true);
               }
             }}
-            whileTap={reduced ? undefined : { scale: 0.99 }}
-            transition={TONE_SPRING_GENTLE}
+            whileTap={reduced ? undefined : { scale: TONE_PRESS.card }}
+            transition={cardTransition}
+            style={{ borderRadius: 16 }}
             className={toneCn(
               "tone-card tone-hover-card tone-focus cursor-pointer rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-[var(--tone-card-p)] text-left",
               className
@@ -159,12 +184,10 @@ export function ToneMorphCard({
                 role="dialog"
                 aria-modal="true"
                 aria-label={title}
-                initial={{ opacity: 0 }}
+                initial={mode === "instant" ? false : { opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={
-                  reduced ? TONE_REDUCED_TRANSITION : { duration: 0.18, ease: TONE_EASE_OUT }
-                }
+                transition={backdropTransition}
                 onClick={handleClose}
                 style={{
                   backgroundColor: "var(--tone-scrim)",
@@ -180,7 +203,8 @@ export function ToneMorphCard({
                   data-tone-glass-surface="true"
                   layoutId={reduced ? undefined : `${scope}-${id}-card`}
                   onClick={(e) => e.stopPropagation()}
-                  transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_GENTLE}
+                  transition={cardTransition}
+                  style={{ borderRadius: 22 }}
                   className={`tone-glass-floating relative w-full ${maxWidthClass} overflow-visible rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] outline-none`}
                 >
                   <div className="relative z-10 overflow-hidden rounded-[inherit]">
@@ -188,14 +212,18 @@ export function ToneMorphCard({
                       <div className="flex items-start justify-between gap-3 border-b border-[var(--tone-border)] px-6 pt-5 pb-4">
                         <div className="min-w-0">
                           <motion.div
+                            layout="position"
                             layoutId={reduced ? undefined : `${scope}-${id}-title`}
+                            transition={cardTransition}
                             className="text-[length:var(--tone-text-base)] font-semibold text-[var(--tone-ink)]"
                           >
                             {title}
                           </motion.div>
                           {meta && (
                             <motion.div
+                              layout="position"
                               layoutId={reduced ? undefined : `${scope}-${id}-meta`}
+                              transition={cardTransition}
                               style={{ fontFamily: "var(--tone-font-mono)" }}
                               className="tone-tabular mt-0.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]"
                             >
@@ -209,21 +237,27 @@ export function ToneMorphCard({
                             type="button"
                             aria-label={isZh ? "关闭" : "Close"}
                             onClick={handleClose}
-                            className="tone-pressable tone-focus tone-touch-target inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                            className="tone-pressable tone-press-icon tone-focus tone-touch-target inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                           >
                             <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                           </button>
                         </div>
                       </div>
                       <motion.div
-                        initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={reduced ? { opacity: 0 } : { opacity: 0, y: 4 }}
-                        transition={
-                          reduced
-                            ? TONE_REDUCED_TRANSITION
-                            : { duration: 0.2, ease: TONE_EASE_OUT, delay: 0.04 }
+                        initial={
+                          mode === "instant"
+                            ? false
+                            : reduced
+                              ? { opacity: 0 }
+                              : { opacity: 0, y: 6 }
                         }
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={
+                          reduced
+                            ? { opacity: 0, transition: detailExitTransition }
+                            : { opacity: 0, y: 4, transition: detailExitTransition }
+                        }
+                        transition={detailTransition}
                         className="px-6 py-4 text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-secondary)]"
                       >
                         {detail}

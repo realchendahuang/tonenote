@@ -162,7 +162,7 @@ function renderSplitButtonMenuItems(
             item.onSelect?.();
           }}
           className={toneCn(
-            "tone-focus flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] outline-none transition-colors data-[highlighted]:bg-[var(--tone-bg-hover)]",
+            "tone-focus flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] outline-none transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)]",
             item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
           )}
         >
@@ -203,7 +203,7 @@ function renderSplitButtonMenuItems(
                 value={opt.value}
                 disabled={Boolean(item.disabled || opt.disabled)}
                 className={toneCn(
-                  "tone-focus flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] outline-none transition-colors data-[highlighted]:bg-[var(--tone-bg-hover)]",
+                  "tone-focus flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] outline-none transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)]",
                   item.disabled || opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                 )}
               >
@@ -227,7 +227,7 @@ function renderSplitButtonMenuItems(
           <Menu.SubmenuTrigger
             disabled={item.disabled}
             className={toneCn(
-              "tone-focus flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] outline-none transition-colors data-[highlighted]:bg-[var(--tone-bg-hover)] data-[popup-open]:bg-[var(--tone-bg-hover)]",
+              "tone-focus flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] outline-none transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)] data-[popup-open]:bg-[var(--tone-bg-hover)]",
               item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
             )}
           >
@@ -291,7 +291,7 @@ function renderSplitButtonMenuItems(
           item.onSelect?.();
         }}
         className={toneCn(
-          "tone-focus flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] outline-none transition-colors",
+          "tone-focus flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] outline-none transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
           item.destructive
             ? "text-[var(--tone-danger-ink)] data-[highlighted]:bg-[var(--tone-danger-soft)]"
             : "text-[var(--tone-ink)] data-[highlighted]:bg-[var(--tone-bg-hover)]",
@@ -550,7 +550,7 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
             : undefined
         }
         className={toneCn(
-          "tone-focus relative z-10 inline-flex shrink-0 items-center justify-center rounded-r-[var(--tone-radius-md)] transition-colors duration-[var(--tone-dur-micro)]",
+          "tone-focus tone-pressable tone-press-icon relative z-10 inline-flex shrink-0 items-center justify-center rounded-r-[var(--tone-radius-md)]",
           SPLIT_BUTTON_TRIGGER_SIZE[size],
           SPLIT_BUTTON_SEGMENT_INTERACTION[resolvedVariant],
           menuOpen &&
@@ -568,7 +568,7 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
           strokeWidth={TONE_ICON_STROKE}
           absoluteStrokeWidth
           className={toneCn(
-            "transition-transform duration-[var(--tone-dur-control)]",
+            "transition-transform duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
             menuOpen && "rotate-180"
           )}
         />
@@ -628,7 +628,7 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
             onPrimaryClick?.(e);
           }}
           className={toneCn(
-            "tone-focus relative z-10 inline-flex items-center justify-center rounded-l-[var(--tone-radius-md)] whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+            "tone-focus tone-pressable relative z-10 inline-flex items-center justify-center rounded-l-[var(--tone-radius-md)] whitespace-nowrap",
             SPLIT_BUTTON_PRIMARY_SIZE[size],
             SPLIT_BUTTON_SEGMENT_INTERACTION[resolvedVariant],
             isPrimaryDisabled ? "cursor-not-allowed opacity-60" : "cursor-pointer",

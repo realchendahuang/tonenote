@@ -7,8 +7,8 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
-import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { triggerToneHaptic, useReducedMotion, useToneLocale } from "../portal";
+import { resolveToneTransition, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
 
 export interface ToneCarouselSlideProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
@@ -97,7 +97,8 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
   ) {
     const carouselId = React.useId();
     const isZh = useToneLocale(localeProp) === "zh";
-    const reduced = useReducedMotion();
+    const motionMode = useToneMotionMode();
+    const reduced = motionMode !== "normal";
 
     const slides = React.useMemo(
       () => React.Children.toArray(children).filter(Boolean),
@@ -220,7 +221,7 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
     const slideWidthStyle =
       safePerView === 1 ? "100%" : `calc((100% - ${gap * (safePerView - 1)}px) / ${safePerView})`;
 
-    const indicatorSpring = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
+    const indicatorSpring = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
 
     const indicatorDots = showIndicators && maxIndex > 0 && (
       <LayoutGroup id={carouselId}>

@@ -5,6 +5,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { TONE_ICON_STROKE } from "../icons";
 import { useToneLocale } from "../portal";
+import { ToneCollapse } from "./presence";
 
 export type ToneBannerTone =
   | "neutral"
@@ -49,8 +50,6 @@ export const ToneBanner = React.forwardRef<HTMLDivElement, ToneBannerProps>(func
 ) {
   const isZh = useToneLocale(localeProp) === "zh";
   const [dismissed, setDismissed] = React.useState(false);
-
-  if (dismissed) return null;
 
   const resolvedTone = tone === "danger" ? "destructive" : tone;
   const palette = {
@@ -134,19 +133,19 @@ export const ToneBanner = React.forwardRef<HTMLDivElement, ToneBannerProps>(func
     },
   }[resolvedTone];
 
-  return (
+  const bannerNode = (
     <div
       ref={ref}
       role={resolvedTone === "destructive" ? "alert" : "region"}
       aria-label={title ?? (isZh ? "系统通知横幅" : "Announcement banner")}
       style={{
         fontFamily: "var(--tone-font-sans)",
-        ...(sticky ? { zIndex: "var(--tone-z-sticky, 20)" } : {}),
+        ...(sticky && !dismissible ? { zIndex: "var(--tone-z-sticky, 20)" } : {}),
         ...style,
       }}
       className={toneCn(
         "flex w-full min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-y px-4 py-2.5 text-[length:var(--tone-text-caption)]",
-        sticky && "sticky top-0",
+        sticky && !dismissible && "sticky top-0",
         palette.surface,
         className
       )}
@@ -183,6 +182,19 @@ export const ToneBanner = React.forwardRef<HTMLDivElement, ToneBannerProps>(func
         </div>
       )}
     </div>
+  );
+
+  if (!dismissible) return bannerNode;
+
+  return (
+    <ToneCollapse
+      open={!dismissed}
+      unmountOnExit
+      className={sticky ? "sticky top-0 w-full" : "w-full"}
+      style={sticky ? { zIndex: "var(--tone-z-sticky, 20)" } : undefined}
+    >
+      {bannerNode}
+    </ToneCollapse>
   );
 });
 

@@ -123,6 +123,35 @@ packsRouter.get("/:slug/tokens.css", async (c) => {
   );
 });
 
+packsRouter.get("/:slug/tone.css", async (c) => {
+  const system = findSystem(c.req.param("slug"));
+  if (!system) return c.text("System pack not found", 404, securityHeaders());
+  const includeCjk = isCjkEnabled(c.req.query("cjk"));
+  const etag = buildEtag(`${system.slug}-tone-css-${includeCjk ? "cjk" : "base"}`);
+  const notMod = checkNotModified(c, etag, PACK_CACHE_CONTROL);
+  if (notMod) return notMod;
+
+  const baseCss = await readPackAssetText(c, `${system.slug}/tone.css`);
+  if (!baseCss) return c.text("Pack file not found", 404, securityHeaders());
+  return c.text(
+    appendCjkRulesToCss(baseCss, includeCjk),
+    200,
+    baseHeaders("text/css; charset=utf-8", etag)
+  );
+});
+
+packsRouter.get("/:slug/tone-vanilla.js", async (c) => {
+  const system = findSystem(c.req.param("slug"));
+  if (!system) return c.text("System pack not found", 404, securityHeaders());
+  const etag = buildEtag(`${system.slug}-tone-vanilla-js`);
+  const notMod = checkNotModified(c, etag, PACK_CACHE_CONTROL);
+  if (notMod) return notMod;
+
+  const js = await readPackAssetText(c, `${system.slug}/tone-vanilla.js`);
+  if (!js) return c.text("Pack file not found", 404, securityHeaders());
+  return c.body(js, 200, baseHeaders("text/javascript; charset=utf-8", etag));
+});
+
 packsRouter.get("/:slug/tailwind-v4.css", async (c) => {
   const system = findSystem(c.req.param("slug"));
   if (!system) return c.text("System pack not found", 404, securityHeaders());

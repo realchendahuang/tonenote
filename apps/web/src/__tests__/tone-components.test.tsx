@@ -66,9 +66,13 @@ import {
 } from "../../../../registry/systems/brands/tone/modules/data-grid.tsx";
 import {
   TONE_BREAKPOINTS,
+  TONE_INSTANT_TRANSITION,
+  TONE_REDUCED_TRANSITION,
+  TONE_SPRING_SNAPPY,
   extractToneFieldError,
   isToneSoundEnabled,
   resolveToneGlassOptics,
+  resolveToneTransition,
   setToneSoundEnabled,
   ToneAccordion,
   ToneAlert,
@@ -94,6 +98,7 @@ import {
   ToneCheckboxGroup,
   toneCn,
   ToneCodeBlock,
+  ToneCollapse,
   ToneCollapsible,
   ToneColorPicker,
   ToneCombobox,
@@ -2046,7 +2051,7 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
         />
         <ToneSpatialStage frameMarks ambient="warm" ambientIntensity={0.75}>
           <ToneSpatialPin x="50%" y="12%" dot dotTone="accent">
-            纱帘 65%
+            卷帘 65%
           </ToneSpatialPin>
           <ToneSpatialPin x="80%" y="85%">
             22.5°
@@ -2066,7 +2071,7 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
     expect(html).toContain("shadow-[var(--tone-shadow-soft)]");
     expect(html).toContain("tone-telemetry-num");
     expect(html).toContain("tone-stage-frame");
-    expect(html).toContain("纱帘 65%");
+    expect(html).toContain("卷帘 65%");
     expect(html).toContain("22.5°");
   });
 
@@ -2914,35 +2919,57 @@ describe("Tone UI zero-coverage slices: bilingual rendering & architectural cont
     expect(zhHtml).toContain("var(--tone-safe-left)");
   });
 
-  it("enforces bilingual CJK/Latin typography calibration, punctuation routing, clean Geist OpenType features, and prose 40ic measure", () => {
+  it("enforces built-in SIL OFL 1.1 four-role bilingual typography, CJK calibration, punctuation routing, OpenType discipline, and prose 40ic measure", () => {
     const repoRoot = resolve(import.meta.dirname, "../../../..");
     const tokensCss = readFileSync(
       resolve(repoRoot, "registry/systems/brands/tone/tokens.css"),
       "utf-8"
     );
     const globalsCss = readFileSync(resolve(repoRoot, "apps/web/src/styles/globals.css"), "utf-8");
+    const cjkCss = readFileSync(
+      resolve(repoRoot, "apps/web/public/fonts/tone-fonts-cjk.css"),
+      "utf-8"
+    );
 
-    // 1. Tone CJK Sans placed ahead of Geist Variable so narrow Geist 《》「」【】 never hijack CJK punctuation
-    expect(tokensCss).toMatch(/--tone-font-sans:\s*"Tone CJK Sans",\s*"Geist Variable"/);
-    expect(tokensCss).toMatch(/--tone-font-display:\s*"Tone CJK Sans",\s*"Geist Variable"/);
+    // 1. Built-in 4-role stack in tokens.css with ZERO hotlinked tonenote.chendahuang.com/fonts URLs
+    expect(tokensCss).toMatch(/--tone-font-sans:\s*"Tone CJK Sans",\s*"Tone Sans"/);
+    expect(tokensCss).toMatch(/--tone-font-display:\s*"Tone CJK Sans",\s*"Tone Display"/);
+    expect(tokensCss).toMatch(/--tone-font-mono:\s*"Tone Mono",\s*"IBM Plex Mono"/);
+    expect(tokensCss).toContain('"InterVariable"');
+    expect(tokensCss).not.toContain("tonenote.chendahuang.com/fonts/");
 
-    // 2. Calibrated Windows YaHei UI fallback + :lang(zh)-scoped shared punctuation routing
+    // 2. Self-hosted CJK slices + zero-CLS local CJK fallback + Windows fallback + :lang(zh) punctuation routing
+    expect(cjkCss).toContain('font-family:"Tone CJK Sans"');
+    expect(cjkCss).toContain('font-family:"Tone CJK Punct Web"');
+    expect(cjkCss).not.toMatch(/U\+00[0-7][0-9A-F]/i);
+    expect(tokensCss).toContain('font-family: "Tone CJK Local"');
     expect(tokensCss).toContain('font-family: "Tone CJK Fallback"');
     expect(tokensCss).toContain('local("Microsoft YaHei UI")');
     expect(tokensCss).toContain('font-family: "Tone CJK Punct"');
     expect(tokensCss).toContain("unicode-range: U+2014, U+2018-2019, U+201C-201D, U+2026;");
-    expect(tokensCss).toMatch(/:root:lang\(zh\),\s*\[lang\^="zh"\]\s*\{[\s\S]*?"Tone CJK Punct"/);
-    expect(tokensCss).toMatch(/\[lang\^="en"\]\s*\{[\s\S]*?"Tone CJK Sans",\s*"Geist Variable"/);
+    expect(tokensCss).toMatch(
+      /:root:lang\(zh\),\s*\[lang\^="zh"\]\s*\{[\s\S]*?"Tone CJK Punct Web",\s*"Tone CJK Punct"/
+    );
+    expect(tokensCss).toMatch(/\[lang\^="en"\]\s*\{[\s\S]*?"Tone CJK Sans",\s*"Tone Sans"/);
 
-    // 3. Geist self-hosted @font-face excludes U+3000-303F and Tailwind bridges directly to --tone-font-*
-    expect(globalsCss).toContain("unicode-range: U+0000-27FF, U+A700-A7FF, U+F8FF, U+FB00-FB06;");
+    // 3. Same-origin self-hosted @font-face in globals.css excludes CJK ranges and bridges Tailwind to --tone-font-*
+    expect(globalsCss).toContain('src: url("/fonts/latin/inter-variable.woff2") format("woff2");');
+    expect(globalsCss).toContain(
+      'src: url("/fonts/latin/instrument-sans-latin.woff2") format("woff2");'
+    );
+    expect(globalsCss).toContain(
+      'src: url("/fonts/mono/ibm-plex-mono-400.woff2") format("woff2");'
+    );
     expect(globalsCss).toContain("--font-sans: var(--tone-font-sans);");
+    expect(globalsCss).toContain("--font-display: var(--tone-font-display);");
     expect(globalsCss).toContain("--font-mono: var(--tone-font-mono);");
 
-    // 4. Zero dead Inter cv* features; unified Geist ss03 + monospace ss09/zero + autospace reset on code/kbd
-    expect(tokensCss).not.toMatch(/cv02|cv03|cv04|cv11/);
-    expect(globalsCss).not.toMatch(/cv02|cv03|cv04|cv11/);
-    expect(tokensCss).toContain('font-feature-settings: "ss03" 1;');
+    // 4. Clean Inter v4.1 open digits (cv02/03/04, zero hooked-l cv05 / single-story cv11 / legacy Geist ss03 on sans) + IBM Plex Mono slashed zero + .font-mono reset
+    expect(tokensCss).toContain('"cv02" 1');
+    expect(tokensCss).not.toMatch(/\bcv05\b|\bcv11\b/);
+    expect(globalsCss).toContain('"cv02" 1');
+    expect(globalsCss).not.toMatch(/\bcv05\b|\bcv11\b/);
+    expect(globalsCss).toContain(".font-mono,");
     expect(tokensCss).toContain("font-synthesis-weight: none;");
     expect(tokensCss).toContain("text-autospace: no-autospace;");
     expect(globalsCss).toContain("text-autospace: no-autospace;");
@@ -2967,5 +2994,79 @@ describe("Tone UI zero-coverage slices: bilingual rendering & architectural cont
     const quoteHtml = renderToStaticMarkup(<ToneCallout variant="quote">简约不简单</ToneCallout>);
     expect(quoteHtml).toContain("tone-callout-quote");
     expect(tokensCss).toContain(".tone-callout-quote:lang(zh)");
+  });
+
+  it("verifies ToneCollapse open/close/unmountOnExit, ToneRollingNumber string parsing, resolveToneNavDirection topology, and resolveToneTransition three-state contract", () => {
+    // 1. ToneCollapse open/closed data-open state and unmountOnExit behavior
+    const collapseOpenHtml = renderToStaticMarkup(
+      <ToneCollapse open>
+        <p>Expanded collapse body</p>
+      </ToneCollapse>
+    );
+    const collapseClosedHtml = renderToStaticMarkup(
+      <ToneCollapse open={false}>
+        <p>Collapsed body still mounted</p>
+      </ToneCollapse>
+    );
+    const collapseUnmountedHtml = renderToStaticMarkup(
+      <ToneCollapse open={false} unmountOnExit>
+        <p>Should not mount when closed</p>
+      </ToneCollapse>
+    );
+
+    expect(collapseOpenHtml).toContain('data-open="true"');
+    expect(collapseOpenHtml).toContain("tone-collapse");
+    expect(collapseOpenHtml).toContain("tone-collapse-inner");
+    expect(collapseOpenHtml).toContain("Expanded collapse body");
+
+    expect(collapseClosedHtml).toContain('data-open="false"');
+    expect(collapseClosedHtml).toContain('aria-hidden="true"');
+    expect(collapseClosedHtml).toContain("Collapsed body still mounted");
+
+    expect(collapseUnmountedHtml).toBe("");
+
+    // 2. ToneRollingNumber parses formatted numeric strings and safely falls back on non-scalar strings
+    const currencyHtml = renderToStaticMarkup(<ToneRollingNumber value="$48,290" locale="en" />);
+    const percentHtml = renderToStaticMarkup(<ToneRollingNumber value="+14.2%" locale="en" />);
+    const versionHtml = renderToStaticMarkup(<ToneRollingNumber value="v12.0.1" locale="en" />);
+
+    expect(currencyHtml).toContain("sr-only");
+    expect(currencyHtml).toContain("$48,290");
+    expect(currencyHtml).toContain("number-flow-react");
+    expect(currencyHtml).toContain(">$</span");
+
+    expect(percentHtml).toContain("sr-only");
+    expect(percentHtml).toContain("+14.2%");
+    expect(percentHtml).toContain("number-flow-react");
+    expect(percentHtml).toContain(">+</span");
+    expect(percentHtml).toContain(">%</span");
+
+    expect(versionHtml).toContain("v12.0.1");
+    expect(versionHtml).not.toContain("number-flow-react");
+    expect(versionHtml).not.toContain("sr-only");
+
+    // 3. resolveToneNavDirection keeps cross-top-level jumps as "sibling" and same-prefix drill-ins as "forward"/"back"
+    expect(resolveToneNavDirection("/", "/system")).toBe("sibling");
+    expect(resolveToneNavDirection("/zh", "/zh/system")).toBe("sibling");
+    expect(resolveToneNavDirection("/components/button", "/system")).toBe("sibling");
+    expect(resolveToneNavDirection("/zh/components/button", "/zh/ai")).toBe("sibling");
+    expect(resolveToneNavDirection("/system", "/system/motion")).toBe("forward");
+    expect(resolveToneNavDirection("/zh/components", "/zh/components/button")).toBe("forward");
+    expect(resolveToneNavDirection("/system/motion", "/system")).toBe("back");
+    expect(resolveToneNavDirection("/en/components/button", "/en/components")).toBe("back");
+    expect(resolveToneNavDirection("/system/motion", "/system/transitions")).toBe("sibling");
+
+    // 4. resolveToneTransition separates normal / reduced (120ms) / instant (0ms)
+    expect(resolveToneTransition(TONE_SPRING_SNAPPY, "normal")).toBe(TONE_SPRING_SNAPPY);
+    expect(resolveToneTransition(TONE_SPRING_SNAPPY, "reduced")).toBe(TONE_REDUCED_TRANSITION);
+    expect(resolveToneTransition(TONE_SPRING_SNAPPY, "instant")).toEqual(TONE_INSTANT_TRANSITION);
+    expect(
+      (resolveToneTransition(TONE_SPRING_SNAPPY, "instant") as { duration?: number }).duration
+    ).toBe(0);
+    const customReduced = { duration: 0.08, ease: "linear" as const };
+    expect(resolveToneTransition(TONE_SPRING_SNAPPY, "reduced", customReduced)).toBe(customReduced);
+    expect(resolveToneTransition(TONE_SPRING_SNAPPY, "instant", customReduced)).toEqual(
+      TONE_INSTANT_TRANSITION
+    );
   });
 });

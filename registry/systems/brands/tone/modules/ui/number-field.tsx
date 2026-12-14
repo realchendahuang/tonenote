@@ -7,6 +7,7 @@ import { toneCn } from "../cn";
 import { TONE_ICON_STROKE } from "../icons";
 import { triggerToneHaptic, useToneLocale } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
+import { ToneCollapse } from "./presence";
 
 export interface ToneNumberFieldProps {
   value?: number | null;
@@ -104,6 +105,9 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
         : error === false
           ? null
           : inheritedError;
+    const showInlineError = Boolean(errorMessage && !fieldCtx?.errorMessage);
+    const lastErrorRef = React.useRef<string | null>(errorMessage);
+    if (errorMessage) lastErrorRef.current = errorMessage;
     const describedBy =
       [
         ariaDescribedbyProp,
@@ -132,7 +136,7 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
     const inlineBtnSize = size === "sm" ? "h-6 w-6" : size === "lg" ? "h-8 w-8" : "h-7 w-7";
 
     return (
-      <div className={toneCn("min-w-0 space-y-1.5", className)}>
+      <div className={toneCn("min-w-0", className)}>
         <BaseNumberField.Root
           id={id}
           name={resolvedName}
@@ -237,7 +241,7 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
                 <BaseNumberField.Decrement
                   aria-label={isZh ? "减少数值" : "Decrease value"}
                   className={toneCn(
-                    "tone-pressable tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-40",
+                    "tone-pressable tone-press-icon tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-40",
                     inlineBtnSize
                   )}
                 >
@@ -246,7 +250,7 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
                 <BaseNumberField.Increment
                   aria-label={isZh ? "增加数值" : "Increase value"}
                   className={toneCn(
-                    "tone-pressable tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-40",
+                    "tone-pressable tone-press-icon tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-40",
                     inlineBtnSize
                   )}
                 >
@@ -257,7 +261,7 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
           ) : (
             <BaseNumberField.Group
               className={toneCn(
-                "inline-flex w-full min-w-0 items-stretch overflow-hidden rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-focus)]",
+                "inline-flex w-full min-w-0 items-stretch overflow-hidden rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-focus)]",
                 heightClass,
                 hasError
                   ? "border-[var(--tone-danger)]"
@@ -269,7 +273,7 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
                 <BaseNumberField.Decrement
                   aria-label={isZh ? "减少数值" : "Decrease value"}
                   className={toneCn(
-                    "tone-pressable tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center border-r border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] active:bg-[var(--tone-bg-active)] disabled:cursor-not-allowed disabled:opacity-40",
+                    "tone-pressable tone-press-icon tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center border-r border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] active:bg-[var(--tone-bg-active)] disabled:cursor-not-allowed disabled:opacity-40",
                     btnWidthClass
                   )}
                 >
@@ -305,13 +309,13 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
                 <div className="flex w-7 shrink-0 flex-col divide-y divide-[var(--tone-border)] border-l border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
                   <BaseNumberField.Increment
                     aria-label={isZh ? "增加数值" : "Increase value"}
-                    className="tone-focus flex flex-1 cursor-pointer items-center justify-center text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] active:bg-[var(--tone-bg-active)] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="tone-pressable tone-press-icon tone-focus flex flex-1 cursor-pointer items-center justify-center text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] active:bg-[var(--tone-bg-active)] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <ChevronUp size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </BaseNumberField.Increment>
                   <BaseNumberField.Decrement
                     aria-label={isZh ? "减少数值" : "Decrease value"}
-                    className="tone-focus flex flex-1 cursor-pointer items-center justify-center text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] active:bg-[var(--tone-bg-active)] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="tone-pressable tone-press-icon tone-focus flex flex-1 cursor-pointer items-center justify-center text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] active:bg-[var(--tone-bg-active)] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <ChevronDown size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </BaseNumberField.Decrement>
@@ -320,7 +324,7 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
                 <BaseNumberField.Increment
                   aria-label={isZh ? "增加数值" : "Increase value"}
                   className={toneCn(
-                    "tone-pressable tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center border-l border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] active:bg-[var(--tone-bg-active)] disabled:cursor-not-allowed disabled:opacity-40",
+                    "tone-pressable tone-press-icon tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center border-l border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] active:bg-[var(--tone-bg-active)] disabled:cursor-not-allowed disabled:opacity-40",
                     btnWidthClass
                   )}
                 >
@@ -330,16 +334,16 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
             </BaseNumberField.Group>
           )}
         </BaseNumberField.Root>
-        {errorMessage && (
+        <ToneCollapse open={showInlineError} unmountOnExit>
           <p
             id={errorId}
             role="alert"
-            className="flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
+            className="flex items-center gap-1.5 pt-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
           >
             <AlertCircle size={12} strokeWidth={1.5} absoluteStrokeWidth className="shrink-0" />
-            <span>{errorMessage}</span>
+            <span>{errorMessage ?? lastErrorRef.current}</span>
           </p>
-        )}
+        </ToneCollapse>
       </div>
     );
   }

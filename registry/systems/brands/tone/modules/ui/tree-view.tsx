@@ -9,12 +9,13 @@ import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE, ToneIconFolder } from "../icons";
 import {
+  resolveToneTransition,
+  TONE_DURATIONS,
   TONE_EASE_DRAWER,
-  TONE_EASE_OUT,
-  TONE_REDUCED_TRANSITION,
+  TONE_EXIT_TRANSITION,
   TONE_SPRING_SNAPPY,
 } from "../motion-tokens";
-import { useReducedMotion, useToneLocale } from "../portal";
+import { useToneLocale, useToneMotionMode } from "../portal";
 
 /**
  * 6. ToneTreeView — General-purpose & IDE file tree with custom icons, controlled expansion,
@@ -98,8 +99,14 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
     ref
   ) {
     const isZh = useToneLocale(localeProp) === "zh";
-    const reduced = useReducedMotion();
-    const springTx = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
+    const motionMode = useToneMotionMode();
+    const reduced = motionMode !== "normal";
+    const springTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
+    const branchEnterTx = resolveToneTransition(
+      { duration: TONE_DURATIONS.panel, ease: TONE_EASE_DRAWER },
+      motionMode
+    );
+    const branchExitTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
 
     // Preserve monospace IDE file-tree styling by default when nodes specify `kind: "folder"|"file"`.
     const resolvedVariant: "default" | "files" =
@@ -323,7 +330,7 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
               }}
               style={{ paddingLeft: `${depth * 14 + 8}px` }}
               className={toneCn(
-                "tone-pressable tone-focus relative flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] py-1.5 pr-2.5 text-left text-[length:var(--tone-text-caption)] transition-colors",
+                "tone-pressable tone-focus relative flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] py-1.5 pr-2.5 text-left text-[length:var(--tone-text-caption)]",
                 isSelected
                   ? "font-medium text-[var(--tone-ink)]"
                   : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
@@ -432,16 +439,14 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
                   animate={{ height: "auto", opacity: 1 }}
                   exit={
                     reduced
-                      ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
+                      ? { opacity: 0, transition: branchExitTx }
                       : {
                           height: 0,
                           opacity: 0,
-                          transition: { duration: 0.14, ease: TONE_EASE_OUT },
+                          transition: branchExitTx,
                         }
                   }
-                  transition={
-                    reduced ? TONE_REDUCED_TRANSITION : { duration: 0.22, ease: TONE_EASE_DRAWER }
-                  }
+                  transition={branchEnterTx}
                   className="relative overflow-hidden"
                 >
                   <span
@@ -530,7 +535,7 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
                   }}
                   style={{ paddingLeft: `${depth * 14 + 8}px` }}
                   className={toneCn(
-                    "tone-pressable tone-focus relative flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] py-1.5 pr-2.5 text-left text-[length:var(--tone-text-caption)] transition-colors",
+                    "tone-pressable tone-focus relative flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] py-1.5 pr-2.5 text-left text-[length:var(--tone-text-caption)]",
                     isSelected
                       ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
                       : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",

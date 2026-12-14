@@ -5,7 +5,7 @@ import langDiff from "@shikijs/langs/diff";
 import langJson from "@shikijs/langs/json";
 import langTsx from "@shikijs/langs/tsx";
 import langTypescript from "@shikijs/langs/typescript";
-import { ChevronDown, ChevronUp, WrapText } from "lucide-react";
+import { ChevronDown, WrapText } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import {
@@ -19,9 +19,10 @@ import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
-import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { useReducedMotion, useToneLocale } from "../portal";
+import { resolveToneTransition, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { useToneLocale, useToneMotionMode } from "../portal";
 import { ToneCopyButton } from "./copy-button";
+import { ToneCollapse } from "./presence";
 import { ToneTransitionPanel } from "./transition-panel";
 
 export type ToneCodeLanguage =
@@ -311,7 +312,7 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
     ref
   ) {
     const locale = useToneLocale(localeProp);
-    const reduced = useReducedMotion();
+    const motionMode = useToneMotionMode();
     const isZh = locale === "zh";
     const resolvedTabs = React.useMemo<ReadonlyArray<ToneCodeTab>>(() => {
       if (tabsProp && tabsProp.length > 0) return tabsProp;
@@ -332,6 +333,7 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
     }, [tabsProp, code, title, language, rootHighlightLines, rootAddedLines, rootRemovedLines]);
 
     const [activeId, setActiveId] = React.useState(resolvedTabs[0]?.id ?? "");
+    const [tabDirection, setTabDirection] = React.useState<1 | -1>(1);
     const [wrapped, setWrapped] = React.useState(defaultWrap);
     const [expanded, setExpanded] = React.useState(false);
     const [shikiLangTick, setShikiLangTick] = React.useState(0);
@@ -339,7 +341,19 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
     const tabButtonRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
     const hasMultipleTabs = resolvedTabs.length > 1;
 
-    const current = resolvedTabs.find((t) => t.id === activeId) ?? resolvedTabs[0];
+    const currentIdx = Math.max(
+      0,
+      resolvedTabs.findIndex((t) => t.id === activeId)
+    );
+    const current = resolvedTabs[currentIdx] ?? resolvedTabs[0];
+
+    const selectTabByIndex = (nextIdx: number) => {
+      const target = resolvedTabs[nextIdx];
+      if (!target) return;
+      setTabDirection(nextIdx < currentIdx ? -1 : 1);
+      setActiveId(target.id);
+      setExpanded(false);
+    };
     const currentCode = current?.code ?? "";
     const currentLang = React.useMemo(
       () => inferCodeLanguage(current, language),
@@ -383,8 +397,79 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
     const collapseLimit =
       maxVisibleLines !== undefined ? Math.max(1, maxVisibleLines) : collapsible ? 16 : null;
     const canCollapse = collapseLimit !== null && lines.length > collapseLimit;
-    const visibleLines = canCollapse && !expanded ? lines.slice(0, collapseLimit) : lines;
+    const headLines = canCollapse ? lines.slice(0, collapseLimit) : lines;
+    const overflowLines = canCollapse ? lines.slice(collapseLimit) : [];
     const hasDiffGutter = addedSet.size > 0 || removedSet.size > 0 || currentLang === "diff";
+
+    const renderCodeLine = (line: string, lineIdx: number) => {
+      const lineNo = lineIdx + 1;
+      const isAdded =
+        addedSet.has(lineNo) ||
+        (currentLang === "diff" && line.startsWith("+") && !line.startsWith("+++"));
+      const isRemoved =
+        removedSet.has(lineNo) ||
+        (currentLang === "diff" && line.startsWith("-") && !line.startsWith("---"));
+      const isHighlighted = !isAdded && !isRemoved && highlightedSet.has(lineNo);
+      const lineTokens = shikiLines?.[lineIdx];
+      return (
+        <div
+          key={lineIdx}
+          className={toneCn(
+            "flex px-3.5",
+            isAdded && "border-l-2 border-[var(--tone-success)] bg-[var(--tone-success-soft)] pl-3",
+            isRemoved && "border-l-2 border-[var(--tone-danger)] bg-[var(--tone-danger-soft)] pl-3",
+            isHighlighted &&
+              "border-l-2 border-[var(--tone-accent)] bg-[var(--tone-accent-soft)] pl-3"
+          )}
+        >
+          {showLineNumbers && (
+            <span
+              className={toneCn(
+                "tone-tabular mr-3 inline-block w-5 shrink-0 select-none text-right text-[length:var(--tone-text-xs)]",
+                isAdded
+                  ? "text-[var(--tone-success-ink)]"
+                  : isRemoved
+                    ? "text-[var(--tone-danger-ink)]"
+                    : isHighlighted
+                      ? "text-[var(--tone-accent-ink)]"
+                      : "text-[var(--tone-ink-faint)]"
+              )}
+            >
+              {lineNo}
+            </span>
+          )}
+          {hasDiffGutter && (
+            <span
+              aria-hidden="true"
+              className={toneCn(
+                "mr-2 inline-block w-3 shrink-0 select-none text-center font-semibold",
+                isAdded
+                  ? "text-[var(--tone-success-ink)]"
+                  : isRemoved
+                    ? "text-[var(--tone-danger-ink)]"
+                    : "text-transparent"
+              )}
+            >
+              {isAdded ? "+" : isRemoved ? "−" : " "}
+            </span>
+          )}
+          <span
+            className={toneCn(
+              "min-w-0 flex-1",
+              wrapped ? "break-words whitespace-pre-wrap" : "whitespace-pre"
+            )}
+          >
+            {lineTokens && lineTokens.length > 0
+              ? lineTokens.map((tok, tIdx) => (
+                  <span key={tIdx} style={getTokenStyle(tok)}>
+                    {tok.content}
+                  </span>
+                ))
+              : line || " "}
+          </span>
+        </div>
+      );
+    };
 
     const panelId = `${tabId}-panel`;
     const activeTabDomId = current ? `${tabId}-tab-${current.id}` : undefined;
@@ -429,22 +514,15 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
                             else if (e.key === "End") nextIdx = total - 1;
                             if (nextIdx !== null) {
                               e.preventDefault();
-                              const target = resolvedTabs[nextIdx];
-                              if (target) {
-                                setActiveId(target.id);
-                                setExpanded(false);
-                                tabButtonRefs.current[nextIdx]?.focus();
-                              }
+                              selectTabByIndex(nextIdx);
+                              tabButtonRefs.current[nextIdx]?.focus();
                             }
                           }
                         : undefined
                     }
-                    onClick={() => {
-                      setActiveId(tab.id);
-                      setExpanded(false);
-                    }}
+                    onClick={() => selectTabByIndex(idx)}
                     className={toneCn(
-                      "tone-pressable tone-focus relative cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-sm)] font-medium whitespace-nowrap transition-colors",
+                      "tone-pressable tone-focus relative cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-sm)] font-medium whitespace-nowrap",
                       active
                         ? "text-[var(--tone-ink)]"
                         : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -453,8 +531,9 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
                     {active && (
                       <motion.span
                         layoutId={`${tabId}-pill`}
-                        transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
-                        className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]"
+                        transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
+                        style={{ borderRadius: 6 }}
+                        className="pointer-events-none absolute inset-0 border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]"
                       />
                     )}
                     <span className="relative z-10">{tab.label}</span>
@@ -493,7 +572,7 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
           </div>
         </div>
 
-        <ToneTransitionPanel activeKey={current?.id ?? "empty"} direction={1}>
+        <ToneTransitionPanel activeKey={current?.id ?? "empty"} direction={tabDirection}>
           <div
             id={hasMultipleTabs ? panelId : undefined}
             role={hasMultipleTabs ? "tabpanel" : undefined}
@@ -508,83 +587,21 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
               )}
             >
               <code>
-                {visibleLines.map((line, i) => {
-                  const lineNo = i + 1;
-                  const isAdded =
-                    addedSet.has(lineNo) ||
-                    (currentLang === "diff" && line.startsWith("+") && !line.startsWith("+++"));
-                  const isRemoved =
-                    removedSet.has(lineNo) ||
-                    (currentLang === "diff" && line.startsWith("-") && !line.startsWith("---"));
-                  const isHighlighted = !isAdded && !isRemoved && highlightedSet.has(lineNo);
-                  const lineTokens = shikiLines?.[i];
-                  return (
-                    <div
-                      key={i}
-                      className={toneCn(
-                        "flex px-3.5",
-                        isAdded &&
-                          "border-l-2 border-[var(--tone-success)] bg-[var(--tone-success-soft)] pl-3",
-                        isRemoved &&
-                          "border-l-2 border-[var(--tone-danger)] bg-[var(--tone-danger-soft)] pl-3",
-                        isHighlighted &&
-                          "border-l-2 border-[var(--tone-accent)] bg-[var(--tone-accent-soft)] pl-3"
-                      )}
-                    >
-                      {showLineNumbers && (
-                        <span
-                          className={toneCn(
-                            "tone-tabular mr-3 inline-block w-5 shrink-0 select-none text-right text-[length:var(--tone-text-xs)]",
-                            isAdded
-                              ? "text-[var(--tone-success-ink)]"
-                              : isRemoved
-                                ? "text-[var(--tone-danger-ink)]"
-                                : isHighlighted
-                                  ? "text-[var(--tone-accent-ink)]"
-                                  : "text-[var(--tone-ink-faint)]"
-                          )}
-                        >
-                          {lineNo}
-                        </span>
-                      )}
-                      {hasDiffGutter && (
-                        <span
-                          aria-hidden="true"
-                          className={toneCn(
-                            "mr-2 inline-block w-3 shrink-0 select-none text-center font-semibold",
-                            isAdded
-                              ? "text-[var(--tone-success-ink)]"
-                              : isRemoved
-                                ? "text-[var(--tone-danger-ink)]"
-                                : "text-transparent"
-                          )}
-                        >
-                          {isAdded ? "+" : isRemoved ? "−" : " "}
-                        </span>
-                      )}
-                      <span
-                        className={toneCn(
-                          "min-w-0 flex-1",
-                          wrapped ? "break-words whitespace-pre-wrap" : "whitespace-pre"
-                        )}
-                      >
-                        {lineTokens && lineTokens.length > 0
-                          ? lineTokens.map((tok, tIdx) => (
-                              <span key={tIdx} style={getTokenStyle(tok)}>
-                                {tok.content}
-                              </span>
-                            ))
-                          : line || " "}
-                      </span>
-                    </div>
-                  );
-                })}
+                {headLines.map((line, i) => renderCodeLine(line, i))}
+                {canCollapse && overflowLines.length > 0 && (
+                  <ToneCollapse open={expanded}>
+                    {overflowLines.map((line, i) => renderCodeLine(line, collapseLimit + i))}
+                  </ToneCollapse>
+                )}
               </code>
             </pre>
-            {canCollapse && !expanded && (
+            {canCollapse && (
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[var(--tone-bg-surface)] to-transparent"
+                className={toneCn(
+                  "pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[var(--tone-bg-surface)] to-transparent transition-opacity duration-[var(--tone-dur-control)]",
+                  expanded ? "opacity-0" : "opacity-100"
+                )}
               />
             )}
           </div>
@@ -595,19 +612,24 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
               onClick={() => setExpanded((v) => !v)}
               className="tone-focus flex w-full cursor-pointer items-center justify-center gap-1.5 border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
-              {expanded ? (
-                <>
-                  <ChevronUp size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                  <span>{isZh ? "收起代码" : "Collapse code"}</span>
-                </>
-              ) : (
-                <>
-                  <ChevronDown size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                  <span>
-                    {isZh ? `展开全部 ${lines.length} 行` : `Show all ${lines.length} lines`}
-                  </span>
-                </>
-              )}
+              <ChevronDown
+                size={13}
+                strokeWidth={TONE_ICON_STROKE}
+                absoluteStrokeWidth
+                className={toneCn(
+                  "transition-transform duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                  expanded && "rotate-180"
+                )}
+              />
+              <span>
+                {expanded
+                  ? isZh
+                    ? "收起代码"
+                    : "Collapse code"
+                  : isZh
+                    ? `展开全部 ${lines.length} 行`
+                    : `Show all ${lines.length} lines`}
+              </span>
             </button>
           )}
         </ToneTransitionPanel>

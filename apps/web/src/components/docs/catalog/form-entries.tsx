@@ -158,13 +158,13 @@ function InputGroupDemo({ locale }: { locale: Locale }) {
 function TextareaDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const defaultText = isZh
-    ? "香港与新加坡边缘节点已切换至单写者 WAL 连接池，P99 稳定在 34 ms。"
+    ? "香港与新加坡边缘节点已切换至单写者 WAL 模式，P99 稳定在 34 ms。"
     : "HKG and SIN edge nodes migrated to single-writer WAL pools with 34 ms P99.";
   const [text, setText] = React.useState(defaultText);
 
   React.useEffect(() => {
     setText((prev) =>
-      prev === "香港与新加坡边缘节点已切换至单写者 WAL 连接池，P99 稳定在 34 ms。" ||
+      prev === "香港与新加坡边缘节点已切换至单写者 WAL 模式，P99 稳定在 34 ms。" ||
       prev === "HKG and SIN edge nodes migrated to single-writer WAL pools with 34 ms P99."
         ? defaultText
         : prev
@@ -208,7 +208,7 @@ function NumberFieldDemo({ locale }: { locale: Locale }) {
         max={128}
         step={1}
         scrub
-        label={isZh ? "并发线程（可拖标签调数）" : "Workers (drag label to scrub)"}
+        label={isZh ? "并发线程（拖动标签可调数）" : "Workers (drag label to scrub)"}
         suffix={isZh ? "线程" : "workers"}
         locale={locale}
       />
@@ -230,7 +230,7 @@ function CheckboxDemo({ locale }: { locale: Locale }) {
       <ToneCheckbox
         checked={updates}
         onCheckedChange={setUpdates}
-        label={isZh ? "自动同步光学配置" : "Sync optical preferences"}
+        label={isZh ? "自动同步外观偏好" : "Sync optical preferences"}
       />
     </div>
   );
@@ -869,14 +869,14 @@ function TreeSelectDemo({ locale }: { locale: Locale }) {
       label: isZh ? "核心设计体系" : "Core Design System",
       selectable: false,
       children: [
-        { value: "tokens", label: isZh ? "语义令牌" : "Design Tokens", badge: "L0" },
-        { value: "primitives", label: isZh ? "基础原子组件" : "Primitives", badge: "L1" },
+        { value: "tokens", label: isZh ? "设计变量" : "Design Tokens", badge: "L0" },
+        { value: "primitives", label: isZh ? "基础组件" : "Primitives", badge: "L1" },
         { value: "glass", label: isZh ? "浮层玻璃材质" : "Overlay Glass", badge: "L1" },
       ],
     },
     {
       value: "slices",
-      label: isZh ? "扩展模块切片" : "Extension Slices",
+      label: isZh ? "扩展模块" : "Extension Slices",
       selectable: false,
       children: [
         { value: "patterns", label: isZh ? "SaaS 业务套件" : "SaaS Patterns", badge: "L2" },
@@ -1037,13 +1037,13 @@ function CascaderDemo({ locale }: { locale: Locale }) {
 function MentionInputDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const defaultMentionText = isZh
-    ? "请 @lin 复核 #tokens 变更，输入 @ # 或 / 唤起联想菜单。"
+    ? "请 @lin 复核 #tokens 变更，输入 @ # 或 / 弹出候选菜单。"
     : "Ask @lin to review #tokens changes — type @, #, or / to open suggestions.";
   const [text, setText] = React.useState(defaultMentionText);
 
   React.useEffect(() => {
     setText((prev) =>
-      prev === "请 @lin 复核 #tokens 变更，输入 @ # 或 / 唤起联想菜单。" ||
+      prev === "请 @lin 复核 #tokens 变更，输入 @ # 或 / 弹出候选菜单。" ||
       prev === "Ask @lin to review #tokens changes — type @, #, or / to open suggestions."
         ? defaultMentionText
         : prev
@@ -1065,20 +1065,20 @@ function MentionInputDemo({ locale }: { locale: Locale }) {
       value: "alex",
       trigger: "@",
       group: isZh ? "成员" : "People",
-      description: isZh ? "前端架构" : "Frontend Infra",
+      description: isZh ? "前端基础设施" : "Frontend Infra",
     },
     {
       id: "tokens",
       label: "tokens",
       trigger: "#",
-      group: isZh ? "标签" : "Channels",
+      group: isZh ? "频道" : "Channels",
       meta: "L0",
     },
     {
       id: "glass",
       label: "overlay-glass",
       trigger: "#",
-      group: isZh ? "标签" : "Channels",
+      group: isZh ? "频道" : "Channels",
       meta: "v12",
     },
     {
@@ -1136,7 +1136,7 @@ function ColorPickerDemo({ locale }: { locale: Locale }) {
     <div className="w-full max-w-sm space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
       <div className="flex items-center justify-between text-sm">
         <span className="font-medium text-[var(--tone-ink)]">
-          {isZh ? "品牌强调色令牌" : "Brand accent token"}
+          {isZh ? "品牌强调色变量" : "Brand accent token"}
         </span>
         <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">{format}</span>
       </div>
@@ -1571,14 +1571,14 @@ export function Example() {
         name: "variant",
         type: '"default" | "capsule"',
         defaultValue: '"default"',
-        descriptionZh: "默认裸轨或悬浮胶囊仪器外壳。",
+        descriptionZh: "默认裸露轨道，也可选悬浮胶囊外壳。",
         descriptionEn: "Bare track or floating capsule instrument housing.",
       },
       {
         name: "trackGradient",
         type: '"none" | "kelvin" | "daylight" | string',
         defaultValue: '"none"',
-        descriptionZh: "物理量连续光谱轨道渐变（色温/日照）。",
+        descriptionZh: "连续光谱轨道渐变（色温/日照）。",
         descriptionEn: "Physical spectrum track gradient.",
       },
     ],
@@ -1627,7 +1627,7 @@ export function Example() {
         name: "tone",
         type: '"primary" | "accent" | "warm"',
         defaultValue: '"warm"',
-        descriptionZh: "激活弧段色调（单色、功能蓝或物理暖光）。",
+        descriptionZh: "激活弧段色调（单色、功能蓝或暖光）。",
         descriptionEn: "Active arc stroke tone.",
       },
       {
@@ -1649,7 +1649,7 @@ export function Example() {
   {
     slug: "preset-tile",
     name: "Preset Tile",
-    nameZh: "场景磁贴",
+    nameZh: "预设卡片",
     exportName: "TonePresetTile",
     category: "form",
     registryItem: "preset-tile",
@@ -1673,7 +1673,7 @@ export function Example() {
       {
         name: "options",
         type: "ReadonlyArray<TonePresetTileOption<T>>",
-        descriptionZh: "预设磁贴选项列表（含图标与标签）。",
+        descriptionZh: "预设卡片选项列表（含图标与标签）。",
         descriptionEn: "Preset tile options with icon and label.",
       },
       {
@@ -2087,7 +2087,7 @@ export function Example() {
       {
         name: "errors",
         type: "Record<string, string | string[]>",
-        descriptionZh: "服务端或外部字段错误映射，自动下发到对应 ToneField。",
+        descriptionZh: "服务端或外部字段错误映射，自动显示在对应 ToneField 上。",
         descriptionEn: "Field error map propagated to nested ToneField.",
       },
       {

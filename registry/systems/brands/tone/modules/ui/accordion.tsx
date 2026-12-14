@@ -6,8 +6,8 @@ import { motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { TONE_ICON_STROKE } from "../icons";
-import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { useReducedMotion } from "../portal";
+import { TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { useToneMotionTransition } from "../portal";
 
 export interface ToneAccordionItem {
   id: string;
@@ -45,7 +45,7 @@ export const ToneAccordion = React.forwardRef<HTMLDivElement, ToneAccordionProps
     },
     ref
   ) {
-    const reduced = useReducedMotion();
+    const chevronTx = useToneMotionTransition(TONE_SPRING_SNAPPY);
     const [uncontrolledIds, setUncontrolledIds] = React.useState<string[]>(() => [...defaultValue]);
     const isControlled = controlledValue !== undefined;
     const openIds = isControlled ? [...controlledValue] : uncontrolledIds;
@@ -121,7 +121,7 @@ export const ToneAccordion = React.forwardRef<HTMLDivElement, ToneAccordionProps
                       )}
                       <motion.span
                         animate={{ rotate: isOpen ? 180 : 0 }}
-                        transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+                        transition={chevronTx}
                         className="inline-flex text-[var(--tone-ink-muted)]"
                       >
                         <ChevronDown size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />

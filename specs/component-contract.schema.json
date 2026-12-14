@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tonenote.chendahuang.com/specs/component-contract.schema.json",
+  "title": "Tone UI Component DOM Contract v1",
+  "description": "Framework-agnostic DOM, CSS class, data-* state, ARIA, and keyboard contract shared across React, Vue, Svelte, and Vanilla HTML.",
+  "type": "object",
+  "required": [
+    "name",
+    "title",
+    "layer",
+    "category",
+    "rootClass",
+    "parts",
+    "a11y",
+    "frameworks",
+    "cssModule"
+  ],
+  "properties": {
+    "name": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "title": { "type": "string" },
+    "layer": { "type": "string", "enum": ["L1", "L2", "L3", "L4"] },
+    "category": { "type": "string" },
+    "rootClass": { "type": "string", "pattern": "^\\.tone-[a-z0-9-]+$" },
+    "parts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "className"],
+        "properties": {
+          "name": { "type": "string" },
+          "className": { "type": "string" },
+          "role": { "type": "string" },
+          "tag": { "type": "string" }
+        }
+      }
+    },
+    "variants": { "type": "array", "items": { "type": "string" } },
+    "sizes": { "type": "array", "items": { "type": "string" } },
+    "radii": { "type": "array", "items": { "type": "string" } },
+    "states": { "type": "array", "items": { "type": "string" } },
+    "attributes": { "type": "array", "items": { "type": "string" } },
+    "a11y": {
+      "type": "object",
+      "properties": {
+        "role": { "type": "string" },
+        "keyboard": { "type": "array", "items": { "type": "string" } },
+        "ariaAttributes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "frameworks": {
+      "type": "object",
+      "required": ["html", "react", "vue", "svelte"],
+      "properties": {
+        "html": { "type": "string", "enum": ["native-css", "adapter", "blueprint", "planned"] },
+        "react": { "type": "string", "enum": ["native-css", "adapter", "blueprint", "planned"] },
+        "vue": { "type": "string", "enum": ["native-css", "adapter", "blueprint", "planned"] },
+        "svelte": { "type": "string", "enum": ["native-css", "adapter", "blueprint", "planned"] }
+      }
+    },
+    "cssModule": { "type": "string" },
+    "vanillaBehavior": { "type": "string" }
+  }
+}

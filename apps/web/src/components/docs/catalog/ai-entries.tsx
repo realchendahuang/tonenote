@@ -123,7 +123,7 @@ function ChatMessageDemo({ locale }: { locale: Locale }) {
           content={
             isZh
               ? streaming
-                ? "正在整理会议纪要：已确定精简首页说明文案、统一深色模式细节，正在生成行动清单…"
+                ? "整理会议纪要：已确定精简首页说明文案、统一深色模式细节，接下来生成行动清单…"
                 : "本次评审共确认 3 项结论：\n• 精简首页与引导文案，去掉生僻技术词\n• 统一深浅色卡片层级与移动端间距\n• 本周五前完成回归测试并发布上线"
               : streaming
                 ? "Summarizing review notes: simplified homepage copy and dark mode polish, drafting action items…"
@@ -300,7 +300,7 @@ function ModelSwitcherDemo({ locale }: { locale: Locale }) {
       {
         value: "tone-4.5-pro",
         label: "Tone 4.5 Pro",
-        group: isZh ? "主力推理" : "Flagship",
+        group: isZh ? "旗舰模型" : "Flagship",
         provider: "Tone",
         contextWindow: "200K",
         badge: "Pro",
@@ -308,14 +308,14 @@ function ModelSwitcherDemo({ locale }: { locale: Locale }) {
       {
         value: "claude-sonnet-4.5",
         label: "Claude 4.5 Sonnet",
-        group: isZh ? "主力推理" : "Flagship",
+        group: isZh ? "旗舰模型" : "Flagship",
         provider: "Anthropic",
         contextWindow: "200K",
       },
       {
         value: "gemini-2.5-pro",
         label: "Gemini 2.5 Pro",
-        group: isZh ? "主力推理" : "Flagship",
+        group: isZh ? "旗舰模型" : "Flagship",
         provider: "Google",
         contextWindow: "1M",
       },
@@ -371,7 +371,7 @@ function ModelSwitcherDemo({ locale }: { locale: Locale }) {
           <span>temp {(params.temperature ?? 0.3).toFixed(1)}</span>
           <span>·</span>
           <span>
-            {params.reasoning ? (isZh ? "推理已开" : "reasoning on") : isZh ? "直出模式" : "direct"}
+            {params.reasoning ? (isZh ? "推理已开" : "reasoning on") : isZh ? "直接回答" : "direct"}
           </span>
         </div>
       </div>
@@ -941,7 +941,7 @@ function AgentGraphDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full">
       <ToneAgentGraph
-        title={isZh ? "文档构建多智能体拓扑" : "Docs Build Agent Pipeline"}
+        title={isZh ? "文档构建：多智能体分工" : "Docs Build Agent Pipeline"}
         nodes={nodes}
         edges={edges}
         locale={locale}
@@ -1469,7 +1469,7 @@ export function Example() {
   {
     slug: "token-meter",
     name: "Token Meter",
-    nameZh: "上下文用量计",
+    nameZh: "Token 用量条",
     exportName: "ToneTokenMeter",
     category: "blocks",
     registryItem: "ai",
@@ -1854,7 +1854,7 @@ export function Example() {
         name: "stickThreshold",
         type: "number",
         defaultValue: "64",
-        descriptionZh: "距底部超过该像素时暂停自动滚底并显示回到底部按钮。",
+        descriptionZh: "距底部超过该距离时暂停自动跟随，并显示回到底部按钮。",
         descriptionEn: "Distance in px from bottom before auto-stick pauses.",
       },
       {
@@ -1970,7 +1970,7 @@ export function Example() {
   {
     slug: "context-tray",
     name: "Context Tray",
-    nameZh: "上下文预算托盘",
+    nameZh: "上下文用量面板",
     exportName: "ToneContextTray",
     category: "blocks",
     registryItem: "ai",
@@ -2000,7 +2000,7 @@ export function Example() {
       {
         name: "items",
         type: "ReadonlyArray<ToneContextItem>",
-        descriptionZh: "上下文条目列表，按 system / file / history / tool 分段计费。",
+        descriptionZh: "上下文条目列表，按 system / file / history / tool 分类统计。",
         descriptionEn: "Context entries categorized by system, file, history, or tool.",
       },
       {

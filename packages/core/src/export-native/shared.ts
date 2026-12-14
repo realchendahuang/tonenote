@@ -418,8 +418,8 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "controlAccent",
     cssVars: ["--tone-control-accent", "--tone-accent"],
-    fallbackLight: "#e54d2e",
-    fallbackDark: "#da702c",
+    fallbackLight: "#cc3a1d",
+    fallbackDark: "#c43519",
   },
   {
     key: "rail",

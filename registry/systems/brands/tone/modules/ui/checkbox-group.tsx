@@ -3,11 +3,14 @@
 import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 import { CheckboxGroup as BaseCheckboxGroup } from "@base-ui/react/checkbox-group";
 import { AlertCircle } from "lucide-react";
+import { motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
-import { triggerToneHaptic, useToneLocale } from "../portal";
+import { resolveToneTransition, TONE_DURATIONS, TONE_EASE_OUT } from "../motion-tokens";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
+import { ToneCollapse } from "./presence";
 
 export interface ToneCheckboxGroupOption {
   value: string;
@@ -69,6 +72,14 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
     ref
   ) {
     const isZh = useToneLocale(localeProp) === "zh";
+    const motionMode = useToneMotionMode();
+    const pathTx = resolveToneTransition(
+      {
+        pathLength: { duration: TONE_DURATIONS.control, ease: TONE_EASE_OUT },
+        opacity: { duration: TONE_DURATIONS.instant, ease: TONE_EASE_OUT },
+      },
+      motionMode
+    );
     const fieldCtx = useToneFieldContext();
     const explicitAriaLabel = ariaLabelKebab ?? ariaLabel;
     const resolvedName = name ?? fieldCtx?.name;
@@ -93,6 +104,9 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
         : error === false
           ? null
           : inheritedError;
+    const showInlineError = Boolean(errorMessage && !fieldCtx?.errorMessage);
+    const lastErrorRef = React.useRef<string | null>(errorMessage);
+    if (errorMessage) lastErrorRef.current = errorMessage;
     const describedBy =
       [
         ariaDescribedbyProp,
@@ -160,7 +174,7 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                 render={<button type="button" />}
                 nativeButton={true}
                 className={toneCn(
-                  "tone-pressable tone-focus tone-touch-target inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-[background-color,border-color,box-shadow,transform] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-tactile)]",
+                  "tone-pressable tone-press-icon tone-focus tone-touch-target inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] border",
                   checked
                     ? "border-[var(--tone-control-accent,var(--tone-accent))] bg-[var(--tone-control-accent,var(--tone-accent))] text-[var(--tone-ink-on-accent)] shadow-[var(--tone-bevel-primary)]"
                     : hasError
@@ -173,16 +187,16 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                   keepMounted
                   className="inline-flex items-center justify-center"
                 >
-                  <svg viewBox="0 0 16 16" fill="none" className="h-3 w-3" aria-hidden="true">
-                    <path
-                      d="M3.5 8.5L6.5 11.5L12.5 4.5"
-                      pathLength={1}
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <motion.path
+                      d="M2.4 6.2L4.9 8.7L9.6 3.5"
                       stroke="currentColor"
-                      strokeWidth="2.1"
+                      strokeWidth="1.9"
                       strokeLinecap="round"
                       strokeLinejoin="round"
-                      data-checked={checked ? "true" : "false"}
-                      className="tone-checkbox-path"
+                      initial={false}
+                      animate={{ pathLength: checked ? 1 : 0, opacity: checked ? 1 : 0 }}
+                      transition={pathTx}
                     />
                   </svg>
                 </BaseCheckbox.Indicator>
@@ -195,7 +209,7 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                   key={opt.value}
                   htmlFor={itemId}
                   className={toneCn(
-                    "tone-pressable flex items-start justify-between gap-2.5 rounded-[var(--tone-radius-lg)] border px-3 py-2.5 transition-[background-color,border-color,box-shadow,transform] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-tactile)] select-none",
+                    "tone-pressable tone-press-card flex items-start justify-between gap-2.5 rounded-[var(--tone-radius-lg)] border px-3 py-2.5 select-none",
                     hasError
                       ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
                       : checked
@@ -261,16 +275,16 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
             );
           })}
         </BaseCheckboxGroup>
-        {errorMessage && !fieldCtx?.errorMessage && (
+        <ToneCollapse open={showInlineError} unmountOnExit>
           <p
             id={errorId}
             role="alert"
             className="flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
           >
             <AlertCircle size={12} strokeWidth={1.5} absoluteStrokeWidth className="shrink-0" />
-            <span>{errorMessage}</span>
+            <span>{errorMessage ?? lastErrorRef.current}</span>
           </p>
-        )}
+        </ToneCollapse>
       </div>
     );
   }

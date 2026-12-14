@@ -1,8 +1,24 @@
+import {
+  TONE_ENTER_TRANSITION,
+  TONE_EXIT_TRANSITION,
+  TONE_INSTANT_TRANSITION,
+  TONE_REDUCED_TRANSITION,
+  TONE_SPRING_SNAPPY,
+} from "@registry/systems/brands/tone/modules/motion-tokens";
+import {
+  useToneMotionMode,
+  useToneMotionTransition,
+} from "@registry/systems/brands/tone/modules/portal";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { ToneCheckbox } from "@registry/systems/brands/tone/modules/ui/checkbox";
 import { ToneInput } from "@registry/systems/brands/tone/modules/ui/input";
+import { ToneRollingNumber } from "@registry/systems/brands/tone/modules/ui/rolling-number";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { ToneSlider } from "@registry/systems/brands/tone/modules/ui/slider";
+import {
+  ToneStatefulButton,
+  type ToneStatefulButtonStatus,
+} from "@registry/systems/brands/tone/modules/ui/stateful-button";
 import { ToneSwitch } from "@registry/systems/brands/tone/modules/ui/switch";
 import { Link } from "@tanstack/react-router";
 import {
@@ -11,7 +27,8 @@ import {
   TONE_CANVAS_PRESETS,
   type Locale,
 } from "@tonenote/core";
-import { ArrowUpRight, Check } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { SiteCopyButton, SiteInstallCommand } from "@/components/site/code";
 import { FrameSection, column } from "@/components/site/frame";
@@ -49,7 +66,7 @@ const RELEASE_CHECKLIST: readonly ChecklistItem[] = [
   {
     id: "canary",
     en: "Publish hkg-01 canary build",
-    zh: "发布 hkg-01 灰度构建",
+    zh: "发布 hkg-01 灰度版本",
     initialChecked: false,
   },
   {
@@ -61,9 +78,9 @@ const RELEASE_CHECKLIST: readonly ChecklistItem[] = [
 ] as const;
 
 const AI_ENDPOINTS = [
-  { label: "Agent Skill", path: "/packs/tone/SKILL.md" },
-  { label: "LLM Index", path: "/r/tone/llms.txt" },
-  { label: "Design Spec", path: "/packs/tone/DESIGN.md" },
+  { zh: "Skill 说明", en: "Agent Skill", path: "/packs/tone/SKILL.md" },
+  { zh: "组件索引", en: "Component Index", path: "/r/tone/llms.txt" },
+  { zh: "设计规范", en: "Design Guide", path: "/packs/tone/DESIGN.md" },
 ] as const;
 
 const LATENCY_POINTS = [84, 79, 72, 66, 58, 52, 47, 43, 41, 39] as const;
@@ -118,6 +135,8 @@ function MinimalLatencySparkline() {
 
 function AiSkillCommandCard({ locale }: { locale: Locale }) {
   const [method, setMethod] = React.useState<AiSkillMethod>("curl");
+  const pillTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
+  const groupId = React.useId();
 
   const commands: Record<AiSkillMethod, string> = {
     curl: SKILL_INSTALL_CMD,
@@ -135,31 +154,42 @@ function AiSkillCommandCard({ locale }: { locale: Locale }) {
   return (
     <div className="min-w-0 overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
       <div className="flex h-10 items-center gap-1 border-b border-[var(--tone-border)] pr-1.5 pl-2">
-        <div
-          role="tablist"
-          aria-label={locale === "zh" ? "AI Skill 安装方式" : "AI skill install method"}
-          className="inline-flex items-center gap-0.5"
-        >
-          {tabs.map((tab) => {
-            const active = tab.id === method;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setMethod(tab.id)}
-                className={`tone-focus tone-pressable h-7 cursor-pointer rounded-[var(--tone-radius-sm)] px-2 font-mono text-[length:var(--tone-text-sm)] ${
-                  active
-                    ? "bg-[var(--tone-bg-stage)] text-[var(--tone-ink)]"
-                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
+        <LayoutGroup id={`overview-ai-skill-${groupId}`}>
+          <div
+            role="tablist"
+            aria-label={locale === "zh" ? "AI Skill 安装方式" : "AI skill install method"}
+            className="inline-flex items-center gap-0.5"
+          >
+            {tabs.map((tab) => {
+              const active = tab.id === method;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setMethod(tab.id)}
+                  className={`tone-focus tone-pressable relative h-7 cursor-pointer rounded-[var(--tone-radius-sm)] px-2 font-mono text-[length:var(--tone-text-sm)] ${
+                    active
+                      ? "text-[var(--tone-ink)]"
+                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                  }`}
+                >
+                  {active ? (
+                    <motion.span
+                      layoutId="overview-ai-skill-pill"
+                      transition={pillTransition}
+                      style={{ borderRadius: 6 }}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-[var(--tone-bg-stage)]"
+                    />
+                  ) : null}
+                  <span className="relative z-10">{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </LayoutGroup>
         <SiteCopyButton text={activeCmd} locale={locale} className="ml-auto" />
       </div>
       <div className="flex min-w-0 items-baseline gap-3 px-4 py-3">
@@ -183,12 +213,13 @@ export function OverviewPage() {
   const isZh = locale === "zh";
   const isDark = mode === "dark";
 
+  const motionMode = useToneMotionMode();
   const [density, setDensity] = React.useState<ShowcaseDensity>("default");
   const [projectName, setProjectName] = React.useState("Tone Studio");
   const [rollout, setRollout] = React.useState(65);
   const [strictContrast, setStrictContrast] = React.useState(true);
   const [quietAlerts, setQuietAlerts] = React.useState(false);
-  const [saved, setSaved] = React.useState(false);
+  const [saveStatus, setSaveStatus] = React.useState<ToneStatefulButtonStatus>("idle");
   const [approval, setApproval] = React.useState<ApprovalState>("pending");
   const [checkedMap, setCheckedMap] = React.useState<Record<string, boolean>>(() =>
     Object.fromEntries(RELEASE_CHECKLIST.map((item) => [item.id, item.initialChecked]))
@@ -196,15 +227,17 @@ export function OverviewPage() {
 
   const previewTimerRef = React.useRef<number | null>(null);
   const saveTimerRef = React.useRef<number | null>(null);
+  const saveDoneTimerRef = React.useRef<number | null>(null);
 
   React.useEffect(() => {
-    document.title = isZh ? "Tone UI — 简约不简单，克制不放肆" : "Tone UI — Simple, Not Simplistic";
+    document.title = isZh ? "Tone UI — 简约不简单" : "Tone UI — Simple, Not Simplistic";
   }, [isZh]);
 
   React.useEffect(() => {
     return () => {
       if (previewTimerRef.current !== null) window.clearTimeout(previewTimerRef.current);
       if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
+      if (saveDoneTimerRef.current !== null) window.clearTimeout(saveDoneTimerRef.current);
       previewThemeConfig(null);
     };
   }, [previewThemeConfig]);
@@ -229,9 +262,13 @@ export function OverviewPage() {
   }, [previewThemeConfig]);
 
   const handleSave = () => {
-    setSaved(true);
     if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
-    saveTimerRef.current = window.setTimeout(() => setSaved(false), 1800);
+    if (saveDoneTimerRef.current !== null) window.clearTimeout(saveDoneTimerRef.current);
+    setSaveStatus("loading");
+    saveTimerRef.current = window.setTimeout(() => {
+      setSaveStatus("success");
+      saveDoneTimerRef.current = window.setTimeout(() => setSaveStatus("idle"), 1800);
+    }, 380);
   };
 
   const toggleChecklist = (id: string, next: boolean) => {
@@ -256,6 +293,19 @@ export function OverviewPage() {
   const activeContrast = isDark ? derivedTheme.wcag.darkInk : derivedTheme.wcag.lightInk;
   const activeContrastLevel = activeContrast.passesAAA ? "AAA" : "AA";
   const completedCount = RELEASE_CHECKLIST.filter((item) => checkedMap[item.id]).length;
+  const edgeLatencyMs = Math.round(52 - rollout * 0.2);
+  const subtleEnterTransition =
+    motionMode === "instant"
+      ? TONE_INSTANT_TRANSITION
+      : motionMode === "reduced"
+        ? TONE_REDUCED_TRANSITION
+        : TONE_ENTER_TRANSITION;
+  const subtleExitTransition =
+    motionMode === "instant"
+      ? TONE_INSTANT_TRANSITION
+      : motionMode === "reduced"
+        ? TONE_REDUCED_TRANSITION
+        : TONE_EXIT_TRANSITION;
 
   return (
     <main className="tone-vt-main">
@@ -266,7 +316,7 @@ export function OverviewPage() {
         >
           {/* Centered Restrained Headline + Single Copyable Install Pill */}
           <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
-            <h1 className="tone-display-heading text-[32px] leading-[1.08] tracking-[-0.032em] text-[var(--tone-ink)] sm:text-[44px]">
+            <h1 className="tone-display-heading text-[34px] text-[var(--tone-ink)] sm:text-[46px]">
               {isZh ? "简约不简单" : "Simple, not simplistic."}
             </h1>
 
@@ -349,21 +399,41 @@ export function OverviewPage() {
                   <ToneSwitch
                     checked={quietAlerts}
                     onCheckedChange={setQuietAlerts}
-                    label={isZh ? "静默非关键通知" : "Quiet non-critical alerts"}
+                    label={isZh ? "非关键通知不打扰" : "Quiet non-critical alerts"}
                   />
                 </div>
               </div>
 
               <div className="flex items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] pt-4">
-                <span className="text-[14px] text-[var(--tone-ink-muted)]">
-                  {saved ? (isZh ? "已保存" : "Saved") : ""}
-                </span>
-                <ToneButton variant="primary" size="sm" onClick={handleSave}>
-                  {saved ? (
-                    <Check className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-                  ) : null}
-                  <span>{saved ? (isZh ? "已保存" : "Saved") : isZh ? "保存变更" : "Save"}</span>
-                </ToneButton>
+                <div className="min-h-[20px] text-[14px] text-[var(--tone-ink-muted)]">
+                  <AnimatePresence mode="wait" initial={false}>
+                    {saveStatus === "success" ? (
+                      <motion.span
+                        key="saved-status"
+                        initial={motionMode === "normal" ? { opacity: 0, y: 3 } : { opacity: 0 }}
+                        animate={{ opacity: 1, y: 0, transition: subtleEnterTransition }}
+                        exit={
+                          motionMode === "normal"
+                            ? { opacity: 0, y: -3, transition: subtleExitTransition }
+                            : { opacity: 0, transition: subtleExitTransition }
+                        }
+                        className="inline-block"
+                      >
+                        {isZh ? "已保存" : "Saved"}
+                      </motion.span>
+                    ) : null}
+                  </AnimatePresence>
+                </div>
+                <ToneStatefulButton
+                  variant="primary"
+                  size="sm"
+                  locale={locale}
+                  status={saveStatus}
+                  idleLabel={isZh ? "保存变更" : "Save"}
+                  loadingLabel={isZh ? "保存中" : "Saving"}
+                  successLabel={isZh ? "已保存" : "Saved"}
+                  onClick={handleSave}
+                />
               </div>
             </div>
 
@@ -423,7 +493,7 @@ export function OverviewPage() {
                   })}
                 </div>
 
-                <div className="tone-tabular mt-5 flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-3.5 font-mono text-[13px] text-[var(--tone-ink-muted)]">
+                <div className="tone-tabular mt-5 flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-3.5 text-[13px] text-[var(--tone-ink-muted)]">
                   <span>
                     {isZh ? activeCanvasPreset.labelZh : activeCanvasPreset.labelEn} ·{" "}
                     {activeAccentPreset
@@ -432,7 +502,7 @@ export function OverviewPage() {
                         : activeAccentPreset.labelEn
                       : "OKLCH"}
                   </span>
-                  <span>{derivedTheme.accentHex.toUpperCase()}</span>
+                  <span className="font-mono">{derivedTheme.accentHex.toUpperCase()}</span>
                 </div>
               </div>
 
@@ -443,7 +513,7 @@ export function OverviewPage() {
                     <span className="inline-flex items-center gap-2 text-[15px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
                       <span
                         aria-hidden="true"
-                        className="size-2 rounded-full"
+                        className="size-2 rounded-full transition-colors duration-[var(--tone-dur-control)]"
                         style={{
                           backgroundColor:
                             approval === "approved"
@@ -453,7 +523,7 @@ export function OverviewPage() {
                                 : "var(--tone-accent)",
                         }}
                       />
-                      <span>{isZh ? "边缘灰度审批" : "Canary Approval"}</span>
+                      <span>{isZh ? "灰度发布审批" : "Canary Approval"}</span>
                     </span>
                     <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-faint)]">
                       v2.4
@@ -462,7 +532,7 @@ export function OverviewPage() {
 
                   <p className="text-[14px] leading-[1.6] text-[var(--tone-ink-secondary)]">
                     {isZh
-                      ? "应用 sqlite-wal 读写分离补丁至 hkg-01 边缘节点。"
+                      ? "把 sqlite-wal 读写分离补丁推到 hkg-01 节点。"
                       : "Apply isolated WAL read-pool patch to hkg-01 edge node."}
                   </p>
 
@@ -486,35 +556,67 @@ export function OverviewPage() {
                   </dl>
                 </div>
 
-                {approval === "pending" ? (
-                  <div className="flex items-center gap-2.5">
-                    <ToneButton variant="primary" size="sm" onClick={() => setApproval("approved")}>
-                      {isZh ? "允许执行" : "Approve"}
-                    </ToneButton>
-                    <ToneButton variant="outline" size="sm" onClick={() => setApproval("declined")}>
-                      {isZh ? "暂缓" : "Decline"}
-                    </ToneButton>
-                  </div>
-                ) : (
-                  <div className="flex items-center justify-between gap-3 pt-1 text-[14px]">
-                    <span className="font-medium text-[var(--tone-ink)]">
-                      {approval === "approved"
-                        ? isZh
-                          ? "已批准执行"
-                          : "Approved"
-                        : isZh
-                          ? "已暂缓变更"
-                          : "Declined"}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setApproval("pending")}
-                      className="tone-touch-target tone-focus tone-pressable cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                    >
-                      {isZh ? "撤销" : "Undo"}
-                    </button>
-                  </div>
-                )}
+                <div className="min-h-[32px]">
+                  <AnimatePresence mode="wait" initial={false}>
+                    {approval === "pending" ? (
+                      <motion.div
+                        key="approval-pending"
+                        initial={motionMode === "normal" ? { opacity: 0, y: 4 } : { opacity: 0 }}
+                        animate={{ opacity: 1, y: 0, transition: subtleEnterTransition }}
+                        exit={
+                          motionMode === "normal"
+                            ? { opacity: 0, y: -4, transition: subtleExitTransition }
+                            : { opacity: 0, transition: subtleExitTransition }
+                        }
+                        className="flex items-center gap-2.5"
+                      >
+                        <ToneButton
+                          variant="primary"
+                          size="sm"
+                          onClick={() => setApproval("approved")}
+                        >
+                          {isZh ? "批准" : "Approve"}
+                        </ToneButton>
+                        <ToneButton
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setApproval("declined")}
+                        >
+                          {isZh ? "拒绝" : "Decline"}
+                        </ToneButton>
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        key={`approval-${approval}`}
+                        initial={motionMode === "normal" ? { opacity: 0, y: 4 } : { opacity: 0 }}
+                        animate={{ opacity: 1, y: 0, transition: subtleEnterTransition }}
+                        exit={
+                          motionMode === "normal"
+                            ? { opacity: 0, y: -4, transition: subtleExitTransition }
+                            : { opacity: 0, transition: subtleExitTransition }
+                        }
+                        className="flex items-center justify-between gap-3 pt-1 text-[14px]"
+                      >
+                        <span className="font-medium text-[var(--tone-ink)]">
+                          {approval === "approved"
+                            ? isZh
+                              ? "已批准"
+                              : "Approved"
+                            : isZh
+                              ? "已拒绝"
+                              : "Declined"}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setApproval("pending")}
+                          className="tone-touch-target tone-focus tone-pressable cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 font-medium text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                        >
+                          {isZh ? "撤销" : "Undo"}
+                        </button>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
               </div>
             </div>
 
@@ -526,12 +628,12 @@ export function OverviewPage() {
                   <span className="text-[14px] font-medium text-[var(--tone-ink-muted)]">
                     {isZh ? "边缘 P95 延迟" : "Edge P95 Latency"}
                   </span>
-                  <span className="tone-tabular font-mono text-[13px] font-medium text-[var(--tone-success)]">
+                  <span className="tone-tabular text-[13px] font-medium text-[var(--tone-success)]">
                     −53%
                   </span>
                 </div>
-                <div className="tone-tabular mt-1.5 text-[30px] leading-none font-semibold tracking-[-0.03em] text-[var(--tone-ink)]">
-                  39 ms
+                <div className="tone-tabular mt-1.5 font-display text-[32px] leading-none font-semibold tracking-[-0.024em] text-[var(--tone-ink)]">
+                  <ToneRollingNumber value={edgeLatencyMs} suffix=" ms" locale={locale} />
                 </div>
                 <div className="mt-4">
                   <MinimalLatencySparkline />
@@ -545,8 +647,9 @@ export function OverviewPage() {
                     <span className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
                       {isZh ? "发布清单" : "Release"}
                     </span>
-                    <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-faint)]">
-                      {completedCount} / {RELEASE_CHECKLIST.length}
+                    <span className="tone-tabular inline-flex items-baseline gap-1 font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                      <ToneRollingNumber value={completedCount} locale={locale} />
+                      <span>/ {RELEASE_CHECKLIST.length}</span>
                     </span>
                   </div>
 
@@ -554,7 +657,12 @@ export function OverviewPage() {
                     {RELEASE_CHECKLIST.map((item) => {
                       const checked = checkedMap[item.id] ?? false;
                       return (
-                        <li key={item.id} className="py-[var(--tone-row-py)] first:pt-1 last:pb-0">
+                        <li
+                          key={item.id}
+                          className={`py-[var(--tone-row-py)] transition-opacity duration-[var(--tone-dur-control)] first:pt-1 last:pb-0 ${
+                            checked ? "opacity-75" : "opacity-100"
+                          }`}
+                        >
                           <ToneCheckbox
                             checked={checked}
                             onCheckedChange={(v) => toggleChecklist(item.id, v)}
@@ -574,14 +682,14 @@ export function OverviewPage() {
       {/* ── Section 2: Dual-Track Start (Code Registry + AI Agents) ── */}
       <FrameSection id="start" className="scroll-mt-14" inner="px-6 py-14 sm:px-10 md:py-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="tone-display-heading text-[24px] leading-[1.15] tracking-[-0.022em] text-[var(--tone-ink)] sm:text-[28px]">
-            {isZh ? "开始接入" : "Start"}
+          <h2 className="tone-display-heading text-[24px] text-[var(--tone-ink)] sm:text-[28px]">
+            {isZh ? "开始使用" : "Start"}
           </h2>
           <Link
             to={getLocalizedAiRoute(locale)}
             className="tone-focus group inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] text-[14px] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
           >
-            <span>{isZh ? "MCP 与合规审计" : "MCP & compliance audit"}</span>
+            <span>{isZh ? "更多给 AI 用的方式" : "More AI options"}</span>
             <ArrowUpRight
               className="size-3.5 transition-transform duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               strokeWidth={1.5}
@@ -595,7 +703,7 @@ export function OverviewPage() {
           <div className="flex min-w-0 flex-col gap-5">
             <div className="space-y-2">
               <span className="block text-[14px] font-medium text-[var(--tone-ink-secondary)]">
-                {isZh ? "基础令牌" : "Base tokens"}
+                {isZh ? "样式变量" : "Base tokens"}
               </span>
               <SiteInstallCommand registryUrl={BASE_REGISTRY_URL} locale={locale} />
             </div>
@@ -624,7 +732,7 @@ export function OverviewPage() {
 
             <div className="space-y-2">
               <span className="block text-[14px] font-medium text-[var(--tone-ink-secondary)]">
-                {isZh ? "规范与索引" : "Spec & index"}
+                {isZh ? "常用文档" : "Docs & index"}
               </span>
               <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
                 {AI_ENDPOINTS.map((ep) => (
@@ -636,7 +744,7 @@ export function OverviewPage() {
                     className="tone-focus group flex items-center justify-between gap-3 px-4 py-3 transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
                   >
                     <span className="text-[14px] font-medium text-[var(--tone-ink)]">
-                      {ep.label}
+                      {isZh ? ep.zh : ep.en}
                     </span>
                     <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-[13px] text-[var(--tone-ink-muted)]">
                       <span className="truncate">{ep.path}</span>

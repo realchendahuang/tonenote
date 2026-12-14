@@ -7,8 +7,8 @@ import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { ToneGlassSurfaceContext } from "../glass";
 import { TONE_ICON_STROKE } from "../icons";
-import { TONE_EASE_OUT, TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { TonePortal, useReducedMotion, useToneLocale } from "../portal";
+import { resolveToneTransition, TONE_EXIT_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { TonePortal, useToneLocale, useToneMotionMode } from "../portal";
 import { ToneRollingNumber } from "./rolling-number";
 
 /**
@@ -35,7 +35,10 @@ export function ToneFloatingBar({
 }) {
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
+  const enterTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
+  const exitTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
   const barNode = (
     <AnimatePresence>
       {open && (
@@ -45,15 +48,15 @@ export function ToneFloatingBar({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={
             reduced
-              ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
+              ? { opacity: 0, transition: exitTx }
               : {
                   opacity: 0,
                   y: 10,
                   scale: 0.97,
-                  transition: { duration: 0.14, ease: TONE_EASE_OUT },
+                  transition: exitTx,
                 }
           }
-          transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+          transition={enterTx}
           className={toneCn(
             position === "fixed"
               ? "fixed bottom-[calc(5rem+var(--tone-safe-bottom))] left-1/2 z-[var(--tone-z-dock)] -translate-x-1/2"

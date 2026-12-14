@@ -209,7 +209,7 @@ function CardDemo({ locale }: { locale: Locale }) {
       >
         <div>
           <div className="flex items-center gap-1 text-[14px] font-semibold text-[var(--tone-ink)]">
-            <span>{isZh ? "上海" : "Tokyo"}</span>
+            <span>{isZh ? "东京" : "Tokyo"}</span>
             <Navigation className="h-3 w-3 fill-current opacity-80" />
           </div>
           <div className="tone-tabular mt-0.5 text-[42px] leading-none font-light tracking-[-0.04em] text-[var(--tone-ink)]">
@@ -665,7 +665,7 @@ function SplitButtonDemo({ locale }: { locale: Locale }) {
             {
               type: "checkbox",
               id: "notify",
-              label: isZh ? "同步通知变更频道" : "Notify release channel",
+              label: isZh ? "同时通知发布频道" : "Notify release channel",
               checked: notifyChannel,
               onCheckedChange: setNotifyChannel,
             },
@@ -691,7 +691,7 @@ function InlineEditDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const defaultTitle = isZh ? "Q3 基础设施路线图" : "Q3 Infrastructure Roadmap";
   const defaultSummary = isZh
-    ? "多活数据库容灾与边缘缓存升级计划。"
+    ? "多地数据库灾备与边缘缓存升级计划。"
     : "Multi-region database failover and edge cache rollout.";
   const [title, setTitle] = React.useState(defaultTitle);
   const [summary, setSummary] = React.useState(defaultSummary);
@@ -701,7 +701,7 @@ function InlineEditDemo({ locale }: { locale: Locale }) {
       prev === "Q3 基础设施路线图" || prev === "Q3 Infrastructure Roadmap" ? defaultTitle : prev
     );
     setSummary((prev) =>
-      prev === "多活数据库容灾与边缘缓存升级计划。" ||
+      prev === "多地数据库灾备与边缘缓存升级计划。" ||
       prev === "Multi-region database failover and edge cache rollout."
         ? defaultSummary
         : prev
@@ -1010,21 +1010,21 @@ export function Example() {
         name: "attached",
         type: "boolean",
         defaultValue: "true",
-        descriptionZh: "是否共享一整块连续浮层玻璃与微线分隔。",
+        descriptionZh: "是否共用整块浮层玻璃并用细线分隔。",
         descriptionEn: "Share one continuous overlay glass body with hairline dividers.",
       },
       {
         name: "variant",
         type: '"clear" | "tinted"',
         defaultValue: '"clear"',
-        descriptionZh: "连续玻璃体材质（透明浮层或实色胶囊）。",
+        descriptionZh: "整块玻璃的材质（透明浮层或实色胶囊）。",
         descriptionEn: "Unified glass body material when attached.",
       },
       {
         name: "cohesion",
         type: "boolean",
         defaultValue: "false",
-        descriptionZh: "开启相邻按钮之间的 SDF 液态融合桥。",
+        descriptionZh: "开启相邻按钮的液态融合效果（SDF）。",
         descriptionEn: "Enable SDF liquid bridge fusion between adjacent buttons.",
       },
     ],
@@ -1122,15 +1122,14 @@ export function Example() {
         name: "variant",
         type: '"default" | "glass" | "subtle" | "outline"',
         defaultValue: '"default"',
-        descriptionZh: "default 为克制建筑素面卡；glass 启用纯 CSS 径向磨砂玻璃。",
-        descriptionEn:
-          "Clean architectural panel by default; glass enables pure CSS radial frosted glass.",
+        descriptionZh: "默认是干净的平面卡片；glass 启用纯 CSS 径向磨砂玻璃。",
+        descriptionEn: "Clean flat panel by default; glass enables pure CSS radial frosted glass.",
       },
       {
         name: "elevated",
         type: "boolean",
         defaultValue: "false",
-        descriptionZh: "启用浮起阴影层次。",
+        descriptionZh: "启用悬浮阴影。",
         descriptionEn: "Apply elevated shadow.",
       },
       {
@@ -1751,7 +1750,7 @@ export function Example() {
       const releases = [
         {
           ver: "v12.0.4",
-          note: locale === "zh" ? "优化玻璃边缘质感" : "Refined glass surface edges",
+          note: locale === "zh" ? "优化玻璃边缘细节" : "Refined glass surface edges",
           tag: "latest",
         },
         {
@@ -2089,14 +2088,14 @@ export function Example() {
         name: "shape",
         type: '"star" | "circle"',
         defaultValue: '"star"',
-        descriptionZh: "1.5px 光学几何图形风格。",
+        descriptionZh: "1.5px 描边几何图形。",
         descriptionEn: "Optical 1.5px geometric glyph shape.",
       },
       {
         name: "tone",
         type: '"default" | "accent" | "warning"',
         defaultValue: '"default"',
-        descriptionZh: "填充色调，默认克制单色墨黑。",
+        descriptionZh: "填充色调，默认单色墨黑。",
         descriptionEn: "Glyph fill tone; defaults to monochrome ink.",
       },
       {

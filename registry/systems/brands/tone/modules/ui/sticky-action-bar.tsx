@@ -88,7 +88,7 @@ export const ToneStickyActionBar = React.forwardRef<HTMLDivElement, ToneStickyAc
                   item.onClick?.();
                 }}
                 className={toneCn(
-                  "tone-focus tone-tap-highlight-none tone-pressable relative flex min-h-[44px] min-w-[44px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[var(--tone-radius-md)] px-1.5 transition-colors hover:bg-[var(--tone-bg-hover)]",
+                  "tone-focus tone-tap-highlight-none tone-pressable relative flex min-h-[44px] min-w-[44px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[var(--tone-radius-md)] px-1.5 hover:bg-[var(--tone-bg-hover)]",
                   item.active
                     ? "text-[var(--tone-accent-ink)]"
                     : "text-[var(--tone-ink-secondary)]",

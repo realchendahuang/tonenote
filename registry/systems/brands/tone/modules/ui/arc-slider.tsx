@@ -1,9 +1,11 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
-import { triggerToneHaptic, useReducedMotion, useToneLocale } from "../portal";
+import { resolveToneTransition, TONE_EXIT_TRANSITION, TONE_SPRING_TACTILE } from "../motion-tokens";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
 
 export interface ToneArcSliderProps {
@@ -142,7 +144,10 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
       [ariaDescribedbyProp, fieldCtx?.descriptionId, fieldCtx?.errorId].filter(Boolean).join(" ") ||
       undefined;
 
-    const reduced = useReducedMotion();
+    const motionMode = useToneMotionMode();
+    const reduced = motionMode !== "normal";
+    const tooltipEnterTx = resolveToneTransition(TONE_SPRING_TACTILE, motionMode);
+    const tooltipExitTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
     const svgRef = React.useRef<SVGSVGElement | null>(null);
     const activePointerRef = React.useRef<number | null>(null);
     const [dragging, setDragging] = React.useState(false);
@@ -406,29 +411,48 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
             )}
           </svg>
 
-          {showDragTooltip && dragging && !effectiveDisabled && (
-            <span
-              aria-hidden="true"
-              style={{
-                left: `${(thumbPt.x / VB_W) * 100}%`,
-                top: `${(thumbPt.y / VB_H) * 100}%`,
-              }}
-              className="tone-glass-floating tone-tabular pointer-events-none absolute -translate-x-1/2 -translate-y-[calc(100%+14px)] rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-sm)] font-semibold whitespace-nowrap text-[var(--tone-ink)]"
-            >
-              {valueText}
-            </span>
-          )}
+          <AnimatePresence>
+            {showDragTooltip && dragging && !effectiveDisabled && (
+              <span
+                key="tone-arc-slider-tooltip-anchor"
+                aria-hidden="true"
+                style={{
+                  left: `${(thumbPt.x / VB_W) * 100}%`,
+                  top: `${(thumbPt.y / VB_H) * 100}%`,
+                }}
+                className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-[calc(100%+14px)]"
+              >
+                <motion.span
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.84, y: 4 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={
+                    reduced
+                      ? { opacity: 0, transition: tooltipExitTx }
+                      : { opacity: 0, scale: 0.88, y: 3, transition: tooltipExitTx }
+                  }
+                  transition={tooltipEnterTx}
+                  className="tone-glass-floating tone-tabular block rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-sm)] font-semibold whitespace-nowrap text-[var(--tone-ink)]"
+                >
+                  {valueText}
+                </motion.span>
+              </span>
+            )}
+          </AnimatePresence>
 
           <span
             aria-hidden="true"
-            data-dragging={dragging ? "true" : undefined}
             style={{
               left: `${(thumbPt.x / VB_W) * 100}%`,
               top: `${(thumbPt.y / VB_H) * 100}%`,
-              transform: `translate(-50%, -50%) rotate(${thumbPt.tangentDeg.toFixed(1)}deg)${dragging && !reduced ? " scale(1.22)" : ""}`,
+              transform: `translate(-50%, -50%) rotate(${thumbPt.tangentDeg.toFixed(1)}deg)`,
             }}
-            className="tone-slider-thumb pointer-events-none absolute h-[16px] w-[26px] rounded-full bg-[var(--tone-neutral-0)] shadow-[var(--tone-control-thumb-shadow)] dark:bg-[var(--tone-neutral-100)]"
-          />
+            className="pointer-events-none absolute h-[16px] w-[26px]"
+          >
+            <span
+              data-dragging={dragging ? "true" : undefined}
+              className="tone-slider-thumb block h-full w-full rounded-full bg-[var(--tone-neutral-0)] shadow-[var(--tone-control-thumb-shadow)] dark:bg-[var(--tone-neutral-100)]"
+            />
+          </span>
         </div>
 
         {endIcon && (

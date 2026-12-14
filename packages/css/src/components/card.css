@@ -1,0 +1,122 @@
+/* ==========================================================================
+ * Tone UI · Component Recipe: Card (.tone-card)
+ * Tone DOM Contract v1 — Plain Opaque Neutral by Default, Concentric Radii
+ * ========================================================================== */
+
+.tone-card {
+  --tone-card-radius: var(--tone-radius-lg);
+  --tone-card-pad: var(--tone-card-p, 20px);
+  --tone-radius-concentric: max(2px, calc(var(--tone-card-radius) - var(--tone-card-pad)));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--tone-card-radius);
+  corner-shape: var(--tone-corner-shape, superellipse(1.75));
+  background-color: var(--tone-bg-surface);
+  color: var(--tone-ink);
+  border: 1px solid var(--tone-border);
+  box-shadow: var(--tone-shadow-xs);
+  transition:
+    border-color var(--tone-dur-micro) var(--tone-ease-out),
+    box-shadow var(--tone-dur-control) var(--tone-ease-out),
+    transform var(--tone-dur-press-out, 200ms) var(--tone-ease-press-release, var(--tone-ease-out));
+}
+
+.tone-card[data-variant="subtle"],
+.tone-card[data-variant="soft"] {
+  background-color: var(--tone-bg-subtle);
+  border-color: var(--tone-border-subtle);
+  box-shadow: none;
+}
+
+.tone-card[data-variant="outline"] {
+  background-color: transparent;
+  border-color: var(--tone-border-strong);
+  box-shadow: none;
+}
+
+.tone-card[data-variant="glass"] {
+  --tone-card-radius: var(--tone-radius-xl);
+  background-color: var(--tone-glass-bg);
+  border-color: var(--tone-border);
+  -webkit-backdrop-filter: blur(var(--tone-glass-blur, 20px))
+    saturate(var(--tone-glass-saturate, 180%));
+  backdrop-filter: blur(var(--tone-glass-blur, 20px)) saturate(var(--tone-glass-saturate, 180%));
+  box-shadow: var(--tone-specular-top), var(--tone-shadow-card);
+}
+
+.tone-card[data-elevated="true"] {
+  box-shadow: var(--tone-shadow-card);
+}
+
+.tone-card[data-radius="md"] {
+  --tone-card-radius: var(--tone-radius-md);
+}
+
+.tone-card[data-radius="lg"] {
+  --tone-card-radius: var(--tone-radius-lg);
+}
+
+.tone-card[data-radius="xl"] {
+  --tone-card-radius: var(--tone-radius-xl);
+}
+
+.tone-card[data-radius="2xl"] {
+  --tone-card-radius: calc(var(--tone-radius-xl) + 4px);
+}
+
+.tone-card[data-interactive="true"] {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .tone-card[data-interactive="true"]:hover {
+    border-color: var(--tone-border-hover);
+    box-shadow: var(--tone-shadow-card);
+  }
+}
+
+.tone-card[data-interactive="true"]:active {
+  transform: scale(var(--tone-press-card-scale, 0.99));
+  transition-duration: var(--tone-dur-press-in, 90ms);
+}
+
+.tone-card[data-interactive="true"]:focus-visible {
+  outline: none;
+  box-shadow: var(--tone-shadow-focus);
+}
+
+.tone-card-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: var(--tone-card-pad) var(--tone-card-pad) 0;
+}
+
+.tone-card-title {
+  margin: 0;
+  font-family: var(--tone-font-display, var(--tone-font-sans));
+  font-size: var(--tone-text-base, 0.9375rem);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--tone-ink);
+}
+
+.tone-card-body {
+  padding: var(--tone-card-pad);
+  font-size: var(--tone-text-caption, 0.875rem);
+  line-height: 1.6;
+  color: var(--tone-ink-secondary);
+}
+
+.tone-card-header + .tone-card-body {
+  padding-top: 0.75rem;
+}
+
+.tone-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0 var(--tone-card-pad) var(--tone-card-pad);
+}

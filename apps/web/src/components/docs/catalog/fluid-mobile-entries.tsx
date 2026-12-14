@@ -44,6 +44,7 @@ import {
   TonePageTransition,
   type TonePageTransitionKind,
 } from "@registry/systems/brands/tone/modules/ui/page-transition";
+import { ToneCollapse } from "@registry/systems/brands/tone/modules/ui/presence";
 import { ToneRollingNumber } from "@registry/systems/brands/tone/modules/ui/rolling-number";
 import { ToneStickyActionBar } from "@registry/systems/brands/tone/modules/ui/sticky-action-bar";
 import { ToneSwitch } from "@registry/systems/brands/tone/modules/ui/switch";
@@ -338,7 +339,7 @@ function ProgressiveBlurDemo({ locale }: { locale: Locale }) {
         <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
           {(
             [
-              { id: "both", zh: "上下羽化", en: "Both" },
+              { id: "both", zh: "上下渐变", en: "Both" },
               { id: "bottom", zh: "底部", en: "Bottom" },
               { id: "top", zh: "顶部", en: "Top" },
             ] as const
@@ -590,7 +591,7 @@ function FluidTrayDemo({ locale }: { locale: Locale }) {
                     <button
                       type="button"
                       onClick={() => setStep("keys")}
-                      className={`tone-focus tone-pressable flex h-9 w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-md)] border px-3 text-[14px] font-medium transition-colors duration-[var(--tone-dur-micro)] ${actionBtnClass}`}
+                      className={`tone-focus tone-pressable flex h-9 w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-md)] border px-3 text-[14px] font-medium ${actionBtnClass}`}
                     >
                       <span>{isZh ? "管理访问密钥 (2)" : "Manage API keys (2)"}</span>
                       <span aria-hidden="true">→</span>
@@ -641,14 +642,14 @@ function FluidTrayDemo({ locale }: { locale: Locale }) {
                       <button
                         type="button"
                         onClick={() => setStep("keys")}
-                        className={`tone-focus tone-pressable inline-flex h-9 flex-1 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border px-3 text-[14px] font-medium transition-colors duration-[var(--tone-dur-micro)] ${actionBtnClass}`}
+                        className={`tone-focus tone-pressable inline-flex h-9 flex-1 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border px-3 text-[14px] font-medium ${actionBtnClass}`}
                       >
                         {isZh ? "取消" : "Cancel"}
                       </button>
                       <button
                         type="button"
                         onClick={() => setStep("root")}
-                        className={`tone-focus tone-pressable inline-flex h-9 flex-1 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] px-3 text-[14px] font-medium transition-colors duration-[var(--tone-dur-micro)] ${primaryBtnClass}`}
+                        className={`tone-focus tone-pressable inline-flex h-9 flex-1 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] px-3 text-[14px] font-medium ${primaryBtnClass}`}
                       >
                         {isZh ? "确认轮换" : "Confirm"}
                       </button>
@@ -828,6 +829,7 @@ function TransitionPanelDemo({ locale }: { locale: Locale }) {
     },
   ];
 
+  const [detailsOpen, setDetailsOpen] = React.useState(false);
   const select = (next: number) => {
     setDir(next >= idx ? 1 : -1);
     setIdx(next);
@@ -843,7 +845,7 @@ function TransitionPanelDemo({ locale }: { locale: Locale }) {
               type="button"
               onClick={() => select(i)}
               className={[
-                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 font-mono text-[13px] font-medium transition-colors",
+                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 font-mono text-[13px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                 idx === i
                   ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                   : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -882,6 +884,32 @@ function TransitionPanelDemo({ locale }: { locale: Locale }) {
           <ToneBadge tone="neutral">{items[idx].meta}</ToneBadge>
         </div>
       </ToneTransitionPanel>
+
+      {/* Paired zero-reflow ToneCollapse disclosure demo */}
+      <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-3">
+        <button
+          type="button"
+          aria-expanded={detailsOpen}
+          onClick={() => setDetailsOpen((prev) => !prev)}
+          className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 text-left text-[13.5px] font-medium text-[var(--tone-ink)]"
+        >
+          <span>{isZh ? "ToneCollapse 零重排展开" : "ToneCollapse zero-reflow disclosure"}</span>
+          <ChevronRight
+            className={`size-3.5 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-micro)] ${
+              detailsOpen ? "rotate-90" : ""
+            }`}
+            strokeWidth={1.5}
+            absoluteStrokeWidth
+          />
+        </button>
+        <ToneCollapse open={detailsOpen} innerClassName="pt-2.5">
+          <p className="border-t border-[var(--tone-border-subtle)] pt-2.5 text-[14px] leading-relaxed text-[var(--tone-ink-muted)]">
+            {isZh
+              ? "基于纯 CSS grid-template-rows: 0fr → 1fr（入 180ms / 出 120ms），随时可中断且自动适配减弱与 0ms 瞬时模式。"
+              : "Pure CSS grid-template-rows: 0fr → 1fr (180ms enter / 120ms exit), interruptible with reduced & 0ms instant parity."}
+          </p>
+        </ToneCollapse>
+      </div>
     </div>
   );
 }
@@ -1025,7 +1053,7 @@ function SpatialStageDemo({ locale }: { locale: Locale }) {
       >
         <div className="h-28 w-28 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-elevated)] shadow-[var(--tone-shadow-soft)]" />
         <ToneSpatialPin x="50%" y="14%" dot dotTone="accent">
-          {isZh ? "纱帘 65%" : "Shades 65%"}
+          {isZh ? "卷帘 65%" : "Shades 65%"}
         </ToneSpatialPin>
         <ToneSpatialPin
           x="18%"
@@ -1042,7 +1070,7 @@ function SpatialStageDemo({ locale }: { locale: Locale }) {
       </ToneSpatialStage>
       <div className="flex justify-center">
         <ToneButton variant="outline" size="sm" onClick={() => setWarm((v) => !v)}>
-          {isZh ? "切换色温环境光" : "Toggle Ambient Tone"}
+          {isZh ? "切换色温补光" : "Toggle Ambient Tone"}
         </ToneButton>
       </div>
     </div>
@@ -1515,7 +1543,7 @@ function LiquidActionButtonDemo({ locale }: { locale: Locale }) {
         successLabel={isZh ? "通过" : "Verified"}
         onClick={() => runCycle(650, setVerifyState)}
       >
-        {isZh ? "清透透镜动作" : "Clear Lens Action"}
+        {isZh ? "清透玻璃按钮" : "Clear Lens Action"}
       </ToneActionButton>
     </div>
   );
@@ -1896,7 +1924,7 @@ function NumberKeyboardDemo({ locale }: { locale: Locale }) {
           size="xs"
           onClick={() => setMode((m) => (m === "sidebar" ? "default" : "sidebar"))}
         >
-          {mode === "sidebar" ? (isZh ? "标准" : "Default") : isZh ? "支付栏" : "Sidebar"}
+          {mode === "sidebar" ? (isZh ? "标准" : "Default") : isZh ? "侧栏键位" : "Sidebar"}
         </ToneButton>
       </div>
       <ToneNumberKeyboard
@@ -2137,7 +2165,7 @@ export function Example() {
   {
     slug: "progressive-blur",
     name: "Progressive Blur",
-    nameZh: "渐进羽化模糊",
+    nameZh: "渐进模糊",
     exportName: "ToneProgressiveBlur",
     category: "core",
     registryItem: "glass",
@@ -2167,7 +2195,7 @@ export function Example() {
         name: "height",
         type: "number",
         defaultValue: "64",
-        descriptionZh: "羽化带高度（px）。",
+        descriptionZh: "渐变带高度（px）。",
         descriptionEn: "Gradient band height in px.",
       },
       {
@@ -2230,7 +2258,7 @@ export function Example() {
         name: "threshold",
         type: "number",
         defaultValue: "12",
-        descriptionZh: "触发凝结玻璃态的滚动像素阈值。",
+        descriptionZh: "滚动多少像素后切换为实心玻璃栏。",
         descriptionEn: "Scroll threshold in px to crystallize.",
       },
       {
@@ -2440,16 +2468,32 @@ export function Example() {
     exportName: "ToneTransitionPanel",
     category: "core",
     registryItem: "transition-panel",
-    keywords: ["motion", "animate", "swap", "panel", "过渡面板"],
+    keywords: [
+      "motion",
+      "animate",
+      "swap",
+      "panel",
+      "collapse",
+      "presence",
+      "过渡面板",
+      "折叠展开",
+    ],
     code: `import * as React from "react";
+import { ToneCollapse } from "@/components/ui/presence";
 import { ToneTransitionPanel } from "@/components/ui/transition-panel";
 
 export function Example() {
   const [step, setStep] = React.useState(0);
+  const [open, setOpen] = React.useState(false);
   return (
-    <ToneTransitionPanel activeKey={step} direction={1}>
-      <div className="p-4 text-sm">Panel #{step + 1}</div>
-    </ToneTransitionPanel>
+    <div className="space-y-3">
+      <ToneTransitionPanel activeKey={step} direction={1}>
+        <div className="p-4 text-sm">Panel #{step + 1}</div>
+      </ToneTransitionPanel>
+      <ToneCollapse open={open}>
+        <div className="pt-2 text-sm">Zero-reflow grid collapse content</div>
+      </ToneCollapse>
+    </div>
   );
 }`,
     props: [
@@ -2506,7 +2550,7 @@ export function Example({ pathname }: { pathname: string }) {
       {
         name: "transitionKey",
         type: "string | number",
-        descriptionZh: "标识当前路由或页面视图的键，变化时触发克制的页面转场。",
+        descriptionZh: "标识当前路由或页面视图的键，变化时播放轻量的页面转场。",
         descriptionEn: "Key identifying the active route or view segment.",
       },
       {
@@ -2611,21 +2655,21 @@ export function Example() {
         name: "frameMarks",
         type: "boolean",
         defaultValue: "true",
-        descriptionZh: "显示建筑感四角定位裁切线。",
+        descriptionZh: "显示四角裁切标记。",
         descriptionEn: "Render architectural corner registration brackets.",
       },
       {
         name: "ambient",
         type: '"none" | "warm" | "cool" | "neutral"',
         defaultValue: '"none"',
-        descriptionZh: "功能状态驱动的柔和径向环境光。",
+        descriptionZh: "随当前状态变化的柔和径向光。",
         descriptionEn: "Functional stateful radial ambient glow.",
       },
       {
         name: "ambientIntensity",
         type: "number",
         defaultValue: "0.75",
-        descriptionZh: "环境光强度（0–1）。",
+        descriptionZh: "柔光强度（0–1）。",
         descriptionEn: "Normalized ambient glow intensity (0–1).",
       },
     ],
@@ -2681,14 +2725,14 @@ export function Example() {
         name: "state",
         type: '"idle" | "pending" | "success" | "error"',
         defaultValue: '"idle"',
-        descriptionZh: "动作状态，自动串联加载与成功文案形变。",
+        descriptionZh: "动作状态，自动切换加载中与成功的文案。",
         descriptionEn: "Action state driving pending and success label morphs.",
       },
       {
         name: "variant",
         type: '"primary" | "glass" | "secondary"',
         defaultValue: '"glass"',
-        descriptionZh: "主色、玻璃透镜或次级表面。",
+        descriptionZh: "主色、玻璃或次级表面。",
         descriptionEn: "Primary, glass lens, or secondary surface.",
       },
       {
@@ -2915,7 +2959,7 @@ export function Example() {
   {
     slug: "floating-dock",
     name: "Floating Dock",
-    nameZh: "悬浮玻璃坞",
+    nameZh: "悬浮栏",
     exportName: "ToneFloatingDock",
     category: "navigation",
     registryItem: "mobile",

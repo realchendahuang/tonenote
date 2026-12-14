@@ -9,15 +9,15 @@ import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { ToneGlassSurfaceContext } from "../glass";
 import { TONE_ICON_STROKE, ToneIconSearch } from "../icons";
-import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { resolveToneTransition, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import {
   isImeComposing,
   TonePortal,
   useIsomorphicLayoutEffect,
   useModalStack,
-  useReducedMotion,
   useToneBasePortal,
   useToneLocale,
+  useToneMotionMode,
 } from "../portal";
 import { useToneVisualViewport } from "../visual-viewport";
 import { ToneKbd } from "./kbd";
@@ -75,8 +75,10 @@ export function ToneCommandDialog({
 }) {
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
   const isInstant = triggerSource === "keyboard" || reduced;
+  const activeIndicatorTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
   const [query, setQuery] = React.useState("");
   const [activeIndex, setActiveIndex] = React.useState(0);
   const panelRef = React.useRef<HTMLDivElement | null>(null);
@@ -324,7 +326,7 @@ export function ToneCommandDialog({
                         {active && (
                           <motion.span
                             layoutId={`${cmdId}-active`}
-                            transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+                            transition={activeIndicatorTx}
                             className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-control-track)]"
                           />
                         )}
@@ -458,7 +460,7 @@ export function ToneCommandDialog({
               }}
               className={toneCn(
                 "tone-modal-scrim fixed inset-0",
-                !isInstant && "tone-popup-motion"
+                !isInstant && "tone-scrim-motion"
               )}
             />
             <BaseDialog.Viewport

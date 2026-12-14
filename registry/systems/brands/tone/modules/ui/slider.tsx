@@ -5,8 +5,8 @@ import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
-import { TONE_EASE_OUT, TONE_REDUCED_TRANSITION, TONE_SPRING_TACTILE } from "../motion-tokens";
-import { useReducedMotion, useToneLocale } from "../portal";
+import { resolveToneTransition, TONE_EXIT_TRANSITION, TONE_SPRING_TACTILE } from "../motion-tokens";
+import { useToneLocale, useToneMotionMode } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
 
 export type ToneSliderValue = number | [number, number];
@@ -99,7 +99,10 @@ export function ToneSlider<T extends ToneSliderValue = number>({
 }: ToneSliderProps<T>) {
   const isZh = useToneLocale(localeProp) === "zh";
   const fieldCtx = useToneFieldContext();
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
+  const tooltipEnterTx = resolveToneTransition(TONE_SPRING_TACTILE, motionMode);
+  const tooltipExitTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
   const resolvedLabelledBy =
     ariaLabelledbyProp ?? (!label && !ariaLabel ? fieldCtx?.labelId : undefined);
   const resolvedAriaLabel =
@@ -248,9 +251,8 @@ export function ToneSlider<T extends ToneSliderValue = number>({
               className={toneCn(
                 "tone-slider-thumb tone-focus relative flex items-center justify-center rounded-full border border-[var(--tone-control-thumb-border)] bg-[var(--tone-neutral-0)]",
                 "shadow-[var(--tone-control-thumb-shadow)]",
-                "transition-transform duration-[180ms] ease-[var(--tone-ease-spring-snappy)]",
                 isVertical ? "h-[28px] w-[20px]" : "h-[20px] w-[28px]",
-                isDragging ? "scale-[1.12] shadow-[var(--tone-shadow-md)]" : "hover:scale-[1.05]"
+                isDragging && "shadow-[var(--tone-shadow-md)]"
               )}
             >
               <AnimatePresence>
@@ -268,22 +270,12 @@ export function ToneSlider<T extends ToneSliderValue = number>({
                     animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
                     exit={
                       reduced
-                        ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
+                        ? { opacity: 0, transition: tooltipExitTx }
                         : isVertical
-                          ? {
-                              opacity: 0,
-                              scale: 0.88,
-                              x: 3,
-                              transition: { duration: 0.12, ease: TONE_EASE_OUT },
-                            }
-                          : {
-                              opacity: 0,
-                              scale: 0.88,
-                              y: 3,
-                              transition: { duration: 0.12, ease: TONE_EASE_OUT },
-                            }
+                          ? { opacity: 0, scale: 0.88, x: 3, transition: tooltipExitTx }
+                          : { opacity: 0, scale: 0.88, y: 3, transition: tooltipExitTx }
                     }
-                    transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_TACTILE}
+                    transition={tooltipEnterTx}
                     className={toneCn(
                       "tone-tabular tone-glass-floating pointer-events-none absolute z-20 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 font-mono text-[length:var(--tone-text-sm)] font-medium whitespace-nowrap text-[var(--tone-ink)]",
                       isVertical ? "right-[calc(100%+8px)]" : "bottom-[calc(100%+8px)]"

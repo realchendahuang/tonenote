@@ -11,19 +11,26 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { animate, AnimatePresence, motion, useMotionValue, useTransform } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
 import { ToneGlassSurfaceContext } from "../glass";
 import { TONE_ICON_STROKE } from "../icons";
-import { TONE_EASE_OUT, TONE_REDUCED_TRANSITION, TONE_SPRING_FLUID } from "../motion-tokens";
+import {
+  resolveToneTransition,
+  TONE_DURATIONS,
+  TONE_EASE_OUT,
+  TONE_ENTER_TRANSITION,
+  TONE_EXIT_TRANSITION,
+  TONE_SPRING_FLUID,
+} from "../motion-tokens";
 import {
   TonePortal,
   triggerToneHaptic,
   useDialogA11y,
-  useReducedMotion,
   useToneLocale,
+  useToneMotionMode,
 } from "../portal";
 
 /* ==========================================================================
@@ -87,7 +94,8 @@ export function ToneLightbox({
 }: ToneLightboxProps) {
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
   const panelRef = React.useRef<HTMLDivElement | null>(null);
   const { zIndex } = useDialogA11y(open, panelRef, onClose, {
     closeOnEscape: true,
@@ -105,48 +113,38 @@ export function ToneLightbox({
   const [rotation, setRotation] = React.useState(0);
   const [pan, setPan] = React.useState({ x: 0, y: 0 });
   const [panning, setPanning] = React.useState(false);
+  const [pinching, setPinching] = React.useState(false);
+  const [slideDir, setSlideDir] = React.useState<1 | -1 | 0>(0);
 
-  const bindGestures = useGesture(
-    {
-      onDrag: ({ active, offset: [ox, oy], event }) => {
-        if (zoom <= 1) return;
-        event.stopPropagation();
-        setPanning(active);
-        setPan({ x: ox, y: oy });
-      },
-      onPinch: ({ offset: [scale], event }) => {
-        event.stopPropagation();
-        const clamped =
-          Math.round(Math.min(LIGHTBOX_MAX_ZOOM, Math.max(LIGHTBOX_MIN_ZOOM, scale)) * 100) / 100;
-        setZoom(clamped);
-        if (clamped <= 1) setPan({ x: 0, y: 0 });
-      },
-    },
-    {
-      drag: {
-        enabled: zoom > 1,
-        from: () => [pan.x, pan.y],
-        filterTaps: true,
-      },
-      pinch: {
-        scaleBounds: { min: LIGHTBOX_MIN_ZOOM, max: LIGHTBOX_MAX_ZOOM },
-        from: () => [zoom, 0],
-      },
-    }
-  );
+  const swipeAxisRef = React.useRef<"x" | "y" | null>(null);
+  const dismissY = useMotionValue(0);
+  const swipeX = useMotionValue(0);
+  const backdropDragOpacity = useTransform(dismissY, [0, 260], [1, 0.28]);
+  const dismissScale = useTransform(dismissY, [0, 260], [1, 0.88]);
+
+  const hasMultiple = items.length > 1;
+  const canPrev = hasMultiple && (loop || safeIdx > 0);
+  const canNext = hasMultiple && (loop || safeIdx < items.length - 1);
 
   const resetTransform = React.useCallback(() => {
     setZoom(1);
     setRotation(0);
     setPan({ x: 0, y: 0 });
-  }, []);
+    dismissY.set(0);
+    swipeX.set(0);
+    swipeAxisRef.current = null;
+  }, [dismissY, swipeX]);
 
   React.useEffect(() => {
     resetTransform();
   }, [safeIdx, open, resetTransform]);
 
+  React.useEffect(() => {
+    if (!open) setSlideDir(0);
+  }, [open]);
+
   const goTo = React.useCallback(
-    (next: number) => {
+    (next: number, explicitDir?: 1 | -1) => {
       if (items.length === 0) return;
       let target = next;
       if (loop) {
@@ -155,12 +153,101 @@ export function ToneLightbox({
         target = Math.max(0, Math.min(items.length - 1, next));
       }
       if (target === safeIdx) return;
+      const inferredDir: 1 | -1 = explicitDir ?? (next > safeIdx ? 1 : -1);
+      setSlideDir(inferredDir);
       triggerToneHaptic("selection");
       triggerToneSound("tick");
       if (!isControlled) setUncontrolledIdx(target);
       onIndexChange?.(target);
     },
     [items.length, loop, safeIdx, isControlled, onIndexChange]
+  );
+
+  const springFluidTx = resolveToneTransition(TONE_SPRING_FLUID, motionMode);
+  const backdropEnterTx = resolveToneTransition(
+    { duration: TONE_DURATIONS.surface, ease: TONE_EASE_OUT },
+    motionMode
+  );
+  const backdropExitTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
+  const slideEnterTx = resolveToneTransition(TONE_ENTER_TRANSITION, motionMode);
+  const slideExitTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
+
+  const bindGestures = useGesture(
+    {
+      onDrag: ({
+        active,
+        movement: [mx, my],
+        offset: [ox, oy],
+        velocity: [vx, vy],
+        direction: [dx, dy],
+        event,
+      }) => {
+        event.stopPropagation();
+        if (zoom > 1) {
+          setPanning(active);
+          setPan({ x: ox, y: oy });
+          return;
+        }
+        if (reduced) return;
+
+        if (active) {
+          if (!swipeAxisRef.current) {
+            if (Math.abs(mx) > 6 || Math.abs(my) > 6) {
+              swipeAxisRef.current = hasMultiple && Math.abs(mx) >= Math.abs(my) ? "x" : "y";
+            } else {
+              return;
+            }
+          }
+          if (swipeAxisRef.current === "x") {
+            const resisted = (mx > 0 && !canPrev) || (mx < 0 && !canNext) ? mx * 0.25 : mx;
+            swipeX.set(resisted);
+          } else {
+            dismissY.set(Math.max(0, my));
+          }
+          return;
+        }
+
+        const axis = swipeAxisRef.current;
+        swipeAxisRef.current = null;
+        if (axis === "y") {
+          const shouldClose = closeOnBackdropClick && (my > 96 || (vy > 0.55 && dy > 0 && my > 24));
+          if (shouldClose) {
+            triggerToneHaptic("impact-light");
+            onClose();
+          } else {
+            void animate(dismissY, 0, springFluidTx);
+          }
+        } else if (axis === "x") {
+          if ((mx < -64 || (vx > 0.45 && dx < 0 && mx < -16)) && canNext) {
+            swipeX.set(0);
+            goTo(safeIdx + 1, 1);
+          } else if ((mx > 64 || (vx > 0.45 && dx > 0 && mx > 16)) && canPrev) {
+            swipeX.set(0);
+            goTo(safeIdx - 1, -1);
+          } else {
+            void animate(swipeX, 0, springFluidTx);
+          }
+        }
+      },
+      onPinch: ({ active, offset: [scale], event }) => {
+        event.stopPropagation();
+        setPinching(active);
+        const clamped =
+          Math.round(Math.min(LIGHTBOX_MAX_ZOOM, Math.max(LIGHTBOX_MIN_ZOOM, scale)) * 100) / 100;
+        setZoom(clamped);
+        if (clamped <= 1) setPan({ x: 0, y: 0 });
+      },
+    },
+    {
+      drag: {
+        from: () => (zoom > 1 ? [pan.x, pan.y] : [0, 0]),
+        filterTaps: true,
+      },
+      pinch: {
+        scaleBounds: { min: LIGHTBOX_MIN_ZOOM, max: LIGHTBOX_MAX_ZOOM },
+        from: () => [zoom, 0],
+      },
+    }
   );
 
   const stepZoom = React.useCallback((delta: number) => {
@@ -225,10 +312,6 @@ export function ToneLightbox({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, goTo, safeIdx, stepZoom, resetTransform, rotateRight]);
 
-  const hasMultiple = items.length > 1;
-  const canPrev = hasMultiple && (loop || safeIdx > 0);
-  const canNext = hasMultiple && (loop || safeIdx < items.length - 1);
-
   return (
     <TonePortal viewport>
       <AnimatePresence>
@@ -247,24 +330,30 @@ export function ToneLightbox({
             animate={{ opacity: 1 }}
             exit={{
               opacity: 0,
-              transition: reduced
-                ? TONE_REDUCED_TRANSITION
-                : { duration: 0.16, ease: TONE_EASE_OUT },
+              transition: backdropExitTx,
             }}
-            transition={reduced ? TONE_REDUCED_TRANSITION : { duration: 0.2, ease: TONE_EASE_OUT }}
+            transition={backdropEnterTx}
             onClick={closeOnBackdropClick ? onClose : undefined}
             style={{
               zIndex,
               fontFamily: "var(--tone-font-sans)",
-              backgroundColor: "color-mix(in srgb, var(--tone-neutral-950) 88%, transparent)",
-              backdropFilter: "blur(var(--tone-blur-edge-md, 16px))",
-              WebkitBackdropFilter: "blur(var(--tone-blur-edge-md, 16px))",
             }}
             className={toneCn(
               "dark fixed inset-0 flex flex-col justify-between outline-none select-none",
               className
             )}
           >
+            {/* Drag-coupled backdrop layer so enter/exit opacity never conflicts with dismissY MotionValue */}
+            <motion.div
+              aria-hidden="true"
+              style={{
+                opacity: reduced ? 1 : backdropDragOpacity,
+                backgroundColor: "color-mix(in srgb, var(--tone-neutral-950) 88%, transparent)",
+                backdropFilter: "blur(var(--tone-blur-edge-md, 16px))",
+                WebkitBackdropFilter: "blur(var(--tone-blur-edge-md, 16px))",
+              }}
+              className="pointer-events-none fixed inset-0 -z-10"
+            />
             {/* Top header bar */}
             <div
               onClick={(e) => e.stopPropagation()}
@@ -336,40 +425,71 @@ export function ToneLightbox({
                 onClick={(e) => e.stopPropagation()}
                 className="flex max-h-full max-w-full touch-none items-center justify-center"
               >
-                <motion.img
-                  key={`${safeIdx}-${currentItem.src}`}
-                  src={currentItem.src}
-                  alt={currentItem.alt ?? currentItem.title ?? ""}
-                  draggable={false}
-                  initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
-                  animate={{
-                    opacity: 1,
-                    scale: zoom,
-                    rotate: rotation,
-                    x: pan.x,
-                    y: pan.y,
-                  }}
-                  transition={
+                <motion.div
+                  style={
                     reduced
-                      ? TONE_REDUCED_TRANSITION
-                      : panning
-                        ? { duration: 0 }
-                        : TONE_SPRING_FLUID
+                      ? undefined
+                      : {
+                          x: swipeX,
+                          y: dismissY,
+                          scale: dismissScale,
+                        }
                   }
-                  onDoubleClick={(e) => {
-                    e.stopPropagation();
-                    if (zoom > 1) {
-                      resetTransform();
-                    } else {
-                      setZoom(2);
-                    }
-                  }}
-                  onDragStart={(e) => e.preventDefault()}
-                  className={toneCn(
-                    "max-h-[72vh] max-w-[90vw] touch-none rounded-[var(--tone-radius-lg)] object-contain shadow-[var(--tone-shadow-lg)] select-none",
-                    zoom > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in"
-                  )}
-                />
+                  className="flex max-h-full max-w-full items-center justify-center"
+                >
+                  <AnimatePresence mode="popLayout" initial={false} custom={slideDir}>
+                    <motion.div
+                      key={`${safeIdx}-${currentItem.src}`}
+                      custom={slideDir}
+                      variants={{
+                        enter: (dir: 1 | -1 | 0) =>
+                          reduced
+                            ? { opacity: 0 }
+                            : dir === 0
+                              ? { opacity: 0, scale: 0.96 }
+                              : { opacity: 0, x: dir * 28 },
+                        center: { opacity: 1, x: 0, scale: 1 },
+                        exit: (dir: 1 | -1 | 0) =>
+                          reduced
+                            ? { opacity: 0, transition: slideExitTx }
+                            : dir === 0
+                              ? { opacity: 0, scale: 0.97, transition: slideExitTx }
+                              : { opacity: 0, x: -dir * 28, transition: slideExitTx },
+                      }}
+                      initial="enter"
+                      animate="center"
+                      exit="exit"
+                      transition={slideEnterTx}
+                      className="flex items-center justify-center"
+                    >
+                      <motion.img
+                        src={currentItem.src}
+                        alt={currentItem.alt ?? currentItem.title ?? ""}
+                        draggable={false}
+                        animate={{
+                          scale: zoom,
+                          rotate: rotation,
+                          x: pan.x,
+                          y: pan.y,
+                        }}
+                        transition={panning || pinching ? { duration: 0 } : springFluidTx}
+                        onDoubleClick={(e) => {
+                          e.stopPropagation();
+                          if (zoom > 1) {
+                            resetTransform();
+                          } else {
+                            setZoom(2);
+                          }
+                        }}
+                        onDragStart={(e) => e.preventDefault()}
+                        className={toneCn(
+                          "max-h-[72vh] max-w-[90vw] touch-none rounded-[var(--tone-radius-lg)] object-contain shadow-[var(--tone-shadow-lg)] select-none",
+                          zoom > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in"
+                        )}
+                      />
+                    </motion.div>
+                  </AnimatePresence>
+                </motion.div>
               </div>
 
               {canNext && (

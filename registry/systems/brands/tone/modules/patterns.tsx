@@ -52,13 +52,19 @@ import { toneCn } from "./cn";
 import { triggerToneSound } from "./format";
 import { ToneGlass } from "./glass";
 import { TONE_ICON_STROKE } from "./icons";
-import { TONE_SPRING_SNAPPY } from "./motion-tokens";
+import {
+  resolveToneTransition,
+  TONE_DURATIONS,
+  TONE_EASE_OUT,
+  TONE_REDUCED_TRANSITION,
+  TONE_SPRING_SNAPPY,
+} from "./motion-tokens";
 import {
   isImeComposing,
   triggerToneHaptic,
-  useReducedMotion,
   useToneIsMobile,
   useToneLocale,
+  useToneMotionMode,
 } from "./portal";
 import { ToneBadge } from "./ui/badge";
 import { ToneButton } from "./ui/button";
@@ -69,6 +75,7 @@ import { ToneFloatingBar } from "./ui/floating-bar";
 import { ToneInput } from "./ui/input";
 import { ToneKbd } from "./ui/kbd";
 import { TonePopover } from "./ui/popover";
+import { ToneCollapse } from "./ui/presence";
 import { ToneRollingNumber } from "./ui/rolling-number";
 import { ToneSegmentedControl } from "./ui/segmented-control";
 import { ToneSelect } from "./ui/select";
@@ -1289,7 +1296,8 @@ export function ToneFilterBar({
 }: ToneFilterBarProps) {
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
   const [internalRules, setInternalRules] = React.useState<ToneFilterRule[]>([...defaultRules]);
   const [internalLogic, setInternalLogic] = React.useState<"and" | "or">("and");
   const [internalViewId, setInternalViewId] = React.useState<string | null>(null);
@@ -1591,10 +1599,17 @@ export function ToneFilterBar({
                 animate={{ opacity: 1, scale: 1 }}
                 exit={
                   reduced
-                    ? { opacity: 0 }
-                    : { opacity: 0, scale: 0.92, transition: { duration: 0.12 } }
+                    ? {
+                        opacity: 0,
+                        transition: resolveToneTransition(TONE_REDUCED_TRANSITION, motionMode),
+                      }
+                    : {
+                        opacity: 0,
+                        scale: 0.92,
+                        transition: { duration: TONE_DURATIONS.pageExit, ease: TONE_EASE_OUT },
+                      }
                 }
-                transition={reduced ? { duration: 0.08 } : TONE_SPRING_SNAPPY}
+                transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
                 style={{ fontSize: "var(--tone-text-sm)" }}
                 className="inline-flex h-7 items-center overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
               >
@@ -2805,7 +2820,7 @@ export function TonePropertyInspector({
                 />
               </button>
 
-              {isOpen && (
+              <ToneCollapse open={isOpen} unmountOnExit>
                 <dl className="space-y-0.5 px-3 pb-3">
                   {section.fields.map((field) => {
                     const isEditing = editingId === field.id;
@@ -3051,13 +3066,13 @@ export function TonePropertyInspector({
                     );
                   })}
                 </dl>
-              )}
+              </ToneCollapse>
             </div>
           );
         })}
       </div>
 
-      {dirty && (onSave || onReset) && (
+      <ToneCollapse open={Boolean(dirty && (onSave || onReset))} unmountOnExit>
         <div className="flex items-center justify-between gap-2 border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 py-2.5">
           <span
             style={{ fontSize: "var(--tone-text-sm)" }}
@@ -3086,7 +3101,7 @@ export function TonePropertyInspector({
             )}
           </div>
         </div>
-      )}
+      </ToneCollapse>
     </div>
   );
 }
@@ -3287,7 +3302,7 @@ export function ToneNotificationCenter({
         isZh ? `通知中心 (${unreadCount} 条未读)` : `Notifications (${unreadCount} unread)`
       }
       className={toneCn(
-        "tone-focus tone-pressable relative inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
+        "tone-focus tone-pressable tone-press-icon relative inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
         className
       )}
     >
@@ -3664,73 +3679,78 @@ export function ToneActivityFeed({
                                 size={11}
                                 strokeWidth={TONE_ICON_STROKE}
                                 absoluteStrokeWidth
-                                className={toneCn("transition-transform", isOpen && "rotate-180")}
+                                className={toneCn(
+                                  "transition-transform duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                                  isOpen && "rotate-180"
+                                )}
                               />
                             </button>
                           )}
                         </div>
                       </div>
 
-                      {hasDetails && isOpen && (
-                        <div className="mt-2.5 ml-8 space-y-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3">
-                          {item.changes && item.changes.length > 0 && (
-                            <div className="space-y-1.5">
-                              {item.changes.map((c, idx) => (
-                                <div
-                                  key={`${c.field}-${idx}`}
-                                  style={{ fontSize: "var(--tone-text-sm)" }}
-                                  className="flex flex-wrap items-center gap-2"
-                                >
-                                  <span
-                                    style={{ fontFamily: "var(--tone-font-mono)" }}
-                                    className="font-medium text-[var(--tone-ink-muted)]"
+                      {hasDetails && (
+                        <ToneCollapse open={isOpen} unmountOnExit>
+                          <div className="mt-2.5 ml-8 space-y-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3">
+                            {item.changes && item.changes.length > 0 && (
+                              <div className="space-y-1.5">
+                                {item.changes.map((c, idx) => (
+                                  <div
+                                    key={`${c.field}-${idx}`}
+                                    style={{ fontSize: "var(--tone-text-sm)" }}
+                                    className="flex flex-wrap items-center gap-2"
                                   >
-                                    {c.field}
-                                  </span>
-                                  <span className="inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-danger-soft)] px-1.5 py-0.5 font-mono text-[var(--tone-danger-ink)] line-through">
-                                    {c.before}
-                                  </span>
-                                  <span className="text-[var(--tone-ink-faint)]">→</span>
-                                  <span className="inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-success-soft)] px-1.5 py-0.5 font-mono text-[var(--tone-success-ink)]">
-                                    {c.after}
-                                  </span>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                          {item.metadata &&
-                            (() => {
-                              const serializedMeta = safePatternJsonStringify(item.metadata);
-                              return (
-                                <div className="space-y-1">
-                                  <div className="flex items-center justify-between">
                                     <span
-                                      style={{ fontSize: "var(--tone-text-sm)" }}
-                                      className="font-semibold text-[var(--tone-ink-faint)]"
+                                      style={{ fontFamily: "var(--tone-font-mono)" }}
+                                      className="font-medium text-[var(--tone-ink-muted)]"
                                     >
-                                      {isZh ? "JSON 上下文" : "JSON Context"}
+                                      {c.field}
                                     </span>
-                                    <ToneCopyButton
-                                      value={serializedMeta}
-                                      label={isZh ? "复制" : "Copy"}
-                                      copiedLabel={isZh ? "已复制" : "Copied"}
-                                      size="sm"
-                                      variant="ghost"
-                                    />
+                                    <span className="inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-danger-soft)] px-1.5 py-0.5 font-mono text-[var(--tone-danger-ink)] line-through">
+                                      {c.before}
+                                    </span>
+                                    <span className="text-[var(--tone-ink-faint)]">→</span>
+                                    <span className="inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-success-soft)] px-1.5 py-0.5 font-mono text-[var(--tone-success-ink)]">
+                                      {c.after}
+                                    </span>
                                   </div>
-                                  <pre
-                                    style={{
-                                      fontFamily: "var(--tone-font-mono)",
-                                      fontSize: "var(--tone-text-sm)",
-                                    }}
-                                    className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
-                                  >
-                                    {serializedMeta}
-                                  </pre>
-                                </div>
-                              );
-                            })()}
-                        </div>
+                                ))}
+                              </div>
+                            )}
+                            {item.metadata &&
+                              (() => {
+                                const serializedMeta = safePatternJsonStringify(item.metadata);
+                                return (
+                                  <div className="space-y-1">
+                                    <div className="flex items-center justify-between">
+                                      <span
+                                        style={{ fontSize: "var(--tone-text-sm)" }}
+                                        className="font-semibold text-[var(--tone-ink-faint)]"
+                                      >
+                                        {isZh ? "JSON 上下文" : "JSON Context"}
+                                      </span>
+                                      <ToneCopyButton
+                                        value={serializedMeta}
+                                        label={isZh ? "复制" : "Copy"}
+                                        copiedLabel={isZh ? "已复制" : "Copied"}
+                                        size="sm"
+                                        variant="ghost"
+                                      />
+                                    </div>
+                                    <pre
+                                      style={{
+                                        fontFamily: "var(--tone-font-mono)",
+                                        fontSize: "var(--tone-text-sm)",
+                                      }}
+                                      className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
+                                    >
+                                      {serializedMeta}
+                                    </pre>
+                                  </div>
+                                );
+                              })()}
+                          </div>
+                        </ToneCollapse>
                       )}
                     </div>
                   );
@@ -3970,6 +3990,8 @@ export function ToneKanbanBoard({
   className = "",
 }: ToneKanbanBoardProps) {
   const isZh = useToneLocale(localeProp) === "zh";
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
   const [collapsedCols, setCollapsedCols] = React.useState<Set<string>>(() => new Set());
   const [addingColId, setAddingColId] = React.useState<string | null>(null);
   const [newCardTitle, setNewCardTitle] = React.useState("");
@@ -4029,9 +4051,15 @@ export function ToneKanbanBoard({
 
           if (isCollapsed) {
             return (
-              <button
-                key={col.id}
+              <motion.button
+                key={`${col.id}-collapsed`}
                 type="button"
+                initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={resolveToneTransition(
+                  { duration: TONE_DURATIONS.control, ease: TONE_EASE_OUT },
+                  motionMode
+                )}
                 onClick={() => toggleCol(col.id)}
                 aria-label={isZh ? `展开列 ${col.title}` : `Expand column ${col.title}`}
                 className="tone-focus flex w-11 shrink-0 cursor-pointer flex-col items-center gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-3 text-[var(--tone-ink-muted)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
@@ -4052,7 +4080,7 @@ export function ToneKanbanBoard({
                 >
                   {col.title}
                 </span>
-              </button>
+              </motion.button>
             );
           }
 
@@ -4141,43 +4169,45 @@ export function ToneKanbanBoard({
 
                   {/* Cards Stack */}
                   <div className="flex flex-1 flex-col gap-2 p-2.5">
-                    {addingColId === col.id && onAddCard && (
-                      <div className="space-y-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-2.5 shadow-[var(--tone-shadow-xs)]">
-                        <ToneInput
-                          autoFocus
-                          value={newCardTitle}
-                          onChange={(e) => setNewCardTitle(e.target.value)}
-                          placeholder={
-                            isZh ? "输入任务标题，回车创建..." : "Card title, press Enter..."
-                          }
-                          onKeyDown={(e) => {
-                            if (isImeComposing(e)) return;
-                            if (e.key === "Enter") {
-                              e.preventDefault();
-                              submitAdd(col.id);
-                            } else if (e.key === "Escape") {
-                              setAddingColId(null);
+                    {onAddCard && (
+                      <ToneCollapse open={addingColId === col.id} unmountOnExit>
+                        <div className="space-y-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-2.5 shadow-[var(--tone-shadow-xs)]">
+                          <ToneInput
+                            autoFocus
+                            value={newCardTitle}
+                            onChange={(e) => setNewCardTitle(e.target.value)}
+                            placeholder={
+                              isZh ? "输入任务标题，回车创建..." : "Card title, press Enter..."
                             }
-                          }}
-                        />
-                        <div className="flex justify-end gap-1.5">
-                          <ToneButton
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setAddingColId(null)}
-                          >
-                            {isZh ? "取消" : "Cancel"}
-                          </ToneButton>
-                          <ToneButton
-                            variant="primary"
-                            size="sm"
-                            disabled={!newCardTitle.trim()}
-                            onClick={() => submitAdd(col.id)}
-                          >
-                            {isZh ? "添加" : "Add"}
-                          </ToneButton>
+                            onKeyDown={(e) => {
+                              if (isImeComposing(e)) return;
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                submitAdd(col.id);
+                              } else if (e.key === "Escape") {
+                                setAddingColId(null);
+                              }
+                            }}
+                          />
+                          <div className="flex justify-end gap-1.5">
+                            <ToneButton
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => setAddingColId(null)}
+                            >
+                              {isZh ? "取消" : "Cancel"}
+                            </ToneButton>
+                            <ToneButton
+                              variant="primary"
+                              size="sm"
+                              disabled={!newCardTitle.trim()}
+                              onClick={() => submitAdd(col.id)}
+                            >
+                              {isZh ? "添加" : "Add"}
+                            </ToneButton>
+                          </div>
                         </div>
-                      </div>
+                      </ToneCollapse>
                     )}
 
                     {colCards.map((card) => (
@@ -4367,7 +4397,7 @@ export function TonePermissionMatrix({
                     <td
                       key={`${role.id}-${res.id}`}
                       className={toneCn(
-                        "px-3 py-2.5 text-center",
+                        "px-3 py-2.5 text-center transition-colors duration-[var(--tone-dur-micro)]",
                         isDirty && "bg-[var(--tone-accent-soft)]"
                       )}
                     >
@@ -4464,6 +4494,8 @@ export function ToneApiKeyList({
   className = "",
 }: ToneApiKeyListProps) {
   const isZh = useToneLocale(localeProp) === "zh";
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
   const resolvedScopes = scopes ?? [
     { value: "read-write", label: "read-write" },
     { value: "read-only", label: "read-only" },
@@ -4521,41 +4553,43 @@ export function ToneApiKeyList({
         </form>
       )}
 
-      {justCreated && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-success-border)] bg-[var(--tone-success-soft)] px-3.5 py-2.5">
-          <div className="min-w-0 space-y-0.5">
-            <div
-              style={{ fontSize: "var(--tone-text-caption)" }}
-              className="font-semibold text-[var(--tone-success-ink)]"
-            >
-              {isZh ? "新密钥已生成 — 请立即复制保存" : "New key created — copy and store it now"}
+      <ToneCollapse open={Boolean(justCreated)} unmountOnExit>
+        {justCreated && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-success-border)] bg-[var(--tone-success-soft)] px-3.5 py-2.5">
+            <div className="min-w-0 space-y-0.5">
+              <div
+                style={{ fontSize: "var(--tone-text-caption)" }}
+                className="font-semibold text-[var(--tone-success-ink)]"
+              >
+                {isZh ? "新密钥已生成 — 请立即复制保存" : "New key created — copy and store it now"}
+              </div>
+              <code
+                style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
+                className="block truncate text-[var(--tone-ink)]"
+              >
+                {justCreated.secret}
+              </code>
             </div>
-            <code
-              style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
-              className="block truncate text-[var(--tone-ink)]"
-            >
-              {justCreated.secret}
-            </code>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <ToneCopyButton
+                value={justCreated.secret}
+                label={isZh ? "复制完整密钥" : "Copy secret"}
+                copiedLabel={isZh ? "已复制" : "Copied"}
+                variant="outline"
+                size="sm"
+              />
+              <button
+                type="button"
+                aria-label={isZh ? "关闭提示" : "Dismiss"}
+                onClick={() => setJustCreated(null)}
+                className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+              >
+                <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              </button>
+            </div>
           </div>
-          <div className="flex shrink-0 items-center gap-1.5">
-            <ToneCopyButton
-              value={justCreated.secret}
-              label={isZh ? "复制完整密钥" : "Copy secret"}
-              copiedLabel={isZh ? "已复制" : "Copied"}
-              variant="outline"
-              size="sm"
-            />
-            <button
-              type="button"
-              aria-label={isZh ? "关闭提示" : "Dismiss"}
-              onClick={() => setJustCreated(null)}
-              className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-            >
-              <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            </button>
-          </div>
-        </div>
-      )}
+        )}
+      </ToneCollapse>
 
       <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
         {items.length === 0 ? (
@@ -4644,37 +4678,62 @@ export function ToneApiKeyList({
                       <span>{isZh ? "轮换" : "Rotate"}</span>
                     </ToneButton>
                   )}
-                  {onRevoke &&
-                    (isConfirming ? (
-                      <div className="inline-flex items-center gap-1">
-                        <ToneButton
-                          variant="destructive"
-                          size="sm"
-                          onClick={() => {
-                            onRevoke(item.id);
-                            setConfirmRevokeId(null);
-                          }}
+                  {onRevoke && (
+                    <AnimatePresence mode="wait" initial={false}>
+                      {isConfirming ? (
+                        <motion.div
+                          key="confirm"
+                          initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
+                          transition={resolveToneTransition(
+                            { duration: TONE_DURATIONS.control, ease: TONE_EASE_OUT },
+                            motionMode
+                          )}
+                          className="inline-flex items-center gap-1"
                         >
-                          {isZh ? "确认吊销" : "Confirm"}
-                        </ToneButton>
-                        <ToneButton
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setConfirmRevokeId(null)}
+                          <ToneButton
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => {
+                              onRevoke(item.id);
+                              setConfirmRevokeId(null);
+                            }}
+                          >
+                            {isZh ? "确认吊销" : "Confirm"}
+                          </ToneButton>
+                          <ToneButton
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setConfirmRevokeId(null)}
+                          >
+                            {isZh ? "取消" : "Cancel"}
+                          </ToneButton>
+                        </motion.div>
+                      ) : (
+                        <motion.div
+                          key="revoke"
+                          initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
+                          transition={resolveToneTransition(
+                            { duration: TONE_DURATIONS.micro, ease: TONE_EASE_OUT },
+                            motionMode
+                          )}
+                          className="inline-flex"
                         >
-                          {isZh ? "取消" : "Cancel"}
-                        </ToneButton>
-                      </div>
-                    ) : (
-                      <ToneButton
-                        variant="ghost"
-                        size="icon"
-                        aria-label={isZh ? "吊销密钥" : "Revoke key"}
-                        onClick={() => setConfirmRevokeId(item.id)}
-                      >
-                        <Trash2 size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                      </ToneButton>
-                    ))}
+                          <ToneButton
+                            variant="ghost"
+                            size="icon"
+                            aria-label={isZh ? "吊销密钥" : "Revoke key"}
+                            onClick={() => setConfirmRevokeId(item.id)}
+                          >
+                            <Trash2 size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                          </ToneButton>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  )}
                 </div>
               </div>
             );

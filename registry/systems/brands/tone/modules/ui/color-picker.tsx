@@ -7,14 +7,23 @@ import {
   formatHex8 as culoriFormatHex8,
   parse as culoriParse,
 } from "culori";
-import { Check, ChevronDown, Copy, Pipette } from "lucide-react";
+import { ChevronDown, Pipette } from "lucide-react";
+import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
-import { TONE_ICON_STROKE } from "../icons";
-import { isImeComposing, triggerToneHaptic, useToneIsMobile, useToneLocale } from "../portal";
+import { TONE_ICON_STROKE, ToneIconCopy } from "../icons";
+import { resolveToneTransition, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import {
+  isImeComposing,
+  triggerToneHaptic,
+  useToneIsMobile,
+  useToneLocale,
+  useToneMotionMode,
+} from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
 import { TonePopover } from "./popover";
+import { ToneCollapse } from "./presence";
 import { ToneSheet } from "./sheet";
 
 export type ToneColorFormat = "hex" | "rgb" | "oklch";
@@ -261,6 +270,8 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
     forwardedRef
   ) {
     const locale = useToneLocale(localeProp);
+    const motionMode = useToneMotionMode();
+    const formatPillId = React.useId();
     const isZh = locale === "zh";
     const isMobile = useToneIsMobile();
     const useSheet = forceMobileSheet || (isMobile && mobileSheet);
@@ -277,6 +288,12 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
     const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
     const errorMessage =
       typeof errorProp === "string" && errorProp.length > 0 ? errorProp : undefined;
+    const showInlineError = Boolean(errorMessage && !field?.errorMessage);
+    const lastErrorRef = React.useRef<string | undefined>(errorMessage);
+    if (showInlineError && errorMessage) {
+      lastErrorRef.current = errorMessage;
+    }
+    const renderedError = showInlineError ? errorMessage : lastErrorRef.current;
     const hasError =
       Boolean(errorProp) || Boolean(formError) || Boolean(field?.invalid) || isAriaInvalid;
     const describedBy =
@@ -316,6 +333,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
     const [draftInput, setDraftInput] = React.useState(formattedValue);
     const [copied, setCopied] = React.useState(false);
     const [hasEyeDropper, setHasEyeDropper] = React.useState(false);
+    const [activeKnob, setActiveKnob] = React.useState<"sv" | "hue" | "alpha" | null>(null);
 
     const svCanvasRef = React.useRef<HTMLDivElement | null>(null);
     const hueTrackRef = React.useRef<HTMLDivElement | null>(null);
@@ -446,6 +464,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
     const releaseColorPointer = (e: React.PointerEvent<HTMLDivElement>) => {
       if (activePointerRef.current?.id !== e.pointerId) return;
       activePointerRef.current = null;
+      setActiveKnob(null);
       try {
         if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
           e.currentTarget.releasePointerCapture?.(e.pointerId);
@@ -453,6 +472,11 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
       } catch {
         // Ignore synthetic pointer events
       }
+    };
+
+    const handleLostPointerCapture = () => {
+      activePointerRef.current = null;
+      setActiveKnob(null);
     };
 
     const formatRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
@@ -487,7 +511,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
         }
         style={{ fontFamily: "var(--tone-font-sans)" }}
         className={toneCn(
-          "tone-pressable tone-focus inline-flex h-[var(--tone-control-h-md)] w-full min-w-[168px] items-center justify-between gap-2.5 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] px-3 text-left transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)]",
+          "tone-pressable tone-focus inline-flex h-[var(--tone-control-h-md)] w-full min-w-[168px] items-center justify-between gap-2.5 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] px-3 text-left",
           hasError
             ? "border-[var(--tone-danger)]"
             : "border-[var(--tone-border-control)] hover:border-[var(--tone-border-hover)]",
@@ -515,7 +539,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
           strokeWidth={TONE_ICON_STROKE}
           absoluteStrokeWidth
           className={toneCn(
-            "shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)]",
+            "shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
             open && "rotate-180"
           )}
         />
@@ -538,6 +562,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
             if (e.pointerType === "mouse" && e.button !== 0) return;
             e.preventDefault();
             activePointerRef.current = { kind: "sv", id: e.pointerId };
+            setActiveKnob("sv");
             try {
               e.currentTarget.setPointerCapture?.(e.pointerId);
             } catch {
@@ -556,6 +581,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
           }}
           onPointerUp={releaseColorPointer}
           onPointerCancel={releaseColorPointer}
+          onLostPointerCapture={handleLostPointerCapture}
           onDragStart={(e) => e.preventDefault()}
           onKeyDown={(e) => {
             const delta = e.shiftKey ? 1 : 5;
@@ -608,8 +634,9 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
               left: `${hsva.s}%`,
               top: `${100 - hsva.v}%`,
               backgroundColor: opaqueCss,
+              scale: activeKnob === "sv" && motionMode === "normal" ? "1.18" : "1",
             }}
-            className="pointer-events-none absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--tone-neutral-0)] shadow-[var(--tone-shadow-sm)]"
+            className="pointer-events-none absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--tone-neutral-0)] shadow-[var(--tone-shadow-sm)] transition-[scale] duration-[var(--tone-dur-press-in)] ease-[var(--tone-ease-out)]"
           />
         </div>
 
@@ -629,6 +656,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                 if (e.pointerType === "mouse" && e.button !== 0) return;
                 e.preventDefault();
                 activePointerRef.current = { kind: "hue", id: e.pointerId };
+                setActiveKnob("hue");
                 try {
                   e.currentTarget.setPointerCapture?.(e.pointerId);
                 } catch {
@@ -647,6 +675,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
               }}
               onPointerUp={releaseColorPointer}
               onPointerCancel={releaseColorPointer}
+              onLostPointerCapture={handleLostPointerCapture}
               onDragStart={(e) => e.preventDefault()}
               onKeyDown={(e) => {
                 const delta = e.shiftKey ? 1 : 10;
@@ -681,8 +710,9 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                 style={{
                   left: `${(hsva.h / 360) * 100}%`,
                   backgroundColor: `hsl(${hsva.h} 100% 50%)`,
+                  scale: activeKnob === "hue" && motionMode === "normal" ? "1.18" : "1",
                 }}
-                className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--tone-neutral-0)] shadow-[var(--tone-shadow-sm)]"
+                className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--tone-neutral-0)] shadow-[var(--tone-shadow-sm)] transition-[scale] duration-[var(--tone-dur-press-in)] ease-[var(--tone-ease-out)]"
               />
             </div>
 
@@ -701,6 +731,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                   if (e.pointerType === "mouse" && e.button !== 0) return;
                   e.preventDefault();
                   activePointerRef.current = { kind: "alpha", id: e.pointerId };
+                  setActiveKnob("alpha");
                   try {
                     e.currentTarget.setPointerCapture?.(e.pointerId);
                   } catch {
@@ -719,6 +750,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                 }}
                 onPointerUp={releaseColorPointer}
                 onPointerCancel={releaseColorPointer}
+                onLostPointerCapture={handleLostPointerCapture}
                 onDragStart={(e) => e.preventDefault()}
                 onKeyDown={(e) => {
                   const delta = e.shiftKey ? 0.01 : 0.05;
@@ -757,8 +789,9 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                   style={{
                     left: `${hsva.a * 100}%`,
                     backgroundColor: previewCss,
+                    scale: activeKnob === "alpha" && motionMode === "normal" ? "1.18" : "1",
                   }}
-                  className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--tone-neutral-0)] shadow-[var(--tone-shadow-sm)]"
+                  className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--tone-neutral-0)] shadow-[var(--tone-shadow-sm)] transition-[scale] duration-[var(--tone-dur-press-in)] ease-[var(--tone-ease-out)]"
                 />
               </div>
             )}
@@ -769,7 +802,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
               type="button"
               onClick={() => void handleEyeDropper()}
               aria-label={isZh ? "屏幕吸管取色" : "Pick color from screen"}
-              className="tone-pressable tone-focus inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-pressable tone-press-icon tone-focus inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               <Pipette size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
             </button>
@@ -778,54 +811,64 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
 
         {/* Format selector + monospace editable value + copy */}
         <div className="space-y-1.5">
-          <div
-            role="radiogroup"
-            aria-label={isZh ? "颜色格式" : "Color format"}
-            className="grid grid-cols-3 gap-0.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-1"
-          >
-            {(["hex", "rgb", "oklch"] as const).map((fmt, fmtIdx, fmtList) => {
-              const active = activeFormat === fmt;
-              return (
-                <button
-                  key={fmt}
-                  ref={(el) => {
-                    formatRefs.current[fmtIdx] = el;
-                  }}
-                  type="button"
-                  role="radio"
-                  tabIndex={active ? 0 : -1}
-                  aria-checked={active}
-                  onClick={() => switchFormat(fmt)}
-                  onKeyDown={(e) => {
-                    let nextIdx: number | null = null;
-                    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-                      nextIdx = (fmtIdx + 1) % fmtList.length;
-                    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-                      nextIdx = (fmtIdx - 1 + fmtList.length) % fmtList.length;
-                    } else if (e.key === "Home") {
-                      nextIdx = 0;
-                    } else if (e.key === "End") {
-                      nextIdx = fmtList.length - 1;
-                    }
-                    if (nextIdx !== null) {
-                      e.preventDefault();
-                      switchFormat(fmtList[nextIdx]!);
-                      formatRefs.current[nextIdx]?.focus();
-                    }
-                  }}
-                  style={{ fontFamily: "var(--tone-font-mono)" }}
-                  className={toneCn(
-                    "tone-focus h-7 cursor-pointer rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-sm)] font-medium transition-colors",
-                    active
-                      ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-                  )}
-                >
-                  {fmt.toUpperCase()}
-                </button>
-              );
-            })}
-          </div>
+          <LayoutGroup id={formatPillId}>
+            <div
+              role="radiogroup"
+              aria-label={isZh ? "颜色格式" : "Color format"}
+              className="grid grid-cols-3 gap-0.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-1"
+            >
+              {(["hex", "rgb", "oklch"] as const).map((fmt, fmtIdx, fmtList) => {
+                const active = activeFormat === fmt;
+                return (
+                  <button
+                    key={fmt}
+                    ref={(el) => {
+                      formatRefs.current[fmtIdx] = el;
+                    }}
+                    type="button"
+                    role="radio"
+                    tabIndex={active ? 0 : -1}
+                    aria-checked={active}
+                    onClick={() => switchFormat(fmt)}
+                    onKeyDown={(e) => {
+                      let nextIdx: number | null = null;
+                      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+                        nextIdx = (fmtIdx + 1) % fmtList.length;
+                      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+                        nextIdx = (fmtIdx - 1 + fmtList.length) % fmtList.length;
+                      } else if (e.key === "Home") {
+                        nextIdx = 0;
+                      } else if (e.key === "End") {
+                        nextIdx = fmtList.length - 1;
+                      }
+                      if (nextIdx !== null) {
+                        e.preventDefault();
+                        switchFormat(fmtList[nextIdx]!);
+                        formatRefs.current[nextIdx]?.focus();
+                      }
+                    }}
+                    style={{ fontFamily: "var(--tone-font-mono)" }}
+                    className={toneCn(
+                      "tone-focus relative h-7 cursor-pointer rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                      active
+                        ? "text-[var(--tone-ink)]"
+                        : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                    )}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="tone-color-fmt-pill"
+                        aria-hidden="true"
+                        transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
+                        className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]"
+                      />
+                    )}
+                    <span className="relative z-10">{fmt.toUpperCase()}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </LayoutGroup>
 
           <div className="flex items-center gap-1.5">
             <input
@@ -844,7 +887,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                 }
               }}
               style={{ fontFamily: "var(--tone-font-mono)" }}
-              className="tone-tabular h-8 min-w-0 flex-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3 text-[16px] text-[var(--tone-ink)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] outline-none focus:border-[var(--tone-accent)] focus:shadow-[var(--tone-shadow-focus)] sm:text-[length:var(--tone-text-sm)]"
+              className="tone-tabular h-8 min-w-0 flex-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3 text-[16px] text-[var(--tone-ink)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] outline-none focus:border-[var(--tone-accent)] focus:shadow-[var(--tone-shadow-focus)] sm:text-[length:var(--tone-text-sm)]"
             />
             {showCopy && (
               <button
@@ -853,13 +896,9 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                 aria-label={
                   copied ? (isZh ? "已复制" : "Copied") : isZh ? "复制色值" : "Copy color"
                 }
-                className="tone-pressable tone-focus inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-pressable tone-press-icon tone-focus inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
-                {copied ? (
-                  <Check size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                ) : (
-                  <Copy size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                )}
+                <ToneIconCopy size={13} active={copied} />
               </button>
             )}
           </div>
@@ -890,7 +929,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                     }}
                     style={COLOR_PICKER_CHECKERBOARD_STYLE}
                     className={toneCn(
-                      "tone-focus relative h-5 w-5 cursor-pointer overflow-hidden rounded-[var(--tone-radius-sm)] border transition-transform duration-[var(--tone-dur-instant)] hover:scale-110",
+                      "tone-focus relative h-5 w-5 cursor-pointer overflow-hidden rounded-[var(--tone-radius-sm)] border transition-transform duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:scale-110 motion-reduce:hover:scale-100",
                       active
                         ? "border-[var(--tone-ink)] ring-1 ring-[var(--tone-ink)]"
                         : "border-[var(--tone-border-strong)]"
@@ -910,7 +949,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
     );
 
     return (
-      <div className={toneCn("min-w-0", errorMessage && "space-y-1.5")}>
+      <div className="min-w-0">
         {name && (
           <input
             type="hidden"
@@ -947,15 +986,17 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
             {pickerPanel}
           </TonePopover>
         )}
-        {errorMessage && !field?.errorMessage && (
-          <p
-            id={inlineErrorId}
-            role="alert"
-            className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
-          >
-            {errorMessage}
-          </p>
-        )}
+        <ToneCollapse open={showInlineError} unmountOnExit>
+          {renderedError && (
+            <p
+              id={inlineErrorId}
+              role="alert"
+              className="pt-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
+            >
+              {renderedError}
+            </p>
+          )}
+        </ToneCollapse>
       </div>
     );
   }

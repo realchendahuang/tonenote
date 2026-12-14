@@ -15,13 +15,21 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { ToneAvatar, ToneAvatarGroup } from "./avatar";
 import { toneCn } from "./cn";
 import { formatToneNumber, triggerToneSound } from "./format";
 import { ToneGlass } from "./glass";
 import { TONE_ICON_STROKE, ToneIcon } from "./icons";
-import { isImeComposing, triggerToneHaptic, useReducedMotion, useToneLocale } from "./portal";
+import {
+  resolveToneTransition,
+  TONE_DURATIONS,
+  TONE_EASE_OUT,
+  TONE_REDUCED_TRANSITION,
+  TONE_SPRING_SNAPPY,
+} from "./motion-tokens";
+import { isImeComposing, triggerToneHaptic, useToneLocale, useToneMotionMode } from "./portal";
 import { ToneBadge } from "./ui/badge";
 import { ToneButton } from "./ui/button";
 import { ToneInput } from "./ui/input";
@@ -566,7 +574,7 @@ export function ToneIndexedList({
                     <ToneIcon
                       icon={ArrowUpRight}
                       size="sm"
-                      className="text-[var(--tone-ink-faint)] transition-colors group-hover:text-[var(--tone-ink)]"
+                      className="text-[var(--tone-ink-faint)] transition-[color,transform] duration-[var(--tone-dur-micro)] group-hover:text-[var(--tone-ink)] motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
                     />
                   )
                 )}
@@ -689,6 +697,7 @@ export function ToneFeatureStage({
   const prevIdxRef = React.useRef(activeIdx);
   const [direction, setDirection] = React.useState<1 | -1>(1);
   const tabRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
+  const motionMode = useToneMotionMode();
 
   React.useEffect(() => {
     if (prevIdxRef.current !== activeIdx) {
@@ -731,97 +740,100 @@ export function ToneFeatureStage({
   };
 
   const railNode = (
-    <div
-      role="tablist"
-      aria-label={ariaLabel ?? (isZh ? "特性展示导航" : "Feature stage navigation")}
-      className="flex flex-col divide-y divide-[var(--tone-border)] border-y border-[var(--tone-border)] lg:col-span-5"
-    >
-      {items.map((item, idx) => {
-        const isActive = item.id === activeItem.id;
-        const ordinal = item.index ?? formatOrdinal(idx + 1);
-        const tabDomId = `${stageId}-tab-${item.id}`;
-        const panelDomId = `${stageId}-panel-${item.id}`;
-        return (
-          <button
-            key={item.id}
-            ref={(el) => {
-              tabRefs.current[idx] = el;
-            }}
-            id={tabDomId}
-            type="button"
-            role="tab"
-            aria-selected={isActive}
-            aria-controls={panelDomId}
-            tabIndex={isActive ? 0 : -1}
-            onClick={() => selectIndex(idx, false)}
-            onKeyDown={(e) => handleKeyDown(e, idx)}
-            className={toneCn(
-              "tone-focus tone-tap-highlight-none relative flex min-h-[52px] w-full cursor-pointer items-start gap-4 px-4 py-4 text-left transition-colors",
-              isActive
-                ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
-                : "tone-editorial-row text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-            )}
-          >
-            {/* 2px Monochrome Active Bar */}
-            <span
-              aria-hidden="true"
+    <LayoutGroup id={stageId}>
+      <div
+        role="tablist"
+        aria-label={ariaLabel ?? (isZh ? "特性展示导航" : "Feature stage navigation")}
+        className="flex flex-col divide-y divide-[var(--tone-border)] border-y border-[var(--tone-border)] lg:col-span-5"
+      >
+        {items.map((item, idx) => {
+          const isActive = item.id === activeItem.id;
+          const ordinal = item.index ?? formatOrdinal(idx + 1);
+          const tabDomId = `${stageId}-tab-${item.id}`;
+          const panelDomId = `${stageId}-panel-${item.id}`;
+          return (
+            <button
+              key={item.id}
+              ref={(el) => {
+                tabRefs.current[idx] = el;
+              }}
+              id={tabDomId}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              aria-controls={panelDomId}
+              tabIndex={isActive ? 0 : -1}
+              onClick={() => selectIndex(idx, false)}
+              onKeyDown={(e) => handleKeyDown(e, idx)}
               className={toneCn(
-                "pointer-events-none absolute top-0 bottom-0 left-0 w-[2px] transition-colors",
-                isActive ? "bg-[var(--tone-primary)]" : "bg-transparent"
-              )}
-            />
-
-            <span
-              className={toneCn(
-                "tone-index-no mt-0.5 w-6 shrink-0 select-none",
-                isActive ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-faint)]"
+                "tone-focus tone-tap-highlight-none relative flex min-h-[52px] w-full cursor-pointer items-start gap-4 px-4 py-4 text-left transition-colors",
+                isActive
+                  ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
+                  : "tone-editorial-row text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
               )}
             >
-              {ordinal}
-            </span>
+              {/* 2px Monochrome Gliding Active Bar */}
+              {isActive && (
+                <motion.span
+                  layoutId={`${stageId}-active-bar`}
+                  transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 bottom-0 left-0 w-[2px] bg-[var(--tone-primary)]"
+                />
+              )}
 
-            <div className="min-w-0 flex-1 space-y-1">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                <span
-                  style={{ fontSize: "var(--tone-text-base)" }}
-                  className={toneCn(
-                    "tone-wrap-phrase leading-[var(--tone-leading-snug)] tracking-[-0.015em]",
-                    isActive
-                      ? "font-semibold text-[var(--tone-ink)]"
-                      : "font-medium text-[var(--tone-ink-secondary)]"
-                  )}
-                >
-                  {item.label}
-                </span>
-                {item.meta && (
+              <span
+                className={toneCn(
+                  "tone-index-no mt-0.5 w-6 shrink-0 select-none",
+                  isActive ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-faint)]"
+                )}
+              >
+                {ordinal}
+              </span>
+
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
                   <span
-                    style={{ fontSize: "var(--tone-text-sm)" }}
-                    className="tone-tabular shrink-0 text-[var(--tone-ink-faint)]"
+                    style={{ fontSize: "var(--tone-text-base)" }}
+                    className={toneCn(
+                      "tone-wrap-phrase leading-[var(--tone-leading-snug)] tracking-[-0.015em]",
+                      isActive
+                        ? "font-semibold text-[var(--tone-ink)]"
+                        : "font-medium text-[var(--tone-ink-secondary)]"
+                    )}
                   >
-                    {item.meta}
+                    {item.label}
                   </span>
+                  {item.meta && (
+                    <span
+                      style={{ fontSize: "var(--tone-text-sm)" }}
+                      className="tone-tabular shrink-0 text-[var(--tone-ink-faint)]"
+                    >
+                      {item.meta}
+                    </span>
+                  )}
+                </div>
+
+                {item.summary && (
+                  <p
+                    style={{
+                      fontSize: "var(--tone-text-caption)",
+                      lineHeight: "var(--tone-leading-normal)",
+                    }}
+                    className={toneCn(
+                      "tone-wrap-phrase",
+                      isActive ? "text-[var(--tone-ink-secondary)]" : "text-[var(--tone-ink-muted)]"
+                    )}
+                  >
+                    {item.summary}
+                  </p>
                 )}
               </div>
-
-              {item.summary && (
-                <p
-                  style={{
-                    fontSize: "var(--tone-text-caption)",
-                    lineHeight: "var(--tone-leading-normal)",
-                  }}
-                  className={toneCn(
-                    "tone-wrap-phrase",
-                    isActive ? "text-[var(--tone-ink-secondary)]" : "text-[var(--tone-ink-muted)]"
-                  )}
-                >
-                  {item.summary}
-                </p>
-              )}
-            </div>
-          </button>
-        );
-      })}
-    </div>
+            </button>
+          );
+        })}
+      </div>
+    </LayoutGroup>
   );
 
   const canvasNode = (
@@ -1079,6 +1091,8 @@ export function ToneDirectoryBar({
 }: ToneDirectoryBarProps) {
   const activeLocale = useToneLocale(locale);
   const isZh = activeLocale === "zh";
+  const motionMode = useToneMotionMode();
+  const dirBarId = React.useId();
   const showSearch = onQueryChange !== undefined;
 
   return (
@@ -1089,48 +1103,58 @@ export function ToneDirectoryBar({
         className
       )}
     >
-      <div
-        role="group"
-        aria-label={ariaLabel ?? (isZh ? "分类筛选" : "Category filters")}
-        className="tone-no-scrollbar flex min-w-0 items-center gap-1.5 overflow-x-auto py-0.5"
-      >
-        {chips.map((chip) => {
-          const active = chip.value === value;
-          return (
-            <button
-              key={chip.value}
-              type="button"
-              aria-pressed={active}
-              onClick={() => {
-                triggerToneHaptic("selection");
-                triggerToneSound("tick");
-                onValueChange(chip.value);
-              }}
-              style={{ fontSize: "var(--tone-text-sm)" }}
-              className={toneCn(
-                "tone-focus tone-tap-highlight-none inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-3 font-medium transition-colors",
-                active
-                  ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                  : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
-              )}
-            >
-              <span>{chip.label}</span>
-              {chip.count !== undefined && (
-                <span
-                  className={toneCn(
-                    "tone-tabular",
-                    active
-                      ? "text-[var(--tone-ink-on-primary)] opacity-75"
-                      : "text-[var(--tone-ink-faint)]"
-                  )}
-                >
-                  {formatToneNumber(chip.count, { locale: activeLocale })}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
+      <LayoutGroup id={dirBarId}>
+        <div
+          role="group"
+          aria-label={ariaLabel ?? (isZh ? "分类筛选" : "Category filters")}
+          className="tone-no-scrollbar flex min-w-0 items-center gap-1.5 overflow-x-auto py-0.5"
+        >
+          {chips.map((chip) => {
+            const active = chip.value === value;
+            return (
+              <button
+                key={chip.value}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  triggerToneHaptic("selection");
+                  triggerToneSound("tick");
+                  onValueChange(chip.value);
+                }}
+                style={{ fontSize: "var(--tone-text-sm)" }}
+                className={toneCn(
+                  "tone-focus tone-tap-highlight-none relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-3 font-medium transition-colors",
+                  active
+                    ? "border-transparent text-[var(--tone-ink-on-primary)]"
+                    : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+                )}
+              >
+                {active && (
+                  <motion.span
+                    layoutId={`${dirBarId}-active-chip`}
+                    transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
+                    style={{ borderRadius: 8 }}
+                    className="pointer-events-none absolute -inset-px border border-[var(--tone-primary)] bg-[var(--tone-primary)]"
+                  />
+                )}
+                <span className="relative z-10">{chip.label}</span>
+                {chip.count !== undefined && (
+                  <span
+                    className={toneCn(
+                      "tone-tabular relative z-10",
+                      active
+                        ? "text-[var(--tone-ink-on-primary)] opacity-75"
+                        : "text-[var(--tone-ink-faint)]"
+                    )}
+                  >
+                    {formatToneNumber(chip.count, { locale: activeLocale })}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </LayoutGroup>
 
       {(showSearch || resultCount !== undefined || trailing) && (
         <div className="flex min-w-0 flex-wrap items-center gap-2 sm:shrink-0 sm:flex-nowrap">
@@ -1284,7 +1308,7 @@ export function ToneShowcaseCard({
               <ToneIcon
                 icon={ArrowUpRight}
                 size="sm"
-                className="shrink-0 text-[var(--tone-ink-faint)] transition-colors group-hover:text-[var(--tone-ink)]"
+                className="shrink-0 text-[var(--tone-ink-faint)] transition-[color,transform] duration-[var(--tone-dur-micro)] group-hover:text-[var(--tone-ink)] motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
               />
             )}
           </div>
@@ -1459,7 +1483,7 @@ export function ToneActionTile({
             icon={ArrowUpRight}
             size="sm"
             className={toneCn(
-              "shrink-0 transition-colors",
+              "shrink-0 transition-[color,transform] duration-[var(--tone-dur-micro)] motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5",
               isPrimary
                 ? "text-[var(--tone-ink-on-primary)]"
                 : "text-[var(--tone-ink-faint)] group-hover:text-[var(--tone-ink)]"
@@ -1544,7 +1568,8 @@ export function ToneMarquee({
   ariaLabel,
   className = "",
 }: ToneMarqueeProps) {
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
 
   if (items.length === 0) return null;
 
@@ -1695,8 +1720,8 @@ export function ToneSlashMenu({
   }, [filtered, isZh]);
 
   const flatSelectable = React.useMemo(() => grouped.flatMap(([, list]) => list), [grouped]);
-
-  if (!open) return null;
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
 
   const clampedActiveIndex =
     flatSelectable.length > 0 ? Math.min(activeIndex, flatSelectable.length - 1) : -1;
@@ -1918,8 +1943,8 @@ export function ToneSlashMenu({
     </div>
   );
 
-  if (surface === "glass") {
-    return (
+  const surfaceNode =
+    surface === "glass" ? (
       <ToneGlass
         preset="dialog"
         data-tone-glass-skip=""
@@ -1927,19 +1952,48 @@ export function ToneSlashMenu({
       >
         <div className="overflow-hidden rounded-[var(--tone-radius-lg)]">{body}</div>
       </ToneGlass>
+    ) : (
+      <div
+        data-tone-surface="solid"
+        className={toneCn(
+          "tone-card w-full max-w-[380px] overflow-hidden rounded-[var(--tone-radius-xl)] shadow-[var(--tone-shadow-lg)]",
+          className
+        )}
+      >
+        {body}
+      </div>
     );
-  }
 
   return (
-    <div
-      data-tone-surface="solid"
-      className={toneCn(
-        "tone-card w-full max-w-[380px] overflow-hidden rounded-[var(--tone-radius-xl)] shadow-[var(--tone-shadow-lg)]",
-        className
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="slash-menu"
+          initial={reduced ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.985 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={
+            reduced
+              ? {
+                  opacity: 0,
+                  transition: resolveToneTransition(TONE_REDUCED_TRANSITION, motionMode),
+                }
+              : {
+                  opacity: 0,
+                  y: 2,
+                  scale: 0.985,
+                  transition: { duration: TONE_DURATIONS.micro, ease: TONE_EASE_OUT },
+                }
+          }
+          transition={resolveToneTransition(
+            { duration: TONE_DURATIONS.control, ease: TONE_EASE_OUT },
+            motionMode
+          )}
+          className="w-full max-w-[380px]"
+        >
+          {surfaceNode}
+        </motion.div>
       )}
-    >
-      {body}
-    </div>
+    </AnimatePresence>
   );
 }
 
@@ -1986,6 +2040,8 @@ export function ToneAnnotationThread({
 }: ToneAnnotationThreadProps) {
   const activeLocale = useToneLocale(locale);
   const isZh = activeLocale === "zh";
+  const motionMode = useToneMotionMode();
+  const filterGroupId = React.useId();
   const [filter, setFilter] = React.useState<"open" | "resolved">("open");
   const [replyDrafts, setReplyDrafts] = React.useState<Record<string, string>>({});
 
@@ -2030,32 +2086,44 @@ export function ToneAnnotationThread({
           </span>
         </div>
 
-        <div className="inline-flex items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-0.5">
-          {(
-            [
-              { id: "open", label: isZh ? "待处理" : "Open", count: openCount },
-              { id: "resolved", label: isZh ? "已解决" : "Resolved", count: resolvedCount },
-            ] as const
-          ).map((tab) => {
-            const active = filter === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setFilter(tab.id)}
-                style={{ fontSize: "var(--tone-text-sm)" }}
-                className={toneCn(
-                  "tone-focus tone-tabular cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-0.5 font-medium transition-colors",
-                  active
-                    ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-                )}
-              >
-                {tab.label} {tab.count}
-              </button>
-            );
-          })}
-        </div>
+        <LayoutGroup id={filterGroupId}>
+          <div className="inline-flex items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-0.5">
+            {(
+              [
+                { id: "open", label: isZh ? "待处理" : "Open", count: openCount },
+                { id: "resolved", label: isZh ? "已解决" : "Resolved", count: resolvedCount },
+              ] as const
+            ).map((tab) => {
+              const active = filter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setFilter(tab.id)}
+                  style={{ fontSize: "var(--tone-text-sm)" }}
+                  className={toneCn(
+                    "tone-focus tone-tabular relative cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-0.5 font-medium transition-colors",
+                    active
+                      ? "text-[var(--tone-ink-on-primary)]"
+                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                  )}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId={`${filterGroupId}-tab`}
+                      transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
+                      style={{ borderRadius: 6 }}
+                      className="pointer-events-none absolute inset-0 bg-[var(--tone-primary)]"
+                    />
+                  )}
+                  <span className="relative z-10">
+                    {tab.label} {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </LayoutGroup>
       </div>
 
       {/* Thread List */}
@@ -2511,7 +2579,7 @@ export function ToneBookmarkCard({
               size={13}
               strokeWidth={TONE_ICON_STROKE}
               absoluteStrokeWidth
-              className="shrink-0 text-[var(--tone-ink-faint)] transition-colors group-hover:text-[var(--tone-ink)]"
+              className="shrink-0 text-[var(--tone-ink-faint)] transition-[color,transform] duration-[var(--tone-dur-micro)] group-hover:text-[var(--tone-ink)] motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
             />
           </div>
           {description && (

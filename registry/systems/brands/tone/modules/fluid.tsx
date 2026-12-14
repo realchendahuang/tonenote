@@ -22,14 +22,23 @@ import {
   useToneGlassContext,
 } from "./glass";
 import { TONE_ICON_STROKE } from "./icons";
-import { TONE_EASE_OUT, TONE_SPRING_FLUID, TONE_SPRING_SNAPPY } from "./motion-tokens";
+import {
+  resolveToneTransition,
+  TONE_DURATIONS,
+  TONE_EASE_OUT,
+  TONE_ENTER_TRANSITION,
+  TONE_EXIT_TRANSITION,
+  TONE_PAGE_EXIT_TRANSITION,
+  TONE_SPRING_FLUID,
+  TONE_SPRING_SNAPPY,
+} from "./motion-tokens";
 import {
   isImeComposing,
   TonePortal,
   triggerToneHaptic,
   useDialogA11y,
-  useReducedMotion,
   useToneLocale,
+  useToneMotionMode,
 } from "./portal";
 
 /* ==========================================================================
@@ -105,7 +114,8 @@ export function ToneFluidTray({
 }: ToneFluidTrayProps) {
   const activeLocale = useToneLocale(locale);
   const isZh = activeLocale === "zh";
-  const reduced = useReducedMotion();
+  const mode = useToneMotionMode();
+  const reduced = mode !== "normal";
   const glassCtx = useToneGlassContext();
   const insideGlass = glassCtx.insideGlass;
 
@@ -194,20 +204,26 @@ export function ToneFluidTray({
   const hasHeader = Boolean(title || subtitle || onBack || shouldShowClose);
 
   const nextGlassTier = effectiveSurface === "glass" ? "floating" : glassCtx.tier;
+  const viewExitTransition = resolveToneTransition(TONE_PAGE_EXIT_TRANSITION, mode);
+  const viewEnterTransition = resolveToneTransition(TONE_ENTER_TRANSITION, mode);
+  const trayFluidTransition = resolveToneTransition(TONE_SPRING_FLUID, mode);
+  const trayExitTransition = resolveToneTransition(TONE_EXIT_TRANSITION, mode);
+  const backdropTransition = resolveToneTransition(TONE_ENTER_TRANSITION, mode);
+
   const viewVariants = React.useMemo(
     () => ({
       enter: (dir: 1 | -1) => (reduced ? { opacity: 0 } : { opacity: 0, x: dir * 14 }),
       center: { opacity: 1, x: 0 },
       exit: (dir: 1 | -1) =>
         reduced
-          ? { opacity: 0 }
+          ? { opacity: 0, transition: viewExitTransition }
           : {
               opacity: 0,
               x: dir * -12,
-              transition: { duration: 0.12, ease: TONE_EASE_OUT },
+              transition: viewExitTransition,
             },
     }),
-    [reduced]
+    [reduced, viewExitTransition]
   );
 
   const innerBody = (
@@ -217,9 +233,12 @@ export function ToneFluidTray({
           animate={measuredHeight !== null ? { height: measuredHeight } : undefined}
           initial={false}
           transition={
-            reduced || !hasMeasuredRef.current
-              ? { duration: 0.08, ease: TONE_EASE_OUT }
-              : TONE_SPRING_FLUID
+            !hasMeasuredRef.current
+              ? resolveToneTransition(
+                  { duration: TONE_DURATIONS.instant, ease: TONE_EASE_OUT },
+                  mode
+                )
+              : trayFluidTransition
           }
           className="overflow-hidden"
         >
@@ -295,10 +314,10 @@ export function ToneFluidTray({
                   key={viewKey}
                   custom={activeDir}
                   variants={viewVariants}
-                  initial="enter"
+                  initial={mode === "instant" ? false : "enter"}
                   animate="center"
                   exit="exit"
-                  transition={reduced ? { duration: 0.1 } : { duration: 0.2, ease: TONE_EASE_OUT }}
+                  transition={viewEnterTransition}
                 >
                   {children}
                 </motion.div>
@@ -337,19 +356,25 @@ export function ToneFluidTray({
       <AnimatePresence initial={false}>
         {open && (
           <motion.div
-            initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: 6 }}
+            initial={
+              mode === "instant"
+                ? false
+                : reduced
+                  ? { opacity: 0 }
+                  : { opacity: 0, scale: 0.98, y: 6 }
+            }
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={
               reduced
-                ? { opacity: 0 }
+                ? { opacity: 0, transition: trayExitTransition }
                 : {
                     opacity: 0,
                     scale: 0.98,
                     y: 6,
-                    transition: { duration: 0.14, ease: TONE_EASE_OUT },
+                    transition: trayExitTransition,
                   }
             }
-            transition={reduced ? { duration: 0.1 } : TONE_SPRING_FLUID}
+            transition={trayFluidTransition}
             className="w-full"
           >
             {surfaceShell}
@@ -381,10 +406,10 @@ export function ToneFluidTray({
           >
             <motion.div
               aria-hidden="true"
-              initial={{ opacity: 0 }}
+              initial={mode === "instant" ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.16, ease: TONE_EASE_OUT }}
+              transition={backdropTransition}
               onClick={() => {
                 if (closeOnBackdrop && canDismiss) handleClose();
               }}
@@ -409,31 +434,33 @@ export function ToneFluidTray({
                   : undefined
               }
               initial={
-                reduced
-                  ? { opacity: 0 }
-                  : placement === "center"
-                    ? { opacity: 0, scale: 0.96, y: 8 }
-                    : { opacity: 0, y: 24, scale: 0.97 }
+                mode === "instant"
+                  ? false
+                  : reduced
+                    ? { opacity: 0 }
+                    : placement === "center"
+                      ? { opacity: 0, scale: 0.96, y: 8 }
+                      : { opacity: 0, y: 24, scale: 0.97 }
               }
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={
                 reduced
-                  ? { opacity: 0 }
+                  ? { opacity: 0, transition: trayExitTransition }
                   : placement === "center"
                     ? {
                         opacity: 0,
                         scale: 0.96,
                         y: 6,
-                        transition: { duration: 0.13, ease: TONE_EASE_OUT },
+                        transition: trayExitTransition,
                       }
                     : {
                         opacity: 0,
                         y: 20,
                         scale: 0.98,
-                        transition: { duration: 0.14, ease: TONE_EASE_OUT },
+                        transition: trayExitTransition,
                       }
               }
-              transition={reduced ? { duration: 0.12 } : TONE_SPRING_FLUID}
+              transition={trayFluidTransition}
               className="relative z-10 w-full outline-none"
             >
               {surfaceShell}
@@ -570,7 +597,15 @@ export function ToneDynamicPill({
 }: ToneDynamicPillProps) {
   const activeLocale = useToneLocale(locale);
   const isZh = activeLocale === "zh";
-  const reduced = useReducedMotion();
+  const mode = useToneMotionMode();
+  const reduced = mode !== "normal";
+  const pillSnappyTransition = resolveToneTransition(TONE_SPRING_SNAPPY, mode);
+  const pillFluidTransition = resolveToneTransition(TONE_SPRING_FLUID, mode);
+  const pillExitTransition = resolveToneTransition(TONE_EXIT_TRANSITION, mode);
+  const pillProgressTransition = resolveToneTransition(
+    { duration: TONE_DURATIONS.surface, ease: TONE_EASE_OUT },
+    mode
+  );
 
   const [uncontrolledExpanded, setUncontrolledExpanded] = React.useState(defaultExpanded);
   const [uncontrolledQueueIndex, setUncontrolledQueueIndex] = React.useState(0);
@@ -690,10 +725,16 @@ export function ToneDynamicPill({
     <AnimatePresence mode="wait" initial={false}>
       <motion.span
         key={effectiveStatus}
-        initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.72 }}
+        initial={
+          mode === "instant" ? false : reduced ? { opacity: 0 } : { opacity: 0, scale: 0.72 }
+        }
         animate={{ opacity: 1, scale: 1 }}
-        exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.72 }}
-        transition={reduced ? { duration: 0.08 } : TONE_SPRING_SNAPPY}
+        exit={
+          reduced
+            ? { opacity: 0, transition: pillExitTransition }
+            : { opacity: 0, scale: 0.72, transition: pillExitTransition }
+        }
+        transition={pillSnappyTransition}
         className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full"
       >
         {renderPillStatusGlyph(effectiveStatus, activeItem ? undefined : icon)}
@@ -722,22 +763,26 @@ export function ToneDynamicPill({
           key="tone-dynamic-pill"
           layout={!reduced}
           initial={
-            reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: position === "top" ? -6 : 6 }
+            mode === "instant"
+              ? false
+              : reduced
+                ? { opacity: 0 }
+                : { opacity: 0, scale: 0.94, y: position === "top" ? -6 : 6 }
           }
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={
             reduced
-              ? { opacity: 0 }
+              ? { opacity: 0, transition: pillExitTransition }
               : {
                   opacity: 0,
                   scale: 0.94,
                   y: position === "top" ? -6 : 6,
-                  transition: { duration: 0.14, ease: TONE_EASE_OUT },
+                  transition: pillExitTransition,
                 }
           }
-          transition={reduced ? { duration: 0.1 } : TONE_SPRING_FLUID}
+          transition={pillFluidTransition}
           style={{
-            borderRadius: isExpanded ? "var(--tone-radius-xl)" : "var(--tone-radius-lg)",
+            borderRadius: isExpanded ? 22 : 16,
           }}
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
@@ -879,12 +924,10 @@ export function ToneDynamicPill({
                 >
                   <motion.div
                     initial={false}
-                    animate={{ width: `${clampedProgress}%` }}
-                    transition={
-                      reduced ? { duration: 0.08 } : { duration: 0.24, ease: TONE_EASE_OUT }
-                    }
-                    style={{ backgroundColor: progressColor }}
-                    className="h-full"
+                    animate={{ scaleX: clampedProgress / 100 }}
+                    transition={pillProgressTransition}
+                    style={{ backgroundColor: progressColor, transformOrigin: "left center" }}
+                    className="h-full w-full"
                   />
                 </div>
               )}
@@ -893,18 +936,24 @@ export function ToneDynamicPill({
                 {isExpanded && canExpand && (
                   <motion.div
                     key="expanded-body"
-                    initial={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                    initial={
+                      mode === "instant"
+                        ? false
+                        : reduced
+                          ? { opacity: 0 }
+                          : { opacity: 0, height: 0 }
+                    }
                     animate={{ opacity: 1, height: "auto" }}
                     exit={
                       reduced
-                        ? { opacity: 0 }
+                        ? { opacity: 0, transition: pillExitTransition }
                         : {
                             opacity: 0,
                             height: 0,
-                            transition: { duration: 0.14, ease: TONE_EASE_OUT },
+                            transition: pillExitTransition,
                           }
                     }
-                    transition={reduced ? { duration: 0.1 } : TONE_SPRING_FLUID}
+                    transition={pillFluidTransition}
                     className="overflow-hidden"
                   >
                     <div className="space-y-2.5 border-t border-[var(--tone-border-subtle)] px-4 pt-3 pb-3.5">
@@ -941,14 +990,13 @@ export function ToneDynamicPill({
                             >
                               <motion.div
                                 initial={false}
-                                animate={{ width: `${clampedProgress}%` }}
-                                transition={
-                                  reduced
-                                    ? { duration: 0.08 }
-                                    : { duration: 0.24, ease: TONE_EASE_OUT }
-                                }
-                                style={{ backgroundColor: progressColor }}
-                                className="h-full rounded-full"
+                                animate={{ scaleX: clampedProgress / 100 }}
+                                transition={pillProgressTransition}
+                                style={{
+                                  backgroundColor: progressColor,
+                                  transformOrigin: "left center",
+                                }}
+                                className="h-full w-full rounded-full"
                               />
                             </div>
                           )}
@@ -1126,7 +1174,14 @@ export function ToneSelectionToolbar({
 }: ToneSelectionToolbarProps) {
   const activeLocale = useToneLocale(locale);
   const isZh = activeLocale === "zh";
-  const reduced = useReducedMotion();
+  const mode = useToneMotionMode();
+  const reduced = mode !== "normal";
+  const toolbarSnappyTransition = resolveToneTransition(TONE_SPRING_SNAPPY, mode);
+  const toolbarExitTransition = resolveToneTransition(TONE_EXIT_TRANSITION, mode);
+  const toolbarInnerExitTransition = resolveToneTransition(
+    { duration: TONE_DURATIONS.instant, ease: TONE_EASE_OUT },
+    mode
+  );
 
   const internalRef = React.useRef<HTMLDivElement | null>(null);
   const toolbarRef = React.useRef<HTMLDivElement | null>(null);
@@ -1326,7 +1381,6 @@ export function ToneSelectionToolbar({
           {coords && (
             <motion.div
               ref={toolbarRef}
-              layout={!reduced}
               role="toolbar"
               aria-label={isZh ? "文本选区快捷操作" : "Text selection actions"}
               style={{
@@ -1335,22 +1389,24 @@ export function ToneSelectionToolbar({
                 top: coords.top,
               }}
               initial={
-                reduced
-                  ? { opacity: 0 }
-                  : { opacity: 0, y: coords.placement === "top" ? 5 : -5, scale: 0.96 }
+                mode === "instant"
+                  ? false
+                  : reduced
+                    ? { opacity: 0 }
+                    : { opacity: 0, y: coords.placement === "top" ? 5 : -5, scale: 0.96 }
               }
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={
                 reduced
-                  ? { opacity: 0 }
+                  ? { opacity: 0, transition: toolbarExitTransition }
                   : {
                       opacity: 0,
                       y: coords.placement === "top" ? 4 : -4,
                       scale: 0.96,
-                      transition: { duration: 0.11, ease: TONE_EASE_OUT },
+                      transition: toolbarExitTransition,
                     }
               }
-              transition={reduced ? { duration: 0.08 } : TONE_SPRING_SNAPPY}
+              transition={toolbarSnappyTransition}
               onMouseDown={(e) => {
                 // Keep browser text selection alive until action fires, while allowing inline input focus
                 const target = e.target as HTMLElement | null;
@@ -1372,14 +1428,20 @@ export function ToneSelectionToolbar({
                   {activeInputAction?.inlineInput ? (
                     <motion.div
                       key={`inline-input-${activeInputAction.id}`}
-                      initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+                      initial={
+                        mode === "instant"
+                          ? false
+                          : reduced
+                            ? { opacity: 0 }
+                            : { opacity: 0, scale: 0.96 }
+                      }
                       animate={{ opacity: 1, scale: 1 }}
                       exit={
                         reduced
-                          ? { opacity: 0 }
-                          : { opacity: 0, scale: 0.96, transition: { duration: 0.09 } }
+                          ? { opacity: 0, transition: toolbarInnerExitTransition }
+                          : { opacity: 0, scale: 0.96, transition: toolbarInnerExitTransition }
                       }
-                      transition={reduced ? { duration: 0.06 } : TONE_SPRING_SNAPPY}
+                      transition={toolbarSnappyTransition}
                       className="flex items-center gap-1.5 pr-0.5"
                     >
                       <button
@@ -1451,14 +1513,20 @@ export function ToneSelectionToolbar({
                   ) : (
                     <motion.div
                       key="selection-actions"
-                      initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
+                      initial={
+                        mode === "instant"
+                          ? false
+                          : reduced
+                            ? { opacity: 0 }
+                            : { opacity: 0, scale: 0.97 }
+                      }
                       animate={{ opacity: 1, scale: 1 }}
                       exit={
                         reduced
-                          ? { opacity: 0 }
-                          : { opacity: 0, scale: 0.97, transition: { duration: 0.08 } }
+                          ? { opacity: 0, transition: toolbarInnerExitTransition }
+                          : { opacity: 0, scale: 0.97, transition: toolbarInnerExitTransition }
                       }
-                      transition={reduced ? { duration: 0.06 } : TONE_SPRING_SNAPPY}
+                      transition={toolbarSnappyTransition}
                       className="flex items-center gap-0.5"
                     >
                       {actions.map((action) => (

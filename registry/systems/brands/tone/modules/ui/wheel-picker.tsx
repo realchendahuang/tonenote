@@ -3,7 +3,8 @@
 import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
-import { triggerToneHaptic, useReducedMotion, useToneLocale } from "../portal";
+import type { ToneMotionMode } from "../motion-tokens";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
 import { ToneSheet } from "./sheet";
 
 export interface ToneWheelPickerOption {
@@ -58,7 +59,7 @@ function WheelColumn({
   selectedValue,
   itemHeight,
   visibleCount,
-  reduced,
+  motionMode,
   onSelect,
 }: {
   column: ToneWheelPickerColumn;
@@ -66,9 +67,10 @@ function WheelColumn({
   selectedValue: string;
   itemHeight: number;
   visibleCount: number;
-  reduced: boolean;
+  motionMode: ToneMotionMode;
   onSelect: (value: string, colIndex: number) => void;
 }) {
+  const isReducedOrInstant = motionMode !== "normal";
   const listRef = React.useRef<HTMLDivElement | null>(null);
   const settleTimerRef = React.useRef<number | null>(null);
   const lastIndexRef = React.useRef<number>(-1);
@@ -89,14 +91,14 @@ function WheelColumn({
       programmaticScrollRef.current = true;
       el.scrollTo({
         top: targetTop,
-        behavior: reduced || lastIndexRef.current < 0 ? "auto" : "smooth",
+        behavior: isReducedOrInstant || lastIndexRef.current < 0 ? "auto" : "smooth",
       });
       window.setTimeout(() => {
         programmaticScrollRef.current = false;
       }, 180);
     }
     lastIndexRef.current = activeIndex;
-  }, [activeIndex, itemHeight, reduced]);
+  }, [activeIndex, itemHeight, isReducedOrInstant]);
 
   React.useEffect(
     () => () => {
@@ -180,7 +182,8 @@ function WheelColumn({
       onKeyDown={handleKeyDown}
       style={{ height: containerHeight }}
       className={toneCn(
-        "tone-no-scrollbar tone-focus relative min-w-0 flex-1 snap-y snap-mandatory overflow-y-auto overscroll-contain scroll-smooth rounded-[var(--tone-radius-md)] select-none",
+        "tone-no-scrollbar tone-focus relative min-w-0 flex-1 snap-y snap-mandatory overflow-y-auto overscroll-contain rounded-[var(--tone-radius-md)] select-none",
+        motionMode === "normal" && "scroll-smooth",
         column.widthClassName
       )}
     >
@@ -203,7 +206,7 @@ function WheelColumn({
             style={{
               height: itemHeight,
               opacity,
-              transform: reduced ? undefined : `scale(${scale})`,
+              transform: isReducedOrInstant ? undefined : `scale(${scale})`,
             }}
             className={toneCn(
               "tone-tap-highlight-none flex w-full snap-center items-center justify-center truncate px-2 text-center transition-[opacity,transform,color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
@@ -244,7 +247,7 @@ export const ToneWheelPicker = React.forwardRef<HTMLDivElement, ToneWheelPickerP
   ) {
     const locale = useToneLocale(localeProp);
     const isZh = locale === "zh";
-    const reduced = useReducedMotion();
+    const motionMode = useToneMotionMode();
     const isControlled = controlledValue !== undefined;
     const [internalValues, setInternalValues] = React.useState<string[]>(() =>
       resolveWheelValues(columns, defaultValue)
@@ -336,7 +339,7 @@ export const ToneWheelPicker = React.forwardRef<HTMLDivElement, ToneWheelPickerP
                 selectedValue={activeValues[idx] ?? ""}
                 itemHeight={itemHeight}
                 visibleCount={visibleCount}
-                reduced={reduced}
+                motionMode={motionMode}
                 onSelect={handleSelect}
               />
             ))}
@@ -419,7 +422,7 @@ export function ToneWheelPickerSheet({
           <button
             type="button"
             onClick={onClose}
-            className="tone-focus tone-touch-target tone-tap-highlight-none inline-flex h-9 cursor-pointer items-center rounded-[var(--tone-radius-md)] px-2 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)] transition-colors hover:text-[var(--tone-ink)]"
+            className="tone-focus tone-touch-target tone-tap-highlight-none inline-flex h-9 cursor-pointer items-center rounded-[var(--tone-radius-md)] px-2 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:text-[var(--tone-ink)]"
           >
             {cancelLabel ?? (isZh ? "取消" : "Cancel")}
           </button>
@@ -431,7 +434,7 @@ export function ToneWheelPickerSheet({
           <button
             type="button"
             onClick={handleConfirm}
-            className="tone-focus tone-touch-target tone-tap-highlight-none inline-flex h-9 cursor-pointer items-center rounded-[var(--tone-radius-md)] px-2 text-[length:var(--tone-text-caption)] font-semibold text-[var(--tone-accent-ink)] transition-opacity hover:opacity-80"
+            className="tone-focus tone-touch-target tone-tap-highlight-none inline-flex h-9 cursor-pointer items-center rounded-[var(--tone-radius-md)] px-2 text-[length:var(--tone-text-caption)] font-semibold text-[var(--tone-accent-ink)] transition-opacity duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:opacity-80"
           >
             {confirmLabel ?? (isZh ? "确定" : "Done")}
           </button>

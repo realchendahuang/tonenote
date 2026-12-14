@@ -95,6 +95,7 @@ import { ToneApprovalCard } from "./ui/approval-card";
 import { ToneBadge } from "./ui/badge";
 import { ToneBreadcrumb } from "./ui/breadcrumb";
 import { ToneButton } from "./ui/button";
+import { ToneChatMessage } from "./ui/chat-message";
 import { ToneCodeBlock } from "./ui/code-block";
 import { ToneInput } from "./ui/input";
 import { ToneKpiCard } from "./ui/kpi-card";
@@ -110,6 +111,7 @@ import { ToneSoundProvider, useToneSound } from "./ui/sound";
 import { ToneSwitch } from "./ui/switch";
 import { ToneTabs } from "./ui/tabs";
 import { ToneTagInput } from "./ui/tag-input";
+import { ToneTransitionPanel } from "./ui/transition-panel";
 import { ToneTreeView, type ToneTreeNode } from "./ui/tree-view";
 
 /* ==========================================================================
@@ -607,213 +609,219 @@ function ToneSettingsWorkspaceInner({
             }
           />
 
-          {nav === "appearance" ? (
-            <>
-              <ToneSettingsSection title={isZh ? "排版与密度" : "Typography & Density"}>
-                <div className="space-y-4">
-                  <ToneField label={isZh ? "布局密度" : "Layout Density"}>
-                    <ToneSegmentedControl
-                      value={density}
-                      onChange={(v) => setDensity(v as "compact" | "default" | "spacious")}
-                      options={[
-                        { value: "compact", label: isZh ? "紧凑" : "Compact" },
-                        { value: "default", label: isZh ? "标准" : "Default" },
-                        { value: "spacious", label: isZh ? "宽松" : "Spacious" },
-                      ]}
-                    />
-                  </ToneField>
+          <ToneTransitionPanel
+            activeKey={nav}
+            direction={nav === "security" ? 1 : -1}
+            className="space-y-4"
+          >
+            {nav === "appearance" ? (
+              <div className="space-y-4">
+                <ToneSettingsSection title={isZh ? "排版与密度" : "Typography & Density"}>
+                  <div className="space-y-4">
+                    <ToneField label={isZh ? "布局密度" : "Layout Density"}>
+                      <ToneSegmentedControl
+                        value={density}
+                        onChange={(v) => setDensity(v as "compact" | "default" | "spacious")}
+                        options={[
+                          { value: "compact", label: isZh ? "紧凑" : "Compact" },
+                          { value: "default", label: isZh ? "标准" : "Default" },
+                          { value: "spacious", label: isZh ? "宽松" : "Spacious" },
+                        ]}
+                      />
+                    </ToneField>
 
-                  <ToneField
-                    label={isZh ? "基础字号" : "Base Font Size"}
-                    description={`${fontSize}px`}
-                  >
-                    <ToneSlider
-                      value={fontSize}
-                      min={13}
-                      max={16}
-                      step={1}
-                      onValueChange={setFontSize}
-                    />
-                  </ToneField>
-                </div>
-              </ToneSettingsSection>
-
-              <ToneSettingsSection
-                bordered
-                title={isZh ? "材质与音效" : "Surface & Sound"}
-                footer={
-                  <>
-                    <span
-                      style={{ fontSize: "var(--tone-text-sm)" }}
-                      className="text-[var(--tone-ink-faint)]"
+                    <ToneField
+                      label={isZh ? "基础字号" : "Base Font Size"}
+                      description={`${fontSize}px`}
                     >
-                      {savedLabel}
-                    </span>
-                    <ToneButton
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        sound.play("confirm", { force: true });
-                        triggerToneHaptic("selection");
+                      <ToneSlider
+                        value={fontSize}
+                        min={13}
+                        max={16}
+                        step={1}
+                        onValueChange={setFontSize}
+                      />
+                    </ToneField>
+                  </div>
+                </ToneSettingsSection>
+
+                <ToneSettingsSection
+                  bordered
+                  title={isZh ? "材质与音效" : "Surface & Sound"}
+                  footer={
+                    <>
+                      <span
+                        style={{ fontSize: "var(--tone-text-sm)" }}
+                        className="text-[var(--tone-ink-faint)]"
+                      >
+                        {savedLabel}
+                      </span>
+                      <ToneButton
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          sound.play("confirm", { force: true });
+                          triggerToneHaptic("selection");
+                        }}
+                      >
+                        {sound.enabled ? (
+                          <Volume2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                        ) : (
+                          <VolumeX size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                        )}
+                        <span>{isZh ? "试听" : "Test"}</span>
+                      </ToneButton>
+                    </>
+                  }
+                >
+                  <div className="space-y-4">
+                    <ToneSwitch
+                      checked={glassEnabled}
+                      onCheckedChange={(checked) => {
+                        setGlassEnabled(checked);
+                        sound.play(checked ? "toggle-on" : "toggle-off");
                       }}
-                    >
-                      {sound.enabled ? (
-                        <Volume2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                      ) : (
-                        <VolumeX size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                      )}
-                      <span>{isZh ? "试听" : "Test"}</span>
-                    </ToneButton>
-                  </>
-                }
-              >
-                <div className="space-y-4">
-                  <ToneSwitch
-                    checked={glassEnabled}
-                    onCheckedChange={(checked) => {
-                      setGlassEnabled(checked);
-                      sound.play(checked ? "toggle-on" : "toggle-off");
-                    }}
-                    label={isZh ? "浮层玻璃" : "Overlay Glass"}
-                  />
-                  <ToneSwitch
-                    checked={sound.enabled}
-                    onCheckedChange={(checked) => {
-                      sound.setEnabled(checked);
-                      if (checked) {
-                        sound.play("toggle-on", { force: true });
+                      label={isZh ? "浮层玻璃" : "Overlay Glass"}
+                    />
+                    <ToneSwitch
+                      checked={sound.enabled}
+                      onCheckedChange={(checked) => {
+                        sound.setEnabled(checked);
+                        if (checked) {
+                          sound.play("toggle-on", { force: true });
+                        }
+                      }}
+                      label={isZh ? "交互音效" : "Sound feedback"}
+                    />
+                    <ToneField label={isZh ? "工作区名称" : "Workspace Name"}>
+                      <ToneInput
+                        value={workspaceName}
+                        onChange={(e) => setWorkspaceName(e.target.value)}
+                      />
+                    </ToneField>
+                  </div>
+                </ToneSettingsSection>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <ToneSettingsSection title={isZh ? "身份认证策略" : "Authentication Policy"}>
+                  <div className="space-y-4">
+                    <ToneSwitch
+                      checked={passkeyRequired}
+                      onCheckedChange={(checked) => {
+                        setPasskeyRequired(checked);
+                        sound.play(checked ? "toggle-on" : "toggle-off");
+                      }}
+                      label={
+                        isZh
+                          ? "强制使用硬件通行密钥 (WebAuthn)"
+                          : "Require hardware passkey (WebAuthn)"
                       }
-                    }}
-                    label={isZh ? "交互音效" : "Sound feedback"}
-                  />
-                  <ToneField label={isZh ? "工作区名称" : "Workspace Name"}>
-                    <ToneInput
-                      value={workspaceName}
-                      onChange={(e) => setWorkspaceName(e.target.value)}
                     />
-                  </ToneField>
-                </div>
-              </ToneSettingsSection>
-            </>
-          ) : (
-            <>
-              <ToneSettingsSection title={isZh ? "身份认证策略" : "Authentication Policy"}>
-                <div className="space-y-4">
-                  <ToneSwitch
-                    checked={passkeyRequired}
-                    onCheckedChange={(checked) => {
-                      setPasskeyRequired(checked);
-                      sound.play(checked ? "toggle-on" : "toggle-off");
-                    }}
-                    label={
-                      isZh
-                        ? "强制使用硬件通行密钥 (WebAuthn)"
-                        : "Require hardware passkey (WebAuthn)"
-                    }
-                  />
-                  <ToneSwitch
-                    checked={auditRetention}
-                    onCheckedChange={(checked) => {
-                      setAuditRetention(checked);
-                      sound.play(checked ? "toggle-on" : "toggle-off");
-                    }}
-                    label={
-                      isZh ? "保留 90 天敏感操作审计日志" : "Retain 90-day security audit trail"
-                    }
-                  />
-                  <ToneField
-                    label={isZh ? "会话空闲自动锁定" : "Idle Session Timeout"}
-                    description={`${sessionTimeoutMin} min`}
-                  >
-                    <ToneSlider
-                      value={sessionTimeoutMin}
-                      min={15}
-                      max={120}
-                      step={15}
-                      onValueChange={setSessionTimeoutMin}
-                    />
-                  </ToneField>
-                </div>
-              </ToneSettingsSection>
-
-              <ToneSettingsSection
-                bordered
-                title={isZh ? "活跃设备会话" : "Active Device Sessions"}
-                footer={
-                  <>
-                    <span
-                      style={{ fontSize: "var(--tone-text-sm)" }}
-                      className="text-[var(--tone-ink-faint)]"
-                    >
-                      {revokedOtherSessions
-                        ? isZh
-                          ? "已注销其他 3 台设备"
-                          : "Revoked 3 other sessions"
-                        : savedLabel}
-                    </span>
-                    <ToneButton
-                      variant={revokedOtherSessions ? "outline" : "destructive"}
-                      size="sm"
-                      disabled={revokedOtherSessions}
-                      onClick={() => {
-                        setRevokedOtherSessions(true);
-                        triggerToneHaptic("warning");
-                        sound.play("confirm");
+                    <ToneSwitch
+                      checked={auditRetention}
+                      onCheckedChange={(checked) => {
+                        setAuditRetention(checked);
+                        sound.play(checked ? "toggle-on" : "toggle-off");
                       }}
+                      label={
+                        isZh ? "保留 90 天敏感操作审计日志" : "Retain 90-day security audit trail"
+                      }
+                    />
+                    <ToneField
+                      label={isZh ? "会话空闲自动锁定" : "Idle Session Timeout"}
+                      description={`${sessionTimeoutMin} min`}
                     >
-                      <Lock size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                      <span>
+                      <ToneSlider
+                        value={sessionTimeoutMin}
+                        min={15}
+                        max={120}
+                        step={15}
+                        onValueChange={setSessionTimeoutMin}
+                      />
+                    </ToneField>
+                  </div>
+                </ToneSettingsSection>
+
+                <ToneSettingsSection
+                  bordered
+                  title={isZh ? "活跃设备会话" : "Active Device Sessions"}
+                  footer={
+                    <>
+                      <span
+                        style={{ fontSize: "var(--tone-text-sm)" }}
+                        className="text-[var(--tone-ink-faint)]"
+                      >
                         {revokedOtherSessions
                           ? isZh
-                            ? "已安全注销"
-                            : "Sessions Revoked"
-                          : isZh
-                            ? "注销其他设备"
-                            : "Revoke Other Devices"}
+                            ? "已注销其他 3 台设备"
+                            : "Revoked 3 other sessions"
+                          : savedLabel}
                       </span>
-                    </ToneButton>
-                  </>
-                }
-              >
-                <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
-                  {[
-                    { device: "MacBook Pro · Safari 19", loc: "HKG · Current", active: true },
-                    {
-                      device: "iPad Pro · ToneNote App",
-                      loc: "SIN · 2h ago",
-                      active: !revokedOtherSessions,
-                    },
-                  ].map((s) => (
-                    <div
-                      key={s.device}
-                      className="flex items-center justify-between gap-2 px-3.5 py-2.5"
-                    >
-                      <div className="min-w-0">
-                        <div
-                          style={{ fontSize: "var(--tone-text-caption)" }}
-                          className="truncate font-medium text-[var(--tone-ink)]"
-                        >
-                          {s.device}
+                      <ToneButton
+                        variant={revokedOtherSessions ? "outline" : "destructive"}
+                        size="sm"
+                        disabled={revokedOtherSessions}
+                        onClick={() => {
+                          setRevokedOtherSessions(true);
+                          triggerToneHaptic("warning");
+                          sound.play("confirm");
+                        }}
+                      >
+                        <Lock size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                        <span>
+                          {revokedOtherSessions
+                            ? isZh
+                              ? "已安全注销"
+                              : "Sessions Revoked"
+                            : isZh
+                              ? "注销其他设备"
+                              : "Revoke Other Devices"}
+                        </span>
+                      </ToneButton>
+                    </>
+                  }
+                >
+                  <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
+                    {[
+                      { device: "MacBook Pro · Safari 19", loc: "HKG · Current", active: true },
+                      {
+                        device: "iPad Pro · ToneNote App",
+                        loc: "SIN · 2h ago",
+                        active: !revokedOtherSessions,
+                      },
+                    ].map((s) => (
+                      <div
+                        key={s.device}
+                        className="flex items-center justify-between gap-2 px-3.5 py-2.5"
+                      >
+                        <div className="min-w-0">
+                          <div
+                            style={{ fontSize: "var(--tone-text-caption)" }}
+                            className="truncate font-medium text-[var(--tone-ink)]"
+                          >
+                            {s.device}
+                          </div>
+                          <div
+                            style={{
+                              fontFamily: "var(--tone-font-mono)",
+                              fontSize: "var(--tone-text-sm)",
+                            }}
+                            className="text-[var(--tone-ink-faint)]"
+                          >
+                            {s.loc}
+                          </div>
                         </div>
-                        <div
-                          style={{
-                            fontFamily: "var(--tone-font-mono)",
-                            fontSize: "var(--tone-text-sm)",
-                          }}
-                          className="text-[var(--tone-ink-faint)]"
-                        >
-                          {s.loc}
-                        </div>
+                        <ToneBadge variant="plain" tone={s.active ? "success" : "neutral"} dot>
+                          {s.active ? (isZh ? "在线" : "Active") : isZh ? "已注销" : "Revoked"}
+                        </ToneBadge>
                       </div>
-                      <ToneBadge variant="plain" tone={s.active ? "success" : "neutral"} dot>
-                        {s.active ? (isZh ? "在线" : "Active") : isZh ? "已注销" : "Revoked"}
-                      </ToneBadge>
-                    </div>
-                  ))}
-                </div>
-              </ToneSettingsSection>
-            </>
-          )}
+                    ))}
+                  </div>
+                </ToneSettingsSection>
+              </div>
+            )}
+          </ToneTransitionPanel>
         </div>
       </ToneAppShell>
     </div>
@@ -1228,17 +1236,15 @@ export function ToneAiWorkspaceBlock({
 
           {followUps.map((turn) => (
             <div key={turn.id} className="space-y-3">
-              <div className="flex justify-end">
-                <div
-                  style={{ fontSize: "var(--tone-text-base)" }}
-                  className="max-w-[85%] rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-[var(--tone-ink)]"
-                >
-                  {turn.user}
-                </div>
-              </div>
-              <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
-                <ToneStreamMarkdown mode="static">{turn.assistant}</ToneStreamMarkdown>
-              </div>
+              <ToneChatMessage role="user" content={turn.user} />
+              <ToneChatMessage
+                role="assistant"
+                content={
+                  <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
+                    <ToneStreamMarkdown mode="static">{turn.assistant}</ToneStreamMarkdown>
+                  </div>
+                }
+              />
             </div>
           ))}
         </div>
@@ -2254,237 +2260,241 @@ export function ToneBillingTeamBlock({
         />
       </div>
 
-      {tab === "billing" && (
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="space-y-2.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-4">
-              <div className="flex items-center justify-between">
-                <span
-                  style={{ fontSize: "var(--tone-text-sm)" }}
-                  className="font-medium text-[var(--tone-ink-muted)]"
-                >
-                  {isZh ? "边缘请求配额" : "Edge Requests"}
-                </span>
-                <ToneBadge variant="plain" tone="success" dot>
-                  74%
-                </ToneBadge>
+      <ToneTransitionPanel activeKey={tab} direction={tab === "billing" ? -1 : 1}>
+        {tab === "billing" && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              <div className="space-y-2.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-4">
+                <div className="flex items-center justify-between">
+                  <span
+                    style={{ fontSize: "var(--tone-text-sm)" }}
+                    className="font-medium text-[var(--tone-ink-muted)]"
+                  >
+                    {isZh ? "边缘请求配额" : "Edge Requests"}
+                  </span>
+                  <ToneBadge variant="plain" tone="success" dot>
+                    74%
+                  </ToneBadge>
+                </div>
+                <ToneMeter value={74} max={100} label="7.4M / 10M" />
               </div>
-              <ToneMeter value={74} max={100} label="7.4M / 10M" />
-            </div>
-            <div className="space-y-2.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-4">
-              <div className="flex items-center justify-between">
-                <span
-                  style={{ fontSize: "var(--tone-text-sm)" }}
-                  className="font-medium text-[var(--tone-ink-muted)]"
-                >
-                  {isZh ? "模型 Token 额度" : "AI Token Pool"}
-                </span>
-                <ToneBadge variant="plain" tone="warning" dot>
-                  86%
-                </ToneBadge>
+              <div className="space-y-2.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-4">
+                <div className="flex items-center justify-between">
+                  <span
+                    style={{ fontSize: "var(--tone-text-sm)" }}
+                    className="font-medium text-[var(--tone-ink-muted)]"
+                  >
+                    {isZh ? "模型 Token 额度" : "AI Token Pool"}
+                  </span>
+                  <ToneBadge variant="plain" tone="warning" dot>
+                    86%
+                  </ToneBadge>
+                </div>
+                <ToneMeter value={86} max={100} tone="warning" label="43M / 50M" />
               </div>
-              <ToneMeter value={86} max={100} tone="warning" label="43M / 50M" />
-            </div>
-            <div className="space-y-2.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-4">
-              <div className="flex items-center justify-between">
-                <span
-                  style={{ fontSize: "var(--tone-text-sm)" }}
-                  className="font-medium text-[var(--tone-ink-muted)]"
-                >
-                  {isZh ? "团队席位" : "Team Seats"}
-                </span>
-                <ToneBadge tone="secondary" className="tone-tabular">
-                  8 / 12
-                </ToneBadge>
+              <div className="space-y-2.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-4">
+                <div className="flex items-center justify-between">
+                  <span
+                    style={{ fontSize: "var(--tone-text-sm)" }}
+                    className="font-medium text-[var(--tone-ink-muted)]"
+                  >
+                    {isZh ? "团队席位" : "Team Seats"}
+                  </span>
+                  <ToneBadge tone="secondary" className="tone-tabular">
+                    8 / 12
+                  </ToneBadge>
+                </div>
+                <ToneMeter value={67} max={100} label={isZh ? "剩 4 个可用" : "4 seats open"} />
               </div>
-              <ToneMeter value={67} max={100} label={isZh ? "剩 4 个可用" : "4 seats open"} />
             </div>
-          </div>
 
-          <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
-            <ToneBreakdownBar
+            <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
+              <ToneBreakdownBar
+                locale={activeLocale}
+                title={
+                  isZh ? "本月算力账单构成（$96.00）" : "Current Cycle Cost Breakdown ($96.00)"
+                }
+                segments={[
+                  {
+                    id: "compute",
+                    label: isZh ? "边缘计算" : "Edge Compute",
+                    value: 46,
+                    colorVar: "var(--tone-chart-1)",
+                  },
+                  {
+                    id: "ai",
+                    label: isZh ? "AI 推理" : "AI Inference",
+                    value: 32,
+                    colorVar: "var(--tone-chart-4)",
+                  },
+                  {
+                    id: "storage",
+                    label: isZh ? "对象存储" : "Storage",
+                    value: 18,
+                    colorVar: "var(--tone-chart-2)",
+                  },
+                ]}
+                valueFormatter={(v) => `$${v}`}
+              />
+            </div>
+
+            <TonePricingTable
               locale={activeLocale}
-              title={isZh ? "本月算力账单构成（$96.00）" : "Current Cycle Cost Breakdown ($96.00)"}
-              segments={[
+              onSelectTier={(tier, billing) => {
+                setSelectedPlan(tier.id);
+                onSelectPlan?.(tier.id, billing);
+              }}
+              tiers={[
                 {
-                  id: "compute",
-                  label: isZh ? "边缘计算" : "Edge Compute",
-                  value: 46,
-                  colorVar: "var(--tone-chart-1)",
+                  id: "starter",
+                  name: "Starter",
+                  monthlyPrice: 0,
+                  yearlyPrice: 0,
+                  unit: isZh ? "/月" : "/mo",
+                  ctaLabel:
+                    selectedPlan === "starter"
+                      ? isZh
+                        ? "当前方案"
+                        : "Current Plan"
+                      : isZh
+                        ? "切换免费版"
+                        : "Switch to Starter",
+                  features: isZh
+                    ? ["全部基础与流体组件", "100 万次月边缘请求", "社区技术支持"]
+                    : [
+                        "All core & fluid primitives",
+                        "1M monthly edge requests",
+                        "Community support",
+                      ],
                 },
                 {
-                  id: "ai",
-                  label: isZh ? "AI 推理" : "AI Inference",
-                  value: 32,
-                  colorVar: "var(--tone-chart-4)",
+                  id: "pro",
+                  name: "Pro",
+                  monthlyPrice: 29,
+                  yearlyPrice: 24,
+                  unit: isZh ? "/席位·月" : "/seat/mo",
+                  badge: isZh ? "当前主力" : "Recommended",
+                  featured: true,
+                  ctaLabel:
+                    selectedPlan === "pro"
+                      ? isZh
+                        ? "当前方案"
+                        : "Current Plan"
+                      : isZh
+                        ? "升级 Pro"
+                        : "Upgrade to Pro",
+                  features: isZh
+                    ? [
+                        "全量 L3 套件与业务 Blocks",
+                        "5,000 万 Token 池与审计留存",
+                        "SwiftUI / Compose 原生导出",
+                      ]
+                    : [
+                        "All L3 kits & business blocks",
+                        "50M token pool + audit trail",
+                        "SwiftUI & Compose exports",
+                      ],
                 },
                 {
-                  id: "storage",
-                  label: isZh ? "对象存储" : "Storage",
-                  value: 18,
-                  colorVar: "var(--tone-chart-2)",
+                  id: "enterprise",
+                  name: "Enterprise",
+                  monthlyPrice: 120,
+                  yearlyPrice: 96,
+                  unit: isZh ? "/席位·月" : "/seat/mo",
+                  ctaLabel:
+                    selectedPlan === "enterprise"
+                      ? isZh
+                        ? "已选择"
+                        : "Selected"
+                      : isZh
+                        ? "联系顾问"
+                        : "Contact Sales",
+                  features: isZh
+                    ? ["SAML SSO 与细粒度 RBAC", "专属私有 Registry 镜像", "99.99% SLA 与设计审校"]
+                    : [
+                        "SAML SSO & fine-grained RBAC",
+                        "Private registry mirror",
+                        "99.99% SLA & design audit",
+                      ],
                 },
               ]}
-              valueFormatter={(v) => `$${v}`}
+              comparisonRows={[
+                {
+                  id: "sso",
+                  label: "SSO / WebAuthn MFA",
+                  values: { starter: false, pro: true, enterprise: true },
+                },
+                {
+                  id: "audit",
+                  label: isZh ? "审计日志留存" : "Audit Retention",
+                  values: {
+                    starter: isZh ? "7 天" : "7d",
+                    pro: isZh ? "90 天" : "90d",
+                    enterprise: isZh ? "无限期" : "Unlimited",
+                  },
+                },
+                {
+                  id: "native",
+                  label: isZh ? "跨端原生导出" : "Native Token Exports",
+                  values: { starter: false, pro: true, enterprise: true },
+                },
+              ]}
             />
           </div>
+        )}
 
-          <TonePricingTable
+        {tab === "rbac" && (
+          <TonePermissionMatrix
             locale={activeLocale}
-            onSelectTier={(tier, billing) => {
-              setSelectedPlan(tier.id);
-              onSelectPlan?.(tier.id, billing);
+            roles={roles}
+            resources={resources}
+            value={policy}
+            inherited={inheritedPolicy}
+            onSave={(next) => {
+              setPolicy(next);
+              onSavePolicy?.(next);
             }}
-            tiers={[
-              {
-                id: "starter",
-                name: "Starter",
-                monthlyPrice: 0,
-                yearlyPrice: 0,
-                unit: isZh ? "/月" : "/mo",
-                ctaLabel:
-                  selectedPlan === "starter"
-                    ? isZh
-                      ? "当前方案"
-                      : "Current Plan"
-                    : isZh
-                      ? "切换免费版"
-                      : "Switch to Starter",
-                features: isZh
-                  ? ["全部基础与流体组件", "100 万次月边缘请求", "社区技术支持"]
-                  : [
-                      "All core & fluid primitives",
-                      "1M monthly edge requests",
-                      "Community support",
-                    ],
-              },
-              {
-                id: "pro",
-                name: "Pro",
-                monthlyPrice: 29,
-                yearlyPrice: 24,
-                unit: isZh ? "/席位·月" : "/seat/mo",
-                badge: isZh ? "当前主力" : "Recommended",
-                featured: true,
-                ctaLabel:
-                  selectedPlan === "pro"
-                    ? isZh
-                      ? "当前方案"
-                      : "Current Plan"
-                    : isZh
-                      ? "升级 Pro"
-                      : "Upgrade to Pro",
-                features: isZh
-                  ? [
-                      "全量 L3 套件与业务 Blocks",
-                      "5,000 万 Token 池与审计留存",
-                      "SwiftUI / Compose 原生导出",
-                    ]
-                  : [
-                      "All L3 kits & business blocks",
-                      "50M token pool + audit trail",
-                      "SwiftUI & Compose exports",
-                    ],
-              },
-              {
-                id: "enterprise",
-                name: "Enterprise",
-                monthlyPrice: 120,
-                yearlyPrice: 96,
-                unit: isZh ? "/席位·月" : "/seat/mo",
-                ctaLabel:
-                  selectedPlan === "enterprise"
-                    ? isZh
-                      ? "已选择"
-                      : "Selected"
-                    : isZh
-                      ? "联系顾问"
-                      : "Contact Sales",
-                features: isZh
-                  ? ["SAML SSO 与细粒度 RBAC", "专属私有 Registry 镜像", "99.99% SLA 与设计审校"]
-                  : [
-                      "SAML SSO & fine-grained RBAC",
-                      "Private registry mirror",
-                      "99.99% SLA & design audit",
-                    ],
-              },
-            ]}
-            comparisonRows={[
-              {
-                id: "sso",
-                label: "SSO / WebAuthn MFA",
-                values: { starter: false, pro: true, enterprise: true },
-              },
-              {
-                id: "audit",
-                label: isZh ? "审计日志留存" : "Audit Retention",
-                values: {
-                  starter: isZh ? "7 天" : "7d",
-                  pro: isZh ? "90 天" : "90d",
-                  enterprise: isZh ? "无限期" : "Unlimited",
-                },
-              },
-              {
-                id: "native",
-                label: isZh ? "跨端原生导出" : "Native Token Exports",
-                values: { starter: false, pro: true, enterprise: true },
-              },
-            ]}
           />
-        </div>
-      )}
+        )}
 
-      {tab === "rbac" && (
-        <TonePermissionMatrix
-          locale={activeLocale}
-          roles={roles}
-          resources={resources}
-          value={policy}
-          inherited={inheritedPolicy}
-          onSave={(next) => {
-            setPolicy(next);
-            onSavePolicy?.(next);
-          }}
-        />
-      )}
-
-      {tab === "keys" && (
-        <ToneApiKeyList
-          locale={activeLocale}
-          items={apiKeys}
-          onCreate={({ name, scope }) => {
-            const rand = Math.random().toString(16).slice(2, 6);
-            const created: ToneApiKeyItem = {
-              id: `k-${Date.now()}`,
-              name,
-              prefix: `tn_live_${rand}`,
-              secret: `tn_live_${rand}92c7a41d8b5e0f36a11d`,
-              scope,
-              lastUsed: isZh ? "刚刚创建" : "Just created",
-              status: "active",
-            };
-            setApiKeys((prev) => [created, ...prev]);
-            return created;
-          }}
-          onRotate={(id) => {
-            const rand = Math.random().toString(16).slice(2, 6);
-            setApiKeys((prev) =>
-              prev.map((k) =>
-                k.id === id
-                  ? {
-                      ...k,
-                      prefix: `tn_live_${rand}`,
-                      secret: `tn_live_${rand}44e8b2c0d1f9a732c08e`,
-                      lastUsed: isZh ? "刚刚轮换" : "Rotated now",
-                      status: "active",
-                    }
-                  : k
-              )
-            );
-          }}
-          onRevoke={(id) => setApiKeys((prev) => prev.filter((k) => k.id !== id))}
-        />
-      )}
+        {tab === "keys" && (
+          <ToneApiKeyList
+            locale={activeLocale}
+            items={apiKeys}
+            onCreate={({ name, scope }) => {
+              const rand = Math.random().toString(16).slice(2, 6);
+              const created: ToneApiKeyItem = {
+                id: `k-${Date.now()}`,
+                name,
+                prefix: `tn_live_${rand}`,
+                secret: `tn_live_${rand}92c7a41d8b5e0f36a11d`,
+                scope,
+                lastUsed: isZh ? "刚刚创建" : "Just created",
+                status: "active",
+              };
+              setApiKeys((prev) => [created, ...prev]);
+              return created;
+            }}
+            onRotate={(id) => {
+              const rand = Math.random().toString(16).slice(2, 6);
+              setApiKeys((prev) =>
+                prev.map((k) =>
+                  k.id === id
+                    ? {
+                        ...k,
+                        prefix: `tn_live_${rand}`,
+                        secret: `tn_live_${rand}44e8b2c0d1f9a732c08e`,
+                        lastUsed: isZh ? "刚刚轮换" : "Rotated now",
+                        status: "active",
+                      }
+                    : k
+                )
+              );
+            }}
+            onRevoke={(id) => setApiKeys((prev) => prev.filter((k) => k.id !== id))}
+          />
+        )}
+      </ToneTransitionPanel>
     </div>
   );
 }
@@ -2580,8 +2590,11 @@ export function ToneOnboardingWizardBlock({
             className="h-1 flex-1 overflow-hidden rounded-full bg-[var(--tone-bg-muted)]"
           >
             <div
-              className="h-full rounded-full bg-[var(--tone-primary)] transition-[width] duration-300"
-              style={{ width: idx <= stepIdx ? "100%" : "0%" }}
+              className="h-full w-full rounded-full bg-[var(--tone-primary)] transition-transform duration-[var(--tone-dur-panel)] ease-[var(--tone-ease-out)]"
+              style={{
+                transform: idx <= stepIdx ? "scaleX(1)" : "scaleX(0)",
+                transformOrigin: "left center",
+              }}
             />
           </div>
         ))}
@@ -3279,76 +3292,84 @@ export function ToneAgentStudioBlock({
                   />
                 </div>
               </div>
-            ) : rightPanelMode === "artifact" ? (
-              <div className="h-full p-3">
-                <ToneArtifactCanvas
-                  title="sqlite-wal.ts"
-                  typeLabel="Artifact"
-                  versions={artifactVersions}
-                  defaultVersionId="v2"
-                  defaultViewMode={defaultArtifactView}
-                  streaming={streaming}
-                  locale={activeLocale}
-                  className="h-full"
-                />
-              </div>
             ) : (
-              <div className="h-full p-3">
-                <ToneAgentGraph
-                  title={isZh ? "多 Agent 并行排障 DAG" : "Multi-Agent Triage DAG"}
-                  nodes={[
-                    {
-                      id: "n1",
-                      name: "coordinator",
-                      role: "router",
-                      status: "done",
-                      durationMs: 42,
-                      tokens: 1200,
-                    },
-                    {
-                      id: "n2",
-                      name: "trace-profiler",
-                      role: "profiler",
-                      status: "done",
-                      durationMs: 148,
-                      tokens: 5210,
-                    },
-                    {
-                      id: "n3",
-                      name: "wal-auditor",
-                      role: "storage",
-                      status: "done",
-                      durationMs: 132,
-                      tokens: 4480,
-                    },
-                    {
-                      id: "n4",
-                      name: "patch-writer",
-                      role: "coder",
-                      status: "done",
-                      durationMs: 116,
-                      tokens: 7840,
-                    },
-                    {
-                      id: "n5",
-                      name: "qa-verifier",
-                      role: "qa",
-                      status: streaming ? "running" : "done",
-                      durationMs: 98,
-                      tokens: 3120,
-                    },
-                  ]}
-                  edges={[
-                    { from: "n1", to: "n2", critical: true },
-                    { from: "n1", to: "n3" },
-                    { from: "n2", to: "n4", critical: true },
-                    { from: "n3", to: "n4" },
-                    { from: "n4", to: "n5", critical: true, label: "26 tests" },
-                  ]}
-                  locale={activeLocale}
-                  className="h-full"
-                />
-              </div>
+              <ToneTransitionPanel
+                activeKey={rightPanelMode}
+                direction={rightPanelMode === "graph" ? 1 : -1}
+                className="h-full"
+              >
+                {rightPanelMode === "artifact" ? (
+                  <div className="h-full p-3">
+                    <ToneArtifactCanvas
+                      title="sqlite-wal.ts"
+                      typeLabel="Artifact"
+                      versions={artifactVersions}
+                      defaultVersionId="v2"
+                      defaultViewMode={defaultArtifactView}
+                      streaming={streaming}
+                      locale={activeLocale}
+                      className="h-full"
+                    />
+                  </div>
+                ) : (
+                  <div className="h-full p-3">
+                    <ToneAgentGraph
+                      title={isZh ? "多 Agent 并行排障 DAG" : "Multi-Agent Triage DAG"}
+                      nodes={[
+                        {
+                          id: "n1",
+                          name: "coordinator",
+                          role: "router",
+                          status: "done",
+                          durationMs: 42,
+                          tokens: 1200,
+                        },
+                        {
+                          id: "n2",
+                          name: "trace-profiler",
+                          role: "profiler",
+                          status: "done",
+                          durationMs: 148,
+                          tokens: 5210,
+                        },
+                        {
+                          id: "n3",
+                          name: "wal-auditor",
+                          role: "storage",
+                          status: "done",
+                          durationMs: 132,
+                          tokens: 4480,
+                        },
+                        {
+                          id: "n4",
+                          name: "patch-writer",
+                          role: "coder",
+                          status: "done",
+                          durationMs: 116,
+                          tokens: 7840,
+                        },
+                        {
+                          id: "n5",
+                          name: "qa-verifier",
+                          role: "qa",
+                          status: streaming ? "running" : "done",
+                          durationMs: 98,
+                          tokens: 3120,
+                        },
+                      ]}
+                      edges={[
+                        { from: "n1", to: "n2", critical: true },
+                        { from: "n1", to: "n3" },
+                        { from: "n2", to: "n4", critical: true },
+                        { from: "n3", to: "n4" },
+                        { from: "n4", to: "n5", critical: true, label: "26 tests" },
+                      ]}
+                      locale={activeLocale}
+                      className="h-full"
+                    />
+                  </div>
+                )}
+              </ToneTransitionPanel>
             )
           }
           third={
@@ -3725,63 +3746,69 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
               />
             </div>
 
-            {rightTab === "annotations" ? (
-              <ToneAnnotationThread
-                threads={threads}
-                onReply={(threadId, text) =>
-                  setThreads((prev) =>
-                    prev.map((t) =>
-                      t.id === threadId
-                        ? {
-                            ...t,
-                            comments: [
-                              ...t.comments,
-                              {
-                                id: `r-${Date.now()}`,
-                                author: isZh ? "沈清音" : "Alex Chen",
-                                body: text,
-                                timestamp: isZh ? "刚刚" : "Just now",
-                              },
-                            ],
-                          }
-                        : t
+            <ToneTransitionPanel
+              activeKey={rightTab}
+              direction={rightTab === "toc" ? 1 : -1}
+              className="min-h-0 flex-1"
+            >
+              {rightTab === "annotations" ? (
+                <ToneAnnotationThread
+                  threads={threads}
+                  onReply={(threadId, text) =>
+                    setThreads((prev) =>
+                      prev.map((t) =>
+                        t.id === threadId
+                          ? {
+                              ...t,
+                              comments: [
+                                ...t.comments,
+                                {
+                                  id: `r-${Date.now()}`,
+                                  author: isZh ? "沈清音" : "Alex Chen",
+                                  body: text,
+                                  timestamp: isZh ? "刚刚" : "Just now",
+                                },
+                              ],
+                            }
+                          : t
+                      )
                     )
-                  )
-                }
-                onToggleResolve={(threadId, nextStatus) =>
-                  setThreads((prev) =>
-                    prev.map((t) => (t.id === threadId ? { ...t, status: nextStatus } : t))
-                  )
-                }
-                onApplySuggestion={(threadId) =>
-                  setThreads((prev) =>
-                    prev.map((t) => (t.id === threadId ? { ...t, status: "resolved" } : t))
-                  )
-                }
-                locale={activeLocale}
-                className="min-h-0 flex-1"
-              />
-            ) : (
-              <nav
-                aria-label={isZh ? "文档目录" : "Table of contents"}
-                className="space-y-1 border-l border-[var(--tone-border)] pl-3"
-              >
-                {tocItems.map((item, idx) => (
-                  <div
-                    key={item.id}
-                    style={{ fontSize: "var(--tone-text-caption)" }}
-                    className={toneCn(
-                      "rounded-[var(--tone-radius-sm)] px-2 py-1.5",
-                      idx === 0
-                        ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
-                        : "text-[var(--tone-ink-muted)]"
-                    )}
-                  >
-                    {item.label}
-                  </div>
-                ))}
-              </nav>
-            )}
+                  }
+                  onToggleResolve={(threadId, nextStatus) =>
+                    setThreads((prev) =>
+                      prev.map((t) => (t.id === threadId ? { ...t, status: nextStatus } : t))
+                    )
+                  }
+                  onApplySuggestion={(threadId) =>
+                    setThreads((prev) =>
+                      prev.map((t) => (t.id === threadId ? { ...t, status: "resolved" } : t))
+                    )
+                  }
+                  locale={activeLocale}
+                  className="min-h-0 flex-1"
+                />
+              ) : (
+                <nav
+                  aria-label={isZh ? "文档目录" : "Table of contents"}
+                  className="space-y-1 border-l border-[var(--tone-border)] pl-3"
+                >
+                  {tocItems.map((item, idx) => (
+                    <div
+                      key={item.id}
+                      style={{ fontSize: "var(--tone-text-caption)" }}
+                      className={toneCn(
+                        "rounded-[var(--tone-radius-sm)] px-2 py-1.5",
+                        idx === 0
+                          ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
+                          : "text-[var(--tone-ink-muted)]"
+                      )}
+                    >
+                      {item.label}
+                    </div>
+                  ))}
+                </nav>
+              )}
+            </ToneTransitionPanel>
           </div>
         }
       />
@@ -4254,126 +4281,128 @@ export function ToneIssueWorkspaceBlock({
       />
 
       {/* Primary View Area */}
-      {view === "table" && (
-        <div className="h-[420px]">
-          <ToneMasterDetail
-            className="h-full"
-            defaultRatio={0.64}
-            itemIds={filteredIssues.map((i) => i.id)}
-            selectedId={selectedId}
-            onSelectId={setSelectedId}
-            mobileDetailTitle={selectedIssue?.code}
-            locale={activeLocale}
-            master={
-              <ToneVirtualDataGrid<ToneIssueItem>
-                data={filteredIssues}
-                columns={gridColumns}
-                getRowId={(r) => r.id}
-                height={360}
-                selectable
-                enableColumnVisibility
-                showFooter
-                initialPinning={{ left: ["code"] }}
-                onRowClick={(row) => setSelectedId(row.id)}
-                bulkActions={(ids, clear) => (
-                  <ToneButton
-                    variant="primary"
-                    size="sm"
-                    onClick={() => {
-                      setIssues((prev) =>
-                        prev.map((item) =>
-                          ids.includes(item.id) ? { ...item, status: "done" } : item
-                        )
-                      );
-                      clear();
-                    }}
-                  >
-                    {isZh ? "批量标记完成" : "Mark Done"}
-                  </ToneButton>
-                )}
-                locale={activeLocale}
-                className="h-full rounded-none border-0 shadow-none"
-              />
+      <ToneTransitionPanel activeKey={view} direction={view === "table" ? -1 : 1}>
+        {view === "table" && (
+          <div className="h-[420px]">
+            <ToneMasterDetail
+              className="h-full"
+              defaultRatio={0.64}
+              itemIds={filteredIssues.map((i) => i.id)}
+              selectedId={selectedId}
+              onSelectId={setSelectedId}
+              mobileDetailTitle={selectedIssue?.code}
+              locale={activeLocale}
+              master={
+                <ToneVirtualDataGrid<ToneIssueItem>
+                  data={filteredIssues}
+                  columns={gridColumns}
+                  getRowId={(r) => r.id}
+                  height={360}
+                  selectable
+                  enableColumnVisibility
+                  showFooter
+                  initialPinning={{ left: ["code"] }}
+                  onRowClick={(row) => setSelectedId(row.id)}
+                  bulkActions={(ids, clear) => (
+                    <ToneButton
+                      variant="primary"
+                      size="sm"
+                      onClick={() => {
+                        setIssues((prev) =>
+                          prev.map((item) =>
+                            ids.includes(item.id) ? { ...item, status: "done" } : item
+                          )
+                        );
+                        clear();
+                      }}
+                    >
+                      {isZh ? "批量标记完成" : "Mark Done"}
+                    </ToneButton>
+                  )}
+                  locale={activeLocale}
+                  className="h-full rounded-none border-0 shadow-none"
+                />
+              }
+              detail={inspectorPanel}
+            />
+          </div>
+        )}
+
+        {view === "kanban" && (
+          <ToneKanbanBoard
+            columns={kanbanColumns}
+            cards={kanbanCards}
+            selectedCardId={selectedId}
+            onSelectCard={(card) => setSelectedId(card.id)}
+            onMoveCard={(cardId, toCol) =>
+              updateIssueField(cardId, "status", toCol as ToneIssueItem["status"])
             }
-            detail={inspectorPanel}
+            onAddCard={(colId, title) => {
+              const nextId = `iss-${Date.now()}`;
+              const code = `TN-${406 + issues.length}`;
+              setIssues((prev) => [
+                {
+                  id: nextId,
+                  code,
+                  title,
+                  status: colId as ToneIssueItem["status"],
+                  priority: "medium",
+                  assignee: isZh ? "沈清音" : "Alex Chen",
+                  pillar: "core",
+                  estimatePts: 2,
+                  tags: ["New"],
+                  updatedAt: isZh ? "刚刚" : "Just now",
+                },
+                ...prev,
+              ]);
+              setSelectedId(nextId);
+            }}
+            locale={activeLocale}
           />
-        </div>
-      )}
+        )}
 
-      {view === "kanban" && (
-        <ToneKanbanBoard
-          columns={kanbanColumns}
-          cards={kanbanCards}
-          selectedCardId={selectedId}
-          onSelectCard={(card) => setSelectedId(card.id)}
-          onMoveCard={(cardId, toCol) =>
-            updateIssueField(cardId, "status", toCol as ToneIssueItem["status"])
-          }
-          onAddCard={(colId, title) => {
-            const nextId = `iss-${Date.now()}`;
-            const code = `TN-${406 + issues.length}`;
-            setIssues((prev) => [
+        {view === "activity" && (
+          <ToneActivityFeed
+            searchable
+            locale={activeLocale}
+            items={[
               {
-                id: nextId,
-                code,
-                title,
-                status: colId as ToneIssueItem["status"],
-                priority: "medium",
-                assignee: isZh ? "沈清音" : "Alex Chen",
-                pillar: "core",
-                estimatePts: 2,
-                tags: ["New"],
-                updatedAt: isZh ? "刚刚" : "Just now",
+                id: "af-1",
+                dateGroup: isZh ? "今天" : "Today",
+                actor: isZh ? "沈清音" : "Alex Chen",
+                action: isZh ? "更新任务优先级" : "changed priority on",
+                target: "TN-401",
+                scope: "workflow",
+                tone: "warning",
+                timestamp: isZh ? "8 分钟前" : "8m ago",
+                changes: [{ field: "priority", before: "high", after: "urgent" }],
               },
-              ...prev,
-            ]);
-            setSelectedId(nextId);
-          }}
-          locale={activeLocale}
-        />
-      )}
-
-      {view === "activity" && (
-        <ToneActivityFeed
-          searchable
-          locale={activeLocale}
-          items={[
-            {
-              id: "af-1",
-              dateGroup: isZh ? "今天" : "Today",
-              actor: isZh ? "沈清音" : "Alex Chen",
-              action: isZh ? "更新任务优先级" : "changed priority on",
-              target: "TN-401",
-              scope: "workflow",
-              tone: "warning",
-              timestamp: isZh ? "8 分钟前" : "8m ago",
-              changes: [{ field: "priority", before: "high", after: "urgent" }],
-            },
-            {
-              id: "af-2",
-              dateGroup: isZh ? "今天" : "Today",
-              actor: isZh ? "林知夏" : "Maya Lin",
-              action: isZh ? "提交审校补丁" : "submitted review for",
-              target: "TN-402",
-              scope: "review",
-              tone: "info",
-              timestamp: isZh ? "26 分钟前" : "26m ago",
-              changes: [{ field: "status", before: "in_progress", after: "review" }],
-              metadata: { commit: "8f4c12a", filesChanged: 3, testsPassed: 26 },
-            },
-            {
-              id: "af-3",
-              dateGroup: isZh ? "昨天" : "Yesterday",
-              actor: isZh ? "周明远" : "Daniel Zhou",
-              action: isZh ? "完成回归验证并关闭" : "verified and closed",
-              target: "TN-403",
-              scope: "release",
-              tone: "success",
-              timestamp: isZh ? "昨天 19:40" : "Yesterday 19:40",
-            },
-          ]}
-        />
-      )}
+              {
+                id: "af-2",
+                dateGroup: isZh ? "今天" : "Today",
+                actor: isZh ? "林知夏" : "Maya Lin",
+                action: isZh ? "提交审校补丁" : "submitted review for",
+                target: "TN-402",
+                scope: "review",
+                tone: "info",
+                timestamp: isZh ? "26 分钟前" : "26m ago",
+                changes: [{ field: "status", before: "in_progress", after: "review" }],
+                metadata: { commit: "8f4c12a", filesChanged: 3, testsPassed: 26 },
+              },
+              {
+                id: "af-3",
+                dateGroup: isZh ? "昨天" : "Yesterday",
+                actor: isZh ? "周明远" : "Daniel Zhou",
+                action: isZh ? "完成回归验证并关闭" : "verified and closed",
+                target: "TN-403",
+                scope: "release",
+                tone: "success",
+                timestamp: isZh ? "昨天 19:40" : "Yesterday 19:40",
+              },
+            ]}
+          />
+        )}
+      </ToneTransitionPanel>
     </div>
   );
 }

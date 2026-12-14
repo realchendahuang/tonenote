@@ -35,6 +35,7 @@ import {
   ToneButton,
   ToneChatMessage,
   ToneCodeBlock,
+  ToneCollapse,
   ToneIconPlus,
   ToneIconRefresh,
   ToneLocaleProvider,
@@ -51,6 +52,7 @@ import {
   type ToneToolTraceStep,
   ToneTooltip,
   ToneTooltipProvider,
+  ToneTransitionPanel,
   useToneToast,
 } from "../primitives";
 
@@ -813,17 +815,12 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
                         onClick={() => setInlineArtifactOpen((v) => !v)}
                         className="tone-focus inline-flex min-w-0 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-sm)] px-1 py-0.5 text-left transition-colors hover:bg-[var(--tone-bg-hover)]"
                       >
-                        {inlineArtifactOpen ? (
-                          <ChevronDown
-                            size={14}
-                            className="shrink-0 text-[var(--tone-ink-muted)]"
-                          />
-                        ) : (
-                          <ChevronRight
-                            size={14}
-                            className="shrink-0 text-[var(--tone-ink-muted)]"
-                          />
-                        )}
+                        <ChevronRight
+                          size={14}
+                          className={`shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] ${
+                            inlineArtifactOpen ? "rotate-90" : ""
+                          }`}
+                        />
                         <FileDiff size={14} className="shrink-0 text-[var(--tone-ink-muted)]" />
                         <span
                           style={{ fontFamily: "var(--tone-font-mono)" }}
@@ -860,42 +857,47 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
                       </div>
                     </div>
 
-                    {inlineArtifactOpen && (
+                    <ToneCollapse open={inlineArtifactOpen} unmountOnExit>
                       <div className="p-3">
-                        {artifactTab === "diff" && (
-                          <ToneDiffViewer
-                            filename={activeSession.file}
-                            language="TypeScript"
-                            hunks={diffHunks}
-                            onDecision={handleDiffDecision}
-                            onApplyAll={handleApplyAllDiffs}
-                            locale={locale}
-                          />
-                        )}
+                        <ToneTransitionPanel
+                          activeKey={artifactTab}
+                          direction={artifactTab === "diff" ? -1 : 1}
+                        >
+                          {artifactTab === "diff" && (
+                            <ToneDiffViewer
+                              filename={activeSession.file}
+                              language="TypeScript"
+                              hunks={diffHunks}
+                              onDecision={handleDiffDecision}
+                              onApplyAll={handleApplyAllDiffs}
+                              locale={locale}
+                            />
+                          )}
 
-                        {artifactTab === "code" && (
-                          <ToneCodeBlock
-                            locale={locale}
-                            tabs={[
-                              { id: "main", label: activeSession.file, code: activeSession.code },
-                              {
-                                id: "pragma",
-                                label: "pragma.sql",
-                                code: `PRAGMA journal_mode = WAL;\nPRAGMA synchronous = NORMAL;\nPRAGMA busy_timeout = 5000;\nPRAGMA wal_autocheckpoint = 1000;`,
-                              },
-                            ]}
-                          />
-                        )}
+                          {artifactTab === "code" && (
+                            <ToneCodeBlock
+                              locale={locale}
+                              tabs={[
+                                { id: "main", label: activeSession.file, code: activeSession.code },
+                                {
+                                  id: "pragma",
+                                  label: "pragma.sql",
+                                  code: `PRAGMA journal_mode = WAL;\nPRAGMA synchronous = NORMAL;\nPRAGMA busy_timeout = 5000;\nPRAGMA wal_autocheckpoint = 1000;`,
+                                },
+                              ]}
+                            />
+                          )}
 
-                        {artifactTab === "agents" && (
-                          <ToneAgentTree
-                            nodes={agentTreeNodes}
-                            totalDurationMs={396}
-                            locale={locale}
-                          />
-                        )}
+                          {artifactTab === "agents" && (
+                            <ToneAgentTree
+                              nodes={agentTreeNodes}
+                              totalDurationMs={396}
+                              locale={locale}
+                            />
+                          )}
+                        </ToneTransitionPanel>
                       </div>
-                    )}
+                    </ToneCollapse>
                   </div>
                 ) : (
                   <div className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-[length:var(--tone-text-caption)]">
@@ -930,7 +932,9 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
               {/* Dynamic Follow-Up Streaming Turns */}
               {extraTurns.map((turn) => (
                 <div key={turn.id} className="space-y-2.5">
-                  {turn.thinkingText && <ToneThinkingShimmer text={turn.thinkingText} />}
+                  <ToneCollapse open={Boolean(turn.thinkingText)} unmountOnExit>
+                    {turn.thinkingText && <ToneThinkingShimmer text={turn.thinkingText} />}
+                  </ToneCollapse>
                   {turn.steps && turn.steps.length > 0 && (
                     <ToneToolTrace steps={turn.steps} title={turn.traceTitle} defaultOpen={false} />
                   )}
@@ -991,8 +995,12 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
         </div>
 
         {/* Optional Right Artifact / Diff / Agent Tree Drawer (@5xl+, Default Closed, Wide Enough for Full Diff Lines) */}
-        {inspectorOpen && (
-          <aside className="hidden w-[480px] shrink-0 flex-col border-l border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] @5xl:flex @6xl:w-[520px]">
+        <TonePresence
+          show={inspectorOpen}
+          variant="blur-scale"
+          className="hidden w-[480px] shrink-0 flex-col border-l border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] @5xl:flex @6xl:w-[520px]"
+        >
+          <aside className="flex h-full w-full flex-col">
             <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border)] px-3.5 py-2.5">
               <ToneSegmentedControl<ArtifactTab>
                 size="sm"
@@ -1013,37 +1021,42 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
             </div>
 
             <div className="tone-scrollbar flex-1 overflow-y-auto p-3.5">
-              {artifactTab === "diff" && (
-                <ToneDiffViewer
-                  filename={activeSession.file}
-                  language="TypeScript"
-                  hunks={diffHunks}
-                  onDecision={handleDiffDecision}
-                  onApplyAll={handleApplyAllDiffs}
-                  locale={locale}
-                />
-              )}
+              <ToneTransitionPanel
+                activeKey={artifactTab}
+                direction={artifactTab === "diff" ? -1 : 1}
+              >
+                {artifactTab === "diff" && (
+                  <ToneDiffViewer
+                    filename={activeSession.file}
+                    language="TypeScript"
+                    hunks={diffHunks}
+                    onDecision={handleDiffDecision}
+                    onApplyAll={handleApplyAllDiffs}
+                    locale={locale}
+                  />
+                )}
 
-              {artifactTab === "code" && (
-                <ToneCodeBlock
-                  locale={locale}
-                  tabs={[
-                    { id: "main", label: activeSession.file, code: activeSession.code },
-                    {
-                      id: "pragma",
-                      label: "pragma.sql",
-                      code: `PRAGMA journal_mode = WAL;\nPRAGMA synchronous = NORMAL;\nPRAGMA busy_timeout = 5000;\nPRAGMA wal_autocheckpoint = 1000;`,
-                    },
-                  ]}
-                />
-              )}
+                {artifactTab === "code" && (
+                  <ToneCodeBlock
+                    locale={locale}
+                    tabs={[
+                      { id: "main", label: activeSession.file, code: activeSession.code },
+                      {
+                        id: "pragma",
+                        label: "pragma.sql",
+                        code: `PRAGMA journal_mode = WAL;\nPRAGMA synchronous = NORMAL;\nPRAGMA busy_timeout = 5000;\nPRAGMA wal_autocheckpoint = 1000;`,
+                      },
+                    ]}
+                  />
+                )}
 
-              {artifactTab === "agents" && (
-                <ToneAgentTree nodes={agentTreeNodes} totalDurationMs={396} locale={locale} />
-              )}
+                {artifactTab === "agents" && (
+                  <ToneAgentTree nodes={agentTreeNodes} totalDurationMs={396} locale={locale} />
+                )}
+              </ToneTransitionPanel>
             </div>
           </aside>
-        )}
+        </TonePresence>
       </div>
 
       {/* Mobile Model Switcher */}

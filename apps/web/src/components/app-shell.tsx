@@ -1,7 +1,19 @@
-import { useDialogA11y } from "@registry/systems/brands/tone/modules/portal";
+import {
+  TONE_ENTER_TRANSITION,
+  TONE_EXIT_TRANSITION,
+  TONE_INSTANT_TRANSITION,
+  TONE_REDUCED_TRANSITION,
+  TONE_SPRING_SNAPPY,
+} from "@registry/systems/brands/tone/modules/motion-tokens";
+import {
+  useDialogA11y,
+  useToneMotionMode,
+  useToneMotionTransition,
+} from "@registry/systems/brands/tone/modules/portal";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { TONE_ALL_ACCENT_PRESETS, TONE_BRAND_HOUSE } from "@tonenote/core";
 import { Menu, Moon, Search, Sparkles, Sun, X } from "lucide-react";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { FrameRivets, column } from "@/components/site/frame";
 import { LIQUID_GLASS_SHOWCASE } from "@/components/site/liquid-glass-catalog";
@@ -37,11 +49,14 @@ function isHomePath(pathname: string): boolean {
 const OPEN_COMMAND_EVENT = "tonenote:open-command";
 const OPEN_THEME_STUDIO_EVENT = "tonenote:open-theme-studio";
 
+const loadGlobalCommandMenu = () => import("@/components/global-command-menu");
+const loadGlobalThemeStudio = () => import("@/components/global-theme-studio");
+
 const GlobalCommandMenu = React.lazy(() =>
-  import("@/components/global-command-menu").then((m) => ({ default: m.GlobalCommandMenu }))
+  loadGlobalCommandMenu().then((m) => ({ default: m.GlobalCommandMenu }))
 );
 const GlobalThemeStudio = React.lazy(() =>
-  import("@/components/global-theme-studio").then((m) => ({ default: m.GlobalThemeStudio }))
+  loadGlobalThemeStudio().then((m) => ({ default: m.GlobalThemeStudio }))
 );
 
 function dispatchOpenCommand() {
@@ -90,23 +105,33 @@ function HeaderDock({ section }: { section: SectionId }) {
   const hoveredRef = React.useRef(hovered);
   hoveredRef.current = hovered;
 
-  const moveTo = React.useCallback((el: HTMLElement | null | undefined) => {
-    if (!el) return;
-    setHl({ x: el.offsetLeft, w: el.offsetWidth, instant: !hoveredRef.current });
-  }, []);
-
   // Measure the active link so the indicator rests cleanly on the current section.
   const [activeBox, setActiveBox] = React.useState<{ x: number; w: number } | null>(null);
+  const activeBoxRef = React.useRef<{ x: number; w: number } | null>(activeBox);
+  activeBoxRef.current = activeBox;
+
+  const moveTo = React.useCallback((el: HTMLElement | null | undefined) => {
+    if (!el) return;
+    setHl({
+      x: el.offsetLeft,
+      w: el.offsetWidth,
+      instant: !hoveredRef.current && !activeBoxRef.current,
+    });
+  }, []);
 
   React.useLayoutEffect(() => {
     if (!section || !listRef.current) {
+      activeBoxRef.current = null;
       setActiveBox(null);
       return;
     }
     const anchor = listRef.current.querySelector<HTMLElement>(`[data-nav-section="${section}"]`);
     if (anchor) {
-      setActiveBox({ x: anchor.offsetLeft, w: anchor.offsetWidth });
+      const next = { x: anchor.offsetLeft, w: anchor.offsetWidth };
+      activeBoxRef.current = next;
+      setActiveBox(next);
     } else {
+      activeBoxRef.current = null;
       setActiveBox(null);
     }
   }, [section, locale]);
@@ -203,43 +228,56 @@ function HeaderDock({ section }: { section: SectionId }) {
 function HeaderLangSwitch() {
   const { locale, setLocale } = useGallery();
   const isZh = locale === "zh";
+  const pillTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
+  const groupId = React.useId();
 
   return (
     <>
-      {/* Desktop / Tablet: Segmented EN | 中 switcher */}
-      <div
-        role="group"
-        aria-label={isZh ? "语言切换" : "Language"}
-        className="hidden h-8 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-0.5 shadow-[var(--tone-shadow-xs)] sm:inline-flex"
-      >
-        {(
-          [
-            { id: "en", label: "EN", aria: "English" },
-            { id: "zh", label: "中文", aria: "简体中文" },
-          ] as const
-        ).map((item) => {
-          const active = locale === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              lang={item.id === "zh" ? "zh-CN" : "en"}
-              aria-label={item.aria}
-              aria-pressed={active}
-              onClick={() => {
-                if (!active) setLocale(item.id);
-              }}
-              className={`tone-focus tone-pressable inline-flex h-[26px] cursor-pointer items-center rounded-[calc(var(--tone-radius-md)-2px)] px-2.5 text-[length:var(--tone-text-caption)] leading-none whitespace-nowrap ${
-                active
-                  ? "bg-[var(--tone-bg-stage)] font-medium text-[var(--tone-ink)]"
-                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-              }`}
-            >
-              {item.label}
-            </button>
-          );
-        })}
-      </div>
+      {/* Desktop / Tablet: Segmented EN | 中 switcher with shared spring indicator */}
+      <LayoutGroup id={`header-lang-${groupId}`}>
+        <div
+          role="group"
+          aria-label={isZh ? "语言切换" : "Language"}
+          className="hidden h-8 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-0.5 shadow-[var(--tone-shadow-xs)] sm:inline-flex"
+        >
+          {(
+            [
+              { id: "en", label: "EN", aria: "English" },
+              { id: "zh", label: "中文", aria: "简体中文" },
+            ] as const
+          ).map((item) => {
+            const active = locale === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                lang={item.id === "zh" ? "zh-CN" : "en"}
+                aria-label={item.aria}
+                aria-pressed={active}
+                onClick={() => {
+                  if (!active) setLocale(item.id);
+                }}
+                className={`tone-focus tone-pressable relative inline-flex h-[26px] cursor-pointer items-center rounded-[calc(var(--tone-radius-md)-2px)] px-2.5 text-[length:var(--tone-text-caption)] leading-none whitespace-nowrap ${
+                  active
+                    ? "font-medium text-[var(--tone-ink)]"
+                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                }`}
+              >
+                {active ? (
+                  <motion.span
+                    layoutId="header-lang-pill"
+                    transition={pillTransition}
+                    style={{ borderRadius: 6 }}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-[var(--tone-bg-stage)] shadow-[inset_0_0_0_1px_var(--tone-border-subtle)]"
+                  />
+                ) : null}
+                <span className="relative z-10">{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </LayoutGroup>
 
       {/* Mobile: Compact 1-tap toggle directly in top header */}
       <button
@@ -261,6 +299,7 @@ function HeaderLangSwitch() {
 function MobileMenu() {
   const { locale, setLocale, mode, toggleMode } = useGallery();
   const isZh = locale === "zh";
+  const motionMode = useToneMotionMode();
   const [open, setOpen] = React.useState(false);
   const themeBtnRef = React.useRef<HTMLButtonElement | null>(null);
   const panelRef = React.useRef<HTMLDivElement | null>(null);
@@ -284,6 +323,19 @@ function MobileMenu() {
   const groupCls =
     "px-3 pb-2 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)]";
 
+  const drawerEnterTransition =
+    motionMode === "instant"
+      ? TONE_INSTANT_TRANSITION
+      : motionMode === "reduced"
+        ? TONE_REDUCED_TRANSITION
+        : TONE_ENTER_TRANSITION;
+  const drawerExitTransition =
+    motionMode === "instant"
+      ? TONE_INSTANT_TRANSITION
+      : motionMode === "reduced"
+        ? TONE_REDUCED_TRANSITION
+        : TONE_EXIT_TRANSITION;
+
   return (
     <>
       <button
@@ -292,170 +344,189 @@ function MobileMenu() {
         aria-expanded={open}
         aria-controls="mobile-nav-drawer"
         aria-label={isZh ? "打开菜单" : "Open menu"}
-        className="tone-touch-target tone-focus tone-pressable inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] md:hidden"
+        className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] md:hidden"
       >
         <Menu className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
       </button>
 
-      {open && (
-        <div
-          id="mobile-nav-drawer"
-          ref={panelRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-label={isZh ? "导航菜单" : "Navigation menu"}
-          style={{ zIndex: mobileMenuZIndex }}
-          className="tone-no-print tone-pt-safe tone-px-safe fixed inset-0 flex flex-col bg-[var(--tone-bg)] md:hidden"
-        >
-          <div className="border-b border-[var(--tone-rail)]">
-            <div className={`${column} flex h-16 items-center gap-6 px-4 sm:px-6`}>
-              <FrameRivets at={["bl", "br"]} />
-              <Link
-                to={getLocalizedHomeRoute(locale)}
-                onClick={() => setOpen(false)}
-                className="tone-focus flex items-center rounded-[var(--tone-radius-sm)]"
-              >
-                <ToneNoteWordmark />
-              </Link>
-              <div className="ml-auto flex items-center gap-1.5">
-                <a
-                  href={REPO_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="GitHub"
-                  className="tone-touch-target tone-focus tone-pressable inline-flex size-9 items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                >
-                  <GitHubMark />
-                </a>
-                <button
-                  ref={themeBtnRef}
-                  type="button"
-                  onClick={() => toggleMode(themeBtnRef.current)}
-                  aria-label={isZh ? "切换主题" : "Toggle theme"}
-                  className="tone-touch-target tone-focus tone-pressable inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                >
-                  {mode === "dark" ? (
-                    <Sun className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
-                  ) : (
-                    <Moon className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  aria-label={isZh ? "关闭菜单" : "Close menu"}
-                  className="tone-touch-target tone-focus tone-pressable inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                >
-                  <X className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div
-            className={`${column} tone-no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-6 pb-[max(2.5rem,var(--tone-safe-bottom))]`}
+      <AnimatePresence>
+        {open ? (
+          <motion.div
+            key="mobile-nav-drawer"
+            id="mobile-nav-drawer"
+            ref={panelRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-label={isZh ? "导航菜单" : "Navigation menu"}
+            initial={motionMode === "normal" ? { opacity: 0, y: -8 } : { opacity: 0 }}
+            animate={{ opacity: 1, y: 0, transition: drawerEnterTransition }}
+            exit={
+              motionMode === "normal"
+                ? { opacity: 0, y: -6, transition: drawerExitTransition }
+                : { opacity: 0, transition: drawerExitTransition }
+            }
+            style={{ zIndex: mobileMenuZIndex }}
+            className="tone-no-print tone-pt-safe tone-px-safe fixed inset-0 flex flex-col bg-[var(--tone-bg)] md:hidden"
           >
-            <nav
-              aria-label={isZh ? "移动导航" : "Mobile navigation"}
-              className="flex flex-col gap-7"
-            >
-              {/* Language Switcher for Mobile */}
-              <div className="flex items-center justify-between gap-3 px-3">
-                <span className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)]">
-                  {isZh ? "语言" : "Language"}
-                </span>
-                <div
-                  role="group"
-                  aria-label={isZh ? "语言切换" : "Language"}
-                  className="inline-flex items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] p-0.5"
-                >
-                  {(
-                    [
-                      { id: "en", label: "English" },
-                      { id: "zh", label: "中文" },
-                    ] as const
-                  ).map((item) => {
-                    const active = locale === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        aria-current={active ? "true" : undefined}
-                        onClick={() => {
-                          setLocale(item.id);
-                          setOpen(false);
-                        }}
-                        className={`tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--tone-radius-md)-2px)] px-3 text-[length:var(--tone-text-caption)] ${
-                          active
-                            ? "bg-[var(--tone-bg-stage)] font-medium text-[var(--tone-ink)]"
-                            : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-                        }`}
-                      >
-                        {item.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="flex flex-col">
-                <p className={groupCls}>{isZh ? "导航" : "Navigation"}</p>
+            <div className="border-b border-[var(--tone-rail)]">
+              <div className={`${column} flex h-16 items-center gap-6 px-4 sm:px-6`}>
+                <FrameRivets at={["bl", "br"]} />
                 <Link
                   to={getLocalizedHomeRoute(locale)}
                   onClick={() => setOpen(false)}
-                  className={rowCls}
+                  className="tone-focus flex items-center rounded-[var(--tone-radius-sm)]"
                 >
-                  {isZh ? "首页" : "Home"}
+                  <ToneNoteWordmark />
                 </Link>
-                <Link
-                  to={getLocalizedComponentsRoute(locale)}
-                  onClick={() => setOpen(false)}
-                  className={rowCls}
-                >
-                  {isZh ? "组件" : "Components"}
-                </Link>
-                <Link
-                  to={getLocalizedSystemRoute(locale)}
-                  onClick={() => setOpen(false)}
-                  className={rowCls}
-                >
-                  {isZh ? "系统" : "System"}
-                </Link>
-                <Link
-                  to={getLocalizedAboutRoute(locale)}
-                  onClick={() => setOpen(false)}
-                  className={rowCls}
-                >
-                  {isZh ? "关于" : "About"}
-                </Link>
-                <Link
-                  to={getLocalizedAiRoute(locale)}
-                  onClick={() => setOpen(false)}
-                  className={rowCls}
-                >
-                  <span>{isZh ? "给 AI 用" : "For AI"}</span>
-                </Link>
+                <div className="ml-auto flex items-center gap-1.5">
+                  <a
+                    href={REPO_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="GitHub"
+                    className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-9 items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                  >
+                    <GitHubMark />
+                  </a>
+                  <button
+                    ref={themeBtnRef}
+                    type="button"
+                    onClick={() => toggleMode(themeBtnRef.current)}
+                    aria-label={isZh ? "切换主题" : "Toggle theme"}
+                    className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                  >
+                    <span aria-hidden="true" className="icon-swap" data-spin="true">
+                      <Sun
+                        className="size-4"
+                        strokeWidth={1.5}
+                        absoluteStrokeWidth
+                        data-shown={mode === "dark"}
+                      />
+                      <Moon
+                        className="size-4"
+                        strokeWidth={1.5}
+                        absoluteStrokeWidth
+                        data-shown={mode !== "dark"}
+                      />
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setOpen(false)}
+                    aria-label={isZh ? "关闭菜单" : "Close menu"}
+                    className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                  >
+                    <X className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
+                  </button>
+                </div>
               </div>
+            </div>
 
-              <div className="flex flex-col">
-                <p className={groupCls}>{isZh ? "核心交互组件" : "Core Components"}</p>
-                {LIQUID_GLASS_SHOWCASE.map((item) => (
+            <div
+              className={`${column} tone-no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-6 pb-[max(2.5rem,var(--tone-safe-bottom))]`}
+            >
+              <nav
+                aria-label={isZh ? "移动导航" : "Mobile navigation"}
+                className="flex flex-col gap-7"
+              >
+                {/* Language Switcher for Mobile */}
+                <div className="flex items-center justify-between gap-3 px-3">
+                  <span className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)]">
+                    {isZh ? "语言" : "Language"}
+                  </span>
+                  <div
+                    role="group"
+                    aria-label={isZh ? "语言切换" : "Language"}
+                    className="inline-flex items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] p-0.5"
+                  >
+                    {(
+                      [
+                        { id: "en", label: "English" },
+                        { id: "zh", label: "中文" },
+                      ] as const
+                    ).map((item) => {
+                      const active = locale === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          aria-current={active ? "true" : undefined}
+                          onClick={() => {
+                            setLocale(item.id);
+                            setOpen(false);
+                          }}
+                          className={`tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--tone-radius-md)-2px)] px-3 text-[length:var(--tone-text-caption)] ${
+                            active
+                              ? "bg-[var(--tone-bg-stage)] font-medium text-[var(--tone-ink)]"
+                              : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                          }`}
+                        >
+                          {item.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="flex flex-col">
+                  <p className={groupCls}>{isZh ? "导航" : "Navigation"}</p>
                   <Link
-                    key={item.slug}
-                    to={getLocalizedComponentDetailRoute(locale)}
-                    params={{ name: item.slug }}
+                    to={getLocalizedHomeRoute(locale)}
                     onClick={() => setOpen(false)}
                     className={rowCls}
                   >
-                    {item.title[locale]}
+                    {isZh ? "首页" : "Home"}
                   </Link>
-                ))}
-              </div>
-            </nav>
-          </div>
-        </div>
-      )}
+                  <Link
+                    to={getLocalizedComponentsRoute(locale)}
+                    onClick={() => setOpen(false)}
+                    className={rowCls}
+                  >
+                    {isZh ? "组件" : "Components"}
+                  </Link>
+                  <Link
+                    to={getLocalizedSystemRoute(locale)}
+                    onClick={() => setOpen(false)}
+                    className={rowCls}
+                  >
+                    {isZh ? "系统" : "System"}
+                  </Link>
+                  <Link
+                    to={getLocalizedAboutRoute(locale)}
+                    onClick={() => setOpen(false)}
+                    className={rowCls}
+                  >
+                    {isZh ? "关于" : "About"}
+                  </Link>
+                  <Link
+                    to={getLocalizedAiRoute(locale)}
+                    onClick={() => setOpen(false)}
+                    className={rowCls}
+                  >
+                    <span>{isZh ? "给 AI 用" : "For AI"}</span>
+                  </Link>
+                </div>
+
+                <div className="flex flex-col">
+                  <p className={groupCls}>{isZh ? "精选组件" : "Core Components"}</p>
+                  {LIQUID_GLASS_SHOWCASE.map((item) => (
+                    <Link
+                      key={item.slug}
+                      to={getLocalizedComponentDetailRoute(locale)}
+                      params={{ name: item.slug }}
+                      onClick={() => setOpen(false)}
+                      className={rowCls}
+                    >
+                      {item.title[locale]}
+                    </Link>
+                  ))}
+                </div>
+              </nav>
+            </div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </>
   );
 }
@@ -466,35 +537,49 @@ function MobileMenu() {
 
 function FooterLangSwitch() {
   const { locale, setLocale } = useGallery();
+  const pillTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
+  const groupId = React.useId();
+
   return (
-    <nav
-      aria-label={locale === "zh" ? "语言切换" : "Language"}
-      className="flex items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] p-0.5"
-    >
-      {(
-        [
-          { id: "en", label: "English" },
-          { id: "zh", label: "中文" },
-        ] as const
-      ).map((item) => {
-        const active = locale === item.id;
-        return (
-          <button
-            key={item.id}
-            type="button"
-            aria-current={active ? "true" : undefined}
-            onClick={() => setLocale(item.id)}
-            className={`tone-touch-target tone-focus tone-pressable flex h-7 cursor-pointer items-center rounded-[calc(var(--tone-radius-md)-2px)] px-2.5 text-[length:var(--tone-text-caption)] ${
-              active
-                ? "bg-[var(--tone-bg-stage)] font-medium text-[var(--tone-ink)]"
-                : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-            }`}
-          >
-            {item.label}
-          </button>
-        );
-      })}
-    </nav>
+    <LayoutGroup id={`footer-lang-${groupId}`}>
+      <nav
+        aria-label={locale === "zh" ? "语言切换" : "Language"}
+        className="flex items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] p-0.5"
+      >
+        {(
+          [
+            { id: "en", label: "English" },
+            { id: "zh", label: "中文" },
+          ] as const
+        ).map((item) => {
+          const active = locale === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              aria-current={active ? "true" : undefined}
+              onClick={() => setLocale(item.id)}
+              className={`tone-touch-target tone-focus tone-pressable relative flex h-7 cursor-pointer items-center rounded-[calc(var(--tone-radius-md)-2px)] px-2.5 text-[length:var(--tone-text-caption)] ${
+                active
+                  ? "font-medium text-[var(--tone-ink)]"
+                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+              }`}
+            >
+              {active ? (
+                <motion.span
+                  layoutId="footer-lang-pill"
+                  transition={pillTransition}
+                  style={{ borderRadius: 6 }}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-[var(--tone-bg-stage)]"
+                />
+              ) : null}
+              <span className="relative z-10">{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+    </LayoutGroup>
   );
 }
 
@@ -622,9 +707,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={handleOpenCommand}
+              onPointerEnter={() => void loadGlobalCommandMenu()}
+              onFocus={() => void loadGlobalCommandMenu()}
               aria-label={isZh ? "快捷搜索 (⌘K)" : "Search (⌘K)"}
               title={isZh ? "搜索 (⌘K)" : "Search (⌘K)"}
-              className="tone-touch-target tone-focus tone-pressable inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               <Search className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
             </button>
@@ -633,13 +720,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               type="button"
               data-theme-studio-trigger=""
               onClick={handleOpenThemeStudio}
+              onPointerEnter={() => void loadGlobalThemeStudio()}
+              onFocus={() => void loadGlobalThemeStudio()}
               aria-label={isZh ? "全局调色台 (⌘⇧T)" : "Global Theme Studio (⌘⇧T)"}
               title={
                 isZh
-                  ? `调色台 · ${TONE_ALL_ACCENT_PRESETS.length} 套开源色 (⌘⇧T)`
+                  ? `调色台 · ${TONE_ALL_ACCENT_PRESETS.length} 套开源配色 (⌘⇧T)`
                   : `Theme Studio · ${TONE_ALL_ACCENT_PRESETS.length} Palettes (⌘⇧T)`
               }
-              className="group tone-touch-target tone-focus tone-pressable inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[open=true]:bg-[var(--tone-bg-stage)]"
+              className="group tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[open=true]:bg-[var(--tone-bg-stage)]"
             >
               <span
                 aria-hidden="true"
@@ -668,13 +757,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     ? "切换到深色模式"
                     : "Switch to dark mode"
               }
-              className="tone-touch-target tone-focus tone-pressable inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
-              {mode === "dark" ? (
-                <Sun className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
-              ) : (
-                <Moon className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
-              )}
+              <span aria-hidden="true" className="icon-swap" data-spin="true">
+                <Sun
+                  className="size-4"
+                  strokeWidth={1.5}
+                  absoluteStrokeWidth
+                  data-shown={mode === "dark"}
+                />
+                <Moon
+                  className="size-4"
+                  strokeWidth={1.5}
+                  absoluteStrokeWidth
+                  data-shown={mode !== "dark"}
+                />
+              </span>
             </button>
 
             <a

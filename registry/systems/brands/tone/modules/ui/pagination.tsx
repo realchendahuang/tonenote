@@ -12,8 +12,8 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
-import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { useReducedMotion, useToneLocale } from "../portal";
+import { TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { useToneLocale, useToneMotionTransition } from "../portal";
 import { ToneButton } from "./button";
 import { ToneRollingNumber } from "./rolling-number";
 import { ToneSelect } from "./select";
@@ -80,8 +80,7 @@ export function TonePagination({
   className = "",
 }: TonePaginationProps) {
   const paginationId = React.useId();
-  const reduced = useReducedMotion();
-  const springTx = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
+  const springTx = useToneMotionTransition(TONE_SPRING_SNAPPY);
   const [hoveredPage, setHoveredPage] = React.useState<number | null>(null);
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";

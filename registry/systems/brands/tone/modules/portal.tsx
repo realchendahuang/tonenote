@@ -10,9 +10,11 @@ import {
   shift,
   size as floatingSize,
 } from "@floating-ui/react";
+import type { Transition } from "motion/react";
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { tinykeys, type KeybindingsMap } from "tinykeys";
+import { resolveToneTransition, type ToneMotionMode } from "./motion-tokens";
 
 const TONE_LOCALE_CONTEXT_KEY = Symbol.for("tone-ui.locale-context");
 const ToneLocaleContext: React.Context<"zh" | "en"> =
@@ -648,6 +650,8 @@ const toneOverlayStack: ToneStackEntry[] = [];
 const toneStackListeners = new Set<() => void>();
 let toneGlobalKeyListenerBound = false;
 let toneScrollLockCount = 0;
+let toneScrollLocked = false;
+let toneScrollUnlockTimer: number | null = null;
 let toneSavedBodyOverflow = "";
 let toneSavedBodyPaddingRight = "";
 
@@ -703,9 +707,18 @@ function getStackPosition(id: string): { isTop: boolean; index: number } {
   };
 }
 
+function clearPendingScrollUnlock() {
+  if (toneScrollUnlockTimer !== null && typeof window !== "undefined") {
+    window.clearTimeout(toneScrollUnlockTimer);
+    toneScrollUnlockTimer = null;
+  }
+}
+
 function acquireBodyScrollLock() {
   if (typeof document === "undefined" || typeof window === "undefined") return;
-  if (toneScrollLockCount === 0) {
+  clearPendingScrollUnlock();
+  if (!toneScrollLocked) {
+    toneScrollLocked = true;
     toneSavedBodyOverflow = document.body.style.overflow;
     toneSavedBodyPaddingRight = document.body.style.paddingRight;
     const scrollbarW = window.innerWidth - document.documentElement.clientWidth;
@@ -718,13 +731,27 @@ function acquireBodyScrollLock() {
   toneScrollLockCount += 1;
 }
 
-function releaseBodyScrollLock() {
+function finalizeBodyScrollUnlock() {
+  if (typeof document === "undefined") return;
+  if (toneScrollLockCount > 0 || !toneScrollLocked) return;
+  toneScrollLocked = false;
+  document.body.style.overflow = toneSavedBodyOverflow;
+  document.body.style.paddingRight = toneSavedBodyPaddingRight;
+}
+
+function releaseBodyScrollLock(delayMs = 0) {
   if (typeof document === "undefined") return;
   toneScrollLockCount = Math.max(0, toneScrollLockCount - 1);
-  if (toneScrollLockCount === 0) {
-    document.body.style.overflow = toneSavedBodyOverflow;
-    document.body.style.paddingRight = toneSavedBodyPaddingRight;
+  if (toneScrollLockCount > 0) return;
+  clearPendingScrollUnlock();
+  if (delayMs > 0 && typeof window !== "undefined" && !isToneMotionReduced()) {
+    toneScrollUnlockTimer = window.setTimeout(() => {
+      toneScrollUnlockTimer = null;
+      finalizeBodyScrollUnlock();
+    }, delayMs);
+    return;
   }
+  finalizeBodyScrollUnlock();
 }
 
 /** Base z-indices aligned with `--tone-z-modal` (50) and `--tone-z-popover` (60). */
@@ -829,11 +856,18 @@ export function useDialogA11y(
   open: boolean,
   panelRef: React.RefObject<HTMLElement | null>,
   onClose: () => void,
-  options?: { lockScroll?: boolean; restoreFocus?: boolean; closeOnEscape?: boolean }
+  options?: {
+    lockScroll?: boolean;
+    restoreFocus?: boolean;
+    closeOnEscape?: boolean;
+    /** Delay (ms) before restoring body scroll so exit transitions never cause scrollbar layout jump (default `160`; `0` under reduced/instant motion). */
+    unlockDelayMs?: number;
+  }
 ): { id: string; isTop: boolean; zIndex: number } {
   const lockScroll = options?.lockScroll ?? true;
   const restoreFocus = options?.restoreFocus ?? true;
   const closeOnEscape = options?.closeOnEscape ?? true;
+  const unlockDelayMs = options?.unlockDelayMs ?? 160;
   const handleEscape = React.useCallback(() => {
     if (closeOnEscape) onClose();
   }, [closeOnEscape, onClose]);
@@ -862,7 +896,7 @@ export function useDialogA11y(
 
     return () => {
       window.cancelAnimationFrame(rafId);
-      if (lockScroll) releaseBodyScrollLock();
+      if (lockScroll) releaseBodyScrollLock(unlockDelayMs);
       if (restoreFocus) {
         const prev = prevFocusRef.current;
         if (prev && prev.isConnected && typeof prev.focus === "function") {
@@ -872,7 +906,7 @@ export function useDialogA11y(
         }
       }
     };
-  }, [open, panelRef, lockScroll, restoreFocus]);
+  }, [open, panelRef, lockScroll, restoreFocus, unlockDelayMs]);
 
   React.useEffect(() => {
     if (!open || !stack.isTop) return;
@@ -967,10 +1001,12 @@ export function useToneInstantMotion(): boolean {
 }
 
 /**
- * SSR-safe reduced-motion observer: honors BOTH OS `prefers-reduced-motion: reduce`
- * (including Safari <14 `addListener` fallback) AND `<html data-tone-motion="instant">`.
+ * Three-state SSR-safe motion mode observer:
+ * - `"instant"` when `<html data-tone-motion="instant">` is active (true 0ms)
+ * - `"reduced"` when OS `prefers-reduced-motion: reduce` is active (calm 120ms opacity)
+ * - `"normal"` otherwise
  */
-export function useReducedMotion(): boolean {
+export function useToneMotionMode(): ToneMotionMode {
   const [prefersReduced, setPrefersReduced] = React.useState(false);
   const instant = useToneInstantMotion();
 
@@ -987,7 +1023,28 @@ export function useReducedMotion(): boolean {
     return () => mq.removeListener(update);
   }, []);
 
-  return prefersReduced || instant;
+  if (instant) return "instant";
+  if (prefersReduced) return "reduced";
+  return "normal";
+}
+
+/**
+ * Resolves a `motion/react` transition across `"normal"` / `"reduced"` (120ms) / `"instant"` (0ms).
+ */
+export function useToneMotionTransition(
+  normal: Transition,
+  reducedOverride?: Transition
+): Transition {
+  const mode = useToneMotionMode();
+  return resolveToneTransition(normal, mode, reducedOverride);
+}
+
+/**
+ * SSR-safe reduced-motion observer: honors BOTH OS `prefers-reduced-motion: reduce`
+ * (including Safari <14 `addListener` fallback) AND `<html data-tone-motion="instant">`.
+ */
+export function useReducedMotion(): boolean {
+  return useToneMotionMode() !== "normal";
 }
 
 export function mergeRefs<T>(
@@ -1161,7 +1218,7 @@ export function useFloatingPosition(
 
   useIsomorphicLayoutEffect(() => {
     if (!open) {
-      setPos((prev) => (prev.ready ? { ...prev, ready: false } : prev));
+      // Preserve last measured coordinates & visibility while closing so AnimatePresence exits never clip.
       return;
     }
     const trigger = triggerRef.current;
@@ -1257,7 +1314,7 @@ export function useToneVirtualFloating(
 
   useIsomorphicLayoutEffect(() => {
     if (!open || !virtualElement) {
-      setPos((prev) => (prev.ready ? { ...prev, ready: false } : prev));
+      // Preserve last measured coordinates & visibility while closing so AnimatePresence exits never clip.
       return;
     }
     const floating = floatingRef.current;

@@ -4,13 +4,15 @@ import { AnimatePresence, motion, type Transition } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import {
-  TONE_EASE_DRAWER,
+  resolveToneTransition,
+  TONE_DURATIONS,
   TONE_EASE_OUT,
-  TONE_REDUCED_TRANSITION,
+  TONE_ENTER_TRANSITION,
+  TONE_EXIT_TRANSITION,
   TONE_SPRING_GENTLE,
   TONE_SPRING_TACTILE,
 } from "../motion-tokens";
-import { useIsomorphicLayoutEffect, useReducedMotion } from "../portal";
+import { useIsomorphicLayoutEffect, useToneMotionMode } from "../portal";
 
 export type TonePresenceState = "entering" | "open" | "exiting";
 
@@ -21,7 +23,8 @@ export function usePresence(
   open: boolean,
   exitMs = 180
 ): { present: boolean; state: TonePresenceState } {
-  const reduced = useReducedMotion();
+  const mode = useToneMotionMode();
+  const reduced = mode !== "normal";
   const [present, setPresent] = React.useState(open);
   const [state, setState] = React.useState<TonePresenceState>(open ? "open" : "exiting");
   const presentRef = React.useRef(present);
@@ -131,14 +134,158 @@ export function useSlidingIndicator(
 }
 
 /* ==========================================================================
- * 0.2 Silky Presence, Morphing & Layout Motion Primitives (motion/react)
+ * 0.2 Silky Presence, Collapse, Morphing & Layout Motion Primitives
  * ========================================================================== */
+
+export interface ToneCollapseProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** Controls expanded/collapsed state via interruptible zero-reflow CSS `grid-template-rows: 0fr -> 1fr`. */
+  open: boolean;
+  /** Optional class applied to the inner clipping container (`min-height: 0; overflow: hidden`). */
+  innerClassName?: string;
+  /** When `true`, unmounts children after the collapse transition settles (default `false`). */
+  unmountOnExit?: boolean;
+  /** Fired once the expand or collapse transition settles. */
+  onTransitionDone?: (open: boolean) => void;
+  children: React.ReactNode;
+}
+
+/**
+ * Interruptible zero-reflow height collapse primitive powered by CSS `grid-template-rows: 0fr -> 1fr`
+ * (`.tone-collapse` / `.tone-collapse-inner`):
+ * - Enter: `180ms` (`--tone-dur-page-enter`), Exit: `120ms` (`--tone-dur-page-exit`)
+ * - `prefers-reduced-motion: reduce`: instant geometry + calm `120ms` opacity fade
+ * - `data-tone-motion="instant"`: true `0ms` cut
+ */
+export function ToneCollapse({
+  open,
+  innerClassName = "",
+  unmountOnExit = false,
+  onTransitionDone,
+  className = "",
+  onTransitionEnd,
+  children,
+  ...rest
+}: ToneCollapseProps) {
+  const mode = useToneMotionMode();
+  const [mounted, setMounted] = React.useState(open);
+  const [visualOpen, setVisualOpen] = React.useState(open);
+  const onDoneRef = React.useRef(onTransitionDone);
+  onDoneRef.current = onTransitionDone;
+  const mountedRef = React.useRef(open);
+  const prevOpenRef = React.useRef(open);
+  const settledRef = React.useRef(true);
+  const exitTimerRef = React.useRef<number | null>(null);
+
+  const clearExitTimer = React.useCallback(() => {
+    if (exitTimerRef.current !== null) {
+      window.clearTimeout(exitTimerRef.current);
+      exitTimerRef.current = null;
+    }
+  }, []);
+
+  const reportDone = React.useCallback((nextOpen: boolean) => {
+    if (settledRef.current) return;
+    settledRef.current = true;
+    onDoneRef.current?.(nextOpen);
+  }, []);
+
+  React.useEffect(() => {
+    clearExitTimer();
+    const openChanged = prevOpenRef.current !== open;
+    if (openChanged) {
+      prevOpenRef.current = open;
+      settledRef.current = false;
+    }
+
+    if (!unmountOnExit) {
+      mountedRef.current = true;
+      setMounted(true);
+      setVisualOpen(open);
+      if (openChanged && (mode === "instant" || typeof window === "undefined")) {
+        reportDone(open);
+      }
+      return clearExitTimer;
+    }
+
+    if (open) {
+      mountedRef.current = true;
+      setMounted(true);
+      if (mode === "instant" || typeof window === "undefined") {
+        setVisualOpen(true);
+        if (openChanged) reportDone(true);
+        return clearExitTimer;
+      }
+      let raf2 = 0;
+      const raf1 = window.requestAnimationFrame(() => {
+        raf2 = window.requestAnimationFrame(() => {
+          setVisualOpen(true);
+        });
+      });
+      return () => {
+        clearExitTimer();
+        window.cancelAnimationFrame(raf1);
+        window.cancelAnimationFrame(raf2);
+      };
+    }
+
+    setVisualOpen(false);
+    if (!mountedRef.current && !openChanged) {
+      return clearExitTimer;
+    }
+    if (mode === "instant" || typeof window === "undefined") {
+      mountedRef.current = false;
+      setMounted(false);
+      reportDone(false);
+      return clearExitTimer;
+    }
+    exitTimerRef.current = window.setTimeout(() => {
+      exitTimerRef.current = null;
+      mountedRef.current = false;
+      setMounted(false);
+      reportDone(false);
+    }, 220);
+    return clearExitTimer;
+  }, [open, unmountOnExit, mode, clearExitTimer, reportDone]);
+
+  if (unmountOnExit && !mounted && !open) {
+    return null;
+  }
+
+  const effectiveOpen = unmountOnExit ? visualOpen : open;
+
+  return (
+    <div
+      data-open={effectiveOpen ? "true" : "false"}
+      aria-hidden={!open}
+      inert={!open}
+      onTransitionEnd={(e) => {
+        onTransitionEnd?.(e);
+        if (e.target !== e.currentTarget) return;
+        if (e.propertyName !== "grid-template-rows" && e.propertyName !== "opacity") return;
+        if (open !== effectiveOpen) return;
+        if (unmountOnExit && !open) {
+          clearExitTimer();
+          mountedRef.current = false;
+          setMounted(false);
+        }
+        reportDone(open);
+      }}
+      className={toneCn("tone-collapse", !open && "pointer-events-none", className)}
+      {...rest}
+    >
+      <div className={toneCn("tone-collapse-inner", innerClassName)}>{children}</div>
+    </div>
+  );
+}
 
 export type TonePresenceVariant = "blur-scale" | "slide-up" | "slide-down" | "collapse" | "pop";
 
 /**
- * Unified enter/exit presence wrapper: unmistakable blur+scale/slide/collapse/pop spring physics.
- * Clears inline `filter` to `"none"` on animation completion and degrades to calm 120ms opacity under reduced motion.
+ * Unified enter/exit presence wrapper supporting spring scale/slide/pop and zero-reflow `ToneCollapse`:
+ * - `"blur-scale"` delivers restrained `opacity + scale + subtle y` motion without applying an outer
+ *   CSS `filter` on the wrapper (preserving descendant `position: fixed` containing blocks).
+ * - `"collapse"` delegates directly to `ToneCollapse` (`grid-template-rows: 0fr -> 1fr`).
+ * - Honors three-state motion degradation: `normal` -> spring/ease, `reduced` -> `120ms` opacity, `instant` -> `0ms`.
  */
 export function TonePresence({
   show,
@@ -153,17 +300,27 @@ export function TonePresence({
   className?: string;
   children: React.ReactNode;
 }) {
-  const reduced = useReducedMotion();
+  const mode = useToneMotionMode();
+  const reduced = mode !== "normal";
+
+  if (variant === "collapse") {
+    return (
+      <ToneCollapse open={show} className={className}>
+        {children}
+      </ToneCollapse>
+    );
+  }
+
+  const exitTransition = resolveToneTransition(TONE_EXIT_TRANSITION, mode);
+  const gentleTransition = resolveToneTransition(TONE_SPRING_GENTLE, mode);
+  const tactileTransition = resolveToneTransition(TONE_SPRING_TACTILE, mode);
 
   const states = reduced
     ? {
-        initial: variant === "collapse" ? { opacity: 0, height: 0 } : { opacity: 0 },
-        animate: variant === "collapse" ? { opacity: 1, height: "auto" } : { opacity: 1 },
-        exit:
-          variant === "collapse"
-            ? { opacity: 0, height: 0, transition: TONE_REDUCED_TRANSITION }
-            : { opacity: 0, transition: TONE_REDUCED_TRANSITION },
-        transition: TONE_REDUCED_TRANSITION,
+        initial: { opacity: 0 },
+        animate: { opacity: 1 },
+        exit: { opacity: 0, transition: exitTransition },
+        transition: gentleTransition,
       }
     : {
         "blur-scale": {
@@ -173,9 +330,9 @@ export function TonePresence({
             opacity: 0,
             scale: 0.97,
             y: -6,
-            transition: { duration: 0.14, ease: TONE_EASE_OUT },
+            transition: exitTransition,
           },
-          transition: TONE_SPRING_GENTLE,
+          transition: gentleTransition,
         },
         "slide-up": {
           initial: { opacity: 0, y: 18 },
@@ -183,9 +340,9 @@ export function TonePresence({
           exit: {
             opacity: 0,
             y: -12,
-            transition: { duration: 0.14, ease: TONE_EASE_OUT },
+            transition: exitTransition,
           },
-          transition: TONE_SPRING_GENTLE,
+          transition: gentleTransition,
         },
         "slide-down": {
           initial: { opacity: 0, y: -18 },
@@ -193,20 +350,9 @@ export function TonePresence({
           exit: {
             opacity: 0,
             y: 12,
-            transition: { duration: 0.14, ease: TONE_EASE_OUT },
+            transition: exitTransition,
           },
-          transition: TONE_SPRING_GENTLE,
-        },
-        collapse: {
-          initial: { opacity: 0, height: 0, y: -6 },
-          animate: { opacity: 1, height: "auto", y: 0 },
-          exit: {
-            opacity: 0,
-            height: 0,
-            y: -4,
-            transition: { duration: 0.18, ease: TONE_EASE_DRAWER },
-          },
-          transition: { duration: 0.28, ease: TONE_EASE_DRAWER },
+          transition: gentleTransition,
         },
         pop: {
           initial: { opacity: 0, scale: 0.9 },
@@ -214,9 +360,9 @@ export function TonePresence({
           exit: {
             opacity: 0,
             scale: 0.92,
-            transition: { duration: 0.13, ease: TONE_EASE_OUT },
+            transition: exitTransition,
           },
-          transition: TONE_SPRING_TACTILE,
+          transition: tactileTransition,
         },
       }[variant];
 
@@ -225,11 +371,11 @@ export function TonePresence({
       {show && (
         <motion.div
           key={triggerKey ?? "tone-presence"}
-          initial={states.initial}
+          initial={mode === "instant" ? false : states.initial}
           animate={states.animate}
           exit={states.exit}
           transition={states.transition}
-          className={variant === "collapse" ? toneCn("overflow-hidden", className) : className}
+          className={className}
         >
           {children}
         </motion.div>
@@ -249,15 +395,19 @@ export function ToneSceneReveal({
   className?: string;
   children: React.ReactNode;
 }) {
-  const reduced = useReducedMotion();
+  const mode = useToneMotionMode();
+  const reduced = mode !== "normal";
   const ref = React.useRef<HTMLDivElement | null>(null);
 
   return (
     <motion.div
       ref={ref}
-      initial={reduced ? { opacity: 0 } : { opacity: 0, y: 10 }}
+      initial={mode === "instant" ? false : reduced ? { opacity: 0 } : { opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={reduced ? TONE_REDUCED_TRANSITION : { duration: 0.28, ease: TONE_EASE_OUT }}
+      transition={resolveToneTransition(
+        { duration: TONE_DURATIONS.surface, ease: TONE_EASE_OUT },
+        mode
+      )}
       onAnimationComplete={() => {
         if (ref.current) {
           ref.current.style.transform = "";
@@ -290,9 +440,10 @@ export function ToneRevealItem({
   className?: string;
   children: React.ReactNode;
 }) {
-  const reduced = useReducedMotion();
+  const mode = useToneMotionMode();
+  const reduced = mode !== "normal";
 
-  const initialState = reduced ? { opacity: 0 } : { opacity: 0, x, y };
+  const initialState = mode === "instant" ? false : reduced ? { opacity: 0 } : { opacity: 0, x, y };
 
   const visibleState = reduced
     ? { opacity: 1 }
@@ -302,9 +453,7 @@ export function ToneRevealItem({
         y: 0,
       };
 
-  const transition: Transition = reduced
-    ? TONE_REDUCED_TRANSITION
-    : { ...TONE_SPRING_GENTLE, delay };
+  const transition: Transition = resolveToneTransition({ ...TONE_SPRING_GENTLE, delay }, mode);
 
   if (viewportTrigger) {
     return (
@@ -333,7 +482,8 @@ export function ToneRevealItem({
 }
 
 /**
- * Spring-growing monochrome bar for charts: rises cleanly from 0px on mount and glides on data updates.
+ * Compositor-only `scaleY` spring-growing monochrome bar for charts: rises cleanly from the baseline
+ * without per-frame layout reflow and glides on data updates.
  */
 export function ToneAnimatedBar({
   heightPx,
@@ -344,14 +494,21 @@ export function ToneAnimatedBar({
   delay?: number;
   className?: string;
 }) {
-  const reduced = useReducedMotion();
+  const mode = useToneMotionMode();
+  const reduced = mode !== "normal";
   return (
     <motion.div
-      initial={reduced ? { height: heightPx, opacity: 0.88 } : { height: 0, opacity: 0.35 }}
-      animate={{ height: heightPx, opacity: 0.88 }}
+      initial={
+        mode === "instant"
+          ? false
+          : reduced
+            ? { scaleY: 1, opacity: 0.88 }
+            : { scaleY: 0, opacity: 0.35 }
+      }
+      animate={{ scaleY: 1, opacity: 0.88 }}
       whileHover={reduced ? { opacity: 1 } : { opacity: 1, scaleY: 1.03 }}
-      transition={reduced ? TONE_REDUCED_TRANSITION : { ...TONE_SPRING_GENTLE, delay }}
-      style={{ originY: 1 }}
+      transition={resolveToneTransition({ ...TONE_SPRING_GENTLE, delay }, mode)}
+      style={{ height: heightPx, originY: 1 }}
       className={toneCn("w-full rounded-t-[4px] bg-[var(--tone-primary)]", className)}
     />
   );
@@ -361,16 +518,25 @@ export function ToneAnimatedBar({
  * Smooth text morphing when labels/status copy change (Motion Primitives style).
  */
 export function ToneTextMorph({ text, className = "" }: { text: string; className?: string }) {
-  const reduced = useReducedMotion();
+  const mode = useToneMotionMode();
+  const reduced = mode !== "normal";
   return (
     <span className={toneCn("relative inline-flex items-center overflow-hidden", className)}>
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
           key={text}
-          initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6 }}
+          initial={mode === "instant" ? false : reduced ? { opacity: 0 } : { opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
-          transition={reduced ? TONE_REDUCED_TRANSITION : { duration: 0.16, ease: TONE_EASE_OUT }}
+          exit={
+            reduced
+              ? { opacity: 0, transition: resolveToneTransition(TONE_EXIT_TRANSITION, mode) }
+              : {
+                  opacity: 0,
+                  y: -6,
+                  transition: resolveToneTransition(TONE_EXIT_TRANSITION, mode),
+                }
+          }
+          transition={resolveToneTransition(TONE_ENTER_TRANSITION, mode)}
           className="inline-block whitespace-nowrap"
         >
           {text}

@@ -4,6 +4,7 @@ import { Field as BaseField } from "@base-ui/react/field";
 import { AlertCircle } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import { ToneCollapse } from "./presence";
 
 export type ToneFormErrorsMap = Record<string, string | string[] | undefined>;
 
@@ -144,9 +145,14 @@ export const ToneFieldError = React.forwardRef<HTMLDivElement, ToneFieldErrorPro
   ) {
     const field = useToneFieldContext();
     const resolvedMessage = children ?? message ?? field?.errorMessage ?? null;
-    const shouldForceShow = forceShow ?? Boolean(resolvedMessage);
+    const isOpen = Boolean(resolvedMessage) || Boolean(forceShow);
+    const lastMessageRef = React.useRef<React.ReactNode>(resolvedMessage);
+    if (resolvedMessage) {
+      lastMessageRef.current = resolvedMessage;
+    }
+    const displayMessage = resolvedMessage ?? lastMessageRef.current;
 
-    if (!resolvedMessage && !forceShow) {
+    if (!isOpen && !displayMessage) {
       return (
         <BaseField.Error
           ref={ref}
@@ -163,21 +169,23 @@ export const ToneFieldError = React.forwardRef<HTMLDivElement, ToneFieldErrorPro
     }
 
     return (
-      <BaseField.Error
-        ref={ref}
-        id={id ?? field?.errorId}
-        match={shouldForceShow}
-        role="alert"
-        style={{ fontFamily: "var(--tone-font-sans)", ...style }}
-        className={toneCn(
-          "flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]",
-          className
-        )}
-        {...rest}
-      >
-        <AlertCircle size={12} strokeWidth={1.5} absoluteStrokeWidth className="shrink-0" />
-        <span>{resolvedMessage}</span>
-      </BaseField.Error>
+      <ToneCollapse open={isOpen} unmountOnExit>
+        <BaseField.Error
+          ref={ref}
+          id={id ?? field?.errorId}
+          match={true}
+          role="alert"
+          style={{ fontFamily: "var(--tone-font-sans)", ...style }}
+          className={toneCn(
+            "flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]",
+            className
+          )}
+          {...rest}
+        >
+          <AlertCircle size={12} strokeWidth={1.5} absoluteStrokeWidth className="shrink-0" />
+          <span>{displayMessage}</span>
+        </BaseField.Error>
+      </ToneCollapse>
     );
   }
 );
@@ -308,8 +316,8 @@ export const ToneField = React.forwardRef<HTMLDivElement, ToneFieldProps>(functi
 
   const showShorthandHeader =
     (label !== undefined && label !== null) || (hint !== undefined && hint !== null);
-  const showShorthandError =
-    Boolean(resolvedError) && (label !== undefined || explicitError !== null);
+  const hasShorthandErrorSlot =
+    label !== undefined || error !== undefined || Boolean(resolvedError && explicitError !== null);
 
   return (
     <ToneFieldContext.Provider value={ctxValue}>
@@ -355,7 +363,7 @@ export const ToneField = React.forwardRef<HTMLDivElement, ToneFieldProps>(functi
             {description !== undefined && description !== null && (
               <ToneFieldDescription>{description}</ToneFieldDescription>
             )}
-            {showShorthandError && <ToneFieldError message={resolvedError} />}
+            {hasShorthandErrorSlot && <ToneFieldError message={resolvedError} />}
           </div>
         ) : (
           <>
@@ -363,7 +371,7 @@ export const ToneField = React.forwardRef<HTMLDivElement, ToneFieldProps>(functi
             {description !== undefined && description !== null && (
               <ToneFieldDescription>{description}</ToneFieldDescription>
             )}
-            {showShorthandError && <ToneFieldError message={resolvedError} />}
+            {hasShorthandErrorSlot && <ToneFieldError message={resolvedError} />}
           </>
         )}
       </BaseField.Root>

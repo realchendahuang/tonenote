@@ -23,7 +23,7 @@ export const LIQUID_GLASS_SHOWCASE: readonly LiquidShowcaseMeta[] = [
   { slug: "switch", title: { zh: "开关", en: "Switch" } },
   { slug: "checkbox", title: { zh: "复选框", en: "Checkbox" } },
   { slug: "slider", title: { zh: "滑块", en: "Slider" } },
-  { slug: "toaster", title: { zh: "吐司通知", en: "Toast" } },
+  { slug: "toaster", title: { zh: "轻提示", en: "Toast" } },
   { slug: "dropdown-menu", title: { zh: "下拉菜单", en: "Dropdown Menu" } },
   { slug: "popover", title: { zh: "气泡浮层", en: "Popover" } },
   { slug: "accordion", title: { zh: "手风琴", en: "Accordion" } },

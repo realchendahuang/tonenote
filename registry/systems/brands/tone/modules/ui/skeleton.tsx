@@ -33,8 +33,12 @@ export const ToneSkeleton = React.forwardRef<HTMLDivElement, ToneSkeletonProps>(
           {Array.from({ length: count }, (_, idx) => (
             <div
               key={idx}
+              style={{
+                // Coordinate multi-line shimmer wave smoothly from top to bottom
+                ["--tone-skel-delay" as string]: `${Math.min(idx, 5) * 90}ms`,
+              }}
               className={toneCn(
-                "tone-skeleton h-3.5",
+                "tone-skeleton h-3.5 after:opacity-80 after:[animation-delay:var(--tone-skel-delay)]",
                 rClass,
                 idx === count - 1 && count > 1 ? "w-3/4" : "w-full"
               )}
@@ -67,15 +71,15 @@ export const ToneSkeleton = React.forwardRef<HTMLDivElement, ToneSkeletonProps>(
           {...rest}
         >
           <div className="flex items-center gap-3">
-            <div className="tone-skeleton h-9 w-9 shrink-0 rounded-full" />
+            <div className="tone-skeleton h-9 w-9 shrink-0 rounded-full after:opacity-80" />
             <div className="flex-1 space-y-2">
-              <div className="tone-skeleton h-3.5 w-2/5 rounded-[var(--tone-radius-sm)]" />
-              <div className="tone-skeleton h-3 w-1/4 rounded-[var(--tone-radius-sm)]" />
+              <div className="tone-skeleton h-3.5 w-2/5 rounded-[var(--tone-radius-sm)] after:opacity-80 after:[animation-delay:60ms]" />
+              <div className="tone-skeleton h-3 w-1/4 rounded-[var(--tone-radius-sm)] after:opacity-80 after:[animation-delay:120ms]" />
             </div>
           </div>
           <div className="space-y-2">
-            <div className="tone-skeleton h-3 w-full rounded-[var(--tone-radius-sm)]" />
-            <div className="tone-skeleton h-3 w-4/5 rounded-[var(--tone-radius-sm)]" />
+            <div className="tone-skeleton h-3 w-full rounded-[var(--tone-radius-sm)] after:opacity-80 after:[animation-delay:160ms]" />
+            <div className="tone-skeleton h-3 w-4/5 rounded-[var(--tone-radius-sm)] after:opacity-80 after:[animation-delay:220ms]" />
           </div>
         </div>
       );
@@ -85,7 +89,7 @@ export const ToneSkeleton = React.forwardRef<HTMLDivElement, ToneSkeletonProps>(
       <div
         ref={ref}
         aria-hidden="true"
-        className={toneCn("tone-skeleton", rClass, className || "h-4 w-full")}
+        className={toneCn("tone-skeleton after:opacity-80", rClass, className || "h-4 w-full")}
         {...rest}
       />
     );

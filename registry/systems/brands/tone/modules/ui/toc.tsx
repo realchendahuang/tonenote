@@ -6,8 +6,8 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
-import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { triggerToneHaptic, useReducedMotion, useToneIsMobile, useToneLocale } from "../portal";
+import { resolveToneTransition, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { triggerToneHaptic, useToneIsMobile, useToneLocale, useToneMotionMode } from "../portal";
 import { ToneSheet } from "./sheet";
 
 export type ToneTocVariant = "rail" | "floating";
@@ -136,7 +136,9 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
 ) {
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
+  const indicatorTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
   const isMobile = useToneIsMobile();
   const tocId = React.useId();
 
@@ -286,7 +288,7 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
               {isActive && (
                 <motion.span
                   layoutId={`${tocId}-${touch ? "m" : "d"}-indicator`}
-                  transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+                  transition={indicatorTx}
                   aria-hidden="true"
                   className="pointer-events-none absolute top-1 bottom-1 -left-[1.5px] w-[2px] rounded-full bg-[var(--tone-primary)]"
                 />
@@ -369,7 +371,10 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
             size={14}
             strokeWidth={TONE_ICON_STROKE}
             absoluteStrokeWidth
-            className="shrink-0 text-[var(--tone-ink-muted)]"
+            className={toneCn(
+              "shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
+              mobileOpen && "rotate-180"
+            )}
           />
         </button>
 

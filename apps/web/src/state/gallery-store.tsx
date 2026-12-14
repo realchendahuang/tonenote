@@ -210,7 +210,8 @@ function transitionModeCleanly(commit: () => void) {
   const reduced =
     typeof window !== "undefined" &&
     window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  if (!reduced && typeof doc.startViewTransition === "function") {
+  const instant = document.documentElement.getAttribute("data-tone-motion") === "instant";
+  if (!reduced && !instant && typeof doc.startViewTransition === "function") {
     const root = document.documentElement;
     delete root.dataset.toneNavDir;
     root.classList.add("tone-theme-switching");
@@ -315,18 +316,16 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.lang = locale === "zh" ? "zh-CN" : "en";
     setCjkEnabled(locale === "zh");
 
-    // On non-Apple desktops (Windows/Linux lacking native PingFang SC), lazily load unicode-range
-    // sliced Noto Sans SC (400/500/600) only when viewing Chinese so English & macOS pay 0 KB / 0 ms.
-    if (locale === "zh" && typeof document !== "undefined" && typeof navigator !== "undefined") {
-      const ua = navigator.userAgent || "";
-      const isApple = /Mac OS X|Macintosh|iPhone|iPad|iPod/i.test(ua);
+    // Load self-hosted IBM Plex Sans SC unicode-range slices (400/500/600) from our own
+    // Cloudflare Worker Static Assets when viewing Chinese so English pays 0 KB / 0 requests
+    // and every platform (macOS, Windows, Linux, mobile) renders unified built-in CJK with zero Google Fonts.
+    if (locale === "zh" && typeof document !== "undefined") {
       const linkId = "tone-cjk-webfont";
-      if (!isApple && !document.getElementById(linkId)) {
+      if (!document.getElementById(linkId)) {
         const link = document.createElement("link");
         link.id = linkId;
         link.rel = "stylesheet";
-        link.href =
-          "https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&display=swap";
+        link.href = "/fonts/tone-fonts-cjk.css";
         document.head.appendChild(link);
       }
     }

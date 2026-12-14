@@ -6,9 +6,10 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
-import { TONE_EASE_OUT, TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { isImeComposing, useReducedMotion, useToneLocale } from "../portal";
+import { resolveToneTransition, TONE_EXIT_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { isImeComposing, useToneLocale, useToneMotionMode } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
+import { ToneCollapse } from "./presence";
 
 /* ==========================================================================
  * 5.5 Rich Product & Motion Components (10 New High-Craft Exports)
@@ -54,7 +55,10 @@ export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps
   ) {
     const locale = useToneLocale(localeProp);
     const isZh = locale === "zh";
-    const reduced = useReducedMotion();
+    const motionMode = useToneMotionMode();
+    const reduced = motionMode !== "normal";
+    const chipEnterTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
+    const chipExitTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
     const fieldCtx = useToneFieldContext();
     const resolvedName = name ?? fieldCtx?.name;
     const formError = useToneFormError(resolvedName);
@@ -73,6 +77,9 @@ export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps
         : error === false
           ? undefined
           : (inheritedError ?? undefined);
+    const showInlineError = Boolean(errorMessage && !fieldCtx?.errorMessage);
+    const lastErrorRef = React.useRef<string | undefined>(errorMessage);
+    if (errorMessage) lastErrorRef.current = errorMessage;
     const autoId = React.useId();
     const errorId = `${effectiveId ?? autoId}-err`;
 
@@ -120,7 +127,7 @@ export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps
         .join(" ") || undefined;
 
     return (
-      <div className={toneCn("min-w-0", errorMessage && "space-y-1.5")}>
+      <div className="min-w-0">
         {resolvedName &&
           value.map((tag) => (
             <input
@@ -137,7 +144,7 @@ export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps
             if (!effectiveDisabled) inputRef.current?.focus();
           }}
           className={toneCn(
-            "flex min-h-[var(--tone-control-h-md)] flex-wrap items-center gap-1.5 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] px-2.5 py-1.5 transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-focus)]",
+            "flex min-h-[var(--tone-control-h-md)] flex-wrap items-center gap-1.5 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] px-2.5 py-1.5 transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-focus)]",
             hasError
               ? "border-[var(--tone-danger)]"
               : "border-[var(--tone-border-control)] hover:border-[var(--tone-border-hover)]",
@@ -156,16 +163,12 @@ export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps
                   animate={{ opacity: 1, scale: 1 }}
                   exit={
                     reduced
-                      ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
-                      : {
-                          opacity: 0,
-                          scale: 0.9,
-                          transition: { duration: 0.12, ease: TONE_EASE_OUT },
-                        }
+                      ? { opacity: 0, transition: chipExitTx }
+                      : { opacity: 0, scale: 0.9, transition: chipExitTx }
                   }
-                  transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+                  transition={chipEnterTx}
                   className={toneCn(
-                    "inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium transition-colors",
+                    "inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                     isArmed
                       ? "border-[var(--tone-danger)] bg-[var(--tone-danger-soft)] text-[var(--tone-danger-ink)]"
                       : "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
@@ -235,15 +238,15 @@ export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps
             className="min-w-[88px] flex-1 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] disabled:cursor-not-allowed sm:text-[length:var(--tone-text-caption)]"
           />
         </div>
-        {errorMessage && (
+        <ToneCollapse open={showInlineError} unmountOnExit>
           <p
             id={errorId}
             role="alert"
-            className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
+            className="pt-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
           >
-            {errorMessage}
+            {errorMessage ?? lastErrorRef.current}
           </p>
-        )}
+        </ToneCollapse>
       </div>
     );
   }

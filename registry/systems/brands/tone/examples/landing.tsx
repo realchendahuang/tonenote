@@ -46,6 +46,8 @@ import {
   ToneToolTrace,
   type ToneToolTraceStep,
   ToneTooltipProvider,
+  ToneTransitionPanel,
+  useToneMotionMode,
   useToneToast,
 } from "../primitives";
 
@@ -134,6 +136,18 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
       toastTimersRef.current = [];
     };
   }, []);
+
+  const motionMode = useToneMotionMode();
+  const scrollBehavior: ScrollBehavior = motionMode !== "normal" ? "auto" : "smooth";
+  const prevHeroTabRef = React.useRef<HeroPreviewTab>(heroTab);
+  const [heroTabDir, setHeroTabDir] = React.useState<1 | -1>(1);
+  React.useEffect(() => {
+    if (prevHeroTabRef.current !== heroTab) {
+      const order: readonly HeroPreviewTab[] = ["metrics", "regions", "deploys"];
+      setHeroTabDir(order.indexOf(heroTab) >= order.indexOf(prevHeroTabRef.current) ? 1 : -1);
+      prevHeroTabRef.current = heroTab;
+    }
+  }, [heroTab]);
 
   const periodData = PERIOD_SERIES[period];
 
@@ -236,21 +250,24 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
       group: isZh ? "导航" : "Navigate",
       label: isZh ? "能力矩阵" : "Capabilities",
       shortcut: "1",
-      onSelect: () => bentoRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }),
+      onSelect: () =>
+        bentoRef.current?.scrollIntoView({ behavior: scrollBehavior, block: "nearest" }),
     },
     {
       id: "cmd-pricing",
       group: isZh ? "导航" : "Navigate",
       label: isZh ? "定价方案" : "Pricing",
       shortcut: "2",
-      onSelect: () => pricingRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }),
+      onSelect: () =>
+        pricingRef.current?.scrollIntoView({ behavior: scrollBehavior, block: "nearest" }),
     },
     {
       id: "cmd-cli",
       group: isZh ? "导航" : "Navigate",
       label: isZh ? "快速接入" : "Install",
       shortcut: "3",
-      onSelect: () => cliRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }),
+      onSelect: () =>
+        cliRef.current?.scrollIntoView({ behavior: scrollBehavior, block: "nearest" }),
     },
     {
       id: "cmd-toast",
@@ -368,7 +385,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                   variant="ghost"
                   size="sm"
                   onClick={() =>
-                    nav.ref.current?.scrollIntoView({ behavior: "smooth", block: "nearest" })
+                    nav.ref.current?.scrollIntoView({ behavior: scrollBehavior, block: "nearest" })
                   }
                   className="text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
                 >
@@ -396,7 +413,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
               variant="primary"
               size="sm"
               onClick={() =>
-                cliRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" })
+                cliRef.current?.scrollIntoView({ behavior: scrollBehavior, block: "nearest" })
               }
             >
               {isZh ? "开始使用" : "Get Started"}
@@ -422,7 +439,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                   variant="primary"
                   size="md"
                   onClick={() =>
-                    cliRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" })
+                    cliRef.current?.scrollIntoView({ behavior: scrollBehavior, block: "nearest" })
                   }
                 >
                   <span>{isZh ? "启动工作台" : "Launch Studio"}</span>
@@ -554,7 +571,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                       </div>
                       <div className="mt-1.5 flex items-baseline justify-between gap-2">
                         <span className="tone-tabular text-xl font-semibold tracking-[-0.025em] text-[var(--tone-ink)]">
-                          {stat.value}
+                          <ToneRollingNumber value={stat.value} />
                         </span>
                         <span
                           className={[
@@ -573,110 +590,112 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
 
                 {/* Live Telemetry & Inspector Deck */}
                 <div className="p-4 @3xl:p-5">
-                  {heroTab === "metrics" && (
-                    <ToneLineAreaChart
-                      labels={HERO_FRAME_LABELS}
-                      series={[
-                        {
-                          id: "frame",
-                          label: isZh ? "单次渲染耗时" : "Render ms",
-                          data: HERO_FRAME_MS,
-                          colorVar: "var(--tone-chart-4)",
-                          area: true,
-                        },
-                        {
-                          id: "budget",
-                          label: isZh ? "60Hz 预算" : "60Hz Budget",
-                          data: HERO_FRAME_BUDGET,
-                          colorVar: "var(--tone-chart-3)",
-                          dashed: true,
-                        },
-                      ]}
-                      height={192}
-                      valueFormatter={(v) => `${v}ms`}
-                    />
-                  )}
+                  <ToneTransitionPanel activeKey={heroTab} direction={heroTabDir}>
+                    {heroTab === "metrics" && (
+                      <ToneLineAreaChart
+                        labels={HERO_FRAME_LABELS}
+                        series={[
+                          {
+                            id: "frame",
+                            label: isZh ? "单次渲染耗时" : "Render ms",
+                            data: HERO_FRAME_MS,
+                            colorVar: "var(--tone-chart-4)",
+                            area: true,
+                          },
+                          {
+                            id: "budget",
+                            label: isZh ? "60Hz 预算" : "60Hz Budget",
+                            data: HERO_FRAME_BUDGET,
+                            colorVar: "var(--tone-chart-3)",
+                            dashed: true,
+                          },
+                        ]}
+                        height={192}
+                        valueFormatter={(v) => `${v}ms`}
+                      />
+                    )}
 
-                  {heroTab === "regions" && (
-                    <div className="grid grid-cols-2 gap-3 @2xl:grid-cols-3">
-                      {[
-                        { code: "Radix Sand", ms: "12 steps", rps: "Flexoki base" },
-                        { code: "OKLCH ramp", ms: "Locked H", rps: "ΔC ≤ 0.02" },
-                        { code: "APCA gate", ms: "75 / 90", rps: "AA+ · CI" },
-                        { code: "Apple G²", ms: "0.6 smoothing", rps: "8 / 12 / 16" },
-                        { code: "Token build", ms: "1.2s", rps: "312 vars" },
-                        { code: "Theme sync", ms: "96ms", rps: "P95 · 4 teams" },
-                      ].map((r) => (
-                        <div
-                          key={r.code}
-                          className="flex items-center justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-3"
-                        >
-                          <div>
-                            <div className="font-mono text-[length:var(--tone-text-caption)] font-semibold text-[var(--tone-ink)]">
-                              {r.code}
-                            </div>
-                            <div className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
-                              {r.rps}
-                            </div>
-                          </div>
-                          <ToneBadge variant="plain" dot tone="success">
-                            {r.ms}
-                          </ToneBadge>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {heroTab === "deploys" && (
-                    <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
-                      {[
-                        {
-                          id: "JOB-904",
-                          svc: "tone-theme.build",
-                          ver: "312 vars",
-                          status: "ready" as const,
-                        },
-                        {
-                          id: "JOB-903",
-                          svc: "registry/blocks.json",
-                          ver: "v4.0",
-                          status: "ready" as const,
-                        },
-                        {
-                          id: "JOB-902",
-                          svc: "apps/web · next build",
-                          ver: "edge",
-                          status: "running" as const,
-                        },
-                      ].map((d) => (
-                        <div
-                          key={d.id}
-                          className="flex items-center justify-between gap-3 px-4 py-3 text-[length:var(--tone-text-caption)]"
-                        >
-                          <div className="flex items-center gap-2.5">
-                            <Server size={13} className="text-[var(--tone-ink-faint)]" />
-                            <span className="font-medium text-[var(--tone-ink)]">{d.svc}</span>
-                            <span className="font-mono text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
-                              {d.ver}
-                            </span>
-                          </div>
-                          <ToneBadge
-                            variant="plain"
-                            dot
-                            tone={d.status === "ready" ? "success" : "info"}
+                    {heroTab === "regions" && (
+                      <div className="grid grid-cols-2 gap-3 @2xl:grid-cols-3">
+                        {[
+                          { code: "Radix Sand", ms: "12 steps", rps: "Flexoki base" },
+                          { code: "OKLCH ramp", ms: "Locked H", rps: "ΔC ≤ 0.02" },
+                          { code: "APCA gate", ms: "75 / 90", rps: "AA+ · CI" },
+                          { code: "Apple G²", ms: "0.6 smoothing", rps: "8 / 12 / 16" },
+                          { code: "Token build", ms: "1.2s", rps: "312 vars" },
+                          { code: "Theme sync", ms: "96ms", rps: "P95 · 4 teams" },
+                        ].map((r) => (
+                          <div
+                            key={r.code}
+                            className="flex items-center justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-3"
                           >
-                            {d.status === "ready"
-                              ? isZh
-                                ? "已完成"
-                                : "Ready"
-                              : isZh
-                                ? "构建中"
-                                : "Building"}
-                          </ToneBadge>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                            <div>
+                              <div className="font-mono text-[length:var(--tone-text-caption)] font-semibold text-[var(--tone-ink)]">
+                                {r.code}
+                              </div>
+                              <div className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                                {r.rps}
+                              </div>
+                            </div>
+                            <ToneBadge variant="plain" dot tone="success">
+                              {r.ms}
+                            </ToneBadge>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {heroTab === "deploys" && (
+                      <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
+                        {[
+                          {
+                            id: "JOB-904",
+                            svc: "tone-theme.build",
+                            ver: "312 vars",
+                            status: "ready" as const,
+                          },
+                          {
+                            id: "JOB-903",
+                            svc: "registry/blocks.json",
+                            ver: "v4.0",
+                            status: "ready" as const,
+                          },
+                          {
+                            id: "JOB-902",
+                            svc: "apps/web · next build",
+                            ver: "edge",
+                            status: "running" as const,
+                          },
+                        ].map((d) => (
+                          <div
+                            key={d.id}
+                            className="flex items-center justify-between gap-3 px-4 py-3 text-[length:var(--tone-text-caption)]"
+                          >
+                            <div className="flex items-center gap-2.5">
+                              <Server size={13} className="text-[var(--tone-ink-faint)]" />
+                              <span className="font-medium text-[var(--tone-ink)]">{d.svc}</span>
+                              <span className="font-mono text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                                {d.ver}
+                              </span>
+                            </div>
+                            <ToneBadge
+                              variant="plain"
+                              dot
+                              tone={d.status === "ready" ? "success" : "info"}
+                            >
+                              {d.status === "ready"
+                                ? isZh
+                                  ? "已完成"
+                                  : "Ready"
+                                : isZh
+                                  ? "构建中"
+                                  : "Building"}
+                            </ToneBadge>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </ToneTransitionPanel>
                 </div>
               </div>
             </div>

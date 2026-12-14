@@ -1,0 +1,22 @@
+{
+  "name": "@tone-ui/css",
+  "version": "12.0.0",
+  "private": true,
+  "description": "Framework-agnostic pure CSS @layer component recipes implementing Tone DOM Contract v1 (zero JS runtime).",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./dist/tone.css",
+    "./tone.css": "./dist/tone.css",
+    "./components.css": "./dist/components.css",
+    "./components/button.css": "./src/components/button.css",
+    "./components/card.css": "./src/components/card.css",
+    "./components/badge.css": "./src/components/badge.css",
+    "./components/input.css": "./src/components/input.css",
+    "./components/alert.css": "./src/components/alert.css",
+    "./components/feedback.css": "./src/components/feedback.css",
+    "./components/typography.css": "./src/components/typography.css",
+    "./components/overlays.css": "./src/components/overlays.css",
+    "./components/interactive.css": "./src/components/interactive.css"
+  }
+}

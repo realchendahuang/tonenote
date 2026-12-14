@@ -2,42 +2,48 @@
  * Tone UI — Radix Sand 12-Step Neutrals · Modern Bilingual Sans · 90/9/1 Restraint
  * - Crisp warm-neutral Radix Sand ground (#fdfdfc Light, #111110 Dark)
  * - Pure CSS overlay glass reserved strictly for floating controls & navigation
- * - Geist Variable + SF Pro + PingFang SC / HarmonyOS Sans / MiSans (400/500/600 weights)
+ * - SIL OFL 1.1 Bilingual Type Stack: Instrument Sans (Display) + Inter v4.1 opsz (UI)
+ *   + IBM Plex Sans SC 400/500/600 (CJK) + IBM Plex Mono (Code), 400/500/600 weights
+ * - Zero remote font URLs in tokens.css: host apps bundle fonts locally via @tone/fonts (npm)
  * ========================================================================== */
 
-/* Metric-Calibrated Local CJK Sans Stack (95.5% optical scale harmonized with Geist Variable) */
+/* Metric-Calibrated Zero-CLS Local CJK Stack (95.5% optical scale matched to IBM Plex Sans SC & Inter v4.1) */
 @font-face {
-  font-family: "Tone CJK Sans";
+  font-family: "Tone CJK Local";
   font-style: normal;
   font-weight: 100 400;
   size-adjust: 95.5%;
-  ascent-override: 93%;
-  descent-override: 22%;
+  ascent-override: 97%;
+  descent-override: 24%;
   line-gap-override: 0%;
   unicode-range:
-    U+2E80-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF, U+20000-2A6DF;
+    U+2E80-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE6F, U+FF00-FFEF,
+    U+20000-2A6DF;
   src:
-    local("PingFangSC-Regular"), local("PingFang SC Regular"), local("PingFang SC"),
-    local("HarmonyOS_Sans_SC_Regular"), local("HarmonyOS Sans SC Regular"),
-    local("HarmonyOS Sans SC"), local("MiSans-Regular"), local("MiSans Regular"), local("MiSans"),
-    local("SourceHanSansSC-Regular"), local("Source Han Sans SC Regular"),
-    local("NotoSansCJKsc-Regular"), local("Noto Sans CJK SC Regular"), local("NotoSansSC-Regular"),
-    local("Noto Sans SC Regular"), local("Noto Sans SC"), local("HiraginoSansGB-W3"),
-    local("Hiragino Sans GB W3"), local("Hiragino Sans GB");
+    local("IBM Plex Sans SC"), local("IBMPlexSansSC-Regular"), local("PingFangSC-Regular"),
+    local("PingFang SC Regular"), local("PingFang SC"), local("HarmonyOS_Sans_SC_Regular"),
+    local("HarmonyOS Sans SC Regular"), local("HarmonyOS Sans SC"), local("MiSans-Regular"),
+    local("MiSans Regular"), local("MiSans"), local("SourceHanSansSC-Regular"),
+    local("Source Han Sans SC Regular"), local("NotoSansCJKsc-Regular"),
+    local("Noto Sans CJK SC Regular"), local("NotoSansSC-Regular"), local("Noto Sans SC Regular"),
+    local("Noto Sans SC"), local("HiraginoSansGB-W3"), local("Hiragino Sans GB W3"),
+    local("Hiragino Sans GB");
 }
 
 @font-face {
-  font-family: "Tone CJK Sans";
+  font-family: "Tone CJK Local";
   font-style: normal;
   font-weight: 500;
   size-adjust: 95.5%;
-  ascent-override: 93%;
-  descent-override: 22%;
+  ascent-override: 97%;
+  descent-override: 24%;
   line-gap-override: 0%;
   unicode-range:
-    U+2E80-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF, U+20000-2A6DF;
+    U+2E80-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE6F, U+FF00-FFEF,
+    U+20000-2A6DF;
   src:
-    local("PingFangSC-Medium"), local("PingFang SC Medium"), local("HarmonyOS_Sans_SC_Medium"),
+    local("IBM Plex Sans SC Medium"), local("IBMPlexSansSC-Medium"), local("PingFangSC-Medium"),
+    local("PingFang SC Medium"), local("HarmonyOS_Sans_SC_Medium"),
     local("HarmonyOS Sans SC Medium"), local("MiSans-Medium"), local("MiSans Medium"),
     local("SourceHanSansSC-Medium"), local("Source Han Sans SC Medium"),
     local("NotoSansCJKsc-Medium"), local("Noto Sans CJK SC Medium"), local("NotoSansSC-Medium"),
@@ -45,16 +51,18 @@
 }
 
 @font-face {
-  font-family: "Tone CJK Sans";
+  font-family: "Tone CJK Local";
   font-style: normal;
   font-weight: 600;
   size-adjust: 95.5%;
-  ascent-override: 93%;
-  descent-override: 22%;
+  ascent-override: 97%;
+  descent-override: 24%;
   line-gap-override: 0%;
   unicode-range:
-    U+2E80-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF, U+20000-2A6DF;
+    U+2E80-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE6F, U+FF00-FFEF,
+    U+20000-2A6DF;
   src:
+    local("IBM Plex Sans SC SemiBold"), local("IBMPlexSansSC-SemiBold"),
     local("PingFangSC-Semibold"), local("PingFang SC Semibold"),
     local("HarmonyOS_Sans_SC_SemiBold"), local("HarmonyOS Sans SC SemiBold"),
     local("HarmonyOS_Sans_SC_Bold"), local("HarmonyOS Sans SC Bold"), local("MiSans-Demibold"),
@@ -66,16 +74,18 @@
 }
 
 @font-face {
-  font-family: "Tone CJK Sans";
+  font-family: "Tone CJK Local";
   font-style: normal;
   font-weight: 700 900;
   size-adjust: 95.5%;
-  ascent-override: 93%;
-  descent-override: 22%;
+  ascent-override: 97%;
+  descent-override: 24%;
   line-gap-override: 0%;
   unicode-range:
-    U+2E80-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF, U+20000-2A6DF;
+    U+2E80-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE6F, U+FF00-FFEF,
+    U+20000-2A6DF;
   src:
+    local("IBM Plex Sans SC SemiBold"), local("IBMPlexSansSC-SemiBold"),
     local("PingFangSC-Semibold"), local("PingFang SC Semibold"), local("HarmonyOS_Sans_SC_Bold"),
     local("HarmonyOS Sans SC Bold"), local("MiSans-Bold"), local("MiSans Bold"),
     local("SourceHanSansSC-Bold"), local("Source Han Sans SC Bold"), local("NotoSansCJKsc-Bold"),
@@ -83,17 +93,18 @@
     local("HiraginoSansGB-W6"), local("Hiragino Sans GB W6");
 }
 
-/* Metric-Calibrated Windows Fallback (placed after webfont Noto Sans SC so Windows gets true 400/500/600 when online and calibrated YaHei UI when offline) */
+/* Metric-Calibrated Windows Offline Fallback (placed after Tone CJK Sans / Tone CJK Local) */
 @font-face {
   font-family: "Tone CJK Fallback";
   font-style: normal;
   font-weight: 100 500;
   size-adjust: 95.5%;
-  ascent-override: 93%;
-  descent-override: 22%;
+  ascent-override: 97%;
+  descent-override: 24%;
   line-gap-override: 0%;
   unicode-range:
-    U+2E80-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF, U+20000-2A6DF;
+    U+2E80-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE6F, U+FF00-FFEF,
+    U+20000-2A6DF;
   src:
     local("Microsoft YaHei UI"), local("MicrosoftYaHeiUI"), local("Microsoft YaHei"),
     local("MicrosoftYaHei");
@@ -104,34 +115,36 @@
   font-style: normal;
   font-weight: 600 900;
   size-adjust: 95.5%;
-  ascent-override: 93%;
-  descent-override: 22%;
+  ascent-override: 97%;
+  descent-override: 24%;
   line-gap-override: 0%;
   unicode-range:
-    U+2E80-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF, U+20000-2A6DF;
+    U+2E80-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE6F, U+FF00-FFEF,
+    U+20000-2A6DF;
   src:
     local("Microsoft YaHei UI Bold"), local("MicrosoftYaHeiUI-Bold"), local("Microsoft YaHei Bold"),
     local("MicrosoftYaHei-Bold");
 }
 
-/* Locale-Scoped CJK Shared Punctuation (— ‘ ’ “ ” …) — prepended only under :lang(zh) so English keeps Latin Geist punctuation while Chinese gets unbroken ——, centered ……, and CJK quotes */
+/* Locale-Scoped CJK Shared Punctuation Fallback (— ‘ ’ “ ” …) — paired behind Tone CJK Punct Web under :lang(zh) */
 @font-face {
   font-family: "Tone CJK Punct";
   font-style: normal;
   font-weight: 100 400;
   size-adjust: 95.5%;
-  ascent-override: 93%;
-  descent-override: 22%;
+  ascent-override: 97%;
+  descent-override: 24%;
   line-gap-override: 0%;
   unicode-range: U+2014, U+2018-2019, U+201C-201D, U+2026;
   src:
-    local("PingFangSC-Regular"), local("PingFang SC Regular"), local("PingFang SC"),
-    local("HarmonyOS_Sans_SC_Regular"), local("HarmonyOS Sans SC Regular"),
-    local("HarmonyOS Sans SC"), local("MiSans-Regular"), local("MiSans Regular"), local("MiSans"),
-    local("SourceHanSansSC-Regular"), local("Source Han Sans SC Regular"),
-    local("NotoSansCJKsc-Regular"), local("Noto Sans CJK SC Regular"), local("NotoSansSC-Regular"),
-    local("Noto Sans SC Regular"), local("Noto Sans SC"), local("HiraginoSansGB-W3"),
-    local("Hiragino Sans GB W3"), local("Microsoft YaHei UI"), local("Microsoft YaHei");
+    local("IBM Plex Sans SC"), local("IBMPlexSansSC-Regular"), local("PingFangSC-Regular"),
+    local("PingFang SC Regular"), local("PingFang SC"), local("HarmonyOS_Sans_SC_Regular"),
+    local("HarmonyOS Sans SC Regular"), local("HarmonyOS Sans SC"), local("MiSans-Regular"),
+    local("MiSans Regular"), local("MiSans"), local("SourceHanSansSC-Regular"),
+    local("Source Han Sans SC Regular"), local("NotoSansCJKsc-Regular"),
+    local("Noto Sans CJK SC Regular"), local("NotoSansSC-Regular"), local("Noto Sans SC Regular"),
+    local("Noto Sans SC"), local("HiraginoSansGB-W3"), local("Hiragino Sans GB W3"),
+    local("Microsoft YaHei UI"), local("Microsoft YaHei");
 }
 
 @font-face {
@@ -139,12 +152,13 @@
   font-style: normal;
   font-weight: 500;
   size-adjust: 95.5%;
-  ascent-override: 93%;
-  descent-override: 22%;
+  ascent-override: 97%;
+  descent-override: 24%;
   line-gap-override: 0%;
   unicode-range: U+2014, U+2018-2019, U+201C-201D, U+2026;
   src:
-    local("PingFangSC-Medium"), local("PingFang SC Medium"), local("HarmonyOS_Sans_SC_Medium"),
+    local("IBM Plex Sans SC Medium"), local("IBMPlexSansSC-Medium"), local("PingFangSC-Medium"),
+    local("PingFang SC Medium"), local("HarmonyOS_Sans_SC_Medium"),
     local("HarmonyOS Sans SC Medium"), local("MiSans-Medium"), local("MiSans Medium"),
     local("SourceHanSansSC-Medium"), local("Source Han Sans SC Medium"),
     local("NotoSansCJKsc-Medium"), local("Noto Sans CJK SC Medium"), local("NotoSansSC-Medium"),
@@ -157,11 +171,12 @@
   font-style: normal;
   font-weight: 600;
   size-adjust: 95.5%;
-  ascent-override: 93%;
-  descent-override: 22%;
+  ascent-override: 97%;
+  descent-override: 24%;
   line-gap-override: 0%;
   unicode-range: U+2014, U+2018-2019, U+201C-201D, U+2026;
   src:
+    local("IBM Plex Sans SC SemiBold"), local("IBMPlexSansSC-SemiBold"),
     local("PingFangSC-Semibold"), local("PingFang SC Semibold"),
     local("HarmonyOS_Sans_SC_SemiBold"), local("HarmonyOS Sans SC SemiBold"),
     local("HarmonyOS_Sans_SC_Bold"), local("HarmonyOS Sans SC Bold"), local("MiSans-Demibold"),
@@ -177,11 +192,12 @@
   font-style: normal;
   font-weight: 700 900;
   size-adjust: 95.5%;
-  ascent-override: 93%;
-  descent-override: 22%;
+  ascent-override: 97%;
+  descent-override: 24%;
   line-gap-override: 0%;
   unicode-range: U+2014, U+2018-2019, U+201C-201D, U+2026;
   src:
+    local("IBM Plex Sans SC SemiBold"), local("IBMPlexSansSC-SemiBold"),
     local("PingFangSC-Semibold"), local("PingFang SC Semibold"), local("HarmonyOS_Sans_SC_Bold"),
     local("HarmonyOS Sans SC Bold"), local("MiSans-Bold"), local("MiSans Bold"),
     local("SourceHanSansSC-Bold"), local("Source Han Sans SC Bold"), local("NotoSansCJKsc-Bold"),
@@ -196,7 +212,10 @@
   -moz-osx-font-smoothing: grayscale;
   font-optical-sizing: auto;
   font-kerning: normal;
-  font-feature-settings: "ss03" 1;
+  font-feature-settings:
+    "cv02" 1,
+    "cv03" 1,
+    "cv04" 1;
   font-synthesis-weight: none;
   text-autospace: normal;
   text-spacing-trim: trim-start;
@@ -353,21 +372,24 @@
   --tone-chart-div-mid: #e3e3e0;
   --tone-chart-div-pos: #29a383;
 
-  /* 9. Typography Stacks (95.5% Metric-Calibrated CJK Sans ahead of Geist so CJK 《》「」【】 never get hijacked + 2ch-Aligned Geist Mono + Kbd) */
+  /* 9. Typography Stacks (Instrument Sans Display + Inter v4.1 opsz UI + IBM Plex Sans SC CJK + IBM Plex Mono) */
   --tone-font-sans:
-    "Tone CJK Sans", "Geist Variable", "Geist", "Noto Sans SC", "Tone CJK Fallback", -apple-system,
-    BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB",
-    "Microsoft YaHei UI", sans-serif;
+    "Tone CJK Sans", "Tone Sans", "InterVariable", "Inter Variable", "Inter", "IBM Plex Sans SC",
+    "Tone CJK Local", "Tone CJK Fallback", -apple-system, BlinkMacSystemFont, "PingFang SC",
+    "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
   --tone-font-display:
-    "Tone CJK Sans", "Geist Variable", "Geist", "Noto Sans SC", "Tone CJK Fallback", -apple-system,
-    BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB",
-    "Microsoft YaHei UI", sans-serif;
+    "Tone CJK Sans", "Tone Display", "Instrument Sans Variable", "Instrument Sans", "Tone Sans",
+    "InterVariable", "Inter Variable", "Inter", "IBM Plex Sans SC", "Tone CJK Local",
+    "Tone CJK Fallback", -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC",
+    "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
   --tone-font-mono:
-    "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-    "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Noto Sans SC", monospace;
+    "Tone Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Tone CJK Sans", "IBM Plex Sans SC", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI",
+    "Noto Sans SC", monospace;
   --tone-font-kbd:
-    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Geist Mono Variable", "Geist Mono",
-    "Apple Symbols", "Segoe UI Symbol", ui-monospace, SFMono-Regular, monospace;
+    "Tone Sans", "InterVariable", "Inter Variable", -apple-system, BlinkMacSystemFont,
+    "SF Pro Text", "Tone Mono", "IBM Plex Mono", "Apple Symbols", "Segoe UI Symbol", ui-monospace,
+    SFMono-Regular, monospace;
 
   /* Typography Scale Tokens (Leading, Tracking & Weight) */
   --tone-leading-none: 1;
@@ -473,22 +495,38 @@
 
   /* 12. Motion Duration Ladder (Crisp Default; Conventional UI <= 250ms; Exit Faster Than Enter) */
   --tone-dur-instant: 75ms;
+  --tone-dur-press-in: 90ms;
   --tone-dur-micro: 110ms;
   --tone-dur-control: 160ms;
+  --tone-dur-press-out: 200ms;
   --tone-dur-surface: 220ms;
+  --tone-dur-panel: 220ms;
   --tone-dur-sheet: 300ms;
   --tone-dur-spring: 360ms;
+  --tone-dur-spring-snappy: 340ms;
+  --tone-dur-spring-tactile: 360ms;
+  --tone-dur-spring-fluid: 360ms;
+  --tone-dur-spring-gentle: 440ms;
   --tone-dur-roll: 440ms;
   --tone-marquee-duration: 34s;
-  --tone-dur-panel: 220ms;
   --tone-dur-page-exit: 120ms;
   --tone-dur-page-enter: 180ms;
   --tone-page-travel: 14px;
+
+  /* Unified Tactile Press-Scale Ladder (Aligned with DESIGN.md & motion-tokens.ts) */
+  --tone-press-scale: 0.98;
+  --tone-press-scale-icon: 0.95;
+  --tone-press-scale-card: 0.99;
+
+  /* Guaranteed-invalid base anchor so Base UI Positioner inline `--transform-origin` inherits cleanly while falling back to `--tone-popup-origin` */
+  --transform-origin: initial;
 
   /* Cubic-Bezier Source of Truth (DTCG-Compatible & Fallback; Never ease-in) */
   --tone-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --tone-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --tone-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --tone-ease-press-release: cubic-bezier(0.22, 1.04, 0.36, 1);
+  --tone-ease-dialog-spring: cubic-bezier(0.16, 1, 0.3, 1);
   --tone-ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
   --tone-ease-spring-snappy: cubic-bezier(0.22, 1.03, 0.36, 1);
   --tone-ease-spring-tactile: cubic-bezier(0.22, 1.08, 0.36, 1);
@@ -808,7 +846,27 @@
       0.9988,
       1
     );
-    /* 5. Critically-Damped Dialog Entrance (crisp architectural settle, zero toy bounce) */
+    /* 5. Short-Window Asymmetric Press-Release Spring (200ms window, k=1150, c=48, m=0.78, zeta=0.801, 1.5% crisp settle) */
+    --tone-ease-press-release: linear(
+      0,
+      0.0889,
+      0.2738,
+      0.474,
+      0.6496,
+      0.7863,
+      0.8833,
+      0.9467,
+      0.9844,
+      1.0044,
+      1.0129,
+      1.0149,
+      1.0134,
+      1.0106,
+      1.0077,
+      1.0051,
+      1
+    );
+    /* 6. Critically-Damped Dialog Entrance (crisp architectural settle, zero toy bounce) */
     --tone-ease-dialog-spring: cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
@@ -1226,28 +1284,32 @@ textarea,
   caret-color: var(--tone-accent);
 }
 
-/* Language-Aware Shared Punctuation Routing (Chinese gets unbroken ——, centered ……, and CJK quotes; nested English subtrees restore Latin punctuation) */
+/* Language-Aware Shared Punctuation Routing (Chinese gets unbroken ——, centered ……, and CJK quotes from IBM Plex Sans SC; nested English subtrees restore Latin punctuation) */
 :root:lang(zh),
 [lang^="zh"] {
   --tone-font-sans:
-    "Tone CJK Punct", "Tone CJK Sans", "Geist Variable", "Geist", "Noto Sans SC",
-    "Tone CJK Fallback", -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC",
-    "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+    "Tone CJK Punct Web", "Tone CJK Punct", "Tone CJK Sans", "Tone Sans", "InterVariable",
+    "Inter Variable", "Inter", "IBM Plex Sans SC", "Tone CJK Local", "Tone CJK Fallback",
+    -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans",
+    "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
   --tone-font-display:
-    "Tone CJK Punct", "Tone CJK Sans", "Geist Variable", "Geist", "Noto Sans SC",
-    "Tone CJK Fallback", -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC",
-    "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+    "Tone CJK Punct Web", "Tone CJK Punct", "Tone CJK Sans", "Tone Display",
+    "Instrument Sans Variable", "Instrument Sans", "Tone Sans", "InterVariable", "Inter Variable",
+    "Inter", "IBM Plex Sans SC", "Tone CJK Local", "Tone CJK Fallback", -apple-system,
+    BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB",
+    "Microsoft YaHei UI", sans-serif;
 }
 
 [lang^="en"] {
   --tone-font-sans:
-    "Tone CJK Sans", "Geist Variable", "Geist", "Noto Sans SC", "Tone CJK Fallback", -apple-system,
-    BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB",
-    "Microsoft YaHei UI", sans-serif;
+    "Tone CJK Sans", "Tone Sans", "InterVariable", "Inter Variable", "Inter", "IBM Plex Sans SC",
+    "Tone CJK Local", "Tone CJK Fallback", -apple-system, BlinkMacSystemFont, "PingFang SC",
+    "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
   --tone-font-display:
-    "Tone CJK Sans", "Geist Variable", "Geist", "Noto Sans SC", "Tone CJK Fallback", -apple-system,
-    BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB",
-    "Microsoft YaHei UI", sans-serif;
+    "Tone CJK Sans", "Tone Display", "Instrument Sans Variable", "Instrument Sans", "Tone Sans",
+    "InterVariable", "Inter Variable", "Inter", "IBM Plex Sans SC", "Tone CJK Local",
+    "Tone CJK Fallback", -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC",
+    "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
 }
 
 /* Razor-Clean Architectural Studio Canvas (Pure Neutral — Zero Pastel Orbs or Gradient Fog) */
@@ -1256,7 +1318,10 @@ textarea,
   background-color: var(--tone-bg);
   background-image: none;
   color: var(--tone-ink);
-  font-feature-settings: "ss03" 1;
+  font-feature-settings:
+    "cv02" 1,
+    "cv03" 1,
+    "cv04" 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -1267,7 +1332,10 @@ textarea,
   background-color: var(--tone-bg-stage);
   color: var(--tone-ink);
   border-radius: var(--tone-radius-xl);
-  font-feature-settings: "ss03" 1;
+  font-feature-settings:
+    "cv02" 1,
+    "cv03" 1,
+    "cv04" 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -1316,7 +1384,10 @@ textarea,
   background-color: var(--tone-bg-surface);
   color: var(--tone-ink);
   border: 1px solid var(--tone-border);
-  font-feature-settings: "ss03" 1;
+  font-feature-settings:
+    "cv02" 1,
+    "cv03" 1,
+    "cv04" 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -1341,8 +1412,8 @@ textarea,
   text-autospace: no-autospace;
   text-spacing-trim: space-all;
   font-feature-settings:
-    "ss09" 1,
-    "zero" 1;
+    "zero" 1,
+    "ss03" 1;
   font-variant-numeric: slashed-zero tabular-nums;
   background-image: linear-gradient(180deg, var(--tone-bg-surface) 0%, var(--tone-bg-subtle) 100%);
   box-shadow:
@@ -1397,7 +1468,10 @@ textarea,
   border: 1px solid var(--tone-border);
   border-radius: var(--tone-radius-xl);
   box-shadow: var(--tone-specular-top), var(--tone-shadow-xs);
-  font-feature-settings: "ss03" 1;
+  font-feature-settings:
+    "cv02" 1,
+    "cv03" 1,
+    "cv04" 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -1422,16 +1496,16 @@ textarea,
 .tone-display-heading {
   font-family: var(--tone-font-display);
   font-weight: var(--tone-weight-semibold);
-  letter-spacing: -0.025em;
-  line-height: 1.15;
+  letter-spacing: -0.024em;
+  line-height: 1.12;
   text-wrap: balance;
-  font-feature-settings: "ss03" 1;
+  font-feature-settings: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 .tone-display-heading:lang(zh) {
-  letter-spacing: -0.008em;
+  letter-spacing: -0.004em;
   line-height: 1.24;
 }
 
@@ -1440,18 +1514,30 @@ textarea,
   font-family: var(--tone-font-display);
   font-size: var(--tone-text-display-lg);
   font-weight: var(--tone-weight-semibold);
-  letter-spacing: -0.036em;
-  line-height: 1.06;
+  letter-spacing: -0.028em;
+  line-height: 1.08;
   color: var(--tone-ink);
   text-wrap: balance;
-  font-feature-settings: "ss03" 1;
+  font-feature-settings: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 .tone-display-title:lang(zh) {
-  letter-spacing: -0.012em;
-  line-height: 1.2;
+  letter-spacing: -0.006em;
+  line-height: 1.22;
+}
+
+.tone-mono {
+  font-family: var(--tone-font-mono);
+  letter-spacing: 0;
+  text-autospace: no-autospace;
+  text-spacing-trim: space-all;
+  font-feature-settings:
+    "zero" 1,
+    "ss03" 1;
+  font-variant-numeric: slashed-zero;
+  font-variant-ligatures: none;
 }
 
 .tone-eyebrow {
@@ -1480,7 +1566,7 @@ textarea,
 }
 
 .tone-editorial-row {
-  transition: background-color 90ms var(--tone-ease-out);
+  transition: background-color var(--tone-dur-press-in) var(--tone-ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1644,7 +1730,11 @@ html::-webkit-scrollbar-thumb:hover {
   font-family: var(--tone-font-sans);
   font-size: var(--tone-text-base);
   line-height: var(--tone-prose-leading);
-  font-feature-settings: "ss03" 1;
+  font-optical-sizing: auto;
+  font-feature-settings:
+    "cv02" 1,
+    "cv03" 1,
+    "cv04" 1;
   text-autospace: normal;
   text-spacing-trim: trim-start;
   overflow-wrap: break-word;
@@ -1826,8 +1916,8 @@ html::-webkit-scrollbar-thumb:hover {
   text-autospace: no-autospace;
   text-spacing-trim: space-all;
   font-feature-settings:
-    "ss09" 1,
-    "zero" 1;
+    "zero" 1,
+    "ss03" 1;
   font-variant-numeric: slashed-zero;
   font-variant-ligatures: none;
   background-color: var(--tone-bg-muted);
@@ -1851,8 +1941,8 @@ html::-webkit-scrollbar-thumb:hover {
   text-autospace: no-autospace;
   text-spacing-trim: space-all;
   font-feature-settings:
-    "ss09" 1,
-    "zero" 1;
+    "zero" 1,
+    "ss03" 1;
   font-variant-numeric: slashed-zero;
   font-variant-ligatures: none;
   overflow-x: auto;
@@ -2047,21 +2137,36 @@ html::-webkit-scrollbar-thumb:hover {
  * Zero-Reflow 60/120fps Component Micro-Interactions & Motion Primitives
  * ========================================================================== */
 
-/* 1. Tactile Button Press & Subtle Card Border Hover */
+/* 1. Asymmetric Tactile Button Press (90ms Zero-Lag Press-In / 200ms Short-Window Rebound) & Card Hover */
 .tone-press,
 .tone-pressable {
   transition:
-    transform var(--tone-dur-control) var(--tone-ease-spring-tactile),
-    background-color var(--tone-dur-micro) ease,
-    border-color var(--tone-dur-micro) ease,
-    color var(--tone-dur-micro) ease,
-    box-shadow var(--tone-dur-micro) ease,
-    opacity var(--tone-dur-micro) ease;
+    transform var(--tone-dur-press-out) var(--tone-ease-press-release),
+    background-color var(--tone-dur-micro) var(--tone-ease-out),
+    border-color var(--tone-dur-micro) var(--tone-ease-out),
+    color var(--tone-dur-micro) var(--tone-ease-out),
+    box-shadow var(--tone-dur-micro) var(--tone-ease-out),
+    opacity var(--tone-dur-micro) var(--tone-ease-out);
+}
+
+.tone-press-icon {
+  --tone-press-scale: var(--tone-press-scale-icon, 0.95);
+}
+
+.tone-press-card {
+  --tone-press-scale: var(--tone-press-scale-card, 0.99);
 }
 
 .tone-press:active:not(:disabled),
 .tone-pressable:active:not(:disabled) {
-  transform: scale(0.965);
+  transform: scale(var(--tone-press-scale, 0.98));
+  transition:
+    transform var(--tone-dur-press-in) var(--tone-ease-out),
+    background-color var(--tone-dur-instant) var(--tone-ease-out),
+    border-color var(--tone-dur-instant) var(--tone-ease-out),
+    color var(--tone-dur-instant) var(--tone-ease-out),
+    box-shadow var(--tone-dur-instant) var(--tone-ease-out),
+    opacity var(--tone-dur-instant) var(--tone-ease-out);
 }
 
 .tone-hover-card {
@@ -2112,10 +2217,10 @@ html::-webkit-scrollbar-thumb:hover {
   transform-origin: left center;
   transform: translate3d(0, 0, 0);
   transition:
-    transform var(--tone-dur-spring) var(--tone-ease-spring-snappy),
-    background-color 140ms var(--tone-ease-out),
-    border-color 140ms var(--tone-ease-out),
-    box-shadow 140ms var(--tone-ease-out);
+    transform var(--tone-dur-spring-snappy) var(--tone-ease-spring-snappy),
+    background-color var(--tone-dur-control) var(--tone-ease-out),
+    border-color var(--tone-dur-control) var(--tone-ease-out),
+    box-shadow var(--tone-dur-control) var(--tone-ease-out);
 }
 
 .dark .tone-switch-thumb,
@@ -2163,10 +2268,10 @@ html::-webkit-scrollbar-thumb:hover {
     inset 0 1px 0 rgba(255, 255, 255, 0.95);
   transform-origin: center;
   transition:
-    transform var(--tone-dur-spring) var(--tone-ease-spring-snappy),
-    background-color 140ms var(--tone-ease-out),
-    border-color 140ms var(--tone-ease-out),
-    box-shadow 140ms var(--tone-ease-out);
+    scale var(--tone-dur-press-out) var(--tone-ease-press-release),
+    background-color var(--tone-dur-control) var(--tone-ease-out),
+    border-color var(--tone-dur-control) var(--tone-ease-out),
+    box-shadow var(--tone-dur-control) var(--tone-ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -2198,12 +2303,14 @@ html::-webkit-scrollbar-thumb:hover {
 
 .tone-slider-thumb[data-dragging="true"],
 .tone-slider-thumb[data-dragging=""] {
-  transform: scale(1.46, 1.2);
+  scale: 1.15 1.06;
+  transition-duration: var(--tone-dur-press-in);
+  transition-timing-function: var(--tone-ease-out);
 }
 
 .tone-slider-thumb[data-orientation="vertical"][data-dragging="true"],
 .tone-slider-thumb[data-orientation="vertical"][data-dragging=""] {
-  transform: scale(1.16, 1.28);
+  scale: 1.06 1.15;
 }
 
 /* Tactile Architectural Telemetry Numerals (>= 36px Latin Display Readouts) */
@@ -2221,8 +2328,8 @@ html::-webkit-scrollbar-thumb:hover {
   stroke-dashoffset: 1;
   opacity: 0;
   transition:
-    stroke-dashoffset 90ms var(--tone-ease-out),
-    opacity 75ms ease;
+    stroke-dashoffset var(--tone-dur-press-in) var(--tone-ease-out),
+    opacity var(--tone-dur-instant) ease;
 }
 
 .tone-checkbox-path[data-checked="true"],
@@ -2232,10 +2339,10 @@ html::-webkit-scrollbar-thumb:hover {
   opacity: 1;
   transition:
     stroke-dashoffset var(--tone-dur-control) var(--tone-ease-out) 30ms,
-    opacity 80ms ease;
+    opacity var(--tone-dur-instant) ease;
 }
 
-/* 5. Sonner-Style Stacked Toast Physics (Interruptible Transition + Hover Gap Bridge) */
+/* 5. Sonner-Style Stacked Toast Physics (Interruptible Transition + Swipe-Tracking + Hover Gap Bridge) */
 .tone-toast-stack {
   position: relative;
 }
@@ -2243,6 +2350,8 @@ html::-webkit-scrollbar-thumb:hover {
 .tone-toast {
   --tone-toast-index: 0;
   --tone-toast-offset: 0px;
+  --toast-swipe-movement-x: 0px;
+  --toast-swipe-movement-y: 0px;
   position: absolute;
   right: 0;
   bottom: 0;
@@ -2251,18 +2360,31 @@ html::-webkit-scrollbar-thumb:hover {
   opacity: 0;
   transform: translate3d(0, 100%, 0) scale(0.96);
   transition:
-    transform var(--tone-dur-roll) var(--tone-ease-spring-soft),
+    transform var(--tone-dur-spring-gentle) var(--tone-ease-spring-soft),
     opacity var(--tone-dur-surface) var(--tone-ease-out);
 }
 
 .tone-toast[data-mounted="true"] {
   opacity: 1;
-  transform: translate3d(0, calc(var(--tone-toast-index) * -10px), 0)
+  transform: translate3d(
+      var(--toast-swipe-movement-x, 0px),
+      calc(var(--tone-toast-index) * -10px + var(--toast-swipe-movement-y, 0px)),
+      0
+    )
     scale(calc(1 - var(--tone-toast-index) * 0.05));
 }
 
 .tone-toast[data-mounted="true"][data-expanded="true"] {
-  transform: translate3d(0, calc(-1 * var(--tone-toast-offset)), 0) scale(1);
+  transform: translate3d(
+      var(--toast-swipe-movement-x, 0px),
+      calc(-1 * var(--tone-toast-offset) + var(--toast-swipe-movement-y, 0px)),
+      0
+    )
+    scale(1);
+}
+
+.tone-toast[data-swiping] {
+  transition: none !important;
 }
 
 .tone-toast[data-expanded="true"]::after {
@@ -2279,31 +2401,40 @@ html::-webkit-scrollbar-thumb:hover {
   pointer-events: none;
 }
 
-.tone-toast[data-removing="true"] {
+.tone-toast[data-removing="true"],
+.tone-toast[data-ending-style] {
   opacity: 0;
-  transform: translate3d(24px, calc(-1 * var(--tone-toast-offset)), 0) scale(0.96);
-  transition-duration: var(--tone-dur-control);
+  transform: translate3d(
+      calc(var(--toast-swipe-movement-x, 0px) + 24px),
+      calc(-1 * var(--tone-toast-offset) + var(--toast-swipe-movement-y, 0px)),
+      0
+    )
+    scale(0.96);
+  transition:
+    transform var(--tone-dur-control) var(--tone-ease-out),
+    opacity var(--tone-dur-control) var(--tone-ease-out);
 }
 
-/* 7. Animated Rolling Number Cylinder (Pixel-Exact 1.12em Clipped Window with Soft Edge Mask) */
-.tone-digit-window {
-  display: inline-flex;
-  box-sizing: content-box;
-  height: 1.12em;
-  line-height: 1.12;
-  overflow: clip;
-  vertical-align: -0.14em;
-  padding-block: 0;
-  margin-block: 0;
-  font-variant-numeric: tabular-nums;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 12%,
-    #000 88%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+.tone-toast[data-removing="true"][data-swipe-direction="left"],
+.tone-toast[data-removing="true"][data-position*="left"],
+.tone-toast[data-ending-style][data-swipe-direction="left"],
+.tone-toast[data-ending-style][data-position*="left"] {
+  transform: translate3d(
+      calc(var(--toast-swipe-movement-x, 0px) - 24px),
+      calc(-1 * var(--tone-toast-offset) + var(--toast-swipe-movement-y, 0px)),
+      0
+    )
+    scale(0.96);
+}
+
+.tone-toast[data-removing="true"][data-swipe-direction="down"],
+.tone-toast[data-ending-style][data-swipe-direction="down"] {
+  transform: translate3d(
+      var(--toast-swipe-movement-x, 0px),
+      calc(-1 * var(--tone-toast-offset) + var(--toast-swipe-movement-y, 0px) + 24px),
+      0
+    )
+    scale(0.96);
 }
 
 /* 8. AI Thinking Shimmer, Streaming Caret, GPU Skeleton Sweep & Spinner */
@@ -2360,6 +2491,7 @@ html::-webkit-scrollbar-thumb:hover {
 }
 
 .tone-skeleton {
+  --tone-skel-delay: 0ms;
   position: relative;
   overflow: hidden;
   background-color: var(--tone-bg-muted);
@@ -3056,9 +3188,9 @@ html::-webkit-scrollbar-thumb:hover {
   --tone-glint-y: 0%;
   --tone-glint-o: 0;
   transition:
-    transform var(--tone-dur-micro) var(--tone-ease-spring-snappy),
-    background-color var(--tone-dur-micro) ease,
-    border-color var(--tone-dur-micro) ease,
+    transform var(--tone-dur-press-out) var(--tone-ease-press-release),
+    background-color var(--tone-dur-micro) var(--tone-ease-out),
+    border-color var(--tone-dur-micro) var(--tone-ease-out),
     box-shadow var(--tone-dur-control) var(--tone-ease-out);
 }
 
@@ -3068,7 +3200,12 @@ html::-webkit-scrollbar-thumb:hover {
 }
 
 .tone-glass-interactive:active:not(:disabled) {
-  transform: scale(0.975);
+  transform: scale(var(--tone-press-scale, 0.98));
+  transition:
+    transform var(--tone-dur-press-in) var(--tone-ease-out),
+    background-color var(--tone-dur-instant) var(--tone-ease-out),
+    border-color var(--tone-dur-instant) var(--tone-ease-out),
+    box-shadow var(--tone-dur-instant) var(--tone-ease-out);
 }
 
 /* Clean Glass Interactive Press Rule */
@@ -3082,7 +3219,7 @@ html::-webkit-scrollbar-thumb:hover {
     pointer-events: none;
     z-index: -1;
     opacity: var(--tone-glint-o, 0);
-    transition: opacity 220ms var(--tone-ease-out);
+    transition: opacity var(--tone-dur-surface) var(--tone-ease-out);
     background: radial-gradient(
       170px circle at var(--tone-glint-x, 50%) var(--tone-glint-y, 0%),
       var(--tone-glass-glint) 0%,
@@ -3100,7 +3237,7 @@ html::-webkit-scrollbar-thumb:hover {
   pointer-events: none;
   z-index: -1;
   opacity: var(--tone-glint-o, 1);
-  transition: opacity 140ms var(--tone-ease-out);
+  transition: opacity var(--tone-dur-control) var(--tone-ease-out);
   background: radial-gradient(
     180px circle at var(--tone-glint-x, 50%) var(--tone-glint-y, 50%),
     var(--tone-glass-press-glow) 0%,
@@ -3542,50 +3679,25 @@ html::-webkit-scrollbar-thumb:hover {
   --tone-glass-bar-bg: rgba(17, 17, 16, 0.9);
 }
 
-/* NavigationMenu Smooth Viewport Morph & Directional Cross-Fade */
-.tone-nav-popup {
-  --popup-width: auto;
-  --popup-height: auto;
-  width: var(--popup-width, auto);
-  height: var(--popup-height, auto);
-  transition:
-    width 240ms var(--tone-ease-spring),
-    height 240ms var(--tone-ease-spring),
-    opacity 160ms var(--tone-ease-out),
-    transform 180ms var(--tone-ease-out);
+/* ScrollArea Edge Overflow Fade Masks (Smooth @property Length Interpolation) */
+@property --tone-scroll-fade-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
 }
 
-.tone-nav-content {
-  transition:
-    opacity 180ms var(--tone-ease-out),
-    transform 220ms var(--tone-ease-out);
+@property --tone-scroll-fade-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
 }
 
-.tone-nav-content[data-starting-style],
-.tone-nav-content[data-ending-style] {
-  opacity: 0;
-}
-
-.tone-nav-content[data-starting-style][data-activation-direction="left"] {
-  transform: translateX(-14px);
-}
-
-.tone-nav-content[data-starting-style][data-activation-direction="right"] {
-  transform: translateX(14px);
-}
-
-.tone-nav-content[data-ending-style][data-activation-direction="left"] {
-  transform: translateX(14px);
-}
-
-.tone-nav-content[data-ending-style][data-activation-direction="right"] {
-  transform: translateX(-14px);
-}
-
-/* ScrollArea Edge Overflow Fade Masks */
 .tone-scroll-viewport-fade {
   --tone-scroll-fade-top: 0px;
   --tone-scroll-fade-bottom: 0px;
+  transition:
+    --tone-scroll-fade-top var(--tone-dur-control) var(--tone-ease-out),
+    --tone-scroll-fade-bottom var(--tone-dur-control) var(--tone-ease-out);
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent 0,
@@ -3770,17 +3882,22 @@ html::-webkit-scrollbar-thumb:hover {
 .tone-tactile-bevel {
   box-shadow: var(--tone-bevel-primary);
   transition:
-    transform var(--tone-dur-instant) var(--tone-ease-out),
-    box-shadow var(--tone-dur-instant) var(--tone-ease-out),
-    background-color var(--tone-dur-micro) ease,
-    border-color var(--tone-dur-micro) ease;
+    transform var(--tone-dur-press-out) var(--tone-ease-press-release),
+    box-shadow var(--tone-dur-press-in) var(--tone-ease-out),
+    background-color var(--tone-dur-micro) var(--tone-ease-out),
+    border-color var(--tone-dur-micro) var(--tone-ease-out);
 }
 
 .tone-tactile-bevel:active:not(:disabled),
 .tone-tactile-bevel[data-pressed="true"]:not(:disabled),
 .tone-tactile-bevel[data-pressed=""]:not(:disabled) {
   box-shadow: var(--tone-bevel-pressed);
-  transform: translate3d(0, 0.5px, 0) scale(0.985);
+  transform: translate3d(0, 0.5px, 0) scale(var(--tone-press-scale, 0.98));
+  transition:
+    transform var(--tone-dur-press-in) var(--tone-ease-out),
+    box-shadow var(--tone-dur-instant) var(--tone-ease-out),
+    background-color var(--tone-dur-instant) var(--tone-ease-out),
+    border-color var(--tone-dur-instant) var(--tone-ease-out);
 }
 
 /* Modern CSS Auto-Sizing Textarea / Prompt Composer */
@@ -3794,12 +3911,140 @@ html::-webkit-scrollbar-thumb:hover {
   }
 }
 
-/* Base UI & Native Popover Discrete Transition Motion (@starting-style + data-* hooks) */
+/* Pure Opacity Full-Viewport Scrim Motion (Zero Scale/Travel; Also Supports Drawer Swipe Progress) */
+.tone-scrim-motion {
+  --drawer-swipe-progress: 0;
+  --drawer-swipe-strength: 1;
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition: opacity var(--tone-dur-control) var(--tone-ease-out);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.tone-scrim-motion[data-starting-style] {
+  opacity: 0;
+}
+
+.tone-scrim-motion[data-ending-style],
+.tone-scrim-motion[data-state="closed"] {
+  opacity: 0;
+  transition: opacity var(--tone-dur-micro) var(--tone-ease-out);
+}
+
+.tone-scrim-motion[data-swiping] {
+  transition: none !important;
+}
+
+/* Drawer-Coupled Scrim Motion (Tracks --drawer-swipe-progress & --drawer-swipe-strength) */
+.tone-drawer-scrim-motion {
+  --drawer-swipe-progress: 0;
+  --drawer-swipe-strength: 1;
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition: opacity calc(var(--tone-dur-sheet) * var(--drawer-swipe-strength, 1))
+    var(--tone-ease-drawer);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.tone-drawer-scrim-motion[data-starting-style] {
+  opacity: 0;
+}
+
+.tone-drawer-scrim-motion[data-ending-style],
+.tone-drawer-scrim-motion[data-state="closed"] {
+  opacity: 0;
+  transition: opacity calc(var(--tone-dur-surface) * var(--drawer-swipe-strength, 1))
+    var(--tone-ease-drawer);
+}
+
+.tone-drawer-scrim-motion[data-swiping] {
+  transition: none !important;
+}
+
+/* Base UI Drawer Physical Slide & Swipe-Tracking Motion (300ms Enter / 220ms Exit, Critically Damped) */
+.tone-drawer-motion {
+  --drawer-swipe-movement-x: 0px;
+  --drawer-swipe-movement-y: 0px;
+  --drawer-snap-point-offset: 0px;
+  --drawer-swipe-strength: 1;
+  transform: translate3d(
+    var(--drawer-swipe-movement-x, 0px),
+    calc(var(--drawer-snap-point-offset, 0px) + var(--drawer-swipe-movement-y, 0px)),
+    0
+  );
+  transition: transform calc(var(--tone-dur-sheet) * var(--drawer-swipe-strength, 1))
+    var(--tone-ease-drawer);
+
+  @starting-style {
+    transform: translate3d(0, 100%, 0);
+  }
+}
+
+.tone-drawer-motion[data-swipe-direction="down"][data-starting-style],
+.tone-drawer-motion[data-swipe-direction="down"][data-ending-style],
+.tone-drawer-motion[data-swipe-direction="down"][data-state="closed"],
+.tone-drawer-motion:not([data-swipe-direction])[data-starting-style],
+.tone-drawer-motion:not([data-swipe-direction])[data-ending-style],
+.tone-drawer-motion:not([data-swipe-direction])[data-state="closed"] {
+  transform: translate3d(0, 100%, 0);
+}
+
+.tone-drawer-motion[data-swipe-direction="up"] {
+  @starting-style {
+    transform: translate3d(0, -100%, 0);
+  }
+}
+
+.tone-drawer-motion[data-swipe-direction="up"][data-starting-style],
+.tone-drawer-motion[data-swipe-direction="up"][data-ending-style],
+.tone-drawer-motion[data-swipe-direction="up"][data-state="closed"] {
+  transform: translate3d(0, -100%, 0);
+}
+
+.tone-drawer-motion[data-swipe-direction="left"] {
+  @starting-style {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+.tone-drawer-motion[data-swipe-direction="left"][data-starting-style],
+.tone-drawer-motion[data-swipe-direction="left"][data-ending-style],
+.tone-drawer-motion[data-swipe-direction="left"][data-state="closed"] {
+  transform: translate3d(-100%, 0, 0);
+}
+
+.tone-drawer-motion[data-swipe-direction="right"] {
+  @starting-style {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+.tone-drawer-motion[data-swipe-direction="right"][data-starting-style],
+.tone-drawer-motion[data-swipe-direction="right"][data-ending-style],
+.tone-drawer-motion[data-swipe-direction="right"][data-state="closed"] {
+  transform: translate3d(100%, 0, 0);
+}
+
+.tone-drawer-motion[data-ending-style],
+.tone-drawer-motion[data-state="closed"] {
+  transition: transform calc(var(--tone-dur-surface) * var(--drawer-swipe-strength, 1))
+    var(--tone-ease-drawer);
+}
+
+.tone-drawer-motion[data-swiping] {
+  transition: none !important;
+}
+
+/* Base UI & Native Popover Discrete Transition Motion (@starting-style + data-* hooks + Anchor Origin) */
 .tone-popup-motion {
-  --tone-popup-origin: top center;
+  --tone-popup-origin: center top;
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
-  transform-origin: var(--tone-popup-origin);
+  transform-origin: var(--transform-origin, var(--tone-popup-origin, center top));
   transition:
     opacity var(--tone-dur-control) var(--tone-ease-out),
     transform var(--tone-dur-surface) var(--tone-ease-spring-snappy);
@@ -3823,39 +4068,88 @@ html::-webkit-scrollbar-thumb:hover {
 }
 
 .tone-popup-motion[data-starting-style],
-.tone-popup-motion[data-ending-style] {
+.tone-popup-motion[data-ending-style],
+.tone-popup-motion[data-state="closed"] {
   opacity: 0;
   transform: translate3d(0, -4px, 0) scale(0.95);
 }
 
-.tone-popup-motion[data-ending-style] {
+.tone-popup-motion[data-ending-style],
+.tone-popup-motion[data-state="closed"] {
   transition:
     opacity var(--tone-dur-micro) var(--tone-ease-out),
     transform var(--tone-dur-micro) var(--tone-ease-out);
 }
 
 .tone-popup-motion[data-side="top"][data-starting-style],
-.tone-popup-motion[data-side="top"][data-ending-style] {
+.tone-popup-motion[data-side="top"][data-ending-style],
+.tone-popup-motion[data-side="top"][data-state="closed"] {
   transform: translate3d(0, 4px, 0) scale(0.96);
 }
 
 .tone-popup-motion[data-side="left"][data-starting-style],
-.tone-popup-motion[data-side="left"][data-ending-style] {
+.tone-popup-motion[data-side="left"][data-ending-style],
+.tone-popup-motion[data-side="left"][data-state="closed"] {
   transform: translate3d(4px, 0, 0) scale(0.96);
 }
 
 .tone-popup-motion[data-side="right"][data-starting-style],
-.tone-popup-motion[data-side="right"][data-ending-style] {
+.tone-popup-motion[data-side="right"][data-ending-style],
+.tone-popup-motion[data-side="right"][data-state="closed"] {
   transform: translate3d(-4px, 0, 0) scale(0.96);
 }
 
-/* Critically-Damped Dialog Motion (200ms crisp architectural settle, zero toy bounce; fast 130ms exit) */
+.tone-popup-motion[data-instant] {
+  transition-duration: 0ms !important;
+}
+
+/* NavigationMenu Smooth Viewport Morph & Directional Cross-Fade (Declared AFTER .tone-popup-motion so width/height morph wins cascade) */
+.tone-nav-popup {
+  --popup-width: auto;
+  --popup-height: auto;
+  width: var(--popup-width, auto);
+  height: var(--popup-height, auto);
+  transition:
+    width var(--tone-dur-panel) var(--tone-ease-spring),
+    height var(--tone-dur-panel) var(--tone-ease-spring),
+    opacity var(--tone-dur-control) var(--tone-ease-out),
+    transform var(--tone-dur-page-enter) var(--tone-ease-out);
+}
+
+.tone-nav-content {
+  transition:
+    opacity var(--tone-dur-page-enter) var(--tone-ease-out),
+    transform var(--tone-dur-panel) var(--tone-ease-out);
+}
+
+.tone-nav-content[data-starting-style],
+.tone-nav-content[data-ending-style] {
+  opacity: 0;
+}
+
+.tone-nav-content[data-starting-style][data-activation-direction="left"] {
+  transform: translateX(-14px);
+}
+
+.tone-nav-content[data-starting-style][data-activation-direction="right"] {
+  transform: translateX(14px);
+}
+
+.tone-nav-content[data-ending-style][data-activation-direction="left"] {
+  transform: translateX(14px);
+}
+
+.tone-nav-content[data-ending-style][data-activation-direction="right"] {
+  transform: translateX(-14px);
+}
+
+/* Critically-Damped Dialog Motion (200ms crisp architectural settle, zero toy bounce; fast 120ms exit) */
 .tone-dialog-motion {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
   transition:
-    transform 200ms var(--tone-ease-dialog-spring, var(--tone-ease-out)),
-    opacity 160ms var(--tone-ease-out);
+    transform var(--tone-dur-press-out) var(--tone-ease-dialog-spring, var(--tone-ease-out)),
+    opacity var(--tone-dur-control) var(--tone-ease-out);
 
   @starting-style {
     opacity: 0;
@@ -3868,12 +4162,37 @@ html::-webkit-scrollbar-thumb:hover {
   transform: translate3d(0, 4px, 0) scale(0.97);
 }
 
-.tone-dialog-motion[data-ending-style] {
+.tone-dialog-motion[data-ending-style],
+.tone-dialog-motion[data-state="closed"] {
   opacity: 0;
   transform: translate3d(0, 2px, 0) scale(0.985);
   transition:
-    transform 130ms var(--tone-ease-out),
-    opacity 130ms var(--tone-ease-out);
+    transform var(--tone-dur-page-exit) var(--tone-ease-out),
+    opacity var(--tone-dur-page-exit) var(--tone-ease-out);
+}
+
+/* Zero-Reflow CSS Grid-Rows Collapse Primitive (.tone-collapse / ToneCollapse) */
+.tone-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--tone-dur-page-exit) var(--tone-ease-out),
+    opacity var(--tone-dur-page-exit) var(--tone-ease-out);
+}
+
+.tone-collapse[data-open="true"],
+.tone-collapse[data-state="open"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows var(--tone-dur-page-enter) var(--tone-ease-out),
+    opacity var(--tone-dur-page-enter) var(--tone-ease-out);
+}
+
+.tone-collapse-inner {
+  min-height: 0;
+  overflow: hidden;
 }
 
 /* Progressive CSS Scroll-Driven Chrome Elevation (Zero-JS on Supporting Engines) */
@@ -3916,8 +4235,8 @@ html::-webkit-scrollbar-thumb:hover {
   text-autospace: no-autospace;
   text-spacing-trim: space-all;
   font-feature-settings:
-    "ss09" 1,
-    "zero" 1;
+    "zero" 1,
+    "ss03" 1;
   font-variant-numeric: slashed-zero;
 }
 
@@ -3927,8 +4246,8 @@ html::-webkit-scrollbar-thumb:hover {
   text-autospace: no-autospace;
   text-spacing-trim: space-all;
   font-feature-settings:
-    "ss09" 1,
-    "zero" 1;
+    "zero" 1,
+    "ss03" 1;
   font-variant-numeric: slashed-zero;
   font-variant-ligatures: none;
 }
@@ -4071,6 +4390,11 @@ html::-webkit-scrollbar-thumb:hover {
   }
 }
 
+::view-transition-group(tone-main) {
+  animation-duration: var(--tone-dur-page-enter, 180ms);
+  animation-timing-function: var(--tone-ease-out);
+}
+
 ::view-transition-old(tone-header),
 ::view-transition-new(tone-header),
 ::view-transition-old(tone-sidebar),
@@ -4103,8 +4427,10 @@ html::-webkit-scrollbar-thumb:hover {
   animation: tone-vt-back-in var(--tone-dur-page-enter) var(--tone-ease-out) both;
 }
 
+:root[data-tone-nav-dir="none"]::view-transition-group(tone-main),
 :root[data-tone-nav-dir="none"]::view-transition-old(tone-main),
 :root[data-tone-nav-dir="none"]::view-transition-new(tone-main),
+:root[data-tone-motion="instant"]::view-transition-group(tone-main),
 :root[data-tone-motion="instant"]::view-transition-old(tone-main),
 :root[data-tone-motion="instant"]::view-transition-new(tone-main) {
   animation: none !important;
@@ -4116,20 +4442,31 @@ html::-webkit-scrollbar-thumb:hover {
 @media (prefers-reduced-motion: reduce) {
   :root {
     --tone-dur-instant: 1ms;
+    --tone-dur-press-in: 1ms;
     --tone-dur-micro: 1ms;
     --tone-dur-control: 1ms;
+    --tone-dur-press-out: 1ms;
     --tone-dur-surface: 120ms;
     --tone-dur-panel: 120ms;
     --tone-dur-sheet: 120ms;
     --tone-dur-spring: 1ms;
+    --tone-dur-spring-snappy: 1ms;
+    --tone-dur-spring-tactile: 1ms;
+    --tone-dur-spring-fluid: 1ms;
+    --tone-dur-spring-gentle: 1ms;
     --tone-dur-roll: 1ms;
     --tone-dur-page-exit: 100ms;
     --tone-dur-page-enter: 120ms;
     --tone-page-travel: 0px;
+    --tone-ease-press-release: ease;
     --tone-ease-spring: ease;
     --tone-ease-spring-snappy: ease;
     --tone-ease-spring-tactile: ease;
     --tone-ease-spring-soft: ease;
+  }
+
+  :root:not([data-tone-motion="instant"])::view-transition-group(tone-main) {
+    animation-duration: 120ms !important;
   }
 
   :root:not([data-tone-motion="instant"])::view-transition-old(tone-main) {
@@ -4142,11 +4479,19 @@ html::-webkit-scrollbar-thumb:hover {
 
   .tone-press:active:not(:disabled),
   .tone-pressable:active:not(:disabled),
+  .tone-glass-interactive:active:not(:disabled),
   .tone-tactile-bevel:active:not(:disabled),
   .tone-tactile-bevel[data-pressed="true"]:not(:disabled),
+  .tone-tactile-bevel[data-pressed=""]:not(:disabled) {
+    transform: none !important;
+  }
+
+  /* Clear slider thumb scale without wiping ArcSlider's inline translate/rotate positioning transform */
+  .tone-slider-thumb,
+  .tone-slider-thumb:hover,
   .tone-slider-thumb[data-dragging="true"],
   .tone-slider-thumb[data-dragging=""] {
-    transform: none !important;
+    scale: none !important;
   }
 
   .tone-switch:active:not(:disabled) .tone-switch-thumb {
@@ -4161,12 +4506,54 @@ html::-webkit-scrollbar-thumb:hover {
 
   .tone-popup-motion,
   .tone-dialog-motion,
-  .tone-toast,
   .tone-nav-popup,
   .tone-nav-content {
     transform: none !important;
     transition: opacity 120ms ease !important;
     animation: none !important;
+  }
+
+  /* Preserve snap-point offset & live swipe tracking while replacing 100% slide travel with 120ms opacity */
+  .tone-drawer-motion {
+    transform: translate3d(
+      var(--drawer-swipe-movement-x, 0px),
+      calc(var(--drawer-snap-point-offset, 0px) + var(--drawer-swipe-movement-y, 0px)),
+      0
+    ) !important;
+    transition: opacity 120ms ease !important;
+    animation: none !important;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  .tone-drawer-motion[data-starting-style],
+  .tone-drawer-motion[data-ending-style],
+  .tone-drawer-motion[data-state="closed"] {
+    opacity: 0;
+  }
+
+  .tone-scrim-motion,
+  .tone-drawer-scrim-motion {
+    transition: opacity 120ms ease !important;
+    animation: none !important;
+  }
+
+  /* Preserve .tone-toast translate3d stacking/expansion coordinates while degrading to calm 120ms opacity */
+  .tone-toast {
+    transition: opacity 120ms ease !important;
+    animation: none !important;
+  }
+
+  .tone-collapse,
+  .tone-collapse[data-open="true"],
+  .tone-collapse[data-state="open"] {
+    transition: opacity 120ms ease !important;
+  }
+
+  .tone-scroll-viewport-fade {
+    transition: none !important;
   }
 
   .tone-shimmer-text,
@@ -4209,56 +4596,90 @@ html::-webkit-scrollbar-thumb:hover {
 /* Explicit Zero-Latency Instant Motion Mode (`[data-tone-motion="instant"]`) */
 [data-tone-motion="instant"] {
   --tone-dur-instant: 0ms;
+  --tone-dur-press-in: 0ms;
   --tone-dur-micro: 0ms;
   --tone-dur-control: 0ms;
+  --tone-dur-press-out: 0ms;
   --tone-dur-surface: 0ms;
   --tone-dur-panel: 0ms;
   --tone-dur-sheet: 0ms;
   --tone-dur-spring: 0ms;
+  --tone-dur-spring-snappy: 0ms;
+  --tone-dur-spring-tactile: 0ms;
+  --tone-dur-spring-fluid: 0ms;
+  --tone-dur-spring-gentle: 0ms;
   --tone-dur-roll: 0ms;
   --tone-dur-page-exit: 0ms;
   --tone-dur-page-enter: 0ms;
   --tone-page-travel: 0px;
+  --tone-ease-press-release: linear;
   --tone-ease-spring: linear;
   --tone-ease-spring-snappy: linear;
   --tone-ease-spring-tactile: linear;
   --tone-ease-spring-soft: linear;
 }
 
-[data-tone-motion="instant"] .tone-press,
-[data-tone-motion="instant"] .tone-pressable,
-[data-tone-motion="instant"] .tone-tactile-bevel,
-[data-tone-motion="instant"] .tone-hover-card,
-[data-tone-motion="instant"] .tone-switch,
-[data-tone-motion="instant"] .tone-switch-thumb,
-[data-tone-motion="instant"] .tone-slider-thumb,
-[data-tone-motion="instant"] .tone-checkbox-path,
-[data-tone-motion="instant"] .tone-popup-motion,
-[data-tone-motion="instant"] .tone-dialog-motion,
-[data-tone-motion="instant"] .tone-toast,
-[data-tone-motion="instant"] .tone-nav-popup,
-[data-tone-motion="instant"] .tone-nav-content,
-[data-tone-motion="instant"] .tone-scroll-header,
-[data-tone-motion="instant"] .tone-glass-interactive,
-[data-tone-motion="instant"] .tone-link,
-[data-tone-motion="instant"] .tone-editorial-row,
-[data-tone-motion="instant"] .tone-dropzone {
+/* Universal 0ms cut across all CSS & Tailwind utilities (never sets transform: none on * or positioned elements) */
+[data-tone-motion="instant"],
+[data-tone-motion="instant"] *,
+[data-tone-motion="instant"] *::before,
+[data-tone-motion="instant"] *::after {
   transition-duration: 0ms !important;
   transition-delay: 0ms !important;
+  animation-duration: 0ms !important;
+  animation-delay: 0ms !important;
+  scroll-behavior: auto !important;
 }
 
 [data-tone-motion="instant"] .tone-press:active:not(:disabled),
 [data-tone-motion="instant"] .tone-pressable:active:not(:disabled),
+[data-tone-motion="instant"] .tone-glass-interactive:active:not(:disabled),
 [data-tone-motion="instant"] .tone-tactile-bevel:active:not(:disabled),
 [data-tone-motion="instant"] .tone-tactile-bevel[data-pressed="true"]:not(:disabled),
-[data-tone-motion="instant"] .tone-slider-thumb[data-dragging="true"],
-[data-tone-motion="instant"] .tone-slider-thumb[data-dragging=""],
+[data-tone-motion="instant"] .tone-tactile-bevel[data-pressed=""]:not(:disabled),
 [data-tone-motion="instant"] .tone-popup-motion,
 [data-tone-motion="instant"] .tone-dialog-motion,
 [data-tone-motion="instant"] .tone-nav-popup,
 [data-tone-motion="instant"] .tone-nav-content {
   transform: none !important;
   animation: none !important;
+}
+
+/* Preserve snap-point offset & live swipe tracking while cutting 100% slide travel to 0ms */
+[data-tone-motion="instant"] .tone-drawer-motion {
+  transform: translate3d(
+    var(--drawer-swipe-movement-x, 0px),
+    calc(var(--drawer-snap-point-offset, 0px) + var(--drawer-swipe-movement-y, 0px)),
+    0
+  ) !important;
+  animation: none !important;
+}
+
+[data-tone-motion="instant"] .tone-drawer-motion[data-starting-style],
+[data-tone-motion="instant"] .tone-drawer-motion[data-ending-style],
+[data-tone-motion="instant"] .tone-drawer-motion[data-state="closed"] {
+  opacity: 0;
+}
+
+[data-tone-motion="instant"] .tone-slider-thumb,
+[data-tone-motion="instant"] .tone-slider-thumb:hover,
+[data-tone-motion="instant"] .tone-slider-thumb[data-dragging="true"],
+[data-tone-motion="instant"] .tone-slider-thumb[data-dragging=""] {
+  scale: none !important;
+}
+
+[data-tone-motion="instant"] .tone-switch:active:not(:disabled) .tone-switch-thumb {
+  transform: translate3d(0, 0, 0) !important;
+}
+
+[data-tone-motion="instant"]
+  .tone-switch[data-checked="true"]:active:not(:disabled)
+  .tone-switch-thumb,
+[data-tone-motion="instant"] .tone-switch[data-checked=""]:active:not(:disabled) .tone-switch-thumb,
+[data-tone-motion="instant"]
+  .tone-switch[aria-checked="true"]:active:not(:disabled)
+  .tone-switch-thumb {
+  transform: translate3d(18px, 0, 0) !important;
 }
 
 [data-tone-motion="instant"] .tone-shimmer-text,
@@ -4269,6 +4690,22 @@ html::-webkit-scrollbar-thumb:hover {
 [data-tone-motion="instant"] .tone-glass-swap,
 [data-tone-motion="instant"] .tone-scroll-linked-chrome {
   animation: none !important;
+}
+
+[data-tone-motion="instant"] .tone-marquee-track {
+  transform: none !important;
+  width: auto !important;
+  flex-wrap: wrap !important;
+  will-change: auto !important;
+}
+
+[data-tone-motion="instant"] .tone-marquee-fade {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+
+[data-tone-motion="instant"] [data-tone-marquee-clone="true"] {
+  display: none !important;
 }
 
 [data-tone-motion="instant"] .tone-shimmer-text {

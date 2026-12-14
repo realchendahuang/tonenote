@@ -455,7 +455,7 @@ function TokensTopic({ locale }: { locale: Locale }) {
                   onClick={() => handleSelectFamily(family.id)}
                   title={`${family.repo} · ${isZh ? family.taglineZh : family.taglineEn}`}
                   className={[
-                    "tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-2.5 text-[13.5px] font-medium transition-colors",
+                    "tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-2.5 text-[13.5px] font-medium",
                     selected
                       ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] ring-1 ring-[var(--tone-border-strong)]"
                       : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -484,7 +484,7 @@ function TokensTopic({ locale }: { locale: Locale }) {
                 onClick={() => updateThemeConfig({ accent: preset.id })}
                 title={preset.source}
                 className={[
-                  "tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 text-[13.5px] font-medium transition-colors",
+                  "tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 text-[13.5px] font-medium",
                   active
                     ? "border-[var(--tone-accent)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]"
                     : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -560,7 +560,7 @@ function TokensTopic({ locale }: { locale: Locale }) {
 
       <SystemStageFrame
         id="token-chain"
-        tocLabel={isZh ? "三层链路与实时预览" : "Token chain & live stage"}
+        tocLabel={isZh ? "三层变量与实时预览" : "Token chain & live stage"}
       >
         <div className="space-y-5" style={activeVars as React.CSSProperties}>
           {/* 3-Tier Interactive Reference Chain */}
@@ -706,7 +706,7 @@ function TokensTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -716,25 +716,25 @@ function TokensTopic({ locale }: { locale: Locale }) {
  * ========================================================================== */
 
 const SURFACE_LAYERS = [
-  { token: "--tone-bg", roleZh: "画布基底", roleEn: "Canvas" },
-  { token: "--tone-bg-sidebar", roleZh: "侧栏平面", roleEn: "Sidebar" },
-  { token: "--tone-bg-recessed", roleZh: "沉降槽面", roleEn: "Recessed" },
-  { token: "--tone-bg-surface", roleZh: "卡片表面", roleEn: "Surface" },
-  { token: "--tone-bg-elevated", roleZh: "抬升浮层", roleEn: "Elevated" },
+  { token: "--tone-bg", roleZh: "画布底色", roleEn: "Canvas" },
+  { token: "--tone-bg-sidebar", roleZh: "侧栏底色", roleEn: "Sidebar" },
+  { token: "--tone-bg-recessed", roleZh: "内凹底色", roleEn: "Recessed" },
+  { token: "--tone-bg-surface", roleZh: "卡片底色", roleEn: "Surface" },
+  { token: "--tone-bg-elevated", roleZh: "浮起层", roleEn: "Elevated" },
 ] as const;
 
 const INK_TOKENS = [
   { token: "--tone-ink", roleZh: "主文字", roleEn: "Primary ink" },
   { token: "--tone-ink-secondary", roleZh: "次级文字", roleEn: "Secondary" },
   { token: "--tone-ink-muted", roleZh: "弱化文字", roleEn: "Muted" },
-  { token: "--tone-ink-faint", roleZh: "提示文字", roleEn: "Faint" },
+  { token: "--tone-ink-faint", roleZh: "最弱文字", roleEn: "Faint" },
 ] as const;
 
 const BORDER_TOKENS = [
   { token: "--tone-border-subtle", roleZh: "极细分隔", roleEn: "Subtle" },
   { token: "--tone-border", roleZh: "默认描边", roleEn: "Default" },
   { token: "--tone-border-strong", roleZh: "控件描边", roleEn: "Strong" },
-  { token: "--tone-border-hover", roleZh: "悬浮描边", roleEn: "Hover" },
+  { token: "--tone-border-hover", roleZh: "悬停描边", roleEn: "Hover" },
 ] as const;
 
 const NEUTRAL_SCALE = [
@@ -915,19 +915,19 @@ function ColorTopic({ locale }: { locale: Locale }) {
     {
       token: "--tone-bg",
       value: resolvedColors["--tone-bg"] || (isDark ? "#111110" : "#FDFDFC"),
-      note: isZh ? "Radix Sand 画布底板" : "Radix Sand canvas ground",
+      note: isZh ? "Radix Sand 画布底色" : "Radix Sand canvas ground",
       swatch: "var(--tone-bg)",
     },
     {
       token: "--tone-bg-surface",
       value: resolvedColors["--tone-bg-surface"] || (isDark ? "#151514" : "#FFFFFF"),
-      note: isZh ? "纯实色卡片承载面" : "Opaque layout card surface",
+      note: isZh ? "实色卡片底色" : "Opaque layout card surface",
       swatch: "var(--tone-bg-surface)",
     },
     {
       token: "--tone-ink",
       value: resolvedColors["--tone-ink"] || (isDark ? "#F0F0EC" : "#1A1A17"),
-      note: isZh ? "主墨色（≥15:1 AAA）" : "Primary ink (≥15:1 AAA)",
+      note: isZh ? "主文字色（≥15:1 AAA）" : "Primary ink (≥15:1 AAA)",
       swatch: "var(--tone-ink)",
     },
     {
@@ -937,13 +937,13 @@ function ColorTopic({ locale }: { locale: Locale }) {
         (isDark
           ? derivedTheme.darkVars["--tone-accent-solid"].toUpperCase()
           : derivedTheme.lightVars["--tone-accent-solid"].toUpperCase()),
-      note: isZh ? "1% 单点功能强调色" : "1% single functional accent",
+      note: isZh ? "关键操作强调色（占比 1%）" : "1% single functional accent",
       swatch: "var(--tone-accent-solid)",
     },
     {
       token: "--tone-ai-solid",
       value: resolvedColors["--tone-ai-solid"] || (isDark ? "#8B7EC8" : "#5E409D"),
-      note: isZh ? "独立 Flexoki 紫靛 AI 语义" : "Dedicated Flexoki AI purple semantic",
+      note: isZh ? "AI 专用紫靛色（Flexoki）" : "Dedicated Flexoki AI purple semantic",
       swatch: "var(--tone-ai-solid)",
     },
   ];
@@ -1104,7 +1104,7 @@ function ColorTopic({ locale }: { locale: Locale }) {
                     color: s.fg,
                     boxShadow: `inset 0 0 0 1px ${s.ring}`,
                   }}
-                  className="tone-focus tone-pressable group flex h-[86px] w-full cursor-pointer flex-col justify-between rounded-[var(--tone-radius-xl)] p-3 text-left transition-transform duration-[var(--tone-dur-micro)] hover:-translate-y-0.5"
+                  className="tone-focus tone-pressable tone-press-card group flex h-[86px] w-full cursor-pointer flex-col justify-between rounded-[var(--tone-radius-xl)] p-3 text-left hover:-translate-y-0.5"
                 >
                   <div className="flex items-center justify-between gap-1.5">
                     <span className="truncate text-[14px] font-semibold">{s.name}</span>
@@ -1359,7 +1359,7 @@ function ColorTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -1464,7 +1464,7 @@ function DualPolarityPane({
         {/* Synced Compact Table Showing Elevated / Surface Layers */}
         <div className="overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg)]">
           <div className="grid grid-cols-12 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-2.5 py-2 text-[13.5px] font-medium text-[var(--tone-ink-faint)]">
-            <span className="col-span-5">{isZh ? "表面层级" : "Surface"}</span>
+            <span className="col-span-5">{isZh ? "面板层级" : "Surface"}</span>
             <span className="col-span-4">{isZh ? "色值" : "HEX"}</span>
             <span className="col-span-3 text-right">{isZh ? "状态" : "State"}</span>
           </div>
@@ -1551,30 +1551,30 @@ function DarkModeTopic({ locale }: { locale: Locale }) {
     {
       token: "--tone-bg (dark)",
       value: "#111110",
-      note: isZh ? "暖黑画布基底（禁用纯黑 #000）" : "Warm obsidian ground (never #000)",
+      note: isZh ? "暖黑画布底色（禁用纯黑 #000）" : "Warm obsidian ground (never #000)",
       swatch: "#111110",
     },
     {
       token: "--tone-bg-surface (dark)",
       value: "#151514",
-      note: isZh ? "卡片承载面，微抬亮度分层" : "Elevated card surface layer",
+      note: isZh ? "卡片底色，比画布稍亮一层" : "Elevated card surface layer",
       swatch: "#151514",
     },
     {
       token: "--tone-bg-elevated (dark)",
       value: "#222220",
-      note: isZh ? "浮层与抽屉，越高海拔越浅" : "Higher elevation becomes lighter",
+      note: isZh ? "浮层与抽屉：层级越高，底色越亮" : "Higher elevation becomes lighter",
       swatch: "#222220",
     },
     {
       token: "--tone-specular-top",
       value: "inset 0 1px rgba(255,.075)",
-      note: isZh ? "暗色 1px 顶部漫反射高光" : "1px top catchlight for dark depth",
+      note: isZh ? "暗色模式 1px 顶部高光" : "1px top catchlight for dark depth",
     },
     {
       token: "--tone-accent (dark)",
       value: derived.darkVars["--tone-accent"].toUpperCase(),
-      note: isZh ? "Flexoki 400 降饱和提亮校准" : "Calibrated Flexoki 400 luminance lift",
+      note: isZh ? "按 Flexoki 400 降低饱和度并提亮" : "Calibrated Flexoki 400 luminance lift",
       swatch: derived.darkVars["--tone-accent"],
     },
   ];
@@ -1616,7 +1616,7 @@ function DarkModeTopic({ locale }: { locale: Locale }) {
 
       <SystemStageFrame
         id="dual-polarity"
-        tocLabel={isZh ? "明暗双极实时对照" : "Live light & dark comparison"}
+        tocLabel={isZh ? "浅色与深色实时对照" : "Live light & dark comparison"}
       >
         <div className="space-y-4">
           <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
@@ -1652,9 +1652,9 @@ function DarkModeTopic({ locale }: { locale: Locale }) {
           {/* Calibration Comparison Strip */}
           <div className="grid grid-cols-2 gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-3.5 sm:grid-cols-4">
             {[
-              { labelZh: "画布基底", labelEn: "Canvas", pair: "#FDFDFC ↔ #111110" },
-              { labelZh: "卡片表面", labelEn: "Surface", pair: "#FFFFFF ↔ #151514" },
-              { labelZh: "抬升浮层", labelEn: "Elevated", pair: "#FFFFFF ↔ #222220" },
+              { labelZh: "画布底色", labelEn: "Canvas", pair: "#FDFDFC ↔ #111110" },
+              { labelZh: "卡片底色", labelEn: "Surface", pair: "#FFFFFF ↔ #151514" },
+              { labelZh: "浮起层", labelEn: "Elevated", pair: "#FFFFFF ↔ #222220" },
               { labelZh: "边缘高光", labelEn: "Edge Cue", pair: "Shadow ↔ 1px Rim" },
             ].map((item) => (
               <div key={item.labelEn} className="min-w-0 space-y-0.5">
@@ -1670,7 +1670,7 @@ function DarkModeTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -1684,15 +1684,15 @@ type FontSizePreset = "13" | "14" | "15" | "16";
 const FINANCIAL_SCENARIOS = [
   [
     { metricZh: "核心营收", metricEn: "Net Revenue", val: 1111.1, delta: "+11.1%" },
-    { metricZh: "云端算力", metricEn: "Compute Spend", val: -8888.8, delta: "−8.4%" },
-    { metricZh: "季度结余", metricEn: "Quarter Margin", val: 12040.11, delta: "+24.0%" },
-    { metricZh: "待结算项", metricEn: "Pending Clear", val: 101.05, delta: "+0.8%" },
+    { metricZh: "云端开销", metricEn: "Compute Spend", val: -8888.8, delta: "−8.4%" },
+    { metricZh: "季度毛利", metricEn: "Quarter Margin", val: 12040.11, delta: "+24.0%" },
+    { metricZh: "待结算金额", metricEn: "Pending Clear", val: 101.05, delta: "+0.8%" },
   ],
   [
     { metricZh: "核心营收", metricEn: "Net Revenue", val: 8888.88, delta: "+18.8%" },
-    { metricZh: "云端算力", metricEn: "Compute Spend", val: -1111.11, delta: "−1.1%" },
-    { metricZh: "季度结余", metricEn: "Quarter Margin", val: 48190.0, delta: "+31.2%" },
-    { metricZh: "待结算项", metricEn: "Pending Clear", val: 889.8, delta: "+4.5%" },
+    { metricZh: "云端开销", metricEn: "Compute Spend", val: -1111.11, delta: "−1.1%" },
+    { metricZh: "季度毛利", metricEn: "Quarter Margin", val: 48190.0, delta: "+31.2%" },
+    { metricZh: "待结算金额", metricEn: "Pending Clear", val: 889.8, delta: "+4.5%" },
   ],
 ] as const;
 
@@ -1734,11 +1734,11 @@ function TypographyTopic({ locale }: { locale: Locale }) {
     {
       token: "--tone-text-xs",
       px: Math.max(basePx - 3, 12),
-      roleZh: "绝对地板（仅徽章 / kbd / 刻度）",
+      roleZh: "最小字号（仅徽章 / kbd / 刻度）",
       roleEn: "Floor (badges, kbd, ticks only)",
       sampleZh: "状态徽章 · 快捷键 ⌘K · 图表刻度",
       sampleEn: "Badges, ⌘K keycaps, chart axis ticks",
-      badge: isZh ? "12px 地板" : "12px Floor",
+      badge: isZh ? "12px 最小字号" : "12px Floor",
       badgeTone: "warning" as const,
     },
   ];
@@ -1762,17 +1762,22 @@ function TypographyTopic({ locale }: { locale: Locale }) {
     {
       token: "--tone-text-xs",
       value: `${Math.max(basePx - 3, 12)}px (floor 12px)`,
-      note: isZh ? "绝对地板，仅限徽章、kbd 与刻度" : "Hard floor: badges, kbd & ticks",
+      note: isZh ? "最小字号，仅限徽章、kbd 与刻度" : "Hard floor: badges, kbd & ticks",
+    },
+    {
+      token: "--tone-font-display",
+      value: "Instrument Sans + IBM Plex Sans SC",
+      note: isZh ? "展示标题与大号 KPI 字族" : "Architectural display & KPI face",
     },
     {
       token: "--tone-font-sans",
-      value: "Tone CJK Sans (95.5%) + Geist",
-      note: isZh ? "中英光学对齐与标点校准" : "Calibrated CJK sans + Geist",
+      value: "Inter v4.1 (opsz) + IBM Plex Sans SC (95.5%)",
+      note: isZh ? "光学字号正文与 400/500/600 中文切片" : "Optical UI sans + sliced CJK",
     },
     {
       token: "--tone-font-mono",
-      value: "Geist Mono (ss09)",
-      note: isZh ? "斜杠零 + 2ch 等宽对齐" : "Slashed zero + 2ch alignment",
+      value: "IBM Plex Mono (zero / ss03)",
+      note: isZh ? "斜杠零、真斜体与 2ch 等宽对齐" : "Slashed zero, true italic & 2ch alignment",
     },
     {
       token: ".tone-tabular",
@@ -1818,14 +1823,89 @@ function TypographyTopic({ locale }: { locale: Locale }) {
 
       <SystemStageFrame
         id="type-specimen"
-        tocLabel={isZh ? "字阶地板、等宽与字重" : "Type floor, tabular & weights"}
+        tocLabel={isZh ? "字号阶梯、等宽与字重" : "Type floor, tabular & weights"}
       >
         <div data-tone-font-size={fontScale} className="space-y-4">
+          {/* Built-in 4-Role SIL OFL 1.1 Typeface Architecture */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {[
+              {
+                roleZh: "展示标题",
+                roleEn: "Display",
+                family: "Instrument Sans",
+                token: "--tone-font-display",
+                sampleZh: "简约不简单 · 39 ms",
+                sampleEn: "Simple, not simplistic.",
+                style: {
+                  fontFamily: "var(--tone-font-display)",
+                  fontWeight: 600,
+                  fontSize: "20px",
+                  letterSpacing: isZh ? "-0.004em" : "-0.024em",
+                } as React.CSSProperties,
+              },
+              {
+                roleZh: "拉丁正文 · opsz",
+                roleEn: "UI Sans · opsz",
+                family: "Inter Variable v4.1",
+                token: "--tone-font-sans",
+                sampleZh: "Optical Size 14–32 · Aa 0469",
+                sampleEn: "Optical Size 14–32 · Aa 0469",
+                style: {
+                  fontFamily: "var(--tone-font-sans)",
+                  fontWeight: 400,
+                  fontSize: "17px",
+                } as React.CSSProperties,
+              },
+              {
+                roleZh: "内置中文切片",
+                roleEn: "Built-in CJK",
+                family: "IBM Plex Sans SC",
+                token: "400 / 500 / 600 · 95.5%",
+                sampleZh: "克制清晰、舒展耐读",
+                sampleEn: "简体中文 · 95.5% 光学对齐",
+                style: {
+                  fontFamily: "var(--tone-font-sans)",
+                  fontWeight: 500,
+                  fontSize: "17px",
+                } as React.CSSProperties,
+              },
+              {
+                roleZh: "等宽代码 · 斜杠零",
+                roleEn: "Code · Slashed Zero",
+                family: "IBM Plex Mono",
+                token: "--tone-font-mono",
+                sampleZh: "0123456789 · fn()",
+                sampleEn: "0123456789 · fn()",
+                style: {
+                  fontFamily: "var(--tone-font-mono)",
+                  fontWeight: 400,
+                  fontSize: "16px",
+                } as React.CSSProperties,
+              },
+            ].map((card) => (
+              <div
+                key={card.family}
+                className="flex min-w-0 flex-col justify-between gap-2.5 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] px-4 py-3.5 shadow-[var(--tone-shadow-xs)]"
+              >
+                <div className="flex items-center justify-between gap-2 text-[13px] text-[var(--tone-ink-faint)]">
+                  <span className="shrink-0">{isZh ? card.roleZh : card.roleEn}</span>
+                  <span className="truncate font-mono text-[12px]">{card.token}</span>
+                </div>
+                <div style={card.style} className="truncate text-[var(--tone-ink)]">
+                  {isZh ? card.sampleZh : card.sampleEn}
+                </div>
+                <div className="truncate text-[13px] font-medium text-[var(--tone-ink-secondary)]">
+                  {card.family}
+                </div>
+              </div>
+            ))}
+          </div>
+
           {/* Type Scale Floor Ladder (15px Body / 14px Controls / 13px Tables / 12px Hard Floor) */}
           <div className="overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
             <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-2.5">
               <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
-                {isZh ? "字号阶梯与最小地板" : "Type scale & floor"}
+                {isZh ? "字号阶梯与最小字号" : "Type scale & floor"}
               </span>
             </div>
             <div className="divide-y divide-[var(--tone-border-subtle)]">
@@ -1874,19 +1954,22 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                     <>
                       <h3>中英混排</h3>
                       <p>
-                        正文基准为<code>{fontScale}px</code>，英文用<code>Geist</code>（行高
-                        <code>1.62</code>），中文用<code>Tone CJK Sans</code>（<code>95.5%</code>
-                        光学缩放、行高<code>1.76</code>），“引号”与《书名号》自动匹配中文标点。
+                        正文基准为<code>{fontScale}px</code>，英文用<code>Inter v4.1</code>（含{" "}
+                        <code>opsz</code> 光学字号、行高<code>1.62</code>），标题用{" "}
+                        <code>Instrument Sans</code>，中文内置<code>IBM Plex Sans SC</code>（
+                        <code>95.5%</code>光学缩放、<code>400/500/600</code>真字重、行高
+                        <code>1.76</code>），“引号”与《书名号》自动匹配中文标点。
                       </p>
                     </>
                   ) : (
                     <>
                       <h3>Latin and CJK</h3>
                       <p>
-                        Body copy sits at <code>{fontScale}px</code>. Latin uses <code>Geist</code>{" "}
-                        at <code>1.62</code> leading while CJK pairs with <code>Tone CJK Sans</code>{" "}
-                        at <code>95.5%</code> optical scale and <code>1.76</code> leading, keeping
-                        CJK punctuation optically aligned.
+                        Body copy sits at <code>{fontScale}px</code>. Latin pairs{" "}
+                        <code>Instrument Sans</code> for headings with <code>Inter v4.1</code> (
+                        <code>opsz 14–32</code>, <code>1.62</code> leading) for UI copy, while CJK
+                        ships built-in <code>IBM Plex Sans SC</code> slices at <code>95.5%</code>{" "}
+                        optical scale and <code>1.76</code> leading with aligned punctuation.
                       </p>
                     </>
                   )}
@@ -1896,7 +1979,7 @@ function TypographyTopic({ locale }: { locale: Locale }) {
               {/* CLI Mono Line & Kbd Strip */}
               <div className="space-y-2.5 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)] p-4">
                 <div className="flex items-center justify-between gap-2 text-[13px] text-[var(--tone-ink-faint)]">
-                  <span className="font-mono">--tone-font-mono · ss09</span>
+                  <span className="font-mono">--tone-font-mono · zero / ss03</span>
                   <span className="font-mono">0123456789</span>
                 </div>
                 <div className="tone-no-scrollbar overflow-x-auto rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3 py-2">
@@ -2009,7 +2092,7 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                   {
                     weight: 600,
                     name: "600 · Semibold",
-                    roleZh: "页面标题 · 卡片抬头",
+                    roleZh: "页面标题 · 卡片标题",
                     roleEn: "Headings · Card titles",
                     sampleZh: "视觉基础与排版",
                     sampleEn: "Visual foundations & type",
@@ -2023,15 +2106,17 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                     </div>
                     <div
                       style={{
+                        fontFamily:
+                          w.weight === 600 ? "var(--tone-font-display)" : "var(--tone-font-sans)",
                         fontWeight: w.weight,
                         fontSize: `var(${w.sizeVar})`,
                         letterSpacing:
                           w.weight === 600
                             ? isZh
-                              ? "-0.008em"
-                              : "-0.02em"
+                              ? "-0.004em"
+                              : "-0.024em"
                             : isZh
-                              ? "0.012em"
+                              ? "0.01em"
                               : "0em",
                       }}
                       className="truncate text-[var(--tone-ink)]"
@@ -2046,7 +2131,7 @@ function TypographyTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -2102,7 +2187,7 @@ const BREAKPOINT_META: Record<
     cardCols: 3,
     gutter: 24,
     margin: 32,
-    sceneZh: "标准工作台",
+    sceneZh: "笔记本",
     sceneEn: "Laptop",
   },
   xl: {
@@ -2403,7 +2488,7 @@ function LayoutTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -2539,7 +2624,7 @@ function DensityTopic({ locale }: { locale: Locale }) {
             options={[
               { value: "compact", label: isZh ? "紧凑 Compact · 30px" : "Compact · 30px" },
               { value: "default", label: isZh ? "默认 Default · 36px" : "Default · 36px" },
-              { value: "spacious", label: isZh ? "舒展 Spacious · 44px" : "Spacious · 44px" },
+              { value: "spacious", label: isZh ? "宽松 · 44px" : "Spacious · 44px" },
             ]}
           />
         </div>
@@ -2693,7 +2778,7 @@ function DensityTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }

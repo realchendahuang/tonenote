@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { toneCn } from "./cn";
+import { TONE_SPRING_FLUID, TONE_SPRING_GENTLE, TONE_SPRING_SNAPPY } from "./motion-tokens";
 
 /* ==========================================================================
  * Tone UI · Pure CSS Refined Glass & Tactile Surface Primitives
@@ -68,7 +69,7 @@ export function useToneGlassGlint(enabled = true, options: { mode?: ToneGlassGli
 
   const onPointerEnter = React.useCallback(
     (e: React.PointerEvent<HTMLElement>) => {
-      if (!enabled || !allowHover || e.pointerType !== "mouse") return;
+      if (!enabled || !allowHover || e.pointerType !== "mouse" || isGlassMotionReduced()) return;
       rectRef.current = e.currentTarget.getBoundingClientRect();
     },
     [enabled, allowHover]
@@ -76,7 +77,7 @@ export function useToneGlassGlint(enabled = true, options: { mode?: ToneGlassGli
 
   const onPointerMove = React.useCallback(
     (e: React.PointerEvent<HTMLElement>) => {
-      if (!enabled || !allowHover || e.pointerType !== "mouse") return;
+      if (!enabled || !allowHover || e.pointerType !== "mouse" || isGlassMotionReduced()) return;
       pendingMoveRef.current = { el: e.currentTarget, clientX: e.clientX, clientY: e.clientY };
       if (rafRef.current !== null || typeof window === "undefined") return;
       rafRef.current = window.requestAnimationFrame(() => {
@@ -93,7 +94,7 @@ export function useToneGlassGlint(enabled = true, options: { mode?: ToneGlassGli
 
   const onPointerDown = React.useCallback(
     (e: React.PointerEvent<HTMLElement>) => {
-      if (!enabled || !allowPress || e.button !== 0) return;
+      if (!enabled || !allowPress || e.button !== 0 || isGlassMotionReduced()) return;
       cancelPendingMove();
       const el = e.currentTarget;
       applyPoint(el, e.clientX, e.clientY, true);
@@ -137,7 +138,7 @@ export function useToneGlassGlint(enabled = true, options: { mode?: ToneGlassGli
 
   const onKeyDown = React.useCallback(
     (e: React.KeyboardEvent<HTMLElement>) => {
-      if (!enabled || !allowPress || e.repeat) return;
+      if (!enabled || !allowPress || e.repeat || isGlassMotionReduced()) return;
       if (e.key !== " " && e.key !== "Enter") return;
       const el = e.currentTarget;
       el.style.setProperty("--tone-glint-x", "50%");
@@ -621,7 +622,7 @@ export function ToneGlassSwap({ children, swapKey, className = "" }: ToneGlassSw
     <span
       key={swapKey}
       className={toneCn(
-        "tone-glass-swap inline-flex items-center justify-center animate-[tone-swap-in_180ms_var(--tone-ease-out)_both]",
+        "tone-glass-swap inline-flex items-center justify-center animate-[tone-swap-in_var(--tone-dur-page-enter)_var(--tone-ease-out)_both]",
         className
       )}
     >
@@ -641,14 +642,10 @@ export function ToneGlassReveal({ open, children, className = "", ...rest }: Ton
       data-open={open ? "true" : "false"}
       aria-hidden={!open}
       inert={!open}
-      className={toneCn(
-        "grid transition-[grid-template-rows,opacity] duration-[var(--tone-dur-surface)] ease-[var(--tone-ease-out)]",
-        open ? "grid-rows-[1fr] opacity-100" : "pointer-events-none grid-rows-[0fr] opacity-0",
-        className
-      )}
+      className={toneCn("tone-collapse", !open && "pointer-events-none", className)}
       {...rest}
     >
-      <div className="overflow-hidden">{children}</div>
+      <div className="tone-collapse-inner">{children}</div>
     </div>
   );
 }
@@ -898,9 +895,14 @@ export function ToneSlideToConfirm({
         return;
       }
 
-      const k = opts?.stiffness ?? 460;
-      const c = opts?.damping ?? 34;
-      const m = opts?.mass ?? 0.88;
+      const fluidSpring = TONE_SPRING_FLUID as {
+        stiffness?: number;
+        damping?: number;
+        mass?: number;
+      };
+      const k = opts?.stiffness ?? fluidSpring.stiffness ?? 420;
+      const c = opts?.damping ?? fluidSpring.damping ?? 34;
+      const m = opts?.mass ?? fluidSpring.mass ?? 0.85;
       let lastTime = performance.now();
 
       const step = (now: number) => {
@@ -994,7 +996,10 @@ export function ToneSlideToConfirm({
     armedRef.current = false;
     setArmed(false);
     setAriaValueNow(100);
-    animateTo(maxTravel, { stiffness: 520, damping: 38, mass: 0.9 });
+    animateTo(
+      maxTravel,
+      TONE_SPRING_SNAPPY as { stiffness?: number; damping?: number; mass?: number }
+    );
 
     try {
       await onConfirm?.();
@@ -1014,7 +1019,7 @@ export function ToneSlideToConfirm({
         setStatus("idle");
         setAriaValueNow(0);
         velocityRef.current = 0;
-        animateTo(0, { stiffness: 320, damping: 34, mass: 1 });
+        animateTo(0, TONE_SPRING_GENTLE as { stiffness?: number; damping?: number; mass?: number });
       }, 1500);
     } catch {
       if (!mountedRef.current) return;
@@ -1022,7 +1027,7 @@ export function ToneSlideToConfirm({
       setStatus("idle");
       setAriaValueNow(0);
       velocityRef.current = 0;
-      animateTo(0, { stiffness: 420, damping: 34, mass: 0.85 });
+      animateTo(0, TONE_SPRING_FLUID as { stiffness?: number; damping?: number; mass?: number });
     }
   }, [animateTo, applyFrame, measureMaxTravel, onConfirm]);
 
@@ -1105,7 +1110,7 @@ export function ToneSlideToConfirm({
     } else {
       armedRef.current = false;
       setArmed(false);
-      animateTo(0, { stiffness: 440, damping: 32, mass: 0.85 });
+      animateTo(0, TONE_SPRING_FLUID as { stiffness?: number; damping?: number; mass?: number });
     }
   };
 
@@ -1132,7 +1137,7 @@ export function ToneSlideToConfirm({
       onKeyDown={handleKeyDown}
       style={{ height: dims.trackH }}
       className={toneCn(
-        "tone-focus relative flex w-full max-w-[340px] touch-none items-center overflow-hidden rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] transition-colors duration-200 select-none",
+        "tone-focus relative flex w-full max-w-[340px] touch-none items-center overflow-hidden rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] transition-colors duration-[var(--tone-dur-control)] select-none",
         armed && "border-[var(--tone-border-strong)]",
         disabled ? "cursor-not-allowed opacity-50" : "cursor-default",
         className
@@ -1178,7 +1183,7 @@ export function ToneSlideToConfirm({
           transform: "translate3d(0px, 0, 0) scale(1)",
         }}
         className={toneCn(
-          "absolute z-20 flex touch-none items-center justify-center rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-sm)] transition-[border-color,box-shadow] duration-150 will-change-transform",
+          "absolute z-20 flex touch-none items-center justify-center rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-sm)] transition-[border-color,box-shadow] duration-[var(--tone-dur-control)] will-change-transform",
           dragging && "shadow-[var(--tone-shadow-md)]",
           armed && "border-[var(--tone-accent)] text-[var(--tone-accent)]",
           disabled ? "cursor-not-allowed" : "cursor-grab active:cursor-grabbing"
@@ -1263,7 +1268,7 @@ export const ToneActionButton = React.forwardRef<HTMLButtonElement, ToneActionBu
         disabled={disabled || isBusy}
         data-state={state}
         className={toneCn(
-          "tone-focus tone-pressable inline-flex h-[var(--tone-control-h)] cursor-pointer items-center justify-center gap-2 rounded-[var(--tone-radius-md)] border px-4 text-[length:var(--tone-text-caption)] font-medium transition-colors duration-[var(--tone-dur-micro)] disabled:cursor-not-allowed disabled:opacity-50",
+          "tone-focus tone-pressable inline-flex h-[var(--tone-control-h)] cursor-pointer items-center justify-center gap-2 rounded-[var(--tone-radius-md)] border px-4 text-[length:var(--tone-text-caption)] font-medium disabled:cursor-not-allowed disabled:opacity-50",
           variant === "primary"
             ? "border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-sm)] hover:bg-[var(--tone-primary-hover)]"
             : variant === "secondary"

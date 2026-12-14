@@ -283,15 +283,18 @@ import {
   ToneToolbarButton,
   ToneToolbarGroup,
   ToneToolbarSeparator,
+  TONE_DURATIONS,
+  TONE_REDUCED_TRANSITION,
   ToneTooltip,
   ToneTooltipProvider,
   ToneTransitionPanel,
   ToneTreeSelect,
   ToneTreeView,
+  resolveToneTransition,
   toneToast,
+  useToneMotionMode,
   useToneSound,
   useToneToast,
-  useReducedMotion,
 } from "./primitives";
 
 /* ==========================================================================
@@ -629,7 +632,7 @@ function ColorSwatchGrid({ locale }: { locale: "zh" | "en" }) {
               color: s.fg,
               boxShadow: `inset 0 0 0 1px ${s.ring}`,
             }}
-            className="tone-focus tone-pressable group relative flex h-[88px] w-full cursor-pointer flex-col justify-between rounded-[var(--tone-radius-xl)] p-3.5 text-left transition-[transform,box-shadow] duration-[var(--tone-dur-micro)] hover:-translate-y-0.5"
+            className="tone-focus tone-pressable tone-press-card group relative flex h-[88px] w-full cursor-pointer flex-col justify-between rounded-[var(--tone-radius-xl)] p-3.5 text-left motion-safe:hover:-translate-y-0.5"
           >
             <div className="flex items-center justify-between gap-2">
               <span
@@ -1056,7 +1059,7 @@ function OverlayGlassClarityStudio({
                   }}
                   aria-pressed={selected}
                   className={[
-                    "tone-focus tone-pressable flex cursor-pointer flex-col items-center rounded-[var(--tone-radius-lg)] border px-2 py-2.5 text-center transition-colors duration-[var(--tone-dur-micro)]",
+                    "tone-focus tone-pressable flex cursor-pointer flex-col items-center rounded-[var(--tone-radius-lg)] border px-2 py-2.5 text-center",
                     selected
                       ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
                       : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-strong)] hover:text-[var(--tone-ink)]",
@@ -1195,7 +1198,7 @@ function OverlayGlassClarityStudio({
               rounded="pill"
               interactive
               bezelWidth={13}
-              className="pointer-events-auto inline-flex h-10 shrink-0 items-center gap-0.5 px-1.5 text-[var(--tone-ink)] transition-colors duration-200"
+              className="pointer-events-auto inline-flex h-10 shrink-0 items-center gap-0.5 px-1.5 text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-panel)]"
             >
               <button
                 type="button"
@@ -1221,7 +1224,7 @@ function OverlayGlassClarityStudio({
               rounded="pill"
               interactive
               bezelWidth={12}
-              className="pointer-events-auto inline-flex h-10 w-10 shrink-0 items-center justify-center text-[var(--tone-ink)] transition-colors duration-200"
+              className="pointer-events-auto inline-flex h-10 w-10 shrink-0 items-center justify-center text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-panel)]"
             >
               <button
                 type="button"
@@ -1243,7 +1246,7 @@ function OverlayGlassClarityStudio({
               rounded="pill"
               interactive
               bezelWidth={14}
-              className="pointer-events-auto flex h-10 min-w-0 flex-1 items-center gap-2 px-3.5 text-[var(--tone-ink)] transition-colors duration-200"
+              className="pointer-events-auto flex h-10 min-w-0 flex-1 items-center gap-2 px-3.5 text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-panel)]"
             >
               <Search
                 size={15}
@@ -3626,8 +3629,8 @@ function FoundationsExtendedExhibits({
               </ToneCallout>
               <ToneCallout variant="tip" locale={locale}>
                 {isZh
-                  ? "等宽数字自动启用 tabular-nums 与 Geist Mono ss09 斜杠零。"
-                  : "Monospace digits enable tabular-nums & ss09 slashed zero."}
+                  ? "等宽数字自动启用 tabular-nums 与 IBM Plex Mono 斜杠零（zero / ss03）。"
+                  : "Monospace digits enable tabular-nums & IBM Plex Mono slashed zero."}
               </ToneCallout>
               <ToneCallout variant="important" collapsible defaultOpen locale={locale}>
                 {isZh
@@ -4606,10 +4609,10 @@ function OverlaysExtendedExhibits({
                     : "Content stays on crisp paper; controls float on pure CSS overlay glass.",
                 },
                 {
-                  title: isZh ? "Geist Variable + Tone CJK Sans" : "Geist Variable + Tone CJK Sans",
+                  title: isZh ? "内置四角色中英字体体系" : "Built-in Bilingual Type Stack",
                   desc: isZh
-                    ? "95.5% 视高缩放对齐、中文标点路由与 ss09 斜杠零等宽数字。"
-                    : "95.5% CJK metric calibration, punctuation routing & ss09 slashed-zero numerals.",
+                    ? "Instrument Sans、Inter v4.1、IBM Plex Sans SC 切片与 IBM Plex Mono 斜杠零。"
+                    : "Instrument Sans, Inter v4.1 opsz, IBM Plex Sans SC slices & IBM Plex Mono.",
                 },
                 {
                   title: isZh ? "跨端原生 Token 与触控降级" : "Native Tokens & Touch Fallback",
@@ -4681,7 +4684,7 @@ function DataExtendedExhibits({
       id: "k3",
       columnId: "done",
       code: "TN-401",
-      title: isZh ? "Geist Mono ss09 斜杠零校准" : "Calibrate Geist Mono ss09 slashed zero",
+      title: isZh ? "IBM Plex Mono 斜杠零校准" : "Calibrate IBM Plex Mono slashed zero",
       priority: "medium",
       assignee: isZh ? "苏清禾" : "Claire Su",
       tags: ["Typography"],
@@ -5449,7 +5452,8 @@ function ToneShowcaseInner({
   setGlassReduceTransparency: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
   const isZh = locale === "zh";
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
   const { toast } = useToneToast();
   const navId = React.useId();
 
@@ -6008,7 +6012,7 @@ function ToneShowcaseInner({
                           setActiveAnimIcons((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
                         }
                         className={[
-                          "tone-focus tone-pressable inline-flex h-9 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] border px-3 text-[length:var(--tone-text-sm)] font-medium transition-colors",
+                          "tone-focus tone-pressable inline-flex h-9 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] border px-3 text-[length:var(--tone-text-sm)] font-medium",
                           on
                             ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
                             : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
@@ -7819,8 +7823,9 @@ function ToneShowcaseInner({
                     {active && (
                       <motion.span
                         layoutId={`${navId}-active`}
-                        transition={reduced ? { duration: 0.1 } : TONE_SPRING_SNAPPY}
-                        className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-selected)]"
+                        transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
+                        style={{ borderRadius: 8 }}
+                        className="pointer-events-none absolute inset-0 bg-[var(--tone-bg-selected)]"
                       />
                     )}
                     <span className="relative z-10">{isZh ? s.labelZh : s.labelEn}</span>
@@ -7839,10 +7844,17 @@ function ToneShowcaseInner({
               animate={{ opacity: 1, y: 0 }}
               exit={
                 reduced
-                  ? { opacity: 0 }
-                  : { opacity: 0, y: -4, transition: { duration: 0.12, ease: TONE_EASE_OUT } }
+                  ? {
+                      opacity: 0,
+                      transition: resolveToneTransition(TONE_REDUCED_TRANSITION, motionMode),
+                    }
+                  : {
+                      opacity: 0,
+                      y: -4,
+                      transition: { duration: TONE_DURATIONS.pageExit, ease: TONE_EASE_OUT },
+                    }
               }
-              transition={reduced ? { duration: 0.1 } : TONE_SPRING_GENTLE}
+              transition={resolveToneTransition(TONE_SPRING_GENTLE, motionMode)}
             >
               {renderSection()}
             </motion.div>

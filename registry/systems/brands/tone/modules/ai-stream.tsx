@@ -9,8 +9,14 @@ import { Streamdown, type StreamdownProps } from "streamdown";
 import { toneCn } from "./cn";
 import { formatToneNumber, triggerToneSound } from "./format";
 import { TONE_ICON_STROKE } from "./icons";
-import { TONE_EASE_OUT, TONE_SPRING_SNAPPY } from "./motion-tokens";
-import { triggerToneHaptic, useReducedMotion, useToneLocale } from "./portal";
+import {
+  resolveToneTransition,
+  TONE_DURATIONS,
+  TONE_EASE_OUT,
+  TONE_REDUCED_TRANSITION,
+  TONE_SPRING_SNAPPY,
+} from "./motion-tokens";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "./portal";
 import { ToneBadge } from "./ui/badge";
 import { ToneButton } from "./ui/button";
 import { ToneHoverCard } from "./ui/hover-card";
@@ -567,7 +573,8 @@ export function ToneInlineReview({
 }: ToneInlineReviewProps) {
   const activeLocale = useToneLocale(locale);
   const isZh = activeLocale === "zh";
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
 
   const [uncontrolledStatus, setUncontrolledStatus] =
     React.useState<ToneInlineReviewStatus>(defaultStatus);
@@ -716,10 +723,17 @@ export function ToneInlineReview({
             animate={{ opacity: 1, y: 0 }}
             exit={
               reduced
-                ? { opacity: 0 }
-                : { opacity: 0, y: -2, transition: { duration: 0.1, ease: TONE_EASE_OUT } }
+                ? {
+                    opacity: 0,
+                    transition: resolveToneTransition(TONE_REDUCED_TRANSITION, motionMode),
+                  }
+                : {
+                    opacity: 0,
+                    y: -2,
+                    transition: { duration: TONE_DURATIONS.micro, ease: TONE_EASE_OUT },
+                  }
             }
-            transition={reduced ? { duration: 0.08 } : TONE_SPRING_SNAPPY}
+            transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
             style={{ fontSize: "var(--tone-text-caption)" }}
             className="leading-[1.68] text-[var(--tone-ink)]"
           >

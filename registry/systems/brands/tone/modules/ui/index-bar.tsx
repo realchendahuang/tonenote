@@ -4,8 +4,8 @@ import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
-import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { triggerToneHaptic, useReducedMotion, useToneLocale } from "../portal";
+import { resolveToneTransition, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
 
 export interface ToneIndexItem {
   id: string;
@@ -51,7 +51,9 @@ export function ToneIndexBar<T extends ToneIndexItem = ToneIndexItem>({
 }: ToneIndexBarProps<T>) {
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
+  const bubbleTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
 
   const scrollRef = React.useRef<HTMLDivElement | null>(null);
   const railRef = React.useRef<HTMLDivElement | null>(null);
@@ -265,7 +267,7 @@ export function ToneIndexBar<T extends ToneIndexItem = ToneIndexItem>({
             initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.88 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
-            transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+            transition={bubbleTx}
             className="tone-glass-floating pointer-events-none absolute top-1/2 left-1/2 z-30 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[var(--tone-radius-xl)] border text-[22px] font-semibold text-[var(--tone-ink)]"
           >
             <span className="relative z-10">{indicatorLetter}</span>

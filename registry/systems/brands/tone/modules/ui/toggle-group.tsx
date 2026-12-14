@@ -7,12 +7,15 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
 import {
+  resolveToneTransition,
+  TONE_DURATIONS,
   TONE_EASE_OUT,
-  TONE_REDUCED_TRANSITION,
+  TONE_EXIT_TRANSITION,
+  TONE_PRESS,
   TONE_SPRING_SNAPPY,
   TONE_SPRING_TACTILE,
 } from "../motion-tokens";
-import { triggerToneHaptic, useReducedMotion, useToneLocale } from "../portal";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
 
 export interface ToneToggleGroupOption<T extends string = string> {
   value: T;
@@ -68,7 +71,8 @@ export function ToneToggleGroup<T extends string = string>({
   const isZh = locale === "zh";
   const resolvedAriaLabel = ariaLabelAttr ?? ariaLabel ?? (isZh ? "切换按钮组" : "Toggle group");
   const groupId = React.useId();
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
   const isSolid = appearance === "solid";
 
   const [uncontrolledValue, setUncontrolledValue] = React.useState<ReadonlyArray<T>>(
@@ -101,8 +105,13 @@ export function ToneToggleGroup<T extends string = string>({
     ? "border border-transparent bg-[var(--tone-primary)] shadow-[var(--tone-bevel-primary)]"
     : "border border-[var(--tone-control-thumb-border)] bg-[var(--tone-control-thumb)] shadow-[var(--tone-control-thumb-shadow)]";
 
-  const hoverSpring = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
-  const activeSpring = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_TACTILE;
+  const hoverSpring = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
+  const activeSpring = resolveToneTransition(TONE_SPRING_TACTILE, motionMode);
+  const exitTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
+  const contentPulseTx = resolveToneTransition(
+    { duration: TONE_DURATIONS.surface, ease: TONE_EASE_OUT },
+    motionMode
+  );
 
   return (
     <LayoutGroup id={groupId}>
@@ -151,10 +160,13 @@ export function ToneToggleGroup<T extends string = string>({
                     if (!isItemDisabled && e.button === 0) setPressedVal(item.value);
                   }}
                   style={{
-                    transform: !reduced && isDown ? "scale(0.935)" : undefined,
+                    transform: !reduced && isDown ? `scale(${TONE_PRESS.icon})` : undefined,
                   }}
                   className={toneCn(
-                    "tone-focus relative inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-transparent bg-transparent font-medium whitespace-nowrap transition-[color,transform] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-tactile)] select-none",
+                    "tone-focus relative inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-transparent bg-transparent font-medium whitespace-nowrap transition-[color,transform] select-none",
+                    isDown
+                      ? "duration-[var(--tone-dur-press-in)] ease-[var(--tone-ease-out)]"
+                      : "duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)]",
                     isSolid
                       ? "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)] data-[pressed]:text-[var(--tone-ink-on-primary)]"
                       : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)] data-[pressed]:text-[var(--tone-ink)]",
@@ -182,12 +194,8 @@ export function ToneToggleGroup<T extends string = string>({
                           animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
                           exit={
                             reduced
-                              ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
-                              : {
-                                  opacity: 0,
-                                  scale: 0.86,
-                                  transition: { duration: 0.13, ease: TONE_EASE_OUT },
-                                }
+                              ? { opacity: 0, transition: exitTx }
+                              : { opacity: 0, scale: 0.86, transition: exitTx }
                           }
                           transition={activeSpring}
                           className={toneCn(
@@ -198,32 +206,19 @@ export function ToneToggleGroup<T extends string = string>({
                       )}
                     </AnimatePresence>
                   ) : (
-                    <AnimatePresence initial={false}>
-                      {isSelected && (
-                        <motion.span
-                          key="single-active"
-                          layoutId={`${groupId}-active`}
-                          layoutDependency={activeValues[0] ?? ""}
-                          initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
-                          animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
-                          exit={
-                            reduced
-                              ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
-                              : {
-                                  opacity: 0,
-                                  scale: 0.9,
-                                  transition: { duration: 0.12, ease: TONE_EASE_OUT },
-                                }
-                          }
-                          transition={activeSpring}
-                          aria-hidden="true"
-                          className={toneCn(
-                            "pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)]",
-                            activePillClass
-                          )}
-                        />
-                      )}
-                    </AnimatePresence>
+                    isSelected && (
+                      <motion.span
+                        key="single-active"
+                        layoutId={`${groupId}-active`}
+                        layoutDependency={activeValues[0] ?? ""}
+                        transition={activeSpring}
+                        aria-hidden="true"
+                        className={toneCn(
+                          "pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)]",
+                          activePillClass
+                        )}
+                      />
+                    )
                   )}
 
                   <motion.span
@@ -234,9 +229,7 @@ export function ToneToggleGroup<T extends string = string>({
                           ? { scale: [0.9, 1.06, 1] }
                           : { scale: 1 }
                     }
-                    transition={
-                      reduced ? TONE_REDUCED_TRANSITION : { duration: 0.24, ease: TONE_EASE_OUT }
-                    }
+                    transition={contentPulseTx}
                     className="relative z-10 inline-flex items-center justify-center gap-1.5"
                   >
                     {item.icon && <span className="inline-flex shrink-0">{item.icon}</span>}

@@ -4,8 +4,14 @@ import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
-import { TONE_EASE_OUT, TONE_REDUCED_TRANSITION, TONE_SPRING_TACTILE } from "../motion-tokens";
-import { triggerToneHaptic, useReducedMotion, useToneLocale } from "../portal";
+import {
+  resolveToneTransition,
+  TONE_DURATIONS,
+  TONE_EASE_OUT,
+  TONE_EXIT_TRANSITION,
+  TONE_SPRING_TACTILE,
+} from "../motion-tokens";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
 
 const TonePresetTileGroupContext = React.createContext<string | null>(null);
 
@@ -45,7 +51,14 @@ export const TonePresetTile = React.forwardRef<HTMLButtonElement, TonePresetTile
     },
     ref
   ) {
-    const reduced = useReducedMotion();
+    const motionMode = useToneMotionMode();
+    const reduced = motionMode !== "normal";
+    const activeTx = resolveToneTransition(TONE_SPRING_TACTILE, motionMode);
+    const exitTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
+    const iconPulseTx = resolveToneTransition(
+      { duration: TONE_DURATIONS.surface, ease: TONE_EASE_OUT },
+      motionMode
+    );
     const groupLayoutId = React.useContext(TonePresetTileGroupContext);
     const [interacted, setInteracted] = React.useState(false);
     const prevActiveRef = React.useRef(active);
@@ -78,7 +91,7 @@ export const TonePresetTile = React.forwardRef<HTMLButtonElement, TonePresetTile
           onClick?.(e);
         }}
         className={toneCn(
-          "tone-pressable tone-focus tone-tap-highlight-none group relative flex min-h-[72px] min-w-0 flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[var(--tone-radius-lg)] border px-2.5 py-3 text-center transition-[background-color,border-color,box-shadow,color] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
+          "tone-pressable tone-press-card tone-focus tone-tap-highlight-none group relative flex min-h-[72px] min-w-0 flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[var(--tone-radius-lg)] border px-2.5 py-3 text-center",
           active
             ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
             : "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-surface)] hover:text-[var(--tone-ink)]",
@@ -97,10 +110,10 @@ export const TonePresetTile = React.forwardRef<HTMLButtonElement, TonePresetTile
               animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
               exit={
                 reduced
-                  ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
-                  : { opacity: 0, scale: 0.95, transition: { duration: 0.13, ease: TONE_EASE_OUT } }
+                  ? { opacity: 0, transition: exitTx }
+                  : { opacity: 0, scale: 0.95, transition: exitTx }
               }
-              transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_TACTILE}
+              transition={activeTx}
               className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[var(--tone-bg-surface)] shadow-[var(--tone-control-thumb-shadow)]"
             />
           )}
@@ -114,7 +127,7 @@ export const TonePresetTile = React.forwardRef<HTMLButtonElement, TonePresetTile
                 ? { scale: [0.88, 1.1, 1] }
                 : { scale: 1 }
           }
-          transition={reduced ? TONE_REDUCED_TRANSITION : { duration: 0.26, ease: TONE_EASE_OUT }}
+          transition={iconPulseTx}
           className={toneCn(
             "relative z-10 inline-flex shrink-0 items-center justify-center transition-colors duration-[var(--tone-dur-micro)]",
             active

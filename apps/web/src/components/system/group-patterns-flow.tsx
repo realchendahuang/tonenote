@@ -147,13 +147,13 @@ function SettingsTopic({ locale }: { locale: Locale }) {
     {
       token: "--tone-danger-border",
       value: "Danger Isolation",
-      note: isZh ? "底部危险区克制描边隔离" : "Restrained hairline for Danger Zone",
+      note: isZh ? "危险区用克制的细线隔开" : "Restrained hairline for Danger Zone",
       swatch: "var(--tone-danger-border)",
     },
     {
       token: "--tone-danger-soft",
       value: "Soft Danger Tint",
-      note: isZh ? "局部克制警示浅底" : "Restrained danger surface tint",
+      note: isZh ? "危险区只铺一层淡警示底色" : "Restrained danger surface tint",
       swatch: "var(--tone-danger-soft)",
     },
   ];
@@ -262,7 +262,7 @@ function SettingsTopic({ locale }: { locale: Locale }) {
                 </ToneField>
               </div>
 
-              <ToneField label={isZh ? "边缘部署区域" : "Edge region"}>
+              <ToneField label={isZh ? "部署区域" : "Edge region"}>
                 <ToneSelect
                   value={draft.region}
                   onValueChange={(val) => setDraft((d) => ({ ...d, region: val }))}
@@ -289,7 +289,7 @@ function SettingsTopic({ locale }: { locale: Locale }) {
                 open={isDirty}
                 position="inline"
                 count={dirtyCount}
-                label={isZh ? "项未保存变更" : "unsaved changes"}
+                label={isZh ? "项未保存的变更" : "unsaved changes"}
                 locale={locale}
                 className="w-full justify-between"
               >
@@ -362,7 +362,7 @@ function SettingsTopic({ locale }: { locale: Locale }) {
                   onClick={() =>
                     setDangerNotice(
                       isZh
-                        ? "已暂停 Tone Studio 的公开访问与 Webhook 投递。"
+                        ? "已暂停 Tone Studio 的公开访问与 Webhook 推送。"
                         : "Tone Studio public access and webhooks are paused."
                     )
                   }
@@ -389,7 +389,7 @@ function SettingsTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -458,7 +458,7 @@ function UndoDestructiveTopic({ locale }: { locale: Locale }) {
     {
       token: "Tier 1 · Reversible",
       value: "Instant + Undo Bar",
-      note: isZh ? "可撤销操作直接执行配 Undo" : "Immediate execution with Undo",
+      note: isZh ? "可撤销操作直接执行，并提供撤销入口" : "Immediate execution with Undo",
     },
     {
       token: "Tier 2 · Single Delete",
@@ -469,7 +469,7 @@ function UndoDestructiveTopic({ locale }: { locale: Locale }) {
     {
       token: "Tier 3 · Global Destroy",
       value: "Exact Match / Slide",
-      note: isZh ? "输入精确名称或滑动解锁" : "Typed exact name or ToneSlideToConfirm",
+      note: isZh ? "输入精确名称或滑动确认" : "Typed exact name or ToneSlideToConfirm",
       swatch: "var(--tone-danger-solid)",
     },
     {
@@ -558,7 +558,7 @@ function UndoDestructiveTopic({ locale }: { locale: Locale }) {
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5">
                 <div className="min-w-0">
                   <div className="truncate text-[14px] font-medium text-[var(--tone-ink)]">
-                    {isZh ? "旧版令牌迁移草稿" : "Legacy Token Migration Draft"}
+                    {isZh ? "旧版变量迁移草稿" : "Legacy Token Migration Draft"}
                   </div>
                   <div className="text-[14px] text-[var(--tone-ink-muted)]">
                     {isZh ? "含 14 条评论 · 3 天前" : "14 comments · 3d ago"}
@@ -583,7 +583,7 @@ function UndoDestructiveTopic({ locale }: { locale: Locale }) {
           <div className="space-y-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
-                {isZh ? "销毁整个工作区" : "Destroy workspace"}
+                {isZh ? "删除工作区" : "Destroy workspace"}
               </span>
               <ToneSegmentedControl
                 size="sm"
@@ -623,7 +623,7 @@ function UndoDestructiveTopic({ locale }: { locale: Locale }) {
                       className="shrink-0"
                     >
                       <Trash2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                      <span>{isZh ? "销毁工作区" : "Destroy workspace"}</span>
+                      <span>{isZh ? "删除工作区" : "Destroy workspace"}</span>
                     </ToneButton>
                   </div>
                 </div>
@@ -634,10 +634,10 @@ function UndoDestructiveTopic({ locale }: { locale: Locale }) {
                     size="md"
                     label={
                       isZh
-                        ? `右滑确认销毁 ${WORKSPACE_TARGET_NAME}`
+                        ? `右滑确认删除 ${WORKSPACE_TARGET_NAME}`
                         : `Slide to destroy ${WORKSPACE_TARGET_NAME}`
                     }
-                    successLabel={isZh ? "已确认销毁" : "Destruction confirmed"}
+                    successLabel={isZh ? "已确认删除" : "Destruction confirmed"}
                     onConfirm={() => {
                       setDestroyed(true);
                     }}
@@ -648,7 +648,7 @@ function UndoDestructiveTopic({ locale }: { locale: Locale }) {
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--tone-radius-md)] border border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)] px-3.5 py-2.5 text-[13.5px] text-[var(--tone-danger-ink)]">
                 <span className="font-medium">
                   {isZh
-                    ? `工作区 ${WORKSPACE_TARGET_NAME} 已触发安全销毁流程`
+                    ? `工作区 ${WORKSPACE_TARGET_NAME} 已开始删除`
                     : `Workspace ${WORKSPACE_TARGET_NAME} queued for permanent deletion`}
                 </span>
                 <ToneButton
@@ -677,7 +677,7 @@ function UndoDestructiveTopic({ locale }: { locale: Locale }) {
         }}
         destructive
         locale={locale}
-        title={isZh ? "永久删除「旧版令牌迁移草稿」？" : 'Delete "Legacy Token Migration Draft"?'}
+        title={isZh ? "永久删除「旧版变量迁移草稿」？" : 'Delete "Legacy Token Migration Draft"?'}
         message={
           isZh
             ? "删除后该草稿及关联评论将无法恢复。"
@@ -687,7 +687,7 @@ function UndoDestructiveTopic({ locale }: { locale: Locale }) {
         confirmLabel={isZh ? "删除草稿" : "Delete draft"}
       />
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -748,12 +748,12 @@ function OnboardingTopic({ locale }: { locale: Locale }) {
     {
       token: "Stage 1 · Empty",
       value: "Icon + 1 Line + 1 CTA",
-      note: isZh ? "1.5px 单色图标 + 事实句 + 单主按钮" : "1.5px icon + 1 fact + 1 primary CTA",
+      note: isZh ? "1.5px 单色图标 + 一句说明 + 单个主按钮" : "1.5px icon + 1 fact + 1 primary CTA",
     },
     {
       token: "Stage 2 · Disclosure",
       value: "ToneCallout (tip)",
-      note: isZh ? "有首条内容后再披露进阶指引" : "Reveal next steps after 1st item",
+      note: isZh ? "有了第一条内容再展示进阶提示" : "Reveal next steps after 1st item",
     },
     {
       token: "Stage 3 · Populated",
@@ -763,7 +763,7 @@ function OnboardingTopic({ locale }: { locale: Locale }) {
     {
       token: "--tone-bg-subtle",
       value: "Calm Ground",
-      note: isZh ? "空态容器保持安静暖中性底" : "Warm neutral inset for empty containers",
+      note: isZh ? "空状态保持安静的暖中性底色" : "Warm neutral inset for empty containers",
       swatch: "var(--tone-bg-subtle)",
     },
   ];
@@ -920,7 +920,7 @@ function OnboardingTopic({ locale }: { locale: Locale }) {
                     }
                   >
                     {isZh
-                      ? "将本地颜色与间距令牌直接推送到团队 Figma 变量库。"
+                      ? "把本地颜色与间距变量推送到团队的 Figma 变量库。"
                       : "Push your color and spacing tokens directly to your team's Figma library."}
                   </ToneCallout>
                 )}
@@ -930,7 +930,7 @@ function OnboardingTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -1136,7 +1136,7 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
                 <TonePopoverBody className="w-[min(300px,calc(100vw-3rem))] space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[13.5px] text-[var(--tone-ink-secondary)]">
-                      {isZh ? "持链接者默认权限" : "Anyone with link"}
+                      {isZh ? "拿到链接的人默认权限" : "Anyone with link"}
                     </span>
                     <div className="w-24">
                       <ToneSelect
@@ -1332,7 +1332,7 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -1452,12 +1452,12 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
     {
       token: "ToneReasoningPanel",
       value: "Collapsible + Shimmer",
-      note: isZh ? "可折叠推理轨迹与耗时" : "Collapsible thinking trace with duration",
+      note: isZh ? "可折叠的思考过程与耗时" : "Collapsible thinking trace with duration",
     },
     {
       token: "ToneApprovalCard",
       value: "Human-in-the-Loop",
-      note: isZh ? "高风险变更前结构化 Diff 审批" : "Structured Diff approval gate",
+      note: isZh ? "高风险改动前先做 Diff 确认" : "Structured Diff approval gate",
     },
   ];
 
@@ -1509,7 +1509,7 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
                 ? [
                     "读取 registry/systems/brands/tone/tokens.css 暗色语义段",
                     "核算 --tone-ai-ink 在 #111110 与 #151514 表面的对比度",
-                    "仅抬升亮度至 6.4:1，严格锁死紫靛色相防霓虹偏移",
+                    "只提亮到 6.4:1，保持色相不变、不偏霓虹紫",
                   ]
                 : [
                     "Read dark-mode semantic block in registry/systems/brands/tone/tokens.css",
@@ -1613,7 +1613,7 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }

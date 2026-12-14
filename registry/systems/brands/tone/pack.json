@@ -30,7 +30,9 @@
     "squircle",
     "oklch",
     "base-ui",
-    "geist",
+    "inter",
+    "instrument-sans",
+    "ibm-plex",
     "neutral",
     "refined-glass",
     "components",
@@ -50,18 +52,22 @@
     "cjk",
     "density",
     "brand-kit",
-    "dtcg"
+    "dtcg",
+    "framework-agnostic",
+    "css-layers",
+    "vue",
+    "vanilla-js"
   ],
   "signatureTraits": {
     "zh": [
-      "90/9/1 色彩克制（Radix Sand × Flexoki 600/400）：暖中性基底配合 6 套开源人工校准双套色阶与任意自定义 HEX OKLCH 推导，全链路通过亮暗 WCAG 2.1 AA",
-      "Apple G² 连续圆角与光影材质：全站默认 superellipse(1.75) 连续曲率与同心圆角公式，亮色 Shadow-Border 轮廓阴影配暗色 1px 顶部高光边，纯 CSS 玻璃仅用于浮层",
-      "现代双语无衬线与微触感工程：Geist + Tone CJK Sans（95.5% 指标校准与中文标点路由、400/500/600 字重、15px 正文）、按钮 Loading 锁宽防抖、双层键盘焦点环、101 个独立原子 UI 与多端原生桥接"
+      "90/9/1 色彩克制（Radix Sand × Radix Tomato AA 校准）：暖中性基底配合 6 套开源人工校准双套色阶与任意自定义 HEX OKLCH 推导，全链路通过亮暗 WCAG 2.1 AA",
+      "框架无关纯 Web 底座（@tone-ui/tokens + @tone-ui/css + @tone-ui/core）：纯 CSS @layer 视觉配方、统一 Tone DOM Contract v1（data-variant / data-size / data-state）与零框架核心，原生覆盖 React 19、Vue 3 / Nuxt、Svelte 5 与纯 HTML/JS",
+      "现代双语无衬线与微触感工程：内置 SIL OFL 1.1 四角色字族（Instrument Sans 展示 + Inter v4.1 opsz 正文 + IBM Plex Sans SC 400/500/600 切片中文 + IBM Plex Mono 等宽，95.5% 指标校准与中文标点路由、400/500/600 字重、15px 正文）、按钮 Loading 锁宽防抖、双层键盘焦点环、110 个独立原子 UI 与多端原生桥接"
     ],
     "en": [
-      "90/9/1 color restraint (Radix Sand × Flexoki 600/400): warm-neutral canvas paired with 6 calibrated open-source ink accents plus WCAG-verified OKLCH custom HEX derivation",
-      "Apple G² continuous corners & tactile materiality: default superellipse(1.75) with concentric radii, light Shadow-Borders, dark 1px top specular catchlights, and overlay-only pure CSS glass",
-      "Modern bilingual sans & micro-interaction craft: Geist + Tone CJK Sans (95.5% metric-calibrated CJK & punctuation routing, 400/500/600 weights, 15px body), width-locked loading buttons, double-ring keyboard focus, 101 atomic primitives, and native bridges"
+      "90/9/1 color restraint (Radix Sand × Radix Tomato AA): warm-neutral canvas paired with 6 calibrated open-source ink accents plus WCAG-verified OKLCH custom HEX derivation",
+      "Framework-agnostic pure Web core (@tone-ui/tokens + @tone-ui/css + @tone-ui/core): pure CSS @layer component recipes, unified Tone DOM Contract v1 (data-variant / data-size / data-state), and zero-framework logic serving React 19, Vue 3 / Nuxt, Svelte 5, and vanilla HTML/JS",
+      "Modern bilingual sans & micro-interaction craft: built-in SIL OFL 1.1 4-role typeface system (Instrument Sans Display + Inter v4.1 opsz UI + IBM Plex Sans SC 400/500/600 sliced CJK + IBM Plex Mono, 95.5% metric-calibrated CJK & punctuation routing, 400/500/600 weights, 15px body), width-locked loading buttons, double-ring keyboard focus, 110 atomic primitives, and native bridges"
     ]
   },
   "swatches": [
@@ -82,12 +88,12 @@
       "hex": "#222220"
     },
     {
-      "label": "Flexoki Orange 600",
-      "hex": "#BC5215"
+      "label": "Radix Tomato AA Light",
+      "hex": "#CC3A1D"
     },
     {
-      "label": "Flexoki Orange 400",
-      "hex": "#DA702C"
+      "label": "Radix Tomato AA Dark",
+      "hex": "#C43519"
     },
     {
       "label": "Light Muted Ink",
@@ -127,14 +133,19 @@
     "disclaimer": "MIT-licensed architectural design system and component library for React, Tailwind CSS v4, and Base UI.",
     "fontStrategy": [
       {
-        "reference": "Tone CJK Sans + Tone CJK Punct (95.5%) / Geist Variable / Tone CJK Fallback (Microsoft YaHei UI)",
-        "implementation": "\"Tone CJK Sans\", \"Geist Variable\", \"Geist\", \"Noto Sans SC\", \"Tone CJK Fallback\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"HarmonyOS Sans SC\", \"MiSans\", \"Hiragino Sans GB\", \"Microsoft YaHei UI\", sans-serif",
-        "rationale": "95.5% metric-calibrated local CJK sans placed ahead of Geist Variable via strict CJK unicode-range so East Asian brackets (《》「」【】) are never hijacked, paired with :lang(zh)-scoped Tone CJK Punct (—— …… “”) and calibrated Windows YaHei UI fallback."
+        "reference": "Tone Display (Instrument Sans Variable) + Tone CJK Sans (IBM Plex Sans SC 400/500/600)",
+        "implementation": "\"Tone CJK Sans\", \"Tone Display\", \"Instrument Sans Variable\", \"Instrument Sans\", \"Tone Sans\", \"InterVariable\", \"Inter Variable\", \"Inter\", \"IBM Plex Sans SC\", \"Tone CJK Local\", \"Tone CJK Fallback\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"HarmonyOS Sans SC\", \"MiSans\", \"Hiragino Sans GB\", \"Microsoft YaHei UI\", sans-serif",
+        "rationale": "Architectural neo-grotesque display headings paired with metric-calibrated 95.5% CJK sans (self-hosted locally in each host app via @tone/fonts npm packages — never hotlinked from tonenote.chendahuang.com)."
       },
       {
-        "reference": "Geist Mono Variable + CJK Sans Fallback",
-        "implementation": "\"Geist Mono Variable\", \"Geist Mono\", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"PingFang SC\", \"HarmonyOS Sans SC\", \"Microsoft YaHei UI\", \"Noto Sans SC\", monospace",
-        "rationale": "Self-hosted Geist Mono Variable with ss09 slashed zero and unscaled CJK fallback to preserve 2ch tabular code alignment."
+        "reference": "Tone Sans (Inter Variable v4.1 with opsz 14–32 + True Italic) + Tone CJK Sans (IBM Plex Sans SC) + Tone CJK Punct Web",
+        "implementation": "\"Tone CJK Sans\", \"Tone Sans\", \"InterVariable\", \"Inter Variable\", \"Inter\", \"IBM Plex Sans SC\", \"Tone CJK Local\", \"Tone CJK Fallback\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"HarmonyOS Sans SC\", \"MiSans\", \"Hiragino Sans GB\", \"Microsoft YaHei UI\", sans-serif",
+        "rationale": "Best-in-class UI legibility via Inter v4.1 optical sizing (opsz 14–32) and open digits (cv02/03/04), paired with optional host-bundled IBM Plex Sans SC (400/500/600) or zero-CLS local CJK fallbacks and :lang(zh)-scoped punctuation routing."
+      },
+      {
+        "reference": "Tone Mono (IBM Plex Mono 400/400i/500/600) + CJK Sans Fallback",
+        "implementation": "\"Tone Mono\", \"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Tone CJK Sans\", \"IBM Plex Sans SC\", \"PingFang SC\", \"HarmonyOS Sans SC\", \"Microsoft YaHei UI\", \"Noto Sans SC\", monospace",
+        "rationale": "Host-bundled official IBM Plex Mono with true italic and slashed zero (zero/ss03), preserving editorial harmony with IBM Plex Sans SC and crisp 2ch code alignment."
       }
     ]
   },

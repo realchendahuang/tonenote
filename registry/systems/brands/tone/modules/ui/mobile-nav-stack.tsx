@@ -1,11 +1,16 @@
 "use client";
 
-import { animate, motion, useMotionValue, useTransform } from "motion/react";
+import { animate, AnimatePresence, motion, useMotionValue, useTransform } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
-import { TONE_EASE_DRAWER, TONE_REDUCED_TRANSITION, TONE_SPRING_FLUID } from "../motion-tokens";
-import { triggerToneHaptic, useReducedMotion, useToneLocale } from "../portal";
+import {
+  resolveToneTransition,
+  TONE_DURATIONS,
+  TONE_EASE_DRAWER,
+  TONE_SPRING_FLUID,
+} from "../motion-tokens";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
 
 export interface ToneMobileNavEntry {
   key: string;
@@ -50,10 +55,13 @@ export const ToneMobileNavStack = React.forwardRef<HTMLDivElement, ToneMobileNav
   ) {
     const locale = useToneLocale(localeProp);
     const isZh = locale === "zh";
-    const reduced = useReducedMotion();
+    const motionMode = useToneMotionMode();
+    const reduced = motionMode !== "normal";
 
     const hostRef = React.useRef<HTMLDivElement | null>(null);
     const prevDepthRef = React.useRef<number>(stack.length);
+    const poppedByGestureRef = React.useRef(false);
+    const directionRef = React.useRef<"push" | "pop" | "gesture-pop" | "none">("none");
     const dragRef = React.useRef<{
       active: boolean;
       locked: boolean;
@@ -65,7 +73,19 @@ export const ToneMobileNavStack = React.forwardRef<HTMLDivElement, ToneMobileNav
     } | null>(null);
 
     const [dragging, setDragging] = React.useState(false);
-    const [lastDirection, setLastDirection] = React.useState<"push" | "pop" | "none">("none");
+
+    if (stack.length !== prevDepthRef.current) {
+      if (stack.length > prevDepthRef.current) {
+        directionRef.current = "push";
+      } else if (poppedByGestureRef.current) {
+        directionRef.current = "gesture-pop";
+        poppedByGestureRef.current = false;
+      } else {
+        directionRef.current = "pop";
+      }
+      prevDepthRef.current = stack.length;
+    }
+    const direction = directionRef.current;
 
     const dragX = useMotionValue(0);
     const dragProgress = useMotionValue(0);
@@ -73,16 +93,19 @@ export const ToneMobileNavStack = React.forwardRef<HTMLDivElement, ToneMobileNav
     const underScrimOpacity = useTransform(dragProgress, [0, 1], [0.16, 0]);
 
     React.useEffect(() => {
-      const prev = prevDepthRef.current;
-      if (stack.length > prev) {
-        setLastDirection("push");
-      } else if (stack.length < prev) {
-        setLastDirection("pop");
-      }
-      prevDepthRef.current = stack.length;
       dragX.set(0);
       dragProgress.set(0);
     }, [stack.length, dragX, dragProgress]);
+
+    const pushTransition = resolveToneTransition(
+      { duration: TONE_DURATIONS.sheet, ease: TONE_EASE_DRAWER },
+      motionMode
+    );
+    const popTransition = resolveToneTransition(
+      { duration: TONE_DURATIONS.surface, ease: TONE_EASE_DRAWER },
+      motionMode
+    );
+    const cancelSpringTx = resolveToneTransition(TONE_SPRING_FLUID, motionMode);
 
     const setRefs = React.useCallback(
       (node: HTMLDivElement | null) => {
@@ -166,23 +189,30 @@ export const ToneMobileNavStack = React.forwardRef<HTMLDivElement, ToneMobileNav
       if (shouldPop && onPop) {
         triggerToneHaptic("impact-light");
         if (reduced) {
+          poppedByGestureRef.current = true;
           setDragging(false);
           dragX.set(0);
           dragProgress.set(0);
           onPop();
           return;
         }
-        void animate(dragX, st.width, { duration: 0.2, ease: TONE_EASE_DRAWER }).then(() => {
+        const remainingRatio = Math.max(0.25, (st.width - currentX) / st.width);
+        const finishDur = Math.max(
+          TONE_DURATIONS.instant,
+          Math.min(TONE_DURATIONS.surface, remainingRatio * TONE_DURATIONS.surface)
+        );
+        void animate(dragX, st.width, { duration: finishDur, ease: TONE_EASE_DRAWER }).then(() => {
+          poppedByGestureRef.current = true;
           setDragging(false);
           dragX.set(0);
           dragProgress.set(0);
           onPop();
         });
-        void animate(dragProgress, 1, { duration: 0.2, ease: TONE_EASE_DRAWER });
+        void animate(dragProgress, 1, { duration: finishDur, ease: TONE_EASE_DRAWER });
       } else {
         setDragging(false);
-        void animate(dragX, 0, reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_FLUID);
-        void animate(dragProgress, 0, reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_FLUID);
+        void animate(dragX, 0, cancelSpringTx);
+        void animate(dragProgress, 0, cancelSpringTx);
       }
     };
 
@@ -209,16 +239,20 @@ export const ToneMobileNavStack = React.forwardRef<HTMLDivElement, ToneMobileNav
           <motion.div
             key={`under-${underEntry.key}`}
             aria-hidden={!dragging}
-            style={{
-              x: dragging ? underX : reduced ? "0%" : "-26%",
-            }}
+            initial={!reduced && direction === "push" ? { x: "0%" } : false}
+            animate={dragging ? undefined : { x: reduced ? "0%" : "-26%" }}
+            transition={pushTransition}
+            style={dragging ? { x: underX } : undefined}
             className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[var(--tone-bg)]"
           >
             {underEntry.render()}
             <motion.div
               aria-hidden="true"
+              initial={!reduced && direction === "push" ? { opacity: 0 } : false}
+              animate={dragging ? undefined : { opacity: 0.16 }}
+              transition={pushTransition}
               style={{
-                opacity: dragging ? underScrimOpacity : 0.12,
+                ...(dragging ? { opacity: underScrimOpacity } : {}),
                 backgroundColor: "var(--tone-scrim)",
               }}
               className="pointer-events-none absolute inset-0"
@@ -226,38 +260,49 @@ export const ToneMobileNavStack = React.forwardRef<HTMLDivElement, ToneMobileNav
           </motion.div>
         )}
 
-        {/* Active foreground screen */}
-        <motion.div
-          key={`top-${topEntry.key}`}
-          initial={
-            reduced
-              ? { opacity: 0 }
-              : lastDirection === "push"
-                ? { x: "100%" }
-                : lastDirection === "pop"
-                  ? { x: "-18%", opacity: 0.94 }
-                  : false
-          }
-          animate={reduced ? { opacity: 1 } : { x: 0, opacity: 1 }}
-          transition={
-            reduced ? TONE_REDUCED_TRANSITION : { duration: 0.28, ease: TONE_EASE_DRAWER }
-          }
-          style={dragging ? { x: dragX } : undefined}
-          className={toneCn(
-            "relative z-10 flex h-full w-full min-w-0 flex-col bg-[var(--tone-bg)]",
-            stack.length > 1 && "shadow-[var(--tone-shadow-lg)]"
-          )}
-        >
-          {/* Subtle interactive left-edge grab zone indicator */}
-          {canSwipeBack && (
-            <div
-              aria-hidden="true"
-              style={{ width: edgeWidth }}
-              className="pointer-events-none absolute inset-y-0 left-0 z-30 touch-pan-y"
-            />
-          )}
-          {topEntry.render()}
-        </motion.div>
+        {/* Active foreground screen with symmetric push/pop exit transitions */}
+        <AnimatePresence initial={false} custom={direction}>
+          <motion.div
+            key={`top-${topEntry.key}`}
+            custom={direction}
+            variants={{
+              enter: (dir: "push" | "pop" | "gesture-pop" | "none") => {
+                if (dir === "gesture-pop" || dir === "none") return { x: 0, opacity: 1 };
+                if (reduced) return { opacity: 0 };
+                return dir === "push" ? { x: "100%", opacity: 1 } : { x: "-26%", opacity: 1 };
+              },
+              center: { x: 0, opacity: 1 },
+              exit: (dir: "push" | "pop" | "gesture-pop" | "none") => {
+                if (dir === "gesture-pop" || dir === "push") {
+                  return { opacity: 0, transition: { duration: 0 } };
+                }
+                if (reduced) {
+                  return { opacity: 0, transition: popTransition };
+                }
+                return { x: "100%", opacity: 1, zIndex: 25, transition: popTransition };
+              },
+            }}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={direction === "pop" ? popTransition : pushTransition}
+            style={dragging ? { x: dragX } : undefined}
+            className={toneCn(
+              "absolute inset-0 z-10 flex h-full w-full min-w-0 flex-col bg-[var(--tone-bg)]",
+              stack.length > 1 && "shadow-[var(--tone-shadow-lg)]"
+            )}
+          >
+            {/* Subtle interactive left-edge grab zone indicator */}
+            {canSwipeBack && (
+              <div
+                aria-hidden="true"
+                style={{ width: edgeWidth }}
+                className="pointer-events-none absolute inset-y-0 left-0 z-30 touch-pan-y"
+              />
+            )}
+            {topEntry.render()}
+          </motion.div>
+        </AnimatePresence>
       </div>
     );
   }

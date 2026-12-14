@@ -4,8 +4,12 @@ import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { type ToneLocale, triggerToneSound } from "../format";
 import { ToneIconCopy } from "../icons";
-import { TONE_EASE_OUT, TONE_REDUCED_TRANSITION } from "../motion-tokens";
-import { triggerToneHaptic, useReducedMotion, useToneLocale } from "../portal";
+import {
+  resolveToneTransition,
+  TONE_ENTER_TRANSITION,
+  TONE_EXIT_TRANSITION,
+} from "../motion-tokens";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
 import { ToneButton, type ToneButtonSize, type ToneButtonVariant } from "./button";
 
 export function ToneCopyButton({
@@ -31,7 +35,10 @@ export function ToneCopyButton({
 }) {
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
+  const enterTx = resolveToneTransition(TONE_ENTER_TRANSITION, motionMode);
+  const exitTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
   const [copied, setCopied] = React.useState(false);
   const [hovered, setHovered] = React.useState(false);
   const timerRef = React.useRef<number | null>(null);
@@ -92,10 +99,12 @@ export function ToneCopyButton({
               key={displayLabel}
               initial={reduced ? { opacity: 0 } : { opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
-              transition={
-                reduced ? TONE_REDUCED_TRANSITION : { duration: 0.16, ease: TONE_EASE_OUT }
+              exit={
+                reduced
+                  ? { opacity: 0, transition: exitTx }
+                  : { opacity: 0, y: -4, transition: exitTx }
               }
+              transition={enterTx}
               className="col-start-1 row-start-1 inline-block whitespace-nowrap"
             >
               {displayLabel}

@@ -6,8 +6,8 @@ import { motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { TONE_ICON_STROKE } from "../icons";
-import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { useReducedMotion } from "../portal";
+import { TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { useToneMotionTransition } from "../portal";
 
 export interface ToneCollapsibleProps {
   open?: boolean;
@@ -23,7 +23,7 @@ export const ToneCollapsible = React.forwardRef<HTMLDivElement, ToneCollapsibleP
     { open: controlledOpen, defaultOpen = false, onOpenChange, trigger, children, className = "" },
     ref
   ) {
-    const reduced = useReducedMotion();
+    const chevronTx = useToneMotionTransition(TONE_SPRING_SNAPPY);
     const [internalOpen, setInternalOpen] = React.useState(defaultOpen);
     const isOpen = controlledOpen ?? internalOpen;
 
@@ -41,7 +41,7 @@ export const ToneCollapsible = React.forwardRef<HTMLDivElement, ToneCollapsibleP
           <span className="min-w-0 flex-1">{trigger}</span>
           <motion.span
             animate={{ rotate: isOpen ? 180 : 0 }}
-            transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+            transition={chevronTx}
             className="inline-flex shrink-0 text-[var(--tone-ink-muted)]"
           >
             <ChevronDown size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />

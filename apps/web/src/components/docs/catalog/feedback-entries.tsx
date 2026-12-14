@@ -485,7 +485,7 @@ function ProgressRingDemo({ locale }: { locale: Locale }) {
         >
           {indeterminate
             ? isZh
-              ? "切回确定态"
+              ? "切回确定进度"
               : "Determinate"
             : isZh
               ? "不定态"
@@ -513,7 +513,7 @@ function CalloutDemo({ locale }: { locale: Locale }) {
   const copyMap: Record<ToneCalloutVariant, { body: string; cite?: string }> = {
     note: {
       body: isZh
-        ? "节点摘流期间将保留现有连接最多 30 秒，确保正在进行的请求平滑完成。"
+        ? "节点下线期间将保留现有连接最多 30 秒，确保正在进行的请求平稳完成。"
         : "Edge nodes retain active connections for up to 30 seconds during regional drain.",
     },
     tip: {
@@ -533,7 +533,7 @@ function CalloutDemo({ locale }: { locale: Locale }) {
     },
     caution: {
       body: isZh
-        ? "吊销生产环境访问密钥会立即断开在线客户端连接，请提前轮换备用密钥。"
+        ? "吊销生产环境的访问令牌会立即断开在线客户端连接，请提前轮换备用令牌。"
         : "Revoking a production key disconnects active clients immediately; rotate backup keys first.",
     },
     quote: {
@@ -944,7 +944,7 @@ export function Example() {
   {
     slug: "status-view",
     name: "Status View",
-    nameZh: "状态页视图",
+    nameZh: "状态页",
     exportName: "ToneStatusView",
     category: "data",
     registryItem: "status-view",
@@ -1031,7 +1031,7 @@ export function Example() {
         name: "size",
         type: '"xs" | "sm" | "md" | "lg"',
         defaultValue: '"md"',
-        descriptionZh: "光学比例尺寸档位（16 / 24 / 42 / 64px）。",
+        descriptionZh: "比例尺寸档位（16 / 24 / 42 / 64px）。",
         descriptionEn: "Optical size preset (16 / 24 / 42 / 64px).",
       },
       {
@@ -1060,7 +1060,7 @@ export function Example() {
   {
     slug: "callout",
     name: "Callout",
-    nameZh: "知识标注框",
+    nameZh: "提示框",
     exportName: "ToneCallout",
     category: "data",
     registryItem: "callout",

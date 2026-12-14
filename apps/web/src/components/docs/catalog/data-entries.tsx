@@ -531,7 +531,7 @@ function RadialGaugeDemo({ locale }: { locale: Locale }) {
         sublabel={
           value >= 85
             ? isZh
-              ? "高水位告警"
+              ? "负载告警"
               : "Critical load"
             : value >= 65
               ? isZh
@@ -715,7 +715,7 @@ export function Example() {
       {
         name: "name",
         type: "string",
-        descriptionZh: "用户名（自动生成首字母与确定性底色）。",
+        descriptionZh: "用户名（自动取首字母并生成固定底色）。",
         descriptionEn: "Name for initials and deterministic color.",
       },
       {
@@ -736,7 +736,7 @@ export function Example() {
         },
         {
           name: "Alex Chen",
-          role: isZh ? "光学渲染" : "Optical UI",
+          role: isZh ? "界面设计" : "Optical UI",
           status: "busy" as const,
           size: "md" as const,
         },
@@ -797,7 +797,7 @@ export function Example() {
   {
     slug: "table",
     name: "Table",
-    nameZh: "语义表格",
+    nameZh: "表格",
     exportName: "ToneTable",
     category: "data",
     registryItem: "table",
@@ -1168,7 +1168,7 @@ export function Example() {
           icon={<Activity className="h-4 w-4" />}
         />
         <ToneKpiCard
-          label={locale === "zh" ? "平均延迟" : "P95 Latency"}
+          label={locale === "zh" ? "P95 延迟" : "P95 Latency"}
           value={24}
           suffix=" ms"
           delta="-6.1%"
@@ -1421,7 +1421,7 @@ export function Example() {
               </li>
               <li>
                 {isZh
-                  ? "旧主节点保留 30 分钟只读窗口，方便核对校验位"
+                  ? "旧主节点保留 30 分钟只读窗口，方便核对校验和"
                   : "Kept the previous primary in read-only mode for 30 minutes to verify checksums"}
               </li>
             </ul>
@@ -2115,7 +2115,7 @@ export function Example() {
   {
     slug: "chart-card",
     name: "Chart Card",
-    nameZh: "分析图卡容器",
+    nameZh: "图表卡片",
     exportName: "ToneChartCard",
     category: "data",
     registryItem: "charts",

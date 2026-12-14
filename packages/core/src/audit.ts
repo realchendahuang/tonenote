@@ -29,9 +29,9 @@ export interface AuditBrandRulesResult {
 }
 
 /**
- * Strips `/* ... *\/` block comments and `// ...` line comments while preserving
- * string literals (`"..."`, `'...'`, `` `...` ``) and unquoted URI schemes (`https://`, `http://`, etc.)
- * so URLs on the same line never mask subsequent redline violations.
+ * Strips `/* ... *\/` block comments, `// ...` line comments, and `<!-- ... -->`
+ * HTML/Vue/Svelte template comments while preserving string literals (`"..."`, `'...'`, `` `...` ``)
+ * and unquoted URI schemes (`https://`, `http://`, etc.) so URLs never mask redline violations.
  */
 function stripComments(input: string): string {
   let out = "";
@@ -58,6 +58,21 @@ function stripComments(input: string): string {
         }
         i++;
         if (c === quote) break;
+      }
+      continue;
+    }
+
+    // Strip HTML / Vue / Svelte template comments <!-- ... --> (preserve newlines)
+    if (ch === "<" && next === "!" && i + 3 < len && input[i + 2] === "-" && input[i + 3] === "-") {
+      i += 4;
+      out += " ";
+      while (i < len) {
+        if (input[i] === "-" && i + 2 < len && input[i + 1] === "-" && input[i + 2] === ">") {
+          i += 3;
+          break;
+        }
+        if (input[i] === "\n") out += "\n";
+        i++;
       }
       continue;
     }
@@ -95,12 +110,13 @@ function stripComments(input: string): string {
 }
 
 /**
- * Extracts `className=...` attribute expressions (quoted strings, template literals, and `{...}` blocks)
+ * Extracts `className=...`, `class=...`, `:class=...`, and `v-bind:class=...` attribute expressions
+ * (quoted strings, template literals, and `{...}` blocks) across TSX, Vue SFC, Svelte, and HTML
  * so multi-line arrays and template literals are checked without cross-element false positives.
  */
 function findClassNameExpressions(source: string): string[] {
   const results: string[] = [];
-  const attrRe = /\bclassName\s*=\s*/g;
+  const attrRe = /(?:^|[\s<])(?:v-bind:class|:class|className|class)\s*=\s*/g;
   let m: RegExpExecArray | null;
   while ((m = attrRe.exec(source)) !== null) {
     const valStart = m.index + m[0].length;
@@ -154,7 +170,7 @@ function findClassNameExpressions(source: string): string[] {
  */
 function extractJsxTagStylingBlocks(source: string): string[] {
   const results: string[] = [];
-  const startRe = /<([A-Za-z][A-Za-z0-9.]*)(?=[\s/>])/g;
+  const startRe = /<([A-Za-z][A-Za-z0-9._-]*)(?=[\s/>])/g;
   let m: RegExpExecArray | null;
   while ((m = startRe.exec(source)) !== null) {
     let i = m.index + m[0].length;
@@ -198,7 +214,10 @@ function extractJsxTagStylingBlocks(source: string): string[] {
         const prev = i > 0 ? source[i - 1]! : "";
         if (/[\s/]/.test(prev)) {
           const rest = source.slice(i);
-          const attrMatch = /^(?:className|class|style|fontSize|font-size)\s*=\s*/.exec(rest);
+          const attrMatch =
+            /^(?:v-bind:class|:class|v-bind:style|:style|className|class|style|fontSize|font-size)\s*=\s*/.exec(
+              rest
+            );
           if (attrMatch) {
             const attrStart = i;
             let j = i + attrMatch[0].length;
@@ -288,7 +307,18 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
       level: "MUST",
       pattern: "banned-font-family",
       message:
-        "MUST NOT use serif/Songti fonts or `Cal Sans` in Tone UI product interfaces; consume `--tone-font-sans` (Geist + Tone CJK Sans) or `--tone-font-mono`.",
+        "MUST NOT use serif/Songti fonts or `Cal Sans` in Tone UI product interfaces; consume `--tone-font-sans` (Inter v4.1 + IBM Plex Sans SC), `--tone-font-display` (Instrument Sans), or `--tone-font-mono` (IBM Plex Mono).",
+    });
+  }
+
+  // TONE-010 (MUST, Tone UI): Ban hotlinking tonenote.chendahuang.com/fonts/* in downstream apps
+  if (isTone && /tonenote\.chendahuang\.com\/fonts\//i.test(combined)) {
+    violations.push({
+      ruleId: "TONE-010",
+      level: "MUST",
+      pattern: "font-hotlink",
+      message:
+        "MUST NOT hotlink `tonenote.chendahuang.com/fonts/*` (same-origin site assets only); bundle fonts locally inside your own project via `npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/fonts.json` (`@fontsource-variable/instrument-sans`, `inter-ui`, `@ibm/plex-mono`).",
     });
   }
 

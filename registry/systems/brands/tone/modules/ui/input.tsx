@@ -1,11 +1,13 @@
 "use client";
 
 import { AlertCircle, Eye, EyeOff, X } from "lucide-react";
-import { useAnimate } from "motion/react";
+import { AnimatePresence, motion, useAnimate } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { mergeRefs, useIsomorphicLayoutEffect, useReducedMotion, useToneLocale } from "../portal";
+import { resolveToneTransition, TONE_ERROR_SHAKE, TONE_EXIT_TRANSITION } from "../motion-tokens";
+import { mergeRefs, useIsomorphicLayoutEffect, useToneLocale, useToneMotionMode } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
+import { ToneCollapse } from "./presence";
 
 export type ToneInputSize = "sm" | "md" | "lg";
 export type ToneInputSurface = "default" | "subtle" | "ghost" | "glass";
@@ -55,7 +57,9 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
 ) {
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
+  const microTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
   const fieldCtx = useToneFieldContext();
   const resolvedName = rest.name ?? fieldCtx?.name;
   const formError = useToneFormError(resolvedName);
@@ -81,6 +85,9 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
     Boolean(error) || isAriaInvalid || Boolean(fieldCtx?.invalid) || Boolean(inheritedError);
   const errorMessage =
     typeof error === "string" && error.length > 0 ? error : error === false ? null : inheritedError;
+  const showInlineError = Boolean(errorMessage && !fieldCtx?.errorMessage);
+  const lastErrorRef = React.useRef<string | null>(errorMessage);
+  if (errorMessage) lastErrorRef.current = errorMessage;
   const effectiveType = togglePassword ? (showPwd ? "text" : "password") : type;
   const canClear =
     clearable &&
@@ -153,8 +160,8 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
     if (!triggered || reduced || !shakeScope.current) return;
     const controls = animateShake(
       shakeScope.current,
-      { x: [0, -5, 5, -3.5, 3.5, 0] },
-      { duration: 0.34, ease: [0.22, 1, 0.36, 1] }
+      { x: TONE_ERROR_SHAKE.x },
+      TONE_ERROR_SHAKE.transition
     );
     return () => {
       controls.stop();
@@ -172,14 +179,14 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
         : "h-[var(--tone-control-h-md)] w-[var(--tone-control-h-md)]";
 
   return (
-    <div data-tone-input-root="" className={toneCn("w-full min-w-0 space-y-1", wrapperClassName)}>
+    <div data-tone-input-root="" className={toneCn("w-full min-w-0", wrapperClassName)}>
       <div
         ref={shakeScope}
         data-tone-glass-host={isGlassSurface ? "" : undefined}
         className={toneCn(
           "relative flex h-full items-center",
           isGlassSurface &&
-            "tone-glass-lens overflow-visible rounded-[var(--tone-radius-md)] border transition-colors duration-[var(--tone-dur-micro)]",
+            "tone-glass-lens overflow-visible rounded-[var(--tone-radius-md)] border transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
           isGlassSurface && hasError && "border-[var(--tone-danger)]",
           useGlassClearDrop && canClear && "pr-11"
         )}
@@ -214,7 +221,7 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
             ...style,
           }}
           className={toneCn(
-            "tone-input-focus relative z-10 w-full min-w-0 rounded-[var(--tone-radius-md)] border text-[16px] text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] outline-none",
+            "tone-input-focus relative z-10 w-full min-w-0 rounded-[var(--tone-radius-md)] border text-[16px] text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] outline-none",
             "placeholder:text-[var(--tone-ink-faint)] disabled:cursor-not-allowed disabled:opacity-50",
             size === "sm"
               ? "h-[var(--tone-control-h-sm)] sm:text-[length:var(--tone-text-sm)]"
@@ -248,29 +255,40 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
             onClick={handleClear}
             aria-label={isZh ? "清除" : "Clear"}
             className={toneCn(
-              "tone-focus absolute top-0 right-0 z-10 inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-opacity duration-200 hover:text-[var(--tone-ink)]",
+              "tone-focus absolute top-0 right-0 z-10 inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-[opacity,transform,color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:text-[var(--tone-ink)]",
               dropSizeClass,
-              canClear ? "opacity-100" : "pointer-events-none opacity-0"
+              canClear
+                ? "scale-100 opacity-100"
+                : reduced
+                  ? "pointer-events-none opacity-0"
+                  : "pointer-events-none scale-[0.85] opacity-0"
             )}
           >
             <X size={14} strokeWidth={1.5} absoluteStrokeWidth />
           </button>
         )}
-        {effectiveTrailingSlotCount > 0 && (
+        {(effectiveTrailingSlotCount > 0 || (clearable && !useGlassClearDrop)) && (
           <span
             ref={trailingRef}
             className="absolute right-2.5 z-10 inline-flex shrink-0 items-center gap-1.5"
           >
-            {canClear && (
-              <button
-                type="button"
-                onClick={handleClear}
-                aria-label={isZh ? "清除" : "Clear"}
-                className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-              >
-                <X size={13} strokeWidth={1.5} absoluteStrokeWidth />
-              </button>
-            )}
+            <AnimatePresence initial={false}>
+              {canClear && !useGlassClearDrop && (
+                <motion.button
+                  key="tone-input-clear"
+                  type="button"
+                  onClick={handleClear}
+                  aria-label={isZh ? "清除" : "Clear"}
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+                  transition={microTx}
+                  className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                >
+                  <X size={13} strokeWidth={1.5} absoluteStrokeWidth />
+                </motion.button>
+              )}
+            </AnimatePresence>
             {togglePassword && (
               <button
                 type="button"
@@ -284,29 +302,40 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
                       ? "显示密码"
                       : "Show password"
                 }
-                className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
-                {showPwd ? (
-                  <EyeOff size={13} strokeWidth={1.5} absoluteStrokeWidth />
-                ) : (
-                  <Eye size={13} strokeWidth={1.5} absoluteStrokeWidth />
-                )}
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={showPwd ? "hide" : "show"}
+                    initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+                    transition={microTx}
+                    className="inline-flex items-center justify-center"
+                  >
+                    {showPwd ? (
+                      <EyeOff size={13} strokeWidth={1.5} absoluteStrokeWidth />
+                    ) : (
+                      <Eye size={13} strokeWidth={1.5} absoluteStrokeWidth />
+                    )}
+                  </motion.span>
+                </AnimatePresence>
               </button>
             )}
             {resolvedTrailing}
           </span>
         )}
       </div>
-      {errorMessage && !fieldCtx?.errorMessage && (
+      <ToneCollapse open={showInlineError} unmountOnExit>
         <p
           id={errorId}
           role="alert"
-          className="flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
+          className="flex items-center gap-1.5 pt-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
         >
           <AlertCircle size={12} strokeWidth={1.5} absoluteStrokeWidth className="shrink-0" />
-          <span>{errorMessage}</span>
+          <span>{errorMessage ?? lastErrorRef.current}</span>
         </p>
-      )}
+      </ToneCollapse>
     </div>
   );
 });

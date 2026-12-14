@@ -4,8 +4,8 @@ import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
-import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { triggerToneHaptic, useReducedMotion, useToneLocale } from "../portal";
+import { resolveToneTransition, TONE_PRESS, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
 
 export interface ToneSegmentedOption<T extends string> {
   value: T;
@@ -64,7 +64,8 @@ export function ToneSegmentedControl<T extends string>({
   const isZh = locale === "zh";
   const resolvedAriaLabel = ariaLabelAttr ?? ariaLabel ?? (isZh ? "分段控制" : "Segmented control");
   const segId = React.useId();
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
   const isSolid = appearance === "solid";
   const isPill = rounded === "pill";
   const trackRadiusClass = isPill
@@ -81,7 +82,18 @@ export function ToneSegmentedControl<T extends string>({
   const value = isControlled ? controlledValue : (uncontrolledValue ?? options[0]?.value);
 
   const [hoveredVal, setHoveredVal] = React.useState<string | null>(null);
+  const [pressedVal, setPressedVal] = React.useState<string | null>(null);
   const tabRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
+  React.useEffect(() => {
+    if (pressedVal === null) return;
+    const clear = () => setPressedVal(null);
+    window.addEventListener("pointerup", clear, { passive: true });
+    window.addEventListener("pointercancel", clear, { passive: true });
+    return () => {
+      window.removeEventListener("pointerup", clear);
+      window.removeEventListener("pointercancel", clear);
+    };
+  }, [pressedVal]);
   const selectValue = (nextVal: T) => {
     if (nextVal !== value) {
       if (haptic) triggerToneHaptic("selection");
@@ -90,7 +102,7 @@ export function ToneSegmentedControl<T extends string>({
     if (!isControlled) setUncontrolledValue(nextVal);
     onChange?.(nextVal);
   };
-  const springTx = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
+  const springTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
   const padClass =
     size === "sm"
       ? "h-[calc(var(--tone-control-h-sm)-8px)] px-3 text-[length:var(--tone-text-sm)]"
@@ -143,12 +155,15 @@ export function ToneSegmentedControl<T extends string>({
         onMouseEnter={() => {
           if (!opt.disabled) setHoveredVal(opt.value);
         }}
+        onPointerDown={(e) => {
+          if (!opt.disabled && e.button === 0) setPressedVal(opt.value);
+        }}
         onKeyDown={(e) => handleKeyDown(e, idx)}
         onClick={() => {
           if (!opt.disabled) selectValue(opt.value);
         }}
         className={toneCn(
-          "tone-focus relative inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+          "tone-focus relative inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
           itemRadiusClass,
           fullWidth && "min-w-0 flex-1",
           active
@@ -188,7 +203,18 @@ export function ToneSegmentedControl<T extends string>({
             )}
           />
         )}
-        <span className="relative z-20 inline-flex items-center gap-1.5">
+        <span
+          style={{
+            transform:
+              !reduced && pressedVal === opt.value ? `scale(${TONE_PRESS.control})` : undefined,
+          }}
+          className={toneCn(
+            "relative z-20 inline-flex items-center gap-1.5 transition-transform",
+            pressedVal === opt.value
+              ? "duration-[var(--tone-dur-press-in)] ease-[var(--tone-ease-out)]"
+              : "duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)]"
+          )}
+        >
           {opt.icon}
           <span>{opt.label}</span>
         </span>

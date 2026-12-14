@@ -2,16 +2,20 @@
 
 import { getLocalTimeZone, parseTime, Time, today } from "@internationalized/date";
 import { Calendar as CalendarIcon, ChevronDown, Clock, X } from "lucide-react";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
-import { triggerToneHaptic, useToneIsMobile, useToneLocale } from "../portal";
+import { resolveToneTransition, TONE_EXIT_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { triggerToneHaptic, useToneIsMobile, useToneLocale, useToneMotionMode } from "../portal";
 import { ToneButton } from "./button";
 import { ToneCalendar } from "./calendar";
 import { useToneFieldContext, useToneFormError } from "./field";
 import { TonePopover } from "./popover";
+import { ToneCollapse } from "./presence";
 import { ToneSheet } from "./sheet";
+import { ToneTransitionPanel } from "./transition-panel";
 
 export interface ToneTimePreset {
   label: string;
@@ -208,6 +212,8 @@ function TimePickerWheelColumn({
 }: TimePickerWheelColumnProps) {
   const listRef = React.useRef<HTMLDivElement | null>(null);
   const itemRefs = React.useRef<Record<number, HTMLButtonElement | null>>({});
+  const mountedRef = React.useRef(false);
+  const motionMode = useToneMotionMode();
 
   const enabledOptions = React.useMemo(() => options.filter((opt) => !opt.disabled), [options]);
 
@@ -221,9 +227,17 @@ function TimePickerWheelColumn({
     const activeEl = itemRefs.current[selectedValue];
     const container = listRef.current;
     if (!activeEl || !container) return;
-    const targetTop = activeEl.offsetTop - container.clientHeight / 2 + activeEl.clientHeight / 2;
-    container.scrollTop = Math.max(0, targetTop);
-  }, [selectedValue]);
+    const targetTop = Math.max(
+      0,
+      activeEl.offsetTop - container.clientHeight / 2 + activeEl.clientHeight / 2
+    );
+    if (mountedRef.current && motionMode === "normal" && typeof container.scrollTo === "function") {
+      container.scrollTo({ top: targetTop, behavior: "smooth" });
+    } else {
+      container.scrollTop = targetTop;
+    }
+    mountedRef.current = true;
+  }, [selectedValue, motionMode]);
 
   const handleOptionKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, currentValue: number) => {
     if (enabledOptions.length === 0) return;
@@ -296,7 +310,7 @@ function TimePickerWheelColumn({
                   onSelect(opt.value);
                 }}
                 className={toneCn(
-                  "tone-tabular tone-focus flex w-full snap-center items-center justify-center rounded-[var(--tone-radius-sm)] font-medium transition-colors duration-[var(--tone-dur-instant)]",
+                  "tone-tabular tone-focus flex w-full snap-center items-center justify-center rounded-[var(--tone-radius-sm)] font-medium transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
                   touch
                     ? "h-10 text-[length:var(--tone-text-base)]"
                     : "h-7 text-[length:var(--tone-text-sm)]",
@@ -477,7 +491,7 @@ function TimePickerPanelBody({
                   onUpdate(parsed);
                 }}
                 className={toneCn(
-                  "tone-tabular tone-focus rounded-[var(--tone-radius-sm)] border px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-instant)]",
+                  "tone-tabular tone-focus rounded-[var(--tone-radius-sm)] border px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
                   active
                     ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
                     : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
@@ -548,7 +562,7 @@ function TimePickerPanelBody({
                   triggerToneSound("tick");
                   onUpdate(nowParts);
                 }}
-                className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-accent-ink)] transition-colors hover:bg-[var(--tone-accent-soft)]"
+                className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-accent-ink)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-accent-soft)]"
               >
                 {isZh ? "此刻" : "Now"}
               </button>
@@ -603,6 +617,7 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
     forwardedRef
   ) {
     const locale = useToneLocale(localeProp);
+    const motionMode = useToneMotionMode();
     const isZh = locale === "zh";
     const isMobile = useToneIsMobile();
     const useSheet = forceMobileSheet || (isMobile && mobileSheet);
@@ -619,6 +634,12 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
     const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
     const errorMessage =
       typeof errorProp === "string" && errorProp.length > 0 ? errorProp : undefined;
+    const showInlineError = Boolean(errorMessage && !field?.errorMessage);
+    const lastErrorRef = React.useRef<string | undefined>(errorMessage);
+    if (showInlineError && errorMessage) {
+      lastErrorRef.current = errorMessage;
+    }
+    const renderedError = showInlineError ? errorMessage : lastErrorRef.current;
     const hasError =
       Boolean(errorProp) || Boolean(formError) || Boolean(field?.invalid) || isAriaInvalid;
     const describedBy =
@@ -703,23 +724,40 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
           strokeWidth={TONE_ICON_STROKE}
           absoluteStrokeWidth
           className={toneCn(
-            "shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)]",
+            "shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
             open && "rotate-180"
           )}
         />
       </ToneButton>
     );
 
-    const clearButton = showClear ? (
-      <button
-        type="button"
-        aria-label={isZh ? "清除时间" : "Clear time"}
-        onClick={handleClear}
-        className="tone-focus absolute top-1/2 right-8 z-10 inline-flex h-5 w-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-      >
-        <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-      </button>
-    ) : null;
+    const clearButton = (
+      <div className="pointer-events-none absolute top-1/2 right-8 z-10 -translate-y-1/2">
+        <AnimatePresence initial={false}>
+          {showClear && (
+            <motion.button
+              key="clear-time"
+              type="button"
+              aria-label={isZh ? "清除时间" : "Clear time"}
+              onClick={handleClear}
+              initial={
+                motionMode === "normal"
+                  ? { opacity: 0, scale: 0.85 }
+                  : motionMode === "reduced"
+                    ? { opacity: 0 }
+                    : false
+              }
+              animate={{ opacity: 1, scale: 1 }}
+              exit={motionMode === "normal" ? { opacity: 0, scale: 0.85 } : { opacity: 0 }}
+              transition={resolveToneTransition(TONE_EXIT_TRANSITION, motionMode)}
+              className="tone-focus pointer-events-auto inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+            >
+              <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            </motion.button>
+          )}
+        </AnimatePresence>
+      </div>
+    );
 
     const panelBody = (
       <TimePickerPanelBody
@@ -740,7 +778,7 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
     );
 
     return (
-      <div className={toneCn("min-w-0", errorMessage && "space-y-1.5")}>
+      <div className="min-w-0">
         {name && (
           <input
             type="hidden"
@@ -785,15 +823,17 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
           )}
           {clearButton}
         </div>
-        {errorMessage && !field?.errorMessage && (
-          <p
-            id={inlineErrorId}
-            role="alert"
-            className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
-          >
-            {errorMessage}
-          </p>
-        )}
+        <ToneCollapse open={showInlineError} unmountOnExit>
+          {renderedError && (
+            <p
+              id={inlineErrorId}
+              role="alert"
+              className="pt-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
+            >
+              {renderedError}
+            </p>
+          )}
+        </ToneCollapse>
       </div>
     );
   }
@@ -841,6 +881,7 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
     forwardedRef
   ) {
     const locale = useToneLocale(localeProp);
+    const motionMode = useToneMotionMode();
     const isZh = locale === "zh";
     const isMobile = useToneIsMobile();
     const useSheet = forceMobileSheet || (isMobile && mobileSheet);
@@ -857,6 +898,12 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
     const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
     const errorMessage =
       typeof errorProp === "string" && errorProp.length > 0 ? errorProp : undefined;
+    const showInlineError = Boolean(errorMessage && !field?.errorMessage);
+    const lastErrorRef = React.useRef<string | undefined>(errorMessage);
+    if (showInlineError && errorMessage) {
+      lastErrorRef.current = errorMessage;
+    }
+    const renderedError = showInlineError ? errorMessage : lastErrorRef.current;
     const hasError =
       Boolean(errorProp) || Boolean(formError) || Boolean(field?.invalid) || isAriaInvalid;
     const describedBy =
@@ -868,6 +915,7 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
     const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue);
     const activeValue = isControlled ? controlledValue : uncontrolledValue;
     const [open, setOpen] = React.useState(false);
+    const mobileTabPillId = React.useId();
     const [mobileTab, setMobileTab] = React.useState<"date" | "time">("date");
     const mobileTabRefs = React.useRef<Record<"date" | "time", HTMLButtonElement | null>>({
       date: null,
@@ -952,23 +1000,40 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
           strokeWidth={TONE_ICON_STROKE}
           absoluteStrokeWidth
           className={toneCn(
-            "shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)]",
+            "shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
             open && "rotate-180"
           )}
         />
       </ToneButton>
     );
 
-    const clearButton = showClear ? (
-      <button
-        type="button"
-        aria-label={isZh ? "清除日期时间" : "Clear date and time"}
-        onClick={handleClear}
-        className="tone-focus absolute top-1/2 right-8 z-10 inline-flex h-5 w-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-      >
-        <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-      </button>
-    ) : null;
+    const clearButton = (
+      <div className="pointer-events-none absolute top-1/2 right-8 z-10 -translate-y-1/2">
+        <AnimatePresence initial={false}>
+          {showClear && (
+            <motion.button
+              key="clear-datetime"
+              type="button"
+              aria-label={isZh ? "清除日期时间" : "Clear date and time"}
+              onClick={handleClear}
+              initial={
+                motionMode === "normal"
+                  ? { opacity: 0, scale: 0.85 }
+                  : motionMode === "reduced"
+                    ? { opacity: 0 }
+                    : false
+              }
+              animate={{ opacity: 1, scale: 1 }}
+              exit={motionMode === "normal" ? { opacity: 0, scale: 0.85 } : { opacity: 0 }}
+              transition={resolveToneTransition(TONE_EXIT_TRANSITION, motionMode)}
+              className="tone-focus pointer-events-auto inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+            >
+              <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            </motion.button>
+          )}
+        </AnimatePresence>
+      </div>
+    );
 
     const desktopContent = (
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
@@ -1028,103 +1093,127 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
 
     const mobileContent = (
       <div className="space-y-3">
-        <div
-          role="tablist"
-          aria-label={isZh ? "切换日期或时间" : "Switch date or time"}
-          className="grid grid-cols-2 gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-1"
-        >
-          <button
-            ref={(el) => {
-              mobileTabRefs.current.date = el;
-            }}
-            id={dateTabId}
-            type="button"
-            role="tab"
-            tabIndex={mobileTab === "date" ? 0 : -1}
-            aria-selected={mobileTab === "date"}
-            aria-controls={datePanelId}
-            onKeyDown={handleMobileTabKeyDown}
-            onClick={() => {
-              triggerToneHaptic("selection");
-              setMobileTab("date");
-            }}
-            className={toneCn(
-              "tone-focus tone-tabular flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-sm)] font-medium transition-colors",
-              mobileTab === "date"
-                ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]"
-                : "text-[var(--tone-ink-secondary)]"
-            )}
+        <LayoutGroup id={mobileTabPillId}>
+          <div
+            role="tablist"
+            aria-label={isZh ? "切换日期或时间" : "Switch date or time"}
+            className="grid grid-cols-2 gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-1"
           >
-            <CalendarIcon size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            <span>{currentDate || (isZh ? "日期" : "Date")}</span>
-          </button>
-          <button
-            ref={(el) => {
-              mobileTabRefs.current.time = el;
-            }}
-            id={timeTabId}
-            type="button"
-            role="tab"
-            tabIndex={mobileTab === "time" ? 0 : -1}
-            aria-selected={mobileTab === "time"}
-            aria-controls={timePanelId}
-            onKeyDown={handleMobileTabKeyDown}
-            onClick={() => {
-              triggerToneHaptic("selection");
-              setMobileTab("time");
-            }}
-            className={toneCn(
-              "tone-focus tone-tabular flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-sm)] font-medium transition-colors",
-              mobileTab === "time"
-                ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]"
-                : "text-[var(--tone-ink-secondary)]"
-            )}
-          >
-            <Clock size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            <span>{formatTimePickerDisplay(currentTime, showSeconds, use12Hour, isZh)}</span>
-          </button>
-        </div>
-
-        {mobileTab === "date" ? (
-          <div id={datePanelId} role="tabpanel" aria-labelledby={dateTabId}>
-            <ToneCalendar
-              embedded
-              touch
-              value={currentDate}
-              onChange={(iso) => {
-                emitValue(iso, currentTime);
+            <button
+              ref={(el) => {
+                mobileTabRefs.current.date = el;
+              }}
+              id={dateTabId}
+              type="button"
+              role="tab"
+              tabIndex={mobileTab === "date" ? 0 : -1}
+              aria-selected={mobileTab === "date"}
+              aria-controls={datePanelId}
+              onKeyDown={handleMobileTabKeyDown}
+              onClick={() => {
+                triggerToneHaptic("selection");
+                setMobileTab("date");
+              }}
+              className={toneCn(
+                "tone-focus tone-tabular relative flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                mobileTab === "date"
+                  ? "text-[var(--tone-ink-on-primary)]"
+                  : "text-[var(--tone-ink-secondary)]"
+              )}
+            >
+              {mobileTab === "date" && (
+                <motion.span
+                  layoutId="tone-dt-mobile-tab-pill"
+                  aria-hidden="true"
+                  transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
+                  className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]"
+                />
+              )}
+              <span className="relative z-10 inline-flex items-center gap-1.5">
+                <CalendarIcon size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                <span>{currentDate || (isZh ? "日期" : "Date")}</span>
+              </span>
+            </button>
+            <button
+              ref={(el) => {
+                mobileTabRefs.current.time = el;
+              }}
+              id={timeTabId}
+              type="button"
+              role="tab"
+              tabIndex={mobileTab === "time" ? 0 : -1}
+              aria-selected={mobileTab === "time"}
+              aria-controls={timePanelId}
+              onKeyDown={handleMobileTabKeyDown}
+              onClick={() => {
+                triggerToneHaptic("selection");
                 setMobileTab("time");
               }}
-              minDate={minDate}
-              maxDate={maxDate}
-              isDateDisabled={isDateDisabled}
-              weekStartsOn={weekStartsOn}
-              locale={locale}
-              className="mx-auto max-w-[320px]"
-            />
+              className={toneCn(
+                "tone-focus tone-tabular relative flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                mobileTab === "time"
+                  ? "text-[var(--tone-ink-on-primary)]"
+                  : "text-[var(--tone-ink-secondary)]"
+              )}
+            >
+              {mobileTab === "time" && (
+                <motion.span
+                  layoutId="tone-dt-mobile-tab-pill"
+                  aria-hidden="true"
+                  transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
+                  className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]"
+                />
+              )}
+              <span className="relative z-10 inline-flex items-center gap-1.5">
+                <Clock size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                <span>{formatTimePickerDisplay(currentTime, showSeconds, use12Hour, isZh)}</span>
+              </span>
+            </button>
           </div>
-        ) : (
-          <div id={timePanelId} role="tabpanel" aria-labelledby={timeTabId}>
-            <TimePickerPanelBody
-              parts={currentTime}
-              showSeconds={showSeconds}
-              minuteStep={minuteStep}
-              secondStep={secondStep}
-              use12Hour={use12Hour}
-              presets={presets}
-              showNowButton={showNowButton}
-              touch
-              isZh={isZh}
-              onUpdate={(nextTime) => emitValue(currentDate, nextTime)}
-              onConfirm={() => setOpen(false)}
-            />
-          </div>
-        )}
+        </LayoutGroup>
+
+        <ToneTransitionPanel activeKey={mobileTab} direction={mobileTab === "time" ? 1 : -1}>
+          {mobileTab === "date" ? (
+            <div id={datePanelId} role="tabpanel" aria-labelledby={dateTabId}>
+              <ToneCalendar
+                embedded
+                touch
+                value={currentDate}
+                onChange={(iso) => {
+                  emitValue(iso, currentTime);
+                  setMobileTab("time");
+                }}
+                minDate={minDate}
+                maxDate={maxDate}
+                isDateDisabled={isDateDisabled}
+                weekStartsOn={weekStartsOn}
+                locale={locale}
+                className="mx-auto max-w-[320px]"
+              />
+            </div>
+          ) : (
+            <div id={timePanelId} role="tabpanel" aria-labelledby={timeTabId}>
+              <TimePickerPanelBody
+                parts={currentTime}
+                showSeconds={showSeconds}
+                minuteStep={minuteStep}
+                secondStep={secondStep}
+                use12Hour={use12Hour}
+                presets={presets}
+                showNowButton={showNowButton}
+                touch
+                isZh={isZh}
+                onUpdate={(nextTime) => emitValue(currentDate, nextTime)}
+                onConfirm={() => setOpen(false)}
+              />
+            </div>
+          )}
+        </ToneTransitionPanel>
       </div>
     );
 
     return (
-      <div className={toneCn("min-w-0", errorMessage && "space-y-1.5")}>
+      <div className="min-w-0">
         {name && (
           <input
             type="hidden"
@@ -1187,15 +1276,17 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
           )}
           {clearButton}
         </div>
-        {errorMessage && !field?.errorMessage && (
-          <p
-            id={inlineErrorId}
-            role="alert"
-            className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
-          >
-            {errorMessage}
-          </p>
-        )}
+        <ToneCollapse open={showInlineError} unmountOnExit>
+          {renderedError && (
+            <p
+              id={inlineErrorId}
+              role="alert"
+              className="pt-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
+            >
+              {renderedError}
+            </p>
+          )}
+        </ToneCollapse>
       </div>
     );
   }

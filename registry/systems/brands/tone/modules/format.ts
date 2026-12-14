@@ -186,8 +186,12 @@ export function formatToneNumber(
 export type ToneSoundKind = "tick" | "toggle-on" | "toggle-off" | "confirm" | "error" | "pop";
 
 export interface ToneSoundOptions {
-  /** Override global opt-in flag for an explicit user-triggered preview. */
+  /** Override global opt-in flag for an explicit user-triggered preview. Also bypasses cooldown unless `bypassCooldown` is explicitly `false`. */
   force?: boolean;
+  /** Allow playback even when global `toneSoundEnabled` is `false` (used by scoped `ToneSoundProvider`) while still enforcing the 25ms polyphony cooldown. */
+  allowGlobal?: boolean;
+  /** Explicitly bypass the 25ms polyphony cooldown gate (defaults to `Boolean(force)`). */
+  bypassCooldown?: boolean;
   /** Scalar volume multiplier (0..1, default 1; peak gain stays softly clamped). */
   volume?: number;
 }
@@ -195,6 +199,7 @@ export interface ToneSoundOptions {
 let toneSoundEnabled = false;
 let toneAudioCtx: AudioContext | null = null;
 let toneLastSoundMs = 0;
+const toneSoundListeners = new Set<(enabled: boolean) => void>();
 
 const TONE_SOUND_COOLDOWN_MS = 25;
 
@@ -205,7 +210,17 @@ export function isToneSoundEnabled(): boolean {
 
 /** Globally toggles Tone UI Web Audio micro-acoustics (strict opt-in; default `false`). */
 export function setToneSoundEnabled(enabled: boolean): void {
+  if (toneSoundEnabled === enabled) return;
   toneSoundEnabled = enabled;
+  toneSoundListeners.forEach((listener) => listener(enabled));
+}
+
+/** Subscribes to module-level `toneSoundEnabled` changes so standalone `useToneSound()` hooks stay in sync. */
+export function subscribeToneSoundEnabled(listener: (enabled: boolean) => void): () => void {
+  toneSoundListeners.add(listener);
+  return () => {
+    toneSoundListeners.delete(listener);
+  };
 }
 
 const TONE_SOUND_PROFILES: Record<
@@ -258,21 +273,29 @@ function playToneAudioCue(ctx: AudioContext, kind: ToneSoundKind, vol: number): 
  * Zero-asset Web Audio micro-acoustic cue (8–24ms low-saturation synthesis).
  * SSR-safe, silent by default until `setToneSoundEnabled(true)`, 25ms polyphony throttle,
  * awaits suspended `AudioContext.resume()` to avoid swallowing the first gesture,
- * and respects `prefers-reduced-motion`.
+ * and respects both `prefers-reduced-motion: reduce` and `<html data-tone-motion="instant">`.
  */
 export function triggerToneSound(
   kind: ToneSoundKind = "tick",
   options?: ToneSoundOptions
 ): boolean {
-  if (!options?.force && !toneSoundEnabled) return false;
+  const allowed = options?.force || options?.allowGlobal || toneSoundEnabled;
+  if (!allowed) return false;
   if (typeof window === "undefined") return false;
+  if (
+    typeof document !== "undefined" &&
+    document.documentElement.getAttribute("data-tone-motion") === "instant"
+  ) {
+    return false;
+  }
   if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return false;
 
   const vol = Math.max(0, Math.min(1, options?.volume ?? 1));
   if (vol <= 0) return false;
 
+  const bypassCooldown = options?.bypassCooldown ?? Boolean(options?.force);
   const nowMs = typeof performance !== "undefined" ? performance.now() : Date.now();
-  if (!options?.force && nowMs - toneLastSoundMs < TONE_SOUND_COOLDOWN_MS) {
+  if (!bypassCooldown && nowMs - toneLastSoundMs < TONE_SOUND_COOLDOWN_MS) {
     return false;
   }
   toneLastSoundMs = nowMs;

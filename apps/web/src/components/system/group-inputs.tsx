@@ -7,14 +7,15 @@ import {
 import { ToneSlideToConfirm } from "@registry/systems/brands/tone/modules/glass";
 import { TONE_ICON_STROKE } from "@registry/systems/brands/tone/modules/icons";
 import {
-  TONE_PAGE_ENTER_TRANSITION,
-  TONE_PAGE_EXIT_TRANSITION,
+  resolveToneTransition,
+  TONE_INSTANT_TRANSITION,
   TONE_PAGE_TRAVEL,
   TONE_REDUCED_TRANSITION,
   TONE_SPRING_FLUID,
   TONE_SPRING_GENTLE,
   TONE_SPRING_SNAPPY,
   TONE_SPRING_TACTILE,
+  type ToneMotionMode,
 } from "@registry/systems/brands/tone/modules/motion-tokens";
 import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
@@ -25,7 +26,11 @@ import {
 } from "@registry/systems/brands/tone/modules/ui/dropdown-menu";
 import { ToneInput } from "@registry/systems/brands/tone/modules/ui/input";
 import { ToneKbd } from "@registry/systems/brands/tone/modules/ui/kbd";
-import type { TonePageTransitionKind } from "@registry/systems/brands/tone/modules/ui/page-transition";
+import {
+  TonePageTransition,
+  type TonePageTransitionKind,
+} from "@registry/systems/brands/tone/modules/ui/page-transition";
+import { ToneCollapse } from "@registry/systems/brands/tone/modules/ui/presence";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { ToneSlider } from "@registry/systems/brands/tone/modules/ui/slider";
 import { ToneSwitch } from "@registry/systems/brands/tone/modules/ui/switch";
@@ -55,7 +60,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, LayoutGroup, MotionConfig, motion } from "motion/react";
 import * as React from "react";
 import {
   SystemControlBar,
@@ -203,7 +208,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
     {
       token: "--tone-bevel-pressed",
       value: "inset 1.5px shadow",
-      note: isZh ? "按压态物理下沉 + scale(0.98)" : "Active tactile detent + scale(0.98)",
+      note: isZh ? "按下时轻微下沉并缩至 98%" : "Active tactile detent + scale(0.98)",
     },
     {
       token: "--tone-danger",
@@ -263,7 +268,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
                 </td>
                 <td className="px-3 py-2.5">
                   <div className="rounded-[var(--tone-radius-md)] border border-transparent px-2.5 py-1.5 text-[13.5px] text-[var(--tone-ink)]">
-                    {isZh ? "设计令牌规范" : "Design tokens"}
+                    {isZh ? "设计变量规范" : "Design tokens"}
                   </div>
                 </td>
                 <td className="px-3 py-2.5">
@@ -297,7 +302,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
                 </td>
                 <td className="px-3 py-2.5">
                   <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-hover)] px-2.5 py-1.5 text-[13.5px] text-[var(--tone-ink)]">
-                    {isZh ? "设计令牌规范" : "Design tokens"}
+                    {isZh ? "设计变量规范" : "Design tokens"}
                   </div>
                 </td>
                 <td className="px-3 py-2.5">
@@ -327,7 +332,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
                 </td>
                 <td className="px-3 py-2.5">
                   <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-selected)] px-2.5 py-1.5 text-[13.5px] font-medium text-[var(--tone-ink)]">
-                    <span>{isZh ? "设计令牌规范" : "Design tokens"}</span>
+                    <span>{isZh ? "设计变量规范" : "Design tokens"}</span>
                     <Check
                       size={12}
                       strokeWidth={2}
@@ -373,7 +378,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
                     style={{ boxShadow: "var(--tone-shadow-focus)" }}
                     className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 text-[13.5px] text-[var(--tone-ink)]"
                   >
-                    {isZh ? "设计令牌规范" : "Design tokens"}
+                    {isZh ? "设计变量规范" : "Design tokens"}
                   </div>
                 </td>
                 <td className="px-3 py-2.5">
@@ -415,7 +420,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
                 </td>
                 <td className="px-3 py-2.5">
                   <div className="scale-[0.99] rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-active)] px-2.5 py-1.5 text-[13.5px] font-medium text-[var(--tone-ink)]">
-                    {isZh ? "设计令牌规范" : "Design tokens"}
+                    {isZh ? "设计变量规范" : "Design tokens"}
                   </div>
                 </td>
                 <td className="px-3 py-2.5">
@@ -642,7 +647,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -654,19 +659,19 @@ function StatesTopic({ locale }: { locale: Locale }) {
 const SELECTABLE_DOCS = [
   {
     id: "doc-1",
-    zh: "Q4 设计令牌变更日志",
+    zh: "Q4 设计变量改动记录",
     en: "Q4 Token Changelog",
     tag: "v12.0",
   },
   {
     id: "doc-2",
-    zh: "iOS SwiftUI 原生桥接清单",
+    zh: "iOS SwiftUI 适配清单",
     en: "iOS SwiftUI Bridge Spec",
     tag: "iOS 26",
   },
   {
     id: "doc-3",
-    zh: "暗色模式 1px 高光校验报告",
+    zh: "暗色模式 1px 高光检查报告",
     en: "Dark Specular Audit",
     tag: "AA",
   },
@@ -758,7 +763,7 @@ function FocusPointerTopic({ locale }: { locale: Locale }) {
       token: ".tone-focus / :focus-visible",
       value: "--tone-shadow-focus",
       note: isZh
-        ? "仅键盘导航显环，鼠标点击无冗余蓝框"
+        ? "仅键盘操作时显示焦点环，鼠标点击不出现蓝框"
         : "Double ring on keyboard only; quiet on pointer",
     },
     {
@@ -770,13 +775,13 @@ function FocusPointerTopic({ locale }: { locale: Locale }) {
       token: "@media (hover: hover)",
       value: "fine pointer guard",
       note: isZh
-        ? "隔离触摸屏点击后的粘滞 Hover 残影"
+        ? "避免触屏点击后 hover 状态卡住不消失"
         : "Prevents sticky hover states on touch devices",
     },
     {
       token: "cursor semantics",
       value: "pointer / text / grab / not-allowed",
-      note: isZh ? "指针形态精确预告当前可交互能力" : "Cursor shape truthfully previews affordance",
+      note: isZh ? "光标形状准确提示当前能否点击" : "Cursor shape truthfully previews affordance",
     },
   ];
 
@@ -830,7 +835,7 @@ function FocusPointerTopic({ locale }: { locale: Locale }) {
             <ToneInput
               locale={locale}
               size="sm"
-              placeholder={isZh ? "搜索令牌" : "Search tokens"}
+              placeholder={isZh ? "搜索变量" : "Search tokens"}
               aria-label={isZh ? "焦点测试输入框" : "Focus test input"}
               style={
                 forceFocusRing
@@ -1017,7 +1022,7 @@ function FocusPointerTopic({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -1229,7 +1234,7 @@ function KeyboardsTopic({ locale }: { locale: Locale }) {
                 onCompositionStart={() => setIsComposing(true)}
                 onCompositionEnd={() => setIsComposing(false)}
                 onKeyDown={handleSearchKeyDown}
-                placeholder={isZh ? "搜索令牌" : "Search tokens"}
+                placeholder={isZh ? "搜索变量" : "Search tokens"}
                 aria-label={isZh ? "输入法测试框" : "IME test input"}
                 leadingIcon={
                   <Search size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -1358,7 +1363,7 @@ function KeyboardsTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -1411,14 +1416,14 @@ function TouchGesturesTopic({ locale }: { locale: Locale }) {
       token: ".tone-touch-target",
       value: "::after ≥ 44×44px",
       note: isZh
-        ? "不撑大视觉图标，以伪元素透明扩展触控热区"
+        ? "图标视觉不变大，用透明区域把可点范围扩到 44×44"
         : "Invisible 44×44px hit expansion without visual bloat",
     },
     {
       token: "ToneSlideToConfirm",
       value: "≥ 85% threshold",
       note: isZh
-        ? "高风险确认需持续横向拖过阈值，防误触"
+        ? "高风险操作需要横向拖到底确认，防止误触"
         : "Intentional horizontal threshold prevents accidental taps",
     },
     {
@@ -1429,9 +1434,7 @@ function TouchGesturesTopic({ locale }: { locale: Locale }) {
     {
       token: ".tone-overscroll-contain",
       value: "overscroll-behavior: contain",
-      note: isZh
-        ? "弹层/抽屉内滚动不穿透带动底层页面"
-        : "Locks scroll chaining inside sheets & drawers",
+      note: isZh ? "弹层内滚动不会带动底下的页面" : "Locks scroll chaining inside sheets & drawers",
     },
   ];
 
@@ -1581,7 +1584,7 @@ function TouchGesturesTopic({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -1599,7 +1602,8 @@ const CURSOR_ROWS = [
 
 function MotionTopic({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
-  const [reducedMotion, setReducedMotion] = React.useState(false);
+  const [motionMode, setMotionMode] = React.useState<ToneMotionMode>("normal");
+  const isReducedOrInstant = motionMode !== "normal";
 
   // 4 Real Spring Components
   const [segMode, setSegMode] = React.useState<"design" | "code" | "tokens">("design");
@@ -1615,7 +1619,7 @@ function MotionTopic({ locale }: { locale: Locale }) {
     {
       token: "TONE_SPRING_SNAPPY",
       value: "k=520 · c=38 · m=0.9",
-      note: isZh ? "分段控件、Tab 指示条干脆切位" : "Segmented tabs & crisp indicators",
+      note: isZh ? "分段控件与 Tab 指示条切换干脆利落" : "Segmented tabs & crisp indicators",
     },
     {
       token: "TONE_SPRING_TACTILE",
@@ -1638,183 +1642,200 @@ function MotionTopic({ locale }: { locale: Locale }) {
       note: isZh ? "进慢出快，常规交互 ≤250ms" : "Exit faster than enter; UI ≤250ms",
     },
     {
-      token: "Command Cursor",
+      token: 'data-tone-motion="instant"',
       value: "0ms (zero transition)",
-      note: isZh ? "⌘K 游标与高频筛选 0ms" : "0ms for ⌘K cursors & filters",
+      note: isZh ? "高频工作流与无障碍瞬时模式彻底 0ms" : "True 0ms across CSS & Motion",
     },
   ];
+
+  const scopedMotionConfig =
+    motionMode === "instant"
+      ? { reducedMotion: "always" as const, transition: TONE_INSTANT_TRANSITION }
+      : motionMode === "reduced"
+        ? { reducedMotion: "always" as const, transition: TONE_REDUCED_TRANSITION }
+        : { reducedMotion: "user" as const, transition: undefined };
 
   return (
     <div className="min-w-0 space-y-5">
       <SystemControlBar>
-        <ToneSwitch
-          checked={reducedMotion}
-          onCheckedChange={setReducedMotion}
-          label={isZh ? "减弱动效" : "Reduced motion"}
+        <ToneSegmentedControl<ToneMotionMode>
+          size="sm"
+          surface="default"
+          value={motionMode}
+          onChange={setMotionMode}
+          ariaLabel={isZh ? "动效模式" : "Motion mode"}
+          options={[
+            { value: "normal", label: isZh ? "标准动效" : "Normal" },
+            { value: "reduced", label: isZh ? "减弱动效" : "Reduced" },
+            { value: "instant", label: isZh ? "瞬时 0ms" : "Instant" },
+          ]}
         />
         <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-muted)]">
-          {reducedMotion ? "120ms · 0px" : "160ms / 110ms"}
+          {motionMode === "instant"
+            ? "0ms · instant"
+            : motionMode === "reduced"
+              ? "120ms · 0px"
+              : "160ms / 110ms"}
         </span>
       </SystemControlBar>
 
-      {/* 4 Real Interactive Spring Curve Pairings */}
-      <SystemStageFrame id="spring-feel" label={isZh ? "弹簧手感" : "Spring feel"}>
-        <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
-          {/* 1. Snappy (520 / 38) -> ToneSegmentedControl */}
-          <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
-            <div>
-              <div className="text-[14.5px] font-semibold text-[var(--tone-ink)]">
-                {isZh ? "分段切换" : "Segmented switch"}
-              </div>
-              <div className="tone-tabular text-[13px] text-[var(--tone-ink-faint)]">
-                stiffness 520 · damping 38
-              </div>
-            </div>
-            <div className="space-y-2.5">
-              <ToneSegmentedControl
-                size="sm"
-                surface="default"
-                value={segMode}
-                onChange={setSegMode}
-                ariaLabel={isZh ? "分段切换" : "Segmented switch"}
-                options={[
-                  { value: "design", label: isZh ? "设计" : "Design" },
-                  { value: "tokens", label: "Tokens" },
-                  { value: "code", label: isZh ? "源码" : "Code" },
-                ]}
-              />
-              <div className="relative h-2 overflow-hidden rounded-full bg-[var(--tone-bg-stage)]">
-                <motion.div
-                  animate={{
-                    x: segMode === "design" ? "0%" : segMode === "tokens" ? "100%" : "200%",
-                  }}
-                  transition={reducedMotion ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
-                  className="h-full w-1/3 rounded-full bg-[var(--tone-accent)]"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* 2. Tactile (500 / 30) -> ToneSwitch & ToneSlider */}
-          <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
-            <div>
-              <div className="text-[14.5px] font-semibold text-[var(--tone-ink)]">
-                {isZh ? "开关与滑块" : "Switch & slider"}
-              </div>
-              <div className="tone-tabular text-[13px] text-[var(--tone-ink-faint)]">
-                stiffness 500 · damping 30
-              </div>
-            </div>
-            <div className="space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <ToneSwitch
-                  checked={tactileOn}
-                  onCheckedChange={setTactileOn}
-                  label={isZh ? "开关" : "Switch"}
-                />
-                <motion.span
-                  animate={
-                    reducedMotion
-                      ? { opacity: tactileOn ? 1 : 0.45 }
-                      : {
-                          scale: tactileOn ? 1 : 0.9,
-                          opacity: tactileOn ? 1 : 0.5,
-                        }
-                  }
-                  transition={reducedMotion ? TONE_REDUCED_TRANSITION : TONE_SPRING_TACTILE}
-                  className="font-mono text-[13px] font-medium text-[var(--tone-accent-ink)]"
-                >
-                  {tactileOn ? "ON" : "OFF"}
-                </motion.span>
-              </div>
-              <ToneSlider
-                value={tactileVal}
-                onValueChange={setTactileVal}
-                min={0}
-                max={100}
-                step={2}
-                label={isZh ? "强度" : "Intensity"}
-                formatValue={(v) => `${v}%`}
-                showValue
-              />
-            </div>
-          </div>
-
-          {/* 3. Fluid (420 / 34) -> Collapsible Panel */}
-          <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <div className="text-[14.5px] font-semibold text-[var(--tone-ink)]">
-                  {isZh ? "折叠面板" : "Disclosure panel"}
-                </div>
-                <div className="tone-tabular text-[13px] text-[var(--tone-ink-faint)]">
-                  stiffness 420 · damping 34
-                </div>
-              </div>
-              <ToneButton size="xs" variant="outline" onClick={() => setFluidOpen((v) => !v)}>
-                <span>{fluidOpen ? (isZh ? "收起" : "Collapse") : isZh ? "展开" : "Expand"}</span>
-                <motion.span
-                  animate={{ rotate: fluidOpen ? 180 : 0 }}
-                  transition={reducedMotion ? TONE_REDUCED_TRANSITION : TONE_SPRING_FLUID}
-                  className="inline-flex"
-                >
-                  <ChevronDown size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                </motion.span>
-              </ToneButton>
-            </div>
-            <AnimatePresence initial={false}>
-              {fluidOpen ? (
-                <motion.div
-                  key="fluid-body"
-                  initial={reducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={reducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
-                  transition={reducedMotion ? TONE_REDUCED_TRANSITION : TONE_SPRING_FLUID}
-                  className="overflow-hidden"
-                >
-                  <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3 font-mono text-[13px] text-[var(--tone-ink-faint)]">
-                    TONE_SPRING_FLUID
+      {/* Scoped Motion Sandbox: drives both CSS (`data-tone-motion`) and Motion (`MotionConfig`) */}
+      <div data-tone-motion={motionMode === "instant" ? "instant" : undefined}>
+        <MotionConfig
+          reducedMotion={scopedMotionConfig.reducedMotion}
+          transition={scopedMotionConfig.transition}
+        >
+          {/* 4 Real Interactive Spring Curve Pairings */}
+          <SystemStageFrame id="spring-feel" label={isZh ? "弹簧手感" : "Spring feel"}>
+            <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
+              {/* 1. Snappy (520 / 38) -> ToneSegmentedControl */}
+              <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+                <div>
+                  <div className="text-[14.5px] font-semibold text-[var(--tone-ink)]">
+                    {isZh ? "分段切换" : "Segmented switch"}
                   </div>
-                </motion.div>
-              ) : null}
-            </AnimatePresence>
-          </div>
-
-          {/* 4. Gentle (320 / 34) -> Inline Drawer Card */}
-          <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <div className="text-[14.5px] font-semibold text-[var(--tone-ink)]">
-                  {isZh ? "底部抽屉" : "Bottom drawer"}
+                  <div className="tone-tabular text-[13px] text-[var(--tone-ink-faint)]">
+                    stiffness 520 · damping 38
+                  </div>
                 </div>
-                <div className="tone-tabular text-[13px] text-[var(--tone-ink-faint)]">
-                  stiffness 320 · damping 34
+                <div className="space-y-2.5">
+                  <ToneSegmentedControl
+                    size="sm"
+                    surface="default"
+                    value={segMode}
+                    onChange={setSegMode}
+                    ariaLabel={isZh ? "分段切换" : "Segmented switch"}
+                    options={[
+                      { value: "design", label: isZh ? "设计" : "Design" },
+                      { value: "tokens", label: "Tokens" },
+                      { value: "code", label: isZh ? "源码" : "Code" },
+                    ]}
+                  />
+                  <div className="relative h-2 overflow-hidden rounded-full bg-[var(--tone-bg-stage)]">
+                    <motion.div
+                      animate={{
+                        x: segMode === "design" ? "0%" : segMode === "tokens" ? "100%" : "200%",
+                      }}
+                      transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
+                      className="h-full w-1/3 rounded-full bg-[var(--tone-accent)]"
+                    />
+                  </div>
                 </div>
               </div>
-              <ToneButton size="xs" variant="outline" onClick={() => setDrawerOpen((v) => !v)}>
-                {drawerOpen ? (isZh ? "收起" : "Close") : isZh ? "拉起抽屉" : "Open drawer"}
-              </ToneButton>
+
+              {/* 2. Tactile (500 / 30) -> ToneSwitch & ToneSlider */}
+              <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+                <div>
+                  <div className="text-[14.5px] font-semibold text-[var(--tone-ink)]">
+                    {isZh ? "开关与滑块" : "Switch & slider"}
+                  </div>
+                  <div className="tone-tabular text-[13px] text-[var(--tone-ink-faint)]">
+                    stiffness 500 · damping 30
+                  </div>
+                </div>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <ToneSwitch
+                      checked={tactileOn}
+                      onCheckedChange={setTactileOn}
+                      label={isZh ? "开关" : "Switch"}
+                    />
+                    <motion.span
+                      animate={
+                        isReducedOrInstant
+                          ? { opacity: tactileOn ? 1 : 0.45, scale: 1 }
+                          : {
+                              scale: tactileOn ? 1 : 0.9,
+                              opacity: tactileOn ? 1 : 0.5,
+                            }
+                      }
+                      transition={resolveToneTransition(TONE_SPRING_TACTILE, motionMode)}
+                      className="font-mono text-[13px] font-medium text-[var(--tone-accent-ink)]"
+                    >
+                      {tactileOn ? "ON" : "OFF"}
+                    </motion.span>
+                  </div>
+                  <ToneSlider
+                    value={tactileVal}
+                    onValueChange={setTactileVal}
+                    min={0}
+                    max={100}
+                    step={2}
+                    label={isZh ? "强度" : "Intensity"}
+                    formatValue={(v) => `${v}%`}
+                    showValue
+                  />
+                </div>
+              </div>
+
+              {/* 3. Fluid (420 / 34) -> Zero-Reflow ToneCollapse */}
+              <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <div className="text-[14.5px] font-semibold text-[var(--tone-ink)]">
+                      {isZh ? "折叠面板" : "Disclosure panel"}
+                    </div>
+                    <div className="tone-tabular text-[13px] text-[var(--tone-ink-faint)]">
+                      stiffness 420 · damping 34 · ToneCollapse
+                    </div>
+                  </div>
+                  <ToneButton size="xs" variant="outline" onClick={() => setFluidOpen((v) => !v)}>
+                    <span>
+                      {fluidOpen ? (isZh ? "收起" : "Collapse") : isZh ? "展开" : "Expand"}
+                    </span>
+                    <motion.span
+                      animate={{ rotate: fluidOpen ? 180 : 0 }}
+                      transition={resolveToneTransition(TONE_SPRING_FLUID, motionMode)}
+                      className="inline-flex"
+                    >
+                      <ChevronDown size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    </motion.span>
+                  </ToneButton>
+                </div>
+                <ToneCollapse open={fluidOpen}>
+                  <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3 font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                    TONE_SPRING_FLUID · grid-template-rows
+                  </div>
+                </ToneCollapse>
+              </div>
+
+              {/* 4. Gentle (320 / 34) -> Inline Drawer Card */}
+              <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <div className="text-[14.5px] font-semibold text-[var(--tone-ink)]">
+                      {isZh ? "底部抽屉" : "Bottom drawer"}
+                    </div>
+                    <div className="tone-tabular text-[13px] text-[var(--tone-ink-faint)]">
+                      stiffness 320 · damping 34
+                    </div>
+                  </div>
+                  <ToneButton size="xs" variant="outline" onClick={() => setDrawerOpen((v) => !v)}>
+                    {drawerOpen ? (isZh ? "收起" : "Close") : isZh ? "拉起抽屉" : "Open drawer"}
+                  </ToneButton>
+                </div>
+                <div className="relative h-24 overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-stage)] p-2.5">
+                  <div className="font-mono text-[13px] text-[var(--tone-ink-faint)]">main</div>
+                  <AnimatePresence>
+                    {drawerOpen ? (
+                      <motion.div
+                        key="gentle-drawer"
+                        initial={isReducedOrInstant ? { opacity: 0 } : { y: 76, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        exit={isReducedOrInstant ? { opacity: 0 } : { y: 76, opacity: 0 }}
+                        transition={resolveToneTransition(TONE_SPRING_GENTLE, motionMode)}
+                        className="absolute inset-x-2 bottom-2 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] px-3 py-2.5 shadow-[var(--tone-shadow-md)]"
+                      >
+                        <div className="mx-auto h-1 w-7 rounded-full bg-[var(--tone-border-strong)]" />
+                      </motion.div>
+                    ) : null}
+                  </AnimatePresence>
+                </div>
+              </div>
             </div>
-            <div className="relative h-24 overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-stage)] p-2.5">
-              <div className="font-mono text-[13px] text-[var(--tone-ink-faint)]">main</div>
-              <AnimatePresence>
-                {drawerOpen ? (
-                  <motion.div
-                    key="gentle-drawer"
-                    initial={reducedMotion ? { opacity: 0 } : { y: 76, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    exit={reducedMotion ? { opacity: 0 } : { y: 76, opacity: 0 }}
-                    transition={reducedMotion ? TONE_REDUCED_TRANSITION : TONE_SPRING_GENTLE}
-                    className="absolute inset-x-2 bottom-2 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] px-3 py-2.5 shadow-[var(--tone-shadow-md)]"
-                  >
-                    <div className="mx-auto h-1 w-7 rounded-full bg-[var(--tone-border-strong)]" />
-                  </motion.div>
-                ) : null}
-              </AnimatePresence>
-            </div>
-          </div>
-        </div>
-      </SystemStageFrame>
+          </SystemStageFrame>
+        </MotionConfig>
+      </div>
 
       {/* Side-by-Side 0ms Command Cursor vs 400ms Sluggish Contrast */}
       <SystemStageFrame
@@ -1900,7 +1921,7 @@ function MotionTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -2036,7 +2057,7 @@ function SoundHapticsTopic({ locale }: { locale: Locale }) {
     {
       token: "TONE_SOUND_COOLDOWN_MS",
       value: "25ms polyphony gate",
-      note: isZh ? "高频拖动滑块防刺耳连发节流阀" : "Throttles rapid drags to prevent buzz",
+      note: isZh ? "拖动滑块时限制触发频率，避免连发刺耳" : "Throttles rapid drags to prevent buzz",
     },
     {
       token: "prefers-reduced-motion",
@@ -2279,7 +2300,7 @@ function SoundHapticsTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }
@@ -2385,11 +2406,12 @@ const MINI_PROJECTS: readonly MiniProjectItem[] = [
 
 function TransitionsTopic({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
-  const [reducedMotion, setReducedMotion] = React.useState(false);
+  const [motionMode, setMotionMode] = React.useState<ToneMotionMode>("normal");
   const [tab, setTab] = React.useState<"projects" | "docs" | "settings">("projects");
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
   const [filterOnlyPublished, setFilterOnlyPublished] = React.useState(false);
   const [lastKind, setLastKind] = React.useState<TonePageTransitionKind>("sibling");
+  const navGroupId = React.useId();
 
   const activeKey = selectedId ? `detail:${selectedId}` : tab;
   const selectedItem = MINI_PROJECTS.find((p) => p.id === selectedId) ?? MINI_PROJECTS[0];
@@ -2418,19 +2440,26 @@ function TransitionsTopic({ locale }: { locale: Locale }) {
     setFilterOnlyPublished((v) => !v);
   };
 
+  const effectiveKind: TonePageTransitionKind =
+    motionMode === "instant"
+      ? "none"
+      : motionMode === "reduced" && lastKind !== "none"
+        ? "fade"
+        : lastKind;
+
   const travelX =
-    reducedMotion || lastKind === "sibling" || lastKind === "fade" || lastKind === "none"
+    motionMode !== "normal" || lastKind === "sibling" || lastKind === "fade" || lastKind === "none"
       ? 0
       : lastKind === "forward"
         ? TONE_PAGE_TRAVEL
         : -TONE_PAGE_TRAVEL;
 
-  const exitX =
-    reducedMotion || lastKind === "sibling" || lastKind === "fade" || lastKind === "none"
-      ? 0
-      : lastKind === "forward"
-        ? -Math.round(TONE_PAGE_TRAVEL * 0.45)
-        : Math.round(TONE_PAGE_TRAVEL * 0.7);
+  const scopedMotionConfig =
+    motionMode === "instant"
+      ? { reducedMotion: "always" as const, transition: TONE_INSTANT_TRANSITION }
+      : motionMode === "reduced"
+        ? { reducedMotion: "always" as const, transition: TONE_REDUCED_TRANSITION }
+        : { reducedMotion: "user" as const, transition: undefined };
 
   const tokens: SystemTokenItem[] = [
     {
@@ -2441,7 +2470,7 @@ function TransitionsTopic({ locale }: { locale: Locale }) {
     {
       token: "--tone-dur-page-exit",
       value: "120ms",
-      note: isZh ? "旧页退场更快，让出主舞台" : "Outgoing view exits faster than incoming",
+      note: isZh ? "旧页面退得更快，不拖慢新页面出现" : "Outgoing view exits faster than incoming",
     },
     {
       token: "--tone-page-travel",
@@ -2468,183 +2497,190 @@ function TransitionsTopic({ locale }: { locale: Locale }) {
   return (
     <div className="min-w-0 space-y-5">
       <SystemControlBar>
-        <ToneSwitch
-          checked={reducedMotion}
-          onCheckedChange={setReducedMotion}
-          label={isZh ? "减弱动效" : "Reduced motion"}
+        <ToneSegmentedControl<ToneMotionMode>
+          size="sm"
+          surface="default"
+          value={motionMode}
+          onChange={setMotionMode}
+          ariaLabel={isZh ? "转场动效模式" : "Transition motion mode"}
+          options={[
+            { value: "normal", label: isZh ? "标准转场" : "Normal" },
+            { value: "reduced", label: isZh ? "减弱动效" : "Reduced" },
+            { value: "instant", label: isZh ? "瞬时 0ms" : "Instant" },
+          ]}
         />
         <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-muted)]">
-          {reducedMotion ? "120ms · 0px" : "180ms / 120ms / 14px"}
+          {motionMode === "instant"
+            ? "0ms · 0px"
+            : motionMode === "reduced"
+              ? "120ms · 0px"
+              : "180ms / 120ms / 14px"}
         </span>
       </SystemControlBar>
 
-      {/* Interactive Spatial Navigation Sandbox */}
-      <SystemStageFrame
-        id="page-transitions"
-        label={isZh ? "页面转场" : "Page transitions"}
-        actions={
-          <span className="font-mono text-[13px] text-[var(--tone-ink-faint)]">
-            kind=&quot;{lastKind}&quot; · travel={travelX}px
-          </span>
-        }
-      >
-        <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)]">
-          {/* Anchored Persistent Header */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-2.5">
-            <div className="flex items-center gap-1">
-              {(
-                [
-                  { id: "projects", zh: "项目", en: "Projects" },
-                  { id: "docs", zh: "规范", en: "Specs" },
-                  { id: "settings", zh: "设置", en: "Settings" },
-                ] as const
-              ).map((item) => {
-                const active = !selectedId && tab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => switchTab(item.id)}
-                    className={[
-                      "cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[13.5px] transition-colors",
-                      active
-                        ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
-                        : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-                    ].join(" ")}
-                  >
-                    {isZh ? item.zh : item.en}
-                  </button>
-                );
-              })}
-            </div>
-            <ToneBadge variant="outline" tone="neutral">
-              {isZh ? "顶栏固定" : "Header anchored"}
-            </ToneBadge>
-          </div>
-
-          {/* Transitioning Main Well */}
-          <div className="relative min-h-[212px] overflow-hidden p-4">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={activeKey}
-                initial={lastKind === "none" ? false : { opacity: 0, x: travelX }}
-                animate={{
-                  opacity: 1,
-                  x: 0,
-                  transition:
-                    lastKind === "none"
-                      ? { duration: 0 }
-                      : reducedMotion
-                        ? TONE_REDUCED_TRANSITION
-                        : TONE_PAGE_ENTER_TRANSITION,
-                }}
-                exit={
-                  lastKind === "none"
-                    ? { opacity: 1, transition: { duration: 0 } }
-                    : {
-                        opacity: 0,
-                        x: exitX,
-                        transition: reducedMotion
-                          ? TONE_REDUCED_TRANSITION
-                          : TONE_PAGE_EXIT_TRANSITION,
-                      }
-                }
-                className="space-y-3"
-              >
-                {selectedId ? (
-                  <>
-                    <div className="flex items-center justify-between gap-2">
-                      <ToneButton size="xs" variant="outline" onClick={goBack}>
-                        <ArrowLeft size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                        <span>{isZh ? "返回项目" : "Back to Projects"}</span>
-                      </ToneButton>
-                      <span className="font-mono text-[13px] text-[var(--tone-ink-faint)]">
-                        /projects/{selectedItem.id}
-                      </span>
-                    </div>
-                    <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[15px] font-semibold text-[var(--tone-ink)]">
-                          {selectedItem.name}
-                        </span>
-                        <ToneBadge variant="plain" dot tone="success">
-                          {isZh ? selectedItem.statusZh : selectedItem.statusEn}
-                        </ToneBadge>
-                      </div>
-                      <div className="mt-3 flex items-center gap-4 font-mono text-[13px] text-[var(--tone-ink-faint)]">
-                        <span>owner: {selectedItem.owner}</span>
-                        <span>updated: {selectedItem.updated}</span>
-                      </div>
-                    </div>
-                  </>
-                ) : tab === "projects" ? (
-                  <>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
-                        {isZh ? "项目" : "Projects"}
-                      </span>
-                      <ToneButton size="xs" variant="outline" onClick={toggleFilter}>
-                        {filterOnlyPublished
-                          ? isZh
-                            ? "显示全部"
-                            : "Show all"
-                          : isZh
-                            ? "仅看已发布"
-                            : "Published only"}
-                      </ToneButton>
-                    </div>
-                    <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
-                      {visibleProjects.map((item) => (
+      {/* Interactive Spatial Navigation Sandbox (Dogfooding real TonePageTransition) */}
+      <div data-tone-motion={motionMode === "instant" ? "instant" : undefined}>
+        <MotionConfig
+          reducedMotion={scopedMotionConfig.reducedMotion}
+          transition={scopedMotionConfig.transition}
+        >
+          <SystemStageFrame
+            id="page-transitions"
+            label={isZh ? "页面转场" : "Page transitions"}
+            actions={
+              <span className="font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                kind=&quot;{effectiveKind}&quot; · travel={travelX}px
+              </span>
+            }
+          >
+            <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)]">
+              {/* Anchored Persistent Header */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-2.5">
+                <LayoutGroup id={`transitions-sandbox-${navGroupId}`}>
+                  <div className="flex items-center gap-1">
+                    {(
+                      [
+                        { id: "projects", zh: "项目", en: "Projects" },
+                        { id: "docs", zh: "规范", en: "Specs" },
+                        { id: "settings", zh: "设置", en: "Settings" },
+                      ] as const
+                    ).map((item) => {
+                      const active = !selectedId && tab === item.id;
+                      return (
                         <button
                           key={item.id}
                           type="button"
-                          onClick={() => openDetail(item.id)}
-                          className="flex w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-[var(--tone-bg-hover)]"
+                          onClick={() => switchTab(item.id)}
+                          className={[
+                            "tone-focus tone-pressable relative cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[13.5px]",
+                            active
+                              ? "font-medium text-[var(--tone-ink)]"
+                              : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                          ].join(" ")}
                         >
-                          <div className="min-w-0">
-                            <div className="text-[14px] font-medium text-[var(--tone-ink)]">
-                              {item.name}
-                            </div>
-                            <div className="font-mono text-[13px] text-[var(--tone-ink-faint)]">
-                              {item.owner} · {item.updated}
-                            </div>
-                          </div>
-                          <span className="inline-flex items-center gap-1.5 text-[14px] text-[var(--tone-ink-muted)]">
-                            <span>{isZh ? item.statusZh : item.statusEn}</span>
-                            <ArrowRight
-                              size={13}
-                              strokeWidth={TONE_ICON_STROKE}
-                              absoluteStrokeWidth
+                          {active ? (
+                            <motion.span
+                              layoutId="transitions-sandbox-tab-pill"
+                              transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
+                              style={{ borderRadius: 6 }}
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-0 bg-[var(--tone-bg-selected)]"
                             />
-                          </span>
+                          ) : null}
+                          <span className="relative z-10">{isZh ? item.zh : item.en}</span>
                         </button>
-                      ))}
-                    </div>
-                  </>
-                ) : tab === "docs" ? (
-                  <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
-                    <div className="text-[14px] font-semibold text-[var(--tone-ink)]">
-                      {isZh ? "同级切换" : "Sibling switch"}
-                    </div>
-                    <div className="mt-1.5 font-mono text-[13px] text-[var(--tone-ink-faint)]">
-                      180ms · 0px
-                    </div>
+                      );
+                    })}
                   </div>
-                ) : (
-                  <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
-                    <div className="text-[14px] font-semibold text-[var(--tone-ink)]">
-                      {isZh ? "偏好设置" : "Preferences"}
+                </LayoutGroup>
+                <ToneBadge variant="outline" tone="neutral">
+                  {isZh ? "顶栏固定" : "Header anchored"}
+                </ToneBadge>
+              </div>
+
+              {/* Transitioning Main Well powered directly by TonePageTransition */}
+              <div className="relative min-h-[212px] overflow-hidden p-4">
+                <TonePageTransition
+                  transitionKey={activeKey}
+                  kind={effectiveKind}
+                  mode="presence"
+                  className="space-y-3"
+                >
+                  {selectedId ? (
+                    <>
+                      <div className="flex items-center justify-between gap-2">
+                        <ToneButton size="xs" variant="outline" onClick={goBack}>
+                          <ArrowLeft size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                          <span>{isZh ? "返回项目" : "Back to Projects"}</span>
+                        </ToneButton>
+                        <span className="font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                          /projects/{selectedItem.id}
+                        </span>
+                      </div>
+                      <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[15px] font-semibold text-[var(--tone-ink)]">
+                            {selectedItem.name}
+                          </span>
+                          <ToneBadge variant="plain" dot tone="success">
+                            {isZh ? selectedItem.statusZh : selectedItem.statusEn}
+                          </ToneBadge>
+                        </div>
+                        <div className="mt-3 flex items-center gap-4 font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                          <span>owner: {selectedItem.owner}</span>
+                          <span>updated: {selectedItem.updated}</span>
+                        </div>
+                      </div>
+                    </>
+                  ) : tab === "projects" ? (
+                    <>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
+                          {isZh ? "项目" : "Projects"}
+                        </span>
+                        <ToneButton size="xs" variant="outline" onClick={toggleFilter}>
+                          {filterOnlyPublished
+                            ? isZh
+                              ? "显示全部"
+                              : "Show all"
+                            : isZh
+                              ? "仅看已发布"
+                              : "Published only"}
+                        </ToneButton>
+                      </div>
+                      <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
+                        {visibleProjects.map((item) => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => openDetail(item.id)}
+                            className="flex w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
+                          >
+                            <div className="min-w-0">
+                              <div className="text-[14px] font-medium text-[var(--tone-ink)]">
+                                {item.name}
+                              </div>
+                              <div className="font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                                {item.owner} · {item.updated}
+                              </div>
+                            </div>
+                            <span className="inline-flex items-center gap-1.5 text-[14px] text-[var(--tone-ink-muted)]">
+                              <span>{isZh ? item.statusZh : item.statusEn}</span>
+                              <ArrowRight
+                                size={13}
+                                strokeWidth={TONE_ICON_STROKE}
+                                absoluteStrokeWidth
+                              />
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  ) : tab === "docs" ? (
+                    <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
+                      <div className="text-[14px] font-semibold text-[var(--tone-ink)]">
+                        {isZh ? "同级切换" : "Sibling switch"}
+                      </div>
+                      <div className="mt-1.5 font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                        180ms · 0px
+                      </div>
                     </div>
-                    <div className="mt-1.5 font-mono text-[13px] text-[var(--tone-ink-faint)]">
-                      view-transition-name: tone-header
+                  ) : (
+                    <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
+                      <div className="text-[14px] font-semibold text-[var(--tone-ink)]">
+                        {isZh ? "偏好设置" : "Preferences"}
+                      </div>
+                      <div className="mt-1.5 font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                        view-transition-name: tone-header
+                      </div>
                     </div>
-                  </div>
-                )}
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        </div>
-      </SystemStageFrame>
+                  )}
+                </TonePageTransition>
+              </div>
+            </div>
+          </SystemStageFrame>
+        </MotionConfig>
+      </div>
 
       {/* Cross-Platform Spatial Transition Matrix */}
       <SystemStageFrame id="transition-mapping" label={isZh ? "转场映射" : "Transition mapping"}>
@@ -2680,7 +2716,7 @@ function TransitionsTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考参数" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
   );
 }

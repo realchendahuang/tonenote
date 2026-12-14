@@ -1,11 +1,18 @@
 "use client";
 
 import { Check, ChevronDown, Search } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
-import { useToneLocale } from "../portal";
+import {
+  resolveToneTransition,
+  TONE_DURATIONS,
+  TONE_EASE_OUT,
+  TONE_SPRING_SNAPPY,
+} from "../motion-tokens";
+import { useToneLocale, useToneMotionMode } from "../portal";
 import { ToneInput } from "./input";
 import { TonePopover } from "./popover";
 import { ToneSlider } from "./slider";
@@ -61,6 +68,7 @@ export function ToneModelSwitcher({
 }: ToneModelSwitcherProps) {
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
+  const motionMode = useToneMotionMode();
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
 
@@ -107,27 +115,40 @@ export function ToneModelSwitcher({
           type="button"
           aria-label={ariaLabel ?? (isZh ? "选择模型" : "Select model")}
           className={toneCn(
-            "tone-focus tone-pressable inline-flex max-w-full cursor-pointer items-center justify-between gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
+            "tone-focus tone-pressable inline-flex max-w-full cursor-pointer items-center justify-between gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
             size === "sm"
               ? "h-[calc(var(--tone-control-h)-6px)] px-2.5 text-[length:var(--tone-text-sm)]"
               : "h-[var(--tone-control-h)] px-3 text-[length:var(--tone-text-caption)]",
             className
           )}
         >
-          <span className="truncate font-medium">{activeModel?.label ?? value}</span>
-          {activeModel?.badge && (
-            <span className="inline-flex shrink-0 items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
-              {activeModel.badge}
-            </span>
-          )}
-          <ChevronDown
-            size={12}
-            strokeWidth={TONE_ICON_STROKE}
-            absoluteStrokeWidth
-            className={`shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] ${
-              open ? "rotate-180" : ""
-            }`}
-          />
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={activeModel?.value ?? value}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={resolveToneTransition(
+                { duration: TONE_DURATIONS.pageExit, ease: TONE_EASE_OUT },
+                motionMode
+              )}
+              className="inline-flex min-w-0 items-center gap-1.5"
+            >
+              <span className="truncate font-medium">{activeModel?.label ?? value}</span>
+              {activeModel?.badge && (
+                <span className="inline-flex shrink-0 items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
+                  {activeModel.badge}
+                </span>
+              )}
+            </motion.span>
+          </AnimatePresence>
+          <motion.span
+            animate={{ rotate: open ? 180 : 0 }}
+            transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
+            className="inline-flex shrink-0 text-[var(--tone-ink-faint)]"
+          >
+            <ChevronDown size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+          </motion.span>
         </button>
       }
     >

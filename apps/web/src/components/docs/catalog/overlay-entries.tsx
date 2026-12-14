@@ -111,7 +111,7 @@ function ConfirmDialogDemo({ locale }: { locale: Locale }) {
                 ? "已吊销"
                 : "Revoked"
               : isZh
-                ? "生产环境只读令牌"
+                ? "生产环境只读访问令牌"
                 : "Production read token"}
           </div>
         </div>
@@ -134,7 +134,7 @@ function ConfirmDialogDemo({ locale }: { locale: Locale }) {
         title={isZh ? "确认吊销访问令牌？" : "Revoke access token?"}
         message={
           isZh
-            ? "吊销后正在使用该密钥的请求将立即失效。"
+            ? "吊销后，还在使用该令牌的请求会立即失效。"
             : "Active clients using this key will immediately lose access."
         }
         locale={locale}
@@ -610,20 +610,20 @@ function LightboxDemo({ locale }: { locale: Locale }) {
     {
       kind: "grid",
       src: plates[0],
-      alt: isZh ? "建筑网格几何规范图" : "Architectural grid specimen",
+      alt: isZh ? "建筑网格样图" : "Architectural grid specimen",
       title: isZh ? "建筑网格" : "Spatial Grid",
     },
     {
       kind: "surface",
       src: plates[1],
-      alt: isZh ? "中性层次表面规范图" : "Neutral surface elevation specimen",
+      alt: isZh ? "中性表面层次样图" : "Neutral surface elevation specimen",
       title: isZh ? "中性层次" : "Neutral Layers",
     },
     {
       kind: "tokens",
       src: plates[2],
-      alt: isZh ? "90/9/1 令牌色阶规范图" : "90/9/1 token ramp specimen",
-      title: isZh ? "令牌色阶" : "Token Ramp",
+      alt: isZh ? "90/9/1 色阶样图" : "90/9/1 token ramp specimen",
+      title: isZh ? "色阶" : "Token Ramp",
     },
   ];
 
@@ -739,8 +739,8 @@ function ImageCompareDemo({ locale }: { locale: Locale }) {
       <ToneImageCompare
         beforeSrc={COMPARE_LIGHT_SVG}
         afterSrc={COMPARE_DARK_SVG}
-        beforeAlt={isZh ? "亮色浮层玻璃架构图" : "Light Overlay Glass architecture"}
-        afterAlt={isZh ? "暗色黑曜石玻璃架构图" : "Dark Obsidian Glass architecture"}
+        beforeAlt={isZh ? "亮色浮层玻璃示意图" : "Light Overlay Glass architecture"}
+        afterAlt={isZh ? "暗色黑曜石玻璃示意图" : "Dark Obsidian Glass architecture"}
         beforeLabel={isZh ? "亮色浮层玻璃" : "Light Glass"}
         afterLabel={isZh ? "暗色黑曜石玻璃" : "Dark Glass"}
         value={split}
@@ -1114,7 +1114,7 @@ export function Example() {
               <span>{locale === "zh" ? "复制" : "Copy"}</span>
             </ToneButton>
           </ToneTooltip>
-          <ToneTooltip content={locale === "zh" ? "下载资产包" : "Download bundle"} shortcut="⌘D">
+          <ToneTooltip content={locale === "zh" ? "下载资源包" : "Download bundle"} shortcut="⌘D">
             <ToneButton variant="ghost" size="icon" aria-label="Download">
               <Download className="h-4 w-4" />
             </ToneButton>

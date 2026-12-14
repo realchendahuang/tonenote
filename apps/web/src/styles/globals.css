@@ -1,7 +1,8 @@
 /* ==========================================================================
  * Tone UI Official Site — Pure Tone UI Token Single-Source Stylesheet
  * - Zero parallel --site-* tokens; consumes --tone-* semantic tokens exclusively
- * - Geist Variable + Geist Mono + Tone CJK Sans (400/500/600 weights)
+ * - Built-in SIL OFL 1.1 Typeface System: Instrument Sans (Display) + Inter v4.1 opsz (UI)
+ *   + IBM Plex Sans SC 400/500/600 (CJK) + IBM Plex Mono (Code)
  * - Continuous 1320px architectural frame with --tone-rail hairlines & --tone-rivet nodes
  * ========================================================================== */
 
@@ -12,51 +13,111 @@
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *, [data-tn-mode="dark"], [data-tn-mode="dark"] *, [data-tone-mode="dark"], [data-tone-mode="dark"] *));
 
 /* ==========================================================================
- * Self-Hosted Fonts (Geist Variable + Geist Mono Variable)
- * unicode-range excludes U+3000-303F so Geist's narrow 《》「」【】 never hijack CJK punctuation
- * ========================================================================== */
-
-@font-face {
-  font-family: "Geist Variable";
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  unicode-range: U+0000-27FF, U+A700-A7FF, U+F8FF, U+FB00-FB06;
-  src: url("/fonts/geist-variable.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Geist";
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  unicode-range: U+0000-27FF, U+A700-A7FF, U+F8FF, U+FB00-FB06;
-  src: url("/fonts/geist-variable.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Geist Mono Variable";
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  unicode-range: U+0000-27FF, U+A700-A7FF, U+F8FF, U+FB00-FB06;
-  src: url("/fonts/geist-mono-variable.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Geist Mono";
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  unicode-range: U+0000-27FF, U+A700-A7FF, U+F8FF, U+FB00-FB06;
-  src: url("/fonts/geist-mono-variable.woff2") format("woff2");
-}
-
-/* ==========================================================================
  * Tone UI Single-Source Tokens & Tailwind v4 Runtime Bridge
  * ========================================================================== */
 
 @import "../../../../registry/systems/brands/tone/tokens.css" layer(components);
+
+/* Same-origin Worker Static Assets @font-face override (matches <link rel="preload"> in both dev & prod) */
+@font-face {
+  font-family: "Tone Display";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+  src: url("/fonts/latin/instrument-sans-latin-ext.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Tone Display";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  src: url("/fonts/latin/instrument-sans-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Tone Display";
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+  src: url("/fonts/latin/instrument-sans-latin-ext-italic.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Tone Display";
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  src: url("/fonts/latin/instrument-sans-latin-italic.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Tone Sans";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-27FF, U+A700-A7FF, U+FB00-FB06, U+FEFF, U+FFFD;
+  src: url("/fonts/latin/inter-variable.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Tone Sans";
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-27FF, U+A700-A7FF, U+FB00-FB06, U+FEFF, U+FFFD;
+  src: url("/fonts/latin/inter-variable-italic.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Tone Mono";
+  font-style: normal;
+  font-weight: 100 400;
+  font-display: swap;
+  unicode-range: U+0000-27FF, U+A700-A7FF, U+FB00-FB06, U+FEFF, U+FFFD;
+  src: url("/fonts/mono/ibm-plex-mono-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Tone Mono";
+  font-style: italic;
+  font-weight: 100 400;
+  font-display: swap;
+  unicode-range: U+0000-27FF, U+A700-A7FF, U+FB00-FB06, U+FEFF, U+FFFD;
+  src: url("/fonts/mono/ibm-plex-mono-400-italic.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Tone Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+0000-27FF, U+A700-A7FF, U+FB00-FB06, U+FEFF, U+FFFD;
+  src: url("/fonts/mono/ibm-plex-mono-500.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Tone Mono";
+  font-style: normal;
+  font-weight: 600 900;
+  font-display: swap;
+  unicode-range: U+0000-27FF, U+A700-A7FF, U+FB00-FB06, U+FEFF, U+FFFD;
+  src: url("/fonts/mono/ibm-plex-mono-600.woff2") format("woff2");
+}
 
 @theme {
   /* Canonical breakpoints synced 1:1 with tokens.css (--tone-bp-*) & JS TONE_BREAKPOINTS */
@@ -87,7 +148,10 @@
     font-family: var(--tone-font-sans);
     font-optical-sizing: auto;
     font-kerning: normal;
-    font-feature-settings: "ss03" 1;
+    font-feature-settings:
+      "cv02" 1,
+      "cv03" 1,
+      "cv04" 1;
     font-synthesis-weight: none;
     text-autospace: normal;
     text-spacing-trim: trim-start;
@@ -103,37 +167,40 @@
     font-family: var(--tone-font-sans);
     font-size: var(--tone-text-base);
     line-height: 1.62;
-    letter-spacing: -0.006em;
+    letter-spacing: -0.004em;
   }
 
-  /* Language-calibrated rhythm: crisp neo-grotesque for English, airy optical cadence for Chinese */
+  /* Language-calibrated rhythm: crisp optical grotesque for English, airy cadence for Chinese */
   html:lang(zh) body {
     line-height: 1.76;
-    letter-spacing: 0.012em;
+    letter-spacing: 0.01em;
     line-break: strict;
   }
 
   html:lang(zh) [lang^="en"] {
-    letter-spacing: -0.006em;
+    letter-spacing: -0.004em;
   }
 
   html:lang(zh) header :is(a, button) {
-    letter-spacing: 0.015em;
+    letter-spacing: 0.012em;
   }
 
   html:lang(en) header :is(a, button) {
-    letter-spacing: -0.005em;
+    letter-spacing: -0.004em;
   }
 
   code,
   pre,
-  kbd {
+  kbd,
+  .font-mono,
+  .tone-mono {
     letter-spacing: 0;
     text-autospace: no-autospace;
     text-spacing-trim: space-all;
     font-feature-settings:
-      "ss09" 1,
-      "zero" 1;
+      "zero" 1,
+      "ss03" 1;
+    font-variant-numeric: slashed-zero;
     font-variant-ligatures: none;
   }
 
@@ -204,7 +271,7 @@ html:lang(zh) .tok-comment {
   }
 }
 
-/* Copy feedback icon cross-fade (scale 0.25 -> 1, blur 4px -> 0) */
+/* Copy / Theme feedback icon cross-fade (scale 0.25 -> 1, blur 4px -> 0) */
 .icon-swap {
   display: grid;
 }
@@ -213,6 +280,7 @@ html:lang(zh) .tok-comment {
   transition:
     opacity var(--tone-dur-control) var(--tone-ease-out),
     scale var(--tone-dur-control) var(--tone-ease-out),
+    rotate var(--tone-dur-control) var(--tone-ease-out),
     filter var(--tone-dur-control) var(--tone-ease-out);
 }
 .icon-swap > [data-shown="false"] {
@@ -220,25 +288,35 @@ html:lang(zh) .tok-comment {
   scale: 0.25;
   filter: blur(4px);
 }
+.icon-swap[data-spin="true"] > [data-shown="false"] {
+  rotate: -36deg;
+}
 @media (prefers-reduced-motion: reduce) {
   .icon-swap > * {
     transition: opacity var(--tone-dur-micro) var(--tone-ease-out);
   }
-  .icon-swap > [data-shown="false"] {
+  .icon-swap > [data-shown="false"],
+  .icon-swap[data-spin="true"] > [data-shown="false"] {
     scale: 1;
+    rotate: 0deg;
     filter: none;
   }
 }
 [data-tone-motion="instant"] .icon-swap > * {
   transition-duration: 0ms;
 }
-[data-tone-motion="instant"] .icon-swap > [data-shown="false"] {
+[data-tone-motion="instant"] .icon-swap > [data-shown="false"],
+[data-tone-motion="instant"] .icon-swap[data-spin="true"] > [data-shown="false"] {
   scale: 1;
+  rotate: 0deg;
   filter: none;
 }
 
 @layer components {
   /* Smooth atomic View Transition cross-fade for Light/Dark switching (zero element color-tearing) */
+  ::view-transition-group(root),
+  ::view-transition-group(tone-header),
+  ::view-transition-group(tone-sidebar),
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation-duration: var(--tone-dur-page-enter);

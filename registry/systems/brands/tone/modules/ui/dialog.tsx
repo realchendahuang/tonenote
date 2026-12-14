@@ -75,7 +75,7 @@ export const ToneDialogAction = React.forwardRef<HTMLButtonElement, ToneDialogAc
         }}
         style={{ fontFamily: "var(--tone-font-sans)", ...style }}
         className={toneCn(
-          "tone-pressable tone-focus relative inline-flex h-10 min-w-[92px] flex-1 items-center justify-center gap-2 rounded-[var(--tone-radius-md)] px-4 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow,transform] duration-[var(--tone-dur-micro)] select-none sm:flex-initial",
+          "tone-pressable tone-focus relative inline-flex h-10 min-w-[92px] flex-1 items-center justify-center gap-2 rounded-[var(--tone-radius-md)] px-4 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap select-none sm:flex-initial",
           toneClass[tone],
           isDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
           className
@@ -502,7 +502,7 @@ export function ToneDialog({
                   backgroundColor: "var(--tone-scrim)",
                   zIndex,
                 }}
-                className="tone-modal-scrim tone-popup-motion fixed inset-0"
+                className="tone-modal-scrim tone-scrim-motion fixed inset-0"
               />
               <AlertDialog.Viewport
                 data-tone-glass-skip=""
@@ -573,7 +573,7 @@ export function ToneDialog({
                 backgroundColor: "var(--tone-scrim)",
                 zIndex,
               }}
-              className="tone-modal-scrim tone-popup-motion fixed inset-0"
+              className="tone-modal-scrim tone-scrim-motion fixed inset-0"
             />
             <BaseDialog.Viewport
               data-tone-glass-skip=""

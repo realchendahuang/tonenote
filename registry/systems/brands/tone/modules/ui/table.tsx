@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { ArrowUp, ArrowUpDown } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { TONE_ICON_STROKE } from "../icons";
@@ -193,10 +193,16 @@ export const ToneTableHead = React.forwardRef<HTMLTableCellElement, ToneTableHea
             className="tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] text-inherit transition-colors hover:text-[var(--tone-ink)]"
           >
             <span>{children}</span>
-            {sortDirection === "asc" ? (
-              <ArrowUp size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            ) : sortDirection === "desc" ? (
-              <ArrowDown size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            {sortDirection === "asc" || sortDirection === "desc" ? (
+              <ArrowUp
+                size={12}
+                strokeWidth={TONE_ICON_STROKE}
+                absoluteStrokeWidth
+                className={toneCn(
+                  "transition-transform duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                  sortDirection === "desc" && "rotate-180"
+                )}
+              />
             ) : (
               <ArrowUpDown
                 size={12}

@@ -5,6 +5,16 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./web": "./src/web/index.ts",
+    "./format": "./src/web/format.ts",
+    "./sound": "./src/web/sound.ts",
+    "./motion": "./src/web/motion.ts",
+    "./navigation": "./src/web/navigation.ts",
+    "./viewport": "./src/web/viewport.ts",
+    "./theme": "./src/web/theme-controller.ts",
+    "./dom-state": "./src/web/dom-state.ts",
+    "./audit": "./src/audit.ts",
+    "./contracts": "./src/web/contracts.ts",
     "./gallery": "./src/generated/gallery-index.ts",
     "./manifests": "./src/generated/manifest-index.ts"
   },

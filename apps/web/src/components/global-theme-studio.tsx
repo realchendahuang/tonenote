@@ -1,6 +1,14 @@
 import { ToneGlass } from "@registry/systems/brands/tone/modules/glass";
-import { TONE_SPRING_SNAPPY } from "@registry/systems/brands/tone/modules/motion-tokens";
-import { useModalStack } from "@registry/systems/brands/tone/modules/portal";
+import {
+  TONE_ENTER_TRANSITION,
+  TONE_EXIT_TRANSITION,
+  TONE_SPRING_SNAPPY,
+} from "@registry/systems/brands/tone/modules/motion-tokens";
+import {
+  useModalStack,
+  useToneMotionMode,
+  useToneMotionTransition,
+} from "@registry/systems/brands/tone/modules/portal";
 import {
   deriveToneOklchTheme,
   findPaletteFamilyForPreset,
@@ -22,7 +30,7 @@ import {
   Terminal,
   X,
 } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { useGallery } from "@/state/gallery-store";
 
@@ -239,15 +247,15 @@ export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boole
   const collisionHint =
     collisionRole === "danger"
       ? isZh
-        ? "品牌色与报错红相近，表单校验建议配合图标双编码"
+        ? "品牌色和报错红太接近，错误提示建议同时加图标"
         : "Near danger red — pair error states with icons"
       : collisionRole === "success"
         ? isZh
-          ? "品牌色与成功绿相近，状态提示建议配合图标区分"
+          ? "品牌色和成功绿太接近，状态提示建议加图标区分"
           : "Near success green — distinguish states with icons"
         : collisionRole === "warning"
           ? isZh
-            ? "品牌色与警示黄相近，高风险提示建议增强边框对比"
+            ? "品牌色和警示黄太接近，告警框建议加深边框"
             : "Near warning amber — reinforce warning contrast"
           : null;
 
@@ -303,8 +311,14 @@ export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boole
     }
   };
 
+  const motionMode = useToneMotionMode();
+  const panelTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
+  const resetEnterTransition = useToneMotionTransition(TONE_ENTER_TRANSITION);
+  const resetExitTransition = useToneMotionTransition(TONE_EXIT_TRANSITION);
+  const tabGroupId = React.useId();
+
   const iconBtnCls =
-    "tone-focus tone-pressable inline-flex size-6.5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] pointer-coarse:size-11 pointer-coarse:rounded-[var(--tone-radius-md)]";
+    "tone-focus tone-pressable tone-press-icon inline-flex size-6.5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] pointer-coarse:size-11 pointer-coarse:rounded-[var(--tone-radius-md)]";
 
   return (
     <AnimatePresence>
@@ -313,10 +327,10 @@ export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boole
           ref={panelRef}
           role="dialog"
           aria-label={isZh ? "调色台" : "Theme Studio"}
-          initial={{ opacity: 0, y: -6, scale: 0.98 }}
+          initial={motionMode === "normal" ? { opacity: 0, y: -6, scale: 0.98 } : { opacity: 0 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -6, scale: 0.98 }}
-          transition={TONE_SPRING_SNAPPY}
+          exit={motionMode === "normal" ? { opacity: 0, y: -6, scale: 0.98 } : { opacity: 0 }}
+          transition={panelTransition}
           style={{ zIndex: studioZIndex }}
           className="tone-no-print fixed top-[calc(70px+var(--tone-safe-top))] right-[max(1rem,var(--tone-safe-right))] max-h-[calc(100dvh-86px-var(--tone-safe-top)-var(--tone-safe-bottom))] w-[calc(100vw-32px)] max-w-[348px] origin-top-right sm:right-[max(1.5rem,var(--tone-safe-right))] pointer-coarse:right-[max(0.75rem,var(--tone-safe-right))] pointer-coarse:w-[calc(100vw-24px)] pointer-coarse:max-w-[360px]"
         >
@@ -364,8 +378,8 @@ export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boole
                 <button
                   type="button"
                   onClick={handleRandomize}
-                  aria-label={isZh ? "随机配色 (R)" : "Randomize (R)"}
-                  title={isZh ? "随机灵感 (快捷键 R)" : "Randomize (Press R)"}
+                  aria-label={isZh ? "随机换色 (R)" : "Randomize (R)"}
+                  title={isZh ? "随机换色 (快捷键 R)" : "Randomize (Press R)"}
                   className={iconBtnCls}
                 >
                   <Dices className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
@@ -377,30 +391,47 @@ export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boole
                   title={isZh ? "复制当前配色分享链接" : "Copy shareable theme URL"}
                   className={iconBtnCls}
                 >
-                  {copiedType === "link" ? (
+                  <span aria-hidden="true" className="icon-swap">
+                    <Link2
+                      className="size-3.5"
+                      strokeWidth={1.5}
+                      absoluteStrokeWidth
+                      data-shown={copiedType !== "link"}
+                    />
                     <Check
                       className="size-3.5 text-[var(--tone-success)]"
                       strokeWidth={1.5}
                       absoluteStrokeWidth
+                      data-shown={copiedType === "link"}
                     />
-                  ) : (
-                    <Link2 className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-                  )}
+                  </span>
                 </button>
-                {isThemeCustomized ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      clearHoverPreview();
-                      resetThemeConfig();
-                    }}
-                    aria-label={isZh ? "重置默认" : "Reset"}
-                    title={isZh ? "重置默认" : "Reset"}
-                    className={iconBtnCls}
-                  >
-                    <RotateCcw className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-                  </button>
-                ) : null}
+                <AnimatePresence initial={false}>
+                  {isThemeCustomized ? (
+                    <motion.button
+                      key="theme-studio-reset"
+                      type="button"
+                      initial={
+                        motionMode === "normal" ? { opacity: 0, scale: 0.82 } : { opacity: 0 }
+                      }
+                      animate={{ opacity: 1, scale: 1, transition: resetEnterTransition }}
+                      exit={
+                        motionMode === "normal"
+                          ? { opacity: 0, scale: 0.82, transition: resetExitTransition }
+                          : { opacity: 0, transition: resetExitTransition }
+                      }
+                      onClick={() => {
+                        clearHoverPreview();
+                        resetThemeConfig();
+                      }}
+                      aria-label={isZh ? "恢复默认" : "Reset"}
+                      title={isZh ? "恢复默认" : "Reset"}
+                      className={iconBtnCls}
+                    >
+                      <RotateCcw className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+                    </motion.button>
+                  ) : null}
+                </AnimatePresence>
                 <button
                   type="button"
                   onClick={closeStudio}
@@ -433,7 +464,7 @@ export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boole
                       onClick={() => updateThemeConfig({ canvas: canvas.id })}
                       onMouseEnter={() => previewThemeConfig({ canvas: canvas.id })}
                       aria-pressed={selected}
-                      className={`tone-focus inline-flex h-8.5 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] px-1.5 text-[13px] font-medium transition-[background-color,color,box-shadow] duration-[var(--tone-dur-micro)] pointer-coarse:h-11 ${
+                      className={`tone-focus tone-pressable inline-flex h-8.5 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] px-1.5 text-[13px] font-medium pointer-coarse:h-11 ${
                         selected
                           ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] ring-1 ring-[var(--tone-ink)]/30"
                           : "bg-[var(--tone-bg-subtle)]/70 text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)]"
@@ -452,45 +483,47 @@ export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boole
               </div>
             </div>
 
-            {/* Section 2 · 1% Accent (Underline Family Tabs + G² Squircle Swatch Matrix) */}
+            {/* Section 2 · 1% Accent (Underline Family Tabs + Fixed 3-Row G² Squircle Swatch Matrix) */}
             <div className="border-t border-[var(--tone-border-subtle)] px-3.5 pt-2.5 pb-3">
-              <div
-                role="tablist"
-                aria-label={isZh ? "开源色系" : "Color systems"}
-                className="mb-2.5 flex items-center justify-between gap-1 border-b border-[var(--tone-border-subtle)]"
-              >
-                {TONE_PALETTE_FAMILIES.map((family) => {
-                  const selected = family.id === activeFamily.id;
-                  return (
-                    <button
-                      key={family.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      onClick={() => setActiveFamilyId(family.id)}
-                      title={`${family.nameEn} · ${family.repo} (${family.presets.length})`}
-                      className={`tone-focus relative cursor-pointer px-1 pb-2 text-[13px] font-medium transition-colors duration-[var(--tone-dur-micro)] pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center pointer-coarse:px-1.5 pointer-coarse:pb-0 ${
-                        selected
-                          ? "text-[var(--tone-ink)]"
-                          : "text-[var(--tone-ink-faint)] hover:text-[var(--tone-ink)]"
-                      }`}
-                    >
-                      {FAMILY_SHORT_LABELS[family.id]}
-                      {selected ? (
-                        <motion.span
-                          layoutId="tone-studio-family-line"
-                          transition={TONE_SPRING_SNAPPY}
-                          className="absolute inset-x-0 -bottom-px h-[1.5px] rounded-full bg-[var(--tone-ink)]"
-                        />
-                      ) : null}
-                    </button>
-                  );
-                })}
-              </div>
+              <LayoutGroup id={`tone-studio-tabs-${tabGroupId}`}>
+                <div
+                  role="tablist"
+                  aria-label={isZh ? "配色来源" : "Color systems"}
+                  className="mb-2.5 flex items-center justify-between gap-1 border-b border-[var(--tone-border-subtle)]"
+                >
+                  {TONE_PALETTE_FAMILIES.map((family) => {
+                    const selected = family.id === activeFamily.id;
+                    return (
+                      <button
+                        key={family.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={selected}
+                        onClick={() => setActiveFamilyId(family.id)}
+                        title={`${family.nameEn} · ${family.repo} (${family.presets.length})`}
+                        className={`tone-focus relative cursor-pointer px-1 pb-2 text-[13px] font-medium transition-colors duration-[var(--tone-dur-micro)] pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center pointer-coarse:px-1.5 pointer-coarse:pb-0 ${
+                          selected
+                            ? "text-[var(--tone-ink)]"
+                            : "text-[var(--tone-ink-faint)] hover:text-[var(--tone-ink)]"
+                        }`}
+                      >
+                        {FAMILY_SHORT_LABELS[family.id]}
+                        {selected ? (
+                          <motion.span
+                            layoutId="tone-studio-family-line"
+                            transition={panelTransition}
+                            className="absolute inset-x-0 -bottom-px h-[1.5px] rounded-full bg-[var(--tone-ink)]"
+                          />
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
+              </LayoutGroup>
 
               <div
                 onMouseLeave={clearHoverPreview}
-                className="grid grid-cols-7 place-items-center gap-y-2 py-0.5"
+                className="grid min-h-[104px] grid-cols-7 place-items-center content-start gap-y-2 py-0.5 pointer-coarse:min-h-[128px]"
               >
                 {activeFamily.presets.map((preset) => {
                   const tokens = isDark ? preset.calibrated.dark : preset.calibrated.light;
@@ -561,8 +594,8 @@ export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boole
                   <button
                     type="button"
                     onClick={() => void handlePickEyeDropper()}
-                    aria-label={isZh ? "屏幕吸管取色" : "Screen eyedropper"}
-                    title={isZh ? "吸取屏幕任意品牌色" : "Pick any color from screen"}
+                    aria-label={isZh ? "从屏幕取色" : "Screen eyedropper"}
+                    title={isZh ? "从屏幕任意位置取色" : "Pick any color from screen"}
                     className="tone-focus inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)] pointer-coarse:size-9"
                   >
                     <Pipette className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
@@ -584,25 +617,29 @@ export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boole
                   title={isZh ? "复制 CSS 变量" : "Copy CSS variables"}
                   className="tone-focus tone-pressable inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[13px] font-medium text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] pointer-coarse:h-11"
                 >
-                  {copiedType === "css" ? (
-                    <>
-                      <Check
-                        className="size-3.5 text-[var(--tone-success)]"
-                        strokeWidth={1.5}
-                        absoluteStrokeWidth
-                      />
-                      <span>{isZh ? "已复制" : "Copied"}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy
-                        className="size-3.5 text-[var(--tone-ink-muted)]"
-                        strokeWidth={1.5}
-                        absoluteStrokeWidth
-                      />
-                      <span>{isZh ? "复制 CSS" : "Copy CSS"}</span>
-                    </>
-                  )}
+                  <span aria-hidden="true" className="icon-swap">
+                    <Copy
+                      className="size-3.5 text-[var(--tone-ink-muted)]"
+                      strokeWidth={1.5}
+                      absoluteStrokeWidth
+                      data-shown={copiedType !== "css"}
+                    />
+                    <Check
+                      className="size-3.5 text-[var(--tone-success)]"
+                      strokeWidth={1.5}
+                      absoluteStrokeWidth
+                      data-shown={copiedType === "css"}
+                    />
+                  </span>
+                  <span>
+                    {copiedType === "css"
+                      ? isZh
+                        ? "已复制"
+                        : "Copied"
+                      : isZh
+                        ? "复制 CSS"
+                        : "Copy CSS"}
+                  </span>
                 </button>
 
                 <button
@@ -611,17 +648,29 @@ export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boole
                   title={isZh ? "复制 shadcn CLI 命令" : "Copy shadcn CLI command"}
                   className="tone-focus tone-pressable inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] text-[13px] font-medium text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)] pointer-coarse:h-11"
                 >
-                  {copiedType === "cli" ? (
-                    <>
-                      <Check className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-                      <span>{isZh ? "已复制" : "Copied"}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Terminal className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-                      <span>{isZh ? "复制 CLI" : "Copy CLI"}</span>
-                    </>
-                  )}
+                  <span aria-hidden="true" className="icon-swap">
+                    <Terminal
+                      className="size-3.5"
+                      strokeWidth={1.5}
+                      absoluteStrokeWidth
+                      data-shown={copiedType !== "cli"}
+                    />
+                    <Check
+                      className="size-3.5"
+                      strokeWidth={1.5}
+                      absoluteStrokeWidth
+                      data-shown={copiedType === "cli"}
+                    />
+                  </span>
+                  <span>
+                    {copiedType === "cli"
+                      ? isZh
+                        ? "已复制"
+                        : "Copied"
+                      : isZh
+                        ? "复制 CLI"
+                        : "Copy CLI"}
+                  </span>
                 </button>
               </div>
             </div>

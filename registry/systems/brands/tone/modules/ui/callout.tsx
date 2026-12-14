@@ -14,8 +14,13 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE, ToneIcon } from "../icons";
-import { TONE_EASE_DRAWER, TONE_EASE_OUT, TONE_REDUCED_TRANSITION } from "../motion-tokens";
-import { triggerToneHaptic, useReducedMotion, useToneLocale } from "../portal";
+import {
+  resolveToneTransition,
+  TONE_DURATIONS,
+  TONE_EASE_DRAWER,
+  TONE_EXIT_TRANSITION,
+} from "../motion-tokens";
+import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../portal";
 
 export type ToneCalloutVariant = "note" | "tip" | "important" | "warning" | "caution" | "quote";
 
@@ -133,7 +138,13 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
   ref
 ) {
   const isZh = useToneLocale(localeProp) === "zh";
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
+  const enterTx = resolveToneTransition(
+    { duration: TONE_DURATIONS.panel, ease: TONE_EASE_DRAWER },
+    motionMode
+  );
+  const exitTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
   const contentId = React.useId();
 
   const isControlled = controlledOpen !== undefined;
@@ -258,16 +269,14 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
               animate={{ height: "auto", opacity: 1 }}
               exit={
                 reduced
-                  ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
+                  ? { opacity: 0, transition: exitTx }
                   : {
                       height: 0,
                       opacity: 0,
-                      transition: { duration: 0.14, ease: TONE_EASE_OUT },
+                      transition: exitTx,
                     }
               }
-              transition={
-                reduced ? TONE_REDUCED_TRANSITION : { duration: 0.22, ease: TONE_EASE_DRAWER }
-              }
+              transition={enterTx}
               className="overflow-hidden"
             >
               <div className="pt-1.5 pl-[23px]">{bodyNode}</div>

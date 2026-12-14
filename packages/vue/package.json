@@ -1,0 +1,29 @@
+{
+  "name": "@tone-ui/vue",
+  "version": "12.0.0",
+  "private": true,
+  "description": "Thin Vue 3 / Nuxt adapter components & composables powered by @tone-ui/css and @tone-ui/core (Tone DOM Contract v1).",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./composables": "./src/composables.ts"
+  },
+  "scripts": {
+    "typecheck": "tsrs -p tsconfig.json --noEmit --fast",
+    "typecheck:strict": "tsrs -p tsconfig.json --noEmit",
+    "typecheck:tsc": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@tonenote/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.3",
+    "@vue/test-utils": "^2.4.6",
+    "typescript": "^5.8.3",
+    "vue": "^3.5.13"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  }
+}

@@ -19,7 +19,7 @@ import {
   tableFeatures,
   useTable,
 } from "@tanstack/react-table";
-import { ArrowDown, ArrowUp, ArrowUpDown, Search, SlidersHorizontal, X } from "lucide-react";
+import { ArrowUp, ArrowUpDown, Search, SlidersHorizontal, X } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { ToneEmptyState } from "../empty-state";
@@ -735,19 +735,15 @@ export function ToneDataTable<T extends RowData>({
                         >
                           <span>{col.header}</span>
                           {sort?.id === col.id ? (
-                            sort.dir === "asc" ? (
-                              <ArrowUp
-                                size={12}
-                                strokeWidth={TONE_ICON_STROKE}
-                                absoluteStrokeWidth
-                              />
-                            ) : (
-                              <ArrowDown
-                                size={12}
-                                strokeWidth={TONE_ICON_STROKE}
-                                absoluteStrokeWidth
-                              />
-                            )
+                            <ArrowUp
+                              size={12}
+                              strokeWidth={TONE_ICON_STROKE}
+                              absoluteStrokeWidth
+                              className={toneCn(
+                                "transition-transform duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                                sort.dir === "desc" && "rotate-180"
+                              )}
+                            />
                           ) : (
                             <ArrowUpDown
                               size={12}

@@ -1,0 +1,24 @@
+{
+  "name": "@tone-ui/tokens",
+  "version": "12.0.0",
+  "private": true,
+  "description": "Framework-agnostic design tokens for Tone UI (CSS custom properties, Tailwind CSS v4, shadcn theme, W3C DTCG JSON, Figma Variables, and native bridges).",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./dist/tokens.css",
+    "./tailwind-v4.css": "./dist/tailwind-v4.css",
+    "./shadcn-theme.css": "./dist/shadcn-theme.css",
+    "./tokens.json": "./dist/tokens.json",
+    "./figma-variables.json": "./dist/figma-variables.json"
+  },
+  "scripts": {
+    "typecheck": "tsrs -p tsconfig.json --noEmit --fast",
+    "typecheck:strict": "tsrs -p tsconfig.json --noEmit",
+    "typecheck:tsc": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3"
+  }
+}

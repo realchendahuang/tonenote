@@ -4,6 +4,7 @@ import * as React from "react";
 import { SystemOverview } from "@/components/system/system-overview";
 import { SystemShell } from "@/components/system/system-shell";
 import {
+  getAdjacentTopics,
   getSystemGroup,
   getSystemTopic,
   type SystemTopic,
@@ -11,35 +12,81 @@ import {
 import { getLocalizedComponentsRoute, getLocalizedSystemRoute } from "@/lib/locale-url";
 import { useGallery } from "@/state/gallery-store";
 
-const BrandGroupTopic = React.lazy(() =>
-  import("@/components/system/group-brand").then((m) => ({ default: m.BrandGroupTopic }))
-);
-const FoundationsCoreGroupTopic = React.lazy(() =>
-  import("@/components/system/group-foundations-core").then((m) => ({
-    default: m.FoundationsCoreGroupTopic,
-  }))
-);
-const FoundationsCraftGroupTopic = React.lazy(() =>
-  import("@/components/system/group-foundations-craft").then((m) => ({
-    default: m.FoundationsCraftGroupTopic,
-  }))
-);
-const InputsGroupTopic = React.lazy(() =>
-  import("@/components/system/group-inputs").then((m) => ({ default: m.InputsGroupTopic }))
-);
-const PatternsCoreGroupTopic = React.lazy(() =>
-  import("@/components/system/group-patterns-core").then((m) => ({
-    default: m.PatternsCoreGroupTopic,
-  }))
-);
-const PatternsFlowGroupTopic = React.lazy(() =>
-  import("@/components/system/group-patterns-flow").then((m) => ({
-    default: m.PatternsFlowGroupTopic,
-  }))
-);
-const ResilienceGroupTopic = React.lazy(() =>
-  import("@/components/system/group-resilience").then((m) => ({ default: m.ResilienceGroupTopic }))
-);
+type SystemTopicComponent = React.ComponentType<{ slug: string; locale: Locale }>;
+type SystemChunkId = SystemTopic["chunk"];
+
+const resolvedSystemChunks = new Map<SystemChunkId, SystemTopicComponent>();
+const pendingSystemChunks = new Map<SystemChunkId, Promise<SystemTopicComponent>>();
+
+async function importWithRetry<T>(loader: () => Promise<T>): Promise<T> {
+  try {
+    return await loader();
+  } catch {
+    await new Promise((resolve) => window.setTimeout(resolve, 180));
+    return loader();
+  }
+}
+
+function importSystemChunkRaw(chunk: SystemChunkId): Promise<SystemTopicComponent> {
+  switch (chunk) {
+    case "brand":
+      return importWithRetry(() =>
+        import("@/components/system/group-brand").then((m) => m.BrandGroupTopic)
+      );
+    case "foundations-core":
+      return importWithRetry(() =>
+        import("@/components/system/group-foundations-core").then(
+          (m) => m.FoundationsCoreGroupTopic
+        )
+      );
+    case "foundations-craft":
+      return importWithRetry(() =>
+        import("@/components/system/group-foundations-craft").then(
+          (m) => m.FoundationsCraftGroupTopic
+        )
+      );
+    case "inputs":
+      return importWithRetry(() =>
+        import("@/components/system/group-inputs").then((m) => m.InputsGroupTopic)
+      );
+    case "patterns-core":
+      return importWithRetry(() =>
+        import("@/components/system/group-patterns-core").then((m) => m.PatternsCoreGroupTopic)
+      );
+    case "patterns-flow":
+      return importWithRetry(() =>
+        import("@/components/system/group-patterns-flow").then((m) => m.PatternsFlowGroupTopic)
+      );
+    case "resilience":
+      return importWithRetry(() =>
+        import("@/components/system/group-resilience").then((m) => m.ResilienceGroupTopic)
+      );
+  }
+}
+
+function loadSystemChunk(chunk: SystemChunkId): Promise<SystemTopicComponent> {
+  const resolved = resolvedSystemChunks.get(chunk);
+  if (resolved) return Promise.resolve(resolved);
+  let pending = pendingSystemChunks.get(chunk);
+  if (!pending) {
+    pending = importSystemChunkRaw(chunk)
+      .then((Comp) => {
+        resolvedSystemChunks.set(chunk, Comp);
+        pendingSystemChunks.delete(chunk);
+        return Comp;
+      })
+      .catch((err) => {
+        pendingSystemChunks.delete(chunk);
+        throw err;
+      });
+    pendingSystemChunks.set(chunk, pending);
+  }
+  return pending;
+}
+
+function preloadSystemTopic(topic: SystemTopic): void {
+  void loadSystemChunk(topic.chunk).catch(() => {});
+}
 
 function TopicStageFallback() {
   return (
@@ -54,22 +101,54 @@ function TopicStageFallback() {
 }
 
 function TopicBody({ topic, locale }: { topic: SystemTopic; locale: Locale }) {
-  switch (topic.chunk) {
-    case "brand":
-      return <BrandGroupTopic slug={topic.slug} locale={locale} />;
-    case "foundations-core":
-      return <FoundationsCoreGroupTopic slug={topic.slug} locale={locale} />;
-    case "foundations-craft":
-      return <FoundationsCraftGroupTopic slug={topic.slug} locale={locale} />;
-    case "inputs":
-      return <InputsGroupTopic slug={topic.slug} locale={locale} />;
-    case "patterns-core":
-      return <PatternsCoreGroupTopic slug={topic.slug} locale={locale} />;
-    case "patterns-flow":
-      return <PatternsFlowGroupTopic slug={topic.slug} locale={locale} />;
-    case "resilience":
-      return <ResilienceGroupTopic slug={topic.slug} locale={locale} />;
+  const [, setChunkTick] = React.useState(0);
+  const [loadError, setLoadError] = React.useState(false);
+  const ResolvedComponent = resolvedSystemChunks.get(topic.chunk);
+
+  React.useEffect(() => {
+    setLoadError(false);
+    if (resolvedSystemChunks.has(topic.chunk)) return;
+    let cancelled = false;
+    void loadSystemChunk(topic.chunk)
+      .then(() => {
+        if (!cancelled) setChunkTick((t) => t + 1);
+      })
+      .catch(() => {
+        if (!cancelled) setLoadError(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [topic.chunk]);
+
+  if (ResolvedComponent) {
+    return <ResolvedComponent slug={topic.slug} locale={locale} />;
   }
+
+  if (loadError) {
+    const isZh = locale === "zh";
+    return (
+      <div className="flex flex-col items-center justify-center rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)]/70 px-6 py-16 text-center">
+        <p className="text-[14px] text-[var(--tone-ink-muted)]">
+          {isZh ? "当前专题模块加载失败，请重试。" : "Failed to load specification module."}
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            setLoadError(false);
+            void loadSystemChunk(topic.chunk)
+              .then(() => setChunkTick((t) => t + 1))
+              .catch(() => setLoadError(true));
+          }}
+          className="tone-focus tone-pressable mt-4 inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 text-[13.5px] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+        >
+          {isZh ? "重新加载" : "Retry"}
+        </button>
+      </div>
+    );
+  }
+
+  return <TopicStageFallback />;
 }
 
 function UnknownSystemTopic({ slug, locale }: { slug: string; locale: Locale }) {
@@ -78,7 +157,7 @@ function UnknownSystemTopic({ slug, locale }: { slug: string; locale: Locale }) 
     <div className="flex flex-col items-center justify-center rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)]/70 px-6 py-20 text-center">
       <p className="font-mono text-[14px] font-medium text-[var(--tone-ink-faint)]">404</p>
       <h1 className="tone-display-heading mt-2 text-[28px] leading-[1.15] text-[var(--tone-ink)] sm:text-[34px]">
-        {isZh ? "没有找到这一页" : "Page not found"}
+        {isZh ? "页面不存在" : "Page not found"}
       </h1>
       <p className="mt-2 font-mono text-[14px] text-[var(--tone-ink-muted)]">/system/{slug}</p>
       <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
@@ -129,9 +208,16 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
     }
   }, [topicSlug]);
 
+  React.useEffect(() => {
+    if (!topic) return;
+    const { prev, next } = getAdjacentTopics(topic.slug);
+    if (prev) preloadSystemTopic(prev);
+    if (next) preloadSystemTopic(next);
+  }, [topic]);
+
   if (!topicSlug) {
     return (
-      <SystemShell>
+      <SystemShell onPreloadTopic={preloadSystemTopic}>
         <SystemOverview locale={locale} />
       </SystemShell>
     );
@@ -139,14 +225,14 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
 
   if (!topic) {
     return (
-      <SystemShell>
+      <SystemShell onPreloadTopic={preloadSystemTopic}>
         <UnknownSystemTopic slug={topicSlug} locale={locale} />
       </SystemShell>
     );
   }
 
   return (
-    <SystemShell activeTopic={topic}>
+    <SystemShell activeTopic={topic} onPreloadTopic={preloadSystemTopic}>
       <article className="min-w-0 space-y-10">
         <header className="space-y-2.5">
           <Link
@@ -162,9 +248,7 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
           </h1>
         </header>
 
-        <React.Suspense fallback={<TopicStageFallback />}>
-          <TopicBody topic={topic} locale={locale} />
-        </React.Suspense>
+        <TopicBody topic={topic} locale={locale} />
       </article>
     </SystemShell>
   );

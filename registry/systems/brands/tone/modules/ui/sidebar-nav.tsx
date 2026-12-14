@@ -7,14 +7,15 @@ import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import {
+  resolveToneTransition,
+  TONE_DURATIONS,
   TONE_EASE_DRAWER,
-  TONE_EASE_OUT,
-  TONE_REDUCED_TRANSITION,
+  TONE_EXIT_TRANSITION,
   TONE_SPRING_SNAPPY,
 } from "../motion-tokens";
-import { useReducedMotion, useToneLocale } from "../portal";
+import { useToneLocale, useToneMotionMode } from "../portal";
 import { TonePopover } from "./popover";
-import { ToneTooltip } from "./tooltip";
+import { ToneTooltip, ToneTooltipProvider } from "./tooltip";
 
 export interface ToneSidebarNavItem {
   id: string;
@@ -50,10 +51,17 @@ export function ToneSidebarNav({
   const [expanded, setExpanded] = React.useState<Record<string, boolean>>({});
   const [hoveredId, setHoveredId] = React.useState<string | null>(null);
   const [flyoutId, setFlyoutId] = React.useState<string | null>(null);
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
+  const springTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
+  const branchEnterTx = resolveToneTransition(
+    { duration: TONE_DURATIONS.panel, ease: TONE_EASE_DRAWER },
+    motionMode
+  );
+  const branchExitTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
   const navId = React.useId();
 
-  return (
+  const navBody = (
     <LayoutGroup id={navId}>
       <nav
         aria-label={ariaLabel ?? (isZh ? "侧边栏导航" : "Sidebar navigation")}
@@ -101,14 +109,14 @@ export function ToneSidebarNav({
                     {isActive && (
                       <motion.span
                         layoutId={`${navId}-active`}
-                        transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+                        transition={springTx}
                         className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-selected)]"
                       />
                     )}
                     {isHovered && !isActive && (
                       <motion.span
                         layoutId={`${navId}-hover`}
-                        transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+                        transition={springTx}
                         className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-hover)]"
                       />
                     )}
@@ -132,7 +140,7 @@ export function ToneSidebarNav({
                         {hasChildren && (
                           <motion.span
                             animate={{ rotate: isOpen ? 90 : 0 }}
-                            transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+                            transition={springTx}
                             className="inline-flex text-[var(--tone-ink-faint)]"
                           >
                             <ChevronRight
@@ -205,20 +213,18 @@ export function ToneSidebarNav({
                       {hasChildren && !collapsed && isOpen && (
                         <motion.div
                           key={`${item.id}-children`}
-                          initial={{ height: 0, opacity: 0 }}
+                          initial={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
                           animate={{ height: "auto", opacity: 1 }}
-                          exit={{
-                            height: 0,
-                            opacity: 0,
-                            transition: reduced
-                              ? TONE_REDUCED_TRANSITION
-                              : { duration: 0.15, ease: TONE_EASE_OUT },
-                          }}
-                          transition={
+                          exit={
                             reduced
-                              ? TONE_REDUCED_TRANSITION
-                              : { duration: 0.22, ease: TONE_EASE_DRAWER }
+                              ? { opacity: 0, transition: branchExitTx }
+                              : {
+                                  height: 0,
+                                  opacity: 0,
+                                  transition: branchExitTx,
+                                }
                           }
+                          transition={branchEnterTx}
                           className="overflow-hidden"
                         >
                           <div className="mt-0.5 ml-4 space-y-0.5 border-l border-[var(--tone-border)] pl-2.5">
@@ -258,4 +264,6 @@ export function ToneSidebarNav({
       </nav>
     </LayoutGroup>
   );
+
+  return collapsed ? <ToneTooltipProvider>{navBody}</ToneTooltipProvider> : navBody;
 }

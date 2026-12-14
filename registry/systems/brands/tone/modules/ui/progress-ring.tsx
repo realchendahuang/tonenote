@@ -4,8 +4,13 @@ import { motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
-import { TONE_EASE_DRAWER } from "../motion-tokens";
-import { useReducedMotion, useToneLocale } from "../portal";
+import {
+  resolveToneTransition,
+  TONE_DURATIONS,
+  TONE_EASE_DRAWER,
+  TONE_INSTANT_TRANSITION,
+} from "../motion-tokens";
+import { useToneLocale, useToneMotionMode } from "../portal";
 import { ToneRollingNumber } from "./rolling-number";
 
 export type ToneProgressRingSize = "xs" | "sm" | "md" | "lg";
@@ -96,7 +101,13 @@ export const ToneProgressRing = React.forwardRef<HTMLDivElement, ToneProgressRin
     ref
   ) {
     const isZh = useToneLocale(localeProp) === "zh";
-    const reduced = useReducedMotion();
+    const motionMode = useToneMotionMode();
+    const reduced = motionMode !== "normal";
+    const ringTx = resolveToneTransition(
+      { duration: TONE_DURATIONS.roll, ease: TONE_EASE_DRAWER },
+      motionMode,
+      TONE_INSTANT_TRANSITION
+    );
 
     const safeMax = Number.isFinite(max) && max > 0 ? max : 100;
     const clampedValue = Number.isFinite(value) ? Math.min(safeMax, Math.max(0, value)) : 0;
@@ -182,8 +193,8 @@ export const ToneProgressRing = React.forwardRef<HTMLDivElement, ToneProgressRin
               strokeDasharray={circumference}
               initial={reduced ? false : { strokeDashoffset: circumference }}
               animate={{ strokeDashoffset: targetOffset }}
-              transition={reduced ? { duration: 0 } : { duration: 0.48, ease: TONE_EASE_DRAWER }}
-              className="transition-[stroke] duration-300"
+              transition={ringTx}
+              className="transition-[stroke] duration-[var(--tone-dur-sheet)]"
               transform={`rotate(-90 ${px / 2} ${px / 2})`}
             />
           )}

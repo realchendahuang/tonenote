@@ -90,6 +90,10 @@ export const ToneCard = React.forwardRef<HTMLDivElement, ToneCardProps>(function
   return (
     <div
       ref={ref}
+      data-variant={variant}
+      data-radius={radius}
+      data-elevated={elevated ? "true" : undefined}
+      data-interactive={interactive ? "true" : undefined}
       data-tone-glass-host={isGlass ? "" : undefined}
       data-tone-glass-shadow={isGlass ? "css" : undefined}
       data-tone-glass-preset={isGlass ? "card" : undefined}

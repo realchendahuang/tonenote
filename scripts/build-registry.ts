@@ -25,6 +25,10 @@ import {
   type ToneNoteManifestIndex,
 } from "../packages/core/src/index.ts";
 import {
+  buildFrameworkAgnosticCore,
+  frameworkCoreOutputsComplete,
+} from "./build-framework-core.ts";
+import {
   assembleToneExtensions,
   assembleTonePrimitives,
   buildToneExtensionsCompatBarrel,
@@ -54,6 +58,7 @@ const COMPANION_FILES = ["extensions.tsx", "showcase.tsx"] as const;
 const TONE_REGISTRY_FILES = [
   "registry.json",
   "base.json",
+  "fonts.json",
   "primitives.json",
   "extensions.json",
   "all.json",
@@ -266,11 +271,16 @@ function computeGeneratorHash(): string {
   const hash = createHash("sha256");
   const sourcePaths: string[] = [
     join(ROOT, "scripts/build-registry.ts"),
+    join(ROOT, "scripts/build-framework-core.ts"),
     join(ROOT, "scripts/tone-bundler.ts"),
     ...collectSourceFilesRecursive(
       join(ROOT, "packages/core/src"),
       new Set(["generated", "__tests__"])
     ),
+    ...collectSourceFilesRecursive(join(ROOT, "packages/tokens/src"), new Set(["__tests__"])),
+    ...collectSourceFilesRecursive(join(ROOT, "packages/css/src"), new Set(["__tests__"])),
+    ...collectSourceFilesRecursive(join(ROOT, "packages/vanilla/src"), new Set(["__tests__"])),
+    ...collectSourceFilesRecursive(join(ROOT, "packages/vue/src"), new Set(["__tests__"])),
   ];
 
   for (const fullPath of sourcePaths) {
@@ -404,7 +414,13 @@ function outputsComplete(loadedSystems: LoadedSystemPack[]): boolean {
 
   if (
     loadedSystems.some((s) => s.pack.manifest.slug === "tone") &&
-    !toneRegistryOutputsComplete()
+    (!toneRegistryOutputsComplete() ||
+      !frameworkCoreOutputsComplete({
+        rootDir: ROOT,
+        publicPacksDir: PUBLIC_PACKS_DIR,
+        publicRegistryDir: PUBLIC_REGISTRY_DIR,
+        canonicalOrigin: CANONICAL_ORIGIN,
+      }))
   ) {
     return false;
   }
@@ -1125,6 +1141,7 @@ interface ToneDocItemInput {
 
 function resolveGitHubRepoRelPath(itemName: string): string {
   if (itemName === "base") return "registry/systems/brands/tone/tokens.css";
+  if (itemName === "fonts") return "scripts/sync-fonts.ts";
   if (existsSync(join(TONE_MODULES_DIR, "ui", `${itemName}.tsx`))) {
     return `registry/systems/brands/tone/modules/ui/${itemName}.tsx`;
   }
@@ -1290,11 +1307,11 @@ function buildToneLlmsTxt(
 
   return `# Tone UI (${displayVer})
 
-> AI-Native **Brand House Design System** for React 19 + Tailwind CSS v4 + \`@base-ui/react\` (zero Radix UI, pure CSS refined glass): **Radix Colors Sand 14-step warm-neutral surfaces**, **Flexoki 600/400 ink-calibrated accents** (90/9/1 color restraint, WCAG 2.1 AA light & dark), **Apple G² continuous squircle geometry** (\`--tone-corner-shape: superellipse(1.75)\` + concentric radii), **Shadow-Border & dark 1px top specular catchlights**, **pure CSS refined glass strictly on overlays**, modern bilingual sans-serif (\`Geist Variable\` + \`Tone CJK Sans\`), **${stats.uiComponentCount}** atomic UI primitives, **${l0LibDocs.length}** L0 runtime helpers, **${stats.modularSliceCount}** modular kits across **5 layers (L0–L4)**, **${stats.blockCount}** business Blocks, and **${components.length}** reusable exports.
+> AI-Native **Brand House Design System** for React 19 + Tailwind CSS v4 + \`@base-ui/react\` (zero Radix UI, pure CSS refined glass): **Radix Colors Sand 14-step warm-neutral surfaces**, **Flexoki 600/400 ink-calibrated accents** (90/9/1 color restraint, WCAG 2.1 AA light & dark), **Apple G² continuous squircle geometry** (\`--tone-corner-shape: superellipse(1.75)\` + concentric radii), **Shadow-Border & dark 1px top specular catchlights**, **pure CSS refined glass strictly on overlays**, built-in SIL OFL 1.1 bilingual typography (\`Instrument Sans\` Display + \`Inter v4.1 opsz\` UI + \`IBM Plex Sans SC\` 400/500/600 CJK + \`IBM Plex Mono\`), **${stats.uiComponentCount}** atomic UI primitives, **${l0LibDocs.length}** L0 runtime helpers, **${stats.modularSliceCount}** modular kits across **5 layers (L0–L4)**, **${stats.blockCount}** business Blocks, and **${components.length}** reusable exports.
 
 ## AI Agent Workflow (Read First)
 1. **Design Rules & Redlines**: Fetch [SKILL.md](${CANONICAL_ORIGIN}/packs/tone/SKILL.md) (append \`?cjk=1\` for CJK typography guardrails).
-2. **Base Design Tokens**: Fetch [tokens.css](${CANONICAL_ORIGIN}/packs/tone/tokens.css) or [base.md](${CANONICAL_ORIGIN}/r/tone/docs/base.md) and load into the app root stylesheet first.
+2. **Base Design Tokens & Self-Hosted Fonts**: Fetch [tokens.css](${CANONICAL_ORIGIN}/packs/tone/tokens.css) or [base.md](${CANONICAL_ORIGIN}/r/tone/docs/base.md) and load into the app root stylesheet first. To bundle Tone UI's SIL OFL 1.1 fonts locally inside the host app, install [fonts.md](${CANONICAL_ORIGIN}/r/tone/docs/fonts.md) (\`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/fonts.json\`, which installs \`@fontsource-variable/instrument-sans\`, \`inter-ui\`, and \`@ibm/plex-mono\` via npm). **NEVER** hotlink \`${CANONICAL_ORIGIN}/fonts/*\` in external apps.
 3. **Fetch Exact Component Source**: Pick the components you need below and fetch their \`.md\` URL (\`${CANONICAL_ORIGIN}/r/tone/docs/<name>.md\`) to get exact AST-verified Props, dependencies, GitHub source links, and full TSX source code. Reuse the real component code instead of inventing ad-hoc styles.
 4. **GitHub Repository**: https://github.com/realchendahuang/tonenote (source root: \`registry/systems/brands/tone/\`).
 
@@ -1302,7 +1319,7 @@ function buildToneLlmsTxt(
 1. **90/9/1 Color Restraint (Radix Sand × Flexoki)**: Keep 90% of every layout calm warm-neutral (\`--tone-bg\`, \`--tone-bg-surface\`, \`--tone-border\`), 9% monochrome typographic/CTA hierarchy (\`--tone-primary\`), and max 1% functional Flexoki brand accent (\`terracotta\`, \`obsidian\`, \`cobalt\`, \`forest\`, \`indigo\`, \`crimson\`, or any \`#RRGGBB\` hex at \`/r/tone/theme.json\`).
 2. **Apple G² Continuous Corners & Concentric Radii**: Rectangular surfaces default to \`--tone-corner-shape: superellipse(1.75)\` with nested radii obeying \`R_inner = max(2px, R_outer - pad)\`; pills and avatars stay true \`round\`.
 3. **Space Over Nested Borders; Pure CSS Glass Strictly on Overlays**: Separate layout sections with whitespace, typography weight, and soft tonal fills (\`--tone-bg-subtle\` ground + clean \`--tone-bg-surface\` / \`--tone-shadow-xs\` cards) — never stack bordered boxes inside bordered boxes. Reserve \`<ToneGlass>\` strictly for floating headers, dialogs, popovers, and docks with \`data-tone-surface="solid"\` degradation.
-4. **Zero Redundant Explanatory Copy, Subtitles & Captions (Show, Don't Tell)**: \`--tone-font-sans\` pairs \`Geist Variable\` with \`Tone CJK Sans\` (\`400/500/600\` weights, \`15px\` default body, \`tabular-nums\`; never Songti/serif or \`Cal Sans\`). **MUST NOT** add explanatory subtitles under headings, "how-it-looks" captions around canvases/cards, or instructional helper microcopy explaining obvious controls. Use concise 1–3 word noun labels only when needed — never filler sentences.
+4. **Zero Redundant Explanatory Copy, Subtitles & Captions (Show, Don't Tell)**: Built-in SIL OFL 1.1 typography pairs \`Instrument Sans\` (Display), \`Inter v4.1 opsz\` (UI), \`IBM Plex Sans SC\` (400/500/600 CJK slices), and \`IBM Plex Mono\` (\`400/500/600\` weights, \`15px\` default body, \`tabular-nums\`; never Songti/serif or \`Cal Sans\`). **MUST NOT** add explanatory subtitles under headings, "how-it-looks" captions around canvases/cards, or instructional helper microcopy explaining obvious controls. Use concise 1–3 word noun labels only when needed — never filler sentences.
 5. **Tactile Micro-Physics & Accessibility**: Width-locked button loading, tactile press feedback (\`active:scale-[0.98]\`), double-ring \`:focus-visible\` (\`--tone-shadow-focus\`), explicit transitions (never \`transition-all\`), IME \`isComposing\` guards, and full \`prefers-reduced-motion\` support.
 
 ## Foundations & Modular Kits (${modularDocLines.length} Markdown Docs + Full Source)
@@ -1329,16 +1346,19 @@ function verifyToneConsistency(
   }
 ): void {
   const warnings: string[] = [];
-  const usesGeistInCss = /Geist Variable/.test(pack.tokensCss);
-  if (usesGeistInCss) {
-    if (/\bInter Variable\b|\bJetBrains Mono\b/.test(pack.designMd)) {
+  const usesBuiltInStack =
+    /"Tone Display"/.test(pack.tokensCss) &&
+    /"Tone Sans"/.test(pack.tokensCss) &&
+    /"Tone Mono"/.test(pack.tokensCss);
+  if (usesBuiltInStack) {
+    if (/\bGeist Variable\b|\bGeist Mono\b/.test(pack.designMd)) {
       warnings.push(
-        "DESIGN.md references Inter Variable / JetBrains Mono while tokens.css uses Geist Variable."
+        "DESIGN.md references legacy Geist fonts while tokens.css uses Tone built-in SIL OFL 1.1 stack."
       );
     }
-    if (/\bInter Variable\b|\bJetBrains Mono\b/.test(pack.skillMd)) {
+    if (/\bGeist Variable\b|\bGeist Mono\b/.test(pack.skillMd)) {
       warnings.push(
-        "SKILL.md references Inter Variable / JetBrains Mono while tokens.css uses Geist Variable."
+        "SKILL.md references legacy Geist fonts while tokens.css uses Tone built-in SIL OFL 1.1 stack."
       );
     }
   }
@@ -1351,7 +1371,7 @@ function verifyToneConsistency(
   if (/\b--dh-/.test(pack.designMd) || /\b--dh-/.test(pack.skillMd)) {
     warnings.push("DESIGN.md or SKILL.md contains legacy --dh-* token prefix.");
   }
-  const summary = `[build-registry:tone] Verified consistency: ui=${stats.uiComponentCount}, slices=${stats.modularSliceCount}, blocks=${stats.blockCount}, exports=${stats.totalExports}, font=${usesGeistInCss ? "Geist Variable" : "custom"}`;
+  const summary = `[build-registry:tone] Verified consistency: ui=${stats.uiComponentCount}, slices=${stats.modularSliceCount}, blocks=${stats.blockCount}, exports=${stats.totalExports}, font=${usesBuiltInStack ? "Tone Built-in (Instrument Sans + Inter v4.1 + IBM Plex Sans SC + IBM Plex Mono)" : "custom"}`;
   if (warnings.length > 0) {
     console.warn(`${summary} (${warnings.length} drift warning(s))`);
     for (const w of warnings) {
@@ -1467,6 +1487,61 @@ function buildToneShadcnRegistry(
       version: TONE_UI_VERSION,
       slug: "tone",
       systemId: pack.manifest.id,
+      layer: "L0" as ToneArchitectureLayer,
+      contentHash,
+    },
+  };
+
+  const toneFontsCss = [
+    "/* ==========================================================================",
+    " * Tone UI Self-Hosted Fonts (SIL OFL 1.1)",
+    " * - Bundled locally inside your own app via npm (zero external CDN / zero hotlinking)",
+    " * - Installed packages: @fontsource-variable/instrument-sans, inter-ui, @ibm/plex-mono",
+    " * ========================================================================== */",
+    '@import "@fontsource-variable/instrument-sans/wght.css";',
+    '@import "@fontsource-variable/instrument-sans/wght-italic.css";',
+    '@import "inter-ui/inter-variable.css";',
+    '@import "@ibm/plex-mono/css/ibm-plex-mono-default.min.css";',
+    "",
+    "/*",
+    " * Optional: Self-hosted cross-platform Chinese CJK slices (zero Google Fonts).",
+    " * Without this, tone-tokens.css automatically uses metric-calibrated local system CJK sans",
+    " * (PingFang SC / HarmonyOS Sans SC / MiSans / Microsoft YaHei UI at 95.5% scale).",
+    " *",
+    " * Option A (Brand-matched 400/500/600 splits — IBM Plex Sans SC):",
+    " *   pnpm add @ibm/plex-sans-sc",
+    ' *   @import "@ibm/plex-sans-sc/fonts/split/woff2/hinted/IBMPlexSansSC-Regular.css";',
+    ' *   @import "@ibm/plex-sans-sc/fonts/split/woff2/hinted/IBMPlexSansSC-Medium.css";',
+    ' *   @import "@ibm/plex-sans-sc/fonts/split/woff2/hinted/IBMPlexSansSC-SemiBold.css";',
+    " *",
+    " * Option B (Single variable weight axis — Noto Sans SC Variable):",
+    " *   pnpm add @fontsource-variable/noto-sans-sc",
+    ' *   @import "@fontsource-variable/noto-sans-sc";',
+    " */",
+    "",
+  ].join("\n");
+
+  const fontsItem = {
+    $schema: "https://ui.shadcn.com/schema/registry-item.json",
+    name: "fonts",
+    type: "registry:style",
+    title: "Tone UI Self-Hosted Bilingual Fonts (npm · SIL OFL 1.1)",
+    description:
+      "Installs Tone UI's SIL OFL 1.1 font packages (@fontsource-variable/instrument-sans, inter-ui v4.1 opsz, @ibm/plex-mono) directly into the host project via npm and writes styles/tone-fonts.css for 100% local self-hosting (zero external hotlinking, zero Google Fonts).",
+    dependencies: ["@fontsource-variable/instrument-sans", "inter-ui", "@ibm/plex-mono"],
+    registryDependencies: [`${baseUrl}/base.json`],
+    files: [
+      {
+        path: "styles/tone-fonts.css",
+        type: "registry:file",
+        target: "styles/tone-fonts.css",
+        content: toneFontsCss,
+      },
+    ],
+    docs: 'Import "./styles/tone-fonts.css" alongside "./styles/tone-tokens.css" in your root stylesheet so fonts are bundled locally inside your own app (never hotlink tonenote.chendahuang.com/fonts/*). For unified cross-platform CJK webfonts, optionally install `@ibm/plex-sans-sc` or `@fontsource-variable/noto-sans-sc` into your own project.',
+    meta: {
+      version: TONE_UI_VERSION,
+      slug: "tone",
       layer: "L0" as ToneArchitectureLayer,
       contentHash,
     },
@@ -1634,6 +1709,7 @@ function buildToneShadcnRegistry(
     homepage: CANONICAL_ORIGIN,
     items: [
       baseItem,
+      fontsItem,
       primitivesItem,
       extensionsItem,
       allItem,
@@ -1728,7 +1804,12 @@ function buildToneShadcnRegistry(
     miniprogram: `${baseUrl}/native/tone.wxss`,
   };
 
-  const docItemsList: ToneDocItemInput[] = [baseItem, ...modularItems, ...uiComponentItems];
+  const docItemsList: ToneDocItemInput[] = [
+    baseItem,
+    fontsItem,
+    ...modularItems,
+    ...uiComponentItems,
+  ];
   const manifestItems: Record<
     string,
     {
@@ -1813,7 +1894,7 @@ function buildToneShadcnRegistry(
     allComponents,
     {
       base: baseItem,
-      modular: modularItems,
+      modular: [fontsItem, ...modularItems],
       ui: uiComponentItems,
     },
     {
@@ -1835,7 +1916,7 @@ function buildToneShadcnRegistry(
     specsByRegistryItem.set(spec.registryItem, list);
   }
 
-  for (const docItem of [baseItem, ...modularItems, ...uiComponentItems]) {
+  for (const docItem of [baseItem, fontsItem, ...modularItems, ...uiComponentItems]) {
     const matchedSpecs = specsByRegistryItem.get(docItem.name) ?? [];
     writeTextIfChanged(
       join(docsDir, `${docItem.name}.md`),
@@ -1845,6 +1926,7 @@ function buildToneShadcnRegistry(
 
   writeTextIfChanged(join(regDir, "registry.json"), `${JSON.stringify(registryIndex, null, 2)}\n`);
   writeTextIfChanged(join(regDir, "base.json"), `${JSON.stringify(baseItem, null, 2)}\n`);
+  writeTextIfChanged(join(regDir, "fonts.json"), `${JSON.stringify(fontsItem, null, 2)}\n`);
   writeTextIfChanged(
     join(regDir, "primitives.json"),
     `${JSON.stringify(primitivesItem, null, 2)}\n`
@@ -2062,6 +2144,12 @@ function main() {
   const toneLoaded = loadedSystems.find((item) => item.pack.manifest.slug === "tone");
   if (toneLoaded) {
     buildToneShadcnRegistry(toneLoaded, contentHash, generatedAt);
+    buildFrameworkAgnosticCore({
+      rootDir: ROOT,
+      publicPacksDir: PUBLIC_PACKS_DIR,
+      publicRegistryDir: PUBLIC_REGISTRY_DIR,
+      canonicalOrigin: CANONICAL_ORIGIN,
+    });
   }
 
   writeFileSync(SLUG_HASHES_PATH, `${JSON.stringify(nextSlugHashes, null, 2)}\n`, "utf-8");

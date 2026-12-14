@@ -1042,6 +1042,25 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
       ? activeNav
       : mainTab;
 
+  const prevViewRef = React.useRef<WorkspaceView>(activeView);
+  const [viewDirection, setViewDirection] = React.useState<1 | -1>(1);
+  React.useEffect(() => {
+    if (prevViewRef.current !== activeView) {
+      const order: readonly WorkspaceView[] = [
+        "overview",
+        "tasks",
+        "dataset",
+        "nodes",
+        "audit",
+        "settings",
+      ];
+      const prevIdx = order.indexOf(prevViewRef.current);
+      const nextIdx = order.indexOf(activeView);
+      setViewDirection(nextIdx >= prevIdx ? 1 : -1);
+      prevViewRef.current = activeView;
+    }
+  }, [activeView]);
+
   const auditFilterFields: ReadonlyArray<ToneFilterFieldDef> = React.useMemo(
     () => [
       {
@@ -1690,10 +1709,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
           )}
 
           {/* Clean Separated Views via ToneTransitionPanel (Zero Stacking) */}
-          <ToneTransitionPanel
-            activeKey={activeView}
-            direction={activeView === "overview" ? -1 : 1}
-          >
+          <ToneTransitionPanel activeKey={activeView} direction={viewDirection}>
             {activeView === "overview" && (
               <div className="space-y-5">
                 {/* 4 Rich KPI Cards (Density + Font-Size Responsive) */}
@@ -1721,7 +1737,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                       icon: <Users size={15} />,
                       spark: sparkData.workspaces,
                       colorVar: "var(--tone-chart-4)",
-                      delay: 0.06,
+                      delay: 0.04,
                     },
                     {
                       id: "kpi-success",
@@ -1733,7 +1749,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                       icon: <CheckCircle2 size={15} />,
                       spark: sparkData.success,
                       colorVar: "var(--tone-chart-5)",
-                      delay: 0.12,
+                      delay: 0.08,
                     },
                     {
                       id: "kpi-p95",
@@ -1744,7 +1760,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                       icon: <Activity size={15} />,
                       spark: sparkData.p95,
                       colorVar: "var(--tone-chart-2)",
-                      delay: 0.18,
+                      delay: 0.12,
                     },
                   ].map((kpi) => (
                     <ToneRevealItem key={kpi.id} delay={kpi.delay}>
@@ -1778,6 +1794,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                             height={28}
                             colorVar={kpi.colorVar}
                             variant="area"
+                            animate={false}
                             ariaLabel={kpi.label}
                             className="shrink-0"
                           />
@@ -1824,55 +1841,60 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                         />
                       </ToneCardHeader>
                       <ToneCardContent>
-                        {chartMode === "bar" ? (
-                          <div className="pt-2">
-                            <ToneBarChart
-                              labels={dash.bars.map((b) => b.label)}
-                              series={[
-                                {
-                                  id: "revenue",
-                                  label: isZh ? "当期营收" : "Revenue",
-                                  data: dash.bars.map((b) => b.value),
-                                  colorVar: "var(--tone-chart-1)",
-                                },
-                              ]}
-                              height={216}
-                              showLegend={false}
-                              valueFormatter={(v) => `¥${v.toLocaleString("en-US")}`}
-                              locale={locale}
-                            />
-                          </div>
-                        ) : (
-                          <div className="pt-2">
-                            <ToneLineAreaChart
-                              labels={dash.bars.map((b) => b.label)}
-                              series={[
-                                {
-                                  id: "revenue",
-                                  label: isZh ? "当期营收" : "Revenue",
-                                  data: dash.bars.map((b) => b.value),
-                                  colorVar: "var(--tone-chart-1)",
-                                  area: true,
-                                },
-                                {
-                                  id: "baseline",
-                                  label: isZh ? "基准目标" : "Baseline",
-                                  data: dash.bars.map((b) => Math.round(b.value * 0.82)),
-                                  colorVar: "var(--tone-chart-4)",
-                                  dashed: true,
-                                },
-                              ]}
-                              height={216}
-                              valueFormatter={(v) => `¥${v.toLocaleString("en-US")}`}
-                            />
-                          </div>
-                        )}
+                        <ToneTransitionPanel
+                          activeKey={chartMode}
+                          direction={chartMode === "area" ? 1 : -1}
+                        >
+                          {chartMode === "bar" ? (
+                            <div className="pt-2">
+                              <ToneBarChart
+                                labels={dash.bars.map((b) => b.label)}
+                                series={[
+                                  {
+                                    id: "revenue",
+                                    label: isZh ? "当期营收" : "Revenue",
+                                    data: dash.bars.map((b) => b.value),
+                                    colorVar: "var(--tone-chart-1)",
+                                  },
+                                ]}
+                                height={216}
+                                showLegend={false}
+                                valueFormatter={(v) => `¥${v.toLocaleString("en-US")}`}
+                                locale={locale}
+                              />
+                            </div>
+                          ) : (
+                            <div className="pt-2">
+                              <ToneLineAreaChart
+                                labels={dash.bars.map((b) => b.label)}
+                                series={[
+                                  {
+                                    id: "revenue",
+                                    label: isZh ? "当期营收" : "Revenue",
+                                    data: dash.bars.map((b) => b.value),
+                                    colorVar: "var(--tone-chart-1)",
+                                    area: true,
+                                  },
+                                  {
+                                    id: "baseline",
+                                    label: isZh ? "基准目标" : "Baseline",
+                                    data: dash.bars.map((b) => Math.round(b.value * 0.82)),
+                                    colorVar: "var(--tone-chart-4)",
+                                    dashed: true,
+                                  },
+                                ]}
+                                height={216}
+                                valueFormatter={(v) => `¥${v.toLocaleString("en-US")}`}
+                              />
+                            </div>
+                          )}
+                        </ToneTransitionPanel>
                       </ToneCardContent>
                     </ToneCard>
                   </ToneRevealItem>
 
-                  {/* Right 3 Cols: Staggered Recent Activity Feed */}
-                  <ToneRevealItem delay={0.3} className="@4xl:col-span-3">
+                  {/* Right 3 Cols: Recent Activity Feed (single calm card reveal, zero nested tail lag) */}
+                  <ToneRevealItem delay={0.14} className="@4xl:col-span-3">
                     <ToneCard className="h-full">
                       <ToneCardHeader className="items-center">
                         <ToneCardTitle>{isZh ? "近期动态" : "Recent Activity"}</ToneCardTitle>
@@ -1881,12 +1903,9 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                         </ToneBadge>
                       </ToneCardHeader>
                       <ToneCardContent className="divide-y divide-[var(--tone-border-subtle)] pt-0">
-                        {RECENT_ACTIVITY.map((entry, idx) => (
-                          <ToneRevealItem
+                        {RECENT_ACTIVITY.map((entry) => (
+                          <div
                             key={entry.id}
-                            delay={0.32 + idx * 0.055}
-                            x={12}
-                            y={0}
                             className="flex items-center justify-between gap-3 first:pt-1 last:pb-0"
                           >
                             <div
@@ -1921,7 +1940,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                                 {entry.value}
                               </span>
                             </div>
-                          </ToneRevealItem>
+                          </div>
                         ))}
                       </ToneCardContent>
                     </ToneCard>
@@ -2182,135 +2201,140 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                   ]}
                 />
 
-                {wsSubTab === "config" ? (
-                  <ToneCard className="divide-y divide-[var(--tone-border-subtle)]">
-                    <div
-                      style={{
-                        paddingBlock: "var(--tone-row-py)",
-                        paddingInline: "var(--tone-card-p)",
-                      }}
-                      className="flex flex-wrap items-center justify-between gap-3"
-                    >
-                      <span
-                        style={{ fontSize: "var(--tone-text-base)" }}
-                        className="font-medium text-[var(--tone-ink)]"
+                <ToneTransitionPanel
+                  activeKey={wsSubTab}
+                  direction={wsSubTab === "status" ? 1 : -1}
+                >
+                  {wsSubTab === "config" ? (
+                    <ToneCard className="divide-y divide-[var(--tone-border-subtle)]">
+                      <div
+                        style={{
+                          paddingBlock: "var(--tone-row-py)",
+                          paddingInline: "var(--tone-card-p)",
+                        }}
+                        className="flex flex-wrap items-center justify-between gap-3"
                       >
-                        {isZh ? "工作区名称" : "Workspace Name"}
-                      </span>
-                      <div className="w-52">
-                        <ToneInput
-                          value={workspaceName}
-                          className="rounded-[var(--tone-radius-md)]"
-                          onChange={(e) => setWorkspaceName(e.target.value)}
+                        <span
+                          style={{ fontSize: "var(--tone-text-base)" }}
+                          className="font-medium text-[var(--tone-ink)]"
+                        >
+                          {isZh ? "工作区名称" : "Workspace Name"}
+                        </span>
+                        <div className="w-52">
+                          <ToneInput
+                            value={workspaceName}
+                            className="rounded-[var(--tone-radius-md)]"
+                            onChange={(e) => setWorkspaceName(e.target.value)}
+                          />
+                        </div>
+                      </div>
+
+                      <div
+                        style={{
+                          paddingBlock: "var(--tone-row-py)",
+                          paddingInline: "var(--tone-card-p)",
+                        }}
+                        className="flex flex-wrap items-center justify-between gap-3"
+                      >
+                        <span
+                          style={{ fontSize: "var(--tone-text-base)" }}
+                          className="font-medium text-[var(--tone-ink)]"
+                        >
+                          {isZh ? "默认主边缘区域" : "Primary Region"}
+                        </span>
+                        <div className="w-52">
+                          <ToneSelect
+                            size="sm"
+                            value={wsRegion}
+                            onValueChange={setWsRegion}
+                            mobileTitle={isZh ? "默认主边缘区域" : "Primary Region"}
+                            forceMobileSheet={isMobileViewport}
+                            className="[&_button]:rounded-[var(--tone-radius-md)]"
+                            options={[
+                              { value: "hkg", label: isZh ? "香港 · HKG" : "Hong Kong · HKG" },
+                              { value: "sin", label: isZh ? "新加坡 · SIN" : "Singapore · SIN" },
+                              { value: "nrt", label: isZh ? "东京 · NRT" : "Tokyo · NRT" },
+                            ]}
+                          />
+                        </div>
+                      </div>
+
+                      <div
+                        style={{
+                          paddingBlock: "var(--tone-row-py)",
+                          paddingInline: "var(--tone-card-p)",
+                        }}
+                        className="flex flex-wrap items-center justify-between gap-3"
+                      >
+                        <ToneSwitch
+                          checked={wsAutoCanary}
+                          onCheckedChange={setWsAutoCanary}
+                          label={isZh ? "自动 10% 灰度" : "Auto 10% canary"}
                         />
                       </div>
-                    </div>
 
-                    <div
-                      style={{
-                        paddingBlock: "var(--tone-row-py)",
-                        paddingInline: "var(--tone-card-p)",
-                      }}
-                      className="flex flex-wrap items-center justify-between gap-3"
-                    >
-                      <span
-                        style={{ fontSize: "var(--tone-text-base)" }}
-                        className="font-medium text-[var(--tone-ink)]"
+                      <div
+                        style={{
+                          paddingBlock: "var(--tone-row-py)",
+                          paddingInline: "var(--tone-card-p)",
+                        }}
+                        className="flex flex-wrap items-center justify-between gap-3"
                       >
-                        {isZh ? "默认主边缘区域" : "Primary Region"}
-                      </span>
-                      <div className="w-52">
-                        <ToneSelect
+                        <ToneSwitch
+                          checked={wsStrictAudit}
+                          onCheckedChange={setWsStrictAudit}
+                          label={isZh ? "开启审计留存" : "Audit trail"}
+                        />
+                        <ToneButton
+                          variant="primary"
                           size="sm"
-                          value={wsRegion}
-                          onValueChange={setWsRegion}
-                          mobileTitle={isZh ? "默认主边缘区域" : "Primary Region"}
-                          forceMobileSheet={isMobileViewport}
-                          className="[&_button]:rounded-[var(--tone-radius-md)]"
-                          options={[
-                            { value: "hkg", label: isZh ? "香港 · HKG" : "Hong Kong · HKG" },
-                            { value: "sin", label: isZh ? "新加坡 · SIN" : "Singapore · SIN" },
-                            { value: "nrt", label: isZh ? "东京 · NRT" : "Tokyo · NRT" },
-                          ]}
-                        />
+                          onClick={() =>
+                            toast({
+                              title: isZh ? "工作区配置已保存" : "Workspace settings saved",
+                              tone: "success",
+                            })
+                          }
+                        >
+                          {isZh ? "保存配置" : "Save changes"}
+                        </ToneButton>
                       </div>
-                    </div>
-
-                    <div
-                      style={{
-                        paddingBlock: "var(--tone-row-py)",
-                        paddingInline: "var(--tone-card-p)",
-                      }}
-                      className="flex flex-wrap items-center justify-between gap-3"
-                    >
-                      <ToneSwitch
-                        checked={wsAutoCanary}
-                        onCheckedChange={setWsAutoCanary}
-                        label={isZh ? "自动 10% 灰度" : "Auto 10% canary"}
-                      />
-                    </div>
-
-                    <div
-                      style={{
-                        paddingBlock: "var(--tone-row-py)",
-                        paddingInline: "var(--tone-card-p)",
-                      }}
-                      className="flex flex-wrap items-center justify-between gap-3"
-                    >
-                      <ToneSwitch
-                        checked={wsStrictAudit}
-                        onCheckedChange={setWsStrictAudit}
-                        label={isZh ? "开启审计留存" : "Audit trail"}
-                      />
-                      <ToneButton
-                        variant="primary"
+                    </ToneCard>
+                  ) : (
+                    <div className="space-y-3">
+                      <ToneSegmentedControl<ToneStatusKind>
                         size="sm"
-                        onClick={() =>
-                          toast({
-                            title: isZh ? "工作区配置已保存" : "Workspace settings saved",
-                            tone: "success",
-                          })
-                        }
-                      >
-                        {isZh ? "保存配置" : "Save changes"}
-                      </ToneButton>
+                        surface="default"
+                        rounded="default"
+                        value={previewStatusKind}
+                        onChange={setPreviewStatusKind}
+                        ariaLabel={isZh ? "选择降级状态页" : "Select status view"}
+                        options={[
+                          { value: "rate-limited", label: "429" },
+                          { value: "500", label: "500" },
+                          { value: "403", label: "403" },
+                          { value: "offline", label: isZh ? "离线" : "Offline" },
+                        ]}
+                      />
+                      <ToneStatusView
+                        status={previewStatusKind}
+                        traceId="trc_9f84b2e1c0a7"
+                        locale={locale}
+                        primaryAction={{
+                          label: isZh ? "重试连接" : "Retry request",
+                          onClick: () =>
+                            toast({
+                              title: isZh ? "已发起边缘健康探测" : "Edge health probe triggered",
+                              tone: "info",
+                            }),
+                        }}
+                        secondaryAction={{
+                          label: isZh ? "返回配置" : "Back to config",
+                          onClick: () => setWsSubTab("config"),
+                        }}
+                      />
                     </div>
-                  </ToneCard>
-                ) : (
-                  <div className="space-y-3">
-                    <ToneSegmentedControl<ToneStatusKind>
-                      size="sm"
-                      surface="default"
-                      rounded="default"
-                      value={previewStatusKind}
-                      onChange={setPreviewStatusKind}
-                      ariaLabel={isZh ? "选择降级状态页" : "Select status view"}
-                      options={[
-                        { value: "rate-limited", label: "429" },
-                        { value: "500", label: "500" },
-                        { value: "403", label: "403" },
-                        { value: "offline", label: isZh ? "离线" : "Offline" },
-                      ]}
-                    />
-                    <ToneStatusView
-                      status={previewStatusKind}
-                      traceId="trc_9f84b2e1c0a7"
-                      locale={locale}
-                      primaryAction={{
-                        label: isZh ? "重试连接" : "Retry request",
-                        onClick: () =>
-                          toast({
-                            title: isZh ? "已发起边缘健康探测" : "Edge health probe triggered",
-                            tone: "info",
-                          }),
-                      }}
-                      secondaryAction={{
-                        label: isZh ? "返回配置" : "Back to config",
-                        onClick: () => setWsSubTab("config"),
-                      }}
-                    />
-                  </div>
-                )}
+                  )}
+                </ToneTransitionPanel>
               </section>
             )}
           </ToneTransitionPanel>

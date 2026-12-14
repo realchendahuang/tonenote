@@ -5,8 +5,15 @@ import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { triggerToneSound } from "../format";
-import { TONE_EASE_OUT, TONE_REDUCED_TRANSITION, TONE_SPRING_TACTILE } from "../motion-tokens";
-import { triggerToneHaptic, useReducedMotion } from "../portal";
+import {
+  resolveToneTransition,
+  TONE_DURATIONS,
+  TONE_EASE_OUT,
+  TONE_EXIT_TRANSITION,
+  TONE_PRESS,
+  TONE_SPRING_TACTILE,
+} from "../motion-tokens";
+import { triggerToneHaptic, useToneMotionMode } from "../portal";
 
 export type ToneToggleVariant = "default" | "outline" | "ghost";
 export type ToneToggleSize = "sm" | "md" | "lg" | "icon" | "icon-sm";
@@ -55,7 +62,16 @@ export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(f
   },
   ref
 ) {
-  const reduced = useReducedMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
+  const isIconSize = size === "icon" || size === "icon-sm";
+  const pressScale = isIconSize ? TONE_PRESS.icon : TONE_PRESS.control;
+  const fillTx = resolveToneTransition(TONE_SPRING_TACTILE, motionMode);
+  const exitTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
+  const contentPulseTx = resolveToneTransition(
+    { duration: TONE_DURATIONS.surface, ease: TONE_EASE_OUT },
+    motionMode
+  );
   const [uncontrolledPressed, setUncontrolledPressed] = React.useState(defaultPressed);
   const [isPointerDown, setIsPointerDown] = React.useState(false);
   const [interacted, setInteracted] = React.useState(false);
@@ -128,11 +144,14 @@ export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(f
       }}
       style={{
         fontFamily: "var(--tone-font-sans)",
-        transform: !reduced && isPointerDown && !disabled ? "scale(0.955)" : undefined,
+        transform: !reduced && isPointerDown && !disabled ? `scale(${pressScale})` : undefined,
         ...style,
       }}
       className={toneCn(
-        "tone-focus relative inline-flex items-center justify-center overflow-hidden border font-medium whitespace-nowrap transition-[color,border-color,background-color,transform] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-tactile)] select-none",
+        "tone-focus relative inline-flex items-center justify-center overflow-hidden border font-medium whitespace-nowrap transition-[color,border-color,background-color,transform] select-none",
+        isPointerDown
+          ? "duration-[var(--tone-dur-press-in)] ease-[var(--tone-ease-out)]"
+          : "duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)]",
         disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
         sizeClass[size],
         variantClass[variant],
@@ -148,10 +167,10 @@ export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(f
             animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
             exit={
               reduced
-                ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
-                : { opacity: 0, scale: 0.9, transition: { duration: 0.13, ease: TONE_EASE_OUT } }
+                ? { opacity: 0, transition: exitTx }
+                : { opacity: 0, scale: 0.9, transition: exitTx }
             }
-            transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_TACTILE}
+            transition={fillTx}
             className={toneCn(
               "pointer-events-none absolute inset-0 rounded-[inherit]",
               backdropClass
@@ -168,8 +187,8 @@ export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(f
               ? { scale: [0.92, 1.05, 1] }
               : { scale: [1.03, 0.97, 1] }
         }
-        transition={reduced ? TONE_REDUCED_TRANSITION : { duration: 0.28, ease: TONE_EASE_OUT }}
-        className="relative z-10 inline-flex items-center justify-center gap-[inherit] [&_svg]:transition-transform [&_svg]:duration-200 [&_svg]:ease-[var(--tone-ease-spring-tactile)]"
+        transition={contentPulseTx}
+        className="relative z-10 inline-flex items-center justify-center gap-[inherit] [&_svg]:transition-transform [&_svg]:duration-[var(--tone-dur-control)] [&_svg]:ease-[var(--tone-ease-press-release)]"
       >
         {children}
       </motion.span>

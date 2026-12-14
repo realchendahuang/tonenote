@@ -3,11 +3,13 @@
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { AlertCircle, Check, ChevronDown, Loader2, Plus, Search, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { ToneGlassSurfaceContext } from "../glass";
 import { TONE_ICON_STROKE } from "../icons";
+import { resolveToneTransition, TONE_EXIT_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import {
   isImeComposing,
   mergeRefs,
@@ -16,10 +18,12 @@ import {
   useToneBasePortal,
   useToneIsMobile,
   useToneLocale,
+  useToneMotionMode,
 } from "../portal";
 import { ToneBadge } from "./badge";
 import { useToneFieldContext, useToneFormError } from "./field";
 import { ToneKbd } from "./kbd";
+import { ToneCollapse } from "./presence";
 import { ToneSheet } from "./sheet";
 
 export interface ToneComboboxOption {
@@ -116,14 +120,14 @@ function VirtualizedComboboxItems({
                 value={opt.value}
                 disabled={opt.disabled}
                 className={toneCn(
-                  "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] transition-colors data-[highlighted]:bg-[var(--tone-bg-hover)]",
+                  "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)]",
                   opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                 )}
               >
                 <span className="flex min-w-0 items-center gap-2">
                   <span
                     className={[
-                      "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors",
+                      "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
                       active
                         ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
                         : "border-[var(--tone-border-strong)] bg-transparent",
@@ -222,6 +226,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
     const listboxId = React.useId();
     const errorId = React.useId();
     const isMobile = useToneIsMobile();
+    const motionMode = useToneMotionMode();
     const useSheet = forceMobileSheet || (isMobile && mobileSheet);
     const sheetTitle = mobileTitle ?? label ?? resolvedPlaceholder;
     const resolvedLabelledBy = ariaLabelledbyProp ?? (label ? undefined : fieldCtx?.labelId);
@@ -235,6 +240,12 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
         : error === false
           ? null
           : inheritedError;
+    const showInlineError = Boolean(errorMessage && !fieldCtx?.errorMessage);
+    const lastErrorRef = React.useRef<string | null>(errorMessage ?? null);
+    if (showInlineError && errorMessage) {
+      lastErrorRef.current = errorMessage;
+    }
+    const renderedError = showInlineError ? errorMessage : lastErrorRef.current;
     const describedBy =
       [
         ariaDescribedbyProp,
@@ -422,7 +433,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
 
       if (triggerVariant === "dashed") {
         const dashedClass = toneCn(
-          "tone-pressable tone-focus inline-flex h-[var(--tone-control-h-sm)] items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-dashed border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
+          "tone-pressable tone-focus inline-flex h-[var(--tone-control-h-sm)] items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-dashed border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
           hasError && "border-[var(--tone-danger)]",
           effectiveDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
         );
@@ -501,7 +512,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
             size={14}
             strokeWidth={TONE_ICON_STROKE}
             absoluteStrokeWidth
-            className={`ml-auto shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ${
+            className={`ml-auto shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] ${
               open ? "rotate-180" : ""
             }`}
           />
@@ -512,7 +523,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
         <div
           style={{ minHeight: "var(--tone-control-h-md)" }}
           className={toneCn(
-            "flex w-full flex-wrap items-center justify-between gap-1.5 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] px-2.5 py-1 text-left text-[length:var(--tone-text-caption)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-focus)]",
+            "flex w-full flex-wrap items-center justify-between gap-1.5 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] px-2.5 py-1 text-left text-[length:var(--tone-text-caption)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-focus)]",
             hasError
               ? "border-[var(--tone-danger)]"
               : "border-[var(--tone-border-control)] hover:border-[var(--tone-border-hover)]",
@@ -520,24 +531,47 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
           )}
         >
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
-            {multiple &&
-              visibleSelectedTags.map((opt) => (
-                <span
-                  key={opt.value}
-                  className="inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]"
-                >
-                  <span>{opt.label}</span>
-                  <button
-                    type="button"
-                    disabled={effectiveDisabled}
-                    aria-label={isZh ? `移除 ${opt.label}` : `Remove ${opt.label}`}
-                    onClick={() => toggleVal(opt.value)}
-                    className="tone-focus tone-touch-target inline-flex cursor-pointer items-center justify-center rounded text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+            {multiple && (
+              <AnimatePresence mode="popLayout" initial={false}>
+                {visibleSelectedTags.map((opt) => (
+                  <motion.span
+                    key={opt.value}
+                    layout={motionMode === "normal"}
+                    initial={
+                      motionMode === "normal"
+                        ? { opacity: 0, scale: 0.84 }
+                        : motionMode === "reduced"
+                          ? { opacity: 0 }
+                          : false
+                    }
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={
+                      motionMode === "normal"
+                        ? { opacity: 0, scale: 0.84, transition: TONE_EXIT_TRANSITION }
+                        : motionMode === "reduced"
+                          ? {
+                              opacity: 0,
+                              transition: resolveToneTransition(TONE_EXIT_TRANSITION, motionMode),
+                            }
+                          : { opacity: 0, transition: { duration: 0 } }
+                    }
+                    transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
+                    className="inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]"
                   >
-                    <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                  </button>
-                </span>
-              ))}
+                    <span>{opt.label}</span>
+                    <button
+                      type="button"
+                      disabled={effectiveDisabled}
+                      aria-label={isZh ? `移除 ${opt.label}` : `Remove ${opt.label}`}
+                      onClick={() => toggleVal(opt.value)}
+                      className="tone-focus tone-touch-target inline-flex cursor-pointer items-center justify-center rounded text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:text-[var(--tone-ink)]"
+                    >
+                      <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    </button>
+                  </motion.span>
+                ))}
+              </AnimatePresence>
+            )}
             {multiple && hiddenSelectedTags.length > 0 && (
               <span
                 title={hiddenSelectedTags.map((o) => o.label).join(", ")}
@@ -595,15 +629,26 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
       </>
     );
 
+    const inlineErrorNode = (
+      <ToneCollapse open={showInlineError} unmountOnExit>
+        {renderedError && (
+          <p
+            id={errorId}
+            role="alert"
+            className="flex items-center gap-1.5 pt-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
+          >
+            <AlertCircle size={12} strokeWidth={1.5} absoluteStrokeWidth className="shrink-0" />
+            <span>{renderedError}</span>
+          </p>
+        )}
+      </ToneCollapse>
+    );
+
     if (useSheet) {
       return (
         <div
           ref={triggerAnchorRef}
-          className={toneCn(
-            "relative inline-flex min-w-0 flex-col align-top",
-            errorMessage && "space-y-1",
-            className
-          )}
+          className={toneCn("relative inline-flex min-w-0 flex-col align-top", className)}
         >
           {hiddenInputs}
           {renderTriggerInner(false)}
@@ -683,7 +728,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                             aria-selected={active}
                             onClick={() => toggleVal(opt.value)}
                             className={toneCn(
-                              "tone-focus flex min-h-[44px] w-full items-center justify-between gap-2.5 rounded-[var(--tone-radius-md)] px-3 py-2 text-left text-[length:var(--tone-text-base)] text-[var(--tone-ink)] transition-colors",
+                              "tone-focus flex min-h-[44px] w-full items-center justify-between gap-2.5 rounded-[var(--tone-radius-md)] px-3 py-2 text-left text-[length:var(--tone-text-base)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
                               active
                                 ? "bg-[var(--tone-bg-selected)] font-semibold"
                                 : "active:bg-[var(--tone-bg-hover)]",
@@ -693,7 +738,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                             <span className="flex min-w-0 items-center gap-2.5">
                               <span
                                 className={[
-                                  "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors",
+                                  "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
                                   active
                                     ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
                                     : "border-[var(--tone-border-strong)] bg-transparent",
@@ -754,16 +799,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
               )}
             </div>
           </ToneSheet>
-          {errorMessage && !fieldCtx?.errorMessage && (
-            <p
-              id={errorId}
-              role="alert"
-              className="flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
-            >
-              <AlertCircle size={12} strokeWidth={1.5} absoluteStrokeWidth className="shrink-0" />
-              <span>{errorMessage}</span>
-            </p>
-          )}
+          {inlineErrorNode}
         </div>
       );
     }
@@ -773,11 +809,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
     return (
       <div
         ref={triggerAnchorRef}
-        className={toneCn(
-          "relative inline-flex min-w-0 flex-col align-top",
-          errorMessage && "space-y-1",
-          className
-        )}
+        className={toneCn("relative inline-flex min-w-0 flex-col align-top", className)}
       >
         <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
         {hiddenInputs}
@@ -907,7 +939,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                                       value={opt.value}
                                       disabled={opt.disabled}
                                       className={toneCn(
-                                        "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] transition-colors data-[highlighted]:bg-[var(--tone-bg-hover)]",
+                                        "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)]",
                                         opt.disabled
                                           ? "cursor-not-allowed opacity-45"
                                           : "cursor-pointer"
@@ -916,7 +948,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                                       <span className="flex min-w-0 items-center gap-2">
                                         <span
                                           className={[
-                                            "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors",
+                                            "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
                                             active
                                               ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
                                               : "border-[var(--tone-border-strong)] bg-transparent",
@@ -959,7 +991,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                                       value={opt.value}
                                       disabled={opt.disabled}
                                       className={toneCn(
-                                        "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] transition-colors data-[highlighted]:bg-[var(--tone-bg-hover)]",
+                                        "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)]",
                                         opt.disabled
                                           ? "cursor-not-allowed opacity-45"
                                           : "cursor-pointer"
@@ -968,7 +1000,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                                       <span className="flex min-w-0 items-center gap-2">
                                         <span
                                           className={[
-                                            "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors",
+                                            "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
                                             active
                                               ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
                                               : "border-[var(--tone-border-strong)] bg-transparent",
@@ -1040,16 +1072,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
             </div>
           </BaseCombobox.Portal>
         </BaseCombobox.Root>
-        {errorMessage && !fieldCtx?.errorMessage && (
-          <p
-            id={errorId}
-            role="alert"
-            className="flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
-          >
-            <AlertCircle size={12} strokeWidth={1.5} absoluteStrokeWidth className="shrink-0" />
-            <span>{errorMessage}</span>
-          </p>
-        )}
+        {inlineErrorNode}
       </div>
     );
   }

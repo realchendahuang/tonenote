@@ -27,8 +27,9 @@ type ViewTransitionDocument = Document & {
 
 /**
  * Determine spatial navigation direction between two pathname strings.
- * - Deeper path segment -> `"forward"` (hierarchical drill-in)
- * - Shallower path segment -> `"back"` (hierarchical pop)
+ * - Cross top-level section (e.g. `/` <-> `/system` <-> `/components` <-> `/ai`, or `/components/button` -> `/system`) -> `"sibling"`
+ * - Deeper path within the same top-level section -> `"forward"` (hierarchical drill-in)
+ * - Shallower path within the same top-level section -> `"back"` (hierarchical pop)
  * - Same depth -> `"sibling"` (peer tab / route switch)
  */
 function splitToneNavSegments(p: string): string[] {
@@ -44,6 +45,8 @@ export function resolveToneNavDirection(
 ): Exclude<TonePageTransitionKind, "fade" | "none"> {
   const fromSegs = splitToneNavSegments(fromPath);
   const toSegs = splitToneNavSegments(toPath);
+  if (fromSegs.length === 0 || toSegs.length === 0) return "sibling";
+  if (fromSegs[0] !== toSegs[0]) return "sibling";
   if (toSegs.length > fromSegs.length) return "forward";
   if (toSegs.length < fromSegs.length) return "back";
   return "sibling";

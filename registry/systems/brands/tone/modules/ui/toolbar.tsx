@@ -6,8 +6,14 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { ToneGlassSurfaceContext, resolveToneGlassOptics } from "../glass";
-import { TONE_EASE_OUT, TONE_REDUCED_TRANSITION, TONE_SPRING_TACTILE } from "../motion-tokens";
-import { useReducedMotion, useToneLocale } from "../portal";
+import {
+  resolveToneTransition,
+  TONE_DURATIONS,
+  TONE_EASE_OUT,
+  TONE_EXIT_TRANSITION,
+  TONE_SPRING_TACTILE,
+} from "../motion-tokens";
+import { useToneLocale, useToneMotionMode } from "../portal";
 
 export interface ToneToolbarProps {
   orientation?: "horizontal" | "vertical";
@@ -139,7 +145,8 @@ export const ToneToolbarButton = React.forwardRef<HTMLButtonElement, ToneToolbar
     },
     ref
   ) {
-    const reduced = useReducedMotion();
+    const motionMode = useToneMotionMode();
+    const isNormal = motionMode === "normal";
     const [interacted, setInteracted] = React.useState(false);
     const prevActiveRef = React.useRef(active);
     React.useEffect(() => {
@@ -163,7 +170,8 @@ export const ToneToolbarButton = React.forwardRef<HTMLButtonElement, ToneToolbar
         disabled={disabled}
         data-active={active ? "true" : undefined}
         className={toneCn(
-          "tone-pressable tone-focus relative inline-flex items-center justify-center gap-1.5 overflow-hidden rounded-[var(--tone-radius-sm)] bg-transparent font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] select-none",
+          "tone-pressable tone-focus relative inline-flex items-center justify-center gap-1.5 overflow-hidden rounded-[var(--tone-radius-sm)] bg-transparent font-medium whitespace-nowrap select-none",
+          size === "icon" && "tone-press-icon",
           active
             ? isSolid
               ? "text-[var(--tone-ink-on-primary)]"
@@ -180,18 +188,29 @@ export const ToneToolbarButton = React.forwardRef<HTMLButtonElement, ToneToolbar
             <motion.span
               key="tone-toolbar-active"
               aria-hidden="true"
-              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.84 }}
-              animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+              initial={
+                isNormal
+                  ? { opacity: 0, scale: 0.84 }
+                  : motionMode === "reduced"
+                    ? { opacity: 0 }
+                    : false
+              }
+              animate={isNormal ? { opacity: 1, scale: 1 } : { opacity: 1 }}
               exit={
-                reduced
-                  ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
-                  : {
+                isNormal
+                  ? {
                       opacity: 0,
                       scale: 0.88,
-                      transition: { duration: 0.13, ease: TONE_EASE_OUT },
+                      transition: TONE_EXIT_TRANSITION,
                     }
+                  : motionMode === "reduced"
+                    ? {
+                        opacity: 0,
+                        transition: resolveToneTransition(TONE_EXIT_TRANSITION, motionMode),
+                      }
+                    : { opacity: 0, transition: { duration: 0 } }
               }
-              transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_TACTILE}
+              transition={resolveToneTransition(TONE_SPRING_TACTILE, motionMode)}
               className={toneCn(
                 "pointer-events-none absolute inset-0 rounded-[inherit]",
                 isSolid
@@ -203,13 +222,16 @@ export const ToneToolbarButton = React.forwardRef<HTMLButtonElement, ToneToolbar
         </AnimatePresence>
         <motion.span
           animate={
-            reduced || !interacted
+            !isNormal || !interacted
               ? { scale: 1 }
               : active
                 ? { scale: [0.91, 1.05, 1] }
                 : { scale: [1.02, 0.97, 1] }
           }
-          transition={reduced ? TONE_REDUCED_TRANSITION : { duration: 0.24, ease: TONE_EASE_OUT }}
+          transition={resolveToneTransition(
+            { duration: TONE_DURATIONS.surface, ease: TONE_EASE_OUT },
+            motionMode
+          )}
           className="relative z-10 inline-flex items-center justify-center gap-1.5"
         >
           {children}
@@ -269,7 +291,7 @@ export const ToneToolbarLink = React.forwardRef<
     <BaseToolbar.Link
       ref={ref}
       className={toneCn(
-        "tone-focus inline-flex h-[calc(var(--tone-control-h-sm)-8px)] items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+        "tone-focus inline-flex h-[calc(var(--tone-control-h-sm)-8px)] items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
         className
       )}
       {...rest}

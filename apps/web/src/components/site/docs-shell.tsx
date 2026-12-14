@@ -1,6 +1,17 @@
+import {
+  TONE_DURATIONS,
+  TONE_EASE_OUT,
+  TONE_SPRING_SNAPPY,
+} from "@registry/systems/brands/tone/modules/motion-tokens";
+import {
+  useToneMotionMode,
+  useToneMotionTransition,
+} from "@registry/systems/brands/tone/modules/portal";
+import { ToneCollapse } from "@registry/systems/brands/tone/modules/ui/presence";
 import { Link, useRouterState } from "@tanstack/react-router";
 import type { Locale } from "@tonenote/core";
 import { ArrowUp, ChevronRight } from "lucide-react";
+import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { COMPONENT_CATALOG_INDEX, COMPONENT_CATEGORIES } from "@/components/docs/catalog-index";
 import { SiteCodeBlock } from "@/components/site/code";
@@ -27,7 +38,13 @@ const SIDEBAR_ROW = (active: boolean) =>
 
 const FLAGSHIP_SLUGS = new Set(LIQUID_GLASS_SHOWCASE.map((item) => item.slug));
 
-export function DocsSidebar({ activeSlug }: { activeSlug?: string }) {
+export function DocsSidebar({
+  activeSlug,
+  onPreloadSlug,
+}: {
+  activeSlug?: string;
+  onPreloadSlug?: (slug: string) => void;
+}) {
   const { locale, openDeliveryFor } = useGallery();
   const isZh = locale === "zh";
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -105,6 +122,8 @@ export function DocsSidebar({ activeSlug }: { activeSlug?: string }) {
                 key={item.slug}
                 to={getLocalizedComponentDetailRoute(locale)}
                 params={{ name: item.slug }}
+                onPointerEnter={() => onPreloadSlug?.(item.slug)}
+                onFocus={() => onPreloadSlug?.(item.slug)}
                 className={SIDEBAR_ROW(active)}
               >
                 <span className="truncate">{item.title[locale]}</span>
@@ -116,7 +135,7 @@ export function DocsSidebar({ activeSlug }: { activeSlug?: string }) {
         {/* Group 3: Full Tone System Catalog (Collapsible per category so sidebar stays calm) */}
         <div className="flex flex-col gap-1">
           <p className="pb-1 pl-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)]">
-            {isZh ? "完整组件体系" : "Full system"}
+            {isZh ? "全部组件" : "Full system"}
           </p>
           {systemGroups.map(({ cat, items }) => {
             const isOpen = openCategories[cat.id] ?? false;
@@ -140,23 +159,22 @@ export function DocsSidebar({ activeSlug }: { activeSlug?: string }) {
                     absoluteStrokeWidth
                   />
                 </button>
-                {isOpen ? (
-                  <div
-                    id={panelId}
-                    className="mt-0.5 ml-3 flex flex-col gap-0.5 border-l border-[var(--tone-border)] pl-2"
-                  >
+                <ToneCollapse id={panelId} open={isOpen} innerClassName="pt-0.5">
+                  <div className="ml-3 flex flex-col gap-0.5 border-l border-[var(--tone-border)] pl-2">
                     {items.map((entry) => (
                       <Link
                         key={entry.slug}
                         to={getLocalizedComponentDetailRoute(locale)}
                         params={{ name: entry.slug }}
+                        onPointerEnter={() => onPreloadSlug?.(entry.slug)}
+                        onFocus={() => onPreloadSlug?.(entry.slug)}
                         className={SIDEBAR_ROW(activeSlug === entry.slug)}
                       >
                         <span className="truncate">{isZh ? entry.nameZh : entry.name}</span>
                       </Link>
                     ))}
                   </div>
-                ) : null}
+                </ToneCollapse>
               </div>
             );
           })}
@@ -185,16 +203,18 @@ export function DocsSidebar({ activeSlug }: { activeSlug?: string }) {
 
 export function DocsShell({
   activeSlug,
+  onPreloadSlug,
   children,
 }: {
   activeSlug?: string;
+  onPreloadSlug?: (slug: string) => void;
   children: React.ReactNode;
 }) {
   return (
     <div
       className={`${column} flex min-h-[calc(100dvh-4rem)] gap-10 px-4 sm:px-6 lg:pl-0 xl:gap-14`}
     >
-      <DocsSidebar activeSlug={activeSlug} />
+      <DocsSidebar activeSlug={activeSlug} onPreloadSlug={onPreloadSlug} />
       <main className="tone-vt-main flex min-w-0 flex-1">{children}</main>
     </div>
   );
@@ -308,43 +328,74 @@ export function DocPreviewFrame({
 }) {
   const [tab, setTab] = React.useState<"preview" | "code">("preview");
   const isZh = locale === "zh";
+  const motionMode = useToneMotionMode();
+  const pillTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
+  const fadeTransition = useToneMotionTransition({
+    duration: TONE_DURATIONS.micro,
+    ease: TONE_EASE_OUT,
+  });
+  const groupId = React.useId();
 
   return (
     <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
       <div className="flex h-11 items-center gap-1 border-b border-[var(--tone-border)] px-2">
-        <div role="tablist" aria-label={filename} className="inline-flex items-center gap-0.5">
-          {(
-            [
-              { id: "preview", label: isZh ? "预览" : "Preview" },
-              { id: "code", label: isZh ? "代码" : "Code" },
-            ] as const
-          ).map((item) => {
-            const active = tab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setTab(item.id)}
-                className={`tone-focus tone-pressable h-7 cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 text-[length:var(--tone-text-caption)] font-medium ${
-                  active
-                    ? "bg-[var(--tone-bg-stage)] text-[var(--tone-ink)]"
-                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
+        <LayoutGroup id={`doc-preview-${groupId}`}>
+          <div role="tablist" aria-label={filename} className="inline-flex items-center gap-0.5">
+            {(
+              [
+                { id: "preview", label: isZh ? "预览" : "Preview" },
+                { id: "code", label: isZh ? "代码" : "Code" },
+              ] as const
+            ).map((item) => {
+              const active = tab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setTab(item.id)}
+                  className={`tone-focus tone-pressable relative h-7 cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 text-[length:var(--tone-text-caption)] font-medium ${
+                    active
+                      ? "text-[var(--tone-ink)]"
+                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                  }`}
+                >
+                  {active ? (
+                    <motion.span
+                      layoutId="doc-preview-tab-pill"
+                      transition={pillTransition}
+                      style={{ borderRadius: 6 }}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-[var(--tone-bg-stage)]"
+                    />
+                  ) : null}
+                  <span className="relative z-10">{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </LayoutGroup>
       </div>
 
-      <div className={tab === "preview" ? "" : "hidden"}>
+      <motion.div
+        animate={{ opacity: tab === "preview" ? 1 : 0 }}
+        transition={fadeTransition}
+        className={tab === "preview" ? "" : "hidden"}
+      >
         <Stage className="min-h-[340px] p-6 has-[>[data-bleed]]:px-0! sm:p-12">{children}</Stage>
-      </div>
+      </motion.div>
 
-      {tab === "code" && <SiteCodeBlock code={code} locale={locale} bare />}
+      {tab === "code" ? (
+        <motion.div
+          key="code-pane"
+          initial={motionMode === "instant" ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={fadeTransition}
+        >
+          <SiteCodeBlock code={code} locale={locale} bare />
+        </motion.div>
+      ) : null}
     </div>
   );
 }
