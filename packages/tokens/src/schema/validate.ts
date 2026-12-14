@@ -85,12 +85,19 @@ export function validateToneTokenSchema(): { ok: true; checkedCanvases: number }
     }
   }
 
-  // 3. Dark bevel-solid must never glare (white inset top alpha <= 0.25)
-  const bevelSolidMatch = TONE_ELEVATION_SCHEMA.dark.bevelSolid.match(
-    /rgba\(255,\s*255,\s*255,\s*(0?\.\d+)\)/
-  );
-  if (bevelSolidMatch && Number(bevelSolidMatch[1]) > 0.25) {
-    errors.push(`Dark --tone-bevel-solid white inset alpha (${bevelSolidMatch[1]}) exceeds 0.25`);
+  // 3. Matte button discipline: zero glossy top sheen & zero shiny white inset top bevel (Light & Dark)
+  for (const polarity of ["light", "dark"] as const) {
+    const el = TONE_ELEVATION_SCHEMA[polarity];
+    if (el.bevelSheen !== "none") {
+      errors.push(`${polarity} --tone-bevel-sheen must be "none" (got "${el.bevelSheen}")`);
+    }
+    for (const key of ["bevelPrimary", "bevelSolid"] as const) {
+      if (/inset\s+0\s+1px\s+0\s+0\s+rgba\(255,\s*255,\s*255/.test(el[key])) {
+        errors.push(
+          `${polarity} elevation.${key} must stay matte without shiny white top inset bevel`
+        );
+      }
+    }
   }
 
   // 4. Dark shadow-xs/sm/md/lg must all carry 1px shadow-border ring

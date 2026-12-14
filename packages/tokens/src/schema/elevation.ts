@@ -1,11 +1,12 @@
 /**
- * Tone UI — Single-Source Elevation, Shadow-Borders & Polarity-Separated Bevels
+ * Tone UI — Single-Source Elevation, Shadow-Borders & Matte Tactile Button Tokens
  *
- * Polarity discipline:
- * - `--tone-bevel-primary`: ONLY for inverting `--tone-primary` CTA buttons.
- * - `--tone-bevel-solid`: ONLY for non-inverting colored solid surfaces
- *   (`--tone-accent-solid`, `--tone-danger-solid`, checked checkboxes).
- *   Top specular alpha is strictly capped at <= 0.22 in BOTH light & dark modes.
+ * Matte Architectural Ink discipline:
+ * - Solid CTA surfaces (`--tone-primary`, `--tone-accent-solid`, `--tone-danger-solid`,
+ *   checked checkboxes) stay crisp matte with zero glossy gradient sheen (`--tone-bevel-sheen: none`)
+ *   and zero shiny white top inset highlight (`inset 0 1px 0 rgba(255,255,255,...)`).
+ * - Polarity tokens `--tone-bevel-primary` and `--tone-bevel-solid` remain strictly separated
+ *   for semantic clarity and polarity auditing (`TONE-016`).
  */
 
 export interface ToneElevationTokens {
@@ -57,16 +58,12 @@ export const TONE_ELEVATION_SCHEMA: {
     shadowFocus:
       "0 0 0 2px var(--tone-bg), 0 0 0 4px var(--tone-accent), 0 0 0 6px color-mix(in srgb, var(--tone-accent) 18%, transparent)",
     specularTop: "inset 0 1px 0 0 rgba(255, 255, 255, 0.9)",
-    bevelSheen:
-      "linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0) 56%, rgba(26, 26, 23, 0.07) 100%)",
-    bevelPrimary:
-      "inset 0 1px 0 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 0 rgba(26, 26, 23, 0.22), 0 1px 2px rgba(26, 26, 23, 0.14)",
-    bevelSolid:
-      "inset 0 1px 0 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 0 rgba(26, 26, 23, 0.22), 0 1px 2px rgba(26, 26, 23, 0.14)",
-    bevelPressed:
-      "inset 0 1.5px 2.5px rgba(26, 26, 23, 0.28), inset 0 -0.5px 0 rgba(255, 255, 255, 0.14)",
-    bevelHighlightNative: "rgba(255, 255, 255, 0.22)",
-    bevelShadowNative: "rgba(0, 0, 0, 0.24)",
+    bevelSheen: "none",
+    bevelPrimary: "0 1px 2px rgba(26, 26, 23, 0.08)",
+    bevelSolid: "0 1px 2px rgba(26, 26, 23, 0.08)",
+    bevelPressed: "inset 0 1px 2px rgba(26, 26, 23, 0.2)",
+    bevelHighlightNative: "rgba(255, 255, 255, 0)",
+    bevelShadowNative: "rgba(0, 0, 0, 0.16)",
   },
   dark: {
     shadowBorder: "0 0 0 1px rgba(240, 240, 236, 0.09)",
@@ -92,15 +89,11 @@ export const TONE_ELEVATION_SCHEMA: {
     shadowFocus:
       "0 0 0 2px var(--tone-bg), 0 0 0 4px var(--tone-accent), 0 0 0 6px color-mix(in srgb, var(--tone-accent) 22%, transparent)",
     specularTop: "inset 0 1px 0 0 rgba(255, 255, 255, 0.075)",
-    bevelSheen:
-      "linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 56%, rgba(0, 0, 0, 0.08) 100%)",
-    bevelPrimary:
-      "inset 0 1px 0 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 0 rgba(17, 17, 16, 0.24), 0 1px 2px rgba(0, 0, 0, 0.42)",
-    bevelSolid:
-      "inset 0 1px 0 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 0 rgba(17, 17, 16, 0.28), 0 1px 2px rgba(0, 0, 0, 0.42)",
-    bevelPressed:
-      "inset 0 1.5px 2.5px rgba(17, 17, 16, 0.36), inset 0 -0.5px 0 rgba(255, 255, 255, 0.14)",
-    bevelHighlightNative: "rgba(255, 255, 255, 0.2)",
+    bevelSheen: "none",
+    bevelPrimary: "0 1px 2px rgba(0, 0, 0, 0.34)",
+    bevelSolid: "0 1px 2px rgba(0, 0, 0, 0.34)",
+    bevelPressed: "inset 0 1px 2px rgba(0, 0, 0, 0.28)",
+    bevelHighlightNative: "rgba(255, 255, 255, 0)",
     bevelShadowNative: "rgba(9, 9, 11, 0.24)",
   },
 };

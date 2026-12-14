@@ -225,6 +225,27 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
               }
             }
 
+            // CHECK 4D: Matte CTA button discipline (Light & Dark — zero glossy sheen gradient or shiny white top rim)
+            for (const cta of document.querySelectorAll(".tone-bevel-cta")) {
+              const r = cta.getBoundingClientRect();
+              if (r.width === 0 || r.height === 0) continue;
+              const cs = getComputedStyle(cta);
+              if (cs.backgroundImage !== "none") {
+                failures.push(
+                  `${currentRoute} [${currentMode}]: .tone-bevel-cta has glossy backgroundImage (${cs.backgroundImage.slice(0, 64)})`
+                );
+              }
+              if (
+                /rgba\(255,\s*255,\s*255,\s*0?\.[1-9]\d*\)\s+0px\s+1px\s+0px\s+0px\s+inset/.test(
+                  cs.boxShadow
+                )
+              ) {
+                failures.push(
+                  `${currentRoute} [${currentMode}]: .tone-bevel-cta has shiny white top inset rim (${cs.boxShadow.slice(0, 64)})`
+                );
+              }
+            }
+
             // CHECK 1: Single-line vertical alignment on interactive controls & callouts/alerts
             const alignCandidates = document.querySelectorAll(
               '[role="switch"], [role="checkbox"], [role="radio"], [data-tone-callout-variant], [role="alert"], [role="status"]'
