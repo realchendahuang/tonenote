@@ -338,7 +338,7 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     enDescription:
       "Dedicated --tone-ai semantic palette, non-hijacking streaming output, collapsible reasoning, inspectable tool calls, and human-in-the-loop Diff approval.",
   },
-  // Group 5 · Inclusivity, Privacy & Platforms (5)
+  // Group 5 · Inclusivity, Privacy & Platforms (6)
   {
     slug: "accessibility",
     zhTitle: "无障碍与系统偏好",
@@ -383,6 +383,15 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
       "一份源配置同步输出 Web Tailwind/shadcn、iOS 26 SwiftUI、Android Compose、微信小程序 WXSS、W3C DTCG、Figma Variables 与 Remote MCP。",
     enDescription:
       "Single-source delivery across Web Tailwind/shadcn, iOS 26 SwiftUI, Android Jetpack Compose, WeChat Mini Program WXSS, W3C DTCG, Figma Variables, and Remote MCP.",
+  },
+  {
+    slug: "component-architecture",
+    zhTitle: "组件架构",
+    enTitle: "Component Architecture",
+    zhDescription:
+      "吸收并本地化 components.build 工程规范：组合优先、data-slot 与 data-state 契约、Base UI render 多态（禁用 Radix asChild）、受控与非受控状态、toneCn 样式优先级、类型透传与源码归属。",
+    enDescription:
+      "Tone UI component engineering specification absorbing components.build: composition over prop soup, data-slot & data-state contracts, Base UI render polymorphism (banning Radix asChild), controllable state, toneCn styling precedence, TypeScript HTML forwarding, and registry ownership.",
   },
 ] as const;
 
@@ -646,8 +655,8 @@ export function resolvePageMeta(url: URL): PageMeta {
       title: locale === "en" ? "System — Tone UI" : "系统 ｜ Tone UI",
       description:
         locale === "en"
-          ? "Tone UI complete design system across 5 groups and 39 interactive specifications: Brand, Visual Foundations, Inputs, Experience Patterns, Accessibility & Cross-Platform Delivery."
-          : "Tone UI 设计系统（5 大分组、39 项交互规范）：入门与品牌、视觉基础、输入与交互、体验模式、无障碍隐私与多端。",
+          ? "Tone UI complete design system across 5 groups and 40 interactive specifications: Brand, Visual Foundations, Inputs, Experience Patterns, Accessibility & Cross-Platform Delivery."
+          : "Tone UI 设计系统（5 大分组、40 项交互规范）：入门与品牌、视觉基础、输入与交互、体验模式、无障碍隐私与多端。",
       canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
       zhAlternateUrl,
       enAlternateUrl,
