@@ -1,0 +1,22 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "paths": {
+      "react": ["../../apps/web/node_modules/@types/react"],
+      "react/*": ["../../apps/web/node_modules/@types/react/*"],
+      "react-dom": ["../../apps/web/node_modules/@types/react-dom"],
+      "react-dom/*": ["../../apps/web/node_modules/@types/react-dom/*"],
+      "zod": ["../../apps/web/node_modules/zod"],
+      "clsx": ["../../apps/web/node_modules/clsx"],
+      "tailwind-merge": ["../../apps/web/node_modules/tailwind-merge"],
+      "@floating-ui/react": ["../../apps/web/node_modules/@floating-ui/react"],
+      "lucide-react": ["../../apps/web/node_modules/lucide-react"],
+      "motion": ["../../apps/web/node_modules/motion"],
+      "motion/react": ["../../apps/web/node_modules/motion/dist/react.d.ts"],
+      "@base-ui/react": ["../../apps/web/node_modules/@base-ui/react"],
+      "@base-ui/react/*": ["../../apps/web/node_modules/@base-ui/react/*"],
+      "tinykeys": ["../../apps/web/node_modules/tinykeys"]
+    }
+  },
+  "include": ["./**/*.ts", "./**/*.tsx"]
+}
